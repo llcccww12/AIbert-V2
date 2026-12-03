@@ -754,6 +754,7 @@ export function chatGroupNotificationPreference(
 
 export interface BotGroupSummary {
   supportsProjectMaterials?: boolean;
+  supportsProjectWorkspace?: boolean;
   projectChatTextOnly?: boolean;
   supportsPersonalMentionHistory?: boolean;
   /** Execution snapshot already included by server-backed group summaries; absent on older hosts. */
@@ -1390,7 +1391,7 @@ export type ProjectMaterialsAction =
   | { type: 'create'; title: string; body: string }
   | { type: 'update'; id: string; title: string; body: string; expectedRevision: number }
   | { type: 'delete'; id: string; expectedRevision: number }
-  | { type: 'draft' };
+  | { type: 'draft'; range?: ProjectDraftRange };
 
 export type ProjectMaterialsResult = ChatServerResult<{
   materials?: Array<Omit<ProjectMaterial, 'body'>>;
@@ -1398,10 +1399,72 @@ export type ProjectMaterialsResult = ChatServerResult<{
   canManage?: boolean;
   material?: ProjectMaterial;
   draft?: Pick<ProjectMaterial, 'title' | 'body'>;
+  coverage?: { first: string; last: string; messageCount: number; selectedRange: boolean };
   deleted?: boolean;
 }>;
 
+export interface ProjectDraftRange {
+  from: string;
+  until: string;
+}
+
+export const PROJECT_TASK_DESCRIPTION_MAX_BYTES = 6000;
+export const PROJECT_TASK_STATUSES = ['todo', 'doing', 'done'] as const;
+export type ProjectTaskStatus = typeof PROJECT_TASK_STATUSES[number];
+
+export interface ProjectTaskFields {
+  title: string;
+  description: string;
+  assigneeId: string | null;
+  status: ProjectTaskStatus;
+  dueDate: string;
+}
+
+export interface ProjectTask extends ProjectTaskFields {
+  id: string;
+  revision: number;
+  updatedAt: string;
+}
+
+export interface ProjectFile {
+  id: string;
+  name: string;
+  sizeBytes: number;
+  uploadedBy: string | null;
+  createdAt: string;
+}
+
+export const PROJECT_TASK_ASSIGNEE_FILTERS = ['all', 'mine', 'unassigned'] as const;
+export type ProjectTaskAssigneeFilter = typeof PROJECT_TASK_ASSIGNEE_FILTERS[number];
+
+export type ProjectWorkspaceAction =
+  | { type: 'tasks'; before?: string; assignee?: ProjectTaskAssigneeFilter }
+  | { type: 'createTask'; task: ProjectTaskFields }
+  | { type: 'editTask'; id: string; task: ProjectTaskFields; expectedRevision: number }
+  | { type: 'moveTask'; id: string; status: ProjectTaskStatus; expectedRevision: number }
+  | { type: 'deleteTask'; id: string; expectedRevision: number }
+  | { type: 'files'; before?: string }
+  | { type: 'uploadFiles' }
+  | { type: 'downloadFile'; file: Pick<ProjectFile, 'id' | 'name' | 'sizeBytes'> }
+  | { type: 'deleteFile'; id: string };
+
+export interface ProjectWorkspaceInput { groupId: string; action: ProjectWorkspaceAction }
+
+export type ProjectWorkspaceResult = ChatServerResult<{
+  tasks?: ProjectTask[];
+  task?: ProjectTask;
+  files?: ProjectFile[];
+  nextCursor?: string;
+  canManage?: boolean;
+  archived?: boolean;
+  maxUploadBytes?: number;
+  cancelled?: boolean;
+  uploaded?: number;
+  failed?: Array<{ name: string; errorCode: string }>;
+}>;
+
 export interface ChatServerApi {
+  projectWorkspace?(input: ProjectWorkspaceInput): Promise<ProjectWorkspaceResult>;
   projectMaterials?(input: { groupId: string; action: ProjectMaterialsAction }): Promise<ProjectMaterialsResult>;
   mask?(input: { groupId: string; action?: ChatMaskAction; operationId?: string }): Promise<ChatServerResult<{ state: ChatMaskState }>>;
   mentions?(input: { groupId: string; history?: boolean; before?: string; readIds?: string[]; operationId?: string; originalId?: string }): Promise<ChatServerResult<{ mentions: ChatMaskMention[]; hasMore: boolean; original?: ChatMaskOriginal }>>;

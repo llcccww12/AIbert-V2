@@ -6,7 +6,18 @@ package sqlc
 
 import (
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type ProjectChatFile struct {
+	ID         string
+	GroupID    string
+	Name       string
+	SizeBytes  int64
+	UploadedBy *string
+	CreatedAt  time.Time
+}
 
 type ProjectChatMaterial struct {
 	ID        string
@@ -15,4 +26,16 @@ type ProjectChatMaterial struct {
 	Body      string
 	Revision  int64
 	UpdatedAt time.Time
+}
+
+type ProjectChatTask struct {
+	ID          string
+	GroupID     string
+	Title       string
+	Description string
+	AssigneeID  *string
+	Status      string
+	DueDate     pgtype.Date
+	Revision    int64
+	UpdatedAt   time.Time
 }

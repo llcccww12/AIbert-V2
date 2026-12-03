@@ -1,16 +1,9 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { randomUUID } from 'node:crypto';
 import { isCanonicalBase64 } from '@aibert/maker-shared';
 import type { McpUiDownloadFileRequest } from '@modelcontextprotocol/ext-apps';
-import { replaceFile } from '../utils/replaceFile.js';
+import { safeDownloadName as appDownloadName, saveResponseToFile } from '../utils/saveResponseToFile.js';
+export { appDownloadName };
 
 export type AppDownloadContent = McpUiDownloadFileRequest['params']['contents'][number];
-export function appDownloadName(value: string): string {
-  const name = value.split(/[\\/]/).pop()?.replace(/[<>:"|?*\x00-\x1f\x7f]/g, '_').replace(/[. ]+$/, '').slice(0, 180) ?? '';
-  return !name || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name) ? 'download' : name;
-}
-
 /** Save dialog is the user's confirmation. Only the Host can provide the destination. */
 export async function saveAppDownload(input: {
   content: AppDownloadContent;
@@ -37,28 +30,14 @@ export async function saveAppDownload(input: {
       response = new Response(Buffer.from(resource.blob, 'base64'));
     }
   }
-  const staging = path.join(path.dirname(destination), `.cindy-download-${randomUUID()}`);
-  const reader = response.body?.getReader();
-  try {
-    await check();
-    if (!response.ok) throw new Error('MCP_APP_FILE_UNAVAILABLE');
-    const file = await fs.open(staging, 'wx', 0o600);
+  if (!response.ok) {
     try {
-      while (reader) {
-        await check();
-        const next = await reader.read();
-        if (next.done) break;
-        await check();
-        await file.writeFile(next.value);
-      }
-      await file.sync();
-    } finally { await file.close(); }
-    await check();
-    await replaceFile(staging, destination);
-    return {};
-  } finally {
-    await reader?.cancel().catch(() => {});
-    reader?.releaseLock();
-    await fs.rm(staging, { force: true });
+      await check();
+      throw new Error('MCP_APP_FILE_UNAVAILABLE');
+    } finally {
+      await response.body?.cancel().catch(() => {});
+    }
   }
+  await saveResponseToFile(response, destination, check);
+  return {};
 }

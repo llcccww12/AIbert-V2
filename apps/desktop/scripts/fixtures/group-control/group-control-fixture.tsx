@@ -1,11 +1,12 @@
 import answerPicture from '../../../src/renderer/assets/aibert-share-character.jpg';
 import answerVideo from '../../../src/renderer/assets/wallpapers/aibert-window.mp4?url';
 import answerAudio from '../../../native/agent-island/sounds/startup-chime.mp3?url';
+import { projectSpaceSample } from './project-space-sample.mjs';
 import { makerChatStore } from '../../../src/renderer/lib/makerChatStore';
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { AppFrame, ctx, forbid, mountPage, subscription } from '../../ui-page/harness';
-import type { BotGroupSummary, ProjectMaterialsAction } from '../../../src/shared/botGroupChat';
+import type { BotGroupSummary, ProjectMaterialsAction, ProjectTask, ProjectWorkspaceAction } from '../../../src/shared/botGroupChat';
 import { BotGroupSidebarRow } from '../../../src/renderer/features/bots/BotGroupSidebarRow';
 import { BotGroupChatView } from '../../../src/renderer/features/bots/BotGroupChatView';
 import { BotGroupComposer } from '../../../src/renderer/features/bots/BotGroupComposer';
@@ -66,6 +67,7 @@ interface GroupData {
   /** Open the group settings drawer as its owner. */
   settings?: boolean;
   materialRole?: 'owner' | 'member';
+  projectWorkspace?: boolean;
   /** Server read state: unread thread entries and the in-chat 话题 hint. */
   threadUnread?: boolean;
   /** The Thread panel answers reads and keeps the reader's follow switch. */
@@ -332,7 +334,7 @@ function groupFrom(data: GroupData) {
     name: data.name,
     replyMode: data.workMentioned ? 'mentioned' : 'all',
     speakingMode: 'auto',
-    members: [...(data.settings ? [{ botId: '', actorId: 'me', actorKind: 'user', name: 'You', isSelf: true, isOwned: true, role: data.materialRole ?? 'owner', avatar: '', avatarColor: 'gray', status: 'active' }] : []),
+    members: [...(data.settings || data.projectWorkspace ? [{ botId: '', actorId: 'me', actorKind: 'human', name: 'You', isSelf: true, isOwned: true, role: data.materialRole ?? 'owner', avatar: '', avatarColor: 'gray', status: 'active' }] : []),
       ...data.members.map((member) => ({
       isOwned: !data.planningForeign && !(data.workReadonly && member.botId === 'b'), ...member,
       ...(data.settings ? { actorId: `bot-${member.botId}`, actorKind: 'bot', isOwned: true, role: 'member' } : {}),
@@ -342,6 +344,7 @@ function groupFrom(data: GroupData) {
     }))],
     ...(data.settings ? { revision: 1 } : {}),
     ...(data.materialRole ? { supportsProjectMaterials: true } : {}),
+    ...(data.projectWorkspace ? { supportsProjectWorkspace: true } : {}),
     organizerBotId: data.members[0]?.botId ?? null,
     projectDir: null,
     lastMessage: data.topicPreview ? { messageId: '40000000-0000-4000-8000-000000000002',
@@ -360,7 +363,7 @@ function groupFrom(data: GroupData) {
       ? { id: 'p1', status: 'waiting', currentStep: 4, stepCount: 7, currentBotName: 'Pax', currentStepStatus: 'done', kind: planKind }
       : data.arrangement === 'running' ? { id: 'p1', status: 'running', currentStep: 1, stepCount: 2, currentBotName: 'Nova', currentStepStatus: 'running', kind: planKind } : null,
       singleSpeaker: true } : {}),
-    ...(data.bubbles || data.arrangement || data.division || data.readReceipts || data.planningForeign ? { serverBacked: true } : {}),
+    ...(data.projectWorkspace || data.bubbles || data.arrangement || data.division || data.readReceipts || data.planningForeign ? { serverBacked: true } : {}),
     // The requester's own group-Cindy requests held until they choose a computer (bot-group-chat.md 第 9 节).
     ...(data.assistantDeviceWaits ? { serverBacked: true, assistantDeviceId: null,
       assistantComputers: data.noAssistantComputers ? [] : [{ id: 'mac', name: 'MacBook Pro' }, { id: 'studio', name: 'Studio · A very long computer name for layout verification' }],
@@ -402,7 +405,20 @@ void mountPage({
   route: '/bots/groups/fixture-group' + (ctx.data.direct ? '?conversationKind=direct' : ''),
   host: (ctx) => {
     const data = ctx.data as unknown as GroupData;
-    let group = { ...groupFrom(data), ...(data.planRead ? { serverBacked: true, historyRevision: 'fixture-live', organizerBotId: 'b' } : {}) };
+    const sample = projectSpaceSample(ctx.locale);
+    const tasks: ProjectTask[] = [
+      { id: 'one', title: sample.doing, description: sample.description, assigneeId: 'me',
+        status: 'doing', dueDate: '2026-12-15', revision: 1, updatedAt: '2026-12-03T00:00:00Z' },
+      { id: 'two', title: sample.todo, description: '', assigneeId: null, status: 'todo', dueDate: '',
+        revision: 1, updatedAt: '2026-12-03T00:00:00Z' },
+      { id: 'three', title: sample.done, description: '', assigneeId: 'g', status: 'done', dueDate: '',
+        revision: 1, updatedAt: '2026-12-03T00:00:00Z' },
+    ];
+    let projectFiles = [{ id: 'budget', name: sample.spreadsheet, sizeBytes: 124_532, createdAt: '2026-12-03T00:00:00Z', uploadedBy: 'me' }];
+    const groupData = data.projectWorkspace
+      ? { ...data, name: sample.name, members: [{ botId: 'g', actorId: 'g', name: sample.colleague, actorKind: 'human' }] }
+      : data;
+    let group = { ...groupFrom(groupData), ...(data.planRead ? { serverBacked: true, historyRevision: 'fixture-live', organizerBotId: 'b' } : {}) };
     if (data.threadWork) {
       group.round = { status: 'running', canContinue: false, speakers: [
         { botId: 'a', executionId: 'thread-a', sourceMessageId: 'reply-a', threadRootId: 'a1', timelineAt: T0 + 3.5 * MINUTE, sessionId: null, activity: 'reply', executionStatus: 'needs_input' },
@@ -501,12 +517,36 @@ void mountPage({
           return { ok: true };
         } : forbid('maker.stopBotGroupRound'),
         chatServer: {
+          ...(data.projectWorkspace ? { projectWorkspace: async ({ action }: { action: ProjectWorkspaceAction }) => {
+            const canManage = data.materialRole === 'owner';
+            switch (action.type) {
+              case 'tasks':
+                return { ok: true, canManage, archived: false,
+                  tasks: tasks.filter(task => !action.assignee || action.assignee === 'all'
+                    || task.assigneeId === (action.assignee === 'mine' ? 'me' : null)) };
+              case 'moveTask': {
+                const task = tasks.find(task => task.id === action.id);
+                if (!task) return { ok: false, errorCode: 'NOT_FOUND' };
+                task.status = action.status;
+                task.revision += 1;
+                return { ok: true, task: { ...task } };
+              }
+              case 'files': return { ok: true, canManage, files: projectFiles, maxUploadBytes: 25 * 1024 * 1024 };
+              case 'uploadFiles': {
+                projectFiles = [{ ...projectFiles[0]!, id: 'acceptance', name: sample.report }, ...projectFiles];
+                return { ok: true, uploaded: 1 };
+              }
+              default: return { ok: false, errorCode: 'REQUEST_FAILED' };
+            }
+          } } : {}),
           ...(data.materialRole ? { projectMaterials: async ({ action }: { action: ProjectMaterialsAction }) => {
-            const material = { id: 'plan', title: 'Review notes', body: '## Decision\n\nKeep the current layout.\n\n- Review the narrow layout on Friday.\n- Record any remaining issues in this material.',
+            const material = { id: 'plan', title: data.projectWorkspace ? sample.notes : 'Review notes',
+              body: data.projectWorkspace ? sample.description : '## Decision\n\nKeep the current layout.\n\n- Review the narrow layout on Friday.\n- Record any remaining issues in this material.',
               revision: 1, updatedAt: '2026-12-03T00:00:00Z' };
             if (action.type === 'list') return { ok: true, materials: [material], canManage: data.materialRole === 'owner' };
             if (action.type === 'get') return { ok: true, material };
-            if (action.type === 'draft') return { ok: true, draft: { title: 'Next review', body: '## Follow-up\n\nCheck the updated layout at the next review.' } };
+            if (action.type === 'draft') return { ok: true, draft: data.projectWorkspace ? { title: sample.notes, body: sample.description }
+              : { title: 'Next review', body: '## Follow-up\n\nCheck the updated layout at the next review.' } };
             return { ok: false, errorCode: 'REQUEST_FAILED' };
           } } : {}),
           reactors: async () => ({ ok: true, reactors: [{ actorId: 'me', isSelf: true, name: 'You', formerMember: false }] }),

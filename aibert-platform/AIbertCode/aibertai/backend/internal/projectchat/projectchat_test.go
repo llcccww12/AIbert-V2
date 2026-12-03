@@ -175,6 +175,17 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 		t.Fatal("colleague could not see shared history")
 	}
 	call("outsider", "GET", path+"/messages?limit=100", nil, 404)
+	// A timestamp boundary isolates one message while still enforcing membership.
+	dated := post("colleague", "dated-message", "Previous milestone")
+	if _, err := pool.Exec(t.Context(), `UPDATE project_chat_messages SET created_at='2026-11-02T12:00:00Z' WHERE id=$1`, dated); err != nil {
+		t.Fatal(err)
+	}
+	datePage := path + "/messages?all=true&from=2026-11-02T00:00:00Z&until=2026-11-03T00:00:00Z"
+	window := call("colleague", "GET", datePage, nil, 200)
+	if !bytes.Contains(window, []byte("Previous milestone")) || bytes.Contains(window, []byte("Decision log")) {
+		t.Fatalf("message date bounds were ignored: %s", window)
+	}
+	call("outsider", "GET", datePage, nil, 404)
 	call("outsider", "GET", "/changes?scope=conversation:"+group+"&after=0&limit=100", nil, 404)
 	call("colleague", "POST", path+"/invite-links", map[string]any{"operationId": "colleague-invite-1"}, 403)
 	update := map[string]any{"expectedRevision": 2, "name": "New title"}

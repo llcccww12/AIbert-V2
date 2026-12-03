@@ -30,8 +30,8 @@ import { cn } from '@/lib/utils';
  * 附件（§3.1）：托盘状态（`useAttachments`）由页面持有，文件拖到页面任意位置都进托盘，
  * 与普通任务的整区拖入一致；消息上的图片与文件复用普通聊天用户气泡的图片视图与附件 chip。
  */
-import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type DragEvent } from 'react';
-import { ArrowLeft, CircleAlert, MessagesSquare, RefreshCcw, Settings2 } from 'lucide-react';
+import { Fragment, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type DragEvent } from 'react';
+import { ArrowLeft, CircleAlert, FolderKanban, MessagesSquare, RefreshCcw, Settings2 } from 'lucide-react';
 import { useBotGroupWorkTargets } from './useBotGroupWorkTargets';
 import { useRemoteDevices } from '@/features/device-link/remoteProjectsStore';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +46,7 @@ import { resolveMessageStreamIndicatorBottomOffset } from '@/components/chat/mes
 import { shareSelectionStore, useShareSelectionActive } from '@/components/chat/shareSelectionStore';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { Button } from '@/components/ui/button';
+import { ChromeIconButton } from '@/components/title-bar/ChromeIconButton';
 import { Spinner } from '@/components/ui/spinner';
 import { Tip } from '@/components/ui/tooltip';
 import {
@@ -159,6 +160,8 @@ function timelineHasMoreBefore(timeline: BotGroupLoadedTimeline): boolean {
 }
 
 /** Toast copy when a plan action fails without a more specific cause. */
+const GroupProjectSpace = lazy(() => import('./GroupProjectSpace').then(module => ({ default: module.GroupProjectSpace })));
+
 const PLAN_ACTION_FAILED: Record<BotGroupPlanAction, string> = {
   start: 'bots.groupChat.plan.startFailed',
   dismiss: 'bots.groupChat.plan.dismissFailed',
@@ -940,6 +943,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
   }, [direct, location.pathname, location.search, navigate]);
 
   const separator = t('bots.groupChat.memberSeparator');
+  const [projectSpaceGroupId, setProjectSpaceGroupId] = useState<string | null>(null);
   const [threadRootId, setThreadRootId] = useState<string | null>(null);
   const threadRootIdRef = useRef(threadRootId);
   threadRootIdRef.current = threadRootId;
@@ -1145,6 +1149,12 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
           </span>
         </button>
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          {headerGroup.supportsProjectWorkspace && !direct && !headerGroup.dissolvedAt && (
+            <ChromeIconButton aria-label={t('bots.groupChat.workspace.title')} aria-haspopup="dialog" style={WINDOW_NO_DRAG_STYLE}
+              onClick={() => setProjectSpaceGroupId(headerGroup.id)}>
+              <FolderKanban size={15} aria-hidden />
+            </ChromeIconButton>
+          )}
           {/* One 邀请 entry for every member; what each can use inside follows the server. */}
           {showInviteMenu &&
             <ChatGroupInviteMenu key={headerGroup.id} group={{ id: headerGroup.id, members, canInvite: headerGroup.canInvite, projectChatTextOnly: headerGroup.projectChatTextOnly }}
@@ -1193,7 +1203,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         </div>
       </div>
     );
-  }, [direct, headerGroup?.name, headerGroup?.external, headerGroup?.id, headerGroup?.serverBacked, headerGroup?.canInvite, headerGroup?.projectChatTextOnly, headerGroup?.supportsPersonalMentionHistory, showInviteMenu, canAutoOpenInviteMenu, consumeInviteMenuRequest, members, headerStatus, openSettings, separator, settingsLabel, threadsLabel, toggleThreadList, locateLoadedHistoryMention, threadPanelKey, hasUnreadThreads, threadListOpen, t]);
+  }, [direct, headerGroup?.name, headerGroup?.external, headerGroup?.id, headerGroup?.serverBacked, headerGroup?.canInvite, headerGroup?.projectChatTextOnly, headerGroup?.supportsPersonalMentionHistory, headerGroup?.supportsProjectWorkspace, headerGroup?.dissolvedAt, showInviteMenu, canAutoOpenInviteMenu, consumeInviteMenuRequest, members, headerStatus, openSettings, separator, settingsLabel, threadsLabel, toggleThreadList, locateLoadedHistoryMention, threadPanelKey, hasUnreadThreads, threadListOpen, t]);
   useRegisterContentHeader(header);
 
   // Group-level stopping remains available even when all visible work belongs to topics.
@@ -1947,6 +1957,9 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         />
       ) : null}
     </BotGroupChatMain>
+    {group.supportsProjectWorkspace && !direct && !group.dissolvedAt && projectSpaceGroupId === group.id && (
+      <Suspense fallback={null}><GroupProjectSpace group={group} onClose={() => setProjectSpaceGroupId(null)} /></Suspense>
+    )}
     {group.serverBacked && !direct && !textOnly && threadRootId ? (
       <ChatThreadPanel key={`${group.id}:${threadRootId}`} group={group} rootId={threadRootId} speakers={allSpeakers.filter(speaker => speaker.threadRootId === threadRootId)} onStop={scope => void stopRound(scope)} stopping={stopping} quoteSources={quoteSources}
         focus={threadFocus} sharedReplies={sharedReplies} onPostPending={beginPendingShare} onRevealShare={revealMainMessage}

@@ -6,12 +6,15 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 	"uuid"
 
 	"aibertai.local/backend/internal/identity"
@@ -66,7 +69,7 @@ func TestGroupMaterialsPermissionsAndRevisions(t *testing.T) {
 	}
 	for _, path := range paths {
 		name := filepath.Base(path)
-		if name >= "000039_" && name != "000057_project_chat.up.sql" && name != "000058_project_chat_materials.up.sql" {
+		if name >= "000039_" && name != "000057_project_chat.up.sql" && name != "000058_project_chat_materials.up.sql" && name != "000059_project_chat_workspace.up.sql" {
 			continue
 		}
 		data, err := os.ReadFile(path)
@@ -86,14 +89,16 @@ VALUES($1,'groupmaterial-test',$2,$3,now()+interval '1 hour',now()+interval '2 h
 	const ownerToken, memberToken, outsiderToken = "fixture-owner", "fixture-member", "fixture-outsider"
 	owner := account(ownerToken, "user")
 	member := account(memberToken, "admin")
-	account(outsiderToken, "user")
+	outsider := account(outsiderToken, "user")
+	otherMember := account("fixture-other-member", "user")
 	group, otherGroup := uuid.New().String(), uuid.New().String()
 	exec(`INSERT INTO project_chat_groups(id,owner_id,operation_id,name) VALUES($1,$3,'create-one','Project One'),($2,$3,'create-two','Project Two')`, group, otherGroup, owner)
 	exec(`INSERT INTO project_chat_members(group_id,user_id,role) VALUES($1,$3,'owner'),($2,$3,'owner'),($1,$4,'member')`, group, otherGroup, owner, member)
 
 	router := chi.NewRouter()
 	router.Use(identity.NewService(pool, nil, "").RequireAgent)
-	NewService(pool).RegisterAgent(router)
+	storage := memoryObjects{}
+	NewService(pool).WithWorkspaceStorage(storage).RegisterAgent(router)
 	request := func(method, path, token string, input any, want int) []byte {
 		t.Helper()
 		body, err := json.Marshal(input)
@@ -165,8 +170,129 @@ VALUES($1,'groupmaterial-test',$2,$3,now()+interval '1 hour',now()+interval '2 h
 	if fetched := readItem(request(http.MethodGet, path, memberToken, nil, 200)); fetched.Revision != 2 {
 		t.Fatalf("failed mutation affected revision: %+v", fetched)
 	}
-	exec(`DELETE FROM project_chat_members WHERE group_id=$1 AND user_id=$2`, group, member)
+	// The shared workspace uses the same group identity as the material routes.
+	// Exercise owner and assignee mutations, file bytes, and cross-group access through HTTP.
+	exec(`INSERT INTO project_chat_members(group_id,user_id,role) VALUES($1,$2,'member')`, group, otherMember)
+	tasks := "/conversations/" + group + "/workspace/tasks"
+	files := "/conversations/" + group + "/workspace/files"
+	request(http.MethodGet, tasks, outsiderToken, nil, 404)
+	request(http.MethodPost, tasks, memberToken, taskFields{Title: "Budget", Status: "todo"}, 403)
+	request(http.MethodPost, tasks, ownerToken, taskFields{Title: "Budget", Status: "todo", AssigneeID: &outsider}, 400)
+	var task workspaceTask
+	if err := json.Unmarshal(request(http.MethodPost, tasks, ownerToken,
+		taskFields{Title: "Budget", Status: "todo", AssigneeID: &member, DueDate: "2026-12-15"}, 201), &task); err != nil {
+		t.Fatal(err)
+	}
+	if task.ID == "" || task.AssigneeID == nil || *task.AssigneeID != member || task.Revision != 1 {
+		t.Fatalf("invalid task: %+v", task)
+	}
+	taskPath := tasks + "/" + task.ID
+	move := taskMove{revisionInput: revisionInput{1}, Status: "done"}
+	request(http.MethodPatch, taskPath+"/status", "fixture-other-member", move, 403)
+	request(http.MethodPatch, taskPath+"/status", memberToken, move, 200)
+	request(http.MethodPatch, taskPath+"/status", memberToken, move, 409)
+	request(http.MethodDelete, taskPath, memberToken, revisionInput{2}, 403)
+	var board taskPage
+	if err := json.Unmarshal(request(http.MethodGet, tasks, memberToken, nil, 200), &board); err != nil {
+		t.Fatal(err)
+	}
+	if board.CanManage || len(board.Tasks) != 1 || board.Tasks[0].Status != "done" || board.Tasks[0].Revision != 2 {
+		t.Fatalf("member should see the persisted status: %+v", board)
+	}
+
+	upload := func(token string, contentLength int64, want int) []byte {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodPost, files, strings.NewReader("fixture office content"))
+		r.Header.Set("Authorization", "Bearer "+token)
+		r.Header.Set("Content-Type", fileMime)
+		r.Header.Set("X-Project-Filename", url.PathEscape("验收记录.xlsx"))
+		r.ContentLength = contentLength
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("file upload: status %d, want %d: %s", w.Code, want, w.Body)
+		}
+		return w.Body.Bytes()
+	}
+	upload(memberToken, 22, 403)
+	upload(ownerToken, maxUploadBytes+1, 413)
+	var file workspaceFile
+	if err := json.Unmarshal(upload(ownerToken, 22, 201), &file); err != nil {
+		t.Fatal(err)
+	}
+	if file.Name != "验收记录.xlsx" || file.ID == "" || file.SizeBytes != 22 {
+		t.Fatalf("invalid stored file: %+v", file)
+	}
+	filePath := files + "/" + file.ID
+	if got := string(request(http.MethodGet, filePath, memberToken, nil, 200)); got != "fixture office content" {
+		t.Fatalf("member download differs: %q", got)
+	}
+	request(http.MethodGet, filePath, outsiderToken, nil, 404)
+	request(http.MethodGet, "/conversations/"+otherGroup+"/workspace/files/"+file.ID, ownerToken, nil, 404)
+	request(http.MethodDelete, filePath, memberToken, struct{}{}, 403)
+
+	// A status write that reached the group lock before revocation committed must
+	// recheck membership. Wait for the actual PostgreSQL blocker, not a sleep-based race.
+	func() {
+		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		defer cancel()
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback(context.Background())
+		if _, err := tx.Exec(ctx, `UPDATE project_chat_groups SET revision=revision+1 WHERE id=$1`, group); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM project_chat_members WHERE group_id=$1 AND user_id=$2`, group, member); err != nil {
+			t.Fatal(err)
+		}
+		response := make(chan *httptest.ResponseRecorder, 1)
+		go func() {
+			r := httptest.NewRequestWithContext(ctx, http.MethodPatch, taskPath+"/status",
+				strings.NewReader(`{"expectedRevision":2,"status":"doing"}`))
+			r.Header.Set("Authorization", "Bearer "+memberToken)
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, r)
+			response <- w
+		}()
+		blocker := int32(tx.Conn().PgConn().PID())
+		for {
+			var waiting bool
+			if err := root.QueryRow(ctx, `SELECT EXISTS (
+				SELECT FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))
+			)`, blocker).Scan(&waiting); err != nil {
+				t.Fatalf("status request did not reach the group lock: %v", err)
+			}
+			if waiting {
+				break
+			}
+			select {
+			case early := <-response:
+				t.Fatalf("status request completed before the removal committed: %d", early.Code)
+			case <-time.After(10 * time.Millisecond):
+			}
+		}
+		if err := tx.Commit(ctx); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case w := <-response:
+			if w.Code != http.StatusNotFound {
+				t.Fatalf("removed member changed task: %d %s", w.Code, w.Body.String())
+			}
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}()
+	request(http.MethodDelete, taskPath, ownerToken, revisionInput{2}, 200)
 	request(http.MethodGet, path, memberToken, nil, 404)
+	request(http.MethodGet, filePath, memberToken, nil, 404)
+	request(http.MethodDelete, filePath, ownerToken, struct{}{}, 200)
+	request(http.MethodGet, filePath, ownerToken, nil, 404)
+	if len(storage) != 0 {
+		t.Fatalf("removed file object remains in storage")
+	}
 	request(http.MethodDelete, path, ownerToken, revisionInput{2}, 200)
 	request(http.MethodGet, path, ownerToken, nil, 404)
 	request(http.MethodPost, base, ownerToken, changes{Title: strings.Repeat("字", 121), Body: "x"}, 400)
@@ -181,4 +307,33 @@ SELECT gen_random_uuid(),$1,'记录 ' || n::text,'已归档' FROM generate_serie
 	if len(first.Materials) != pageSize || first.NextCursor == "" || len(second.Materials) != 1 || second.NextCursor != "" {
 		t.Fatalf("bad page limits: %d/%d; cursors %q and %q", len(first.Materials), len(second.Materials), first.NextCursor, second.NextCursor)
 	}
+
+	exec(`UPDATE project_chat_groups SET archived=true WHERE id=$1`, group)
+	if archived := readPage(base, ownerToken); archived.CanManage || len(archived.Materials) == 0 {
+		t.Fatal("archived group should grant read-only access to materials")
+	}
+	request(http.MethodPost, base, ownerToken, input, 409)
+	request(http.MethodPost, tasks, ownerToken, taskFields{Title: "Budget", Status: "todo"}, 409)
+	upload(ownerToken, 22, 409)
+
+}
+
+type memoryObjects map[string][]byte
+
+func (m memoryObjects) Put(_ context.Context, key string, body []byte, _ string) error {
+	m[key] = bytes.Clone(body)
+	return nil
+}
+
+func (m memoryObjects) Get(_ context.Context, key string) (io.ReadCloser, error) {
+	body, ok := m[key]
+	if !ok {
+		return nil, os.ErrNotExist
+	}
+	return io.NopCloser(bytes.NewReader(body)), nil
+}
+
+func (m memoryObjects) Delete(_ context.Context, key string) error {
+	delete(m, key)
+	return nil
 }

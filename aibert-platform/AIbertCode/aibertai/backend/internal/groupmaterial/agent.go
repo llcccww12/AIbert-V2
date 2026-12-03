@@ -24,7 +24,17 @@ const (
 	pageSize = 100
 )
 
-type Service struct{ pool *pgxpool.Pool }
+type Service struct {
+	pool    *pgxpool.Pool
+	storage workspaceStorage
+	uploads chan struct{}
+}
+
+func (s *Service) WithWorkspaceStorage(storage workspaceStorage) *Service {
+	s.storage = storage
+	s.uploads = make(chan struct{}, 4)
+	return s
+}
 
 func NewService(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
 
@@ -58,7 +68,6 @@ type edit struct {
 
 var (
 	notFound     = &web.Error{Status: 404, Code: "not_found", Message: "群聊或项目材料不存在"}
-	ownerOnly    = &web.Error{Status: 403, Code: "forbidden", Message: "仅群主可以管理项目材料"}
 	staleVersion = &web.Error{Status: 409, Code: "revision_conflict", Message: "材料已更新，请刷新后重试"}
 )
 
@@ -78,6 +87,7 @@ func (s *Service) RegisterAgent(router chi.Router) {
 		api.Post(collection, s.create)
 		api.Bind(http.MethodPatch, item, http.StatusOK, s.update)
 		api.Bind(http.MethodDelete, item, http.StatusOK, s.delete)
+		s.registerWorkspace(routes)
 	})
 }
 
@@ -95,8 +105,8 @@ func requestScope(ctx context.Context) (scope, error) {
 	return scope{group.String(), user.ID}, nil
 }
 
-func materialID(ctx context.Context) (string, error) {
-	id, err := uuid.Parse(chi.RouteContext(ctx).URLParam("materialId"))
+func projectItemID(ctx context.Context, parameter string) (string, error) {
+	id, err := uuid.Parse(chi.RouteContext(ctx).URLParam(parameter))
 	if err != nil {
 		return "", notFound
 	}
@@ -163,7 +173,7 @@ func (s *Service) get(ctx context.Context) (itemResult, error) {
 	if err != nil {
 		return itemResult{}, err
 	}
-	id, err := materialID(ctx)
+	id, err := projectItemID(ctx, "materialId")
 	if err != nil {
 		return itemResult{}, err
 	}
@@ -174,9 +184,13 @@ func (s *Service) get(ctx context.Context) (itemResult, error) {
 	return asMaterial(row), err
 }
 
+func validTitle(title string) bool {
+	return title != "" && utf8.RuneCountInString(title) <= maxTitle && !strings.ContainsAny(title, "\x00\r\n")
+}
+
 func validChanges(input *changes) error {
 	input.Title = strings.TrimSpace(input.Title)
-	if input.Title == "" || utf8.RuneCountInString(input.Title) > maxTitle || strings.ContainsAny(input.Title, "\x00\r\n") ||
+	if !validTitle(input.Title) ||
 		strings.TrimSpace(input.Body) == "" || len(input.Body) > maxBody || strings.ContainsRune(input.Body, 0) {
 		return resource.Invalid("材料需要有效的标题和正文，标题最多 120 字，正文最多 24000 字节")
 	}
@@ -186,20 +200,7 @@ func validChanges(input *changes) error {
 // Serialize writes with group role changes. Only the authenticated owner of the
 // target group can enter the transaction callback that writes project content.
 func (s *Service) asOwner(ctx context.Context, group scope, fn func(*sqlc.Queries) error) error {
-	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		q := sqlc.New(tx)
-		owner, err := q.LockGroupOwner(ctx, sqlc.LockGroupOwnerParams{GroupID: group.group, UserID: group.user})
-		if errors.Is(err, pgx.ErrNoRows) {
-			return notFound
-		}
-		if err != nil {
-			return err
-		}
-		if !owner {
-			return ownerOnly
-		}
-		return fn(q)
-	})
+	return s.writeWorkspace(ctx, group, true, func(q *sqlc.Queries, _ bool) error { return fn(q) })
 }
 
 func (s *Service) create(ctx context.Context, input changes) (itemResult, error) {
@@ -230,7 +231,7 @@ func (s *Service) changeExisting(ctx context.Context, expected int64, fn func(*s
 	if err != nil {
 		return err
 	}
-	id, err := materialID(ctx)
+	id, err := projectItemID(ctx, "materialId")
 	if err != nil {
 		return err
 	}

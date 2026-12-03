@@ -15367,6 +15367,13 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     return botGroupChatServiceHolder?.chatServer?.projectMaterials?.(input)
       ?? { ok: false, errorCode: 'UNSUPPORTED_CAPABILITY' };
   });
+  ipcMain.handle(MAKER_INVOKE.CHAT_SERVER_PROJECT_WORKSPACE, async (event, input) => {
+    assertTrustedAppRendererEvent(event);
+    const parent = BrowserWindow.fromWebContents(event.sender);
+    if (!parent) return { ok: false, errorCode: 'REQUEST_FAILED' };
+    return botGroupChatServiceHolder?.projectWorkspace?.(input, parent)
+      ?? { ok: false, errorCode: 'UNSUPPORTED_CAPABILITY' };
+  });
   ipcMain.handle(MAKER_INVOKE.CHAT_SERVER_OWNEDBOTS, async (event, input) => {
     assertTrustedAppRendererEvent(event);
     const chat = botGroupChatServiceHolder?.chatServer;

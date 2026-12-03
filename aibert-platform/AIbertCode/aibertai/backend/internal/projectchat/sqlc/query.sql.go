@@ -550,7 +550,9 @@ WHERE m.group_id = $1
   AND ($2::boolean OR m.thread_root_id IS NOT DISTINCT FROM $3::uuid)
   AND ($4::bigint IS NULL OR m.seq > $4::bigint)
   AND ($5::bigint IS NULL OR m.seq < $5::bigint)
-ORDER BY m.seq DESC LIMIT $6
+  AND ($6::timestamptz IS NULL OR m.created_at >= $6::timestamptz)
+  AND ($7::timestamptz IS NULL OR m.created_at < $7::timestamptz)
+ORDER BY m.seq DESC LIMIT $8
 `
 
 type ListMessagesParams struct {
@@ -559,6 +561,8 @@ type ListMessagesParams struct {
 	RootID     *string
 	AfterSeq   *int64
 	BeforeSeq  *int64
+	FromTime   *time.Time
+	UntilTime  *time.Time
 	PageSize   int32
 }
 
@@ -574,6 +578,8 @@ func (q *Queries) ListMessages(ctx context.Context, arg ListMessagesParams) ([]L
 		arg.RootID,
 		arg.AfterSeq,
 		arg.BeforeSeq,
+		arg.FromTime,
+		arg.UntilTime,
 		arg.PageSize,
 	)
 	if err != nil {

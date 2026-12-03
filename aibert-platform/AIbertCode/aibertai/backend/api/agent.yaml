@@ -36,6 +36,10 @@ paths:
       - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
     get:
       summary: 分页读取项目群历史
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date-time}, description: 起始时间（含）。与 until 配对使用。}
+        - {name: until, in: query, schema: {type: string, format: date-time}, description: 结束时间（不含）。与 from 相隔最多 31 天。}
+        - {name: all, in: query, schema: {type: boolean}, description: 同时包含话题回复。}
       responses:
         '200': {description: 当前成员有权查看的消息。}
         '404': {description: 群聊不存在或当前成员无权访问。}
@@ -100,6 +104,87 @@ paths:
         '200': {description: 删除已完成。}
         '403': {description: 需要群主权限。}
         '409': {description: 版本已变化。}
+  /api/v1/project-chat/v1/conversations/{groupId}/workspace/tasks:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 群成员分页查看分工
+      parameters:
+        - {name: before, in: query, schema: {type: string, format: uuid}}
+        - {name: assignee, in: query, schema: {type: string, enum: [mine, unassigned]}}
+      responses:
+        '200': {description: 任务、管理权限、归档状态及可选游标。}
+        '404': {description: 群聊不存在或当前账号无权访问。}
+    post:
+      summary: 群主创建任务并可指定当前群成员负责
+      responses:
+        '201': {description: 新创建的任务。}
+        '403': {description: 需要群主权限。}
+  /api/v1/project-chat/v1/conversations/{groupId}/workspace/tasks/{taskId}:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: taskId, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      summary: 群主按 expectedRevision 编修任务
+      responses:
+        '200': {description: 更新后的任务。}
+        '409': {description: 任务已变化或群聊已归档。}
+    delete:
+      summary: 群主按 expectedRevision 移除任务
+      responses:
+        '200': {description: 删除已完成。}
+        '409': {description: 任务已变化或群聊已归档。}
+  /api/v1/project-chat/v1/conversations/{groupId}/workspace/tasks/{taskId}/status:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: taskId, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      summary: 群主或负责人按 expectedRevision 更新任务状态
+      responses:
+        '200': {description: 状态更新后的任务。}
+        '403': {description: 需要群主或该任务负责人权限。}
+        '409': {description: 任务已变化或群聊已归档。}
+  /api/v1/project-chat/v1/conversations/{groupId}/workspace/files:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 群成员分页查看项目文件索引
+      parameters:
+        - {name: before, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: 文件索引、管理权限、单文件上传上限和可选游标。}
+        '404': {description: 群聊不存在或当前账号无权访问。}
+    post:
+      summary: 群主上传一个项目文件
+      parameters:
+        - {name: X-Project-Filename, in: header, required: true, schema: {type: string}, description: UTF-8 文件名经 URL 百分号编码后的值。}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '201': {description: 已存储的文件索引。}
+        '403': {description: 需要群主权限。}
+        '413': {description: 文件超过 25 MiB。}
+  /api/v1/project-chat/v1/conversations/{groupId}/workspace/files/{fileId}:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: fileId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 群成员下载项目文件
+      responses:
+        '200':
+          description: 项目文件。
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '404': {description: 文件不存在或当前账号无权访问。}
+    delete:
+      summary: 群主移除项目文件
+      responses:
+        '200': {description: 删除已完成。}
+        '403': {description: 需要群主权限。}
   /api/plugins:
     get:
       summary: 读取部署的桌面插件目录

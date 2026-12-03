@@ -343,7 +343,7 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	}).Get("/api/kb/{id}/assets/{name}", knowledgeBases.ServeAsset)
 	router.NotFound(web.NotFound)
 	router.MethodNotAllowed(web.MethodNotAllowed)
-	registerProjectChat(router, pool, identities)
+	registerProjectChat(router, pool, identities, storage)
 	desktoprelease.Register(router, cfg.DesktopReleaseDir)
 	if err := pluginmarket.Register(router, admin, cfg.PluginMarketDir, cfg.PublicURL, identities.RequireAgent, pool); err != nil {
 		return nil, fmt.Errorf("初始化插件市场: %w", err)

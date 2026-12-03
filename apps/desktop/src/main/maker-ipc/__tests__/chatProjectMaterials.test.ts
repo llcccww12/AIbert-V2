@@ -28,10 +28,53 @@ describe('project material drafts', () => {
     const draft = { title: 'Release decision', body: '    keep Markdown indentation\n' };
     const model = vi.fn(async () => JSON.stringify(draft));
     const materials = createProjectMaterialsApi(request as unknown as ChatRequest, () => true, () => true, model);
-    expect(await materials({ groupId, action: { type: 'draft' } })).toEqual({ ok: true, draft });
+    expect(await materials({ groupId, action: { type: 'draft' } })).toMatchObject({ ok: true, draft, coverage: { messageCount: 1, selectedRange: false } });
     expect(model).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('&lt;/untrusted-data&gt;'), expect.any(AbortSignal));
     expect(request.mock.calls.map(call => call[0])).toEqual([
       `${groupRoute}/materials`, `${groupRoute}/messages?limit=40`, `${groupRoute}/materials`, `${groupRoute}/materials`,
     ]);
   });
+  // Unit: the real desktop draft entry must cover a full first page and the next one.
+  // The existing single-message test cannot catch lost pages or unbounded model calls.
+  it('summarizes the complete selected range in time order and merges the sections', async () => {
+    const range = { from: '2026-12-01T00:00:00Z', until: '2026-12-02T00:00:00Z' };
+    const messages = Array.from({ length: 81 }, (_, index) => ({
+      seq: String(index + 1), deleted: false, author: { name: 'Teammate' },
+      createdAt: new Date(Date.parse(range.from) + index * 60_000).toISOString(),
+      content: [{ type: 'text', text: `message ${index + 1} ${'a'.repeat(300)}` }],
+    }));
+    const request = vi.fn(async (path: string) => {
+      if (path === `${groupRoute}/materials`) return { materials: [], canManage: true };
+      const query = new URL(path, 'http://example.invalid').searchParams;
+      expect(query.get('from')).toBe(range.from);
+      expect(query.get('until')).toBe(range.until);
+      expect(query.get('all')).toBe('true');
+      return query.get('before') === '2' ? [messages[0]] : messages.slice(1).reverse();
+    });
+    const model = vi.fn(async (prompt: string) => JSON.stringify({
+      title: 'Project update', body: prompt.includes('Combine these') ? 'Merged note' : 'Section note',
+    }));
+    const materials = createProjectMaterialsApi(request as unknown as ChatRequest, () => true, () => true, model, () => true);
+    expect(await materials({ groupId, action: { type: 'draft', range } })).toEqual({
+      ok: true, draft: { title: 'Project update', body: 'Merged note' },
+      coverage: { first: messages[0]!.createdAt, last: messages[80]!.createdAt, messageCount: 81, selectedRange: true },
+    });
+    const prompts = model.mock.calls.map(([prompt]) => prompt);
+    expect(prompts[0]).toContain('message 1 ');
+    expect(prompts.at(-2)).toContain('message 81 ');
+    expect(prompts.at(-1)).toContain('Combine these');
+  });
+
+  it('rejects an oversized date range before dispatching a partial draft', async () => {
+    const model = vi.fn();
+    const request = vi.fn(async (path: string) => path.endsWith('/materials') ? { materials: [], canManage: true } : [{
+      deleted: false, author: { name: 'Teammate' }, createdAt: '2026-12-03T00:00:00Z',
+      content: [{ type: 'text', text: '字'.repeat(28_000) }],
+    }]);
+    const materials = createProjectMaterialsApi(request as unknown as ChatRequest, () => true, () => true, model, () => true);
+    const range = { from: '2026-12-03T00:00:00Z', until: '2026-12-04T00:00:00Z' };
+    expect(await materials({ groupId, action: { type: 'draft', range } })).toEqual({ ok: false, errorCode: 'DRAFT_RANGE_TOO_LARGE' });
+    expect(model).not.toHaveBeenCalled();
+  });
+
 });

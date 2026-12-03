@@ -99,6 +99,8 @@ WHERE m.group_id = sqlc.arg(group_id)
   AND (sqlc.arg(include_all)::boolean OR m.thread_root_id IS NOT DISTINCT FROM sqlc.narg(root_id)::uuid)
   AND (sqlc.narg(after_seq)::bigint IS NULL OR m.seq > sqlc.narg(after_seq)::bigint)
   AND (sqlc.narg(before_seq)::bigint IS NULL OR m.seq < sqlc.narg(before_seq)::bigint)
+  AND (sqlc.narg(from_time)::timestamptz IS NULL OR m.created_at >= sqlc.narg(from_time)::timestamptz)
+  AND (sqlc.narg(until_time)::timestamptz IS NULL OR m.created_at < sqlc.narg(until_time)::timestamptz)
 ORDER BY m.seq DESC LIMIT sqlc.arg(page_size);
 
 -- name: ListMessageChanges :many

@@ -3,7 +3,7 @@
 > **状态**：权威产品规则（authoritative）。本文保留早期本地群的分期说明；当前正式群已接入 Chat Server，手机包含直连和经电脑两条路径（第 8、10 节）。代码核对日期：2026-10-26；具体环境发布情况需单独验证。
 > **读取时机**：新增或修改伙伴群聊的数据、发言编排、群专线 Session、分工（负责人、安排、分工 Session、群工作目录）、群聊界面、手机端群聊（`bot-groups` 远程资源、群推送深链）或相关 IPC／远程资源前。
 
-AIbert 企业私有版的桌面群聊复用企业账号。群主生成邀请，同事入群后可以发文字消息、查看历史和群设置里的项目材料。群主可以管理 Markdown 材料，并按需让 AI 将近期群消息整理成待审阅草稿。草稿经群主保存后对群成员可见。部署与联调见 [AIbert 企业共享群聊](../../scripts/aibert-dev/README.md#企业共享群聊)。
+AIbert 企业私有版的桌面群聊使用企业账号，提供群成员邀请、跨设备历史和群聊标题栏的「项目空间」。项目空间承载分工看板、项目文件和纪要。权限、历史整理范围和部署入口统一记录在 [AIbert 企业共享群聊](../../scripts/aibert-dev/README.md#企业共享群聊)。
 > **适用路径**：`apps/desktop/src/main/maker-ipc/**/{botGroup,group,chat}*`、`apps/desktop/src/shared/**/botGroup*`、
 > `packages/maker-shared/src/**/{botGroup,chatReadReceipts}*`、`apps/desktop/src/main/localDb/**/botGroup*`、
 > `apps/desktop/src/renderer/features/bots/**/{BotGroup,botGroup,useBotGroup,ChatGroup,ChatInvite,ChatMessage,GroupMask,groupMask,useGroup,useChat}*`、

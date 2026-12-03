@@ -384,7 +384,7 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
     </>;
   } else if (page?.kind === 'materials') {
     body = <Suspense fallback={<Spinner size={16} />}>
-      <ChatGroupMaterials groupId={group.id} owner={me?.role === 'owner' && !group.archived} />
+      <ChatGroupMaterials groupId={group.id} allowRange={group.supportsProjectWorkspace} owner={me?.role === 'owner' && !group.archived} />
     </Suspense>;
   } else if (page?.kind === 'profile' && me) {
     body = <>

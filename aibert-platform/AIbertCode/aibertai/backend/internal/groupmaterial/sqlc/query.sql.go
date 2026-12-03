@@ -8,6 +8,8 @@ package sqlc
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createMaterial = `-- name: CreateMaterial :one
@@ -56,6 +58,34 @@ func (q *Queries) DeleteMaterial(ctx context.Context, arg DeleteMaterialParams) 
 	return err
 }
 
+const deleteWorkspaceFile = `-- name: DeleteWorkspaceFile :exec
+DELETE FROM project_chat_files WHERE group_id = $1 AND id = $2
+`
+
+type DeleteWorkspaceFileParams struct {
+	GroupID string
+	ID      string
+}
+
+func (q *Queries) DeleteWorkspaceFile(ctx context.Context, arg DeleteWorkspaceFileParams) error {
+	_, err := q.db.Exec(ctx, deleteWorkspaceFile, arg.GroupID, arg.ID)
+	return err
+}
+
+const deleteWorkspaceTask = `-- name: DeleteWorkspaceTask :exec
+DELETE FROM project_chat_tasks WHERE group_id = $1 AND id = $2
+`
+
+type DeleteWorkspaceTaskParams struct {
+	GroupID string
+	ID      string
+}
+
+func (q *Queries) DeleteWorkspaceTask(ctx context.Context, arg DeleteWorkspaceTaskParams) error {
+	_, err := q.db.Exec(ctx, deleteWorkspaceTask, arg.GroupID, arg.ID)
+	return err
+}
+
 const getMaterial = `-- name: GetMaterial :one
 SELECT p.id, p.group_id, p.title, p.body, p.revision, p.updated_at
 FROM project_chat_groups g
@@ -101,8 +131,131 @@ func (q *Queries) GetRevision(ctx context.Context, arg GetRevisionParams) (int64
 	return revision, err
 }
 
+const getWorkspaceFile = `-- name: GetWorkspaceFile :one
+SELECT id, group_id, name, size_bytes, uploaded_by, created_at FROM project_chat_files WHERE group_id = $1 AND id = $2
+`
+
+type GetWorkspaceFileParams struct {
+	GroupID string
+	ID      string
+}
+
+func (q *Queries) GetWorkspaceFile(ctx context.Context, arg GetWorkspaceFileParams) (ProjectChatFile, error) {
+	row := q.db.QueryRow(ctx, getWorkspaceFile, arg.GroupID, arg.ID)
+	var i ProjectChatFile
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Name,
+		&i.SizeBytes,
+		&i.UploadedBy,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getWorkspaceTask = `-- name: GetWorkspaceTask :one
+SELECT id, group_id, title, description, assignee_id, status, due_date, revision, updated_at FROM project_chat_tasks WHERE group_id = $1 AND id = $2
+`
+
+type GetWorkspaceTaskParams struct {
+	GroupID string
+	ID      string
+}
+
+func (q *Queries) GetWorkspaceTask(ctx context.Context, arg GetWorkspaceTaskParams) (ProjectChatTask, error) {
+	row := q.db.QueryRow(ctx, getWorkspaceTask, arg.GroupID, arg.ID)
+	var i ProjectChatTask
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Title,
+		&i.Description,
+		&i.AssigneeID,
+		&i.Status,
+		&i.DueDate,
+		&i.Revision,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const insertWorkspaceFile = `-- name: InsertWorkspaceFile :one
+INSERT INTO project_chat_files (id, group_id, name, size_bytes, uploaded_by)
+VALUES ($1, $2, $3, $4, $5) RETURNING id, group_id, name, size_bytes, uploaded_by, created_at
+`
+
+type InsertWorkspaceFileParams struct {
+	ID         string
+	GroupID    string
+	Name       string
+	SizeBytes  int64
+	UploadedBy *string
+}
+
+func (q *Queries) InsertWorkspaceFile(ctx context.Context, arg InsertWorkspaceFileParams) (ProjectChatFile, error) {
+	row := q.db.QueryRow(ctx, insertWorkspaceFile,
+		arg.ID,
+		arg.GroupID,
+		arg.Name,
+		arg.SizeBytes,
+		arg.UploadedBy,
+	)
+	var i ProjectChatFile
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Name,
+		&i.SizeBytes,
+		&i.UploadedBy,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const insertWorkspaceTask = `-- name: InsertWorkspaceTask :one
+INSERT INTO project_chat_tasks (id, group_id, title, description, assignee_id, status, due_date)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING id, group_id, title, description, assignee_id, status, due_date, revision, updated_at
+`
+
+type InsertWorkspaceTaskParams struct {
+	ID          string
+	GroupID     string
+	Title       string
+	Description string
+	AssigneeID  *string
+	Status      string
+	DueDate     pgtype.Date
+}
+
+func (q *Queries) InsertWorkspaceTask(ctx context.Context, arg InsertWorkspaceTaskParams) (ProjectChatTask, error) {
+	row := q.db.QueryRow(ctx, insertWorkspaceTask,
+		arg.ID,
+		arg.GroupID,
+		arg.Title,
+		arg.Description,
+		arg.AssigneeID,
+		arg.Status,
+		arg.DueDate,
+	)
+	var i ProjectChatTask
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Title,
+		&i.Description,
+		&i.AssigneeID,
+		&i.Status,
+		&i.DueDate,
+		&i.Revision,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const listPage = `-- name: ListPage :many
-SELECT (g.owner_id = $1)::boolean AS can_manage,
+SELECT (g.owner_id = $1 AND NOT g.archived)::boolean AS can_manage,
        coalesce(p.id::text, '')::text AS material_id,
        coalesce(p.title, '')::text AS title,
        coalesce(p.revision, 0)::bigint AS revision,
@@ -165,25 +318,143 @@ func (q *Queries) ListPage(ctx context.Context, arg ListPageParams) ([]ListPageR
 	return items, nil
 }
 
-const lockGroupOwner = `-- name: LockGroupOwner :one
-SELECT (g.owner_id = $1)::boolean AS can_manage
+const listWorkspaceFiles = `-- name: ListWorkspaceFiles :many
+SELECT id, group_id, name, size_bytes, uploaded_by, created_at FROM project_chat_files
+WHERE group_id = $1 AND id < $2::uuid
+ORDER BY id DESC LIMIT $3
+`
+
+type ListWorkspaceFilesParams struct {
+	GroupID   string
+	BeforeID  string
+	PageLimit int32
+}
+
+func (q *Queries) ListWorkspaceFiles(ctx context.Context, arg ListWorkspaceFilesParams) ([]ProjectChatFile, error) {
+	rows, err := q.db.Query(ctx, listWorkspaceFiles, arg.GroupID, arg.BeforeID, arg.PageLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ProjectChatFile{}
+	for rows.Next() {
+		var i ProjectChatFile
+		if err := rows.Scan(
+			&i.ID,
+			&i.GroupID,
+			&i.Name,
+			&i.SizeBytes,
+			&i.UploadedBy,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listWorkspaceTasks = `-- name: ListWorkspaceTasks :many
+SELECT id, group_id, title, description, assignee_id, status, due_date, revision, updated_at FROM project_chat_tasks
+WHERE group_id = $1 AND id < $2::uuid
+  AND (NOT $3::boolean OR assignee_id IS NOT DISTINCT FROM $4::uuid)
+ORDER BY id DESC LIMIT $5
+`
+
+type ListWorkspaceTasksParams struct {
+	GroupID        string
+	BeforeID       string
+	FilterAssignee bool
+	AssigneeID     *string
+	PageLimit      int32
+}
+
+func (q *Queries) ListWorkspaceTasks(ctx context.Context, arg ListWorkspaceTasksParams) ([]ProjectChatTask, error) {
+	rows, err := q.db.Query(ctx, listWorkspaceTasks,
+		arg.GroupID,
+		arg.BeforeID,
+		arg.FilterAssignee,
+		arg.AssigneeID,
+		arg.PageLimit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ProjectChatTask{}
+	for rows.Next() {
+		var i ProjectChatTask
+		if err := rows.Scan(
+			&i.ID,
+			&i.GroupID,
+			&i.Title,
+			&i.Description,
+			&i.AssigneeID,
+			&i.Status,
+			&i.DueDate,
+			&i.Revision,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const lockWorkspaceGroup = `-- name: LockWorkspaceGroup :one
+SELECT g.id
 FROM project_chat_groups g
-JOIN project_chat_members m ON m.group_id = g.id AND m.user_id = $1
+JOIN project_chat_members m ON m.group_id = g.id
 JOIN users u ON u.id = m.user_id AND u.status = 'active' AND u.deleted_at IS NULL
-WHERE g.id = $2
+WHERE g.id = $1 AND m.user_id = $2
 FOR UPDATE OF g
 `
 
-type LockGroupOwnerParams struct {
-	UserID  string
+type LockWorkspaceGroupParams struct {
 	GroupID string
+	UserID  string
 }
 
-func (q *Queries) LockGroupOwner(ctx context.Context, arg LockGroupOwnerParams) (bool, error) {
-	row := q.db.QueryRow(ctx, lockGroupOwner, arg.UserID, arg.GroupID)
-	var can_manage bool
-	err := row.Scan(&can_manage)
-	return can_manage, err
+func (q *Queries) LockWorkspaceGroup(ctx context.Context, arg LockWorkspaceGroupParams) (string, error) {
+	row := q.db.QueryRow(ctx, lockWorkspaceGroup, arg.GroupID, arg.UserID)
+	var id string
+	err := row.Scan(&id)
+	return id, err
+}
+
+const moveWorkspaceTask = `-- name: MoveWorkspaceTask :one
+UPDATE project_chat_tasks SET status = $1, revision = revision + 1, updated_at = now()
+WHERE group_id = $2 AND id = $3 RETURNING id, group_id, title, description, assignee_id, status, due_date, revision, updated_at
+`
+
+type MoveWorkspaceTaskParams struct {
+	Status  string
+	GroupID string
+	ID      string
+}
+
+func (q *Queries) MoveWorkspaceTask(ctx context.Context, arg MoveWorkspaceTaskParams) (ProjectChatTask, error) {
+	row := q.db.QueryRow(ctx, moveWorkspaceTask, arg.Status, arg.GroupID, arg.ID)
+	var i ProjectChatTask
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Title,
+		&i.Description,
+		&i.AssigneeID,
+		&i.Status,
+		&i.DueDate,
+		&i.Revision,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const updateMaterial = `-- name: UpdateMaterial :one
@@ -215,5 +486,92 @@ func (q *Queries) UpdateMaterial(ctx context.Context, arg UpdateMaterialParams) 
 		&i.Revision,
 		&i.UpdatedAt,
 	)
+	return i, err
+}
+
+const updateWorkspaceTask = `-- name: UpdateWorkspaceTask :one
+UPDATE project_chat_tasks SET title = $1, description = $2,
+    assignee_id = $3, status = $4, due_date = $5,
+    revision = revision + 1, updated_at = now()
+WHERE group_id = $6 AND id = $7 RETURNING id, group_id, title, description, assignee_id, status, due_date, revision, updated_at
+`
+
+type UpdateWorkspaceTaskParams struct {
+	Title       string
+	Description string
+	AssigneeID  *string
+	Status      string
+	DueDate     pgtype.Date
+	GroupID     string
+	ID          string
+}
+
+func (q *Queries) UpdateWorkspaceTask(ctx context.Context, arg UpdateWorkspaceTaskParams) (ProjectChatTask, error) {
+	row := q.db.QueryRow(ctx, updateWorkspaceTask,
+		arg.Title,
+		arg.Description,
+		arg.AssigneeID,
+		arg.Status,
+		arg.DueDate,
+		arg.GroupID,
+		arg.ID,
+	)
+	var i ProjectChatTask
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.Title,
+		&i.Description,
+		&i.AssigneeID,
+		&i.Status,
+		&i.DueDate,
+		&i.Revision,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const validWorkspaceAssignee = `-- name: ValidWorkspaceAssignee :one
+SELECT EXISTS (
+    SELECT FROM project_chat_members m
+    JOIN users u ON u.id = m.user_id AND u.status = 'active' AND u.deleted_at IS NULL
+    WHERE m.group_id = $1 AND m.user_id = $2
+)::boolean
+`
+
+type ValidWorkspaceAssigneeParams struct {
+	GroupID string
+	UserID  string
+}
+
+func (q *Queries) ValidWorkspaceAssignee(ctx context.Context, arg ValidWorkspaceAssigneeParams) (bool, error) {
+	row := q.db.QueryRow(ctx, validWorkspaceAssignee, arg.GroupID, arg.UserID)
+	var column_1 bool
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const workspaceAccess = `-- name: WorkspaceAccess :one
+SELECT (g.owner_id = m.user_id)::boolean AS is_owner, g.archived
+FROM project_chat_groups g
+JOIN project_chat_members m ON m.group_id = g.id
+JOIN users u ON u.id = m.user_id AND u.status = 'active' AND u.deleted_at IS NULL
+WHERE g.id = $1 AND m.user_id = $2
+`
+
+type WorkspaceAccessParams struct {
+	GroupID string
+	UserID  string
+}
+
+type WorkspaceAccessRow struct {
+	IsOwner  bool
+	Archived bool
+}
+
+func (q *Queries) WorkspaceAccess(ctx context.Context, arg WorkspaceAccessParams) (WorkspaceAccessRow, error) {
+	row := q.db.QueryRow(ctx, workspaceAccess, arg.GroupID, arg.UserID)
+	var i WorkspaceAccessRow
+	err := row.Scan(&i.IsOwner, &i.Archived)
 	return i, err
 }

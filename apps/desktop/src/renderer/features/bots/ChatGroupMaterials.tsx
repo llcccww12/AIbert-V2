@@ -13,6 +13,7 @@ import {
   PROJECT_MATERIAL_BODY_MAX_BYTES,
   PROJECT_MATERIAL_TITLE_MAX,
   type ChatServerApi,
+  type ProjectDraftRange,
   type ProjectMaterial,
   type ProjectMaterialsResult,
 } from '../../../shared/botGroupChat';
@@ -31,20 +32,41 @@ const noExternalImage = () => null;
 
 function failureKey({ code, operation }: Failure) {
   if (code === 'REVISION_CONFLICT') return groupMaterialsKey('conflict');
+  if (code === 'DRAFT_RANGE_TOO_LARGE') return groupMaterialsKey('rangeTooLarge');
   if (code === 'NO_MESSAGES') return 'bots.groupChat.timeline.emptyTitle';
   if (code && AUTHORIZATION_ERRORS.has(code)) return chatErrorKey(code === 'PERMISSION_DENIED' ? 'FORBIDDEN' : code);
   return groupMaterialsKey(operation === 'create' || operation === 'update' ? 'saveError' : `${operation}Error`);
 }
 
-type MaterialsProps = { groupId: string; owner: boolean };
+type MaterialsProps = { groupId: string; owner: boolean; allowRange?: boolean };
+
+function localDateTime(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function initialRange() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date((Math.floor(now.getTime() / 60_000) + 1) * 60_000);
+  return { start: localDateTime(start), end: localDateTime(end) };
+}
+
+function draftRange(first: string, last: string): ProjectDraftRange | undefined {
+  const from = new Date(first);
+  const until = new Date(last);
+  const duration = until.getTime() - from.getTime();
+  if (!(duration > 0 && duration <= 30 * 86_400_000)) return;
+  return { from: from.toISOString(), until: until.toISOString() };
+}
 
 export function ChatGroupMaterials(props: MaterialsProps) {
   const scope = useSyncExternalStore(subscribeDataOwnerGeneration, getDataOwnerGeneration);
   return <GroupMaterialsPanel key={`${scope.dataOwnerId}:${scope.generation}:${props.groupId}`} {...props} />;
 }
 
-function GroupMaterialsPanel({ groupId, owner }: MaterialsProps) {
-  const { t } = useTranslation();
+function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n?.resolvedLanguage ?? i18n?.language;
   const { confirm } = useConfirmDialog();
   const [materials, setMaterials] = useState<MaterialSummary[] | null>(null);
   const [nextCursor, setNextCursor] = useState<string>();
@@ -52,6 +74,8 @@ function GroupMaterialsPanel({ groupId, owner }: MaterialsProps) {
   const [view, setView] = useState<View>({ kind: 'list' });
   const [pending, setPending] = useState<Action['type'] | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
+  const [times, setTimes] = useState(initialRange);
+  const range = allowRange ? draftRange(times.start, times.end) : undefined;
   const requesting = useRef(false);
   const mounted = useRef(false);
   const canManage = owner && serverAllowsManage;
@@ -150,11 +174,23 @@ function GroupMaterialsPanel({ groupId, owner }: MaterialsProps) {
     setFailure(null);
     setView({ kind: 'edit', title, body, original });
   };
-  const draft = () => run({ type: 'draft' }, result => {
-    if (!result.draft) return false;
-    edit(result.draft);
-    return true;
-  });
+  const draft = () => {
+    if (allowRange && !range) return;
+    void run({ type: 'draft', range }, result => {
+      if (!result.draft) return false;
+      const coverage = result.coverage;
+      if (!coverage) {
+        edit(result.draft);
+        return true;
+      }
+      const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+      const source = t(groupMaterialsKey(coverage.selectedRange ? 'rangeCoverage' : 'latestCoverage'), {
+        count: coverage.messageCount, from: date.format(new Date(coverage.first)), to: date.format(new Date(coverage.last)),
+      });
+      edit({ ...result.draft, body: `${result.draft.body}\n\n> ${source}` });
+      return true;
+    });
+  };
 
   const notice = failure && <SettingsNotice tone="error"
     action={failure.operation === 'list' ? <Button size="sm" variant="secondary" onClick={() => void load()}>{t('commonUi.retry')}</Button> : undefined}>
@@ -201,12 +237,21 @@ function GroupMaterialsPanel({ groupId, owner }: MaterialsProps) {
 
   return <div className="flex min-w-0 flex-col gap-3">
     {notice}
-    {canManage && <div className="flex flex-wrap gap-2">
-      <Button variant="cta" size="sm" disabled={pending !== null} onClick={() => edit({ title: '', body: '' })}>
-        <Plus size={14} aria-hidden />{t(groupMaterialsKey('add'))}
-      </Button>
-      <Button variant="secondary" size="sm" disabled={pending !== null} loading={pending === 'draft'}
-        onClick={() => void draft()}>{t(groupMaterialsKey('draft'))}</Button>
+    {canManage && <div className="flex flex-col gap-2">
+      {allowRange && <div className="grid gap-2 sm:grid-cols-2">
+        <FormField label={t(groupMaterialsKey('rangeStart'))}>{props => <Input {...props} type="datetime-local" lang={locale} value={times.start}
+          disabled={pending !== null} onChange={start => setTimes(previous => ({ ...previous, start }))} />}</FormField>
+        <FormField label={t(groupMaterialsKey('rangeEnd'))} error={!range ? t(groupMaterialsKey('invalidRange')) : undefined}>{props =>
+          <Input {...props} type="datetime-local" lang={locale} value={times.end}
+            disabled={pending !== null} onChange={end => setTimes(previous => ({ ...previous, end }))} />}</FormField>
+      </div>}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="cta" size="sm" disabled={pending !== null} onClick={() => edit({ title: '', body: '' })}>
+          <Plus size={14} aria-hidden />{t(groupMaterialsKey('add'))}
+        </Button>
+        <Button variant="secondary" size="sm" disabled={pending !== null || (allowRange && !range)} loading={pending === 'draft'}
+          onClick={draft}>{t(groupMaterialsKey('draft'))}</Button>
+      </div>
     </div>}
     {pending === 'list' || pending === 'get' ? <div className="flex justify-center py-4" role="status">
       <Spinner size={16} /><span className="sr-only">{t(groupMaterialsKey('loading'))}</span>

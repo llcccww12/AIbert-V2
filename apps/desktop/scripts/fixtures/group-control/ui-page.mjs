@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { projectSpaceSample } from './project-space-sample.mjs';
 
 const members = [
   { botId: 'a', name: 'Aster' },
@@ -31,6 +32,8 @@ export default {
     'src/renderer/voice-input/workletUrl': 'export function getVoiceInputWorkletUrl() { return ""; }',
     // The file preview pulls in pdf.js' and draw.io's workers through Vite's ?url, which the single-page builder does not implement; no group case opens a file.
     'src/renderer/features/cc-agent/workdir-browse/FileBodyView': 'export const FileBodyView = () => null;',
+    // The AIbert portrait picker uses a branding-dependent photo glob. No case changes portraits.
+    'src/renderer/features/bots/BotPortraitPicker': 'export const BOT_PORTRAIT_COUNT = 1; export const BotPortraitPicker = () => null; export const galleryPortrait = async () => "";',
   },
   entry: './group-control-fixture.tsx',
   viewport: { width: 1280, height: 800 },
@@ -161,6 +164,15 @@ export default {
       about: 'Group settings retain reply mode and project folder',
       data: { ...base, arrangement: 'running', settings: true },
     },
+    'project-space-owner': {
+      about: 'The owner can manage tasks, upload project files, and choose a date range for meeting notes.',
+      data: { ...base, projectWorkspace: true, materialRole: 'owner' },
+    },
+    'project-space-member': {
+      about: 'At narrow width a member sees their assignment, updates its status, and can only download files.',
+      viewport: { width: 520, height: 640 },
+      data: { ...base, sidebar: false, projectWorkspace: true, materialRole: 'member' },
+    },
     'project-materials-owner': {
       about: 'The human group owner sees shared materials and can review an editable chat draft',
       data: { ...base, arrangement: 'running', settings: true, materialRole: 'owner' },
@@ -226,6 +238,59 @@ export default {
   },
   async check(page, ui) {
     const definition = this.cases[ui.case];
+    if (definition.data?.projectWorkspace) {
+      const label = key => ui.t(`bots.groupChat.workspace.${key}`);
+      const sample = projectSpaceSample(ui.locale);
+      const owner = definition.data.materialRole === 'owner';
+      await page.getByRole('button', { name: await label('title') }).click();
+      const dialog = page.getByRole('dialog', { name: await label('title') });
+      await dialog.getByRole('heading', { name: sample.doing }).waitFor();
+      const activeTask = dialog.getByRole('region', { name: await label('doing') });
+      await activeTask.getByText(await ui.t('bots.groupChat.server.settings.you'), { exact: true }).waitFor();
+      assert.equal(await activeTask.locator('time').textContent(), new Intl.DateTimeFormat(ui.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date('2026-12-15')));
+      assert.equal(await dialog.getByRole('button', { name: await label('addTask') }).count(), owner ? 1 : 0);
+      await dialog.getByText(sample.name, { exact: true }).waitFor();
+      // The old task cards had different footer positions when only one card had a description.
+      if (owner && await page.evaluate(() => innerWidth >= 768)) {
+        const rects = await dialog.getByRole('article').evaluateAll(cards =>
+          cards.map(card => { const { top, bottom } = card.getBoundingClientRect(); return { top, bottom }; }));
+        assert.equal(rects.length, 3);
+        assert.ok(rects.every(rect => Math.abs(rect.top - rects[0].top) <= 1 && Math.abs(rect.bottom - rects[0].bottom) <= 1), 'summary cards align across all three lanes');
+      }
+      await ui.capture('task-board');
+      const more = await ui.t('bots.list.moreActions', { name: sample.doing });
+      await activeTask.getByRole('button', { name: more }).click();
+      const menu = page.getByRole('menu');
+      await menu.getByRole('menuitemradio', { name: await label('doing'), exact: true }).waitFor();
+      assert.equal(await menu.getByRole('menuitem', { name: await label('edit'), exact: true }).count(), owner ? 1 : 0);
+      assert.equal(await menu.getByRole('menuitem', { name: await label('remove'), exact: true }).count(), owner ? 1 : 0);
+      if (owner) await page.keyboard.press('Escape');
+      else {
+        await menu.getByRole('menuitemradio', { name: await label('done'), exact: true }).click();
+        await dialog.getByRole('region', { name: await label('done') }).getByRole('heading', { name: sample.doing }).waitFor();
+      }
+      await dialog.getByRole('button', { name: sample.doing, exact: true }).click();
+      await dialog.getByRole('article').getByText(sample.description, { exact: true }).waitFor();
+      await dialog.getByRole('button', { name: await label('tasks'), exact: true }).click();
+      await dialog.getByRole('tab', { name: await label('files') }).click();
+      await dialog.getByText(sample.spreadsheet).waitFor();
+      assert.equal(await dialog.getByRole('button', { name: await label('upload') }).count(), owner ? 1 : 0);
+      if (owner) {
+        await dialog.getByRole('button', { name: await label('upload') }).click();
+        await dialog.getByText(sample.report).waitFor();
+      }
+      await ui.capture('project-files');
+      if (owner) {
+        await dialog.getByRole('tab', { name: await label('notes') }).click();
+        await dialog.getByLabel(await ui.t('bots.groupChat.materials.rangeStart')).waitFor();
+        const notes = dialog.getByRole('button', { name: sample.notes });
+        await notes.waitFor();
+        await ui.capture('meeting-notes');
+        await notes.click();
+        await dialog.getByRole('tabpanel', { name: await label('notes') }).getByText(sample.description, { exact: true }).waitFor();
+      }
+      return;
+    }
     if (definition.data?.materialRole) {
       const dialog = page.getByRole('dialog');
       const title = await ui.t('bots.groupChat.materials.title');

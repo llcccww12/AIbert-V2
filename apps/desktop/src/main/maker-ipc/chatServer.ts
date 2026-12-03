@@ -35,6 +35,7 @@ import { CHAT_AUTH_RETRY_MS, CHAT_REFRESHABLE_ERROR_CODES, ChatResponseError, LO
 import { chatInviteShareBase, createChatInviteShare, notifyChatInviteRevoked, resolveChatInviteShare } from './chatInviteShares.js';
 import { createChatMedia } from './chatServerMedia.js';
 import { createProjectMaterialsApi } from './chatProjectMaterials.js';
+import { createProjectWorkspaceApi } from './chatProjectWorkspace.js';
 import { chatServerWorkspaces } from './chatServerWorkspaces.js';
 import { ownerScopedUserDataPath } from '../appSessionState.js';
 import { onProjectCatalogChanged } from '../projectCatalogEvents.js';
@@ -268,6 +269,8 @@ export function withChatServer(local: BotGroupChatService, deps: BotGroupChatSer
   const forInput = (input: unknown) => forGroup(input && typeof input === 'object' && 'groupId' in input ? input.groupId : undefined);
   return {
     get chatServer() { return service().chatServer; },
+    projectWorkspace: (input, parent) => service().projectWorkspace?.(input, parent)
+      ?? Promise.resolve({ ok: false, errorCode: 'UNSUPPORTED_CAPABILITY' }),
     listGroups: async () => {
       const selected = service();
       if (!privateShared()) return selected.listGroups();
@@ -441,6 +444,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   /** The server keeps a group's shared GitHub project (capability groupProject). */
   let supportsGroupProject = false;
   let supportsProjectMaterials = false;
+  let supportsProjectWorkspace = false;
   /** The group's repository may be on another git host (GitLab, CNB, ...), not only GitHub. */
   let supportsGroupProjectGit = false;
   /** A reply's @ wakes the teammates it names (capability groupTeammateMentions). */
@@ -1133,6 +1137,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       singleSpeaker = me.capabilities?.groupSingleSpeaker === 1;
       supportsGroupProject = (me.capabilities as { groupProject?: number } | undefined)?.groupProject === 1;
       supportsProjectMaterials = me.capabilities?.projectMaterials === 1;
+      supportsProjectWorkspace = Boolean(config.privateOrigin && me.capabilities?.projectWorkspace === 1);
       supportsGroupProjectGit = supportsGroupProject && (me.capabilities as { groupProjectGit?: number } | undefined)?.groupProjectGit === 1;
       supportsTeammateMentions = (me.capabilities as { groupTeammateMentions?: number } | undefined)?.groupTeammateMentions === 1;
       assistantActorId = groupAssistantId(me);
@@ -2503,6 +2508,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
         archived: s.room.archived, lastMessageAt: projected.lastMessage?.createdAt ?? 0 }),
       projectDir: folder.dir, ...(folder.dir && folder.auto ? { projectDirAuto: true } : {}),
       ...(!direct && supportsProjectMaterials ? { supportsProjectMaterials: true } : {}),
+      ...(!direct && supportsProjectWorkspace ? { supportsProjectWorkspace: true } : {}),
       ...(!direct && config.privateOrigin ? { projectChatTextOnly: true } : {}),
       ...(!direct && supportsGroupProject ? { supportsGroupProject: true, project: readGroupRepository(s.room.project), ...(supportsGroupProjectGit ? { supportsGroupProjectGit: true } : {}) } : {}),
       // Only servers that tell a 分工 from a queue (kind) can hand one on by itself.
@@ -2822,8 +2828,12 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   }
   const postedThreads = new Map<string, ThreadPost>();
   const commitThreadPost = (post: ThreadPost) => { post.prepared?.commit(); post.prepared = undefined; };
+  const projectSpaceLifetime = new AbortController();
+  const draftProjectMaterial = deps.draftProjectMaterial;
   const chatServer: ChatServerApi = {
-    projectMaterials: createProjectMaterialsApi(api, () => supportsProjectMaterials, current, deps.draftProjectMaterial),
+    projectMaterials: createProjectMaterialsApi(api, () => supportsProjectMaterials, current,
+      draftProjectMaterial && ((prompt, signal) => draftProjectMaterial(prompt, AbortSignal.any([signal, projectSpaceLifetime.signal]))),
+      () => supportsProjectWorkspace),
     mask: input => result(async () => {
       await register('foreground');
       if (!supportsMaskHistory || (input.action && !personalMask)) throw new Error('UNSUPPORTED_OPERATION');
@@ -3338,8 +3348,13 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   // A lost controller ACK must not consume the phone upload or submit the same message twice.
   const pendingSends = new Map<string, ReturnType<BotGroupChatService['sendMessage']>>();
   const sendReceipts = new Map<string, Awaited<ReturnType<BotGroupChatService['sendMessage']>>>();
+  const projectWorkspace = createProjectWorkspaceApi({
+    request: api, privateOrigin: config.privateOrigin, privateBaseUrl: config.baseUrl,
+    token: privateToken, current, available: () => supportsProjectWorkspace, scopeSignal: projectSpaceLifetime.signal,
+  });
   return {
     chatServer,
+    projectWorkspace,
     refreshPendingInteraction: local.refreshPendingInteraction,
     listGroups: () => safe(async () => {
       backgroundGate.check();
@@ -3507,6 +3522,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       unsubscribeProfiles();
       unsubscribeProjects();
       disposed = true;
+      projectSpaceLifetime.abort();
       for (const finish of createWaits) finish();
       incompleteDetails.clear();
       threads.dispose(); threadIndexCache.dispose(); threadIndexRevisions.clear(); mentionThreadMessages.clear(); backfilledThreadMessages.clear(); threadBackfillState.clear();

@@ -31,7 +31,7 @@ func TestPrivateProjectChatRoutes(t *testing.T) {
 		}
 	}
 	router := chi.NewRouter()
-	registerProjectChat(router, pool, identity.NewService(pool, nil, "https://project.example.test"))
+	registerProjectChat(router, pool, identity.NewService(pool, nil, "https://project.example.test"), nil)
 	call := func(method, path, who string, body any, code int) *httptest.ResponseRecorder {
 		t.Helper()
 		data, err := json.Marshal(body)

@@ -56,7 +56,7 @@ type member struct {
 func (s *service) me(r *http.Request, user identity.User) (any, error) {
 	principal, _ := identity.PrincipalFromContext(r.Context())
 	return map[string]any{"actor": actor{user.ID, "human", user.ID, user.Name},
-		"deviceId": principal.MachineID, "capabilities": map[string]int{"projectMaterials": 1, "independentReplies": 1}}, nil
+		"deviceId": principal.MachineID, "capabilities": map[string]int{"projectMaterials": 1, "projectWorkspace": 1, "independentReplies": 1}}, nil
 }
 
 func (s *service) actors(r *http.Request, user identity.User) (any, error) {

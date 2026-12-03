@@ -68,9 +68,9 @@ func messageByID(ctx context.Context, q *sqlc.Queries, groupID, id string) (mess
 	return messageFromRow(row.ProjectChatMessage, row.ReplyCount)
 }
 
-func pageMessages(ctx context.Context, q *sqlc.Queries, groupID string, n int, root *string, all bool, after, before *int64) ([]message, error) {
+func pageMessages(ctx context.Context, q *sqlc.Queries, groupID string, n int, root *string, all bool, after, before *int64, from, until *time.Time) ([]message, error) {
 	rows, err := q.ListMessages(ctx, sqlc.ListMessagesParams{
-		GroupID: groupID, IncludeAll: all, RootID: root, AfterSeq: after, BeforeSeq: before, PageSize: int32(n),
+		GroupID: groupID, IncludeAll: all, RootID: root, AfterSeq: after, BeforeSeq: before, FromTime: from, UntilTime: until, PageSize: int32(n),
 	})
 	if err != nil {
 		return nil, err
@@ -113,7 +113,7 @@ func (s *service) snapshot(r *http.Request, user identity.User) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	messages, err := pageMessages(ctx, q, g.ID, 100, nil, false, nil, nil)
+	messages, err := pageMessages(ctx, q, g.ID, 100, nil, false, nil, nil, nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +156,16 @@ func (s *service) messages(r *http.Request, user identity.User) (any, error) {
 	if _, err := roomFor(ctx, q, roomID(r), user.ID, false); err != nil {
 		return nil, err
 	}
-	return pageMessages(ctx, q, roomID(r), n, root, query.Get("all") == "true", after, before)
+	var from, until *time.Time
+	if query.Has("from") || query.Has("until") {
+		first, firstErr := time.Parse(time.RFC3339Nano, query.Get("from"))
+		last, lastErr := time.Parse(time.RFC3339Nano, query.Get("until"))
+		if firstErr != nil || lastErr != nil || !first.Before(last) || last.Sub(first) > 31*24*time.Hour {
+			return nil, invalid
+		}
+		from, until = &first, &last
+	}
+	return pageMessages(ctx, q, roomID(r), n, root, query.Get("all") == "true", after, before, from, until)
 }
 
 func (s *service) message(r *http.Request, user identity.User) (any, error) {

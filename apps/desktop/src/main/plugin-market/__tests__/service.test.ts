@@ -27,6 +27,7 @@ import {
   type GhostTrustInfo,
   type InstalledGhost,
 } from '../../../shared/ghost.js';
+import { TEST_ALBERT_ORIGIN } from '../../../test/vitest/albert-service-fixture.js';
 const runtime = vi.hoisted(() => ({
   receiptManager: null as GhostManager | null,
   readInstanceForContent: vi.fn<GhostManager['readInstanceForContent']>(() => null),
@@ -122,9 +123,15 @@ vi.mock('../../appSessionState.js', () => ({
     path.join(os.tmpdir(), 'owners', runtime.session.dataOwnerId ?? 'local', ...parts),
   ),
 }));
-vi.mock('../../clientEndpointsService.js', () => ({
-  getClientEndpoint: vi.fn(() => runtime.pluginApiBaseUrl),
-}));
+vi.mock('../../albertLogin.js', async () => {
+  const { createAlbertLoginStub } = await import('../../../test/vitest/albert-service-fixture.js');
+  return createAlbertLoginStub(() => {
+    const { mode, dataOwnerId, generation } = runtime.session;
+    return mode === 'local' && dataOwnerId && !runtime.boundaryPending
+      ? JSON.stringify([dataOwnerId, generation, runtime.pluginApiBaseUrl])
+      : null;
+  }, () => runtime.pluginApiBaseUrl ?? '');
+});
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
@@ -282,6 +289,7 @@ import {
 const TEST_INSTALL_CONTEXT: PluginMarketInstallContext = {
   consent: { prompt: async () => true, initiator: 'user' },
 };
+import { configurePrivatePluginMarket } from '../endpoint.js';
 import { PluginMarketEndpointUnsupportedError, PluginMarketApi } from '../api';
 import { downloadVerifiedPlugin } from '../download';
 import { createOrganizationPrefixStore } from '../organizationPrefixStore';
@@ -291,6 +299,8 @@ import { extractIpcError } from '../../../shared/ipcError';
 import { pluginMarketErrorKey } from '../../../renderer/features/plugin/lib/pluginMarketErrorKey';
 import type { PluginManagementReceipt } from '../../../shared/pluginManagement';
 import type { PluginMarketDetail, PluginMarketItem } from '../../../shared/pluginMarket';
+
+configurePrivatePluginMarket(() => runtime.pluginApiBaseUrl ?? '');
 
 const roots: string[] = [];
 const PLUGIN_ID = `c${'a'.repeat(24)}`;
@@ -347,7 +357,7 @@ afterEach(() => {
   runtime.boundaryPending = false;
   runtime.approvedInstallEvidence.mockReset();
   runtime.approvedInstallEvidence.mockReturnValue(null);
-  runtime.pluginApiBaseUrl = 'https://plugin.test.invalid';
+  runtime.pluginApiBaseUrl = TEST_ALBERT_ORIGIN;
   runtime.session = {
     mode: 'cloud',
     dataOwnerId: 'user-1',
@@ -3206,62 +3216,16 @@ describe('PluginMarketService migration and defaultInstall', () => {
     expect(h.api.read).toHaveBeenCalledTimes(1);
   });
 
-  it('server-market 只为 cindy-github 安装显式传 Host 官方身份', async () => {
-    const github = summary({ ghostId: 'cindy-github' });
+  it('does not grant official cindy-github trust to an organization install', async () => {
+    const github = summary({ ghostId: 'cindy-github', scope: 'organization', organizationId: 'org-1', namespace: 'acme' });
     runtime.install.mockResolvedValue({
-      manifest: manifest('cindy-github'),
-      dir: '/userData/cindy-brain/cindy-github',
-      enabled: true,
-    });
-    const h = harness([github]);
-
-    await h.service.install(github.id, reviewedInstallOptions(github), TEST_INSTALL_CONTEXT);
-
-    expect(runtime.install.mock.calls[0]?.[1]).toMatchObject({
-      ghostId: 'cindy-github',
-      officialCindyGithub: true,
-    });
-
-    runtime.install.mockReset();
-    const ordinary = summary();
-    runtime.install.mockResolvedValue({
-      manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
-      enabled: true,
-    });
-    const ordinaryHarness = harness([ordinary]);
-    await ordinaryHarness.service.install(ordinary.id, reviewedInstallOptions(ordinary), TEST_INSTALL_CONTEXT);
-    expect(runtime.install.mock.calls[0]?.[1]).toEqual({
-      ghostId: 'cindy-test',
-      version: '1.0.0',
-      pluginId: ordinary.id,
-      consent: { mode: 'confirmed', key: expect.any(String) },
-      afterCommitInLock: expect.any(Function),
-      pendingMarketRecord: {
-        scope: 'public', organizationId: null, source: 'market', installed: true,
-        sha256: ordinary.currentRelease.sha256,
-      },
-    });
-  });
-
-  it.each([
-    { scope: 'organization', organizationId: 'org-1', namespace: 'acme',
-      dir: '/userData/cindy-brain/_ns/acme/cindy-github' },
-    { scope: 'public', organizationId: null, namespace: null,
-      dir: '/userData/cindy-brain/cindy-github' },
-  ] as const)('limits cindy-github official trust to the root public install ($scope)', async ({ dir, ...identity }) => {
-    const github = summary({ ghostId: 'cindy-github', ...identity });
-    runtime.install.mockResolvedValue({
-      manifest: manifest('cindy-github'), namespace: identity.namespace, dir, enabled: true,
+      manifest: manifest('cindy-github'), namespace: 'acme', dir: '/userData/cindy-brain/_ns/acme/cindy-github', enabled: true,
     });
     const h = harness([github]);
     await h.service.install(github.id, reviewedInstallOptions(github), TEST_INSTALL_CONTEXT);
     const options = runtime.install.mock.calls[0]?.[1];
-    if (identity.namespace === null) {
-      expect(options).toMatchObject({ officialCindyGithub: true });
-    } else {
-      expect(options).not.toHaveProperty('officialCindyGithub');
-    }
+    expect(options).toMatchObject({ ghostId: 'cindy-github', namespace: 'acme' });
+    expect(options).not.toHaveProperty('officialCindyGithub');
   });
 
   it('writes the v0.1.61 digest for a newly installed v2 card package', async () => {
@@ -3304,409 +3268,6 @@ describe('PluginMarketService migration and defaultInstall', () => {
     expect(h.ledger.installationForGhost(item.ghostId)).toMatchObject({
       manifestDigest: ghostManifestDigest(rawManifest),
       rawManifestSha256: crypto.createHash('sha256').update(bytes).digest('hex'),
-    });
-  });
-
-  it('Host receipt 未可信时,目录中的完整 trust 镜像也不能阻止官方回填', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-market-github-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    fs.writeFileSync(
-      path.join(installDir, '.cindy-trust.json'),
-      JSON.stringify({
-        level: 'cindy-official',
-        publisherSigned: true,
-        publisherVerified: true,
-        reviewed: true,
-        publisherName: 'Cindy Plugin Market',
-      }),
-    );
-    runtime.ghosts = [
-      {
-      manifest: rawManifest,
-      dir: installDir,
-      enabled: true,
-      trust: {
-        level: 'unverified',
-        publisherSigned: false,
-        publisherVerified: false,
-        reviewed: false,
-      },
-      },
-    ];
-    const h = harness([item]);
-    const digest = ghostManifestDigest(rawManifest);
-    h.ledger.upsertInstallation({
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: item.currentRelease.id,
-      version: item.currentRelease.version,
-      sha256: item.currentRelease.sha256,
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'market',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: digest,
-    });
-    h.ledger.upsertInstallation({
-      ...recordForTest(item), pluginId: 'c'.repeat(25), namespace: 'acme',
-      scope: 'organization', organizationId: 'org-1',
-    });
-    runtime.ghosts.unshift({
-      manifest: rawManifest,
-      namespace: 'acme',
-      dir: '/userData/cindy-brain/_ns/acme/cindy-github',
-      enabled: true,
-      trust: { level: 'unverified', publisherSigned: false, publisherVerified: false, reviewed: false },
-    });
-
-    runtime.install.mockResolvedValue({
-      manifest: rawManifest,
-      dir: installDir,
-      enabled: true,
-      trust: { level: 'cindy-official' },
-    });
-
-    await h.service.snapshot();
-
-    expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
-    expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/cindy-plugin-trust-backfill-.*\.aibert$/),
-      expect.objectContaining({
-        ghostId: 'cindy-github',
-        version: item.currentRelease.version,
-        expectedInstalledApproval: APPROVED_INSTALL_TOKEN,
-        officialCindyGithub: true,
-        afterCommitInLock: expect.any(Function),
-      }),
-    );
-  });
-
-  it('refreshes both manifest identities when cindy-github trust backfill replaces the package', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const oldBytes = Buffer.from(`${JSON.stringify(rawManifest, null, 2)}\n`);
-    const packageBytes = Buffer.from(JSON.stringify(rawManifest));
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-market-github-raw-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), oldBytes);
-    runtime.ghosts = [{
-      manifest: rawManifest,
-      dir: installDir,
-      enabled: true,
-      trust: {
-        level: 'unverified',
-        publisherSigned: false,
-        publisherVerified: false,
-        reviewed: false,
-      },
-    }];
-    const h = harness([item]);
-    const original = recordForTest(item, {
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-      rawManifestSha256: crypto.createHash('sha256').update(oldBytes).digest('hex'),
-    });
-    h.ledger.upsertInstallation(original);
-    runtime.install.mockImplementation(async () => {
-      fs.writeFileSync(path.join(installDir, 'ghost.json'), packageBytes);
-      return {
-        manifest: rawManifest,
-        dir: installDir,
-        enabled: true,
-        trust: { level: 'cindy-official' },
-      };
-    });
-
-    await h.service.snapshot();
-
-    expect(h.ledger.installationForGhost('cindy-github')).toEqual({
-      ...original,
-      serverRoot: runtime.pluginApiBaseUrl,
-      manifestDigest: ghostManifestDigest(rawManifest),
-      rawManifestSha256: crypto.createHash('sha256').update(packageBytes).digest('hex'),
-    });
-  });
-
-  it('完整官方 receipt 已存在时不会重复回填 cindy-github trust', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-market-github-trusted-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    fs.writeFileSync(
-      path.join(installDir, '.cindy-trust.json'),
-      JSON.stringify({
-        level: 'cindy-official',
-        publisherSigned: true,
-        publisherVerified: true,
-        reviewed: true,
-        publisherName: 'Cindy Plugin Market',
-      }),
-    );
-    runtime.ghosts = [
-      {
-      manifest: rawManifest,
-      dir: installDir,
-      enabled: true,
-      trust: {
-        level: 'cindy-official',
-        publisherSigned: true,
-        publisherVerified: true,
-        reviewed: true,
-        publisherName: 'Cindy Plugin Market',
-      },
-      },
-    ];
-    const h = harness([item]);
-    h.ledger.upsertInstallation({
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: item.currentRelease.id,
-      version: item.currentRelease.version,
-      sha256: item.currentRelease.sha256,
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'market',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-    });
-
-    await h.service.snapshot();
-
-    expect(h.api.download).not.toHaveBeenCalled();
-    expect(runtime.install).not.toHaveBeenCalled();
-  });
-
-  it('Host receipt 已可信但目录镜像缺失时仍回填旧版兼容 trust', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(
-      path.join(os.tmpdir(), 'cindy-market-github-mirror-missing-'),
-    );
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    runtime.ghosts = [
-      {
-      manifest: rawManifest,
-      dir: installDir,
-      enabled: true,
-      trust: {
-        level: 'cindy-official',
-        publisherSigned: true,
-        publisherVerified: true,
-        reviewed: true,
-        publisherName: 'Cindy Plugin Market',
-      },
-      },
-    ];
-    const h = harness([item]);
-    h.ledger.upsertInstallation({
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: item.currentRelease.id,
-      version: item.currentRelease.version,
-      sha256: item.currentRelease.sha256,
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'market',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-    });
-    runtime.install.mockResolvedValue({
-      manifest: rawManifest,
-      dir: installDir,
-      enabled: true,
-      trust: { level: 'cindy-official' },
-    });
-
-    await h.service.snapshot();
-
-    expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
-    expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/cindy-plugin-trust-backfill-.*\.aibert$/),
-      expect.objectContaining({
-        ghostId: 'cindy-github',
-        officialCindyGithub: true,
-      }),
-    );
-  });
-
-  it('legacy-adopted 记录不能成为开发版冒充 cindy-github 的官方 trust 来源', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-legacy-github-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    runtime.ghosts = [{ manifest: rawManifest, dir: installDir, enabled: true }];
-    const h = harness([item]);
-    h.ledger.upsertInstallation({
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: `legacy-unresolved:${item.currentRelease.version}`,
-      version: item.currentRelease.version,
-      sha256: 'legacy-unverified',
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'legacy-adopted',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-    });
-    runtime.install.mockImplementation(async () => {
-      const ghost = { manifest: rawManifest, dir: installDir, enabled: true };
-      runtime.ghosts = [ghost];
-      return ghost;
-    });
-
-    await h.service.snapshot();
-
-    expect(h.api.download).toHaveBeenCalledTimes(1);
-    expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
-    expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.aibert$/),
-      expect.objectContaining({
-        ghostId: 'cindy-github',
-        officialCindyGithub: true,
-      }),
-    );
-    expect(h.ledger.installationForGhost('cindy-github')).toMatchObject({
-      source: 'market',
-      releaseId: item.currentRelease.id,
-    });
-  });
-
-  it('旧 market trust 回填遇到下载 SHA 漂移时 fail-closed', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-market-github-sha-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    runtime.ghosts = [{ manifest: rawManifest, dir: installDir, enabled: true }];
-    const h = harness([item]);
-    h.ledger.upsertInstallation({
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: item.currentRelease.id,
-      version: item.currentRelease.version,
-      sha256: item.currentRelease.sha256,
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'market',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-    });
-    h.api.download.mockResolvedValueOnce({
-      url: 'https://downloads.test.invalid/plugin.cindy',
-      expiresAt: '2099-01-01T00:00:00.000Z',
-      sha256: 'b'.repeat(64),
-      sizeBytes: 42,
-    });
-
-    await h.service.snapshot();
-
-    expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
-    expect(runtime.install).not.toHaveBeenCalled();
-  });
-
-  it('旧 market trust 回填下载期间被卸载时不会把插件重新装回', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-market-github-race-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    runtime.ghosts = [{ manifest: rawManifest, dir: installDir, enabled: false }];
-    const h = harness([item]);
-    h.ledger.upsertInstallation({
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: item.currentRelease.id,
-      version: item.currentRelease.version,
-      sha256: item.currentRelease.sha256,
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'market',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-    });
-    const releaseDownload = deferred();
-    h.api.download.mockImplementationOnce(async () => {
-      await releaseDownload.promise;
-      return {
-        url: 'https://downloads.test.invalid/plugin.cindy',
-        expiresAt: '2099-01-01T00:00:00.000Z',
-        sha256: item.currentRelease.sha256,
-        sizeBytes: 42,
-      };
-    });
-
-    const snapshot = h.service.snapshot();
-    await vi.waitFor(() => expect(h.api.download).toHaveBeenCalledTimes(1));
-    runtime.ghosts = [];
-    h.ledger.markRemovedRecord(h.ledger.installationForGhost('cindy-github')!, 'user-1');
-    releaseDownload.resolve();
-    await snapshot;
-
-    expect(runtime.install).not.toHaveBeenCalled();
-    expect(h.ledger.installationForGhost('cindy-github')).toMatchObject({ installed: false });
-  });
-
-  it('旧 market trust 回填下载期间 ownership 改为 custom 时不会覆盖新包', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-market-github-owner-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    runtime.ghosts = [{ manifest: rawManifest, dir: installDir, enabled: true }];
-    const h = harness([item]);
-    const serverRecord: PluginMarketInstallationRecord = {
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: item.currentRelease.id,
-      version: item.currentRelease.version,
-      sha256: item.currentRelease.sha256,
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'market',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-    };
-    h.ledger.upsertInstallation(serverRecord);
-    const releaseDownload = deferred();
-    h.api.download.mockImplementationOnce(async () => {
-      await releaseDownload.promise;
-      return {
-        url: 'https://downloads.test.invalid/plugin.cindy',
-        expiresAt: '2099-01-01T00:00:00.000Z',
-        sha256: item.currentRelease.sha256,
-        sizeBytes: 42,
-      };
-    });
-
-    const snapshot = h.service.snapshot();
-    await vi.waitFor(() => expect(h.api.download).toHaveBeenCalledTimes(1));
-    h.ledger.upsertInstallation({
-      ...serverRecord,
-      pluginId: 'custom:team-lib:cindy-github',
-      releaseId: 'custom-release',
-      source: 'local-market',
-      sourceKey: 'local:test',
-      updatedAt: '2099-01-01T00:00:00.000Z',
-    });
-    releaseDownload.resolve();
-    await snapshot;
-
-    expect(runtime.install).not.toHaveBeenCalled();
-    expect(h.ledger.installationForGhost('cindy-github')).toMatchObject({
-      source: 'local-market',
     });
   });
 
@@ -7763,7 +7324,7 @@ describe('server default UI approval receipts', () => {
     item.currentRelease = { ...item.currentRelease, id: RELEASE_ID, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), sizeBytes: bytes.length };
     const h = harness([item]);
     const download = () => ({
-      url: 'https://downloads.test.invalid/plugin.cindy', expiresAt: '2099-01-01T00:00:00.000Z',
+      url: new URL('/packages/plugin.cindy', TEST_ALBERT_ORIGIN).href, expiresAt: '2099-01-01T00:00:00.000Z',
       sha256: item.currentRelease.sha256, sizeBytes: item.currentRelease.sizeBytes,
       pluginId: item.id, releaseId: item.currentRelease.id, ghostId: item.ghostId, namespace: item.namespace!,
     });

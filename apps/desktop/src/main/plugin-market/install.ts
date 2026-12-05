@@ -38,6 +38,7 @@ import type { PluginMarketInstallResult } from '../../shared/pluginMarket.js';
 import type { GhostInstallConsentDecision } from '../plugin-runtime/ghostInstallConsent.js';
 import { packGhostDirToFile } from '../plugin-runtime/forge.js';
 import { createLogger } from '../logger.js';
+import { AIBERT_PACKAGE_EXT } from '../../shared/fileTypes.js';
 import { isIpcError } from '../../shared/ipc-errors.js';
 import { redactAbsolutePaths } from './sources/git.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
@@ -160,7 +161,7 @@ export async function packCustomMarketPlugin(input: {
 
   const tempPath = path.join(
     app.getPath('temp'),
-    `cindy-custom-market-${validated.manifest.id}-${crypto.randomUUID()}.cindy`,
+    `cindy-custom-market-${validated.manifest.id}-${crypto.randomUUID()}${AIBERT_PACKAGE_EXT}`,
   );
   try {
     // 传**已校验的规范根**(既作为打包输入,也作为打包器的锚点):打包器会核对

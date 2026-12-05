@@ -55,7 +55,7 @@ DSH 在会话创建时固定预设。会话中途改档位时，宿主先改会�
 
 ### 6. 测试
 
-- Go：`AIbertAI/native` 全量 `go test` 通过。新增 `dshcompactionpolicy_test.go`、`desktopworkspace_shared_test.go`、`dshpermission_test.go`（含待结算模型调用的发送拦截）；`desktopsessions_test.go` 中原先断言"失败后必须锁定"的用例改为断言"可以继续"。
+- Go：当时的员工端原生运行时已通过全量 `go test`。新增 `dshcompactionpolicy_test.go`、`desktopworkspace_shared_test.go`、`dshpermission_test.go`（含待结算模型调用的发送拦截）；`desktopsessions_test.go` 中原先断言"失败后必须锁定"的用例改为断言"可以继续"。
 - Web：`tests/dsh_web` 的 node 测试与 `native-reply`、`native-files`、`native-members`、`native-browser` 通过。新增 `native-tool-rows.mjs`，用旧包运行时它会在内容大小断言处失败，说明测试能区分新旧行为。
 - 重新生成的 `code/web/dsh/native-chat` 与 `native-files` 已核对：未改源码时重建结果与提交版本一致，仅分块文件名不同。
 

@@ -13,15 +13,10 @@ dist/
 coverage/
 *.app/
 
-# This workspace keeps its local services and desktop profile outside Git.
+# This workspace keeps its local services outside Git.
 /.impeccable/hook.cache.json
-/AIbertAI/.local-runtime/
-/AIbertAI/code/app/resources/bin/
 /AIbertCode/.local-dev/
 
 # Only the current platform is maintained in this repository.
 /AIbertCode/*
 !/AIbertCode/aibertai/
-
-# go build output of the native engine
-AIbertAI/native/native

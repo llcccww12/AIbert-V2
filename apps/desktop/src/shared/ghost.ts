@@ -10656,6 +10656,9 @@ export type GhostToolCallResult =
   | { ok: true; result: unknown; images?: GhostModelImage[] }
   | { ok: false; errorCode: GhostToolCallErrorCode | (string & {}); message: string };
 
+/** Live MCP gateway name, shared by registration and the read-only policy. */
+export const GHOST_MCP_SERVER_NAME = 'aibert';
+
 /**
  * ghost_call 的工具全名。两套 agent 的 MCP toolName 形态不同:
  * Claude Code 是 `mcp__<server>__<tool>`,Codex translator 组装成

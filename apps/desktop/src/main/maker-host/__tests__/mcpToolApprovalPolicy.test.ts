@@ -1,3 +1,4 @@
+import { GHOST_MCP_SERVER_NAME } from '../../../shared/ghost.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ORCA_TASK_ACTION_TOOLS } from '../../maker-ipc/taskActionAuthorization.js';
 
@@ -11,6 +12,17 @@ import {
 afterEach(() => setGhostToolApprovalResolver(null));
 
 describe('desktop Claude read-only allowlist', () => {
+  // Unit regression: registration and both approval paths must agree on the live gateway.
+  it('allows discovery under the registered plugin gateway name', () => {
+    const discoveryTools = ['ghost_list', 'ghost_info', 'ghost_manual', 'ghost_market_search', 'ghost_forge_guide'];
+    const serverName = GHOST_MCP_SERVER_NAME;
+    const allowedTools = getDesktopClaudeReadOnlyAllowedTools();
+    for (const toolName of discoveryTools) {
+      expect(allowedTools).toContain(`mcp__${serverName}__${toolName}`);
+      expect(getDesktopMcpToolApprovalPolicy({ serverName, toolName })).toBe('auto-approve');
+    }
+  });
+
   // unit: the real approval policy must not reuse a read grant for a later external Discord write.
   it('keeps Discord discovery quiet and multiplexed operations on per-call approval', () => {
     for (const toolName of ['status', 'list_tools']) expect(getDesktopMcpToolApprovalPolicy({ serverName: 'aibert_discord', toolName })).toBe('auto-approve');

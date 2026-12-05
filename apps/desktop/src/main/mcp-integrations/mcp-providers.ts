@@ -1,3 +1,4 @@
+import { GHOST_MCP_SERVER_NAME } from '../../shared/ghost.js';
 import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { createProjectToolCallbacks } from './projectToolCallbacks.js';
@@ -2214,7 +2215,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
   });
 
   gated.push({
-    name: 'aibert',
+    name: GHOST_MCP_SERVER_NAME,
     capability: {
       title: 'Plugins and media', description: 'Discover installed plugins, their tools, accounts and media capabilities.',
       source: 'builtin', discovery: { tool: 'ghost_list' },
@@ -2225,7 +2226,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
     // 语境;codex 路径运行期仍以 ALS 恢复的语境优先(见 getCindyGhostsMcpDeps)。
     toClaudeSdkConfig: (ctx) => ({
       type: 'sdk',
-      name: 'aibert',
+      name: GHOST_MCP_SERVER_NAME,
       instance: createAIbertGhostsMcpServer(
         getCindyGhostsMcpDeps(ctx, {
           pluginMarket: getPluginMarketService(),

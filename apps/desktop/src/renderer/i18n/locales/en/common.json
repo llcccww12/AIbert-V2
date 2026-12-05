@@ -1359,6 +1359,11 @@
     "openPermissionInNewWindow": "Open in a new window"
   },
   "ipcError": {
+    "projectActionAuthorizationExpired": "Task authorization expired. Send a new message to try again.",
+    "projectActionAuthorizationRequired": "This action requires authorization. Send a new message to request it.",
+    "projectHostNotReady": "Project storage is not ready. Wait a moment and try again.",
+    "projectAccountChanged": "The active AIbert account changed. The project operation result was discarded.",
+    "projectPreconditionFailed": "The project operation is unavailable in the current state. Refresh the project list and try again.",
     "taskActionSourceControlOff": "Remote control is off on the computer that started this action. To continue, open the target task and perform the action there.",
     "DEVICE_LINK_STANDBY": "Another AIbert instance on this computer is using the remote connection. Close it and this instance takes over automatically.",
     "SUBSCRIPTION_CLAUDE_IDENTITY_UNKNOWN": "$t(subscriptionAccounts.loginIdentityUnknown)",

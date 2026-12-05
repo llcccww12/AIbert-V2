@@ -1346,6 +1346,11 @@
     "openPermissionInNewWindow": "在新窗口打开"
   },
   "ipcError": {
+    "projectActionAuthorizationExpired": "任务授权已过期。请发一条新消息重试。",
+    "projectActionAuthorizationRequired": "此操作需要授权。请发一条新消息提出请求。",
+    "projectHostNotReady": "项目存储尚未就绪。请稍后重试。",
+    "projectAccountChanged": "当前 AIbert 账号已切换，项目操作结果已丢弃。",
+    "projectPreconditionFailed": "当前状态无法执行此项目操作。请刷新项目列表后重试。",
     "taskActionSourceControlOff": "发起操作的电脑关闭了远程控制。请打开目标任务，直接在任务里操作。",
     "DEVICE_LINK_STANDBY": "本机另一 AIbert 实例正在使用远程连接。关闭它后，本实例会自动接管。",
     "SUBSCRIPTION_CLAUDE_IDENTITY_UNKNOWN": "$t(subscriptionAccounts.loginIdentityUnknown)",

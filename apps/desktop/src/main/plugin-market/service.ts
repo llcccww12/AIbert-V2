@@ -41,6 +41,7 @@ import {
   type GhostManifest,
   type InstalledGhost,
 } from '../../shared/ghost.js';
+import { AIBERT_PACKAGE_EXT } from '../../shared/fileTypes.js';
 import { isIpcError } from '../../shared/ipc-errors.js';
 import { LEGACY_SIMULATOR_ID, SIMULATOR_ID, isSimulatorMigrationTarget, isLegacySimulatorListing } from '../../shared/simulatorIdentityMigration.js';
 import type {
@@ -3338,7 +3339,7 @@ export class PluginMarketService {
 
     const tempPath = path.join(
       app.getPath('temp'),
-      `cindy-plugin-${plugin.id}-${crypto.randomUUID()}.cindy`,
+      `cindy-plugin-${plugin.id}-${crypto.randomUUID()}${AIBERT_PACKAGE_EXT}`,
     );
     try {
       await downloadVerifiedPlugin(download.url, download, tempPath, options.progress?.callbacks);
@@ -4136,7 +4137,7 @@ export class PluginMarketService {
     if (!record || !installed || !canBackfillOfficialCindyGithubTrust(record, installed)) return;
     const tempPath = path.join(
       app.getPath('temp'),
-      `cindy-plugin-trust-backfill-${crypto.randomUUID()}.cindy`,
+      `cindy-plugin-trust-backfill-${crypto.randomUUID()}${AIBERT_PACKAGE_EXT}`,
     );
     try {
       const download = await this.api.download(record.pluginId, record.releaseId);

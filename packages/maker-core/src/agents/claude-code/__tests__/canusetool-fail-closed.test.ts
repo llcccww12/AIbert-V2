@@ -12,6 +12,7 @@
  *  - 有 resolver → 一律走原 dispatchInteraction 逻辑(含只读工具也交给 resolver),
  *    resolver 的 allow / deny 决策被如实映射
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -200,7 +201,7 @@ describe('ClaudeCodeAgent canUseTool with interactionResolver (unchanged path)',
 
     const result = await canUseTool('Bash', { command: 'rm -rf /' }, { toolUseID: 't-bash' });
     expect(result.behavior).toBe('deny');
-    expect(result.message).toBe('User denied this tool call via Cindy: user rejected');
+    expect(result.message).toBe(`User denied this tool call via ${BRAND_NAME}: user rejected`);
     await handle.close();
   });
 });

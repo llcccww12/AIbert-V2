@@ -17848,16 +17848,19 @@ describe('CodexAgent MCP thread context hooks', () => {
     await handle.close();
   });
 
-  it.each(['auto-block', 'timeout', 'resolver-failure', 'no-resolver', 'user-denied'] as const)(
+  it.each(['auto-block', 'review-unavailable', 'timeout', 'resolver-failure', 'no-resolver', 'user-denied'] as const)(
     'preserves the MCP denial cause for AIbert without changing native approval: %s', async (cause) => {
-      const review = vi.fn<AutoReviewDelegate>(async () => ({ verdict: 'block', reason: 'secret reviewer content' }));
+      const unavailable = cause === 'review-unavailable';
+      const review = vi.fn<AutoReviewDelegate>(async () => unavailable
+        ? { verdict: 'ask', unavailable: true, unavailableReason: 'not_authenticated', reason: 'secret reviewer content' }
+        : { verdict: 'block', reason: 'secret reviewer content' });
       const agent = new CodexAgent(createDeps({}, { reviewAutoPermissionAction: review, getMcpToolApprovalPolicy: () => 'prompt' }));
       const host = installFakeHost(agent);
       const handle = await agent.startSession({ sessionId: 'mcp-denial', model: 'gpt-5.5', providerId: 'xd', workingDir: '/repo',
-        permissionMode: cause === 'auto-block' ? 'auto' : 'ask' });
+        permissionMode: cause === 'auto-block' || unavailable ? 'auto' : 'ask' });
       const events: AgentEvent[] = [];
       const collect = (async () => { for await (const event of handle.events()) events.push(event); })();
-      if (cause !== 'no-resolver') handle.setInteractionResolver(async () => {
+      if (cause !== 'no-resolver' && !unavailable) handle.setInteractionResolver(async () => {
         if (cause === 'resolver-failure') throw new Error('test resolver failure');
         return { kind: 'permission', behavior: 'deny', reason: cause === 'timeout' ? 'timeout' : 'User denied' };
       });
@@ -17871,7 +17874,19 @@ describe('CodexAgent MCP thread context hooks', () => {
       await handle.close();
       await collect;
       const notices = events.filter((event) => event.type === 'error' && String((event.data as { message?: string }).message).includes('[MCP_APPROVAL_'));
-      if (cause === 'user-denied') expect(notices).toHaveLength(0);
+      if (unavailable) {
+        expect(review).toHaveBeenCalledOnce();
+        // No resolver is attached, so the manual handoff also reports its own failure.
+        expect(notices).toHaveLength(1);
+        expect(notices[0].data).toMatchObject({ isTerminal: false,
+          message: expect.stringMatching(/^\[MCP_APPROVAL_CONFIRMATION_UNAVAILABLE\]/) });
+        const errors = events.filter(event => event.type === 'error');
+        expect(errors).toContainEqual(expect.objectContaining({
+          data: { message: expect.stringMatching(/^\[AUTO_REVIEW_UNAVAILABLE_AUTHENTICATION\].*not_authenticated/), isTerminal: false },
+        }));
+        expect(JSON.stringify(errors)).not.toContain('secret reviewer content');
+        expect(JSON.stringify(errors)).not.toContain('xd-xds');
+      } else if (cause === 'user-denied') expect(notices).toHaveLength(0);
       else {
         const code = cause === 'auto-block' ? 'MCP_APPROVAL_AUTO_BLOCKED' : cause === 'timeout'
           ? 'MCP_APPROVAL_CONFIRMATION_TIMEOUT' : 'MCP_APPROVAL_CONFIRMATION_UNAVAILABLE';

@@ -34,6 +34,7 @@ import {
   formatPermissionDenial,
   PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE,
   toolAutoReviewAction,
+  type AutoReviewDecision,
   type AutoReviewRequest,
 } from './auto-review-decision.js';
 
@@ -590,6 +591,20 @@ describe('createAutoReviewUnavailableNotice', () => {
     notice.notify();
     expect(emit.mock.calls[1][0]).toContain('[AUTO_REVIEW_UNAVAILABLE]');
   });
+  it('drops an unsupported runtime cause and its free text even when marked as Host-owned', async () => {
+    const decision = await resolveAutoReviewDecision(request({ kind: 'other', description: 'Use the helper tool' }), async () => ({
+      verdict: 'block', unavailable: true, hostReason: true,
+      unavailableReason: '__proto__' as AutoReviewDecision['unavailableReason'],
+      reason: 'PRIVATE_PROVIDER_EXCEPTION',
+    }));
+    expect(decision).toMatchObject({ verdict: 'block', unavailable: true, policyReason: true });
+    expect(decision.unavailableReason).toBeUndefined();
+    const emit = vi.fn();
+    createAutoReviewUnavailableNotice(emit).notify(decision, true);
+    expect(emit).toHaveBeenCalledWith(expect.stringContaining('[AUTO_REVIEW_UNAVAILABLE]'));
+    expect(JSON.stringify([decision, emit.mock.calls])).not.toMatch(/PRIVATE_PROVIDER_EXCEPTION|__proto__/);
+  });
+
   it('emits once per session and re-arms only after reset', () => {
     const emitted: string[] = [];
     const notice = createAutoReviewUnavailableNotice((message) => emitted.push(message));

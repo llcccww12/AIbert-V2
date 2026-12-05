@@ -4757,6 +4757,42 @@ describe('AcpSession auto-review and MCP approval policy', () => {
     }
   });
 
+  // Unit regression: a Host-owned review failure must reach the runtime notice without reviewer text.
+  it.each(['ask', 'block'] as const)('surfaces not_authenticated when automatic MCP review is unavailable (%s)', async verdict => {
+    const agent = createFakeAgent({ configOptions: modeConfigOptions, agentCapabilities: { mcpCapabilities: { http: true } } });
+    const review = vi.fn<AutoReviewDelegate>(async () => ({
+      verdict, unavailable: true, unavailableReason: 'not_authenticated', reason: 'Private reviewer text',
+      ...(verdict === 'block' ? { hostReason: true } : {}),
+    }));
+    const { session, events } = await open(agent, {
+      permissionMode: 'auto',
+      mcpServers: [{ type: 'http', name: 'aibert_helper', url: 'http://127.0.0.1:1/mcp', headers: [] }],
+      reviewAutoPermissionAction: review,
+    });
+    try {
+      await session.send({ type: 'user', content: 'Review the delivery plan' });
+      await vi.waitFor(() => expect(agent.prompts).toHaveLength(1));
+      const result = await agent.requestPermission({
+        toolCall: { toolCallId: 'handoff-unavailable', kind: 'other', title: verdict === 'ask' ? 'send_to_session' : 'mcp__aibert_helper__send_to_session', rawInput: { message: 'Private tool input' } },
+        options: PERMISSION_OPTIONS,
+      });
+      expect(result).toEqual({ outcome: { outcome: 'selected', optionId: 'no' } });
+      expect(review).toHaveBeenCalledOnce();
+      const errors = events.filter(event => event.type === 'error');
+      expect(errors).toContainEqual(expect.objectContaining({
+        data: { message: expect.stringMatching(/^\[AUTO_REVIEW_UNAVAILABLE_AUTHENTICATION\]/), isTerminal: false },
+      }));
+      const notices = JSON.stringify(errors);
+      expect(notices).toContain('not_authenticated');
+      expect(notices).not.toContain('Private reviewer text');
+      expect(notices).not.toContain('Private tool input');
+      expect(notices).not.toContain('MCP_APPROVAL_AUTO_BLOCKED');
+      agent.prompts[0]!.settle.resolve({ stopReason: 'end_turn' });
+    } finally {
+      await session.close();
+    }
+  });
+
   it('routes session/request_permission through AIbert Auto-Review in auto mode (allow, block, ask, unavailable, hot-switch, plan)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'acp-auto-perm-'));
     try {

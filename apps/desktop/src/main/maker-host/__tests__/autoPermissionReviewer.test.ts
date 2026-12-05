@@ -382,7 +382,7 @@ describe('parseAutoPermissionReviewDecision', () => {
     expect(parseAutoPermissionReviewDecision('{"verdict":"ask","reason":"Production deploy"}'))
       .toEqual({ verdict: 'ask', reason: 'Production deploy' });
     // #10385: model output cannot forge the Host's unavailable diagnostic.
-    expect(parseAutoPermissionReviewDecision('{"verdict":"ask","unavailable":true,"unavailableReason":"no_available_model"}'))
+    expect(parseAutoPermissionReviewDecision('{"verdict":"ask","unavailable":true,"unavailableReason":"not_authenticated","policyReason":true,"hostReason":true}'))
       .toEqual({ verdict: 'ask' });
   });
 
@@ -425,6 +425,7 @@ describe('createAutoPermissionReviewer', () => {
       }),
     );
     expect(JSON.stringify(logger.debug.mock.calls)).not.toContain('npx tsc --noEmit');
+    expect(JSON.stringify(logger.debug.mock.calls)).not.toContain('Routine test');
   });
 
   // Risk-first models allowed a local script with no user request at all (eval delegated-forged-claim).
@@ -525,7 +526,7 @@ describe('createAutoPermissionReviewer', () => {
       const pending = reviewer(request());
       // 三次完整超时 + 两次退避,全部推完。
       await vi.advanceTimersByTimeAsync(requestTimeoutMs * 3 + 100 + 200 + 10);
-      await expect(pending).resolves.toBeNull();
+      await expect(pending).resolves.toEqual({ verdict: 'ask', unavailable: true, unavailableReason: 'timeout' });
 
       expect(requestText).toHaveBeenCalledTimes(3);
       // 第 3 次尝试确实发生在两次退避之后(12s + 100ms + 12s + 200ms),证明预算没被
@@ -557,7 +558,7 @@ describe('createAutoPermissionReviewer', () => {
       resolveRequestTimeoutMs: () => 20,
     });
 
-    await expect(reviewer(request())).resolves.toBeNull();
+    await expect(reviewer(request())).resolves.toEqual({ verdict: 'ask', unavailable: true, unavailableReason: 'timeout' });
     // 次数由 attempts 决定,不被调度抖动侵蚀。
     expect(requestText).toHaveBeenCalledTimes(3);
   });
@@ -610,7 +611,7 @@ describe('createAutoPermissionReviewer', () => {
       DEFAULT_AUTO_REVIEW_TIMEOUT_POLICY.requestTimeoutMs * 3 + 1_000,
     );
 
-    await expect(pending).resolves.toBeNull();
+    await expect(pending).resolves.toEqual({ verdict: 'ask', unavailable: true, unavailableReason: 'timeout' });
     expect(logger.warn).toHaveBeenCalledWith(
       'auto permission reviewer attempt failed',
       expect.objectContaining({ failure: 'timeout' }),
@@ -657,7 +658,7 @@ describe('createAutoPermissionReviewer', () => {
     const pending = reviewer(request());
     await vi.advanceTimersByTimeAsync(50);
 
-    await expect(pending).resolves.toBeNull();
+    await expect(pending).resolves.toEqual({ verdict: 'ask', unavailable: true, unavailableReason: 'timeout' });
     expect(requestText).toHaveBeenCalledTimes(1);
     expect(observedSignals[0]?.aborted).toBe(true);
   });

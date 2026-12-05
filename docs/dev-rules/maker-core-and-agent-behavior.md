@@ -874,6 +874,9 @@ Lead 通过既有 Device Link 的 `onFrame` 接收供应商、Agent 名册、受
 输出时必须**新建对象**（不展开模型给的 JSON），模型才无法自己带上这个标记。Codex 的 MCP
 拦截通知只带 policy 原因。
 ACP 自动拦截也通过宿主的非终止通知在 AIbert 侧显示，沿用 MCP 拦截错误码与固定原因规则。
+ACP 与 Codex 的 MCP 审阅不可用提示沿用会话级去重。宿主只传封闭分类（未认证、请求失败、
+超时、无可用模型或配额耗尽），Core 复核分类并使用固定通知。审阅不可用仍按既有策略交人工
+确认或拒绝，真实否决和授权失效沿用 MCP 拦截提示。
 模型看到的拒绝文案由 codex app-server 决定（`user rejected MCP tool call`，客户端改不动），
 所以真实原因必须先在 AIbert 侧保住，别再让界面只显示一句通用文案。
 

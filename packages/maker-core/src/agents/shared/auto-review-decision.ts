@@ -36,14 +36,14 @@ export type AutoReviewDecision = {
    */
   hostReason?: true;
   /**
-   * `true` = 这个 `ask` 来自**审阅器没跑起来**（delegate 缺失 / 超时 / 抛错 / 返回非法），
+   * `true` = 这个决定来自**审阅器没跑起来**（delegate 缺失 / 超时 / 抛错 / 返回非法），
    * 不是模型判定动作危险。
    *
    * 两件事以前被压成同一个 `block`（issue #1574），于是「模型让我换个安全做法」和
    * 「基础设施故障，Auto 档整个不工作了」在上层完全无法区分 —— 后者是用户有权知道并接管的，
    * 却和前者一样对 UI 静默。区分之后：
    * - 模型判定的 `block` 继续静默，只把 reason 喂给模型（Auto 档的本意就是不打扰）；
-   * - `unavailable` 降级成 `ask`，弹确认卡让用户接管；另外发一条会话级一次性提示
+   * - `unavailable` 通常降级成 `ask`，允许用户确认；宿主明确要求拒绝时保持拒绝。另发会话级一次性提示
    *   （见 createAutoReviewUnavailableNotice）。
    *
    * 注意：证据不足（缺路径 / 命令、动作文本超限）**不算** unavailable。那时审阅器是好的，
@@ -51,7 +51,7 @@ export type AutoReviewDecision = {
    */
   unavailable?: boolean;
   /** Safe Host diagnostic; model decision parsers never accept this field. */
-  unavailableReason?: 'no_available_model' | 'quota_exhausted';
+  unavailableReason?: keyof typeof AUTO_REVIEW_FAILURE_NOTICES;
 };
 
 /**
@@ -70,6 +70,22 @@ const AUTO_REVIEW_NO_AVAILABLE_MODEL_TEXT =
   'No automatic review model is available. On the computer running the Agent, '
   + 'enable and connect a review provider in Model providers, or customize Auxiliary models in Settings. '
   + 'Actions that need review still require your confirmation.';
+
+const AUTO_REVIEW_INCOMPLETE_REASON = 'Automatic review could not complete, so this action needs your confirmation.';
+const AUTO_REVIEW_FAILURE_NOTICES = {
+  no_available_model: [AUTO_REVIEW_NO_AVAILABLE_MODEL_CODE, AUTO_REVIEW_NO_AVAILABLE_MODEL_TEXT],
+  quota_exhausted: [AUTO_REVIEW_UNAVAILABLE_QUOTA_CODE, AUTO_REVIEW_UNAVAILABLE_QUOTA_TEXT],
+  not_authenticated: ['AUTO_REVIEW_UNAVAILABLE_AUTHENTICATION',
+    'Automatic review could not run because the review provider is not signed in (not_authenticated). Reconnect it in Model providers.'],
+  request_failed: ['AUTO_REVIEW_UNAVAILABLE_REQUEST_FAILED',
+    'The automatic review request failed (request_failed). Check the review provider or confirm the action manually if prompted.'],
+  timeout: ['AUTO_REVIEW_UNAVAILABLE_TIMEOUT',
+    'The automatic review request timed out (timeout). Confirm the action manually if prompted.'],
+} as const;
+
+function isAutoReviewFailureReason(value: unknown): value is keyof typeof AUTO_REVIEW_FAILURE_NOTICES {
+  return typeof value === 'string' && Object.hasOwn(AUTO_REVIEW_FAILURE_NOTICES, value);
+}
 
 /**
  * 未落地 i18n 的宿主看到的兜底英文。三条 Harness 共用这一句。少打断只能指向
@@ -95,8 +111,7 @@ const AUTO_REVIEW_UNAVAILABLE_FALLBACK_TEXT =
 export function isAutoReviewUnavailableNotice(message: unknown): boolean {
   return typeof message === 'string'
     && (message.startsWith(`[${AUTO_REVIEW_UNAVAILABLE_CODE}]`)
-      || isAutoReviewNoAvailableModelNotice(message)
-      || isAutoReviewQuotaExhaustedNotice(message));
+      || Object.values(AUTO_REVIEW_FAILURE_NOTICES).some(([code]) => message.startsWith(`[${code}]`)));
 }
 
 export function isAutoReviewQuotaExhaustedNotice(message: unknown): boolean {
@@ -116,17 +131,20 @@ export function isAutoReviewNoAvailableModelNotice(message: unknown): boolean {
  */
 export function createAutoReviewUnavailableNotice(
   emit: (message: string) => void,
-): { notify(decision?: AutoReviewDecision): void; reset(): void } {
+): { notify(decision?: AutoReviewDecision, mcp?: boolean): void; reset(): void } {
   let sent = false;
   return {
-    notify(decision): void {
+    notify(decision, mcp): void {
       if (sent) return;
       sent = true;
-      emit(decision?.unavailable === true && decision.unavailableReason === 'quota_exhausted'
-        ? `[${AUTO_REVIEW_UNAVAILABLE_QUOTA_CODE}] ${AUTO_REVIEW_UNAVAILABLE_QUOTA_TEXT}`
-        : decision?.unavailable === true && decision.unavailableReason === 'no_available_model'
-        ? `[${AUTO_REVIEW_NO_AVAILABLE_MODEL_CODE}] ${AUTO_REVIEW_NO_AVAILABLE_MODEL_TEXT}`
-        : `[${AUTO_REVIEW_UNAVAILABLE_CODE}] ${AUTO_REVIEW_UNAVAILABLE_FALLBACK_TEXT}`);
+      const reason = decision?.unavailable === true ? decision.unavailableReason : undefined;
+      const fallbackReason = reason === 'not_authenticated' ? 'no_available_model' : reason;
+      const notice = mcp && isAutoReviewFailureReason(reason)
+        ? AUTO_REVIEW_FAILURE_NOTICES[reason]
+        : fallbackReason === 'quota_exhausted' || fallbackReason === 'no_available_model'
+          ? AUTO_REVIEW_FAILURE_NOTICES[fallbackReason]
+          : [AUTO_REVIEW_UNAVAILABLE_CODE, AUTO_REVIEW_UNAVAILABLE_FALLBACK_TEXT];
+      emit(`[${notice[0]}] ${notice[1]}`);
     },
     reset(): void {
       sent = false;
@@ -655,6 +673,7 @@ export async function resolveAutoReviewDecision(
     };
   }
   let timeout: ReturnType<typeof setTimeout> | undefined;
+  let failure: 'request_failed' | 'timeout' = 'request_failed';
   try {
     const decision = await Promise.race([
       delegate(request),
@@ -668,6 +687,7 @@ export async function resolveAutoReviewDecision(
         );
       }),
     ]);
+    if (decision === AUTO_REVIEW_TIMEOUT) failure = 'timeout';
     if (
       decision !== AUTO_REVIEW_TIMEOUT
       && (
@@ -676,12 +696,18 @@ export async function resolveAutoReviewDecision(
         || decision?.verdict === 'ask'
       )
     ) {
-      if (decision.verdict === 'ask' && decision.unavailable === true
-        && (decision.unavailableReason === 'no_available_model' || decision.unavailableReason === 'quota_exhausted')) {
+      if (decision.unavailable === true
+        && (decision.verdict === 'ask' || (decision.verdict === 'block' && decision.hostReason === true))) {
+        const failure = decision.unavailableReason;
         return {
-          verdict: 'ask', unavailable: true, unavailableReason: decision.unavailableReason,
-          reason: decision.unavailableReason === 'quota_exhausted'
-            ? AUTO_REVIEW_UNAVAILABLE_QUOTA_TEXT : AUTO_REVIEW_NO_AVAILABLE_MODEL_TEXT,
+          verdict: decision.verdict,
+          unavailable: true,
+          ...(isAutoReviewFailureReason(failure) ? { unavailableReason: failure } : {}),
+          reason: failure === 'quota_exhausted' ? AUTO_REVIEW_UNAVAILABLE_QUOTA_TEXT
+            : failure === 'no_available_model' || failure === 'not_authenticated' ? AUTO_REVIEW_NO_AVAILABLE_MODEL_TEXT
+            : decision.verdict === 'ask' ? AUTO_REVIEW_INCOMPLETE_REASON
+            : 'Automatic review could not complete.',
+          policyReason: true,
         };
       }
       // Delegate 是运行期边界：即便当前 host 实现已做解析，未来实现也不能把
@@ -711,9 +737,10 @@ export async function resolveAutoReviewDecision(
   // 与「模型判定危险」不同,这是审阅器本身没跑起来 —— 交给用户确认,而不是替他拒绝。
   return {
     verdict: 'ask',
-    reason: 'Automatic review could not complete, so this action needs your confirmation.',
+    reason: AUTO_REVIEW_INCOMPLETE_REASON,
     policyReason: true,
     unavailable: true,
+    unavailableReason: failure,
   };
 }
 
@@ -835,7 +862,7 @@ export function createAutoReviewActionContext() {
       blocked = [];
     },
     record(action: ReviewableAction, decision: AutoReviewDecision): void {
-      if (decision.verdict !== 'block' || getAutoReviewActionTextLength(action) > MAX_AUTO_REVIEW_STATIC_TEXT_CHARS) return;
+      if (decision.verdict !== 'block' || decision.unavailable || getAutoReviewActionTextLength(action) > MAX_AUTO_REVIEW_STATIC_TEXT_CHARS) return;
       const snapshot = JSON.parse(JSON.stringify(action)) as ReviewableAction;
       const key = JSON.stringify(snapshot);
       blocked = [...blocked.filter((item) => JSON.stringify(item) !== key), snapshot].slice(-3);

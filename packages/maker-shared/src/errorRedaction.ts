@@ -469,6 +469,14 @@ export function canOfferCodexHistoryRecovery(input: {
     !input.running && /stream disconnected before completion:\s*stream closed before response\.completed\b/i.test(input.message);
 }
 
+export const MCP_APPROVAL_AUTO_BLOCKED_CODE = 'MCP_APPROVAL_AUTO_BLOCKED';
+const MCP_APPROVAL_AUTO_BLOCKED_TEXT =
+  'Automatic approval review blocked this tool call. No user rejection was received.';
+
+export function formatMcpAutoReviewBlockNotice(policyReason?: string): string {
+  return `[${MCP_APPROVAL_AUTO_BLOCKED_CODE}] ${MCP_APPROVAL_AUTO_BLOCKED_TEXT}${policyReason ? ' ' + policyReason : ''}`;
+}
+
 const AGENT_CHAT_ERROR_CODES: ReadonlySet<string> = new Set([
   'PLUGIN_ENGINE_RESUME_UNAVAILABLE',
   'PLUGIN_ENGINE_REMOTE_TOOLS_UNSUPPORTED',
@@ -491,10 +499,13 @@ const AGENT_CHAT_ERROR_CODES: ReadonlySet<string> = new Set([
   'DEVICE_LINK_MEDIA_TRANSFER_FAILED',
   'DEVICE_LINK_MEDIA_ACCESS_DENIED',
   'AUTO_REVIEW_UNAVAILABLE',
+  'AUTO_REVIEW_UNAVAILABLE_AUTHENTICATION',
+  'AUTO_REVIEW_UNAVAILABLE_REQUEST_FAILED',
+  'AUTO_REVIEW_UNAVAILABLE_TIMEOUT',
   'AUTO_REVIEW_UNAVAILABLE_QUOTA',
   'AUTO_REVIEW_NO_AVAILABLE_MODEL',
   'AUTO_REVIEW_CONFIRM_UNDELIVERED',
-  'MCP_APPROVAL_AUTO_BLOCKED',
+  MCP_APPROVAL_AUTO_BLOCKED_CODE,
   'MCP_APPROVAL_CONFIRMATION_TIMEOUT',
   'MCP_APPROVAL_CONFIRMATION_UNAVAILABLE',
 ]);
@@ -502,7 +513,7 @@ const AGENT_CHAT_ERROR_CODES: ReadonlySet<string> = new Set([
 // Presentation aliases for #7356's fixed Host reasons. Match the entire notice,
 // never a substring in arbitrary reviewer/provider text. Only the alias enters
 // translated copy; the original message remains available in diagnostic details.
-const MCP_AUTO_BLOCK_PREFIX = 'Automatic approval review blocked this tool call. No user rejection was received. ';
+const MCP_AUTO_BLOCK_PREFIX = MCP_APPROVAL_AUTO_BLOCKED_TEXT + ' ';
 const MCP_AUTO_BLOCK_REASONS = new Map<string, string>([
   ...[
     'File-write review needs a concrete destination path.',
@@ -544,7 +555,7 @@ export function parseAgentErrorCode(message: string): { code: string; fallback: 
   let code = match[1] === 'REMOTE_AGENT_INVALID'
     && /^this conversation cannot be resumed on this computer\.?$/i.test(match[2].trim())
     ? 'REMOTE_AGENT_RESUME_UNAVAILABLE' : match[1];
-  if (code === 'MCP_APPROVAL_AUTO_BLOCKED' && match[2].startsWith(MCP_AUTO_BLOCK_PREFIX)) {
+  if (code === MCP_APPROVAL_AUTO_BLOCKED_CODE && match[2].startsWith(MCP_AUTO_BLOCK_PREFIX)) {
     const reason = MCP_AUTO_BLOCK_REASONS.get(match[2].slice(MCP_AUTO_BLOCK_PREFIX.length).trim());
     if (reason) code = `${code}_${reason}`;
   }

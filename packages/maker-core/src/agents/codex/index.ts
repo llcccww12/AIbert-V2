@@ -1,3 +1,4 @@
+import { formatMcpAutoReviewBlockNotice, MCP_APPROVAL_AUTO_BLOCKED_CODE } from '@aibert/maker-shared/error-redaction';
 /**
  * CodexAgent — 路线 A 完整版 (Phase 1+2+3+4 全打通)。
  *
@@ -9136,7 +9137,7 @@ assertRouteCurrent();
         ) => {
           if (kind !== 'mcpServerElicitation') return;
           const timedOut = source === 'system' && isPermissionConfirmationTimeoutReason(reason);
-          const code = source === 'auto-review' ? 'MCP_APPROVAL_AUTO_BLOCKED'
+          const code = source === 'auto-review' ? MCP_APPROVAL_AUTO_BLOCKED_CODE
             : timedOut ? 'MCP_APPROVAL_CONFIRMATION_TIMEOUT' : 'MCP_APPROVAL_CONFIRMATION_UNAVAILABLE';
           // IDs and a closed set of causes only: no arguments, credentials, or
           // free-text reviewer output may enter the diagnostic log. Cindy's own
@@ -9147,20 +9148,15 @@ assertRouteCurrent();
             ...(policyCause ? { causeDetail: policyCause } : {}),
           });
           if (source === 'user' || !visible) return;
-          const text = source === 'auto-review'
-            ? 'Automatic approval review blocked this tool call. No user rejection was received.'
-            : timedOut
-              ? 'The permission request timed out without a confirmed decision. This does not establish whether the user clicked a button.'
-              : 'The permission confirmation could not be completed. No user rejection was received.';
-          emitAutoReviewRuntimeNotice(`[${code}] ${text}${policyCause ? ` ${policyCause}` : ''}`);
+          if (source === 'auto-review') {
+            emitAutoReviewRuntimeNotice(formatMcpAutoReviewBlockNotice(policyCause));
+            return;
+          }
+          const text = timedOut
+            ? 'The permission request timed out without a confirmed decision. This does not establish whether the user clicked a button.'
+            : 'The permission confirmation could not be completed. No user rejection was received.';
+          emitAutoReviewRuntimeNotice(`[${code}] ${text}`);
         };
-        /**
-         * AIbert 自己的确定性判定原因（动作文本超限、证据不足、授权范围变化）。
-         * 这些是固定文案，不含用户数据，可以原样进诊断/UI 通道；审阅模型的自由
-         * 文本可能含参数、路径、片段，一律不进（policyReason 缺省即视为模型文本）。
-         */
-        const policyReason = (decision: AutoReviewDecision): string | undefined =>
-          decision.policyReason === true ? decision.reason : undefined;
         const turnPolicyForcePrompt = req.kind === 'permission'
           && forceTurnConfirmation(req.toolName, req.input);
         let forcePrompt = opts?.forcePrompt === true || turnPolicyForcePrompt;
@@ -9244,14 +9240,18 @@ assertRouteCurrent();
             // Carry Cindy's own reason (oversized action text, missing evidence)
             // so the banner says why the call never reached the user. Model
             // free text stays out of the diagnostic channel.
-            reportMcpDenial('auto-review', undefined, true, policyReason(decision));
+            if (decision.unavailable) {
+              if (kind === 'mcpServerElicitation') autoReviewUnavailableNotice.notify(decision, true);
+            } else {
+              reportMcpDenial('auto-review', undefined, true, decision.policyReason === true ? decision.reason : undefined);
+            }
             return 'decline';
           } else {
             // AI ask decisions reach the user and cannot be remembered.
             // 审阅器故障降级来的 ask 提示一次,让用户知道为何突然开始被问。
             // 用户点「允许」只批准当前这一次,不再重新跑审阅器。
             if (decision.unavailable) {
-              autoReviewUnavailableNotice.notify(decision);
+              autoReviewUnavailableNotice.notify(decision, kind === 'mcpServerElicitation');
               unavailableHandoff = true;
             }
             if (approvalRequest.kind === 'permission') {
@@ -9315,7 +9315,9 @@ assertRouteCurrent();
             })
             .catch((e) => {
               if (entry.settled) return;
-              log.error('dispatchInteraction threw → decline', { requestId, message: (e as Error).message });
+              log.error('dispatchInteraction threw → decline', {
+                requestId, ...(unavailableHandoff && kind === 'mcpServerElicitation' ? {} : { message: (e as Error).message }),
+              });
               reportMcpDenial('system');
               if (unavailableHandoff && kind !== 'mcpServerElicitation') autoReviewConfirmUndeliveredNotice.notify();
               denialReason = formatPermissionDenial('system', 'Approval could not be completed.');

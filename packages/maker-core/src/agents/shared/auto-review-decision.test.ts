@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAutoReviewIntentProjection } from '@aibert/maker-shared/auto-review-intent';
 import * as staticReview from './auto-review.js';
@@ -831,9 +832,9 @@ describe('user authorization across ordinary follow-ups', () => {
 });
 
 it.each([
-  ['auto', 'AIbert Auto-review denied this tool call'],
-  ['user', 'User denied this tool call via Cindy'],
-  ['system', 'AIbert could not approve this tool call'],
+  ['auto', `${BRAND_NAME} Auto-review denied this tool call`],
+  ['user', `User denied this tool call via ${BRAND_NAME}`],
+  ['system', `${BRAND_NAME} could not approve this tool call`],
 ] as const)('keeps the %s denial source and bounds the explanation', (source, label) => {
   expect(formatPermissionDenial(source, '  Only inspect.  ')).toBe(label + ': Only inspect.');
   expect(formatPermissionDenial(source, ' ')).toBe(label + '.');
@@ -842,19 +843,19 @@ it.each([
 
 // 2026-11-21: Claude got "could not approve this tool call: timeout" and Codex "user rejected",
 // so teammates read an unanswered confirmation as the owner saying no.
-it.each(['timeout', 'interaction_timeout', 'hook_interaction_timeout', 'wechat_interaction_timeout'])(
+it.each(['timeout', 'interaction_timeout', 'hook_interaction_timeout', 'wechat_interaction_timeout', '  timeout  '])(
   'says an unanswered confirmation (%s) is not a user rejection',
   (reason) => {
     const text = formatPermissionDenial('system', reason);
-    expect(text).toBe(`AIbert could not approve this tool call (${reason}). ${PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE}`);
+    expect(text).toBe(`${BRAND_NAME} could not approve this tool call (${reason.trim()}). ${PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE}`);
     expect(text).toContain('the user did not reject it');
     expect(text).toContain('Do not retry the same call automatically');
   },
 );
 
 it('keeps other system and user denials free of the timeout guidance', () => {
-  expect(formatPermissionDenial('system', 'session_closed')).toBe('AIbert could not approve this tool call: session_closed');
-  expect(formatPermissionDenial('user', 'timeout')).toBe('User denied this tool call via Cindy: timeout');
+  expect(formatPermissionDenial('system', 'session_closed')).toBe(`${BRAND_NAME} could not approve this tool call: session_closed`);
+  expect(formatPermissionDenial('user', 'timeout')).toBe(`User denied this tool call via ${BRAND_NAME}: timeout`);
 });
 
 

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
@@ -19024,7 +19025,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const steers = host.request.mock.calls.filter(([method]) => method === Method.TurnSteer);
     expect(steers).toHaveLength(1);
     expect(steers[0]?.[1]).toMatchObject({ threadId: params.threadId, expectedTurnId: params.turnId,
-      input: [{ type: 'text', text: expect.stringContaining('AIbert Auto-review denied this tool call: Keep the existing document.') }] });
+      input: [{ type: 'text', text: expect.stringContaining(`${BRAND_NAME} Auto-review denied this tool call: Keep the existing document.`) }] });
     handlers.itemCompleted?.({ threadId: params.threadId, turnId: params.turnId,
       item: { id: params.itemId, type: kind, status: 'declined', command: 'python3 rewrite.py', changes, aggregatedOutput: '' } });
     await handlers.commandExecutionApproval!({ ...params, itemId: 'second-item', command: 'python3 check.py', cwd: '/repo' });
@@ -19066,7 +19067,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     await expect(approval).resolves.toEqual({ decision: 'decline' });
     const steers = host.request.mock.calls.filter(([method]) => method === Method.TurnSteer);
     expect(steers).toHaveLength(scenario === 'turn-ended' ? 0 : 1);
-    if (scenario === 'user') expect(JSON.stringify(steers)).toContain('User denied this tool call via Cindy');
+    if (scenario === 'user') expect(JSON.stringify(steers)).toContain(`User denied this tool call via ${BRAND_NAME}`);
     if (scenario === 'system') {
       expect(JSON.stringify(steers)).toContain('AIbert could not approve');
       // Native Codex calls every decline "user rejected"; the steer must say nobody answered in time.

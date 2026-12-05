@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { createAutoReviewIntentProjection, type AutoReviewUserIntent } from '@aibert/maker-shared/auto-review-intent';
 import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { EngineKind, UserMessage } from '../../types/common.js';
@@ -279,9 +280,9 @@ export const PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE = 'No one confirmed it bef
 
 /** Denial provenance for tool results and Codex's same-turn host feedback. */
 export function formatPermissionDenial(source: 'auto' | 'user' | 'system', reason?: string): string {
-  const label = source === 'auto' ? 'AIbert Auto-review denied this tool call'
-    : source === 'user' ? 'User denied this tool call via Cindy'
-      : 'AIbert could not approve this tool call';
+  const label = source === 'auto' ? `${BRAND_NAME} Auto-review denied this tool call`
+    : source === 'user' ? `User denied this tool call via ${BRAND_NAME}`
+      : `${BRAND_NAME} could not approve this tool call`;
   if (source === 'system' && isPermissionConfirmationTimeoutReason(reason?.trim())) {
     return `${label} (${reason!.trim().slice(0, 240)}). ${PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE}`;
   }

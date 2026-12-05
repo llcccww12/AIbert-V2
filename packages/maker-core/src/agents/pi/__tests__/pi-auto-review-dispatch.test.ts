@@ -11,6 +11,7 @@
  *      `set_model` id(都是用户选中的目录 id)。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   promises as fs,
   existsSync,
@@ -1616,7 +1617,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       handle.setInteractionResolver?.(deny as never);
       fireManagedPackageRequest('pkg-denied', 'install', 'npm:denied');
       expect(JSON.parse(String((await waitForResponse('pkg-denied')).value))).toEqual({
-        ok: false, error: 'User denied this tool call via Cindy.',
+        ok: false, error: `User denied this tool call via ${BRAND_NAME}.`,
       });
 
       const fail = vi.fn(async () => {
@@ -1625,7 +1626,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       handle.setInteractionResolver?.(fail as never);
       fireManagedPackageRequest('pkg-failed', 'update', 'npm:failed');
       expect(JSON.parse(String((await waitForResponse('pkg-failed')).value))).toEqual({
-        ok: false, error: 'AIbert could not approve this tool call: Approval was cancelled or could not be completed.',
+        ok: false, error: `${BRAND_NAME} could not approve this tool call: Approval was cancelled or could not be completed.`,
       });
 
       expect(deny).toHaveBeenCalledOnce();
@@ -3439,7 +3440,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       expect(await waitForResponse('review-pkg')).toEqual({
         type: 'extension_ui_response',
         id: 'review-pkg',
-        value: JSON.stringify({ ok: false, error: 'AIbert could not approve this tool call: Approval was cancelled or could not be completed.' }),
+        value: JSON.stringify({ ok: false, error: `${BRAND_NAME} could not approve this tool call: Approval was cancelled or could not be completed.` }),
       });
       expect(deps.mutatePiManagedPackage).not.toHaveBeenCalled();
     } finally {
@@ -4589,7 +4590,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     expect(resolver).toHaveBeenCalledTimes(verdict === 'ask' ? 1 : 0);
     expect(mutate).toHaveBeenCalledTimes(verdict === 'allow' ? 1 : 0);
     if (verdict !== 'allow') expect(JSON.parse(String(response.value))).toEqual({
-      ok: false, error: verdict === 'block' ? 'AIbert Auto-review denied this tool call.' : 'User denied this tool call via Cindy.',
+      ok: false, error: verdict === 'block' ? `${BRAND_NAME} Auto-review denied this tool call.` : `User denied this tool call via ${BRAND_NAME}.`,
     });
     await handle.close();
   });

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { bindHostProfileServices } from './profile-services.ts';
 import { createFakeMaker } from '../test-support/input-queue-maker.mjs';
 import { profileReleaseFixture } from '../test-support/profile-release-fixture.mjs';
@@ -5921,7 +5922,9 @@ test('a send to a task whose ordinary directory was deleted recreates it and car
   const session = h.maker.getSession('gone-dir');
   assert.equal(h.maker.sessions.get('gone-dir').options.workingDir, gone);
   assert.equal(existsSync(gone), true, 'the directory is recreated');
-  assert.match(session.sent[0], /\[Working directory recovery\]\nThe working directory was missing\. Cindy recreated the directory/);
+  assert.ok(session.sent[0].includes(
+    `[Working directory recovery]\nThe working directory was missing. ${BRAND_NAME} recreated the directory`,
+  ));
   assert.match(session.sent[0], /first$/);
   session.emit({ type: 'done', data: {} });
   await enqueueUntilSent(h, 'gone-dir', { clientId: 'second', text: 'second' }, 2);
@@ -9574,7 +9577,7 @@ test('a runtime retirement that failed after its turn is saved and published as 
   const f = await preparationFixture(t, 'retired');
   await f.endTurn();
   f.session.emitRuntimeRecovery(retirementReceipt(f.session));
-  const notice = 'Pi 扩展未能完成刷新。请重启 Cindy 后再使用 Pi。';
+  const notice = `Pi 扩展未能完成刷新。请重启 ${BRAND_NAME} 后再使用 Pi。`;
   await waitFor(() => f.rows('assistant').includes(notice));
   assert.deepEqual(f.rows('assistant'), [notice]);
   assert.deepEqual(f.published.filter(event => event.type === 'text').map(event => event.data.text), [notice]);

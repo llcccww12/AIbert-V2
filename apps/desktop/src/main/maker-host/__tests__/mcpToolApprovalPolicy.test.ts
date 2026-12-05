@@ -554,8 +554,9 @@ describe('Cindy market action authorization', () => {
 });
 
 describe('helper task workspace and SkillHub publication authorization', () => {
+  const helperServer = 'aibert_helper';
   const policy = (toolName: string | undefined, toolParams?: unknown) =>
-    getDesktopMcpToolApprovalPolicy({ serverName: 'aibert_helper', toolName, toolParams });
+    getDesktopMcpToolApprovalPolicy({ serverName: helperServer, toolName, toolParams });
 
   it.each([
     { mode: 'create', visibility: 'public' },
@@ -574,8 +575,10 @@ describe('helper task workspace and SkillHub publication authorization', () => {
         }
       }
     }
-    expect(getDesktopClaudeReadOnlyAllowedTools()).not.toContain('mcp__cindy_helper__publish_skill');
-    expect(getDesktopClaudeReadOnlyAllowedTools()).not.toContain('mcp__aibert_helper__call_tool');
+    const allowedTools = getDesktopClaudeReadOnlyAllowedTools();
+    expect(allowedTools).toContain(`mcp__${helperServer}__list_tools`);
+    expect(allowedTools).not.toContain(`mcp__${helperServer}__publish_skill`);
+    expect(allowedTools).not.toContain(`mcp__${helperServer}__call_tool`);
   });
 
   it('reviews each move across progressive payload representations', () => {

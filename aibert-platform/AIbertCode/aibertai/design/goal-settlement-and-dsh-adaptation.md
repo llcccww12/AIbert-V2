@@ -4,7 +4,7 @@
 >
 > 日期：2026-11-26
 >
-> 范围：员工端桌面（`AIbertAI/native`、`AIbertAI/code/app`、`AIbertAI/code/web`）。服务端管理台不在本期；服务端只复用现有回执接口 `/sessions/{id}/model-invocations/{invocation}/receipt`。
+> 范围：当时的员工端桌面（原生运行时、Electron 主进程与工作台前端）。服务端管理台不在本期；服务端只复用现有回执接口 `/sessions/{id}/model-invocations/{invocation}/receipt`。
 
 ## 1. 背景
 
@@ -42,7 +42,7 @@
 
 ## 4. 实施顺序
 
-4 → 3 → 1 → 2 → 5 → 6 → 7 → 8 → 9 → 10。每项单独提交，`cd AIbertAI/native && go test ./` 必须全绿。
+4 → 3 → 1 → 2 → 5 → 6 → 7 → 8 → 9 → 10。当时要求每项单独提交，并通过原生运行时的 Go 测试。
 
 ## 5. 不做的部分
 

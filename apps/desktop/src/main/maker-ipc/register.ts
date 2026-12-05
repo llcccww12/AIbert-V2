@@ -4108,7 +4108,8 @@ const botCompactRuntimeRefreshCoordinator = createBotCompactRuntimeRefreshCoordi
 function attemptBotCompactRuntimeRefresh(session: WiredSession, trigger: string): void {
   agentInputCoordinatorHolder?.onBotRouteIdleBoundary(session.id);
   if (!botCompactRuntimeRefreshCoordinator.hasPending(session.id)) return;
-  void botCompactRuntimeRefreshCoordinator.attempt(session).then((outcome) => {
+  // A runtime event can arrive on the async chain of a completed tool call.
+  void runTaskActionRequest(() => botCompactRuntimeRefreshCoordinator.attempt(session)).then((outcome) => {
     if (outcome === 'refreshed') {
       log.info('Bot compact runtime refreshed at idle boundary', {
         sessionId: session.id,

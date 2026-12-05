@@ -2,6 +2,7 @@ import { createBotModelRouteApplier } from '../botModelRouteReconciler.js';
 import { BotCapabilityRefreshDeferredError } from '../botCompactRuntimeRefresh.js';
 import { sharedTaskHostPeer } from '@aibert/device-link';
 import { createSharedTaskDelivery } from '../../mcp-integrations/sharedTaskDelivery.js';
+import { resolveSessionProject } from '../../mcp-integrations/projectManagementCore.js';
 import { stampSharedTaskInput } from '../sharedTaskInput.js';
 import { getDeviceLinkInvokeContext, runDeviceLinkInvokeContext } from '../../device-link/invoke-context.js';
 import { buildTaskDeepLink } from '../../../shared/deepLinkSchemes.js';
@@ -132,6 +133,62 @@ const mocks = vi.hoisted(() => {
 });
 
 describe('task action dispatch authorization', () => {
+  // Unit regression for teammate-authority.md's delayed delivery rule. The busy
+  // receiver wakes in the sender's async chain after its live action expires.
+  // Existing revocation tests exercise the delivery grant, not receiver startup.
+  it('resolves the receiving task project after the queued sender action expires', async () => {
+    const h = createHarness();
+    const sid = 'receiving-task';
+    const queued = makeItem('teammate-message', 'Continue with the results');
+    const dispatch = h.sendToAgent.getMockImplementation()!;
+    const projectResult = deferred<Awaited<ReturnType<typeof resolveSessionProject>>>();
+    const assertDeliveryCurrent = vi.fn(async () => {});
+    let senderCurrent = true;
+    const decision = await admitTaskAction(
+      { server: 'aibert_helper', sessionId: 'sending-task', tool: 'send_to_session', args: {} },
+      {
+        key: 'sending-input', ownerInput: true, delegated: false,
+        assertCurrent: async () => {
+          if (!senderCurrent) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED');
+        },
+        assertDeliveryCurrent,
+      },
+    );
+    if (!decision.ok || !decision.run) throw new Error('missing action scope');
+    h.setRunning(true);
+    await h.coordinator.ensureQueueRestored(sid);
+    h.sendToAgent.mockImplementationOnce(async (...args) => {
+      const result = await resolveSessionProject({ projectDir: null });
+      projectResult.resolve(result);
+      if (!result.ok) throw new Error(result.message);
+      return dispatch(...args);
+    });
+
+    // A projectless receiver only needs the account checkpoint, with no DB query.
+    setCurrentDbClient({} as DbClient, 'queue-project-test');
+    try {
+      await decision.run(async () => {
+        bindTaskActionInput(sid, queued);
+        h.coordinator.enqueue(sid, queued);
+        await flush();
+        expect(h.coordinator.hasPendingQueueItem(sid, queued.clientId)).toBe(true);
+        expect(h.sendToAgent).not.toHaveBeenCalled();
+
+        senderCurrent = false;
+        h.setRunning(false);
+        h.coordinator.wakeSession(sid, 'idle');
+      });
+
+      expect(await projectResult.promise).toEqual({ ok: true, projectDir: null });
+      await vi.waitFor(() => expect(h.onDispatchedUserTurn).toHaveBeenCalledOnce());
+      expect(h.coordinator.hasPendingQueueItem(sid, queued.clientId)).toBe(false);
+      expect(assertDeliveryCurrent).toHaveBeenCalled();
+    } finally {
+      clearCurrentDbClient();
+    }
+  });
+
+
   // Unit integration, shared-task-mode.md: the new native handoff must join the
   // existing busy input queue and dispatch once when idle, preserving author/runtime.
   // Adjacent tests enqueue local items directly and miss the guest composer path.

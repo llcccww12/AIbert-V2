@@ -230,7 +230,7 @@ describe('removeWorktreeForSession', () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     try {
       gitExecMock.mockImplementation(async (args: string[]) => ({
-        stdout: args[0] === 'branch' ? 'refs/heads/cindy/pensive-lederberg/child\n' : '',
+        stdout: args[0] === 'branch' ? 'refs/heads/aibert/pensive-lederberg/child\n' : '',
         stderr: '',
       }));
 
@@ -291,12 +291,12 @@ describe('removeWorktreeForSession', () => {
 
   it('suggestName reports a current-prefix namespace root before Git ref creation fails', async () => {
     gitExecMock.mockImplementation(async (args: string[]) => ({
-      stdout: args[0] === 'branch' ? 'refs/heads/cindy\n' : '',
+      stdout: args[0] === 'branch' ? 'refs/heads/aibert\n' : '',
       stderr: '',
     }));
 
     await expect(manager.suggestName(BASE_REPO)).rejects.toThrow(
-      '分支 "cindy" 占用了 "cindy/*" 命名空间',
+      '分支 "aibert" 占用了 "aibert/*" 命名空间',
     );
   });
 

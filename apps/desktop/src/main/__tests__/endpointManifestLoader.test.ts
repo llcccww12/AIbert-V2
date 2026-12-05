@@ -6,6 +6,16 @@ import {
 } from '@aibert/maker-shared/client-endpoints';
 import { resolveDesktopEndpointManifest } from '../endpointManifestLoader';
 
+// Snapshot fixtures supply the compile-time trust anchors used by both regional cases.
+vi.mock('../../../../../config/endpoint.json', () => ({ default: {
+  schemaVersion: 1,
+  cdnBaseUrl: 'https://hotfix.cindy.com.cn/cindy',
+} }));
+vi.mock('../../../../../config/endpoint.global.json', () => ({ default: {
+  schemaVersion: 1,
+  cdnBaseUrl: 'https://hotfix.cindy.app/cindy',
+} }));
+
 const cache = vi.hoisted(() => new Map<string, EndpointManifestCacheEntry>());
 vi.mock('../endpointManifestCache', () => ({
   readEndpointManifestCache: (_dir: string, region?: string) =>

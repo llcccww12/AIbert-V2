@@ -8,6 +8,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 
 import { describe, it, expect, vi } from 'vitest';
 
@@ -48,8 +49,9 @@ const jpegBytes = (width = 256, height = 256) =>
     0xff, 0xc0, ...u16(17), 8, ...u16(height), ...u16(width), 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1,
     0xff, 0xda,
   ]);
-const resourceBytes = (name: string) =>
-  new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../../../resources', name)));
+const realAvatarImage = (edge: number) => sharp({
+  create: { width: edge, height: edge, channels: 3, background: '#36a' },
+});
 
 function makeDeps(overrides: Partial<ProfileEditDeps> = {}): {
   deps: ProfileEditDeps;
@@ -201,7 +203,7 @@ describe('头像三态', () => {
       { data: jpegBytes(16, max + 1), mimeType: 'image/jpeg' },
       { data: Uint8Array.from([0xff, 0xd8, 0xff, 0xda, 0, 2, 0, 0]), mimeType: 'image/jpeg' },
       { data: Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]), mimeType: 'image/jpeg' },
-      { data: resourceBytes('bgicon.jpg'), mimeType: 'image/jpeg' },
+      { data: new Uint8Array(await realAvatarImage(1024).jpeg().toBuffer()), mimeType: 'image/jpeg' },
     ];
     for (const { data, mimeType } of bad) {
       await expect(
@@ -351,12 +353,12 @@ describe('保存途中切换账号', () => {
 });
 
 describe('readAvatarDimensions(文件头尺寸)', () => {
-  it('读出真实 PNG / JPEG 的像素尺寸', () => {
-    expect(readAvatarDimensions(resourceBytes('icon.png'), 'image/png')).toEqual({
+  it('读出真实 PNG / JPEG 的像素尺寸', async () => {
+    expect(readAvatarDimensions(new Uint8Array(await realAvatarImage(512).png().toBuffer()), 'image/png')).toEqual({
       width: 512,
       height: 512,
     });
-    expect(readAvatarDimensions(resourceBytes('bgicon.jpg'), 'image/jpeg')).toEqual({
+    expect(readAvatarDimensions(new Uint8Array(await realAvatarImage(1024).jpeg().toBuffer()), 'image/jpeg')).toEqual({
       width: 1024,
       height: 1024,
     });
@@ -368,7 +370,7 @@ describe('readAvatarDimensions(文件头尺寸)', () => {
 
   it('边长恰为上限的真实 PNG 可以上传,字节原样', async () => {
     const { deps, patches } = makeDeps();
-    const data = resourceBytes('icon.png');
+    const data = new Uint8Array(await realAvatarImage(512).png().toBuffer());
     await updateProfile(deps, { name: null, avatar: { type: 'set', data, mimeType: 'image/png' } });
     expect(deps.uploadAvatar).toHaveBeenCalledWith({ buffer: data, mimeType: 'image/png' });
     expect(patches).toEqual([{ avatarUrl: PUBLIC_URL }]);

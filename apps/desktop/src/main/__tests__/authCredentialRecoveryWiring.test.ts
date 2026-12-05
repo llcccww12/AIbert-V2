@@ -90,6 +90,8 @@ describe('production credential recovery wiring', () => {
       const refresh = vi.fn();
       const deps = {
         hostClientMode,
+        canUseAlbertLogin: () => false,
+        reconcileAlbertTelemetry: undefined,
         companyReporting: hostClientMode ? null : { refresh },
         ipcMain: {
           handle: (_channel: string, callback: typeof handler) => {

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 /**
  * turnRunner send-outcome / 消息排队回归(原 feishu runAgentTurnSendOutcome.test
  * 工厂化改写)— 断言逐条保留, 用 feishu 真实文案包 + 假 adapter 注入, 行为契约
@@ -1542,7 +1543,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
       closeFailure.resolve();
       await waitForAssertion(() => expect(session.getStatus()).toBe('error'));
       expect(mocks.feishuIm.sendText).toHaveBeenCalledExactlyOnceWith('ou_user',
-        'Pi 扩展未能完成刷新。请重启 Cindy 后再使用 Pi。', { threadTs: undefined });
+        `Pi 扩展未能完成刷新。请重启 ${BRAND_NAME} 后再使用 Pi。`, { threadTs: undefined });
       expect(complete).toHaveBeenCalledOnce();
       expect(handle.send).toHaveBeenCalledOnce();
     } finally {

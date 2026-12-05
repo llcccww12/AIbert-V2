@@ -27,6 +27,7 @@ import {
   type GhostTrustInfo,
   type InstalledGhost,
 } from '../../../shared/ghost.js';
+import { TEST_ALBERT_ORIGIN } from '../../../test/vitest/albert-service-fixture.js';
 const runtime = vi.hoisted(() => ({
   receiptManager: null as GhostManager | null,
   readInstanceForContent: vi.fn<GhostManager['readInstanceForContent']>(() => null),
@@ -122,9 +123,19 @@ vi.mock('../../appSessionState.js', () => ({
     path.join(os.tmpdir(), 'owners', runtime.session.dataOwnerId ?? 'local', ...parts),
   ),
 }));
-vi.mock('../../clientEndpointsService.js', () => ({
-  getClientEndpoint: vi.fn(() => runtime.pluginApiBaseUrl),
-}));
+vi.mock('../../clientEndpointsService.js', async () => {
+  const { createMarketEndpointMock } = await import('../../../test/vitest/albert-service-fixture.js');
+  return createMarketEndpointMock(() => runtime.pluginApiBaseUrl ?? '');
+});
+vi.mock('../../albertLogin.js', async () => {
+  const { createAlbertLoginStub } = await import('../../../test/vitest/albert-service-fixture.js');
+  return createAlbertLoginStub(() => {
+    const { mode, dataOwnerId, generation } = runtime.session;
+    return mode === 'local' && dataOwnerId && !runtime.boundaryPending
+      ? JSON.stringify([dataOwnerId, generation, runtime.pluginApiBaseUrl])
+      : null;
+  }, () => runtime.pluginApiBaseUrl ?? '');
+});
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
@@ -282,6 +293,7 @@ import {
 const TEST_INSTALL_CONTEXT: PluginMarketInstallContext = {
   consent: { prompt: async () => true, initiator: 'user' },
 };
+import { configurePrivatePluginMarket } from '../endpoint.js';
 import { PluginMarketEndpointUnsupportedError, PluginMarketApi } from '../api';
 import { downloadVerifiedPlugin } from '../download';
 import { createOrganizationPrefixStore } from '../organizationPrefixStore';
@@ -291,6 +303,8 @@ import { extractIpcError } from '../../../shared/ipcError';
 import { pluginMarketErrorKey } from '../../../renderer/features/plugin/lib/pluginMarketErrorKey';
 import type { PluginManagementReceipt } from '../../../shared/pluginManagement';
 import type { PluginMarketDetail, PluginMarketItem } from '../../../shared/pluginMarket';
+
+configurePrivatePluginMarket(() => runtime.pluginApiBaseUrl ?? '');
 
 const roots: string[] = [];
 const PLUGIN_ID = `c${'a'.repeat(24)}`;
@@ -347,7 +361,7 @@ afterEach(() => {
   runtime.boundaryPending = false;
   runtime.approvedInstallEvidence.mockReset();
   runtime.approvedInstallEvidence.mockReturnValue(null);
-  runtime.pluginApiBaseUrl = 'https://plugin.test.invalid';
+  runtime.pluginApiBaseUrl = TEST_ALBERT_ORIGIN;
   runtime.session = {
     mode: 'cloud',
     dataOwnerId: 'user-1',
@@ -7763,7 +7777,7 @@ describe('server default UI approval receipts', () => {
     item.currentRelease = { ...item.currentRelease, id: RELEASE_ID, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), sizeBytes: bytes.length };
     const h = harness([item]);
     const download = () => ({
-      url: 'https://downloads.test.invalid/plugin.cindy', expiresAt: '2099-01-01T00:00:00.000Z',
+      url: new URL('/packages/plugin.cindy', TEST_ALBERT_ORIGIN).href, expiresAt: '2099-01-01T00:00:00.000Z',
       sha256: item.currentRelease.sha256, sizeBytes: item.currentRelease.sizeBytes,
       pluginId: item.id, releaseId: item.currentRelease.id, ghostId: item.ghostId, namespace: item.namespace!,
     });

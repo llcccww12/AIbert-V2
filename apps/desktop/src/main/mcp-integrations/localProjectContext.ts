@@ -7,7 +7,6 @@ import { createLogger } from '../logger.js';
 import type { ControlResult } from '@aibert/mcps';
 import type { DbClient } from '../localDb/client/DbClient.js';
 import type { DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';
-import { throwIpcError } from '../utils/ipcValidate.js';
 import { uiText } from '../uiText.js';
 import { assertTaskActionCurrent, captureTaskActionSyncGuard, taskActionRevocationCode } from '../maker-ipc/taskActionAuthorization.js';
 const log = createLogger('mcp/projects');
@@ -17,6 +16,10 @@ const hostNotReady = () => fail('HOST_NOT_READY', uiText('ipcError.projectHostNo
   'Project storage is not ready. Wait a moment and try again.'));
 const preconditionFailed = () => fail('PRECONDITION_FAILED', uiText('ipcError.projectPreconditionFailed',
   'The project operation is unavailable in the current state. Refresh the project list and try again.'));
+
+class ProjectAccountChangedError extends Error {}
+const accountChanged = () => fail('ACCOUNT_CHANGED', uiText('ipcError.projectAccountChanged',
+  'The active AIbert account changed. The project operation result was discarded.'));
 
 export interface LocalProjectContext {
   client: DbClient;
@@ -45,7 +48,7 @@ export async function withLocalProjectContext<T extends object>(
   };
   const assertCurrent = () => {
     assertActionCurrent?.();
-    if (!isCurrent()) throwIpcError('PRECONDITION_FAILED', 'The active AIbert account changed.');
+    if (!isCurrent()) throw new ProjectAccountChangedError();
   };
   try {
     await assertTaskActionCurrent();
@@ -56,7 +59,7 @@ export async function withLocalProjectContext<T extends object>(
         .from(sessions)
         .where(eq(sessions.id, callerSessionId))
         .limit(1);
-      if (!isCurrent()) return preconditionFailed();
+      if (!isCurrent()) return accountChanged();
       if (!caller)
         return fail('NO_SESSION_CONTEXT', 'The calling task is not available in this account.');
       if (caller.remoteHostId)
@@ -79,6 +82,7 @@ export async function withLocalProjectContext<T extends object>(
     assertCurrent();
     return result;
   } catch (error) {
+    if (error instanceof ProjectAccountChangedError) return accountChanged();
     const code = (error as NodeJS.ErrnoException)?.code;
     switch (taskActionRevocationCode(error) ?? code ?? (error instanceof Error ? error.message : undefined)) {
       case 'TASK_ACTION_AUTHORIZATION_EXPIRED':

@@ -257,7 +257,7 @@ describe('moveSession host', () => {
     h.enterLock.mockImplementation(() => {
       h.owner.ownerGeneration++;
     });
-    expect(await run(null)).toMatchObject({ errorCode: 'PRECONDITION_FAILED' });
+    expect(await run(null)).toMatchObject({ errorCode: 'ACCOUNT_CHANGED' });
     expect(h.saved).not.toHaveBeenCalled();
   });
   it.each([false, true])(

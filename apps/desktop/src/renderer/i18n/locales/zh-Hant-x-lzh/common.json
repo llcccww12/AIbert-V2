@@ -1348,6 +1348,7 @@
     "projectActionAuthorizationExpired": "差事授權已逾期。請另發新訊再試。",
     "projectActionAuthorizationRequired": "此操作須授權。請另發新訊提出請求。",
     "projectHostNotReady": "專案儲存尚未就緒。請稍候再試。",
+    "projectAccountChanged": "AIbert 帳號已易，專案操作之結果已棄。",
     "projectPreconditionFailed": "此時無法執行專案操作。請更新專案清單再試。",
     "taskActionSourceControlOff": "發起操作之電腦已關閉遠端控制。請開目標差事，於其中直接操作。",
     "DEVICE_LINK_STANDBY": "此機另一 AIbert 例項方用遠端連線。闔之後，此例項將自行接管。",

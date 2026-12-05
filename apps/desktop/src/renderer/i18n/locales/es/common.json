@@ -1379,6 +1379,7 @@
     "projectActionAuthorizationExpired": "La autorización de la tarea ha caducado. Envía un mensaje nuevo para volver a intentarlo.",
     "projectActionAuthorizationRequired": "Esta acción requiere autorización. Envía un mensaje nuevo para solicitarla.",
     "projectHostNotReady": "El almacenamiento de proyectos aún no está listo. Espera un momento y vuelve a intentarlo.",
+    "projectAccountChanged": "La cuenta activa de AIbert ha cambiado. Se ha descartado el resultado de la operación del proyecto.",
     "projectPreconditionFailed": "La operación no está disponible en el estado actual. Actualiza la lista de proyectos y vuelve a intentarlo.",
     "taskActionSourceControlOff": "El control remoto está desactivado en el ordenador que inició esta acción. Abre la tarea de destino y realiza la acción allí.",
     "DEVICE_LINK_STANDBY": "Otra instancia de AIbert en esta computadora está usando la conexión remota. Ciérrala y esta instancia tomará el control automáticamente.",

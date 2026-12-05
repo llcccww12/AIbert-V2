@@ -447,7 +447,7 @@ describe('createProject', () => {
       h.owner.ownerGeneration++;
       return [];
     });
-    expect(await run(directory)).toMatchObject({ errorCode: 'PRECONDITION_FAILED' });
+    expect(await run(directory)).toMatchObject({ errorCode: 'ACCOUNT_CHANGED' });
     expect(h.upsert).not.toHaveBeenCalled();
   });
 
@@ -522,7 +522,11 @@ describe('createProject', () => {
       h.owner.ownerGeneration++;
       return [{ id: 'caller', remoteHostId: null }];
     });
-    expect(await run(directory)).toMatchObject({ errorCode: 'PRECONDITION_FAILED' });
+    expect(await run(directory)).toEqual({
+      ok: false,
+      errorCode: 'ACCOUNT_CHANGED',
+      message: 'The active AIbert account changed. The project operation result was discarded.',
+    });
     expect(h.upsert).not.toHaveBeenCalled();
   });
   it('does not restore or broadcast into a new account after persistence', async () => {
@@ -530,7 +534,7 @@ describe('createProject', () => {
       h.owner.ownerGeneration++;
       return true;
     });
-    expect(await run(directory)).toMatchObject({ errorCode: 'PRECONDITION_FAILED' });
+    expect(await run(directory)).toMatchObject({ errorCode: 'ACCOUNT_CHANGED' });
     expect(h.restore).not.toHaveBeenCalled();
     expect(h.send).not.toHaveBeenCalled();
   });
@@ -692,6 +696,10 @@ describe('createProject', () => {
     });
     expect(
       await listProjects({ callerSessionId: 'caller', includeHidden: true, offset: 0, limit: 100 }),
-    ).toMatchObject({ errorCode: 'PRECONDITION_FAILED' });
+    ).toEqual({
+      ok: false,
+      errorCode: 'ACCOUNT_CHANGED',
+      message: 'The active AIbert account changed. The project operation result was discarded.',
+    });
   });
 });

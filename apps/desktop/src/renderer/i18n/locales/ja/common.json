@@ -1348,6 +1348,7 @@
     "projectActionAuthorizationExpired": "タスクの認可が期限切れです。新しいメッセージを送信して再試行してください。",
     "projectActionAuthorizationRequired": "この操作には認可が必要です。新しいメッセージを送信してリクエストしてください。",
     "projectHostNotReady": "プロジェクトストレージの準備ができていません。少し待ってから再試行してください。",
+    "projectAccountChanged": "使用中のAIbertアカウントが切り替わったため、プロジェクトの操作結果は破棄されました。",
     "projectPreconditionFailed": "現在の状態ではこの操作を実行できません。プロジェクト一覧を更新してから再試行してください。",
     "taskActionSourceControlOff": "この操作を開始したパソコンではリモート操作が無効です。対象のタスクを開き、そこで直接操作してください。",
     "DEVICE_LINK_STANDBY": "このパソコンの別の AIbert インスタンスがリモート接続を使用しています。それを閉じると、このインスタンスが自動的に引き継ぎます。",

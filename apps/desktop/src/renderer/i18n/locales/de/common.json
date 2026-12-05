@@ -1361,6 +1361,7 @@
     "projectActionAuthorizationExpired": "Die Autorisierung für die Aufgabe ist abgelaufen. Sende eine neue Nachricht, um es erneut zu versuchen.",
     "projectActionAuthorizationRequired": "Diese Aktion erfordert eine Autorisierung. Sende eine neue Nachricht, um sie anzufordern.",
     "projectHostNotReady": "Der Projektspeicher ist noch nicht bereit. Warte einen Moment und versuche es erneut.",
+    "projectAccountChanged": "Das aktive AIbert-Konto hat sich geändert. Das Ergebnis des Projektvorgangs wurde verworfen.",
     "projectPreconditionFailed": "Der Vorgang ist im aktuellen Zustand nicht verfügbar. Aktualisiere die Projektliste und versuche es erneut.",
     "taskActionSourceControlOff": "Die Fernsteuerung ist auf dem Computer deaktiviert, auf dem diese Aktion gestartet wurde. Öffne die Zielaufgabe und führe die Aktion dort aus.",
     "DEVICE_LINK_STANDBY": "Eine andere AIbert-Instanz auf diesem Computer verwendet die Remote-Verbindung. Schließe sie, damit diese Instanz automatisch übernimmt.",

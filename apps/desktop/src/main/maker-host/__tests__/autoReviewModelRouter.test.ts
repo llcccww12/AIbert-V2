@@ -128,6 +128,28 @@ describe('dedicated Auto-review candidate policy', () => {
     }));
   });
 
+  // Unit: fallback order must not hide an actionable authentication failure.
+  it.each([
+    ['401', 'first'], ['401', 'last'],
+    ['api_key_missing', 'first'], ['api_key_missing', 'last'],
+  ] as const)('preserves %s when authentication fails %s and the other candidate times out', async (authFailure, order) => {
+    const candidates = DEDICATED_AUTO_REVIEW_CANDIDATES.slice(0, 2);
+    const authCandidate = candidates[order === 'first' ? 0 : 1];
+    const route = createAutoReviewModelRouter({
+      candidates, logger: logger(), sleep: async () => {},
+      requestCandidate: async (_prompt, candidate) => {
+        if (candidate !== authCandidate) return failed(candidate, 'timeout');
+        if (authFailure === '401') return failed(candidate, 'http_error', 401);
+        return {
+          ok: false, reason: 'no_candidate',
+          attempts: [{ providerId: candidate.providerId, model: candidate.model,
+            transport: candidate.transport, status: 'skipped', reason: 'api_key_missing' }],
+        };
+      },
+    });
+    await expect(route('classify')).resolves.toMatchObject({ failure: 'not_authenticated' });
+  });
+
   it('keeps both routing phases inside the host and core deadlines', () => {
     expect(AUTO_REVIEW_TOTAL_TIMEOUT_MS).toBe(AUTO_REVIEW_CHAIN_TIMEOUT_MS + AUTO_REVIEW_AUXILIARY_TIMEOUT_MS);
     expect(AUTO_REVIEW_ROUTER_GUARD_TIMEOUT_MS).toBeGreaterThan(AUTO_REVIEW_TOTAL_TIMEOUT_MS);

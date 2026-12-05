@@ -163,9 +163,13 @@ export function createAutoReviewModelRouter(
     let failure: AutoReviewTextFailure['failure'] = 'no_available_model';
     const reviewCandidates: UtilityTextAttempt[] = [];
     let quotaExhausted = false;
+    let authenticationFailed = false;
     const recordFailure = (result: UtilityTextResult) => {
       if (!result.ok) {
         reviewCandidates.push(...result.attempts);
+        authenticationFailed ||= result.attempts.some(attempt =>
+          attempt.reason === 'api_key_missing' || (attempt.reason === 'http_error' && attempt.httpStatus === 401),
+        );
         quotaExhausted ||= result.attempts.some((attempt) => attempt.reason === 'http_error' && attempt.quotaExhausted === true);
       }
       const next = reviewFailure(result);
@@ -325,14 +329,17 @@ export function createAutoReviewModelRouter(
       parentSignal?.removeEventListener('abort', abortFromParent);
     }
 
+    const finalFailure = authenticationFailed ? 'not_authenticated'
+      : quotaExhausted ? 'quota_exhausted'
+        : controller.signal.aborted ? 'timeout' : failure;
     deps.logger.warn('auto-review model chain exhausted', {
-      reason: parentSignal?.aborted ? 'cancelled' : controller.signal.aborted ? 'timeout' : failure,
+      reason: parentSignal?.aborted ? 'cancelled' : finalFailure,
       auxiliaryFallback: auxiliaryState,
       candidates: candidates.length,
       aborted: controller.signal.aborted,
       durationMs: now() - startedAt,
     });
     if (parentSignal?.aborted) return null;
-    return { failure: quotaExhausted ? 'quota_exhausted' : controller.signal.aborted ? 'timeout' : failure, reviewCandidates };
+    return { failure: finalFailure, reviewCandidates };
   };
 }

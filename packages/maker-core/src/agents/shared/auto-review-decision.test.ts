@@ -846,7 +846,7 @@ it.each(['timeout', 'interaction_timeout', 'hook_interaction_timeout', 'wechat_i
   'says an unanswered confirmation (%s) is not a user rejection',
   (reason) => {
     const text = formatPermissionDenial('system', reason);
-    expect(text).toBe(`Cindy could not approve this tool call (${reason}). ${PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE}`);
+    expect(text).toBe(`AIbert could not approve this tool call (${reason}). ${PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE}`);
     expect(text).toContain('the user did not reject it');
     expect(text).toContain('Do not retry the same call automatically');
   },

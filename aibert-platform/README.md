@@ -8,7 +8,6 @@ AIbert 品牌下的企业 AI 办公平台，包含桌面员工端与 Web 管理�
 | --- | --- |
 | `AIbertCode/aibertai/admin/` | React、TypeScript 和 Vite 管理后台，包含公开首页和桌面端的浏览器授权页 |
 | `AIbertCode/aibertai/backend/` | Go API、身份验证、资源与模型服务、数据库迁移和接口定义 |
-| `AIbertCode/aibertai/engine/` | 可单独部署的远程执行引擎源码 |
 | `AIbertCode/aibertai/design/` | 架构、业务设计和实施记录 |
 | `AIbertCode/.local-dev/` | 本地后台环境配置、服务二进制、PostgreSQL 数据、对象存储数据和日志 |
 

@@ -95,14 +95,18 @@ describe('dedicated Auto-review candidate policy', () => {
   // #10385: existing router tests stopped at null and never checked the host/Core handoff.
   // Unit: all dedicated providers unavailable + no explicit auxiliary chain must produce
   // an actionable, credential-safe notice through the real review entry points.
-  it('preserves missing-model diagnostics through the reviewer and Core notice', async () => {
+  it.each([
+    ['model_unavailable', 'no_available_model', 'AUTO_REVIEW_NO_AVAILABLE_MODEL'],
+    ['not_authenticated', 'not_authenticated', 'AUTO_REVIEW_UNAVAILABLE_AUTHENTICATION'],
+  ] as const)('preserves %s through the reviewer and Core notice', async (attemptReason, failure, code) => {
     const log = logger();
     const route = createAutoReviewModelRouter({
       logger: log,
       requestCandidate: async (_prompt, candidate) => ({
         ok: false, reason: 'no_candidate', attempts: [{
           providerId: candidate.providerId, model: candidate.model, transport: candidate.transport,
-          status: 'skipped', reason: 'model_unavailable',
+          status: 'skipped',
+          reason: candidate.id === DEDICATED_AUTO_REVIEW_CANDIDATES[0].id ? attemptReason : 'model_unavailable',
         }],
       }),
       createAuxiliaryFallback: () => undefined,
@@ -114,14 +118,36 @@ describe('dedicated Auto-review candidate policy', () => {
       agentKind: 'pi', model: 'custom-model', userIntent: 'Run the build',
       action: { kind: 'exec', command: 'npm run build' }, workspaceRoots: ['/repo'], platform: 'win32',
     }, reviewer);
-    expect(decision).toMatchObject({ verdict: 'ask', unavailable: true, unavailableReason: 'no_available_model' });
+    expect(decision).toMatchObject({ verdict: 'ask', unavailable: true, unavailableReason: failure });
     const emit = vi.fn();
     const notice = createAutoReviewUnavailableNotice(emit);
-    notice.notify(decision);
-    expect(emit).toHaveBeenCalledWith(expect.stringContaining('[AUTO_REVIEW_NO_AVAILABLE_MODEL]'));
+    notice.notify(decision, true);
+    expect(emit).toHaveBeenCalledWith(expect.stringContaining(`[${code}]`));
     expect(log.warn).toHaveBeenCalledWith('auto-review model chain exhausted', expect.objectContaining({
-      reason: 'no_available_model', auxiliaryFallback: 'not_configured',
+      reason: failure, auxiliaryFallback: 'not_configured',
     }));
+  });
+
+  // Unit: fallback order must not hide an actionable authentication failure.
+  it.each([
+    ['401', 'first'], ['401', 'last'],
+    ['api_key_missing', 'first'], ['api_key_missing', 'last'],
+  ] as const)('preserves %s when authentication fails %s and the other candidate times out', async (authFailure, order) => {
+    const candidates = DEDICATED_AUTO_REVIEW_CANDIDATES.slice(0, 2);
+    const authCandidate = candidates[order === 'first' ? 0 : 1];
+    const route = createAutoReviewModelRouter({
+      candidates, logger: logger(), sleep: async () => {},
+      requestCandidate: async (_prompt, candidate) => {
+        if (candidate !== authCandidate) return failed(candidate, 'timeout');
+        if (authFailure === '401') return failed(candidate, 'http_error', 401);
+        return {
+          ok: false, reason: 'no_candidate',
+          attempts: [{ providerId: candidate.providerId, model: candidate.model,
+            transport: candidate.transport, status: 'skipped', reason: 'api_key_missing' }],
+        };
+      },
+    });
+    await expect(route('classify')).resolves.toMatchObject({ failure: 'not_authenticated' });
   });
 
   it('keeps both routing phases inside the host and core deadlines', () => {
@@ -145,7 +171,7 @@ describe('dedicated Auto-review candidate policy', () => {
           };
           if (failure === 'malformed') return succeeded(candidate, 'PRIVATE_MODEL_OUTPUT');
           if (failure === 'configuration_unavailable') return { ok: false, reason: 'no_candidate', attempts: [] };
-          return failed(candidate, failure, 401);
+          return failed(candidate, failure, 503);
         },
       });
       const reviewer = createAutoPermissionReviewer({
@@ -156,7 +182,7 @@ describe('dedicated Auto-review candidate policy', () => {
         workspaceRoots: ['/repo'], platform: 'win32',
       }, reviewer);
       expect(decision).toMatchObject({ verdict: 'ask', unavailable: true });
-      expect(decision.unavailableReason).toBeUndefined();
+      expect(decision.unavailableReason).toBe(failure === 'timeout' ? 'timeout' : 'request_failed');
       expect(log.warn).toHaveBeenCalledWith('auto-review model chain exhausted', expect.objectContaining({ reason: failure }));
       expect(JSON.stringify(log.warn.mock.calls)).not.toContain('PRIVATE_MODEL_OUTPUT');
     },

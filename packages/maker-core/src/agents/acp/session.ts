@@ -1,3 +1,4 @@
+import { formatMcpAutoReviewBlockNotice } from '@aibert/maker-shared/error-redaction';
 /**
  * One AIbert task running on one ACP agent endpoint.
  *
@@ -2707,16 +2708,21 @@ export class AcpSession {
         if (decision.verdict === 'allow') {
           return allowDecision();
         }
+        if (inAutoReview && decision.unavailable) {
+          // ACP peers can report an MCP tool as an unqualified "other" action.
+          // Only the notice uses that classification; trust still needs a mounted server.
+          const toolReview = mcpTarget !== null || (toolCall.kind === 'other' && normalizedAction.kind === 'other');
+          this.autoReviewUnavailableNotice.notify(decision, toolReview);
+        }
         if (inAutoReview && decision.verdict === 'block') {
+          if (decision.unavailable) return rejectDecision();
           const reason = decision.policyReason === true ? decision.reason : undefined;
-          this.logger?.debug('acp: auto-review blocked tool call', { toolName, ...(reason ? { reason } : {}) });
+          this.logger?.debug('acp: auto-review blocked tool call', reason ? { reason } : undefined);
           // ACP can select a rejection, but cannot carry the reason in that response.
-          const notice = '[MCP_APPROVAL_AUTO_BLOCKED] Automatic approval review blocked this tool call. No user rejection was received.';
-          this.emitAutoReviewRuntimeNotice(reason ? notice + ' ' + reason : notice);
+          this.emitAutoReviewRuntimeNotice(formatMcpAutoReviewBlockNotice(reason));
           return rejectDecision();
         }
         if (inAutoReview) {
-          if (decision.unavailable) this.autoReviewUnavailableNotice.notify(decision);
           autoReviewDecision = decision;
         }
       }
@@ -2769,7 +2775,8 @@ export class AcpSession {
     } catch (error) {
       if (controller.signal.aborted) return { outcome: 'cancelled' };
       if (autoReviewDecision?.unavailable) this.autoReviewConfirmUndeliveredNotice.notify();
-      this.logger?.warn('acp: permission resolver failed; rejecting', { error: String(error) });
+      this.logger?.warn('acp: permission resolver failed; rejecting',
+        autoReviewDecision?.unavailable ? undefined : { error: String(error) });
       return rejectDecision();
     } finally {
       this.generationTiming.resumeInteraction(pauseId, this.now());

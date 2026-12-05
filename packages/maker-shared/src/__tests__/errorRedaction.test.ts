@@ -112,3 +112,8 @@ describe('redactSensitiveTextDeep', () => {
     expect(redactSensitiveTextDeep(line)).toBe(redactSensitiveText(line));
   });
 });
+
+it.each(['AUTHENTICATION', 'REQUEST_FAILED', 'TIMEOUT'])('decodes the MCP reviewer failure %s', failure => {
+  const code = `AUTO_REVIEW_UNAVAILABLE_${failure}`;
+  expect(parseAgentErrorCode(`[${code}] safe fallback`)).toEqual({ code, fallback: 'safe fallback' });
+});

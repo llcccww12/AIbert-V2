@@ -22,7 +22,7 @@ import type { UtilityTextAttempt } from '../../shared/utilityTextResult.js';
 
 /** Host-owned diagnostics, never parsed from model output or exception text. */
 export type AutoReviewTextFailure = {
-  failure: 'no_available_model' | 'quota_exhausted' | 'configuration_unavailable' | 'http_error'
+  failure: 'no_available_model' | 'quota_exhausted' | 'not_authenticated' | 'configuration_unavailable' | 'http_error'
     | 'request_failed' | 'timeout' | 'empty_response' | 'malformed';
   reviewCandidates?: UtilityTextAttempt[];
 };
@@ -368,7 +368,7 @@ async function attemptReview(
         }, requestTimeoutMs);
       }),
     ]);
-    if (text === REVIEW_TIMEOUT) return { failure: 'timeout' };
+    if (text === REVIEW_TIMEOUT || controller.signal.aborted) return { failure: 'timeout' };
     if (!text) return { failure: 'empty' };
     if (typeof text !== 'string') return text;
     const decision = parseAutoPermissionReviewDecision(text);
@@ -481,9 +481,6 @@ export function createAutoPermissionReviewer(
           sessionId: request.sessionId ?? null,
           source: 'model',
           actionKind: request.action.kind,
-          ...(result.decision.reason
-            ? { reason: redactSensitiveText(result.decision.reason) }
-            : {}),
           agentKind: request.agentKind,
           providerId: request.providerId ?? null,
           model: request.model,
@@ -514,7 +511,8 @@ export function createAutoPermissionReviewer(
       failure: lastFailure,
       durationMs: Date.now() - startedAt,
     });
-    if (lastFailure === 'no_available_model' || lastFailure === 'quota_exhausted') {
+    if (lastFailure === 'no_available_model' || lastFailure === 'quota_exhausted'
+      || lastFailure === 'not_authenticated' || lastFailure === 'timeout') {
       return { verdict: 'ask', unavailable: true, unavailableReason: lastFailure };
     }
     return null;

@@ -118,14 +118,17 @@ function safeFailureReason(result: UtilityTextResult): string {
 function reviewFailure(result: UtilityTextResult): AutoReviewTextFailure['failure'] {
   if (result.ok) return result.text.trim() ? 'malformed' : 'empty_response';
   const failed = result.attempts.find((attempt) => attempt.status === 'failed');
-  if (failed?.reason === 'http_error') return 'http_error';
+  if (failed?.reason === 'http_error') return failed.httpStatus === 401 ? 'not_authenticated' : 'http_error';
   if (failed?.reason === 'timeout' || result.reason === 'timeout') return 'timeout';
   if (failed?.reason === 'empty_response' || result.reason === 'empty_response') return 'empty_response';
   if (failed || result.attempts.some((attempt) => attempt.reason === 'auth_probe_failed')) return 'request_failed';
   // An empty attempt list can also mean a captured account/configuration changed.
   // Only positive local availability evidence can claim that there is no model.
-  return result.reason === 'no_candidate' && result.attempts.length > 0
-    ? 'no_available_model' : 'configuration_unavailable';
+  if (result.reason === 'no_candidate' && result.attempts.length > 0) {
+    return result.attempts.some(attempt => attempt.reason === 'not_authenticated' || attempt.reason === 'api_key_missing')
+      ? 'not_authenticated' : 'no_available_model';
+  }
+  return 'configuration_unavailable';
 }
 
 interface PendingCandidateAttempt {
@@ -160,14 +163,21 @@ export function createAutoReviewModelRouter(
     let failure: AutoReviewTextFailure['failure'] = 'no_available_model';
     const reviewCandidates: UtilityTextAttempt[] = [];
     let quotaExhausted = false;
+    let authenticationFailed = false;
     const recordFailure = (result: UtilityTextResult) => {
       if (!result.ok) {
         reviewCandidates.push(...result.attempts);
+        authenticationFailed ||= result.attempts.some(attempt =>
+          attempt.reason === 'api_key_missing' || (attempt.reason === 'http_error' && attempt.httpStatus === 401),
+        );
         quotaExhausted ||= result.attempts.some((attempt) => attempt.reason === 'http_error' && attempt.quotaExhausted === true);
       }
       const next = reviewFailure(result);
       // Later skipped candidates must not erase an actual request/output failure.
-      if (next !== 'no_available_model' || failure === 'no_available_model') failure = next;
+      if (next === 'no_available_model') return;
+      if (next === 'not_authenticated' && failure !== 'no_available_model' && failure !== 'configuration_unavailable') return;
+      if (next === 'configuration_unavailable' && (failure === 'not_authenticated' || failure === 'timeout')) return;
+      failure = next;
     };
     let auxiliaryState = 'not_configured';
     let auxiliaryFallback: AutoReviewAuxiliaryFallback | undefined;
@@ -319,14 +329,17 @@ export function createAutoReviewModelRouter(
       parentSignal?.removeEventListener('abort', abortFromParent);
     }
 
+    const finalFailure = authenticationFailed ? 'not_authenticated'
+      : quotaExhausted ? 'quota_exhausted'
+        : controller.signal.aborted ? 'timeout' : failure;
     deps.logger.warn('auto-review model chain exhausted', {
-      reason: parentSignal?.aborted ? 'cancelled' : controller.signal.aborted ? 'timeout' : failure,
+      reason: parentSignal?.aborted ? 'cancelled' : finalFailure,
       auxiliaryFallback: auxiliaryState,
       candidates: candidates.length,
       aborted: controller.signal.aborted,
       durationMs: now() - startedAt,
     });
     if (parentSignal?.aborted) return null;
-    return { failure: quotaExhausted ? 'quota_exhausted' : controller.signal.aborted ? 'timeout' : failure, reviewCandidates };
+    return { failure: finalFailure, reviewCandidates };
   };
 }

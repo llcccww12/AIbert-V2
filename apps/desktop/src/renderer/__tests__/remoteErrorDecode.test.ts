@@ -63,6 +63,16 @@ describe('decodeRemoteErrorMessage', () => {
     expect(decodeRemoteErrorMessage(`[${code}] fallback`)).toBe(text);
   });
 
+  it.each([
+    ['AUTHENTICATION', 'is not signed in'],
+    ['REQUEST_FAILED', 'review request failed'],
+    ['TIMEOUT', 'review request timed out'],
+  ])('renders the safe localized automatic review failure %s', (cause, text) => {
+    const message = decodeRemoteErrorMessage(`[AUTO_REVIEW_UNAVAILABLE_${cause}] PRIVATE_PROVIDER_BODY`);
+    expect(message).toContain(text);
+    expect(message).not.toContain('PRIVATE_PROVIDER_BODY');
+  });
+
   it('maps user-facing device-link chat errors to i18n text', () => {
     expect(decodeRemoteErrorMessage('[DEVICE_LINK_CONTROL_DISABLED] device control is disabled locally')).toBe(
       'Control for this device is off; the message was not sent.',

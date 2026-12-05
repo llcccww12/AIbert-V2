@@ -4137,7 +4137,7 @@ export class PluginMarketService {
     if (!record || !installed || !canBackfillOfficialCindyGithubTrust(record, installed)) return;
     const tempPath = path.join(
       app.getPath('temp'),
-      `cindy-plugin-trust-backfill-${crypto.randomUUID()}${AIBERT_PACKAGE_EXT}`,
+      `cindy-plugin-trust-backfill-${crypto.randomUUID()}.cindy`,
     );
     try {
       const download = await this.api.download(record.pluginId, record.releaseId);

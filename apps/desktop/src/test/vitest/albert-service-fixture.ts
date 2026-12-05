@@ -2,14 +2,14 @@ import type * as AlbertLogin from '../../main/albertLogin.js';
 import { TEST_CLIENT_ENDPOINTS } from './clientEndpointsFixture.js';
 
 export const TEST_ALBERT_ORIGIN = TEST_CLIENT_ENDPOINTS.pluginApiBaseUrl;
-export const TEST_ALBERT_ACCESS_TOKEN = 'unit-test-albert-token';
+const TEST_ALBERT_ACCESS_TOKEN = 'unit-test-albert-token';
 
 type AlbertLoginExports = Pick<typeof AlbertLogin,
   'hasAlbertAuthorization' | 'getAlbertAccountScope' | 'getAlbertAuthorization'>;
 
 export function createAlbertLoginStub(
   getScope: () => string | null,
-  getOrigin: () => string = () => TEST_ALBERT_ORIGIN,
+  getOrigin: () => string,
 ): AlbertLoginExports {
   return {
     hasAlbertAuthorization: () => Boolean(getScope()),

@@ -23,11 +23,12 @@ vi.mock('../../localDb/sharedTasks.js', () => ({
   rollbackPreparedSharedTasks: state.journalRollback,
   finalizePreparedSharedTasks: state.journalFinalize,
 }));
-vi.mock('../../appSessionState.js', () => ({
+vi.mock('../../appSessionState.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../appSessionState.js')>(),
   activeOwnerScopeKey: () => [state.session.mode, state.session.dataOwnerId, state.session.generation].join(':'),
   getActiveAppSession: () => ({ ...state.session }), isAppSessionBoundaryPending: () => state.boundary,
 }));
-vi.mock('../../authManager.js', () => ({
+vi.mock('../sharingIdentity.js', () => ({
   getAuthState: () => ({ isAuthenticated: state.authenticated }), getCurrentUserId: () => state.accountId,
   getDeviceId: () => 'host-device', getActiveAuthRealm: () => state.region,
 }));

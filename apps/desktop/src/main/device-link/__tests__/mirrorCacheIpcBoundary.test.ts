@@ -76,6 +76,11 @@ vi.mock('../../appSessionState', () => ({
   activeOwnerScopeKey: (): string => 'cloud:owner-x:1',
   ownerScopedUserDataPath: (...parts: string[]): string => ['/data/owners/x', ...parts].join('/'),
 }));
+vi.mock('../../albertLogin.js', () => ({
+  getAlbertSharingIdentity: () => h.canUseDeviceLink
+    ? { origin: 'https://unit.example.test', accountId: 'owner-x', machineId: '00000000-0000-4000-8000-000000000001' }
+    : null,
+}));
 vi.mock('../../i18n.desktop', () => ({ t: (key: string) => key }));
 // 读路径还会查 purge 队列是否有待清记录;边界测试只关心授权,给"干净"。
 vi.mock('../mirrorCachePurgeQueue', () => ({

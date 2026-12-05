@@ -15,10 +15,14 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('node:fs/promises', () => ({ default: { mkdir: vi.fn(async () => undefined) } }));
 vi.mock('node:fs', async (original) => ({ ...await original<any>(), existsSync: () => state.unreadable }));
+vi.mock('../../albertLogin.js', () => ({
+  getAlbertSharingIdentity: () => state.pending ? null : {
+    origin: state.base, accountId: state.subject, machineId: state.deviceId,
+  },
+}));
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => state.scope, isAppSessionBoundaryPending: () => state.pending }));
 vi.mock('../../authManager.js', () => ({ getCurrentUserId: () => state.subject, getActiveAuthRealm: () => 'global', getDeviceId: () => state.deviceId,
   getRetiredDeviceIds: () => state.retired }));
-vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => state.base }));
 vi.mock('../selfHostedRelayRouting.js', () => ({ activeSelfHostedRelay: () => state.relay }));
 vi.mock('../selfHostedRelayConfig.js', () => ({
   readRelaySecrets: (id: string) => state.secrets.get(id) ?? null,
@@ -27,14 +31,16 @@ vi.mock('../selfHostedRelayConfig.js', () => ({
 }));
 vi.mock('../crossProcessLock.js', () => ({ withCrossProcessLock: async (_path: string, _options: unknown, action: any) => action({ held: true }) }));
 vi.mock('../../maker-host/outbound-fetch.desktop.js', () => ({ outboundFetch: vi.fn(), createOutboundHttpAgent: vi.fn() }));
-vi.mock('../../serverApiClient.desktop.js', () => ({ serverApiFetch: vi.fn(async (_path: string, options: any) => {
-  options.baseUrl(); state.requests++;
-  const body = options.body; state.bodies.push(body);
-  expect(verifySignature(body.signingKey, enrollmentPayload(body), body.signature)).toBe(true);
-  await state.beforeIssue?.();
-  const certificate = issueCertificate(state.root, { networkId: 'account:unit-network', subject: 'membership-a', role: 'owner',
-    identity: { deviceId: body.deviceId, signingKey: body.signingKey, transportKey: body.transportKey } });
-  return { rootPublicKey: publicBytes(state.root), certificate };
+vi.mock('../../albertApiClient.js', () => ({ getAlbertApiSession: async () => ({
+  json: vi.fn(async (_path: string, options: any) => {
+    options.beforeHop(); state.requests++;
+    const body = options.body; state.bodies.push(body);
+    expect(verifySignature(body.signingKey, enrollmentPayload(body), body.signature)).toBe(true);
+    await state.beforeIssue?.();
+    const certificate = issueCertificate(state.root, { networkId: 'account:unit-network', subject: 'membership-a', role: 'owner',
+      identity: { deviceId: body.deviceId, signingKey: body.signingKey, transportKey: body.transportKey } });
+    return { rootPublicKey: publicBytes(state.root), certificate };
+  }),
 }) }));
 import { currentOfficialAgentNetClient, ensureOfficialAgentNetClient, officialAgentNetSlot, outgoingOfficialAgentNetClient } from '../agentNetOfficial.js';
 beforeEach(() => {
@@ -71,9 +77,14 @@ it('single-flights account enrollment and keeps the signed identity in the exist
 // 身份，这台要按新身份重新登记，不能卡在 AGENT_NET_IDENTITY_MISMATCH；其它身份不符照旧拒绝。
 it('enrolls again under a replacement identity but still rejects any other identity mismatch', async () => {
   const original = await ensureOfficialAgentNetClient('Unit device');
+  // The AIbert vault is keyed by machine ID. A copied record must be placed
+  // in the new slot to exercise validation of an unrelated identity.
+  const originalSecrets = state.secrets.get(officialAgentNetSlot());
   state.deviceId = 'other-device';
+  state.secrets.set(officialAgentNetSlot(), originalSecrets);
   await expect(ensureOfficialAgentNetClient('Unit device')).rejects.toThrow('AGENT_NET_IDENTITY_MISMATCH');
   state.deviceId = 'replacement-device'; state.retired = ['unit-device'];
+  state.secrets.set(officialAgentNetSlot(), originalSecrets);
   const renewed = await ensureOfficialAgentNetClient('Unit device');
   expect(renewed.certificate.deviceId).toBe('replacement-device');
   expect(renewed.certificate.signingKey).not.toBe(original.certificate.signingKey);
@@ -81,7 +92,9 @@ it('enrolls again under a replacement identity but still rejects any other ident
   expect((await ensureOfficialAgentNetClient('Unit device')).certificate).toEqual(renewed.certificate);
   expect(state.secrets.get(officialAgentNetSlot()).agentNet.certificate.deviceId).toBe('replacement-device');
   expect(state.requests).toBe(2);
+  const replacementSecrets = state.secrets.get(officialAgentNetSlot());
   state.deviceId = 'second-replacement'; state.retired.push('replacement-device');
+  state.secrets.set(officialAgentNetSlot(), replacementSecrets);
   expect((await ensureOfficialAgentNetClient('Unit device')).certificate.deviceId).toBe('second-replacement');
   expect(state.requests).toBe(3);
 });

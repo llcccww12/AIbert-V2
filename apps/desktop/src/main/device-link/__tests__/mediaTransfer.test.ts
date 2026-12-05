@@ -20,7 +20,10 @@ import { PassThrough, Readable, addAbortSignal } from 'node:stream';
 const netFetchMock = vi.hoisted(() => vi.fn());
 /** globalThis.fetch(Node undici):OSS PUT 主路径。 */
 const undiciFetchMock = vi.hoisted(() => vi.fn());
-vi.mock('electron', () => ({ net: { fetch: netFetchMock } }));
+vi.mock('electron', async (importOriginal) => ({
+  ...await importOriginal<typeof import('electron')>(),
+  net: { fetch: netFetchMock },
+}));
 vi.mock('../agentNetDeviceDirectory.js', () => ({ readCurrentDeviceDirectory: vi.fn() }));
 // The API assembly imports these modules statically. Media requests never read
 // device-management secrets or enumerate devices; fail if that boundary changes.
@@ -28,8 +31,10 @@ vi.mock('../agentNetRuntime.js', () => ({
   agentNetClientForRelay: () => { throw new Error('unexpected device-management runtime'); },
   // The API assembly registers the device-list reader at load; registering reads nothing.
   useDeviceLinkDeviceList: () => {},
+  setAgentNetScopedSessionRoute: vi.fn(),
 }));
-vi.mock('../../appSessionState.js', () => ({
+vi.mock('../../appSessionState.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../appSessionState.js')>(),
   activeOwnerScopeKey: () => { throw new Error('unexpected device-management owner read'); },
   isAppSessionBoundaryPending: () => { throw new Error('unexpected device-management boundary read'); },
 }));
@@ -44,6 +49,7 @@ vi.mock('../../serverApiClient.desktop.js', () => ({
   ServerApiError: class extends Error {},
 }));
 
+vi.mock('../sharingIdentity.js', () => ({ privateSharingIdentity: () => null }));
 vi.mock('../../appCapabilities.js', () => ({
   requireAppCapability: vi.fn(),
 }));

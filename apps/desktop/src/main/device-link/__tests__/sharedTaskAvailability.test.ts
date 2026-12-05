@@ -11,7 +11,7 @@ const compiled = ts.transpileModule('function available() ' + declaration.body.g
 const available = (status: string, capable = true, authenticated = true, tornDown = false, crossAccountStatus = status) => {
   const connection = { getStatus: () => crossAccountStatus, hasServerCapability: vi.fn(() => capable) };
   const client = { getStatus: () => status, crossAccountConnection: () => connection };
-  return new Function('client', 'linkTornDown', 'authManager', 'SHARED_TASK_CAPABILITY', compiled + '; return available();')(client, tornDown, { getAuthState: () => ({ isAuthenticated: authenticated }) }, 'shared-task-v2');
+  return new Function('client', 'linkTornDown', 'getSharingAuthState', 'SHARED_TASK_CAPABILITY', compiled + '; return available();')(client, tornDown, () => ({ isAuthenticated: authenticated }), 'shared-task-v2');
 };
 describe('desktop shared-task availability', () => {
   it.each(['connecting', 'stopped'])('rejects cached capabilities while %s', (status) => {

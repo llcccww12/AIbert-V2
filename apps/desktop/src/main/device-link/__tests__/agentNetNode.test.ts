@@ -248,46 +248,32 @@ it('uses the rejoined Host certificate for a member request during rejoin', asyn
 
 /**
  * 测试价值
- * - 生产入口与可观察结果：`createAgentNetNode().openSocket` 在官方网络下并行补齐对向官方区域 STUN（含慢返回非阻塞更新），
- *   非官方/测试 URL 不访问官方 STUN，同时将可选 `bindPort` 端口透传给 `AgentNetWorkerSocket.open`。
- * - Bug／规则依据：Node Host 与 Desktop 共用官方双区 STUN 与公网云主机固定 UDP 端口能力（architecture-invariants §5）。
- * - 现有覆盖缺口：原有 agentNetNode 测试未覆盖双区 STUN 与 `bindPort` 透传。
- * - 最小失败输入：官方 CN 基址 + 慢 Global `/info` + `bindPort: () => 41641`；非官方测试基址不触发官方请求。
+ * - 生产入口与可观察结果：`createAgentNetNode().openSocket` 只查询当前中继的 STUN，并将可选 `bindPort` 透传给 worker。
+ * - Bug／规则依据：Node Host 公网云主机固定 UDP 端口能力（architecture-invariants §5）。
+ * - 现有覆盖缺口：原有 agentNetNode 测试未覆盖 `bindPort` 透传。
+ * - 最小失败输入：同一自建中继分别配置固定 UDP 端口和省略端口。
  * - tier：unit（内存凭证库与假 fetch，无真实网络或等待）。
  */
-it('discovers dual-region official STUN without blocking openSocket and forwards optional bindPort on Node Host', async () => {
+it('queries only the configured relay for STUN and forwards optional bindPort on Node Host', async () => {
   resetPeerOfficialStunCacheForTest();
   const { ports } = fixture();
-  let resolvePeer!: (res: Response) => void;
   const fetched: string[] = [];
-  ports.base = () => 'https://agent-net.cindy.com.cn';
   ports.workerFile = () => 'unit-worker.mjs';
   ports.coreModule = async () => ({}) as WebAssembly.Module;
   ports.bindPort = () => 41641;
   ports.fetch = async (url) => {
     fetched.push(String(url));
-    if (String(url) === 'https://agent-net.cindy.com.cn/api/agent-net/info') {
-      return Response.json({ protocolVersion: 2, mode: 'official', udpPort: 3479, stunHost: 'agent-net-stun.cindy.com.cn', features: [] });
-    }
-    if (String(url) === 'https://agent-net.cindy.app/api/agent-net/info') {
-      return new Promise<Response>((resolve) => { resolvePeer = resolve; });
-    }
-    return new Response(null, { status: 404 });
+    return Response.json({ protocolVersion: 2, mode: 'self-hosted', udpPort: 3479, stunHost: 'relay-stun.example.test', features: [] });
   };
   const opened: Array<Parameters<typeof AgentNetWorkerSocket.open>[0]> = [];
-  const socket = Object.assign(new EventEmitter(), { close: vi.fn(), useSessions: vi.fn(), restrictPeers: vi.fn(), setStunServers: vi.fn() });
+  const socket = Object.assign(new EventEmitter(), { close: vi.fn(), useSessions: vi.fn(), restrictPeers: vi.fn() });
   const open = vi.spyOn(AgentNetWorkerSocket, 'open').mockImplementation(async (options) => { opened.push(options); return socket as never; });
   try {
     await createAgentNetNode(ports).openSocket('account-a');
     expect(opened[0].bindPort).toBe(41641);
-    expect(opened[0].relayUdpServer).toBe('agent-net-stun.cindy.com.cn:3479');
-    expect(opened[0].stunServers).toEqual(['agent-net-stun.cindy.com.cn:3479']);
-    expect(fetched).toEqual(['https://agent-net.cindy.app/api/agent-net/info', 'https://agent-net.cindy.com.cn/api/agent-net/info']);
-    resolvePeer(Response.json({ protocolVersion: 2, mode: 'official', udpPort: 3479, stunHost: 'agent-net-stun.cindy.app', features: [] }));
-    await vi.waitFor(() => expect(socket.setStunServers).toHaveBeenCalledWith([
-      'agent-net-stun.cindy.com.cn:3479',
-      'agent-net-stun.cindy.app:3479',
-    ]));
+    expect(opened[0].relayUdpServer).toBe('relay-stun.example.test:3479');
+    expect(opened[0].stunServers).toEqual(['relay-stun.example.test:3479']);
+    expect(fetched).toEqual(['https://agent-net.example.test/api/agent-net/info']);
 
     // Non-official base never queries official STUN endpoints and omits bindPort when unset.
     const nonOfficialFetched: string[] = [];

@@ -1345,6 +1345,10 @@
     "openPermissionInNewWindow": "在新視窗開啟"
   },
   "ipcError": {
+    "projectActionAuthorizationExpired": "任務授權已過期。請傳送一則新訊息再試。",
+    "projectActionAuthorizationRequired": "此操作需要授權。請傳送一則新訊息提出請求。",
+    "projectHostNotReady": "專案儲存空間尚未就緒。請稍後再試。",
+    "projectPreconditionFailed": "目前狀態無法執行此專案操作。請重新整理專案清單後再試。",
     "taskActionSourceControlOff": "發起操作的電腦已關閉遠端控制。請開啟目標任務，直接在該任務中操作。",
     "DEVICE_LINK_STANDBY": "本機另一個 AIbert 執行個體正在使用遠端連線。關閉它後，此執行個體會自動接管。",
     "SUBSCRIPTION_CLAUDE_IDENTITY_UNKNOWN": "$t(subscriptionAccounts.loginIdentityUnknown)",

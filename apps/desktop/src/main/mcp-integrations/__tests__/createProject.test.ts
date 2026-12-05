@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   restore: vi.fn(),
   send: vi.fn(),
   untrustedSend: vi.fn(),
+  warn: vi.fn(),
   registered: [] as Array<{ path: string }>,
   list: vi.fn(),
   aliases: vi.fn(),
@@ -94,11 +95,13 @@ vi.mock('../../sidebarSettingsStoreCore.js', () => ({
   setLocalProjectHidden: h.visibility,
   loadSidebarSettingsSnapshot: () => ({ ...h.owner, hiddenProjectKeys: h.hiddenKeys }),
 }));
-vi.mock('../../logger.js', () => ({ createLogger: () => ({ warn: vi.fn() }) }));
+vi.mock('../../logger.js', () => ({ createLogger: () => ({ warn: h.warn }) }));
 vi.mock('../../projects-root-settings.js', () => ({ readProjectsRootDirectory: () => h.projectsRoot }));
 
 import { projectForNewTask, validateGroupProjectDir } from '../projectManagementCore.js';
 import { createProject } from '../createProject.js';
+import { TaskActionAuthorizationError } from '../../maker-ipc/taskActionAuthorization.js';
+import { createIpcError } from '../../../shared/ipc-errors.js';
 import { listProjects, renameProject, removeProject, resolveSessionProject, readCurrentSessionProject } from '../projectManagement.js';
 
 describe('createProject', () => {
@@ -652,6 +655,36 @@ describe('createProject', () => {
     expect(h.rename).not.toHaveBeenCalled();
     expect(h.visibility).not.toHaveBeenCalled();
   });
+  it.each([
+    [new TaskActionAuthorizationError('private authorization details'), 'TASK_ACTION_AUTHORIZATION_EXPIRED', /send a new message/i],
+    [new Error('TASK_ACTION_AUTHORIZATION_EXPIRED'), 'TASK_ACTION_AUTHORIZATION_EXPIRED', /send a new message/i],
+    [new Error('TASK_ACTION_AUTHORIZATION_REQUIRED'), 'TASK_ACTION_AUTHORIZATION_REQUIRED', /send a new message/i],
+    [new Error('HOST_NOT_READY'), 'HOST_NOT_READY', /wait a moment/i],
+    [createIpcError('PRECONDITION_FAILED', 'private account details'), 'PRECONDITION_FAILED', /refresh the project list/i],
+  ])('returns an actionable project error for %s', async (error, errorCode, recoveryHint) => {
+    h.query.mockRejectedValueOnce(error);
+    const result = await listProjects({
+      callerSessionId: 'caller', includeHidden: true, offset: 0, limit: 100,
+    });
+
+    expect(result).toMatchObject({ ok: false, errorCode, message: expect.stringMatching(recoveryHint) });
+    expect(JSON.stringify(result)).not.toContain('private');
+    expect(JSON.stringify(result)).not.toContain('Could not complete the project operation.');
+  });
+
+  it('keeps unexpected project errors internal without returning their details', async () => {
+    h.query.mockRejectedValueOnce(new Error('private storage details'));
+    const result = await listProjects({
+      callerSessionId: 'caller', includeHidden: true, offset: 0, limit: 100,
+    });
+
+    expect(result).toMatchObject({ ok: false, errorCode: 'INTERNAL' });
+    expect(JSON.stringify(result)).not.toContain('private storage details');
+    expect(h.warn).toHaveBeenCalledWith('project operation failed', {
+      error: 'Error: private storage details',
+    });
+  });
+
   it('discards project list results after the active account changes', async () => {
     h.list.mockImplementationOnce(async () => {
       h.owner.ownerGeneration++;

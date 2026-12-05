@@ -1376,6 +1376,10 @@
     "openPermissionInNewWindow": "Ouvrir dans une autre fenêtre"
   },
   "ipcError": {
+    "projectActionAuthorizationExpired": "L’autorisation de la tâche a expiré. Envoyez un nouveau message pour réessayer.",
+    "projectActionAuthorizationRequired": "Cette action nécessite une autorisation. Envoyez un nouveau message pour la demander.",
+    "projectHostNotReady": "Le stockage des projets n’est pas encore prêt. Patientez un instant, puis réessayez.",
+    "projectPreconditionFailed": "Cette opération est indisponible dans l’état actuel. Actualisez la liste des projets, puis réessayez.",
     "taskActionSourceControlOff": "Le contrôle à distance est désactivé sur l’ordinateur qui a lancé cette action. Ouvrez la tâche cible et effectuez l’action directement dans celle-ci.",
     "DEVICE_LINK_STANDBY": "Une autre instance de AIbert sur cet ordinateur utilise la connexion à distance. Fermez-la et cette instance prendra automatiquement le relais.",
     "SUBSCRIPTION_CLAUDE_IDENTITY_UNKNOWN": "$t(subscriptionAccounts.loginIdentityUnknown)",

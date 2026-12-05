@@ -153,6 +153,11 @@ Node Host 提供上述本机工具；跨电脑调用需要执行宿主已有的�
 不回落到本机。桌面出站调用检查目标 v6／v7 能力并携带目标账号代次。查询列表、改名和移除入口继续可用；
 本次不改变已有项目主目录，不新增全局默认存放位置的 AI 写入入口。
 
+项目工具保留本机操作的授权过期、需要授权、存储未就绪和前置条件失败错误码。
+操作期间切换账号时返回 `ACCOUNT_CHANGED`，并提示本次项目操作的结果已作废。
+授权类错误提示发新消息重新发起，存储未就绪时提示稍后重试，前置条件失败时提示刷新项目列表。
+未知异常的诊断详情保留在宿主日志中。
+
 ## 参考与验证入口
 
 新建参考 T3 的 [useNewProject](https://github.com/pingdotgg/t3code/blob/main/apps/web/src/hooks/useNewProject.ts)、[cloneUrl](https://github.com/pingdotgg/t3code/blob/main/packages/shared/src/cloneUrl.ts) 和 [ManagedProjectFolders](https://github.com/pingdotgg/t3code/blob/main/apps/server/src/project/ManagedProjectFolders.ts) 的链接解析、位置预览和目录冲突处理。

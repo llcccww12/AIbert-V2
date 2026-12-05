@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "aibert-desktop-macos",
-  "documentNamespace": "https://github.com/llcccww12/AIbert-V2/spdx/desktop-macos/2aa052b83a20f76a4107c745151acff9bda92b4efe13be80f18808cf6e0ab454",
+  "documentNamespace": "https://github.com/llcccww12/AIbert-V2/spdx/desktop-macos/c8ae96eb44257f28b95e691a95731f02e269ad90808b81602882412cf8761412",
   "creationInfo": {
-    "created": "2026-12-01T03:18:04Z",
+    "created": "2026-12-02T14:17:27Z",
     "creators": [
       "Tool: scripts/generate-third-party-notices.mjs"
     ]
@@ -42,6 +42,16 @@
       "copyrightText": "NOASSERTION"
     },
     {
+      "name": "AIbert agent-net WebAssembly core",
+      "SPDXID": "SPDXRef-Package-3839b996a3dbd398",
+      "versionInfo": "sha256:ecfc3098efaf82d1d623576d57a77355ad7daa7dc8d65d4a2a553b0d95ab0c39",
+      "downloadLocation": "https://github.com/llcccww12/AIbert-V2/tree/main/packages/agent-net-core",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0",
+      "copyrightText": "NOASSERTION"
+    },
+    {
       "name": "Barlow Condensed fonts",
       "SPDXID": "SPDXRef-Package-b0a00c4d6ffa6d66",
       "versionInfo": "bundled",
@@ -49,16 +59,6 @@
       "filesAnalyzed": false,
       "licenseConcluded": "OFL-1.1",
       "licenseDeclared": "OFL-1.1",
-      "copyrightText": "NOASSERTION"
-    },
-    {
-      "name": "Cindy agent-net WebAssembly core",
-      "SPDXID": "SPDXRef-Package-4f87c16230f51606",
-      "versionInfo": "sha256:420e3217ba5863676d57db473aa00e388fefb7c9ef5f6d73ed89e46b6996ca2a",
-      "downloadLocation": "https://github.com/makecindy/cindy/tree/main/packages/agent-net-core",
-      "filesAnalyzed": false,
-      "licenseConcluded": "Apache-2.0",
-      "licenseDeclared": "Apache-2.0",
       "copyrightText": "NOASSERTION"
     },
     {
@@ -4677,6 +4677,23 @@
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
           "referenceLocator": "pkg:npm/%40wecom/aibot-node-sdk@1.0.7"
+        }
+      ]
+    },
+    {
+      "name": "@xmldom/xmldom",
+      "SPDXID": "SPDXRef-Package-9178c0b7131a166c",
+      "versionInfo": "0.9.10",
+      "downloadLocation": "https://github.com/xmldom/xmldom",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/%40xmldom/xmldom@0.9.10"
         }
       ]
     },
@@ -16345,12 +16362,12 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-Package-b0a00c4d6ffa6d66"
+      "relatedSpdxElement": "SPDXRef-Package-3839b996a3dbd398"
     },
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-Package-4f87c16230f51606"
+      "relatedSpdxElement": "SPDXRef-Package-b0a00c4d6ffa6d66"
     },
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
@@ -17761,6 +17778,11 @@
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
       "relatedSpdxElement": "SPDXRef-Package-52dee735109446cd"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-9178c0b7131a166c"
     },
     {
       "spdxElementId": "SPDXRef-DOCUMENT",

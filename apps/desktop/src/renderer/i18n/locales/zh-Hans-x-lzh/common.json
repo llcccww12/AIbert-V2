@@ -1345,6 +1345,11 @@
     "openPermissionInNewWindow": "另启一窗"
   },
   "ipcError": {
+    "projectActionAuthorizationExpired": "差事授权已逾期。请另发新讯再试。",
+    "projectActionAuthorizationRequired": "此操作须授权。请另发新讯提出请求。",
+    "projectHostNotReady": "专案储存尚未就绪。请稍候再试。",
+    "projectAccountChanged": "AIbert 账号已易，专案操作之结果已弃。",
+    "projectPreconditionFailed": "此时无法执行专案操作。请更新专案清单再试。",
     "taskActionSourceControlOff": "发起操作之电脑已关闭远程控制。请开目标差事，于其中直接操作。",
     "DEVICE_LINK_STANDBY": "此机另一 AIbert 实例方用远程连接。阖之后，此实例将自行接管。",
     "SUBSCRIPTION_CLAUDE_IDENTITY_UNKNOWN": "$t(subscriptionAccounts.loginIdentityUnknown)",

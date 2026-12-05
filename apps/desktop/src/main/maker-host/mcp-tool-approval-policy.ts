@@ -22,7 +22,7 @@
  */
 
 import type { McpToolApprovalContext, McpToolApprovalPolicy } from '@aibert/maker-core';
-import { STARTUP_GHOST_TOOL_PREFIX } from '../../shared/ghost.js';
+import { GHOST_MCP_SERVER_NAME, STARTUP_GHOST_TOOL_PREFIX } from '../../shared/ghost.js';
 import {
   isProjectAccessAction,
   ORCA_TASK_ACTION_TOOLS,
@@ -49,14 +49,14 @@ import {
  * 声明，避免"静态白名单放行、动态策略却要弹窗"这类自相矛盾。
  */
 const READ_ONLY_MCP_TOOLS: ReadonlySet<string> = new Set([
-  'cindy::ghost_list',
+  `${GHOST_MCP_SERVER_NAME}::ghost_list`,
   // 免审查询会以 ASLEEP / DISABLED 区分已安装插件的不可见原因；这是有意
   // 接受的存在性披露，只读元数据不因此回退为逐次审批或统一成 NOT_FOUND。
-  'cindy::ghost_info',
-  'cindy::ghost_manual',
+  `${GHOST_MCP_SERVER_NAME}::ghost_info`,
+  `${GHOST_MCP_SERVER_NAME}::ghost_manual`,
   // Query stays local; market discovery fetches catalog metadata without reconciliation.
-  'cindy::ghost_market_search',
-  'cindy::ghost_forge_guide',
+  `${GHOST_MCP_SERVER_NAME}::ghost_market_search`,
+  `${GHOST_MCP_SERVER_NAME}::ghost_forge_guide`,
   'aibert_browser::list_tools',
   'aibert_android::list_tools',
   'aibert_computer::list_tools',

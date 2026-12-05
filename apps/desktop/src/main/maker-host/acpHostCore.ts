@@ -22,6 +22,7 @@ import {
   type Logger,
   type StartSessionOptions,
 } from '@aibert/maker-core';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { observePluginEngineContextWindow, observePluginEngineModelDetails, rememberPluginHarnessModels } from './pluginEngineModelCache.js';
 import { createPluginEngineContextWatermarkStore } from './pluginEngineBriefingState.js';
 import {
@@ -144,7 +145,7 @@ export function buildAcpAgentCore(opts: BuildAcpAgentCoreOpts): AcpAgent {
     ...(opts.getGhostRosterPrompt ? { getGhostRosterPrompt: opts.getGhostRosterPrompt } : {}),
     ...(opts.listSessionSkills ? { listSessionSkills: opts.listSessionSkills } : {}),
     preparePiExtraSpawnConfig: opts.preparePiExtraSpawnConfig,
-    clientInfo: { name: 'aibert', title: 'Cindy', version: opts.appVersion },
+    clientInfo: { name: 'aibert', title: BRAND_NAME, version: opts.appVersion },
     endpoints: {
       // The official agy relay buffers an incomplete NDJSON line up to 16 MiB.
       imagePromptByteLimit: key => key === '_root__aibert-antigravity-acp:agy' ? 16 * 1024 * 1024 : undefined,

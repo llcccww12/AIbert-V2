@@ -3057,7 +3057,7 @@ describe('utility one-shot candidates', () => {
     expect(result).toMatchObject({
       ok: false,
       reason: 'no_candidate',
-      attempts: [expect.objectContaining({ status: 'skipped', reason: 'not_authenticated' })],
+      attempts: [expect.objectContaining({ status: 'skipped', reason: 'model_unavailable' })],
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -3803,7 +3803,7 @@ describe('utility one-shot candidates', () => {
     expect(result).toMatchObject({
       ok: false,
       reason: 'no_candidate',
-      attempts: [expect.objectContaining({ reason: 'not_authenticated' })],
+      attempts: [expect.objectContaining({ reason: 'model_unavailable' })],
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });

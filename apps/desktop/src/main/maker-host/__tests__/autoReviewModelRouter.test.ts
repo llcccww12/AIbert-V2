@@ -2,8 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAutoReviewUnavailableNotice, getAutoReviewDelegateHardCeilingMs, resolveAutoReviewDecision } from '@aibert/maker-core';
 import { createAutoPermissionReviewer } from '../auto-permission-reviewer.js';
 
-import type { UtilityTextResult } from '../../../shared/utilityTextResult.js';
-import { DEDICATED_AUTO_REVIEW_CANDIDATES, type AutoReviewAuxiliaryFallback } from '../../utility-model/oneShotCandidates.js';
+import type { UtilityTextFailure, UtilityTextResult } from '../../../shared/utilityTextResult.js';
+import * as appCapabilities from '../../appCapabilities.js';
+import {
+  DEDICATED_AUTO_REVIEW_CANDIDATES,
+  requestDedicatedAutoReviewCandidateText,
+  type AutoReviewAuxiliaryFallback,
+} from '../../utility-model/oneShotCandidates.js';
 import {
   AUTO_REVIEW_CANDIDATE_TIMEOUT_MS,
   AUTO_REVIEW_CHAIN_TIMEOUT_MS,
@@ -19,7 +24,7 @@ function failed(
   candidate: (typeof DEDICATED_AUTO_REVIEW_CANDIDATES)[number],
   reason: 'timeout' | 'empty_response' | 'request_failed' | 'http_error',
   httpStatus?: number,
-): UtilityTextResult {
+): UtilityTextFailure {
   return {
     ok: false,
     reason: reason === 'timeout' || reason === 'empty_response' ? reason : 'all_candidates_failed',
@@ -130,24 +135,107 @@ describe('dedicated Auto-review candidate policy', () => {
 
   // Unit: fallback order must not hide an actionable authentication failure.
   it.each([
-    ['401', 'first'], ['401', 'last'],
-    ['api_key_missing', 'first'], ['api_key_missing', 'last'],
-  ] as const)('preserves %s when authentication fails %s and the other candidate times out', async (authFailure, order) => {
+    ['401', 'first', 'not_authenticated'],
+    ['401', 'last', 'not_authenticated'],
+    ['api_key_missing', 'first', 'not_authenticated'],
+    ['api_key_missing', 'last', 'not_authenticated'],
+    ['not_authenticated', 'first', 'not_authenticated'],
+    ['not_authenticated', 'last', 'not_authenticated'],
+    ['model_unavailable', 'first', 'timeout'],
+  ] as const)('classifies %s occurring %s when the other candidate times out', async (attemptReason, order, failure) => {
     const candidates = DEDICATED_AUTO_REVIEW_CANDIDATES.slice(0, 2);
     const authCandidate = candidates[order === 'first' ? 0 : 1];
     const route = createAutoReviewModelRouter({
       candidates, logger: logger(), sleep: async () => {},
       requestCandidate: async (_prompt, candidate) => {
         if (candidate !== authCandidate) return failed(candidate, 'timeout');
-        if (authFailure === '401') return failed(candidate, 'http_error', 401);
+        if (attemptReason === '401') return failed(candidate, 'http_error', 401);
         return {
           ok: false, reason: 'no_candidate',
           attempts: [{ providerId: candidate.providerId, model: candidate.model,
-            transport: candidate.transport, status: 'skipped', reason: 'api_key_missing' }],
+            transport: candidate.transport, status: 'skipped', reason: attemptReason }],
         };
       },
     });
-    await expect(route('classify')).resolves.toMatchObject({ failure: 'not_authenticated' });
+    await expect(route('classify')).resolves.toMatchObject({ failure });
+  });
+
+  it('preserves timeout when the local session cannot use the dedicated gateway', async () => {
+    const capabilities = vi.spyOn(appCapabilities, 'getAppCapabilities')
+      .mockReturnValue(appCapabilities.deriveAppCapabilities('local'));
+    const gateway = DEDICATED_AUTO_REVIEW_CANDIDATES[0];
+    try {
+      const route = createAutoReviewModelRouter({
+        logger: logger(),
+        sleep: async () => {},
+        requestCandidate: async (prompt, candidate, options) => candidate === gateway
+          ? requestDedicatedAutoReviewCandidateText(prompt, candidate, options)
+          : failed(candidate, 'timeout'),
+      });
+      await expect(route('classify')).resolves.toMatchObject({
+        failure: 'timeout',
+        reviewCandidates: expect.arrayContaining([expect.objectContaining({
+          providerId: gateway.providerId, model: gateway.model, status: 'skipped', reason: 'model_unavailable',
+        })]),
+      });
+    } finally {
+      capabilities.mockRestore();
+    }
+  });
+
+  it.each([
+    { outcome: '503', failure: 'http_error', decision: null },
+    { outcome: 'timeout then 503', failure: 'timeout', decision: { verdict: 'ask', unavailableReason: 'timeout' } },
+  ] as const)('keeps the request failure after skipping an unauthenticated candidate ($outcome)', async ({ outcome, failure, decision }) => {
+    const log = logger();
+    const candidates = DEDICATED_AUTO_REVIEW_CANDIDATES.slice(0, 2);
+    const route = createAutoReviewModelRouter({
+      candidates, logger: log, sleep: async () => {},
+      requestCandidate: async (_prompt, candidate) => candidate === candidates[0]
+        ? { ok: false, reason: 'no_candidate', attempts: [{
+          providerId: candidate.providerId, model: candidate.model, transport: candidate.transport,
+          status: 'skipped', reason: 'not_authenticated',
+        }] }
+        : {
+          ok: false, reason: 'all_candidates_failed',
+          attempts: [
+            ...(outcome === 'timeout then 503' ? failed(candidate, 'timeout').attempts : []),
+            ...failed(candidate, 'http_error', 503).attempts,
+          ],
+        },
+    });
+    const reviewer = createAutoPermissionReviewer({
+      logger: log, managesRetries: true, requestText: (_request, prompt, { signal }) => route(prompt, signal),
+    });
+    const result = await route('classify');
+    const reviewDecision = await reviewer({
+      agentKind: 'pi', model: 'custom-model', userIntent: 'Run the build',
+      action: { kind: 'exec', command: 'npm run build' }, workspaceRoots: ['/repo'], platform: 'win32',
+    });
+    expect({ result, decision: reviewDecision }).toMatchObject({ result: { failure }, decision });
+  });
+
+  it('returns a valid verdict after skipping an unauthenticated candidate', async () => {
+    const log = logger();
+    const candidates = DEDICATED_AUTO_REVIEW_CANDIDATES.slice(0, 2);
+    const route = createAutoReviewModelRouter({
+      candidates,
+      logger: log,
+      requestCandidate: async (_prompt, candidate) => candidate === candidates[0]
+        ? { ok: false, reason: 'no_candidate', attempts: [{
+          providerId: candidate.providerId, model: candidate.model, transport: candidate.transport,
+          status: 'skipped', reason: 'not_authenticated',
+        }] }
+        : succeeded(candidate, '{"verdict":"allow","reason":"fixture"}'),
+    });
+    const reviewer = createAutoPermissionReviewer({
+      logger: log, managesRetries: true, requestText: (_request, prompt, { signal }) => route(prompt, signal),
+    });
+    const decision = await resolveAutoReviewDecision({
+      agentKind: 'pi', model: 'custom-model', userIntent: 'Run the build',
+      action: { kind: 'exec', command: 'npm run build' }, workspaceRoots: ['/repo'], platform: 'win32',
+    }, reviewer);
+    expect(decision).toEqual({ verdict: 'allow', reason: 'fixture' });
   });
 
   it('keeps both routing phases inside the host and core deadlines', () => {

@@ -164,15 +164,19 @@ export function createAutoReviewModelRouter(
     const reviewCandidates: UtilityTextAttempt[] = [];
     let quotaExhausted = false;
     let authenticationFailed = false;
+    let sawNonTimeoutFailure = false;
     const recordFailure = (result: UtilityTextResult) => {
       if (!result.ok) {
         reviewCandidates.push(...result.attempts);
+        sawNonTimeoutFailure ||= result.attempts.some((attempt) => attempt.status === 'failed' && attempt.reason !== 'timeout');
         authenticationFailed ||= result.attempts.some(attempt =>
           attempt.reason === 'api_key_missing' || (attempt.reason === 'http_error' && attempt.httpStatus === 401),
         );
         quotaExhausted ||= result.attempts.some((attempt) => attempt.reason === 'http_error' && attempt.quotaExhausted === true);
       }
       const next = reviewFailure(result);
+      sawNonTimeoutFailure ||= next === 'http_error' || next === 'malformed'
+        || next === 'empty_response' || next === 'request_failed';
       // Later skipped candidates must not erase an actual request/output failure.
       if (next === 'no_available_model') return;
       if (next === 'not_authenticated' && failure !== 'no_available_model' && failure !== 'configuration_unavailable') return;
@@ -320,6 +324,7 @@ export function createAutoReviewModelRouter(
             });
           } catch {
             failure = 'request_failed';
+            sawNonTimeoutFailure = true;
             deps.logger.warn('auto-review auxiliary fallback failed', { reason: 'request_failed' });
           }
         }
@@ -329,9 +334,13 @@ export function createAutoReviewModelRouter(
       parentSignal?.removeEventListener('abort', abortFromParent);
     }
 
+    const terminalFailure = controller.signal.aborted ? 'timeout' : failure;
+    // A skipped account can explain a timeout when the chain had no other request failure.
+    const skippedAuthenticationExplainsTimeout = terminalFailure === 'timeout' && !sawNonTimeoutFailure
+      && reviewCandidates.some((attempt) => attempt.status === 'skipped' && attempt.reason === 'not_authenticated');
     const finalFailure = authenticationFailed ? 'not_authenticated'
       : quotaExhausted ? 'quota_exhausted'
-        : controller.signal.aborted ? 'timeout' : failure;
+        : skippedAuthenticationExplainsTimeout ? 'not_authenticated' : terminalFailure;
     deps.logger.warn('auto-review model chain exhausted', {
       reason: parentSignal?.aborted ? 'cancelled' : finalFailure,
       auxiliaryFallback: auxiliaryState,

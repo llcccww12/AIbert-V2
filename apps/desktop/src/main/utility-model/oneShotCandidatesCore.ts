@@ -742,7 +742,7 @@ async function requestDedicatedAutoReviewCandidateText(
 
   if (candidate.id === 'cindy-gateway') {
     if (!getAppCapabilities().canUseCindyGateway) {
-      return { ok: false, reason: 'no_candidate', attempts: [skippedAttempt(profile, 'not_authenticated')] };
+      return { ok: false, reason: 'no_candidate', attempts: [skippedAttempt(profile, 'model_unavailable')] };
     }
     const apiKey = readClaudeApiKey();
     const baseUrl = effectiveXdGatewayBaseUrl().trim();
@@ -1517,7 +1517,7 @@ async function requestBuiltinProviderText(
   if (providerCatalogId(input.provider) === 'anthropic') {
     // Claude 订阅只供内置 Claude Code CLI 用它自己的登录发起请求;Cindy 进程不持有也不借用
     // 这份凭证,辅助模型 / 标题等直连调用不走它(调用方按候选链回落到其它来源)。
-    return { ok: false, reason: 'no_candidate', attempts: [skippedAttempt(profile, 'not_authenticated')] };
+    return { ok: false, reason: 'no_candidate', attempts: [skippedAttempt(profile, 'model_unavailable')] };
   }
 
   if (isOpenAiSubscriptionProvider(input.provider)) {

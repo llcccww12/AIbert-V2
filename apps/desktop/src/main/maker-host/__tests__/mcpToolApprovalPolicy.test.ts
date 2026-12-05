@@ -148,30 +148,30 @@ describe('desktop Claude read-only allowlist', () => {
 
     expect(tools).toEqual(
       expect.arrayContaining([
-        'mcp__aibert__ghost_list',
-        'mcp__aibert__ghost_info',
-        'mcp__aibert__ghost_manual',
-        'mcp__aibert__ghost_forge_guide',
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_list`,
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_info`,
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_manual`,
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_forge_guide`,
         'mcp__aibert_helper__list_tools',
-        'mcp__cindy_slack__slack_status',
+        'mcp__aibert_slack__slack_status',
       ]),
     );
-    expect(tools).not.toEqual(
-      expect.arrayContaining([
-        'Bash',
-        'Edit',
-        'Write',
-        'Agent',
-        'Skill',
-        // 外发网络请求(搜索词/URL 出境),与 maker-core READ_ONLY_CLAUDE_TOOLS 边界一致,
-        // 不免审批(Greptile P1 security)。
-        'WebSearch',
-        'WebFetch',
-        'mcp__aibert__ghost_call',
-        'mcp__aibert_helper__call_tool',
-        'mcp__cindy_slack__slack_list_tools',
-      ]),
-    );
+    for (const tool of [
+      'Bash',
+      'Edit',
+      'Write',
+      'Agent',
+      'Skill',
+      // 外发网络请求(搜索词/URL 出境),与 maker-core READ_ONLY_CLAUDE_TOOLS 边界一致,
+      // 不免审批(Greptile P1 security)。
+      'WebSearch',
+      'WebFetch',
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_call`,
+      'mcp__aibert_helper__call_tool',
+      'mcp__aibert_slack__slack_list_tools',
+    ]) {
+      expect(tools).not.toContain(tool);
+    }
     expect(tools.every((tool) => !tool.includes('*'))).toBe(true);
     expect(tools.every((tool) => !tool.endsWith('__call_tool'))).toBe(true);
   });
@@ -181,25 +181,25 @@ describe('desktop Claude read-only allowlist', () => {
   // 只做 arrayContaining 的包含性检查。
   it('keeps the exact tool list and order stable for prompt-cache prefix', () => {
     expect(getDesktopClaudeReadOnlyAllowedTools()).toEqual([
-      'mcp__aibert__ghost_list',
-      'mcp__aibert__ghost_info',
-      'mcp__aibert__ghost_manual',
-      'mcp__aibert__ghost_market_search',
-      'mcp__aibert__ghost_forge_guide',
-      'mcp__cindy_browser__list_tools',
-      'mcp__cindy_android__list_tools',
-      'mcp__cindy_computer__list_tools',
-      'mcp__cindy_feishu_bot__list_tools',
-      'mcp__cindy_scheduler__list_tools',
-      'mcp__cindy_ssh__list_tools',
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_list`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_info`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_manual`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_market_search`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_forge_guide`,
+      'mcp__aibert_browser__list_tools',
+      'mcp__aibert_android__list_tools',
+      'mcp__aibert_computer__list_tools',
+      'mcp__aibert_feishu_bot__list_tools',
+      'mcp__aibert_scheduler__list_tools',
+      'mcp__aibert_ssh__list_tools',
       'mcp__aibert_helper__list_tools',
       'mcp__aibert_docs__read_sheet',
-      'mcp__cindy_docs__inspect_pdf',
+      'mcp__aibert_docs__inspect_pdf',
       'mcp__aibert_memory__list_tools',
-      'mcp__cindy_slack__slack_status',
-      'mcp__cindy_telegram_bot__get_chat',
-      'mcp__cindy_feishu_bot__get_chat',
-      'mcp__cindy_feishu_bot__get_message',
+      'mcp__aibert_slack__slack_status',
+      'mcp__aibert_telegram_bot__get_chat',
+      'mcp__aibert_feishu_bot__get_chat',
+      'mcp__aibert_feishu_bot__get_message',
     ]);
   });
 

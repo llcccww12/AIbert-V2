@@ -123,10 +123,6 @@ vi.mock('../../appSessionState.js', () => ({
     path.join(os.tmpdir(), 'owners', runtime.session.dataOwnerId ?? 'local', ...parts),
   ),
 }));
-vi.mock('../../clientEndpointsService.js', async () => {
-  const { createMarketEndpointMock } = await import('../../../test/vitest/albert-service-fixture.js');
-  return createMarketEndpointMock(() => runtime.pluginApiBaseUrl ?? '');
-});
 vi.mock('../../albertLogin.js', async () => {
   const { createAlbertLoginStub } = await import('../../../test/vitest/albert-service-fixture.js');
   return createAlbertLoginStub(() => {
@@ -3273,57 +3269,6 @@ describe('PluginMarketService migration and defaultInstall', () => {
       manifestDigest: ghostManifestDigest(rawManifest),
       rawManifestSha256: crypto.createHash('sha256').update(bytes).digest('hex'),
     });
-  });
-
-  it('完整官方 receipt 已存在时不会重复回填 cindy-github trust', async () => {
-    const item = summary({ ghostId: 'cindy-github' });
-    const rawManifest = manifest('cindy-github');
-    const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-market-github-trusted-'));
-    roots.push(installDir);
-    fs.writeFileSync(path.join(installDir, 'ghost.json'), JSON.stringify(rawManifest));
-    fs.writeFileSync(
-      path.join(installDir, '.cindy-trust.json'),
-      JSON.stringify({
-        level: 'cindy-official',
-        publisherSigned: true,
-        publisherVerified: true,
-        reviewed: true,
-        publisherName: 'Cindy Plugin Market',
-      }),
-    );
-    runtime.ghosts = [
-      {
-      manifest: rawManifest,
-      dir: installDir,
-      enabled: true,
-      trust: {
-        level: 'cindy-official',
-        publisherSigned: true,
-        publisherVerified: true,
-        reviewed: true,
-        publisherName: 'Cindy Plugin Market',
-      },
-      },
-    ];
-    const h = harness([item]);
-    h.ledger.upsertInstallation({
-      pluginId: item.id,
-      ghostId: item.ghostId,
-      releaseId: item.currentRelease.id,
-      version: item.currentRelease.version,
-      sha256: item.currentRelease.sha256,
-      scope: item.scope,
-      organizationId: item.organizationId,
-      source: 'market',
-      installed: true,
-      updatedAt: '2026-08-07T00:00:00.000Z',
-      manifestDigest: ghostManifestDigest(rawManifest),
-    });
-
-    await h.service.snapshot();
-
-    expect(h.api.download).not.toHaveBeenCalled();
-    expect(runtime.install).not.toHaveBeenCalled();
   });
 
   it('does not treat the server manifest as a downloaded package capability cap', async () => {

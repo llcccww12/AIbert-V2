@@ -1,24 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { TEST_ALBERT_ACCESS_TOKEN, TEST_ALBERT_ORIGIN } from '../../../test/vitest/albert-service-fixture.js';
+import { configurePrivatePluginMarket } from '../endpoint.js';
 import { PluginMarketApi, PluginMarketEndpointUnsupportedError } from '../api';
 
 const logger = vi.hoisted(() => ({
   warn: vi.fn(),
 }));
 const serverApi = vi.hoisted(() => ({ serverApiFetch: vi.fn() }));
-const marketEndpoint = vi.hoisted(() => ({ private: false }));
 
 vi.mock('../../logger.js', () => ({
-  createLogger: () => ({ info: vi.fn(), warn: logger.warn, error: vi.fn() }),
+  createLogger: () => ({ debug: vi.fn(), info: vi.fn(), warn: logger.warn, error: vi.fn() }),
 }));
-vi.mock('../../serverApiClient.desktop.js', () => ({ serverApiFetch: serverApi.serverApiFetch }));
-vi.mock('../../clientEndpointsService.js', () => ({
-  getClientEndpoint: () => 'https://plugins.example.com',
+vi.mock('../../serverApiClient.desktop.js', async () => ({
+  ServerApiError: (await import('../../serverApiClient.js')).ServerApiError,
+  serverApiFetch: serverApi.serverApiFetch,
 }));
-vi.mock('../endpoint.js', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../endpoint.js')>(),
-  get privatePluginMarket() { return marketEndpoint.private; },
-}));
+vi.mock('../../albertLogin.js', async () => {
+  const { createAlbertLoginStub } = await import('../../../test/vitest/albert-service-fixture.js');
+  return createAlbertLoginStub(() => 'local:test-owner:1');
+});
+
+configurePrivatePluginMarket(() => TEST_ALBERT_ORIGIN);
 
 const PLUGIN_A = `c${'a'.repeat(24)}`;
 const PLUGIN_B = `c${'b'.repeat(24)}`;
@@ -150,32 +153,40 @@ function legacyServer(plugins: unknown[], onUnknown: (path: string) => never = (
 }
 
 describe('PluginMarketApi 旧服务端兼容', () => {
-  it('reads the AIbert catalog and recommendations even if defaults are unavailable', async () => {
-    marketEndpoint.private = true;
-    try {
-      const plugin = { ...summary(PLUGIN_A, 'alpha'), publisherKind: 'official' };
-      const base = { schemaVersion: 2, plugins: [plugin], currentOrganization: null };
-      const fetcher = vi.fn();
-      fetcher.mockImplementation(async (path: string) => {
-        if (path.startsWith('/api/plugins/catalog?')) {
-          return { ...base, nextCursor: null, counts: null, sort: 'updated', sorts: [{ key: 'updated', label: 'Recently updated' }] };
-        }
-        if (path === '/api/plugins/recommendations?publishers=public&usage=none') {
-          return { ...base, windowStart: '2026-11-08T00:00:00.000Z', windowEnd: '2026-11-09T00:00:00.000Z' };
-        }
-        throw httpError(404);
+  it('reads the authenticated AIbert catalog and recommendations even if defaults are unavailable', async () => {
+    const plugin = { ...summary(PLUGIN_A, 'alpha'), publisherKind: 'official' };
+    const base = { schemaVersion: 2, plugins: [plugin], currentOrganization: null };
+    serverApi.serverApiFetch.mockImplementation(async (path, options) => {
+      expect(options).toMatchObject({
+        baseUrl: TEST_ALBERT_ORIGIN,
+        token: TEST_ALBERT_ACCESS_TOKEN,
+        redirect: 'error',
+        skipAutoRefresh: true,
+        skipSessionInvalidation: true,
       });
-      const api = new PluginMarketApi(fetcher);
+      options.beforeHop(TEST_ALBERT_ORIGIN);
+      if (path.startsWith('/api/plugins/catalog?')) {
+        return { ...base, nextCursor: null, counts: null, sort: 'updated', sorts: [{ key: 'updated', label: 'Recently updated' }] };
+      }
+      if (path === '/api/plugins/recommendations?publishers=public&usage=none') {
+        return { ...base, windowStart: '2026-11-08T00:00:00.000Z', windowEnd: '2026-11-09T00:00:00.000Z' };
+      }
+      if (path === '/api/plugins/defaults?limit=100&usage=none') throw httpError(404);
+      throw new Error(`Unexpected private market route: ${path}`);
+    });
+
+    try {
+      const api = new PluginMarketApi();
       await expect(api.defaults()).rejects.toBeInstanceOf(PluginMarketEndpointUnsupportedError);
       await expect(api.catalog({ sort: 'default' })).resolves.toMatchObject({ sort: 'updated', plugins: [{ id: PLUGIN_A }] });
       await expect(api.recommendations('public')).resolves.toMatchObject({ plugins: [{ id: PLUGIN_A }] });
     } finally {
-      marketEndpoint.private = false;
+      serverApi.serverApiFetch.mockReset();
     }
   });
 
   // unit：客户端 62588f5ff0 先于服务端 eb701e0d4 上线；旧服务端把 defaults 当插件 ID（400），没有 resolve（404）。
-  it('reads the full catalog when defaults, resolve and catalog do not exist, and remembers it', async () => {
+  it('retries the private catalog route before falling back to the full catalog', async () => {
     const fetcher = legacyServer([summary(PLUGIN_A, 'alpha'), { ...summary(PLUGIN_B, 'beta'), publisherKind: 'personal' }]);
     const api = new PluginMarketApi(fetcher, undefined, () => 'https://plugins.example.com', () => 0);
     await expect(api.defaults()).rejects.toBeInstanceOf(PluginMarketEndpointUnsupportedError);
@@ -189,9 +200,11 @@ describe('PluginMarketApi 旧服务端兼容', () => {
     expect(page.plugins.map(plugin => plugin.id)).toEqual([PLUGIN_A]);
     expect(page.counts).toMatchObject({ all: 2, public: 2, official: 0, community: 1 });
     expect((await api.catalog({ limit: 1, cursor: page.nextCursor })).plugins.map(plugin => plugin.id)).toEqual([PLUGIN_B]);
-    // 记住旧服务端后不再逐个撞 404 / 400。
-    expect(fetcher.mock.calls.map(call => String(call[0])).filter(path => !path.startsWith('/api/plugins?')))
-      .toEqual(['/api/plugins/defaults?limit=100&usage=none']);
+    expect(fetcher.mock.calls.map(([route]) => route).filter(route => !route.startsWith('/api/plugins?'))).toEqual([
+      '/api/plugins/defaults?limit=100&usage=none',
+      '/api/plugins/catalog?scope=all&limit=1&counts=true&usage=none&sort=default',
+      '/api/plugins/defaults?limit=100&usage=none',
+    ]);
   });
 
   it('falls back when only resolve is missing (404) and probes again after the memo expires', async () => {
@@ -230,14 +243,14 @@ describe('PluginMarketApi 旧服务端兼容', () => {
     expect(fetcher.mock.calls.some(call => String(call[0]).startsWith('/api/plugins?'))).toBe(false);
   });
 
-  it.each([404, 405, 400])('keeps the absent recommendations route fallback for HTTP %i', async (status) => {
+  it.each([404, 405, 400])('preserves private recommendations HTTP %i without probing older routes', async (status) => {
     const fetcher = legacyServer([], () => { throw httpError(status); });
     const api = new PluginMarketApi(fetcher);
-    await expect(api.recommendations('public')).rejects.toBeInstanceOf(PluginMarketEndpointUnsupportedError);
-    await expect(api.recommendations()).rejects.toBeInstanceOf(PluginMarketEndpointUnsupportedError);
+    await expect(api.recommendations('public')).rejects.toMatchObject({ statusCode: status });
+    await expect(api.recommendations()).rejects.toMatchObject({ statusCode: status });
     expect(fetcher.mock.calls.map(([path]) => path)).toEqual([
       '/api/plugins/recommendations?publishers=public&usage=none',
-      ...(status === 400 ? ['/api/plugins/defaults?limit=100&usage=none'] : []),
+      '/api/plugins/recommendations?usage=none',
     ]);
   });
 });
@@ -382,7 +395,7 @@ describe('PluginMarketApi', () => {
         },
       })
       .mockResolvedValueOnce({
-        url: 'https://downloads.example.test/plugin.cindy',
+        url: new URL('/packages/plugin.cindy', TEST_ALBERT_ORIGIN).href,
         expiresAt: '2099-01-01T00:00:00.000Z',
         sha256: 'a'.repeat(64),
         sizeBytes: 42,

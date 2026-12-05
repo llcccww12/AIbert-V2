@@ -71,9 +71,15 @@ vi.mock('../../appSessionState.js', () => ({
     path.join(os.tmpdir(), 'owners', runtime.session.dataOwnerId ?? 'local', ...parts),
   ),
 }));
-vi.mock('../../clientEndpointsService.js', () => ({
-  getClientEndpoint: vi.fn(() => runtime.pluginApiBaseUrl),
-}));
+vi.mock('../../albertLogin.js', async () => {
+  const { createAlbertLoginStub } = await import('../../../test/vitest/albert-service-fixture.js');
+  return createAlbertLoginStub(() => {
+    const { mode, dataOwnerId, generation } = runtime.session;
+    return mode === 'local' && dataOwnerId && !runtime.boundaryPending
+      ? JSON.stringify([dataOwnerId, generation, runtime.pluginApiBaseUrl])
+      : null;
+  }, () => runtime.pluginApiBaseUrl ?? '');
+});
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
@@ -177,7 +183,10 @@ const TEST_INSTALL_CONTEXT: PluginMarketInstallContext = {
 };
 import { MarketSourceManager } from '../sources';
 import { MarketSourceStore } from '../sources/store';
+import { configurePrivatePluginMarket } from '../endpoint.js';
 import type { PluginMarketApi } from '../api';
+
+configurePrivatePluginMarket(() => runtime.pluginApiBaseUrl ?? '');
 
 const roots: string[] = [];
 const PLUGIN_ID = `c${'a'.repeat(24)}`;

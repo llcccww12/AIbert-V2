@@ -12,7 +12,11 @@ import JSZip from 'jszip';
 // The system temp directory is shared by every worktree and test process.
 // A fixed root lets concurrent `pnpm test:unit` runs delete each other's
 // junctions and rename targets, producing ENOENT/EPERM/ENOTEMPTY on Windows.
-const TEST_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'xdt-install-service-test-'));
+const TEST_ROOT = fs.realpathSync.native(
+  fs.mkdtempSync(path.join(os.tmpdir(), 'xdt-install-service-test-')),
+);
+const LOCAL_OWNER = 'local-v1';
+const CATALOG_ORIGIN = 'https://skillhub.test.invalid';
 async function configureTestPaths(): Promise<void> {
   const { configureAppDataDir, configureUserDataDir } = await import('../../userDataPath');
   configureAppDataDir(path.join(TEST_ROOT, 'userData'));
@@ -54,18 +58,27 @@ vi.mock('../../logger', () => ({
 }));
 
 vi.mock('../../authManager', () => ({
-  getCurrentDataOwnerId: vi.fn(() => 'user-1'),
-  getCurrentUserId: vi.fn(),
+  getCurrentDataOwnerId: vi.fn(() => LOCAL_OWNER),
+  getCurrentUserId: vi.fn(() => null),
+}));
+
+vi.mock('../../albertLogin.js', () => ({
+  hasAlbertAuthorization: () => true,
+  getAlbertAccountScope: () => 'test-account-scope',
+  getAlbertAuthorization: async () => ({
+    origin: CATALOG_ORIGIN,
+    accessToken: 'fixture-token',
+  }),
 }));
 
 vi.mock('../../appCapabilities.js', () => ({
   getAppCapabilities: vi.fn(() => ({
-    canUseCindyAccountServices: true,
-    canUseCindyGateway: true,
-    canUseDeviceLink: true,
-    canUseSkillHubCloud: true,
-    canUseCindyOAuthBroker: true,
-    canUseCindyHeartbeat: true,
+    canUseCindyAccountServices: false,
+    canUseCindyGateway: false,
+    canUseDeviceLink: false,
+    canUseSkillHubCloud: false,
+    canUseCindyOAuthBroker: false,
+    canUseCindyHeartbeat: false,
   })),
   requireAppCapability: vi.fn(),
 }));
@@ -124,53 +137,53 @@ function makeDirectoryLink(linkPath: string, targetPath: string) {
   fs.symlinkSync(linkTarget, linkPath, process.platform === 'win32' ? 'junction' : 'dir');
 }
 
-async function setupInstallDownload(skillName: string, zipBuf: Uint8Array) {
+async function setupInstallDownload(
+  skillId: string,
+  zipBuf: Uint8Array,
+  revision = 1,
+  authorId = 'owner',
+) {
   const { net } = await import('electron');
-  const { getCurrentUserId } = await import('../../authManager');
   const { serverApiFetch } = await import('../../serverApiClient.desktop');
 
-  vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-  vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-    if (apiPath.includes('/download')) {
-      return {
-        url: `https://oss.example.com/${skillName}.zip`,
-        expiresAt: '2030-01-01T00:00:00.000Z',
-        fileHash: 'file-hash',
-        fileSize: zipBuf.byteLength,
-        zipSha256: sha256(zipBuf),
-      };
-    }
-    if (apiPath.includes('/batch-detail')) {
-      return { items: [{ slug: skillName, owner: { slug: 'owner' }, isMine: false }] };
-    }
-    throw new Error(`unexpected api path ${apiPath}`);
+  vi.mocked(serverApiFetch).mockImplementation(async (apiPath, options) => {
+    expect(apiPath).toBe('/api/v1/skills/catalog-entries');
+    expect(options?.body).toEqual({ ids: [skillId] });
+    return {
+      skills: [
+        {
+          id: skillId,
+          revision,
+          package_sha256: sha256(zipBuf),
+          package_size_bytes: zipBuf.byteLength,
+          user: { id: authorId },
+        },
+      ],
+    };
   });
   vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
 }
+
+// Load the installer and its private catalog outside the per-case timeout.
+await configureTestPaths();
+await Promise.all([import('../installService'), import('../albertCatalog')]);
 
 describe('skillhub/installService', () => {
   beforeEach(async () => {
     // Keep the module graph warm: each case owns TEST_ROOT and resets every mock below.
     // The restart-specific cases call resetModules() at the exact boundary they exercise.
     vi.resetAllMocks();
+    vi.spyOn(os, 'homedir').mockReturnValue(TEST_ROOT);
     await configureTestPaths();
     removeTestRoot();
     fs.mkdirSync(TEST_ROOT, { recursive: true });
     const { projectWorkingDirFromSkillPath } =
       await import('../../maker-host/shared-global-skills.js');
     vi.mocked(projectWorkingDirFromSkillPath).mockReturnValue(null);
-    const { getAppCapabilities } = await import('../../appCapabilities.js');
-    vi.mocked(getAppCapabilities).mockReturnValue({
-      canUseCindyAccountServices: true,
-      canUseCindyGateway: true,
-      canUseDeviceLink: true,
-      canUseSkillHubCloud: true,
-      canUseCindyOAuthBroker: true,
-      canUseCindyHeartbeat: true,
-    });
   });
 
   afterAll(() => {
+    vi.restoreAllMocks();
     removeTestRoot();
   });
 
@@ -186,7 +199,7 @@ describe('skillhub/installService', () => {
     return { source, target: inspectLocalSkillTarget(source, [source])! };
   }
 
-  it('trashes an unregistered scanned skill and clears its Cindy override', async () => {
+  it('trashes an unregistered scanned skill and clears its AIbert override', async () => {
     const { source, target } = await localFixture('unregistered');
     const { setCindySkillEnabled, isCindySkillEnabled } = await import('../activationPreferences');
     const { uninstall } = await import('../installService');
@@ -208,14 +221,17 @@ describe('skillhub/installService', () => {
   });
 
   it('checks the remote instance after extraction and preserves the old version when confirmation is stale', async () => {
-    const { source } = await localFixture('remote-update');
-    await setupInstallDownload('remote-update', await makeZip({ 'SKILL.md': 'new content' }));
-    const { getCurrentDataOwnerId } = await import('../../authManager');
-    vi.mocked(getCurrentDataOwnerId).mockReturnValue('owner');
+    const skillId = crypto.randomUUID();
+    const { source } = await localFixture(skillId);
+    await setupInstallDownload(skillId, await makeZip({ 'SKILL.md': 'new content' }), 2);
     const { install } = await import('../installService');
     const { registryService } = await import('../registry');
     const beforeCommit = vi.fn(async () => false);
-    const result = await install({ name: 'remote-update', installPath: source, version: '2.0.0', force: true }, () => {}, { current: () => true, beforeCommit });
+    const result = await install(
+      { name: skillId, installPath: source, version: '2', force: true },
+      () => {},
+      { current: () => true, beforeCommit },
+    );
     expect(result).toMatchObject({ success: false, errorCode: 'CANCELLED' });
     expect(beforeCommit).toHaveBeenCalledOnce();
     expect(fs.readFileSync(path.join(source, 'SKILL.md'), 'utf8')).toBe('fixture content');
@@ -472,8 +488,9 @@ describe('skillhub/installService', () => {
   it.each(['retry-then-install', 'external-replacement'] as const)(
     'finishes old imported aliases without losing the source (%s)',
     async (scenario) => {
+      const skillId = crypto.randomUUID();
       const source = path.join(TEST_ROOT, 'external', 'old-source');
-      const alias = path.join(TEST_ROOT, '.agents', 'skills', 'reinstalled-alias');
+      const alias = path.join(TEST_ROOT, '.agents', 'skills', skillId);
       const compatibilityAlias = path.join(TEST_ROOT, '.claude', 'skills', 'different-alias');
       fs.mkdirSync(source, { recursive: true });
       fs.writeFileSync(path.join(source, 'SKILL.md'), 'old external skill');
@@ -503,16 +520,16 @@ describe('skillhub/installService', () => {
       vi.resetModules();
       await configureTestPaths();
       const { acquireSharedSkillMutationLease } = await import('../sharedMutationLease');
-      for (const name of ['old-source', 'reinstalled-alias', 'different-alias']) {
+      for (const name of ['old-source', skillId, 'different-alias']) {
         expect(await acquireSharedSkillMutationLease([name])).toBeNull();
       }
       const unrelated = await acquireSharedSkillMutationLease(['unrelated-skill']);
       expect(unrelated).not.toBeNull();
       await unrelated!();
       const zip = await makeZip({ 'SKILL.md': 'new installed skill' });
-      await setupInstallDownload('reinstalled-alias', zip);
-      const params = { name: 'reinstalled-alias', installPath: alias, version: '1.0.0' };
-      expect((await install(params, () => {})).success).toBe(false);
+      await setupInstallDownload(skillId, zip);
+      const params = { name: skillId, installPath: alias, version: '1' };
+      expect(await install(params, () => {})).toMatchObject({ success: false, errorCode: 'INTERNAL' });
       if (scenario === 'external-replacement') {
         // External CLIs do not participate in Cindy's shared mutation protocol.
         fs.mkdirSync(alias);
@@ -697,7 +714,7 @@ describe('skillhub/installService', () => {
     if (!result.success || !result.cleanupToken) throw new Error('expected durable receipt');
     expect(listPendingUninstallCleanups()).toEqual([]);
     expect(await retryUninstallCleanup(result.cleanupToken, () => true)).toBe(false);
-    vi.mocked(getCurrentDataOwnerId).mockReturnValue('user-1');
+    vi.mocked(getCurrentDataOwnerId).mockReturnValue(LOCAL_OWNER);
     expect(listPendingUninstallCleanups()).toHaveLength(1);
     expect(await retryUninstallCleanup(result.cleanupToken, () => true)).toBe(true);
     expect(shell.trashItem).toHaveBeenCalledOnce();
@@ -710,20 +727,13 @@ describe('skillhub/installService', () => {
   ] as const)(
     'preserves publication provenance only when updating the same catalog ($scope/$origin)',
     async ({ scope, origin, expectedOrigin }) => {
-      const name = 'google-play-console';
-      const finalDir = path.join(TEST_ROOT, 'skills', name);
+      const name = crypto.randomUUID();
+      const finalDir = path.join(TEST_ROOT, '.agents', 'skills', name);
       fs.mkdirSync(finalDir, { recursive: true });
       fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
       const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-      await setupInstallDownload(name, zipBuf);
+      await setupInstallDownload(name, zipBuf, 2, 'org-owner');
       const { registryService } = await import('../registry');
-      const { serverApiFetch } = await import('../../serverApiClient.desktop');
-      const fetch = vi.mocked(serverApiFetch).getMockImplementation()!;
-      vi.mocked(serverApiFetch).mockImplementation(async (url, options) =>
-        url.includes('/batch-detail')
-          ? { items: [{ slug: name, owner: { slug: 'org-owner' }, isMine: true }] }
-          : fetch(url, options),
-      );
       vi.mocked(registryService.getInstall).mockResolvedValue({
         version: '1.0.0',
         origin,
@@ -738,19 +748,19 @@ describe('skillhub/installService', () => {
           {
             name,
             installPath: finalDir,
-            version: '1.0.1',
+            version: '2',
             catalogScope: scope,
             force: true,
             skipBackup: false,
           },
           () => {},
         ),
-      ).toMatchObject({ success: true, version: '1.0.1' });
+      ).toMatchObject({ success: true, version: '2' });
       expect(registryService.addInstall).toHaveBeenCalledWith(
         name,
         finalDir,
         expect.objectContaining({
-          version: '1.0.1',
+          version: '2',
           origin: expectedOrigin,
           authorId: 'org-owner',
           ...(scope ? { catalogScope: scope } : {}),
@@ -761,38 +771,24 @@ describe('skillhub/installService', () => {
   );
 
   it('keeps the previous install intact when extraction fails during forced update', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'broken-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
 
     const zipBuf = await makeZip({
+      'SKILL.md': 'new content',
       dir: 'file blocks child directory',
       'dir/child.txt': 'cannot be written',
     });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/broken-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     const result = await install(
       {
-        name: 'broken-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.1',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -890,60 +886,26 @@ describe('skillhub/installService', () => {
   });
 
   it('rejects archives that exceed the entry count limit before replacing the target', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'huge-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
 
-    vi.doMock('jszip', () => ({
-      default: {
-        loadAsync: vi.fn(async () => ({
-          files: Object.fromEntries(
-            Array.from({ length: 10_001 }, (_, i) => [
-              `file-${i}.txt`,
-              { name: `file-${i}.txt`, dir: false },
-            ]),
-          ),
-        })),
-      },
-    }));
-    const zipBuf = new Uint8Array([1, 2, 3]);
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
+    const zipBuf = await makeZip({
+      'SKILL.md': 'new content',
+      ...Object.fromEntries(Array.from({ length: 10_000 }, (_, i) => [`file-${i}.txt`, ''])),
+    });
+    await setupInstallDownload(skillId, zipBuf, 2);
     const { install } = await import('../installService');
 
-    try {
-      vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-      vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-        if (apiPath.includes('/download')) {
-          return {
-            url: 'https://oss.example.com/huge-skill.zip',
-            expiresAt: '2030-01-01T00:00:00.000Z',
-            fileHash: 'file-hash',
-            fileSize: zipBuf.byteLength,
-            zipSha256: sha256(zipBuf),
-          };
-        }
-        throw new Error(`unexpected api path ${apiPath}`);
-      });
-      vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
-
-      const result = await install(
-        {
-          name: 'huge-skill',
-          installPath: finalDir,
-          version: '1.0.1',
-          force: true,
-        },
-        () => {},
-      );
-
-      expect(result.success).toBe(false);
-      if (!result.success) expect(result.errorCode).toBe('EXTRACT_FAILED');
-      expect(fs.readFileSync(path.join(finalDir, 'SKILL.md'), 'utf-8')).toBe('old content');
-    } finally {
-      vi.doUnmock('jszip');
-    }
+    expect(
+      await install({ name: skillId, installPath: finalDir, version: '2', force: true }, () => {}),
+    ).toMatchObject({
+      success: false,
+      errorCode: 'EXTRACT_FAILED',
+      message: 'zip entry 数量超过上限：10001/10000',
+    });
+    expect(fs.readFileSync(path.join(finalDir, 'SKILL.md'), 'utf-8')).toBe('old content');
   });
 
   it.each([
@@ -953,8 +915,8 @@ describe('skillhub/installService', () => {
     'owner-during-registry',
     'preference-failure',
   ])('preserves a missing installation’s disabled override until commit (%s)', async (outcome) => {
-    const skillName = 'stale-disabled';
-    const finalDir = path.join(fs.realpathSync.native(TEST_ROOT), 'skills', skillName);
+    const skillName = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillName);
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
     await setupInstallDownload(skillName, zipBuf);
     const activation = await import('../activationPreferences');
@@ -976,7 +938,7 @@ describe('skillhub/installService', () => {
     try {
       const { install } = await import('../installService');
       const result = await install(
-        { name: skillName, installPath: finalDir, version: '1.0.0' },
+        { name: skillName, installPath: finalDir, version: '1' },
         (progress) => {
           if (outcome === 'owner-before-registry' && progress.phase === 'registering') {
             vi.mocked(getCurrentDataOwnerId).mockReturnValue('owner-2');
@@ -995,40 +957,20 @@ describe('skillhub/installService', () => {
   });
 
   it('removes a fresh install directory when registry registration fails', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'registry-fail-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/registry-fail-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return {
-          items: [{ slug: 'registry-fail-skill', owner: { slug: 'owner' }, isMine: false }],
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf);
     vi.mocked(registryService.addInstall).mockRejectedValue(new Error('registry down'));
 
     const result = await install(
       {
-        name: 'registry-fail-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.0',
+        version: '1',
       },
       () => {},
     );
@@ -1039,41 +981,23 @@ describe('skillhub/installService', () => {
   });
 
   it('restores the previous install when registry registration fails during skip-backup update', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'restore-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/restore-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return { items: [{ slug: 'restore-skill', owner: { slug: 'owner' }, isMine: false }] };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     vi.mocked(registryService.addInstall).mockRejectedValue(new Error('registry down'));
 
     const result = await install(
       {
-        name: 'restore-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.1',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1089,43 +1013,23 @@ describe('skillhub/installService', () => {
   });
 
   it('restores the previous install when registry registration fails during backed-up update', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'backup-restore-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/backup-restore-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return {
-          items: [{ slug: 'backup-restore-skill', owner: { slug: 'owner' }, isMine: false }],
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     vi.mocked(registryService.addInstall).mockRejectedValue(new Error('registry down'));
 
     const result = await install(
       {
-        name: 'backup-restore-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.1',
+        version: '2',
         force: true,
       },
       () => {},
@@ -1140,43 +1044,23 @@ describe('skillhub/installService', () => {
   });
 
   it('moves persistent backups outside agent skill roots after a backed-up update succeeds', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'backup-success-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/backup-success-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return {
-          items: [{ slug: 'backup-success-skill', owner: { slug: 'owner' }, isMine: false }],
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
 
     const result = await install(
       {
-        name: 'backup-success-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.1',
+        version: '2',
         force: true,
       },
       () => {},
@@ -1193,7 +1077,7 @@ describe('skillhub/installService', () => {
       'userData',
       'skillhub',
       'backups',
-      'backup-success-skill',
+      skillId,
     );
     const backups = fs.readdirSync(backupRoot);
     expect(backups).toHaveLength(1);
@@ -1203,41 +1087,23 @@ describe('skillhub/installService', () => {
   });
 
   it('prepares the Claude compatibility link after installing a project skill', async () => {
+    const skillId = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'project');
-    const finalDir = path.join(projectRoot, '.agents', 'skills', 'project-skill');
+    const finalDir = path.join(projectRoot, '.agents', 'skills', skillId);
     const zipBuf = await makeZip({ 'SKILL.md': 'project content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const sharedSkills = await import('../../maker-host/shared-global-skills.js');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/project-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return { items: [{ slug: 'project-skill', owner: { slug: 'owner' }, isMine: false }] };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf);
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
     vi.mocked(sharedSkills.projectWorkingDirFromSkillPath).mockReturnValue(projectRoot);
 
     const result = await install(
       {
-        name: 'project-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.0',
+        version: '1',
       },
       () => {},
     );
@@ -1253,8 +1119,9 @@ describe('skillhub/installService', () => {
 
   // Retry decision 2026-11-17: one failed request used to fail the install outright.
   it('retries a busy download server and reports the retry as download progress', async () => {
+    const skillId = crypto.randomUUID();
     const zipBuf = await makeZip({ 'SKILL.md': 'retried content' });
-    await setupInstallDownload('retry-skill', zipBuf);
+    await setupInstallDownload(skillId, zipBuf);
     const { net } = await import('electron');
     vi.mocked(net.fetch)
       .mockResolvedValueOnce(new Response(null, { status: 503 }))
@@ -1273,9 +1140,9 @@ describe('skillhub/installService', () => {
     try {
       const pending = install(
         {
-          name: 'retry-skill',
-          installPath: path.join(TEST_ROOT, 'global', 'retry-skill'),
-          version: '1.0.0',
+          name: skillId,
+          installPath: path.join(TEST_ROOT, '.agents', 'skills', skillId),
+          version: '1',
         },
         (event) => events.push(event),
       );
@@ -1302,6 +1169,8 @@ describe('skillhub/installService', () => {
   });
 
   it('creates the Claude discovery link for a global install only when projection is allowed (#9282)', async () => {
+    const claudeGateOffId = crypto.randomUUID();
+    const claudeGateOnId = crypto.randomUUID();
     const fakeHome = path.join(TEST_ROOT, 'claude-gate-home');
     const sharedSkills = await import('../../maker-host/shared-global-skills.js');
     const { install } = await import('../installService');
@@ -1310,20 +1179,20 @@ describe('skillhub/installService', () => {
       const { registryService } = await import('../registry');
       vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
       const zipBuf = await makeZip({ 'SKILL.md': 'global content' });
-      await setupInstallDownload('claude-gate-on', zipBuf);
+      await setupInstallDownload(claudeGateOnId, zipBuf);
       vi.mocked(sharedSkills.shouldProjectToClaudeSkills).mockResolvedValue(true);
-      const on = await install({ name: 'claude-gate-on', version: '1.0.0' }, () => {});
+      const on = await install({ name: claudeGateOnId, version: '1' }, () => {});
       expect(on).toMatchObject({ success: true });
-      expect(fs.existsSync(path.join(fakeHome, '.claude', 'skills', 'claude-gate-on'))).toBe(true);
+      expect(fs.existsSync(path.join(fakeHome, '.claude', 'skills', claudeGateOnId))).toBe(true);
 
       const zipBuf2 = await makeZip({ 'SKILL.md': 'global content' });
-      await setupInstallDownload('claude-gate-off', zipBuf2);
+      await setupInstallDownload(claudeGateOffId, zipBuf2);
       vi.mocked(sharedSkills.shouldProjectToClaudeSkills).mockResolvedValue(false);
-      const off = await install({ name: 'claude-gate-off', version: '1.0.0' }, () => {});
+      const off = await install({ name: claudeGateOffId, version: '1' }, () => {});
       expect(off).toMatchObject({ success: true });
       // 门关：安装成功但不主动创建 ~/.claude（目录与链接都不建）。
-      expect(fs.existsSync(path.join(fakeHome, '.claude', 'skills', 'claude-gate-off'))).toBe(false);
-      expect(fs.existsSync(path.join(fakeHome, '.agents', 'skills', 'claude-gate-off'))).toBe(true);
+      expect(fs.existsSync(path.join(fakeHome, '.claude', 'skills', claudeGateOffId))).toBe(false);
+      expect(fs.existsSync(path.join(fakeHome, '.agents', 'skills', claudeGateOffId))).toBe(true);
     } finally {
       home.mockRestore();
       vi.mocked(sharedSkills.shouldProjectToClaudeSkills).mockResolvedValue(true);
@@ -1331,7 +1200,7 @@ describe('skillhub/installService', () => {
   });
 
   it('force-updates the physical skill while preserving a project compatibility link', async () => {
-    const skillName = 'linked-project-skill';
+    const skillName = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'linked-project');
     const logicalDir = path.join(projectRoot, '.agents', 'skills', skillName);
     const physicalDir = path.join(projectRoot, '.claude', 'skills', skillName);
@@ -1339,8 +1208,13 @@ describe('skillhub/installService', () => {
     fs.writeFileSync(path.join(physicalDir, 'SKILL.md'), 'old content');
     makeDirectoryLink(logicalDir, physicalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { computeFolderHash } = await import('../folderHash');
     const { install } = await import('../installService');
@@ -1350,7 +1224,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1367,12 +1241,12 @@ describe('skillhub/installService', () => {
     expect(registryService.addInstall).toHaveBeenCalledWith(
       skillName,
       logicalDir,
-      expect.objectContaining({ version: '2.0.0' }),
+      expect.objectContaining({ version: '2' }),
     );
   });
 
   it('restores the physical skill and preserves its compatibility link when registry registration fails', async () => {
-    const skillName = 'linked-rollback-skill';
+    const skillName = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'linked-rollback-project');
     const logicalDir = path.join(projectRoot, '.agents', 'skills', skillName);
     const physicalDir = path.join(projectRoot, '.claude', 'skills', skillName);
@@ -1380,8 +1254,13 @@ describe('skillhub/installService', () => {
     fs.writeFileSync(path.join(physicalDir, 'SKILL.md'), 'old content');
     makeDirectoryLink(logicalDir, physicalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     vi.mocked(registryService.addInstall).mockRejectedValue(new Error('registry down'));
@@ -1390,7 +1269,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1406,12 +1285,12 @@ describe('skillhub/installService', () => {
     expect(registryService.addInstall).toHaveBeenCalledWith(
       skillName,
       logicalDir,
-      expect.objectContaining({ version: '2.0.0' }),
+      expect.objectContaining({ version: '2' }),
     );
   });
 
   it('does not follow a non-compatibility skill symlink during a forced update', async () => {
-    const skillName = 'external-linked-skill';
+    const skillName = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'external-linked-project');
     const logicalDir = path.join(projectRoot, '.agents', 'skills', skillName);
     const externalDir = path.join(TEST_ROOT, 'external-skills', skillName);
@@ -1419,8 +1298,13 @@ describe('skillhub/installService', () => {
     fs.writeFileSync(path.join(externalDir, 'SKILL.md'), 'external content');
     makeDirectoryLink(logicalDir, externalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
@@ -1429,7 +1313,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1443,7 +1327,7 @@ describe('skillhub/installService', () => {
   });
 
   it('follows only one compatibility-link hop and leaves an external target untouched', async () => {
-    const skillName = 'chained-linked-skill';
+    const skillName = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'chained-linked-project');
     const logicalDir = path.join(projectRoot, '.agents', 'skills', skillName);
     const physicalDir = path.join(projectRoot, '.claude', 'skills', skillName);
@@ -1453,8 +1337,13 @@ describe('skillhub/installService', () => {
     makeDirectoryLink(physicalDir, externalDir);
     makeDirectoryLink(logicalDir, physicalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
@@ -1463,7 +1352,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1478,7 +1367,7 @@ describe('skillhub/installService', () => {
   });
 
   it('migrates the pre-switch external realpath registry entry behind a compatibility link', async () => {
-    const skillName = 'chained-registry-migration-skill';
+    const skillName = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'chained-registry-migration-project');
     const logicalDir = path.join(projectRoot, '.agents', 'skills', skillName);
     const physicalDir = path.join(projectRoot, '.claude', 'skills', skillName);
@@ -1498,8 +1387,13 @@ describe('skillhub/installService', () => {
     makeDirectoryLink(logicalDir, physicalDir);
     const externalRegistryPath = await fs.promises.realpath(physicalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     vi.mocked(registryService.getInstall).mockImplementation(async (_name, installPath) =>
@@ -1512,7 +1406,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1527,13 +1421,13 @@ describe('skillhub/installService', () => {
     expect(registryService.addInstall).toHaveBeenCalledWith(
       skillName,
       logicalDir,
-      expect.objectContaining({ version: '2.0.0', autoSynced: true }),
+      expect.objectContaining({ version: '2', autoSynced: true }),
     );
     expect(registryService.removeInstall).toHaveBeenCalledWith(skillName, externalRegistryPath);
   });
 
   it('does not follow a compatibility link through a symlinked discovery root', async () => {
-    const skillName = 'root-linked-skill';
+    const skillName = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'root-linked-project');
     const logicalDir = path.join(projectRoot, '.agents', 'skills', skillName);
     const physicalSkillsRoot = path.join(projectRoot, '.claude', 'skills');
@@ -1545,8 +1439,13 @@ describe('skillhub/installService', () => {
     makeDirectoryLink(physicalSkillsRoot, externalSkillsRoot);
     makeDirectoryLink(logicalDir, physicalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
@@ -1555,7 +1454,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1569,7 +1468,7 @@ describe('skillhub/installService', () => {
   });
 
   it('migrates a physical realpath registry entry to the logical compatibility-link path', async () => {
-    const skillName = 'linked-registry-migration-skill';
+    const skillName = crypto.randomUUID();
     const realProjectRoot = path.join(TEST_ROOT, 'linked-registry-migration-real-project');
     const projectRoot = path.join(TEST_ROOT, 'linked-registry-migration-project-link');
     fs.mkdirSync(realProjectRoot, { recursive: true });
@@ -1590,8 +1489,13 @@ describe('skillhub/installService', () => {
     makeDirectoryLink(logicalDir, physicalDir);
     const physicalRegistryPath = await fs.promises.realpath(physicalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     vi.mocked(registryService.getInstall).mockImplementation(async (_name, installPath) =>
@@ -1604,7 +1508,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1615,13 +1519,13 @@ describe('skillhub/installService', () => {
     expect(registryService.addInstall).toHaveBeenCalledWith(
       skillName,
       logicalDir,
-      expect.objectContaining({ version: '2.0.0', autoSynced: true }),
+      expect.objectContaining({ version: '2', autoSynced: true }),
     );
     expect(registryService.removeInstall).toHaveBeenCalledWith(skillName, physicalRegistryPath);
   });
 
   it('restores physical registry state when migration removal fails', async () => {
-    const skillName = 'linked-registry-rollback-skill';
+    const skillName = crypto.randomUUID();
     const projectRoot = path.join(TEST_ROOT, 'linked-registry-rollback-project');
     const logicalDir = path.join(projectRoot, '.agents', 'skills', skillName);
     const physicalDir = path.join(projectRoot, '.claude', 'skills', skillName);
@@ -1637,8 +1541,13 @@ describe('skillhub/installService', () => {
     fs.writeFileSync(path.join(physicalDir, 'SKILL.md'), 'old content');
     makeDirectoryLink(logicalDir, physicalDir);
 
+    const { projectWorkingDirFromSkillPath } =
+      await import('../../maker-host/shared-global-skills.js');
+    vi.mocked(projectWorkingDirFromSkillPath).mockImplementation((entry) =>
+      entry === logicalDir ? projectRoot : null,
+    );
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    await setupInstallDownload(skillName, zipBuf);
+    await setupInstallDownload(skillName, zipBuf, 2);
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     const physicalRegistryPath = fs.realpathSync(physicalDir);
@@ -1654,7 +1563,7 @@ describe('skillhub/installService', () => {
       {
         name: skillName,
         installPath: logicalDir,
-        version: '2.0.0',
+        version: '2',
         force: true,
         skipBackup: true,
       },
@@ -1804,7 +1713,7 @@ describe('skillhub/installService', () => {
 
     expect(result).toEqual({ success: true });
     expect(fs.existsSync(finalDir)).toBe(false);
-    vi.mocked(getCurrentDataOwnerId).mockReturnValue('user-1');
+    vi.mocked(getCurrentDataOwnerId).mockReturnValue(LOCAL_OWNER);
   });
 
   it('uses the original registry name after a case-only source directory rename', async () => {
@@ -1893,7 +1802,8 @@ describe('skillhub/installService', () => {
   });
 
   it('clears a previous auto-sync ignore marker after a successful manual install', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'ignored-skill');
+    const ignoredSkillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', ignoredSkillId);
     const prefPath = path.join(TEST_ROOT, 'userData', 'skillhub', 'auto-sync-preferences.json');
     fs.mkdirSync(path.dirname(prefPath), { recursive: true });
     fs.writeFileSync(
@@ -1901,45 +1811,26 @@ describe('skillhub/installService', () => {
       JSON.stringify({
         schemaVersion: 1,
         ignoredSkills: [
-          { name: 'ignored-skill', userId: 'user-1', ignoredAt: 1 },
-          { name: 'other-skill', userId: 'user-1', ignoredAt: 2 },
-          { name: 'ignored-skill', userId: 'user-2', ignoredAt: 3 },
+          { name: ignoredSkillId, userId: LOCAL_OWNER, ignoredAt: 1 },
+          { name: 'other-skill', userId: LOCAL_OWNER, ignoredAt: 2 },
+          { name: ignoredSkillId, userId: 'user-2', ignoredAt: 3 },
         ],
       }),
       'utf-8',
     );
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/ignored-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return { items: [{ slug: 'ignored-skill', owner: { slug: 'owner' }, isMine: false }] };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(ignoredSkillId, zipBuf);
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
 
     const result = await install(
       {
-        name: 'ignored-skill',
+        name: ignoredSkillId,
         installPath: finalDir,
-        version: '1.0.0',
+        version: '1',
       },
       () => {},
     );
@@ -1949,50 +1840,32 @@ describe('skillhub/installService', () => {
       ignoredSkills: Array<{ name: string; userId: string }>;
     };
     expect(stored.ignoredSkills).toMatchObject([
-      { name: 'other-skill', userId: 'user-1' },
-      { name: 'ignored-skill', userId: 'user-2' },
+      { name: 'other-skill', userId: LOCAL_OWNER },
+      { name: ignoredSkillId, userId: 'user-2' },
     ]);
     const entry = vi.mocked(registryService.addInstall).mock.calls[0]?.[2];
     expect(entry?.autoSynced).toBe(false);
   });
 
   it('repairs a corrupt auto-sync preference file after a successful manual install', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'ignored-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     const prefPath = path.join(TEST_ROOT, 'userData', 'skillhub', 'auto-sync-preferences.json');
     fs.mkdirSync(path.dirname(prefPath), { recursive: true });
     fs.writeFileSync(prefPath, '{ broken json', 'utf-8');
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/ignored-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return { items: [{ slug: 'ignored-skill', owner: { slug: 'owner' }, isMine: false }] };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf);
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
 
     const result = await install(
       {
-        name: 'ignored-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.0',
+        version: '1',
       },
       () => {},
     );
@@ -2006,143 +1879,17 @@ describe('skillhub/installService', () => {
     });
   });
 
-  it('marks registry entries created by auto-sync installs', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'auto-installed-skill');
-    const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
-    const { registryService } = await import('../registry');
-    const { install } = await import('../installService');
-
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/auto-installed-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return {
-          items: [{ slug: 'auto-installed-skill', owner: { slug: 'owner' }, isMine: false }],
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
-    vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
-
-    const result = await install(
-      {
-        name: 'auto-installed-skill',
-        installPath: finalDir,
-        version: '1.0.0',
-        autoSync: true,
-      },
-      () => {},
-    );
-
-    expect(result.success).toBe(true);
-    expect(registryService.addInstall).toHaveBeenCalledWith(
-      'auto-installed-skill',
-      finalDir,
-      expect.objectContaining({ autoSynced: true }),
-    );
-  });
-
-  it('does not clear user ignore marker after an internal auto-sync install', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'auto-installed-skill');
-    const prefPath = path.join(TEST_ROOT, 'userData', 'skillhub', 'auto-sync-preferences.json');
-    fs.mkdirSync(path.dirname(prefPath), { recursive: true });
-    fs.writeFileSync(
-      prefPath,
-      JSON.stringify({
-        schemaVersion: 1,
-        ignoredSkills: [{ name: 'auto-installed-skill', userId: 'user-1', ignoredAt: 1 }],
-      }),
-      'utf-8',
-    );
-
-    const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
-    const { registryService } = await import('../registry');
-    const { install } = await import('../installService');
-
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/auto-installed-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return {
-          items: [{ slug: 'auto-installed-skill', owner: { slug: 'owner' }, isMine: false }],
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
-    vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
-
-    const result = await install(
-      {
-        name: 'auto-installed-skill',
-        installPath: finalDir,
-        version: '1.0.0',
-        autoSync: true,
-      },
-      () => {},
-    );
-
-    expect(result.success).toBe(true);
-    const stored = JSON.parse(fs.readFileSync(prefPath, 'utf-8')) as {
-      ignoredSkills: Array<{ name: string; userId: string }>;
-    };
-    expect(stored.ignoredSkills).toMatchObject([
-      { name: 'auto-installed-skill', userId: 'user-1' },
-    ]);
-  });
-
   it('preserves auto-sync ownership when manually updating an auto-synced skill', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'auto-updated-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content', 'utf-8');
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/auto-updated-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return { items: [{ slug: 'auto-updated-skill', owner: { slug: 'owner' }, isMine: false }] };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     vi.mocked(registryService.getInstall).mockResolvedValue({
       version: '1.0.0',
       authorId: 'owner',
@@ -2156,9 +1903,9 @@ describe('skillhub/installService', () => {
 
     const result = await install(
       {
-        name: 'auto-updated-skill',
+        name: skillId,
         installPath: finalDir,
-        version: '1.0.1',
+        version: '2',
         force: true,
       },
       () => {},
@@ -2166,7 +1913,7 @@ describe('skillhub/installService', () => {
 
     expect(result.success).toBe(true);
     expect(registryService.addInstall).toHaveBeenCalledWith(
-      'auto-updated-skill',
+      skillId,
       finalDir,
       expect.objectContaining({ autoSynced: true }),
     );
@@ -2431,7 +2178,8 @@ describe('skillhub/installService', () => {
   });
 
   it('rolls back a successful update when moving the backup fails', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'backup-fail-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     const prefPath = path.join(TEST_ROOT, 'userData', 'skillhub', 'auto-sync-preferences.json');
     fs.mkdirSync(finalDir, { recursive: true });
     fs.mkdirSync(path.dirname(prefPath), { recursive: true });
@@ -2440,15 +2188,12 @@ describe('skillhub/installService', () => {
       prefPath,
       JSON.stringify({
         schemaVersion: 1,
-        ignoredSkills: [{ name: 'backup-fail-skill', userId: 'user-1', ignoredAt: 1 }],
+        ignoredSkills: [{ name: skillId, userId: LOCAL_OWNER, ignoredAt: 1 }],
       }),
       'utf-8',
     );
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     const previousEntry = {
@@ -2460,23 +2205,7 @@ describe('skillhub/installService', () => {
       origin: 'installed' as const,
     };
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/backup-fail-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return { items: [{ slug: 'backup-fail-skill', owner: { slug: 'owner' }, isMine: false }] };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     vi.mocked(registryService.getInstall).mockResolvedValue(previousEntry);
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
     const originalMkdir = fs.promises.mkdir.bind(fs.promises);
@@ -2493,9 +2222,9 @@ describe('skillhub/installService', () => {
     try {
       const result = await install(
         {
-          name: 'backup-fail-skill',
+          name: skillId,
           installPath: finalDir,
-          version: '2.0.0',
+          version: '2',
           force: true,
         },
         () => {},
@@ -2505,7 +2234,7 @@ describe('skillhub/installService', () => {
       if (!result.success) expect(result.errorCode).toBe('WRITE_FAILED');
       expect(fs.readFileSync(path.join(finalDir, 'SKILL.md'), 'utf-8')).toBe('old content');
       expect(registryService.addInstall).toHaveBeenLastCalledWith(
-        'backup-fail-skill',
+        skillId,
         finalDir,
         previousEntry,
       );
@@ -2515,21 +2244,19 @@ describe('skillhub/installService', () => {
       const stored = JSON.parse(fs.readFileSync(prefPath, 'utf-8')) as {
         ignoredSkills: Array<{ name: string; userId: string }>;
       };
-      expect(stored.ignoredSkills).toMatchObject([{ name: 'backup-fail-skill', userId: 'user-1' }]);
+      expect(stored.ignoredSkills).toMatchObject([{ name: skillId, userId: LOCAL_OWNER }]);
     } finally {
       mkdirSpy.mockRestore();
     }
   });
 
   it('removes the new registry entry when backup failure cannot restore the old registry entry', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'backup-registry-restore-fail-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     const previousEntry = {
@@ -2541,27 +2268,7 @@ describe('skillhub/installService', () => {
       origin: 'installed' as const,
     };
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/backup-registry-restore-fail-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return {
-          items: [
-            { slug: 'backup-registry-restore-fail-skill', owner: { slug: 'owner' }, isMine: false },
-          ],
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     vi.mocked(registryService.getInstall).mockResolvedValue(previousEntry);
     vi.mocked(registryService.removeInstall).mockResolvedValue(undefined);
     vi.mocked(registryService.addInstall)
@@ -2581,9 +2288,9 @@ describe('skillhub/installService', () => {
     try {
       const result = await install(
         {
-          name: 'backup-registry-restore-fail-skill',
+          name: skillId,
           installPath: finalDir,
-          version: '2.0.0',
+          version: '2',
           force: true,
         },
         () => {},
@@ -2598,7 +2305,7 @@ describe('skillhub/installService', () => {
       const quarantines = fs
         .readdirSync(path.dirname(finalDir))
         .filter((name) =>
-          name.includes('.xdt-rollback-registry-failed-backup-registry-restore-fail-skill-'),
+          name.includes(`.xdt-rollback-registry-failed-${skillId}-`),
         );
       expect(quarantines).toHaveLength(1);
       expect(
@@ -2607,7 +2314,7 @@ describe('skillhub/installService', () => {
       const removeInstallMock = vi.mocked(registryService.removeInstall);
       const addInstallMock = vi.mocked(registryService.addInstall);
       expect(removeInstallMock).toHaveBeenCalledWith(
-        'backup-registry-restore-fail-skill',
+        skillId,
         finalDir,
       );
       expect(removeInstallMock.mock.invocationCallOrder[0]).toBeLessThan(
@@ -2615,7 +2322,7 @@ describe('skillhub/installService', () => {
       );
       expect(registryService.addInstall).toHaveBeenNthCalledWith(
         2,
-        'backup-registry-restore-fail-skill',
+        skillId,
         finalDir,
         previousEntry,
       );
@@ -2625,14 +2332,12 @@ describe('skillhub/installService', () => {
   });
 
   it('quarantines the rolled back directory when removing the new registry entry fails', async () => {
-    const finalDir = path.join(TEST_ROOT, 'skills', 'backup-registry-remove-fail-skill');
+    const skillId = crypto.randomUUID();
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'old content');
 
     const zipBuf = await makeZip({ 'SKILL.md': 'new content' });
-    const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
     const previousEntry = {
@@ -2644,27 +2349,7 @@ describe('skillhub/installService', () => {
       origin: 'installed' as const,
     };
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/backup-registry-remove-fail-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return {
-          items: [
-            { slug: 'backup-registry-remove-fail-skill', owner: { slug: 'owner' }, isMine: false },
-          ],
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
-    vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+    await setupInstallDownload(skillId, zipBuf, 2);
     vi.mocked(registryService.getInstall).mockResolvedValue(previousEntry);
     vi.mocked(registryService.addInstall).mockResolvedValue(undefined);
     vi.mocked(registryService.removeInstall).mockRejectedValue(new Error('registry remove locked'));
@@ -2682,9 +2367,9 @@ describe('skillhub/installService', () => {
     try {
       const result = await install(
         {
-          name: 'backup-registry-remove-fail-skill',
+          name: skillId,
           installPath: finalDir,
-          version: '2.0.0',
+          version: '2',
           force: true,
         },
         () => {},
@@ -2699,14 +2384,14 @@ describe('skillhub/installService', () => {
       const quarantines = fs
         .readdirSync(path.dirname(finalDir))
         .filter((name) =>
-          name.includes('.xdt-rollback-registry-failed-backup-registry-remove-fail-skill-'),
+          name.includes(`.xdt-rollback-registry-failed-${skillId}-`),
         );
       expect(quarantines).toHaveLength(1);
       expect(
         fs.readFileSync(path.join(path.dirname(finalDir), quarantines[0], 'SKILL.md'), 'utf-8'),
       ).toBe('old content');
       expect(registryService.removeInstall).toHaveBeenCalledWith(
-        'backup-registry-remove-fail-skill',
+        skillId,
         finalDir,
       );
     } finally {
@@ -2717,26 +2402,25 @@ describe('skillhub/installService', () => {
   // ── 共享安装锁(与 learn apply 互斥) ───────────────────────────────────────
 
   it('refuses installation and uninstall while another client holds the filesystem lease', async () => {
+    const skillId = crypto.randomUUID();
     const { acquireSharedSkillMutationLease } = await import('../sharedMutationLease');
     const { install, uninstall } = await import('../installService');
     const { inspectLocalSkillTarget } = await import('../localSkillTarget');
     const { shell } = await import('electron');
-    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', 'external-client');
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     fs.mkdirSync(finalDir, { recursive: true });
     fs.writeFileSync(path.join(finalDir, 'SKILL.md'), 'original');
     const target = inspectLocalSkillTarget(finalDir, [finalDir])!;
-    const release = await acquireSharedSkillMutationLease(['external-client']);
+    const release = await acquireSharedSkillMutationLease([skillId]);
     expect(release).not.toBeNull();
     try {
       expect((await uninstall(finalDir, target)).success).toBe(false);
-      expect(
-        (
-          await install(
-            { name: 'external-client', installPath: finalDir, version: '1.0.0' },
-            () => {},
-          )
-        ).success,
-      ).toBe(false);
+      expect(await install({ name: skillId, installPath: finalDir, version: '1' }, () => {}))
+        .toMatchObject({
+          success: false,
+          errorCode: 'INTERNAL',
+          message: expect.stringContaining('正在安装'),
+        });
       expect(shell.trashItem).not.toHaveBeenCalled();
       expect(fs.readFileSync(path.join(finalDir, 'SKILL.md'), 'utf8')).toBe('original');
     } finally {
@@ -2745,21 +2429,21 @@ describe('skillhub/installService', () => {
   });
 
   it('rejects install while a learn apply holds the shared lock; other names unaffected', async () => {
+    const otherSkillId = crypto.randomUUID();
+    const lockedSkillId = crypto.randomUUID();
     const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
     const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { tryAcquireSkillInstallLock } = await import('../installLock');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    const releaseLearn = tryAcquireSkillInstallLock('locked-skill', 'learn-apply')!;
+    const releaseLearn = tryAcquireSkillInstallLock(lockedSkillId, 'learn-apply')!;
     const lstatSpy = vi.spyOn(fs.promises, 'lstat');
     try {
       const result = await install(
         {
-          name: 'locked-skill',
-          installPath: path.join(TEST_ROOT, 'skills', 'locked-skill'),
-          version: '1.0.0',
+          name: lockedSkillId,
+          installPath: path.join(TEST_ROOT, '.agents', 'skills', lockedSkillId),
+          version: '1',
         },
         () => {},
       );
@@ -2776,27 +2460,12 @@ describe('skillhub/installService', () => {
 
       // 不同名不互相阻塞:locked-skill 被 learn 锁着时,other-skill 正常装完
       const zipBuf = await makeZip({ 'SKILL.md': 'content' });
-      vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-        if (apiPath.includes('/download')) {
-          return {
-            url: 'https://oss.example.com/other-skill.zip',
-            expiresAt: '2030-01-01T00:00:00.000Z',
-            fileHash: 'file-hash',
-            fileSize: zipBuf.byteLength,
-            zipSha256: sha256(zipBuf),
-          };
-        }
-        if (apiPath.includes('/batch-detail')) {
-          return { items: [{ slug: 'other-skill', owner: { slug: 'owner' }, isMine: false }] };
-        }
-        throw new Error(`unexpected api path ${apiPath}`);
-      });
-      vi.mocked(net.fetch).mockResolvedValue(mockDownload(zipBuf));
+      await setupInstallDownload(otherSkillId, zipBuf);
       const ok = await install(
         {
-          name: 'other-skill',
-          installPath: path.join(TEST_ROOT, 'skills', 'other-skill'),
-          version: '1.0.0',
+          name: otherSkillId,
+          installPath: path.join(TEST_ROOT, '.agents', 'skills', otherSkillId),
+          version: '1',
         },
         () => {},
       );
@@ -2808,29 +2477,13 @@ describe('skillhub/installService', () => {
   });
 
   it('holds the shared lock for the whole install; learn-side acquire fails until done', async () => {
+    const skillId = crypto.randomUUID();
     const zipBuf = await makeZip({ 'SKILL.md': 'content' });
     const { net } = await import('electron');
-    const { getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
     const { getSkillInstallLockOwner, tryAcquireSkillInstallLock } = await import('../installLock');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/race-skill.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      if (apiPath.includes('/batch-detail')) {
-        return { items: [{ slug: 'race-skill', owner: { slug: 'owner' }, isMine: false }] };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
+    await setupInstallDownload(skillId, zipBuf);
     let releaseDownload: (() => void) | undefined;
     vi.mocked(net.fetch).mockImplementation(async () => {
       await new Promise<void>((resolve) => {
@@ -2841,9 +2494,9 @@ describe('skillhub/installService', () => {
 
     const installing = install(
       {
-        name: 'race-skill',
-        installPath: path.join(TEST_ROOT, 'skills', 'race-skill'),
-        version: '1.0.0',
+        name: skillId,
+        installPath: path.join(TEST_ROOT, '.agents', 'skills', skillId),
+        version: '1',
       },
       () => {},
     );
@@ -2852,8 +2505,8 @@ describe('skillhub/installService', () => {
     });
 
     // 安装挂在下载上时:learn 侧同名获取失败,不同名不受影响
-    expect(getSkillInstallLockOwner('race-skill')).toBe('market-install');
-    expect(tryAcquireSkillInstallLock('race-skill', 'learn-apply')).toBeNull();
+    expect(getSkillInstallLockOwner(skillId)).toBe('market-install');
+    expect(tryAcquireSkillInstallLock(skillId, 'learn-apply')).toBeNull();
     const other = tryAcquireSkillInstallLock('race-unrelated', 'learn-apply');
     expect(other).not.toBeNull();
     other!();
@@ -2861,31 +2514,19 @@ describe('skillhub/installService', () => {
     releaseDownload!();
     const result = await installing;
     expect(result.success).toBe(true);
-    expect(getSkillInstallLockOwner('race-skill')).toBeNull();
+    expect(getSkillInstallLockOwner(skillId)).toBeNull();
   });
 
   it('cancels an in-flight install when the data owner changes', async () => {
+    const skillId = crypto.randomUUID();
     const zipBuf = await makeZip({ 'SKILL.md': 'content' });
     const { net } = await import('electron');
-    const { getCurrentDataOwnerId, getCurrentUserId } = await import('../../authManager');
-    const { serverApiFetch } = await import('../../serverApiClient.desktop');
+    const { getCurrentDataOwnerId } = await import('../../authManager');
     const { registryService } = await import('../registry');
     const { install } = await import('../installService');
 
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
     vi.mocked(getCurrentDataOwnerId).mockReturnValue('owner-1');
-    vi.mocked(serverApiFetch).mockImplementation(async (apiPath: string) => {
-      if (apiPath.includes('/download')) {
-        return {
-          url: 'https://oss.example.com/owner-race.zip',
-          expiresAt: '2030-01-01T00:00:00.000Z',
-          fileHash: 'file-hash',
-          fileSize: zipBuf.byteLength,
-          zipSha256: sha256(zipBuf),
-        };
-      }
-      throw new Error(`unexpected api path ${apiPath}`);
-    });
+    await setupInstallDownload(skillId, zipBuf);
     let releaseDownload: (() => void) | undefined;
     vi.mocked(net.fetch).mockImplementation(async () => {
       await new Promise<void>((resolve) => {
@@ -2894,9 +2535,9 @@ describe('skillhub/installService', () => {
       return mockDownload(zipBuf);
     });
 
-    const finalDir = path.join(TEST_ROOT, 'skills', 'owner-race');
+    const finalDir = path.join(TEST_ROOT, '.agents', 'skills', skillId);
     const installing = install(
-      { name: 'owner-race', installPath: finalDir, version: '1.0.0' },
+      { name: skillId, installPath: finalDir, version: '1' },
       () => {},
     );
     await vi.waitFor(() => expect(releaseDownload).toBeDefined());
@@ -2915,7 +2556,9 @@ describe('skillhub/installService', () => {
     ['uninstall-first', 'source', 'alias'],
     ['install-first', 'Foo', 'foo'],
     ['uninstall-first', 'Foo', 'foo'],
-  ])('locks import entries against install (%s, %s, %s)', async (order, sourceName, aliasName) => {
+  ])('locks import entries against install (%s, %s, %s)', async (order, sourceLabel, aliasLabel) => {
+    const aliasName = crypto.randomUUID();
+    const sourceName = sourceLabel.toLowerCase() === aliasLabel ? aliasName.toUpperCase() : sourceLabel;
     const source = path.join(TEST_ROOT, 'checkout', sourceName);
     const alias = path.join(TEST_ROOT, '.agents', 'skills', aliasName);
     fs.mkdirSync(source, { recursive: true });
@@ -2924,9 +2567,7 @@ describe('skillhub/installService', () => {
     const { inspectLocalSkillTarget } = await import('../localSkillTarget');
     const { tryAcquireSkillInstallLock, getSkillInstallLockOwner } = await import('../installLock');
     const { uninstall, install } = await import('../installService');
-    const { getCurrentUserId } = await import('../../authManager');
     const { shell } = await import('electron');
-    vi.mocked(getCurrentUserId).mockReturnValue('user-1');
     const { registryService } = await import('../registry');
     vi.mocked(registryService.getInstall).mockResolvedValue(null);
     vi.mocked(registryService.readManifest).mockResolvedValue(null);
@@ -2957,9 +2598,12 @@ describe('skillhub/installService', () => {
       const removing = uninstall(source, target);
       await vi.waitFor(() => expect(finishTrash).toBeDefined());
       try {
-        expect(
-          (await install({ name: aliasName, installPath: alias, version: '1' }, () => {})).success,
-        ).toBe(false);
+        expect(await install({ name: aliasName, installPath: alias, version: '1' }, () => {}))
+          .toMatchObject({
+            success: false,
+            errorCode: 'INTERNAL',
+            message: expect.stringContaining('正在卸载'),
+          });
         expect(getSkillInstallLockOwner(aliasName)).toBe('market-uninstall');
       } finally {
         finishTrash!();

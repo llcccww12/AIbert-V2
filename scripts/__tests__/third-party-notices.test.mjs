@@ -42,7 +42,7 @@ test("Solidity preview dependencies are disclosed at their locked versions in de
       assert.equal(component.licenseDeclared, "MIT");
     }
     assert.ok(notice.includes("JetBrains Mono fonts"));
-    assert.ok(notice.includes("Cindy agent-net WebAssembly core"));
+    assert.ok(notice.includes("AIbert agent-net WebAssembly core"), artifact + " discloses AIbert agent-net WebAssembly core");
   }
   for (const file of ["apps/desktop/resources/THIRD-PARTY-NOTICES.txt", "docs/legal/notices/THIRD-PARTY-NOTICES.txt"]) {
     for (const [name, version] of dependencies) {
@@ -195,6 +195,7 @@ test("commercial distributions do not resolve forbidden Sustainable Use dependen
 });
 
 test("project-owned iOS podspecs declare the repository Apache-2.0 license", () => {
+  const projectRepo = JSON.parse(read("package.json")).repository.url.replace(/^git\+/, "");
   const podspecs = [
     "xdt-wechat-login/ios/XdtWechatLogin.podspec",
     "xdt-tapdb/ios/XdtTapdb.podspec",
@@ -206,7 +207,7 @@ test("project-owned iOS podspecs declare the repository Apache-2.0 license", () 
     assert.match(podspec, /:type\s*=>\s*['\"]Apache-2\.0['\"]/);
     assert.match(podspec, /:file\s*=>\s*['\"]\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/LICENSE['\"]/);
     assert.doesNotMatch(podspec, /UNLICENSED/i);
-    assert.match(podspec, /https:\/\/github\.com\/makecindy\/cindy\.git/);
+    assert.ok(podspec.includes(projectRepo), relativePath);
   }
 });
 

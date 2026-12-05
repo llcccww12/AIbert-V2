@@ -1,3 +1,4 @@
+import { GHOST_MCP_SERVER_NAME } from '../../../shared/ghost.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ORCA_TASK_ACTION_TOOLS } from '../../maker-ipc/taskActionAuthorization.js';
 
@@ -11,6 +12,17 @@ import {
 afterEach(() => setGhostToolApprovalResolver(null));
 
 describe('desktop Claude read-only allowlist', () => {
+  // Unit regression: registration and both approval paths must agree on the live gateway.
+  it('allows discovery under the registered plugin gateway name', () => {
+    const discoveryTools = ['ghost_list', 'ghost_info', 'ghost_manual', 'ghost_market_search', 'ghost_forge_guide'];
+    const serverName = GHOST_MCP_SERVER_NAME;
+    const allowedTools = getDesktopClaudeReadOnlyAllowedTools();
+    for (const toolName of discoveryTools) {
+      expect(allowedTools).toContain(`mcp__${serverName}__${toolName}`);
+      expect(getDesktopMcpToolApprovalPolicy({ serverName, toolName })).toBe('auto-approve');
+    }
+  });
+
   // unit: the real approval policy must not reuse a read grant for a later external Discord write.
   it('keeps Discord discovery quiet and multiplexed operations on per-call approval', () => {
     for (const toolName of ['status', 'list_tools']) expect(getDesktopMcpToolApprovalPolicy({ serverName: 'aibert_discord', toolName })).toBe('auto-approve');
@@ -136,30 +148,30 @@ describe('desktop Claude read-only allowlist', () => {
 
     expect(tools).toEqual(
       expect.arrayContaining([
-        'mcp__aibert__ghost_list',
-        'mcp__aibert__ghost_info',
-        'mcp__aibert__ghost_manual',
-        'mcp__aibert__ghost_forge_guide',
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_list`,
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_info`,
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_manual`,
+        `mcp__${GHOST_MCP_SERVER_NAME}__ghost_forge_guide`,
         'mcp__aibert_helper__list_tools',
-        'mcp__cindy_slack__slack_status',
+        'mcp__aibert_slack__slack_status',
       ]),
     );
-    expect(tools).not.toEqual(
-      expect.arrayContaining([
-        'Bash',
-        'Edit',
-        'Write',
-        'Agent',
-        'Skill',
-        // 外发网络请求(搜索词/URL 出境),与 maker-core READ_ONLY_CLAUDE_TOOLS 边界一致,
-        // 不免审批(Greptile P1 security)。
-        'WebSearch',
-        'WebFetch',
-        'mcp__aibert__ghost_call',
-        'mcp__aibert_helper__call_tool',
-        'mcp__cindy_slack__slack_list_tools',
-      ]),
-    );
+    for (const tool of [
+      'Bash',
+      'Edit',
+      'Write',
+      'Agent',
+      'Skill',
+      // 外发网络请求(搜索词/URL 出境),与 maker-core READ_ONLY_CLAUDE_TOOLS 边界一致,
+      // 不免审批(Greptile P1 security)。
+      'WebSearch',
+      'WebFetch',
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_call`,
+      'mcp__aibert_helper__call_tool',
+      'mcp__aibert_slack__slack_list_tools',
+    ]) {
+      expect(tools).not.toContain(tool);
+    }
     expect(tools.every((tool) => !tool.includes('*'))).toBe(true);
     expect(tools.every((tool) => !tool.endsWith('__call_tool'))).toBe(true);
   });
@@ -169,25 +181,25 @@ describe('desktop Claude read-only allowlist', () => {
   // 只做 arrayContaining 的包含性检查。
   it('keeps the exact tool list and order stable for prompt-cache prefix', () => {
     expect(getDesktopClaudeReadOnlyAllowedTools()).toEqual([
-      'mcp__aibert__ghost_list',
-      'mcp__aibert__ghost_info',
-      'mcp__aibert__ghost_manual',
-      'mcp__aibert__ghost_market_search',
-      'mcp__aibert__ghost_forge_guide',
-      'mcp__cindy_browser__list_tools',
-      'mcp__cindy_android__list_tools',
-      'mcp__cindy_computer__list_tools',
-      'mcp__cindy_feishu_bot__list_tools',
-      'mcp__cindy_scheduler__list_tools',
-      'mcp__cindy_ssh__list_tools',
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_list`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_info`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_manual`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_market_search`,
+      `mcp__${GHOST_MCP_SERVER_NAME}__ghost_forge_guide`,
+      'mcp__aibert_browser__list_tools',
+      'mcp__aibert_android__list_tools',
+      'mcp__aibert_computer__list_tools',
+      'mcp__aibert_feishu_bot__list_tools',
+      'mcp__aibert_scheduler__list_tools',
+      'mcp__aibert_ssh__list_tools',
       'mcp__aibert_helper__list_tools',
       'mcp__aibert_docs__read_sheet',
-      'mcp__cindy_docs__inspect_pdf',
+      'mcp__aibert_docs__inspect_pdf',
       'mcp__aibert_memory__list_tools',
-      'mcp__cindy_slack__slack_status',
-      'mcp__cindy_telegram_bot__get_chat',
-      'mcp__cindy_feishu_bot__get_chat',
-      'mcp__cindy_feishu_bot__get_message',
+      'mcp__aibert_slack__slack_status',
+      'mcp__aibert_telegram_bot__get_chat',
+      'mcp__aibert_feishu_bot__get_chat',
+      'mcp__aibert_feishu_bot__get_message',
     ]);
   });
 
@@ -554,8 +566,9 @@ describe('Cindy market action authorization', () => {
 });
 
 describe('helper task workspace and SkillHub publication authorization', () => {
+  const helperServer = 'aibert_helper';
   const policy = (toolName: string | undefined, toolParams?: unknown) =>
-    getDesktopMcpToolApprovalPolicy({ serverName: 'aibert_helper', toolName, toolParams });
+    getDesktopMcpToolApprovalPolicy({ serverName: helperServer, toolName, toolParams });
 
   it.each([
     { mode: 'create', visibility: 'public' },
@@ -574,8 +587,10 @@ describe('helper task workspace and SkillHub publication authorization', () => {
         }
       }
     }
-    expect(getDesktopClaudeReadOnlyAllowedTools()).not.toContain('mcp__cindy_helper__publish_skill');
-    expect(getDesktopClaudeReadOnlyAllowedTools()).not.toContain('mcp__aibert_helper__call_tool');
+    const allowedTools = getDesktopClaudeReadOnlyAllowedTools();
+    expect(allowedTools).toContain(`mcp__${helperServer}__list_tools`);
+    expect(allowedTools).not.toContain(`mcp__${helperServer}__publish_skill`);
+    expect(allowedTools).not.toContain(`mcp__${helperServer}__call_tool`);
   });
 
   it('reviews each move across progressive payload representations', () => {

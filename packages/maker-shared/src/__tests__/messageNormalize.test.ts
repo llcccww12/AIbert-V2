@@ -72,14 +72,16 @@ describe('message normalize shared model', () => {
   });
 
   it('displays reserved MCP identities under AIbert when reading stored calls', () => {
+    const currentHelperTool = 'mcp__aibert_helper__call_tool';
     const history = [
       { toolName: 'cindy_mcp_call_tool', input: { server: 'cindy', tool: 'ghost_info' } },
       { toolName: 'mcp__cindy_helper__call_tool' },
+      { toolName: currentHelperTool },
       { toolName: 'mcp:cindy_memory:call_tool' },
       { toolName: 'mcp:custom_cindy:status' },
     ];
     expect(history.map(content => parseMessageToolUse({ role: 'tool_use', content }).toolName)).toEqual([
-      'mcp:aibert:ghost_info', 'mcp__aibert_helper__call_tool', 'mcp:aibert_memory:call_tool', 'mcp:custom_cindy:status',
+      'mcp:aibert:ghost_info', currentHelperTool, currentHelperTool, 'mcp:aibert_memory:call_tool', 'mcp:custom_cindy:status',
     ]);
   });
 

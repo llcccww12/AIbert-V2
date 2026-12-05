@@ -8,7 +8,7 @@ import { ACP_IMAGE_PROMPT_TOO_LARGE, TurnDispatchRejectedError } from '@aibert/m
 import { ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT } from '@aibert/maker-core';
 import { getDeviceLinkInvokeContext } from '../device-link/invoke-context.js';
 import { assertSharedTaskQueueMutation } from './sharedTaskInput.js';
-import { acceptTaskActionRecoveryCopy, assertTaskActionCurrent, bindTaskActionInput, combineInputGuards, hasTaskActionAuthorization, taskActionRevocationCode, taskActionInputGuard, TASK_ACTION_INPUT_GUARD } from './taskActionAuthorization.js';
+import { acceptTaskActionRecoveryCopy, assertTaskActionCurrent, bindTaskActionInput, combineInputGuards, hasTaskActionAuthorization, runTaskActionRequest, taskActionRevocationCode, taskActionInputGuard, TASK_ACTION_INPUT_GUARD } from './taskActionAuthorization.js';
 import { isBotGroupClientId } from '../../shared/botGroupChat.js';
 import { BOT_SUBSCRIPTION_STARTUP_ADMISSION_REASON, isStartupTakeoverReason } from './botCandidateRecovery.js';
 import { BotRouteWaitingForIdleError } from './modelSelectionBusyError.js';
@@ -6433,7 +6433,13 @@ export class AgentInputCoordinator {
     }
   }
 
-  private async drain(sessionId: string, reason: string): Promise<void> {
+  private drain(sessionId: string, reason: string): Promise<void> {
+    // A queue wake can inherit the waking tool's async context. The receiver
+    // owns this turn, and the item carries its own explicit delivery guard.
+    return runTaskActionRequest(() => this.drainQueue(sessionId, reason));
+  }
+
+  private async drainQueue(sessionId: string, reason: string): Promise<void> {
     if (this.deps.mayStartQueuedDispatch?.(sessionId) === false) return;
     const state = this.getState(sessionId);
     const compact = this.getDrainableCompact(sessionId, state);

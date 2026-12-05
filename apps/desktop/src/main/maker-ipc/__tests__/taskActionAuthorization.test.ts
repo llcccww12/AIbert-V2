@@ -543,7 +543,7 @@ describe('Owner-delegated scheduled task actions', () => {
     expect(h.runtime.reviewHostPermissionAction).toHaveBeenCalledWith({
       kind: 'other',
       description: JSON.stringify({
-        toolName: 'mcp__cindy_helper__send_to_session',
+        toolName: `mcp__${request.server}__send_to_session`,
         input: request.args,
         context: { source: 'scheduler', phase: 'triggered-continuation' },
       }),

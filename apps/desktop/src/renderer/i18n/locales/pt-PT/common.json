@@ -1376,6 +1376,11 @@
     "openPermissionInNewWindow": "Abrir noutra janela"
   },
   "ipcError": {
+    "projectActionAuthorizationExpired": "A autorização da tarefa expirou. Envia uma nova mensagem para tentar novamente.",
+    "projectActionAuthorizationRequired": "Esta ação requer autorização. Envia uma nova mensagem para a solicitar.",
+    "projectHostNotReady": "O armazenamento dos projetos ainda não está pronto. Aguarda um momento e tenta novamente.",
+    "projectAccountChanged": "A conta ativa do AIbert mudou. O resultado da operação do projeto foi descartado.",
+    "projectPreconditionFailed": "A operação não está disponível no estado atual. Atualiza a lista de projetos e tenta novamente.",
     "taskActionSourceControlOff": "O controlo remoto está desativado no computador que iniciou esta ação. Abra a tarefa de destino e execute a ação diretamente nessa tarefa.",
     "DEVICE_LINK_STANDBY": "Outra instância do AIbert neste computador está a utilizar a ligação remota. Feche-a para que esta instância assuma o controlo automaticamente.",
     "SUBSCRIPTION_CLAUDE_IDENTITY_UNKNOWN": "$t(subscriptionAccounts.loginIdentityUnknown)",

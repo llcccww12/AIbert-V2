@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { withSendToSessionLock } from '../../maker-ipc/sendToSessionLock';
 import { setSessionRouteLockImplementation, withSessionRouteLock } from '../../localDb/sessionRouteLock';
 /**
@@ -609,11 +610,11 @@ describe('harness wake-ups of an IM-bound task (real Session)', () => {
 
 describe('post-terminal runtime recovery delivery', () => {
   it.each([
-    ['en', 'Pi extensions could not be refreshed. Restart Cindy before using Pi again.'],
-    ['zh-CN', 'Pi 扩展未能完成刷新。请重启 Cindy 后再使用 Pi。'],
-    ['zh-TW', 'Pi 擴充功能未能完成重新整理。請重新啟動 Cindy 後再使用 Pi。'],
-    ['ja', 'Pi 拡張機能を更新できませんでした。Pi を再び使用する前に Cindy を再起動してください。'],
-    ['ko', 'Pi 확장을 새로 고치지 못했습니다. Pi를 다시 사용하기 전에 Cindy를 다시 시작하세요.'],
+    ['en', `Pi extensions could not be refreshed. Restart ${BRAND_NAME} before using Pi again.`],
+    ['zh-CN', `Pi 扩展未能完成刷新。请重启 ${BRAND_NAME} 后再使用 Pi。`],
+    ['zh-TW', `Pi 擴充功能未能完成重新整理。請重新啟動 ${BRAND_NAME} 後再使用 Pi。`],
+    ['ja', `Pi 拡張機能を更新できませんでした。Pi を再び使用する前に ${BRAND_NAME} を再起動してください。`],
+    ['ko', `Pi 확장을 새로 고치지 못했습니다. Pi를 다시 사용하기 전에 ${BRAND_NAME}를 다시 시작하세요.`],
   ] as const)('delivers localized %s recovery after the observer unsubscribes, without replay', async (locale, expected) => {
     setMainLocale(locale);
     let terminal!: () => void;

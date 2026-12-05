@@ -124,7 +124,7 @@ const PACKAGE_POLICIES = {
 const FORBIDDEN_PACKAGE_POLICIES = {
   "@codesandbox/nodebox": {
     license: "LicenseRef-Sustainable-Use-1.0",
-    reason: "仅允许内部业务使用或非商业用途,不允许 Cindy 商业版本对外分发。",
+    reason: "仅允许内部业务使用或非商业用途,不允许 AIbert 商业版本对外分发。",
   },
 };
 
@@ -761,10 +761,10 @@ function buildDesktopCommonEntries(apacheText, sharpPackageNames) {
     }),
     // This repository-owned core and its wasm wrapper have no third-party crates.
     bundledComponent({
-      name: "Cindy agent-net WebAssembly core",
+      name: "AIbert agent-net WebAssembly core",
       version: `sha256:${JSON.parse(readBundledLicense("packages/agent-net-core/prebuilt/manifest.json")).binaryDigest}`,
       license: "Apache-2.0",
-      url: "https://github.com/makecindy/cindy/tree/main/packages/agent-net-core",
+      url: `${projectRepo}/tree/main/packages/agent-net-core`,
       licenseText: readBundledLicense("LICENSE"),
     }),
   ];
@@ -1410,7 +1410,7 @@ function buildSpdxDocument(artifact, components) {
     dataLicense: "CC0-1.0",
     SPDXID: "SPDXRef-DOCUMENT",
     name: `aibert-${artifact}`,
-    documentNamespace: `https://github.com/llcccww12/AIbert-V2/spdx/${artifact}/${digest}`,
+    documentNamespace: `${projectRepo}/spdx/${artifact}/${digest}`,
     creationInfo: {
       created: stableCreationTime(),
       creators: ["Tool: scripts/generate-third-party-notices.mjs"],
@@ -1541,7 +1541,7 @@ function assertProjectPodspecLicenses() {
     if (/UNLICENSED/i.test(text)) {
       throw new Error(`project podspec must not declare UNLICENSED: ${relativePath}`);
     }
-    if (!/https:\/\/github\.com\/makecindy\/cindy\.git/.test(text)) {
+    if (!text.includes(`${projectRepo}.git`)) {
       throw new Error(`project podspec must point to the public source repository: ${relativePath}`);
     }
   }
@@ -1603,6 +1603,10 @@ function assertTrackedBinariesRegistered() {
 // main
 // ---------------------------------------------------------------------------
 
+const projectRepo = repoUrl(readJson(path.join(REPO_ROOT, "package.json")));
+if (!projectRepo?.startsWith("https://")) {
+  throw new Error("package.json repository.url must identify the project source repository");
+}
 assertNativeDeclarations();
 assertProjectPodspecLicenses();
 assertTrackedBinariesRegistered();
@@ -1740,7 +1744,7 @@ const restrictedManualEntries = [
     license: "LicenseRef-Microsoft-Visual-Studio-Distributable-Code",
     category: "proprietary",
     url: "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution",
-    note: "Bundled only with the Windows x64 updater; not covered by Cindy's Apache-2.0 license. Exact Microsoft source, hashes, sizes and signer identities are recorded in apps/desktop/resources/windows-updater-runtime/manifest.json.",
+    note: "Bundled only with the Windows x64 updater; not covered by AIbert's Apache-2.0 license. Exact Microsoft source, hashes, sizes and signer identities are recorded in apps/desktop/resources/windows-updater-runtime/manifest.json.",
     artifacts: ["desktop-win"],
   },
   {
@@ -1759,7 +1763,7 @@ const restrictedManualEntries = [
     license: "LicenseRef-FunASR-Model-License-1.1",
     category: "restricted-review-required",
     url: "https://github.com/FunAudioLLM/SenseVoice",
-    note: "离线语音识别模型，不随安装包分发，用户开启后从 Cindy CDN 下载。FunASR 模型许可 v1.1 要求保留模型名并注明来源（设置页与帮助文档已注明）；其第 3 条「仅供参考和学习」是否限制商用尚待许可方确认（https://github.com/QwenAudio/SenseVoice/issues/334）。",
+    note: "离线语音识别模型，不随安装包分发，用户开启后从 AIbert CDN 下载。FunASR 模型许可 v1.1 要求保留模型名并注明来源（设置页与帮助文档已注明）；其第 3 条「仅供参考和学习」是否限制商用尚待许可方确认（https://github.com/QwenAudio/SenseVoice/issues/334）。",
     licenseText: readBundledLicense("apps/desktop/src/main/voice-input/local-asr/FUNASR-MODEL-LICENSE.txt"),
     artifacts: ["desktop-win", "desktop-macos", "desktop-linux"],
   },

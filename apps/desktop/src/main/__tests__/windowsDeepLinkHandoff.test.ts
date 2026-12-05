@@ -36,7 +36,7 @@ afterEach(() => vi.useRealTimers());
 describe('Windows elevated-instance deep-link handoff', () => {
   it.each(['electron-first', 'pipe-first'])('handles one launch once with %s arrival order, while allowing a fresh click', (order) => {
     const fixture = setup();
-    const url = 'cindy://focus/oauth';
+    const url = 'aibert://focus/oauth';
     const data = deepLinkRequestData();
     const electron = () => fixture.handoff.dispatch(url, data, 'second-instance');
     const pipe = () => fixture.receive(JSON.stringify({ ...data, url }));
@@ -50,8 +50,8 @@ describe('Windows elevated-instance deep-link handoff', () => {
   it('does not listen or alter ordinary second-instance dispatch in a normal primary', () => {
     const fixture = setup(false);
     expect(fixture.native.startDeepLinkServer).not.toHaveBeenCalled();
-    fixture.handoff.dispatch('cindy://focus', undefined, 'second-instance');
-    fixture.handoff.dispatch('cindy://focus', undefined, 'second-instance');
+    fixture.handoff.dispatch('aibert://focus', undefined, 'second-instance');
+    fixture.handoff.dispatch('aibert://focus', undefined, 'second-instance');
     expect(fixture.dispatch).toHaveBeenCalledTimes(2);
   });
 
@@ -59,7 +59,7 @@ describe('Windows elevated-instance deep-link handoff', () => {
     vi.useFakeTimers();
     const fixture = setup();
     const data = deepLinkRequestData();
-    const url = 'cindy://focus/oauth';
+    const url = 'aibert://focus/oauth';
     fixture.receive(JSON.stringify({ ...data, url }));
     vi.advanceTimersByTime(120_000);
     fixture.handoff.dispatch(url, data, 'second-instance');
@@ -69,10 +69,10 @@ describe('Windows elevated-instance deep-link handoff', () => {
   it('sends only bounded deep links from normal launches, retaining the launch ID', () => {
     const fixture = setup(false);
     const data = deepLinkRequestData();
-    const url = 'cindy://shared-task/join?invitation=synthetic';
+    const url = 'aibert://shared-task/join?invitation=synthetic';
     expect(fixture.handoff.forward(url, data)).toBe(true);
     expect(JSON.parse(fixture.native.sendDeepLink.mock.calls[0][1])).toEqual({ ...data, url });
-    for (const invalid of ['https://example.invalid', 'cindy://focus\0oops', `cindy://focus/${'a'.repeat(32_768)}`]) {
+    for (const invalid of ['https://example.invalid', 'aibert://focus\0oops', `aibert://focus/${'a'.repeat(32_768)}`]) {
       expect(fixture.handoff.forward(invalid, data)).toBe(false);
     }
     expect(fixture.handoff.forward(url, undefined)).toBe(false);
@@ -85,12 +85,12 @@ describe('Windows elevated-instance deep-link handoff', () => {
   it('rejects malformed input and ignores callbacks after the owner closes', () => {
     const fixture = setup();
     const data = deepLinkRequestData();
-    for (const invalid of ['{', 'null', '{}', JSON.stringify({ ...data, url: 'https://example.invalid' }), JSON.stringify({ ...data, url: 'cindy://focus\0oops' }), JSON.stringify({ ...data, url: `cindy://focus/${'a'.repeat(32_768)}` })]) {
+    for (const invalid of ['{', 'null', '{}', JSON.stringify({ ...data, url: 'https://example.invalid' }), JSON.stringify({ ...data, url: 'aibert://focus\0oops' }), JSON.stringify({ ...data, url: `aibert://focus/${'a'.repeat(32_768)}` })]) {
       fixture.receive(invalid);
     }
     expect(fixture.dispatch).not.toHaveBeenCalled();
     fixture.handoff.close();
-    fixture.receive(JSON.stringify({ ...data, url: 'cindy://focus' }));
+    fixture.receive(JSON.stringify({ ...data, url: 'aibert://focus' }));
     expect(fixture.close).toHaveBeenCalledOnce();
     expect(fixture.dispatch).not.toHaveBeenCalled();
   });
@@ -106,7 +106,7 @@ describe('Windows elevated-instance deep-link handoff', () => {
   it('does not expose native exception text containing a link secret', () => {
     const fixture = setup(false);
     fixture.native.sendDeepLink.mockImplementation(() => { throw new Error('synthetic-secret'); });
-    expect(fixture.handoff.forward('cindy://focus', deepLinkRequestData())).toBe(false);
+    expect(fixture.handoff.forward('aibert://focus', deepLinkRequestData())).toBe(false);
     expect(fixture.onFailure).toHaveBeenCalledExactlyOnceWith('send');
   });
 });

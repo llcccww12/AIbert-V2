@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveRegionUserDataDirName } from '../regionUserData';
 
 /**
- * 同机双装的核心不变量:保持已发布的 cn=Cindy、global=AIbertGlobal 映射，数据库 /
+ * 同机双装的核心不变量:保持已发布的 cn=AIbert、global=AIbertGlobal 映射，数据库 /
  * 登录态 / 单实例锁 / sessionData 随 userData 目录天然隔离。此模块跑在 main 入口
  * 最早期，回归 = 两个区域的包共库串台(P0)，所以把所有象限全部锁死。
  */
@@ -15,16 +15,16 @@ describe('resolveRegionUserDataDirName', () => {
     ).toBe('AIbertGlobal');
   });
 
-  it('packaged + cn → null(区域目录名 = productName 默认,保持原生行为)', () => {
+  it('packaged + cn → 显式使用 AIbert profile', () => {
     expect(
       resolveRegionUserDataDirName({ isPackaged: true, region: 'cn', argv: ARGV }),
-    ).toBeNull();
+    ).toBe('AIbert');
   });
 
   it('dev(非 packaged)按区域选择正式 profile，隔离沙箱再基于它派生', () => {
     expect(
       resolveRegionUserDataDirName({ isPackaged: false, region: 'cn', argv: ARGV }),
-    ).toBeNull();
+    ).toBe('AIbert');
     expect(
       resolveRegionUserDataDirName({ isPackaged: false, region: 'global', argv: ARGV }),
     ).toBe('AIbertGlobal');

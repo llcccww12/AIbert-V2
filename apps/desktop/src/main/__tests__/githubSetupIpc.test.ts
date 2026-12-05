@@ -67,7 +67,7 @@ beforeEach(() => {
 afterEach(() => mocks.disposers.splice(0).forEach(dispose => dispose()));
 
 describe('GitHub setup IPC boundary', () => {
-  it.each(['cindy-github', '_root__aibert-github'])(
+  it.each(['cindy-github', '_root__cindy-github'])(
     'verifies the PAT and refreshes connected windows for %s', async (instanceId) => {
       const invalidate = vi.fn();
       vi.mocked(readGhostSecret).mockImplementation((id) => id === instanceId ? 'synthetic-pat' : null);
@@ -144,7 +144,7 @@ describe('GitHub setup IPC boundary', () => {
     expect(await check({})).toBe(true);
     expect(await star({})).toBe(true);
     expect(outboundFetch).toHaveBeenLastCalledWith(
-      'https://api.github.com/user/starred/makecindy/cindy',
+      'https://api.github.com/user/starred/llcccww12/AIbert-V2',
       expect.objectContaining({ method: 'PUT', headers: expect.objectContaining({ Authorization: 'Bearer fake-cli-token' }) }),
     );
   });

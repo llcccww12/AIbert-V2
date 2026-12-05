@@ -120,7 +120,7 @@ describe('OS deep-link registration', () => {
   });
 });
 
-function providerImportUrl(scheme: 'cindy' | 'xdt-maker'): string {
+function providerImportUrl(scheme: 'aibert'): string {
   const payload = {
     kind: 'custom',
     name: 'Deep Link Import',
@@ -138,11 +138,11 @@ function providerImportUrl(scheme: 'cindy' | 'xdt-maker'): string {
 
 describe('cloud computer device links', () => {
   it('focuses only an exact device ID in the local device list', () => {
-    expect(parseDeepLink('cindy://devices/guest-42')).toEqual({
+    expect(parseDeepLink('aibert://devices/guest-42')).toEqual({
       type: 'settings', tab: 'remote-control', focusDeviceId: 'guest-42',
     });
     for (const suffix of ['/restart', '?action=delete', '#extra', '%2f']) {
-      expect(parseDeepLink('cindy://devices/guest-42' + suffix)).toBeNull();
+      expect(parseDeepLink('aibert://devices/guest-42' + suffix)).toBeNull();
     }
   });
 });
@@ -163,12 +163,12 @@ describe('history task links', () => {
 describe('gift card link', () => {
   const code = 'G0123456789ABCDE';
   it('yields the canonical redeem code for the forms the gift page and users produce', () => {
-    for (const link of ['cindy://gift/G0123456789ABCDE', 'cindy://gift/G012-3456-789A-BCDE', 'cindy://gift/g012-3456-789a-bcde/', 'xdt-maker://gift/G0123456789ABCDE?from=web']) {
+    for (const link of ['aibert://gift/G0123456789ABCDE', 'aibert://gift/G012-3456-789A-BCDE', 'aibert://gift/g012-3456-789a-bcde/', 'aibert://gift/G0123456789ABCDE?from=web']) {
       expect(parseDeepLink(link)).toEqual({ type: 'gift-card', code });
     }
   });
   it('ignores links that do not carry a complete redeem code', () => {
-    for (const link of ['cindy://gift/', 'cindy://gift/G012-3456-789A-BCD', 'cindy://gift/G012-3456-789A-BCDU', 'cindy://gift/%E0%A4%A']) {
+    for (const link of ['aibert://gift/', 'aibert://gift/G012-3456-789A-BCD', 'aibert://gift/G012-3456-789A-BCDU', 'aibert://gift/%E0%A4%A']) {
       expect(parseDeepLink(link)).toBeNull();
     }
   });
@@ -176,7 +176,7 @@ describe('gift card link', () => {
 
 describe('chat invitation handoff', () => {
   const token = 'synthetic-invitation-'.padEnd(43, 'a');
-  const link = `cindy://chat-invite/${token}`;
+  const link = `aibert://chat-invite/${token}`;
   it('keeps the invitation for the main frame when secondary windows or subframes try to take it', () => {
     setDeepLinkMainWindow(null);
     handleIncomingDeepLink(link, 'open-url');
@@ -198,12 +198,11 @@ describe('chat invitation handoff', () => {
   });
   it('recognizes the existing generated link and rejects ambiguous targets', () => {
     expect(parseDeepLink(link)).toEqual({ type: 'chat-invite', token });
-    expect(parseDeepLink(link.replace('cindy:', 'xdt-maker:'))).toEqual({ type: 'chat-invite', token });
     // A damaged invitation never yields a token, but the click is reported instead of ignored.
-    for (const value of [link + '/extra', link + '?token=other', link + '#secret', link + 'a', link.slice(0, -1), 'cindy://chat-invite/']) {
+    for (const value of [link + '/extra', link + '?token=other', link + '#secret', link + 'a', link.slice(0, -1), 'aibert://chat-invite/']) {
       expect(parseDeepLink(value)).toEqual({ type: 'chat-invite-malformed' });
     }
-    expect(parseDeepLink('cindy://chat-invite')).toBeNull();
+    expect(parseDeepLink('aibert://chat-invite')).toBeNull();
   });
   it('queues one malformed-link notice behind valid invitations without logging the link', () => {
     setDeepLinkMainWindow(null);
@@ -211,19 +210,19 @@ describe('chat invitation handoff', () => {
     handleIncomingDeepLink(damaged, 'open-url');
     handleIncomingDeepLink(link, 'open-url');
     handleIncomingDeepLink(damaged + 'x', 'second-instance');
-    handleIncomingDeepLink('cindy://session/ordinary-task', 'open-url');
+    handleIncomingDeepLink('aibert://session/ordinary-task', 'open-url');
     expect(takePendingDeepLink()).toEqual({ type: 'chat-invite-malformed' });
     expect(takePendingDeepLink()).toEqual({ type: 'chat-invite', token });
     expect(takePendingDeepLink()).toEqual({ type: 'session', id: 'ordinary-task' });
     expect(takePendingDeepLink()).toBeNull();
-    expect(JSON.stringify(Object.values(logs).map(log => log.mock.calls))).not.toContain(damaged.slice('cindy://chat-invite/'.length));
+    expect(JSON.stringify(Object.values(logs).map(log => log.mock.calls))).not.toContain(damaged.slice('aibert://chat-invite/'.length));
   });
   it.each(['open-url', 'cold-start-argv', 'second-instance'])('retains %s through login focus and unrelated navigation', source => {
     setDeepLinkMainWindow(null);
     handleIncomingDeepLink(link, source);
     handleIncomingDeepLink(link, source);
-    handleIncomingDeepLink('cindy://focus/desktop-login', 'open-url');
-    handleIncomingDeepLink('cindy://session/ordinary-task', source);
+    handleIncomingDeepLink('aibert://focus/desktop-login', 'open-url');
+    handleIncomingDeepLink('aibert://session/ordinary-task', source);
     expect(takePendingDeepLink()).toEqual({ type: 'chat-invite', token });
     expect(takePendingDeepLink()).toEqual({ type: 'session', id: 'ordinary-task' });
     expect(takePendingDeepLink()).toBeNull();
@@ -238,10 +237,10 @@ describe('chat invitation handoff', () => {
     expect(send).toHaveBeenCalledWith('deep-link:navigate', { type: 'chat-invite', token });
     expect(takePendingDeepLink()).toEqual({ type: 'chat-invite', token });
     expect(takePendingDeepLink()).toBeNull();
-    const argv = ['cindy.exe', link, 'cindy://chat-invite/invalid-secret'];
+    const argv = ['cindy.exe', link, 'aibert://chat-invite/invalid-secret'];
     expect(findDeepLinkInArgv(['cindy.exe', link])).toBe(link);
     redactConsumedDeepLinkInArgv(argv);
-    expect(argv).toEqual(['cindy.exe', 'cindy://consumed', 'cindy://consumed']);
+    expect(argv).toEqual(['cindy.exe', 'aibert://consumed', 'aibert://consumed']);
     setDeepLinkMainWindow(null);
   });
 });
@@ -249,19 +248,19 @@ describe('chat invitation handoff', () => {
 describe('shared task invitation handoff', () => {
   it('buffers until the authenticated renderer takes it, without logging the secret', () => {
     const invitation = 'A'.repeat(43);
-    const url = 'cindy://shared-task/join?invitation=' + invitation + '&server=https%3A%2F%2Frelay.example.test';
+    const url = 'aibert://shared-task/join?invitation=' + invitation + '&server=https%3A%2F%2Frelay.example.test';
     setDeepLinkMainWindow(null);
     handleIncomingDeepLink(url, 'test');
     expect(takePendingDeepLink()).toEqual({ type: 'shared-task-join', invitation, server: 'https://relay.example.test' });
     expect(takePendingDeepLink()).toBeNull();
     expect(JSON.stringify(Object.values(logs).map(log => log.mock.calls))).not.toContain(invitation);
-    const argv = ['cindy.exe', url, 'cindy://shared-task/join?invitation=invalid-secret'];
+    const argv = ['cindy.exe', url, 'aibert://shared-task/join?invitation=invalid-secret'];
     redactConsumedDeepLinkInArgv(argv, url);
     expect(argv.join(' ')).not.toContain(invitation);
     expect(argv.join(' ')).not.toContain('invalid-secret');
   });
   it('rejects malformed and duplicate invitation fields', () => {
-    const url = 'cindy://shared-task/join?invitation=' + 'A'.repeat(43) + '&server=https%3A%2F%2Frelay.example.test';
+    const url = 'aibert://shared-task/join?invitation=' + 'A'.repeat(43) + '&server=https%3A%2F%2Frelay.example.test';
     expect(parseDeepLink(url + '&invitation=' + 'B'.repeat(43))).toBeNull();
     expect(parseDeepLink(url.replace('https%3A%2F%2Frelay.example.test', 'javascript%3Aalert(1)'))).toBeNull();
   });
@@ -407,7 +406,7 @@ describe('internal main-window navigation', () => {
 
 describe('parseDeepLink', () => {
   it('parses session payload', () => {
-    expect(parseDeepLink('xdt-maker://session/abc-123')).toEqual({
+    expect(parseDeepLink('aibert://session/abc-123')).toEqual({
       type: 'session',
       id: 'abc-123',
     });
@@ -415,7 +414,7 @@ describe('parseDeepLink', () => {
 
   // islandEntryId 只由主进程的灵动岛点击写入;外部链接不能冒充一次点击去处置提醒。
   it('never derives an Agent Island click id from an external link', () => {
-    expect(parseDeepLink('cindy://session/abc-123?islandEntryId=1')).toEqual({
+    expect(parseDeepLink('aibert://session/abc-123?islandEntryId=1')).toEqual({
       type: 'session',
       id: 'abc-123',
     });
@@ -423,7 +422,7 @@ describe('parseDeepLink', () => {
 
   it('parses project payload with URL-encoded workingDir', () => {
     const encoded = encodeURIComponent('C:\\Some Path\\proj');
-    expect(parseDeepLink(`xdt-maker://project/${encoded}`)).toEqual({
+    expect(parseDeepLink(`aibert://project/${encoded}`)).toEqual({
       type: 'project',
       workingDir: 'C:\\Some Path\\proj',
     });
@@ -446,15 +445,15 @@ describe('parseDeepLink', () => {
   });
 
   it('returns null for unknown type', () => {
-    expect(parseDeepLink('xdt-maker://unknown/x')).toBeNull();
+    expect(parseDeepLink('aibert://unknown/x')).toBeNull();
   });
 
   it('returns null when value is empty', () => {
-    expect(parseDeepLink('xdt-maker://session/')).toBeNull();
+    expect(parseDeepLink('aibert://session/')).toBeNull();
   });
 
   it('parses session payload with message anchor', () => {
-    expect(parseDeepLink('xdt-maker://session/abc-123?message=client-9')).toEqual({
+    expect(parseDeepLink('aibert://session/abc-123?message=client-9')).toEqual({
       type: 'session',
       id: 'abc-123',
       messageClientId: 'client-9',
@@ -483,17 +482,17 @@ describe('parseDeepLink', () => {
   });
 
   it('ignores empty or malformed message anchor but keeps session id', () => {
-    expect(parseDeepLink('xdt-maker://session/abc-123?message=')).toEqual({
+    expect(parseDeepLink('aibert://session/abc-123?message=')).toEqual({
       type: 'session',
       id: 'abc-123',
     });
     // 非法 % 序列:锚点作废,sessionId 不受拖累
-    expect(parseDeepLink('xdt-maker://session/abc-123?message=%E4%ZZ')).toEqual({
+    expect(parseDeepLink('aibert://session/abc-123?message=%E4%ZZ')).toEqual({
       type: 'session',
       id: 'abc-123',
     });
     // 其它 query 参数忽略(向前兼容)
-    expect(parseDeepLink('xdt-maker://session/abc-123?foo=bar&message=m1')).toEqual({
+    expect(parseDeepLink('aibert://session/abc-123?foo=bar&message=m1')).toEqual({
       type: 'session',
       id: 'abc-123',
       messageClientId: 'm1',
@@ -501,72 +500,72 @@ describe('parseDeepLink', () => {
   });
 
   it('keeps project query-stripping behavior unchanged', () => {
-    expect(parseDeepLink('xdt-maker://project/dir?message=x')).toEqual({
+    expect(parseDeepLink('aibert://project/dir?message=x')).toEqual({
       type: 'project',
       workingDir: 'dir',
     });
   });
 
   it('parses focus payload regardless of source value', () => {
-    expect(parseDeepLink('xdt-maker://focus/google-auth')).toEqual({ type: 'focus' });
+    expect(parseDeepLink('aibert://focus/google-auth')).toEqual({ type: 'focus' });
     expect(parseDeepLink(buildFocusDeepLink('google-auth'))).toEqual({ type: 'focus' });
   });
 
   it('returns null for focus without a source value', () => {
-    expect(parseDeepLink('xdt-maker://focus/')).toBeNull();
+    expect(parseDeepLink('aibert://focus/')).toBeNull();
   });
 
   it('parses plugins payload to the installed list or one plugin detail', () => {
     // Bug/规则依据: 随包浏览器扩展的断连引导要把用户带回该插件的设置页。
-    expect(parseDeepLink('cindy://plugins')).toEqual({ type: 'installed-plugin' });
-    expect(parseDeepLink('cindy://plugins/')).toEqual({ type: 'installed-plugin' });
-    expect(parseDeepLink('cindy://plugins/my-browser')).toEqual({ type: 'installed-plugin', ghostId: 'my-browser' });
-    expect(parseDeepLink('cindy://plugins/my-browser/?x=1')).toEqual({ type: 'installed-plugin', ghostId: 'my-browser' });
-    expect(parseDeepLink('cindy://plugins/My Browser')).toBeNull();
-    expect(parseDeepLink('cindy://plugins/..%2Fetc')).toBeNull();
+    expect(parseDeepLink('aibert://plugins')).toEqual({ type: 'installed-plugin' });
+    expect(parseDeepLink('aibert://plugins/')).toEqual({ type: 'installed-plugin' });
+    expect(parseDeepLink('aibert://plugins/my-browser')).toEqual({ type: 'installed-plugin', ghostId: 'my-browser' });
+    expect(parseDeepLink('aibert://plugins/my-browser/?x=1')).toEqual({ type: 'installed-plugin', ghostId: 'my-browser' });
+    expect(parseDeepLink('aibert://plugins/My Browser')).toBeNull();
+    expect(parseDeepLink('aibert://plugins/..%2Fetc')).toBeNull();
   });
 
   // Agent guidance target when Computer Use is off (CU-013 follow-up): the page
   // holds the switch and the macOS permission guide, so only the bare path opens.
   it('parses settings/builtin-tools as a bare tab and rejects parameters or sub-paths', () => {
-    expect(parseDeepLink('cindy://settings/builtin-tools')).toEqual({ type: 'settings', tab: 'builtin-tools' });
-    expect(parseDeepLink('cindy://settings/builtin-tools/')).toEqual({ type: 'settings', tab: 'builtin-tools' });
-    expect(parseDeepLink('cindy://settings/builtin-tools?connect=x')).toEqual({ type: 'settings', tab: 'builtin-tools' });
-    expect(parseDeepLink('cindy://settings/builtin-tools/computer')).toBeNull();
-    expect(parseDeepLink('cindy://settings/general')).toBeNull();
+    expect(parseDeepLink('aibert://settings/builtin-tools')).toEqual({ type: 'settings', tab: 'builtin-tools' });
+    expect(parseDeepLink('aibert://settings/builtin-tools/')).toEqual({ type: 'settings', tab: 'builtin-tools' });
+    expect(parseDeepLink('aibert://settings/builtin-tools?connect=x')).toEqual({ type: 'settings', tab: 'builtin-tools' });
+    expect(parseDeepLink('aibert://settings/builtin-tools/computer')).toBeNull();
+    expect(parseDeepLink('aibert://settings/general')).toBeNull();
   });
 
   it('parses settings/im-bot with an optional cindy/personal group and rejects anything else', () => {
     // 官方 IM 机器人(飞书)的未关联引导卡点开后直达「设置 → IM 机器人」的官方分区。
-    expect(parseDeepLink('cindy://settings/im-bot')).toEqual({ type: 'settings', tab: 'im-bot' });
-    expect(parseDeepLink('cindy://settings/im-bot?group=cindy')).toEqual({ type: 'settings', tab: 'im-bot', imGroup: 'cindy' });
-    expect(parseDeepLink('xdt-maker://settings/im-bot/?group=personal')).toEqual({ type: 'settings', tab: 'im-bot', imGroup: 'personal' });
-    expect(parseDeepLink('cindy://settings/im-bot?group=admin')).toBeNull();
-    expect(parseDeepLink('cindy://settings/im-bot/feishu')).toBeNull();
+    expect(parseDeepLink('aibert://settings/im-bot')).toEqual({ type: 'settings', tab: 'im-bot' });
+    expect(parseDeepLink('aibert://settings/im-bot?group=cindy')).toEqual({ type: 'settings', tab: 'im-bot', imGroup: 'cindy' });
+    expect(parseDeepLink('aibert://settings/im-bot/?group=personal')).toEqual({ type: 'settings', tab: 'im-bot', imGroup: 'personal' });
+    expect(parseDeepLink('aibert://settings/im-bot?group=admin')).toBeNull();
+    expect(parseDeepLink('aibert://settings/im-bot/feishu')).toBeNull();
   });
 
   it('parses settings/providers payload with and without a connect target', () => {
-    expect(parseDeepLink('cindy://settings/providers')).toEqual({
+    expect(parseDeepLink('aibert://settings/providers')).toEqual({
       type: 'settings',
       tab: 'providers',
     });
-    expect(parseDeepLink('cindy://settings/providers/')).toEqual({
+    expect(parseDeepLink('aibert://settings/providers/')).toEqual({
       type: 'settings',
       tab: 'providers',
     });
-    expect(parseDeepLink('cindy://settings/providers?connect=openrouter')).toEqual({
+    expect(parseDeepLink('aibert://settings/providers?connect=openrouter')).toEqual({
       type: 'settings',
       tab: 'providers',
       connect: 'openrouter',
     });
     // connect 同时覆盖 provider id 与 preset id 的字符契约;其它 query 参数忽略。
-    expect(parseDeepLink('cindy://settings/providers?foo=bar&connect=Vendor_2')).toEqual({
+    expect(parseDeepLink('aibert://settings/providers?foo=bar&connect=Vendor_2')).toEqual({
       type: 'settings',
       tab: 'providers',
       connect: 'Vendor_2',
     });
     // 历史 scheme 同样可用
-    expect(parseDeepLink('xdt-maker://settings/providers?connect=deepseek')).toEqual({
+    expect(parseDeepLink('aibert://settings/providers?connect=deepseek')).toEqual({
       type: 'settings',
       tab: 'providers',
       connect: 'deepseek',
@@ -575,48 +574,46 @@ describe('parseDeepLink', () => {
 
   it('rejects settings deep links outside the providers tab', () => {
     // voice-input 仍是主进程内部专用 payload,不开放给外部 URL 注入
-    expect(parseDeepLink('cindy://settings/voice-input')).toBeNull();
-    expect(parseDeepLink('cindy://settings/anything-else')).toBeNull();
-    expect(parseDeepLink('cindy://settings/providers/anything-else')).toBeNull();
-    expect(parseDeepLink('cindy://settings/')).toBeNull();
+    expect(parseDeepLink('aibert://settings/voice-input')).toBeNull();
+    expect(parseDeepLink('aibert://settings/anything-else')).toBeNull();
+    expect(parseDeepLink('aibert://settings/providers/anything-else')).toBeNull();
+    expect(parseDeepLink('aibert://settings/')).toBeNull();
   });
 
   it('rejects settings deep links whose connect value fails the shared id whitelist', () => {
     // 深链是不可信输入:非法 connect 整条拒绝,不做"半执行"。
-    expect(parseDeepLink('cindy://settings/providers?connect=')).toBeNull();
-    expect(parseDeepLink('cindy://settings/providers?connect=a.b')).toBeNull();
-    expect(parseDeepLink('cindy://settings/providers?connect=a%20b')).toBeNull();
-    expect(parseDeepLink('cindy://settings/providers?connect=%3Cscript%3E')).toBeNull();
-    expect(parseDeepLink('cindy://settings/providers?connect=%E4%ZZ')).toBeNull();
+    expect(parseDeepLink('aibert://settings/providers?connect=')).toBeNull();
+    expect(parseDeepLink('aibert://settings/providers?connect=a.b')).toBeNull();
+    expect(parseDeepLink('aibert://settings/providers?connect=a%20b')).toBeNull();
+    expect(parseDeepLink('aibert://settings/providers?connect=%3Cscript%3E')).toBeNull();
+    expect(parseDeepLink('aibert://settings/providers?connect=%E4%ZZ')).toBeNull();
     expect(
-      parseDeepLink(`cindy://settings/providers?connect=${'a'.repeat(129)}`),
+      parseDeepLink(`aibert://settings/providers?connect=${'a'.repeat(129)}`),
     ).toBeNull();
   });
 });
 
-// 双 scheme 收敛(2026-07 品牌翻转):解析 cindy 主 + 历史 xdt-maker 都认,
-// 生成一律主 scheme cindy://。上面的 xdt-maker:// 用例即历史 scheme 回归。
-describe('dual scheme (cindy primary + legacy xdt-maker)', () => {
-  it('parses primary-scheme cindy:// links for every payload type', () => {
-    expect(parseDeepLink('cindy://session/abc-123')).toEqual({
+describe('AIbert deep link scheme', () => {
+  it('parses primary-scheme aibert:// links for every payload type', () => {
+    expect(parseDeepLink('aibert://session/abc-123')).toEqual({
       type: 'session',
       id: 'abc-123',
     });
-    expect(parseDeepLink('cindy://session/abc-123?message=client-9')).toEqual({
+    expect(parseDeepLink('aibert://session/abc-123?message=client-9')).toEqual({
       type: 'session',
       id: 'abc-123',
       messageClientId: 'client-9',
     });
-    expect(parseDeepLink(`cindy://project/${encodeURIComponent('C:\\Some Path\\proj')}`)).toEqual({
+    expect(parseDeepLink(`aibert://project/${encodeURIComponent('C:\\Some Path\\proj')}`)).toEqual({
       type: 'project',
       workingDir: 'C:\\Some Path\\proj',
     });
-    expect(parseDeepLink('cindy://focus/google-auth')).toEqual({ type: 'focus' });
-    expect(parseDeepLink('cindy://unknown/x')).toBeNull();
-    expect(parseDeepLink('cindy://session/')).toBeNull();
+    expect(parseDeepLink('aibert://focus/google-auth')).toEqual({ type: 'focus' });
+    expect(parseDeepLink('aibert://unknown/x')).toBeNull();
+    expect(parseDeepLink('aibert://session/')).toBeNull();
   });
 
-  it.each(['cindy', 'xdt-maker'] as const)(
+  it.each(['aibert'] as const)(
     'parses %s provider imports into an opaque Main-only draft id',
     (scheme) => {
       const result = parseDeepLink(providerImportUrl(scheme));
@@ -642,7 +639,7 @@ describe('dual scheme (cindy primary + legacy xdt-maker)', () => {
     openMainWindowSession('account-a-task', { deviceId: 'studio', messageClientId: 'reply' });
     owner.generation += 1;
     expect(takePendingDeepLink()).toBeNull();
-    handleIncomingDeepLink('cindy://session/external-task', 'open-url');
+    handleIncomingDeepLink('aibert://session/external-task', 'open-url');
     owner.generation += 1;
     expect(takePendingDeepLink()).toEqual({ type: 'session', id: 'external-task' });
   });
@@ -659,7 +656,7 @@ describe('dual scheme (cindy primary + legacy xdt-maker)', () => {
 
   it('buffers only the opaque provider import id during cold start', () => {
     setDeepLinkMainWindow(null);
-    handleIncomingDeepLink(providerImportUrl('cindy'), 'test');
+    handleIncomingDeepLink(providerImportUrl('aibert'), 'test');
 
     const pending = takePendingDeepLink();
     expect(pending).toEqual({
@@ -679,9 +676,9 @@ describe('dual scheme (cindy primary + legacy xdt-maker)', () => {
     };
     setDeepLinkMainWindow(win as unknown as BrowserWindow);
     try {
-      handleIncomingDeepLink(providerImportUrl('cindy'), 'test');
+      handleIncomingDeepLink(providerImportUrl('aibert'), 'test');
       const first = send.mock.calls[0]![1];
-      handleIncomingDeepLink(providerImportUrl('xdt-maker'), 'test');
+      handleIncomingDeepLink(providerImportUrl('aibert'), 'test');
       const last = send.mock.calls[1]![1];
       expect(() => previewProviderImport(first.importId, { dataOwnerId: null, generation: 0 }, [])).toThrow();
       expect(takePendingDeepLink()).toEqual(last);
@@ -694,61 +691,55 @@ describe('dual scheme (cindy primary + legacy xdt-maker)', () => {
   });
 
   it('rejects malformed provider import paths and repeated parameters', () => {
-    const valid = providerImportUrl('cindy');
+    const valid = providerImportUrl('aibert');
     expect(parseDeepLink(valid.replace('provider/import', 'providers/import'))).toBeNull();
     expect(parseDeepLink(`${valid}&data=duplicate`)).toBeNull();
   });
 
-  it('generates all builders with the primary cindy:// scheme', () => {
-    expect(DEEP_LINK_PROTOCOL).toBe('cindy');
-    expect(buildSessionDeepLink('abc-123')).toBe('cindy://session/abc-123');
+  it('generates all builders with the primary aibert:// scheme', () => {
+    expect(DEEP_LINK_PROTOCOL).toBe('aibert');
+    expect(buildSessionDeepLink('abc-123')).toBe('aibert://session/abc-123');
     expect(buildSessionMessageDeepLink('abc-123', 'm1')).toBe(
-      'cindy://session/abc-123?message=m1',
+      'aibert://session/abc-123?message=m1',
     );
-    expect(buildProjectDeepLink('/tmp/x')).toBe('cindy://project/%2Ftmp%2Fx');
-    expect(buildFocusDeepLink('google-auth')).toBe('cindy://focus/google-auth');
+    expect(buildProjectDeepLink('/tmp/x')).toBe('aibert://project/%2Ftmp%2Fx');
+    expect(buildFocusDeepLink('google-auth')).toBe('aibert://focus/google-auth');
   });
 });
 
 describe('findDeepLinkInArgv', () => {
-  it('returns the last xdt-maker URL in argv', () => {
+  it('returns the last AIbert URL in argv', () => {
     expect(
-      findDeepLinkInArgv(['electron.exe', '--flag', 'xdt-maker://session/a']),
-    ).toBe('xdt-maker://session/a');
+      findDeepLinkInArgv(['electron.exe', '--flag', 'aibert://session/a']),
+    ).toBe('aibert://session/a');
   });
 
-  it('returns null when no xdt-maker URL present', () => {
+  it('returns null when no AIbert URL present', () => {
     expect(findDeepLinkInArgv(['electron.exe', '--flag'])).toBeNull();
   });
 
-  it('accepts both cindy and legacy xdt-maker schemes in argv', () => {
-    expect(findDeepLinkInArgv(['electron.exe', 'cindy://session/a'])).toBe('cindy://session/a');
-    expect(findDeepLinkInArgv(['electron.exe', 'xdt-maker://session/a'])).toBe(
-      'xdt-maker://session/a',
-    );
-  });
 });
 
 describe('redactConsumedDeepLinkInArgv', () => {
-  it('drops both schemes before restart without selecting or retaining an import', () => {
-    const argv = ['electron', '--flag', 'cindy://session/keep', providerImportUrl('cindy'), providerImportUrl('xdt-maker')];
+  it('drops imports before restart without selecting or retaining an import', () => {
+    const argv = ['electron', '--flag', 'aibert://session/keep', providerImportUrl('aibert'), providerImportUrl('aibert')];
     redactConsumedDeepLinkInArgv(argv);
-    expect(argv).toEqual(['electron', '--flag', 'cindy://session/keep', 'cindy://consumed', 'cindy://consumed']);
+    expect(argv).toEqual(['electron', '--flag', 'aibert://session/keep', 'aibert://consumed', 'aibert://consumed']);
   });
   it('removes every import, including invalid and duplicate arguments, while retaining the selected URL for parsing', () => {
-    const selected = providerImportUrl('xdt-maker');
-    const argv = ['electron.exe', '--flag', 'cindy://session/keep', 'cindy://provider/import?invalid=FAKE', selected, selected];
+    const selected = providerImportUrl('aibert');
+    const argv = ['electron.exe', '--flag', 'aibert://session/keep', 'aibert://provider/import?invalid=FAKE', selected, selected];
     const url = findDeepLinkInArgv(argv)!;
     redactConsumedDeepLinkInArgv(argv, url);
-    expect(argv).toEqual(['electron.exe', '--flag', 'cindy://session/keep', 'cindy://consumed', 'cindy://consumed', 'cindy://consumed']);
+    expect(argv).toEqual(['electron.exe', '--flag', 'aibert://session/keep', 'aibert://consumed', 'aibert://consumed', 'aibert://consumed']);
     expect(parseDeepLink(url)?.type).toBe('provider-import');
   });
   it('parses provider share links and never keeps their invitation in argv', () => {
-    const link = `cindy://provider-share/join?invitation=${'a'.repeat(43)}&server=${encodeURIComponent('https://device-link.cindy.app')}`;
+    const link = `aibert://provider-share/join?invitation=${'a'.repeat(43)}&server=${encodeURIComponent('https://device-link.cindy.app')}`;
     expect(parseDeepLink(link)).toEqual({ type: 'provider-share-join', link });
     const argv = ['electron', link];
     redactConsumedDeepLinkInArgv(argv);
-    expect(argv).toEqual(['electron', 'cindy://consumed']);
+    expect(argv).toEqual(['electron', 'aibert://consumed']);
   });
 
   it('releases an overwritten cold-start draft before a renderer ever mounts', () => {
@@ -758,22 +749,22 @@ describe('redactConsumedDeepLinkInArgv', () => {
         kind: 'custom', name: `Draft ${i}`, auth: { method: 'apiKey', apiKey: 'FAKE-KEY' },
         endpoints: [{ protocol: 'openai-chat', baseUrl: 'https://example.invalid/v1' }],
       })).toString('base64url');
-      handleIncomingDeepLink(`cindy://provider/import?v=1&data=${data}`, 'cold-start-argv');
+      handleIncomingDeepLink(`aibert://provider/import?v=1&data=${data}`, 'cold-start-argv');
     }
     const draft = takePendingDeepLink();
     if (draft?.type !== 'provider-import') throw new Error('missing draft');
     expect(previewProviderImport(draft.importId, { dataOwnerId: null, generation: 0 }, []).name).toBe('Draft 129');
   });
   it('replaces a consumed URL without changing unrelated argv entries', () => {
-    const argv = ['electron.exe', '--flag', 'cindy://provider/import?v=1&data=secret'];
+    const argv = ['electron.exe', '--flag', 'aibert://provider/import?v=1&data=secret'];
     redactConsumedDeepLinkInArgv(argv, argv[2]!);
-    expect(argv).toEqual(['electron.exe', '--flag', 'cindy://consumed']);
+    expect(argv).toEqual(['electron.exe', '--flag', 'aibert://consumed']);
   });
 
   it('does nothing when the URL is no longer present', () => {
-    const argv = ['electron.exe', 'cindy://other'];
-    redactConsumedDeepLinkInArgv(argv, 'cindy://provider/import?v=1&data=secret');
-    expect(argv).toEqual(['electron.exe', 'cindy://other']);
+    const argv = ['electron.exe', 'aibert://other'];
+    redactConsumedDeepLinkInArgv(argv, 'aibert://provider/import?v=1&data=secret');
+    expect(argv).toEqual(['electron.exe', 'aibert://other']);
   });
 });
 

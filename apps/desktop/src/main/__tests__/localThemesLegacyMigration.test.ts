@@ -36,7 +36,7 @@ const THEME_JSON = JSON.stringify({
   colors: { '--surface': '#111111' },
 });
 
-describe('local themes legacy dir migration (~/.xdmaker/themes -> ~/.cindy/themes)', () => {
+describe('local themes legacy dir migration (~/.xdmaker/themes -> ~/.aibert/themes)', () => {
   let home: string;
 
   beforeEach(() => {
@@ -58,13 +58,13 @@ describe('local themes legacy dir migration (~/.xdmaker/themes -> ~/.cindy/theme
 
     expect(result.success).toBe(true);
     expect(result.themes.map((t) => t.id)).toEqual(['my-theme-local']);
-    expect(fs.existsSync(path.join(home, '.cindy', 'themes', 'my-theme.json'))).toBe(true);
+    expect(fs.existsSync(path.join(home, '.aibert', 'themes', 'my-theme.json'))).toBe(true);
     expect(fs.existsSync(path.join(home, '.xdmaker'))).toBe(false);
   });
 
   it('新目录已存在时不动老目录', () => {
     const oldDir = path.join(home, '.xdmaker', 'themes');
-    const newDir = path.join(home, '.cindy', 'themes');
+    const newDir = path.join(home, '.aibert', 'themes');
     fs.mkdirSync(oldDir, { recursive: true });
     fs.mkdirSync(newDir, { recursive: true });
     fs.writeFileSync(path.join(oldDir, 'legacy.json'), THEME_JSON, 'utf8');
@@ -84,12 +84,12 @@ describe('local themes legacy dir migration (~/.xdmaker/themes -> ~/.cindy/theme
     expect(fs.existsSync(getLocalThemesDir())).toBe(true);
   });
 
-  it('getLocalThemesDir 指向 ~/.cindy/themes', () => {
-    expect(getLocalThemesDir()).toBe(path.join(home, '.cindy', 'themes'));
+  it('getLocalThemesDir 指向 ~/.aibert/themes', () => {
+    expect(getLocalThemesDir()).toBe(path.join(home, '.aibert', 'themes'));
   });
 
   it('只读取 brand.icon / brand.logo', () => {
-    const dir = path.join(home, '.cindy', 'themes');
+    const dir = path.join(home, '.aibert', 'themes');
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(
       path.join(dir, 'brand.json'),
@@ -113,7 +113,7 @@ describe('local themes legacy dir migration (~/.xdmaker/themes -> ~/.cindy/theme
   });
 
   it('为存在的品牌图片附加随文件变化的运行时版本号', () => {
-    const dir = path.join(home, '.cindy', 'themes');
+    const dir = path.join(home, '.aibert', 'themes');
     const iconPath = path.join(home, 'icon.png');
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(iconPath, 'first', 'utf8');

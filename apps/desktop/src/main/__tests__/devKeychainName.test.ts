@@ -213,7 +213,7 @@ describe('覆写目录的非认领启动 = 观察模式(review 反馈 P1 第十�
     expect(
       resolveDevKeychainDecision({ ...observe, io: io({ claimMarker: claim }) }),
     ).toEqual({ kind: 'keep-default' });
-    expect(claim).toHaveBeenCalledWith('Cindy');
+    expect(claim).toHaveBeenCalledWith('AIbert');
   });
 
   it('认领输给并发隔离启动(EEXIST)→ 依胜者标记以 AIbertDev 打开', () => {
@@ -250,7 +250,7 @@ describe('默认身份标记(词表第二项,review 反馈 P1 第十五轮)', ()
     expect(
       resolveDevKeychainDecision({
         ...base,
-        io: io({ readMarker: () => ({ kind: 'present', value: 'Cindy\n' }), flushProfileDir: flush }),
+        io: io({ readMarker: () => ({ kind: 'present', value: 'AIbert\n' }), flushProfileDir: flush }),
       }),
     ).toEqual({ kind: 'keep-default' });
     expect(flush).toHaveBeenCalled();
@@ -261,7 +261,7 @@ describe('默认身份标记(词表第二项,review 反馈 P1 第十五轮)', ()
       resolveDevKeychainDecision({
         ...base,
         io: io({
-          readMarker: () => ({ kind: 'present', value: 'Cindy\n' }),
+          readMarker: () => ({ kind: 'present', value: 'AIbert\n' }),
           flushProfileDir: () => false,
         }),
       }).kind,

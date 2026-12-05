@@ -76,23 +76,25 @@ describe('analytics settings store', () => {
       legacyConsentMigrationClosed: false,
     });
     expect(store.isAnalyticsAllowed()).toBe(false);
-    expect(store.readCompanyTokenReportingPreference()).toBe(true);
+    expect(store.readCompanyTokenReportingPreference()).toBe(false);
     expect(fs.existsSync(settingsFile())).toBe(false);
   });
 
-  it('allows reporting only after consent is recorded, and persists it', async () => {
+  it('persists consent across restarts while AIbert reporting stays disabled', async () => {
     const store = await importStore();
 
     store.acceptPrivacyConsent();
 
-    expect(store.isAnalyticsAllowed()).toBe(true);
+    expect(await store.readAnalyticsConsentFromDisk()).toBe(true);
+    expect(store.isAnalyticsAllowed()).toBe(false);
     expect(JSON.parse(fs.readFileSync(settingsFile(), 'utf-8'))).toMatchObject({
       privacyConsentAccepted: true,
     });
 
     // 重新加载模块 = 模拟重启,结论必须从磁盘恢复。
     const reloaded = await importStore();
-    expect(reloaded.isAnalyticsAllowed()).toBe(true);
+    expect(await reloaded.readAnalyticsConsentFromDisk()).toBe(true);
+    expect(reloaded.isAnalyticsAllowed()).toBe(false);
   });
 
   it('keeps consent but stops reporting when the toggle is switched off', async () => {
@@ -124,14 +126,16 @@ describe('analytics settings store', () => {
     expect(JSON.parse(fs.readFileSync(settingsFile(), 'utf-8'))).toMatchObject({
       analyticsEnabled: true,
     });
-    expect(store.isAnalyticsAllowed()).toBe(true);
+    expect(await store.readAnalyticsConsentFromDisk()).toBe(true);
+    expect(store.isAnalyticsAllowed()).toBe(false);
   });
 
   it('migrates a pre-existing signed-in user when the machine has no record', async () => {
     const store = await importStore();
 
     expect(store.migrateExistingLoginAsConsented(true)).toBe(true);
-    expect(store.isAnalyticsAllowed()).toBe(true);
+    expect(await store.readAnalyticsConsentFromDisk()).toBe(true);
+    expect(store.isAnalyticsAllowed()).toBe(false);
   });
 
   it('never migrates a signed-out startup', async () => {
@@ -207,11 +211,14 @@ describe('analytics settings store', () => {
     expect(store.isAnalyticsAllowed()).toBe(false);
     expect(fs.readFileSync(settingsFile(), 'utf8')).toBe('{not json');
     const restarted = await importStore();
-    expect(restarted.readCompanyTokenReportingPreference()).toBeNull();
+    expect(await restarted.readAnalyticsConsentFromDisk()).toBeNull();
+    expect(restarted.readCompanyTokenReportingPreference()).toBe(false);
     restarted.acceptPrivacyConsent();
+    expect(restarted.readAnalyticsSettings().analyticsEnabled).toBe(false);
     expect(restarted.readCompanyTokenReportingPreference()).toBe(false);
     restarted.setAnalyticsEnabled(true);
-    expect(restarted.readCompanyTokenReportingPreference()).toBe(true);
+    expect(restarted.readAnalyticsSettings().analyticsEnabled).toBe(true);
+    expect(restarted.readCompanyTokenReportingPreference()).toBe(false);
   });
 
   it('refuses to migrate a corrupted record — damaged is not the same as absent', async () => {
@@ -237,7 +244,8 @@ describe('analytics settings store', () => {
     expect(JSON.parse(fs.readFileSync(settingsFile(), 'utf-8'))).toEqual({
       privacyConsentAccepted: true,
     });
-    expect(store.isAnalyticsAllowed()).toBe(true);
+    expect(await store.readAnalyticsConsentFromDisk()).toBe(true);
+    expect(store.isAnalyticsAllowed()).toBe(false);
   });
 
   it('resets the usage override using the latest consent and keeps other saved fields', async () => {
@@ -251,7 +259,7 @@ describe('analytics settings store', () => {
     const saved = JSON.parse(fs.readFileSync(settingsFile(), 'utf8'));
     expect(saved).not.toHaveProperty('analyticsEnabled');
     expect(saved).toMatchObject({ privacyConsentAccepted: true, futureSetting: 'keep' });
-    expect(store.readCompanyTokenReportingPreference()).toBe(true);
+    expect(store.readCompanyTokenReportingPreference()).toBe(false);
     expect(await store.readAnalyticsConsentFromDisk()).toBe(true);
   });
 
@@ -320,7 +328,8 @@ describe('legacy consent migration window closure', () => {
     const store = await importStore();
 
     expect(store.migrateExistingLoginAsConsented(true)).toBe(true);
-    expect(store.isAnalyticsAllowed()).toBe(true);
+    expect(await store.readAnalyticsConsentFromDisk()).toBe(true);
+    expect(store.isAnalyticsAllowed()).toBe(false);
   });
 
   it('keeps blocking even if a later write rewrites the record file', async () => {
@@ -359,41 +368,6 @@ describe('analytics build gate', () => {
     expect(JSON.parse(fs.readFileSync(settingsFile(), 'utf-8'))).toMatchObject({
       privacyConsentAccepted: true,
     });
-  });
-
-  it('still reports from a packaged build with the same on-disk record', async () => {
-    isPackaged = false;
-    const devStore = await importStore();
-    devStore.acceptPrivacyConsent();
-    expect(devStore.isAnalyticsAllowed()).toBe(false);
-    expect(devStore.readCompanyTokenReportingPreference()).toBe(false);
-
-    // 同一份盘上记录,换成正式构建立刻放行 —— 证明差异只来自构建 flavor。
-    isPackaged = true;
-    const packagedStore = await importStore();
-    expect(packagedStore.isAnalyticsAllowed()).toBe(true);
-  });
-
-  it('lets XDT_TAPDB_DEV=1 opt a dev build back in (link verification escape hatch)', async () => {
-    isPackaged = false;
-    process.env.XDT_TAPDB_DEV = '1';
-    const store = await importStore();
-
-    store.acceptPrivacyConsent();
-
-    expect(store.isAnalyticsAllowed()).toBe(true);
-  });
-
-  it('treats any value other than "1" as opted out — no boolean guessing', async () => {
-    isPackaged = false;
-    for (const raw of ['0', 'true', 'yes', '', ' 1']) {
-      process.env.XDT_TAPDB_DEV = raw;
-      const store = await importStore();
-      store.acceptPrivacyConsent();
-
-      expect(store.isAnalyticsAllowed()).toBe(false);
-      expect(store.__testing.isReportingBuild()).toBe(false);
-    }
   });
 
   it('fails closed when the host cannot tell whether the build is packaged', async () => {

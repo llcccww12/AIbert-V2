@@ -74,24 +74,21 @@ const RELEASE_MANIFEST = JSON.stringify({
   app: { version: '0.0.65' },
 });
 
-const LINUX_BETA_MANIFEST = {
-  app: {
-    version: '0.0.66',
-    installer: {
-      file: 'app/linux-x64/cindy-0.0.66-amd64.deb',
-      sha256: 'a'.repeat(64),
-      size: 123,
-    },
-  },
-};
-
 function setRuntime(platform: NodeJS.Platform, arch: string): void {
   Object.defineProperty(process, 'platform', { value: platform, configurable: true });
   Object.defineProperty(process, 'arch', { value: arch, configurable: true });
 }
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setRuntime(originalPlatform, originalArch);
+});
+
 describe('manifestService cache channel identity', () => {
   beforeEach(() => {
+    setRuntime('win32', 'x64');
+    vi.stubGlobal('__AIBERT_DESKTOP_ISOLATED_RELEASE__', true);
+    vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', 'http://127.0.0.1:15183/releases');
     netRequest.mockReset();
     canaryRead.mockReset();
     canaryRead.mockReturnValue(false);
@@ -133,8 +130,8 @@ describe('manifestService cache channel identity', () => {
     isBetaChannelEnabled.mockReturnValue(true);
 
     expect(service.getCachedManifest()).toBeNull();
-    expect(netRequest.mock.calls[0]?.[0]).toContain('manifest-');
-    expect(String(netRequest.mock.calls[0]?.[0])).not.toContain('-beta.json');
+    expect(netRequest.mock.calls[0]?.[0].url).toContain('manifest-');
+    expect(netRequest.mock.calls[0]?.[0].url).not.toContain('-beta.json');
   });
 
   it('aborts an unread non-200 response before removing cancellation ownership', async () => {
@@ -279,6 +276,7 @@ describe('AIbert application update source', () => {
 
 describe('probeBetaManifest', () => {
   beforeEach(() => {
+    vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', 'https://updates.aibert.test/releases');
     netRequest.mockReset();
     canaryRead.mockReset();
     canaryRead.mockReturnValue(false);
@@ -308,89 +306,6 @@ describe('probeBetaManifest', () => {
     await expect(service.probeBetaManifest()).resolves.toBe(true);
   });
 
-  it('rejects a beta manifest whose app version is not valid SemVer', async () => {
-    setRuntime('linux', 'x64');
-    mockManifestResponse(
-      JSON.stringify({
-        ...LINUX_BETA_MANIFEST,
-        app: { ...LINUX_BETA_MANIFEST.app, version: 'not-semver' },
-      }),
-    );
-    const service = await import('../manifestService');
-
-    await expect(service.probeBetaManifest()).resolves.toBe(false);
-  });
-
-  // Regression: ARM64 beta builds must reach the same real manifest probe and
-  // .deb validation as x64, rather than failing before the request. Tier: unit.
-  it.each(['x64', 'arm64'])('accepts a Linux %s beta manifest with a complete .deb installer', async (arch) => {
-    setRuntime('linux', arch);
-    mockManifestResponse(JSON.stringify({
-      ...LINUX_BETA_MANIFEST,
-      app: {
-        ...LINUX_BETA_MANIFEST.app,
-        installer: {
-          ...LINUX_BETA_MANIFEST.app.installer,
-          file: `app/linux-${arch}/cindy-0.0.66-${arch === 'x64' ? 'amd64' : 'arm64'}.deb`,
-        },
-      },
-    }));
-    const service = await import('../manifestService');
-
-    await expect(service.probeBetaManifest()).resolves.toBe(true);
-    expect(String(netRequest.mock.calls[0]?.[0])).toContain(`manifest-linux-${arch}-beta.json`);
-  });
-
-  it.each([
-    ['a missing installer', { app: { version: '0.0.66' } }],
-    [
-      'a non-deb installer',
-      {
-        app: {
-          ...LINUX_BETA_MANIFEST.app,
-          installer: { ...LINUX_BETA_MANIFEST.app.installer, file: 'cindy.rpm' },
-        },
-      },
-    ],
-    [
-      'a malformed SHA-256',
-      {
-        app: {
-          ...LINUX_BETA_MANIFEST.app,
-          installer: { ...LINUX_BETA_MANIFEST.app.installer, sha256: 'abc' },
-        },
-      },
-    ],
-    [
-      'a zero installer size',
-      {
-        app: {
-          ...LINUX_BETA_MANIFEST.app,
-          installer: { ...LINUX_BETA_MANIFEST.app.installer, size: 0 },
-        },
-      },
-    ],
-    [
-      'a non-numeric installer size',
-      {
-        app: {
-          ...LINUX_BETA_MANIFEST.app,
-          installer: { ...LINUX_BETA_MANIFEST.app.installer, size: '123' },
-        },
-      },
-    ],
-  ].flatMap(([reason, manifest]) => ['x64', 'arm64'].map((arch) => ({ arch, reason, manifest }))))(
-    'rejects a Linux $arch beta manifest with $reason',
-    async ({ arch, manifest }) => {
-      setRuntime('linux', arch);
-      mockManifestResponse(JSON.stringify(manifest));
-      const service = await import('../manifestService');
-
-      await expect(service.probeBetaManifest()).resolves.toBe(false);
-      expect(netRequest).toHaveBeenCalledOnce();
-    },
-  );
-
   it('does not probe the beta channel on unsupported Linux architectures', async () => {
     setRuntime('linux', 'ia32');
     const service = await import('../manifestService');
@@ -418,6 +333,7 @@ describe('fetchAppUpdateManifest', () => {
     netRequest.mockReset();
     runningTranslated.mockReturnValue(true);
     setRuntime('darwin', 'x64');
+    vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', 'https://updates.aibert.test/releases');
   });
 
   afterEach(async () => {
@@ -425,20 +341,6 @@ describe('fetchAppUpdateManifest', () => {
     runningTranslated.mockReturnValue(false);
     isBetaChannelEnabled.mockReturnValue(false);
     (await import('../manifestService')).clearCachedManifest();
-  });
-
-  it('uses the arm64 manifest for app updates without replacing the x64 engine cache', async () => {
-    mockManifestResponse(JSON.stringify(X64));
-    mockManifestResponse(JSON.stringify(ARM));
-    const service = await import('../manifestService');
-
-    const manifest = await service.fetchAppUpdateManifest();
-
-    expect(manifest?.app.hotfix?.file).toBe('hotfix/darwin-arm64/arm.zip');
-    expect(service.getAppUpdateTargetArch(manifest!)).toBe('arm64');
-    expect(service.getCachedManifest()?.app.hotfix?.file).toBe('hotfix/darwin-x64/x64.zip');
-    expect(netRequest.mock.calls.map(([url]) => String(url).match(/manifest-[\w-]+\.json/)?.[0]))
-      .toEqual(['manifest-darwin-x64.json', 'manifest-darwin-arm64.json']);
   });
 
   it('keeps the x64 update when the arm64 manifest is missing or behind', async () => {

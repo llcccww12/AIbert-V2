@@ -1,8 +1,9 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const originalPlatform = process.platform;
 const requestMock = vi.hoisted(() => vi.fn());
-vi.mock('electron', () => ({ app: { isPackaged: true }, net: { request: requestMock } }));
+vi.mock('electron', () => ({ app: { isPackaged: true, getVersion: () => '1.0.0' }, net: { request: requestMock } }));
 vi.mock('../logger', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
@@ -35,10 +36,17 @@ function transport(action: (request: EventEmitter, response: EventEmitter) => vo
 
 beforeEach(() => {
   vi.resetModules();
+  Object.defineProperty(process, 'platform', { value: 'win32', configurable: true });
+  vi.stubGlobal('__AIBERT_DESKTOP_ISOLATED_RELEASE__', true);
+  vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', 'http://127.0.0.1:15183/releases');
   requestMock.mockReset();
   vi.useFakeTimers();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  Object.defineProperty(process, 'platform', { value: originalPlatform, configurable: true });
+});
 
 describe.each(['manifest', 'release'] as const)('%s response lifecycle', (consumer) => {
   async function start() {

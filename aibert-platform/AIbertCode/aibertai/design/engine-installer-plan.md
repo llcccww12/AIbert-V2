@@ -1,6 +1,6 @@
 # 宿主安装器历史实施记录
 
-本页记载早期实现和当时的 Linux 验收。当前安装命令、目录及升级步骤见[宿主安装说明](../engine/INSTALL.md)。
+本页记载早期实现和当时的 Linux 验收。当时的安装命令、目录及升级步骤记录在《宿主安装说明》中。现行平台部署见 [Compose 配置](../deploy/compose.yaml) 和 [部署脚本](../deploy/stack.sh)，其中已不包含该宿主安装器。
 
 分支：`feat-engine-installer`，基于 main `8be22a22` 创建独立 worktree。
 

@@ -1,6 +1,6 @@
 # 环境控制链路
 
-本轮实现后台 → aibertai-engine → Docker/gVisor 的目标同步与执行。客户端通过 API 使用后台默认规格创建环境，客户端页面由客户端工程实现，本仓仅交付接口；standalone 接入见 [运行时编排](../engine/RUNTIME.md)。`running` 表示容器进程运行，不能据此展示“可连接”。网络支持无外网的 `isolated` 和显式配置的 `public-only`；公网调度要求宿主报告网络能力，详见 [网络说明](../engine/NETWORK.md)。不支持容器内 Docker／Compose。
+当时实现后台 → aibertai-engine → Docker/gVisor 的目标同步与执行。客户端通过 API 使用后台默认规格创建环境，客户端页面由客户端工程实现，当时本仓仅交付接口，standalone 接入记录在《运行时编排》中。`running` 表示容器进程运行，不能据此展示“可连接”。网络支持无外网的 `isolated` 和显式配置的 `public-only`；公网调度要求宿主报告网络能力，具体规则记录在《网络说明》中。不支持容器内 Docker／Compose。
 
 ## 管理页面
 
@@ -14,9 +14,11 @@
 
 客户端通过自己的授权发起创建；后台仅提供全局观察与停止／删除管理。页面不把容器 running 状态展示为可连接。
 
-## 接入顺序
+## 当时的接入顺序
 
-1. 部署合并迁移 000040_cloud_environments 和后端；安装器发行包必须包含本轮支持 exchange 的 engine。安装步骤见 [INSTALL.md](../engine/INSTALL.md)。
+现行平台部署见 [Compose 配置](../deploy/compose.yaml) 和 [部署脚本](../deploy/stack.sh)，其中已不包含独立 engine 或其安装器。以下步骤保留当时的接入流程。
+
+1. 部署合并迁移 000040_cloud_environments 和后端；当时的安装器发行包要求包含支持 exchange 的 engine。安装步骤记录在《宿主安装说明》（INSTALL.md）中。
 2. 管理员生成安装命令，在 Linux 宿主安装并启动服务。engine 每约 15 秒上报预检，每约 3 秒同步目标；宿主无需开放入站控制端口。
 3. 使用管理员接口 `PUT /api/admin/v1/environment-hosts/{host_id}` 设置可调度容量，并显式启用。宿主默认关闭；容量不自动取整机总量，管理员需留出系统、缓存和其他开销。
 4. 管理员创建镜像与资源预设。镜像固定 SHA-256、匹配原生架构，并提供适合 UID/GID 1000 的长驻 Entrypoint/Cmd。

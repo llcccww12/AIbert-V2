@@ -2834,6 +2834,8 @@
       "harnessUpdateCancel": "取消",
       "harnessUpdateBusyDescription": "目前有任務進行中，重新啟動會中斷它們。確定要立即重新啟動並更新嗎？",
       "harnessUpdateFailed": "無法安排 Agent 更新，請稍後再試。",
+      "harnessSystemCliVersion": "偵測到本機 CLI · {{version}}",
+      "harnessAppRuntime": "AIbert 執行環境 · {{version}}",
       "harnessManage": "管理 {{name}} 版本",
       "harnessChecking": "檢查中…",
       "harnessCheckFailed": "無法檢查更新，開啟選單再試",

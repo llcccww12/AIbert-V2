@@ -9143,10 +9143,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
     agent: {
       getStatus: (agentKind: 'claude-code' | 'codex' | 'pi'): Promise<unknown> =>
         ipcRenderer.invoke('maker:agent:status', agentKind),
-      /** spawn 当前应用使用的 binary `--version`, 进程内缓存。About 面板用。 */
+      /** About: read the selected runtime or independently detect the system CLI version. */
       getBinaryVersion: (
         agentKind: 'claude-code' | 'codex' | 'pi',
-        options?: { checkLatest?: boolean },
+        options?: { checkLatest?: boolean; systemOnly?: boolean },
       ): Promise<{
         kind: 'claude-code' | 'codex' | 'pi';
         binaryPath: string | null;

@@ -29,8 +29,10 @@ import {
   isBinaryVersionNotOlder,
   normalizeBinaryVersion,
   parseBinaryVersionOutput,
+  probeBinaryVersion,
   readBinaryVersionOutput,
 } from '../agent-binaries/binary-version-probe.js';
+import { findSystemCommand } from '../agent-binaries/system-command.js';
 import { getVendorAsset, vendorAssetMatchesPlatform } from '../agent-binaries/manifest.js';
 import { fetchManifest, getPlatformKey, type Manifest } from '../manifestService.js';
 
@@ -53,6 +55,7 @@ export interface AgentBinaryVersionResult {
 
 interface AgentBinaryVersionOptions {
   checkLatest?: boolean;
+  systemOnly?: boolean;
 }
 
 const versionCache = new Map<string, string>();
@@ -113,11 +116,17 @@ function parseOptions(value: unknown): AgentBinaryVersionOptions {
   if (!value || typeof value !== 'object') {
     throwIpcError('INVALID_PARAMS', 'options must be an object');
   }
-  const { checkLatest } = value as { checkLatest?: unknown };
+  const { checkLatest, systemOnly } = value as { checkLatest?: unknown; systemOnly?: unknown };
   if (checkLatest !== undefined && typeof checkLatest !== 'boolean') {
     throwIpcError('INVALID_PARAMS', 'checkLatest must be a boolean');
   }
-  return { checkLatest };
+  if (systemOnly !== undefined && typeof systemOnly !== 'boolean') {
+    throwIpcError('INVALID_PARAMS', 'systemOnly must be a boolean');
+  }
+  if (systemOnly && checkLatest) {
+    throwIpcError('INVALID_PARAMS', 'system CLI versions cannot be compared to managed updates');
+  }
+  return { checkLatest, systemOnly };
 }
 
 async function probeLocalVersion(
@@ -174,7 +183,23 @@ export function registerMakerBinaryVersionIpc(): void {
       if (!isAgentBinaryKind(agentKind)) {
         throwIpcError('INVALID_PARAMS', 'agentKind required (claude-code | codex | pi)');
       }
-      const { checkLatest } = parseOptions(rawOptions);
+      const { checkLatest, systemOnly } = parseOptions(rawOptions);
+      if (systemOnly) {
+        // Device-link can read managed versions, but only the local About page may
+        // probe these fixed host commands. Never send a system path to the renderer.
+        if (isDeviceLinkInvoke()) throwIpcError('PERMISSION_DENIED', 'system CLI versions are local only');
+        const command = agentKind === 'claude-code' ? 'claude' : agentKind;
+        const signal = AbortSignal.timeout(5_000);
+        const binary = await findSystemCommand(command, signal).catch(() => null);
+        return {
+          kind: agentKind,
+          binaryPath: null,
+          version: binary ? await probeBinaryVersion(binary, signal) : null,
+          latestVersion: null,
+          updateAvailable: false,
+          latestCheckFailed: false,
+        };
+      }
 
       // The plain call never waits on the network, so About shows the local
       // version immediately even offline; the online comparison is a second call.

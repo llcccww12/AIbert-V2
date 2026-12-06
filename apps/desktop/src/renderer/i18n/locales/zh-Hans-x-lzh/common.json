@@ -2834,6 +2834,8 @@
       "harnessUpdateCancel": "罢",
       "harnessUpdateBusyDescription": "今有差事方行，重启将断之。果欲即刻重启而更之乎？",
       "harnessUpdateFailed": "未能安排 Agent 之更新，请稍后再试。",
+      "harnessSystemCliVersion": "本机有 CLI · {{version}}",
+      "harnessAppRuntime": "AIbert 运行时 · {{version}}",
       "harnessManage": "理 {{name}} 版本",
       "harnessChecking": "方察…",
       "harnessCheckFailed": "未能察更新，启菜单再试",

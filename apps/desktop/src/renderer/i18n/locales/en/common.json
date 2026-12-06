@@ -2865,6 +2865,8 @@
       "harnessUpdateCancel": "Cancel",
       "harnessUpdateBusyDescription": "Tasks are currently in progress and restarting will interrupt them. Restart and update anyway?",
       "harnessUpdateFailed": "Could not schedule the Agent update. Try again later.",
+      "harnessSystemCliVersion": "System CLI detected · {{version}}",
+      "harnessAppRuntime": "AIbert runtime · {{version}}",
       "harnessManage": "Manage {{name}} version",
       "harnessChecking": "Checking…",
       "harnessCheckFailed": "Couldn't check for updates. Open the menu to try again.",

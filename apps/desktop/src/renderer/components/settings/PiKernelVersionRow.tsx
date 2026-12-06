@@ -20,7 +20,7 @@ function newer(candidate: string | undefined, current: string | null): boolean {
 }
 
 /** One harness, one row. Sources and recovery only appear in the action menu. */
-export function PiKernelVersionRow() {
+export function PiKernelVersionRow({ systemVersion }: { systemVersion?: string | null | undefined }) {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState<PiKernelState | null>(null);
   const [checking, setChecking] = useState(false);
@@ -83,7 +83,7 @@ export function PiKernelVersionRow() {
   return <>
     <HarnessVersionMenuRow label={t('settings.about.piVersionLabel')} manageLabel={k('manage')} testId="pi-kernel-row"
       version={state?.currentVersion ?? t(`settings.about.version.${state ? 'notReady' : failed ? 'unknown' : 'loading'}`)}
-      status={status} pending={busy || checking}>
+      systemVersion={systemVersion} status={status} pending={busy || checking}>
       <HarnessVersionMenuItem label={k('update')} version={upstream?.version} disabled={busy || !upstream || (!!state?.currentVersion && !newer(upstream.version, state.currentVersion))} onSelect={() => upstream && setTarget({ source: 'upstream', version: upstream.version })} />
       <HarnessVersionMenuItem label={k('restore')} version={official?.version} disabled={busy || !official} onSelect={() => official && setTarget({ source: 'official', version: official.version })} />
       <DropdownMenuSeparator />

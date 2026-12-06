@@ -2902,6 +2902,8 @@
       "harnessUpdateCancel": "Annuler",
       "harnessUpdateBusyDescription": "Des tâches sont en cours et le redémarrage les interrompra. Redémarrer et mettre à jour quand même ?",
       "harnessUpdateFailed": "Impossible de planifier la mise à jour de l'Agent. Veuillez réessayer plus tard.",
+      "harnessSystemCliVersion": "CLI système détectée · {{version}}",
+      "harnessAppRuntime": "Environnement d’exécution AIbert · {{version}}",
       "harnessManage": "Gérer la version de {{name}}",
       "harnessChecking": "Vérification…",
       "harnessCheckFailed": "Impossible de rechercher des mises à jour. Ouvrez le menu pour réessayer.",

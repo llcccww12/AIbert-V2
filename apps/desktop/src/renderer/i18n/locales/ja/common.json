@@ -2834,6 +2834,8 @@
       "harnessUpdateCancel": "キャンセル",
       "harnessUpdateBusyDescription": "進行中のタスクがあります。再起動すると中断されます。それでも今すぐ再起動して更新しますか？",
       "harnessUpdateFailed": "Agent の更新を予約できませんでした。しばらくしてからもう一度お試しください。",
+      "harnessSystemCliVersion": "端末の CLI を検出 · {{version}}",
+      "harnessAppRuntime": "AIbert ランタイム · {{version}}",
       "harnessManage": "{{name}} のバージョンを管理",
       "harnessChecking": "確認中…",
       "harnessCheckFailed": "更新を確認できません。メニューを開いて再試行してください。",

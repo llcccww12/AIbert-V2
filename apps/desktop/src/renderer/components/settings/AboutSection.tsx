@@ -44,6 +44,7 @@ import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion';
 import { LEGAL_LINKS } from '../../../shared/legalLinks';
 
 type UpdatableAgentKind = 'claude-code' | 'codex';
+const ABOUT_AGENT_KINDS = ['claude-code', 'codex', 'pi'] as const;
 
 interface AgentVersionState {
   loading: boolean;
@@ -186,6 +187,19 @@ export function AgentVersionsRows() {
   const { t } = useTranslation();
   const claudeCode = useAgentBinaryVersion('claude-code');
   const codex = useAgentBinaryVersion('codex');
+  const [systemVersions, setSystemVersions] = useState<Partial<Record<(typeof ABOUT_AGENT_KINDS)[number], string | null>>>({});
+
+  useEffect(() => {
+    let active = true;
+    for (const kind of ABOUT_AGENT_KINDS) {
+      void window.electronAPI.maker.agent.getBinaryVersion(kind, { systemOnly: true })
+        .then(result => result.version, () => null)
+        .then(version => {
+          if (active) setSystemVersions(previous => ({ ...previous, [kind]: version }));
+        });
+    }
+    return () => { active = false; };
+  }, []);
 
   return (
     <>
@@ -195,6 +209,7 @@ export function AgentVersionsRows() {
           name="Claude Code"
           label={t('settings.about.claudeCodeVersionLabel')}
           state={claudeCode.state}
+          systemVersion={systemVersions['claude-code']}
           onCheck={claudeCode.check}
         />
       </SettingsBlock>
@@ -204,11 +219,12 @@ export function AgentVersionsRows() {
           name="Codex"
           label={t('settings.about.codexVersionLabel')}
           state={codex.state}
+          systemVersion={systemVersions.codex}
           onCheck={codex.check}
         />
       </SettingsBlock>
       <SettingsBlock className="p-0">
-        <PiKernelVersionRow />
+        <PiKernelVersionRow systemVersion={systemVersions.pi} />
       </SettingsBlock>
     </>
   );
@@ -219,6 +235,7 @@ function AgentVersionRow({
   name,
   label,
   state,
+  systemVersion,
   onCheck,
 }: {
   kind: UpdatableAgentKind;
@@ -226,6 +243,7 @@ function AgentVersionRow({
   name: string;
   label: string;
   state: AgentVersionState;
+  systemVersion: string | null | undefined;
   onCheck: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -329,6 +347,7 @@ function AgentVersionRow({
       label={label}
       manageLabel={t('settings.about.harnessManage', { name })}
       version={renderVersion(state, t)}
+      systemVersion={systemVersion}
       status={status}
       pending={state.checking || preparing}
     >

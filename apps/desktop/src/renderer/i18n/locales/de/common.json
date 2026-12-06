@@ -2864,6 +2864,8 @@
       "harnessUpdateCancel": "Abbrechen",
       "harnessUpdateBusyDescription": "Derzeit werden Aufgaben ausgeführt und durch einen Neustart werden sie unterbrochen. Trotzdem neu starten und aktualisieren?",
       "harnessUpdateFailed": "Das Agent-Update konnte nicht geplant werden. Bitte versuche es später erneut.",
+      "harnessSystemCliVersion": "System-CLI erkannt · {{version}}",
+      "harnessAppRuntime": "AIbert-Laufzeit · {{version}}",
       "harnessManage": "Version von {{name}} verwalten",
       "harnessChecking": "Wird geprüft…",
       "harnessCheckFailed": "Suche nach Updates fehlgeschlagen. Öffne das Menü, um es erneut zu versuchen.",

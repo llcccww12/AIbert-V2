@@ -2902,6 +2902,8 @@
       "harnessUpdateCancel": "Cancelar",
       "harnessUpdateBusyDescription": "Há tarefas em andamento e reiniciar vai interrompê-las. Reiniciar e atualizar mesmo assim?",
       "harnessUpdateFailed": "Não foi possível agendar a atualização do Agent. Tente novamente mais tarde.",
+      "harnessSystemCliVersion": "CLI do sistema detectada · {{version}}",
+      "harnessAppRuntime": "Ambiente de execução do AIbert · {{version}}",
       "harnessManage": "Gerenciar versão de {{name}}",
       "harnessChecking": "Verificando…",
       "harnessCheckFailed": "Não foi possível verificar atualizações. Abra o menu para tentar novamente.",

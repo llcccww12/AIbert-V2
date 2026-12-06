@@ -2902,6 +2902,8 @@
       "harnessUpdateCancel": "Cancelar",
       "harnessUpdateBusyDescription": "Las tareas están actualmente en progreso y el reinicio las interrumpirá. ¿Reiniciar y actualizar de todos modos?",
       "harnessUpdateFailed": "No se pudo programar la actualización de Agent. Inténtalo de nuevo más tarde.",
+      "harnessSystemCliVersion": "CLI del sistema detectada · {{version}}",
+      "harnessAppRuntime": "Entorno de ejecución de AIbert · {{version}}",
       "harnessManage": "Administrar la versión {{name}}",
       "harnessChecking": "Comprobando…",
       "harnessCheckFailed": "No se pudieron buscar actualizaciones. Abre el menú para intentarlo de nuevo.",

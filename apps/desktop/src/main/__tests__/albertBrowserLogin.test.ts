@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { shell } from 'electron';
 import { afterEach, expect, it, vi } from 'vitest';
 
-vi.mock('electron', () => ({ app: {}, shell: {} }));
+vi.mock('electron', () => ({ app: {}, shell: { openExternal: vi.fn() } }));
 const scope = vi.hoisted(() => ({
   binding: { origin: 'https://enterprise.example', accountId: '52d47510-3929-4a94-a66b-bd794cf5dd0d', machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e' },
   secret: null as string | null,
@@ -27,12 +28,13 @@ vi.mock('../appSessionState', () => ({
 vi.mock('../userDataPath', () => ({ userDataPath: (path: string) => path }));
 vi.mock('../utils/atomicWriteFile', () => ({ readAtomicFileSync: () => JSON.stringify(scope.binding) }));
 
-import { authorizeInBrowser, clearAlbertAuthorization, getAlbertAuthorization, hasAlbertAuthorization, readAlbertEnterpriseProviders, restoreAlbertModelWorkspace, revokeAlbertAuthorization } from '../albertLogin';
+import { authorizeInBrowser, clearAlbertAuthorization, connectAlbertModel, getAlbertAuthorization, hasAlbertAuthorization, readAlbertEnterpriseProviders, restoreAlbertModelWorkspace, revokeAlbertAuthorization } from '../albertLogin';
 import { getAlbertWorkspace, setAlbertWorkspace } from '../albertWorkspace';
 
 const servers: ReturnType<typeof createServer>[] = [];
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.mocked(shell.openExternal).mockReset();
   setAlbertWorkspace(null);
   clearAlbertAuthorization();
   scope.owner = 'fixture-owner';
@@ -284,4 +286,65 @@ it('blocks inference while the currently bound key is being revoked on sign-out'
   deletion.resolve(new Response(null, { status: 204 }));
   await pending;
   expect(scope.secret).toBeNull();
+});
+
+// Integration: a failed logout keeps the bound grant in the encrypted record. The real
+// browser re-login entry must retire it before provisioning a new key. Direct logout
+// tests can retry the same call but do not cover entering a new OAuth grant after logout.
+it('retries the previous key and OAuth revocation on explicit enterprise sign-in', async () => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'old-refresh', modelKey });
+  const fetchLoopback = fetch;
+  let attempts = 0;
+  let revokedOldKey = false;
+  const operations: string[] = [];
+  vi.mocked(shell.openExternal).mockImplementation(async (entry) => {
+    const approve = await submitAddress(entry, scope.binding.origin);
+    expect(approve.status).toBe(303);
+    const authorize = new URL(approve.headers.get('location')!);
+    const callback = new URL(authorize.searchParams.get('redirect_uri')!);
+    callback.searchParams.set('state', authorize.searchParams.get('state')!);
+    callback.searchParams.set('code', 'new-code');
+    expect((await fetchLoopback(callback)).status).toBe(200);
+  });
+  vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+    const { origin, pathname } = new URL(url);
+    if (origin !== scope.binding.origin) return fetchLoopback(url, init);
+    switch (pathname) {
+      case '/.well-known/oauth-authorization-server':
+        return Response.json({ issuer: origin, authorization_endpoint: origin + '/oauth/authorize', token_endpoint: origin + '/oauth/token' });
+      case '/oauth/token':
+        attempts += 1;
+        return Response.json({ access_token: 'new-access', refresh_token: `fresh-refresh-${attempts}`, expires_in: 3600 });
+      case '/api/v1/me':
+        return Response.json({ id: scope.binding.accountId });
+      case '/api/v1/models':
+        return Response.json({ models: [{ id: scope.binding.accountId, display_name: 'Fixture', kind: 'text',
+          protocol: 'openai_responses', ownership_type: 'system' }], total_count: 1 });
+      case '/api/v1/api-keys/' + modelKey.id: {
+        expect(init?.headers).toMatchObject({ Authorization: 'Bearer new-access' });
+        const status = revokedOldKey ? 404 : 204;
+        revokedOldKey = true;
+        operations.push('delete-old-key');
+        return new Response(null, { status });
+      }
+      case '/oauth/revoke': {
+        const token = (init?.body as URLSearchParams).get('token');
+        operations.push(`revoke-${token}`);
+        return new Response(null, { status: token === 'old-refresh' && attempts === 1 ? 503 : 200 });
+      }
+      case '/api/v1/api-keys':
+        operations.push('create-new-key');
+        return Response.json({ id: scope.binding.machineId, api_key: 'new-key' });
+      default:
+        throw new Error(`Unexpected fixture request to ${pathname}`);
+    }
+  });
+
+  await expect(connectAlbertModel(true)).rejects.toThrow('Could not revoke the server authorization');
+  expect(JSON.parse(scope.secret!)).toMatchObject({ refreshToken: 'old-refresh', modelKey });
+  await expect(connectAlbertModel(true)).resolves.toMatchObject({ enterprise: true, apiKey: 'new-key' });
+  expect(operations).toEqual([
+    'delete-old-key', 'revoke-old-refresh', 'revoke-fresh-refresh-1',
+    'delete-old-key', 'revoke-old-refresh', 'create-new-key',
+  ]);
 });

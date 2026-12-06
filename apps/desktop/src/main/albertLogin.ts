@@ -144,23 +144,25 @@ export async function revokeAlbertAuthorization(): Promise<void> {
     ? authorization?.tokens.refresh_token
     : readAlbertGrant(binding)?.refreshToken ?? (refreshPending?.owner === owner &&
       matchesAlbertProfile(binding, refreshPending.grant) ? refreshPending.grant.refreshToken : undefined);
-  if (refreshToken) {
-    try {
-      const response = await fetch(binding.origin + '/oauth/revoke', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
-        body: new URLSearchParams({ client_id: clientId, token: refreshToken, token_type_hint: 'refresh_token' }),
-      });
-      await response.body?.cancel();
-      if (!response.ok) throw new Error('Revocation was rejected');
-    } catch {
-      throwIpcError('CONNECTION_FAILED', 'Could not revoke the server authorization');
-    }
-  }
+  if (refreshToken) await revokeAlbertGrant(binding.origin, refreshToken);
   if (activeOwnerScopeKey() !== owner || !matchesAlbertProfile(binding, activeAlbertProfile())) {
     throwIpcError('PRECONDITION_FAILED', 'Account changed while signing out');
   }
   refreshPending = null;
   clearAlbertAuthorization();
+}
+
+async function revokeAlbertGrant(origin: string, refreshToken: string): Promise<void> {
+  try {
+    const response = await fetch(origin + '/oauth/revoke', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
+      body: new URLSearchParams({ client_id: clientId, token: refreshToken, token_type_hint: 'refresh_token' }),
+    });
+    await response.body?.cancel();
+    if (!response.ok) throw new Error('Revocation was rejected');
+  } catch {
+    throwIpcError('CONNECTION_FAILED', 'Could not revoke the server authorization');
+  }
 }
 
 export function hasAlbertAuthorization(): boolean {
@@ -596,23 +598,34 @@ export async function connectAlbertModel(enterprise = false) {
       rememberAuthorization: () => rememberAuthorization(),
     };
   }
-  assertCurrent();
-  const providers = await readAlbertEnterpriseProviders(origin, account.id, tokens.access_token);
-  assertCurrent();
-  const previousKey = readAlbertStoredAuthorization(binding)?.modelKey;
-  if (validAlbertModelKey(previousKey)) await revokeAlbertModelKey(origin, tokens.access_token, previousKey.id);
-  assertCurrent();
-  const modelKey = providers.length ? await provisionAlbertModelKey(origin, tokens.access_token) : undefined;
-  return {
-    origin,
-    accountId: binding.accountId,
-    providers,
-    apiKey: modelKey?.api_key ?? null,
-    discard: () => modelKey ? revokeAlbertModelKey(origin, tokens.access_token, modelKey.id) : Promise.resolve(),
-    enterprise: true as const,
-    rememberAuthorization: () => rememberAuthorization(modelKey),
-    registerClient,
-  };
+  try {
+    assertCurrent();
+    const providers = await readAlbertEnterpriseProviders(origin, account.id, tokens.access_token);
+    assertCurrent();
+    const previous = readAlbertStoredAuthorization(binding);
+    if (validAlbertModelKey(previous?.modelKey)) await revokeAlbertModelKey(origin, tokens.access_token, previous.modelKey.id);
+    if (typeof previous?.refreshToken === 'string' && previous.refreshToken && previous.refreshToken !== tokens.refresh_token) {
+      await revokeAlbertGrant(origin, previous.refreshToken);
+    }
+    assertCurrent();
+    const modelKey = providers.length ? await provisionAlbertModelKey(origin, tokens.access_token) : undefined;
+    return {
+      origin,
+      accountId: binding.accountId,
+      providers,
+      apiKey: modelKey?.api_key ?? null,
+      discard: async () => {
+        if (modelKey) await revokeAlbertModelKey(origin, tokens.access_token, modelKey.id);
+        await revokeAlbertGrant(origin, tokens.refresh_token);
+      },
+      enterprise: true as const,
+      rememberAuthorization: () => rememberAuthorization(modelKey),
+      registerClient,
+    };
+  } catch (error) {
+    await revokeAlbertGrant(origin, tokens.refresh_token).catch(() => undefined);
+    throw error;
+  }
 }
 
 export async function restoreAlbertModelWorkspace() {

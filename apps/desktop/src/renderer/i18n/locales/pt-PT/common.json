@@ -20900,6 +20900,9 @@
         "organization": "Organização",
         "mine": "Geridas"
       },
+      "enterpriseBrowse": "Ver competências empresariais",
+      "enterpriseRefresh": "Atualizar",
+      "enterpriseSignIn": "Inicie sessão no servidor da empresa para ver as competências que lhe foram atribuídas.",
       "catalogMore": "Mais",
       "loadMore": "Carregar mais",
       "loadingMore": "A carregar…",
@@ -22733,7 +22736,7 @@
     "pluginCapability": "Publica os eventos declarados para automatizações. Só podem ser executadas as automatizações que escolheram este plugin.",
     "advancedSettings": "Definições avançadas"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "Verificar o ambiente local para compilar AIbert. Utilização: /cindy-make-doctor",
     "title": "AIbert Make · Ambiente",
     "scope": "Verificar ferramentas neste computador",

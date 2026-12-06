@@ -565,7 +565,7 @@ describe('isEnabled wrap integration (provider → registry gate)', () => {
     }
   });
 
-  it('all active builtin MCP providers use the cindy namespace', () => {
-    expect(realBuiltinProviderNames().every((name) => name.startsWith('cindy_'))).toBe(true);
+  it('all active builtin MCP providers use the aibert namespace', () => {
+    expect(realBuiltinProviderNames().every((name) => name.startsWith('aibert_'))).toBe(true);
   });
 });

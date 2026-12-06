@@ -251,7 +251,7 @@ describe('SlashCommandPalette project Skill rows', () => {
 // fixtures covered plugin metadata but not the built-in /goal source label.
 // Minimal failure input: registry /goal beside engine, Skill and plugin-setup rows.
 describe('SlashCommandPalette command sources', () => {
-  it('labels registry commands Cindy while preserving every other source label', () => {
+  it('labels registry commands AIbert while preserving every other source label', () => {
     const registry = new DesktopCommandRegistry();
     registry.register({ name: 'goal', description: 'Set a goal', execute: () => undefined });
     const commands: UnifiedCommand[] = [
@@ -269,15 +269,15 @@ describe('SlashCommandPalette command sources', () => {
     render(<SlashCommandPalette query="" commands={commands} focusedIndex={0}
       onFocusedIndexChange={vi.fn()} onSelect={onSelect} onClose={vi.fn()} />);
 
-    const goalRow = screen.getByRole('button', { name: 'goal Cindy' });
-    expect(goalRow.textContent).toContain('Cindy');
+    const goalRow = screen.getByRole('button', { name: 'goal AIbert' });
+    expect(goalRow.textContent).toContain('AIbert');
     fireEvent.mouseDown(goalRow);
     expect(onSelect).toHaveBeenCalledWith(commands[0]);
     expect(screen.getByRole('button', { name: 'compact' }).textContent).toContain('agent-cmd');
     expect(screen.getByRole('button', { name: 'learn' }).textContent).toContain('skillhub.builtIn.official');
     expect(screen.getByRole('button', { name: 'demo' }).textContent).toContain('user');
     expect(screen.getByRole('button', { name: 'pr Not installed' }).textContent).toContain('Not installed');
-    expect(screen.getAllByText('Cindy')).toHaveLength(1);
+    expect(screen.getAllByText('AIbert')).toHaveLength(1);
   });
 });
 

@@ -20900,6 +20900,9 @@
         "organization": "Organización",
         "mine": "Administrados"
       },
+      "enterpriseBrowse": "Ver habilidades empresariales",
+      "enterpriseRefresh": "Actualizar",
+      "enterpriseSignIn": "Inicia sesión en el servidor de tu empresa para ver las habilidades que tienes asignadas.",
       "catalogMore": "Más",
       "loadMore": "Cargar más",
       "loadingMore": "Cargando…",
@@ -22733,7 +22736,7 @@
     "pluginCapability": "Publica los eventos declarados para las automatizaciones. Solo pueden ejecutarse las automatizaciones que eligieron este complemento.",
     "advancedSettings": "Configuraciones avanzadas"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "Comprueba el entorno local para compilar AIbert. Uso: /cindy-make-doctor",
     "title": "AIbert Make · Entorno",
     "scope": "Comprobar herramientas en esta computadora",

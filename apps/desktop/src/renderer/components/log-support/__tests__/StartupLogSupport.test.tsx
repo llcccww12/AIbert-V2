@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import zhCN from '../../../i18n/locales/zh-CN/common.json';
+
+// These public-edition features are excluded from the enterprise build.
+vi.hoisted(() => {
+  vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0');
+  vi.stubEnv('VITE_AIBERT_PRIVACY_POLICY_URL', 'https://legal.example.test/privacy');
+});
+afterAll(() => vi.unstubAllEnvs());
 
 const mocks = vi.hoisted(() => ({
   auth: { canEnterApp: false, isInitializing: false, isAuthenticated: false, mode: 'signed-out' },

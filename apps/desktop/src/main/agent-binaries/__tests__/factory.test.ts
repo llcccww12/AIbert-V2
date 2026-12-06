@@ -34,6 +34,7 @@ vi.mock('../../manifestService.js', () => ({
   fetchManifest: vi.fn(async () => null),
   getCachedManifest: vi.fn(() => ({ app: {} })),
   getAgentRuntimeBaseUrl: () => 'https://cdn.test',
+  isIsolatedAgentRuntimeUpdate: () => false,
 }));
 
 vi.mock('../manifest.js', () => ({

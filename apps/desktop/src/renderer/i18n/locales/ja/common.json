@@ -20611,6 +20611,9 @@
         "organization": "組織",
         "mine": "管理対象"
       },
+      "enterpriseBrowse": "企業向けスキルを見る",
+      "enterpriseRefresh": "更新",
+      "enterpriseSignIn": "企業サーバーにログインすると、割り当てられたスキルを確認できます。",
       "catalogMore": "もっと見る",
       "loadMore": "さらに読み込む",
       "loadingMore": "読み込み中…",
@@ -22416,7 +22419,7 @@
     "pluginCapability": "宣言されたイベントを自動化に送ります。このプラグインを選んだ自動化だけが実行されます。",
     "advancedSettings": "詳細設定"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "AIbert のビルドに必要なローカル環境を確認します。使い方：/cindy-make-doctor",
     "title": "AIbert Make · 環境チェック",
     "scope": "このコンピューターのツールを確認",

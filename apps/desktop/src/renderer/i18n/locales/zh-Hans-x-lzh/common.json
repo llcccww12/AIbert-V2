@@ -20611,6 +20611,9 @@
         "organization": "组织",
         "mine": "吾所管"
       },
+      "enterpriseBrowse": "览企业诸技",
+      "enterpriseRefresh": "更新目录",
+      "enterpriseSignIn": "登入企业之服，乃可览所授之技。",
       "catalogMore": "余者",
       "loadMore": "载更多",
       "loadingMore": "方载…",
@@ -22416,7 +22419,7 @@
     "pluginCapability": "向自动化呈已声明之事，唯触发择此法器之自动化",
     "advancedSettings": "高级之设"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "察此机建置 AIbert 所需之环境。用法：/cindy-make-doctor",
     "title": "AIbert Make · 察境",
     "scope": "察此机现有之工具",

@@ -177,7 +177,7 @@ async function setup({
 }
 it('shows overview and explicit wake while offline without opening runtime settings', async () => {
   const f = await setup({ panel: true });
-  expect(screen.getByRole('tab', { name: '云端 Cindy' }).getAttribute('aria-selected')).toBe('true');
+  expect(screen.getByRole('tab', { name: '云端 AIbert' }).getAttribute('aria-selected')).toBe('true');
   expect(f.connect).not.toHaveBeenCalled();
   expect(f.client.power).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '唤醒' }));

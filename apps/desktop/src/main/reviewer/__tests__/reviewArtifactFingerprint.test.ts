@@ -267,7 +267,7 @@ describe('review artifact fingerprint', () => {
     const dependencyFile = path.join(
       workspace,
       'node_modules',
-      '@cindy',
+      '@aibert',
       'maker-core',
       'src',
       'index.ts',

@@ -14,10 +14,10 @@ import { runAsBackgroundDbRpc } from '../rpcAdmission.js';
 import { WorkerThreadTransport } from '../WorkerThreadTransport.js';
 
 describe('WorkerThreadTransport', () => {
-  it.each(['file', 'inline'])('reads worktree references alongside empty placeholders through the %s worker', async (worker) => {
+  it.each(['file', 'inline'])('reads current and legacy database references through the %s worker', async (worker) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xdt-db-worker-refs-'));
     const drizzleDir = path.join(dir, 'drizzle');
-    const dbPath = path.join(dir, 'xdt-inline.db');
+    const dbPath = path.join(dir, 'aibert-current.db');
     let transport: WorkerThreadTransport | undefined;
     try {
       fs.mkdirSync(drizzleDir);

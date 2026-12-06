@@ -1,13 +1,8 @@
 import { connectedProvidersForAgent, type AgentKind, type ProviderView } from '@aibert/model-providers';
 import type { TFunction } from 'i18next';
 
+import { ENGINE_TITLE_KEYS } from './agentVendors';
 import { providerDisplayName } from './providerDisplayName';
-
-const ENGINE_TITLE_KEYS = {
-  'claude-code': 'newChat.modelSelector.trigger.agent.claudeCode',
-  codex: 'newChat.modelSelector.trigger.agent.codex',
-  pi: 'newChat.modelSelector.trigger.agent.pi',
-} satisfies Record<AgentKind, string>;
 
 export function engineSourceMismatchCopy(
   providers: ProviderView[],

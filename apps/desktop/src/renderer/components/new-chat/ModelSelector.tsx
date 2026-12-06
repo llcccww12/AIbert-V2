@@ -78,7 +78,7 @@ import { ProductMark } from '@/components/icons/ProductMark';
 import { CustomProviderIcon } from '@/components/icons/CustomProviderIcon';
 import { hasProviderLogo, ProviderLogoMark } from '@/components/icons/ProviderLogoMark';
 import { agentOptionOf } from './agentOptions';
-import type { SelectableVendor } from '@/lib/agentVendors';
+import { ENGINE_TITLE_KEYS, type SelectableVendor } from '@/lib/agentVendors';
 import { FastModeToggle } from './FastModeToggle';
 import {
   UnifiedModelPanel,
@@ -5170,13 +5170,7 @@ export function ModelSelector({
         : placeholder ?? t('newChat.modelSelector.trigger.placeholder')));
   const showingPlaceholder = !modelId && !fallbackOption?.active && !preserveDraftModel;
   const agentName =
-    agentIdentity && !followLabelShown
-      ? agentIdentity.vendorKey === 'cc'
-        ? t('newChat.modelSelector.trigger.agent.claudeCode')
-        : agentIdentity.vendorKey === 'pi'
-          ? t('newChat.modelSelector.trigger.agent.pi')
-          : t('newChat.modelSelector.trigger.agent.codex')
-      : null;
+    agentIdentity && agentKind && !followLabelShown ? t(ENGINE_TITLE_KEYS[agentKind]) : null;
   const baseDisplayIdentityLabel = agentName
     ? `${agentName} · ${displayLabel}`
     : displayLabel;

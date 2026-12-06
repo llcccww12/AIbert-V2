@@ -79,7 +79,7 @@ describe('AboutSection agent binary versions', () => {
     Reflect.deleteProperty(window, 'electronAPI');
   });
 
-  it('requests and renders Claude Code, Codex, and Pi versions', async () => {
+  it('renders the managed Claude Code, Codex, and Pi versions when no system CLI is detected', async () => {
     binaryVersion.mockImplementation((kind: string) =>
       Promise.resolve({
         kind,
@@ -106,6 +106,7 @@ describe('AboutSection agent binary versions', () => {
       expect(screen.getByText('2.1.258')).toBeTruthy();
       expect(screen.getByText('0.145.0')).toBeTruthy();
       expect(screen.getByText('0.84.4')).toBeTruthy();
+      expect(screen.queryByText(/settings\.about\.harnessSystemCliVersion/)).toBeNull();
     });
   });
 

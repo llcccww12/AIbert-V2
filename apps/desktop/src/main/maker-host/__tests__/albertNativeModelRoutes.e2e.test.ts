@@ -169,12 +169,15 @@ describe.skipIf(!claude || !pi)('enterprise Claude and Pi through the production
     state.root = root;
     const home = vi.spyOn(os, 'homedir').mockReturnValue(root);
     const chat = protocol === 'openai-chat';
-    const requests: Array<{ path?: string; authorization?: string; model: string }> = [];
+    const requests: Array<{ path?: string; authorization?: string; model: string; effort?: string }> = [];
     const server = createServer(async (req, res) => {
       const chunks: Buffer[] = [];
       for await (const chunk of req) chunks.push(Buffer.from(chunk));
-      const body = JSON.parse(Buffer.concat(chunks).toString()) as { model: string };
-      requests.push({ path: req.url, authorization: req.headers.authorization, model: body.model });
+      const body = JSON.parse(Buffer.concat(chunks).toString()) as {
+        model: string; reasoning_effort?: string; reasoning?: { effort?: string };
+      };
+      requests.push({ path: req.url, authorization: req.headers.authorization, model: body.model,
+        effort: chat ? body.reasoning_effort : body.reasoning?.effort });
       res.writeHead(200, { 'content-type': 'text/event-stream', connection: 'close' }).end(chat ? chatStream() : responsesStream());
     });
     const workspace = await import('../../albertWorkspace.js');
@@ -182,6 +185,7 @@ describe.skipIf(!claude || !pi)('enterprise Claude and Pi through the production
     const proxy = await import('../anthropic-compat-proxy-host.js');
     const { registerPiProxySession } = await import('../pi-proxy-session-auth.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
+    const { setSessionEffort } = await import('../session-effort-store.js');
     const previous = getActiveAppSession();
     let session: Session | undefined;
     try {
@@ -194,6 +198,7 @@ describe.skipIf(!claude || !pi)('enterprise Claude and Pi through the production
         id: providerId, name: 'Enterprise fixture',
         runtimes: { codex: { baseUrl, models: [{
           id: model, name: 'Enterprise fixture model', route: { baseUrl, wireProtocol: protocol },
+          reasoning: true, reasoningEfforts: ['medium', 'high'],
         }] } },
       });
       workspace.setAlbertWorkspace({
@@ -201,6 +206,7 @@ describe.skipIf(!claude || !pi)('enterprise Claude and Pi through the production
         providers: [{ ...provider, source: 'organization' }], apiKey: 'synthetic-enterprise-key',
       });
       setSessionProvider(sessionId, providerId);
+      setSessionEffort(sessionId, 'medium');
       await proxy.ensureAnthropicCompatProxyReady();
       const endpoint = proxy.getClaudeEndpoint();
       proxy.setClaudeProxySessionIdResolver(id => session?.requestSessionId === id ? sessionId : null);
@@ -240,11 +246,13 @@ describe.skipIf(!claude || !pi)('enterprise Claude and Pi through the production
       expect(JSON.stringify(events)).toContain('Enterprise fixture success');
       expect(requests.length).toBeGreaterThan(0);
       expect(requests.every(request => request.path === (chat ? '/v1/chat/completions' : '/v1/responses') &&
-        request.model === model && request.authorization === 'Bearer synthetic-enterprise-key')).toBe(true);
+        request.model === model && request.authorization === 'Bearer synthetic-enterprise-key' &&
+        request.effort === 'medium')).toBe(true);
     } finally {
       await session?.close();
       proxy.setClaudeProxySessionIdResolver(() => null);
       clearSessionProvider(sessionId);
+      setSessionEffort(sessionId, null);
       workspace.setAlbertWorkspace(null);
       commitVolatileAppSession(previous.mode, previous.dataOwnerId);
       await proxy.disposeAnthropicCompatProxy();

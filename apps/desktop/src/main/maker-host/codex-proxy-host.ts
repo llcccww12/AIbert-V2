@@ -140,6 +140,7 @@ import {
 } from './provider-route.js';
 import type { CodexSubagentRouteSnapshot } from './codex-subagent-config.js';
 import { getSessionProvider, hasHostedSessionModelAccess, hostedSessionModelAllowed } from './session-provider-store.js';
+import { getSessionEffort } from './session-effort-store.js';
 import { SHARED_PROVIDER_SCOPE_DENIAL_MESSAGE } from '../../shared/providerShare.js';
 import { captureGuestRequestUsage, guestProviderModelDenial, guestProviderModelAllowed, guestProviderOffersModel, guestProviderRouteForSession, hostedProviderOffersModel, poolAuthorizationProvider } from './guest-provider-route-store.js';
 import { getSessionSubscriptionAccount, readPoolExecutionRoute } from '../subscription-accounts/session.js';
@@ -1721,7 +1722,9 @@ function createChatBridgeDecision(
         forceAutoToolChoice: false,
         googleThoughtSignaturePlaceholder: true,
     }
-    : CHAT_BRIDGE_DEFAULT_CAPABILITIES;
+    : route.providerSource === 'organization' && route.providerId.startsWith('aibert-enterprise-')
+      ? { ...CHAT_BRIDGE_DEFAULT_CAPABILITIES, reasoningField: 'reasoning_effort' }
+      : CHAT_BRIDGE_DEFAULT_CAPABILITIES;
   const routedCapabilities = chatBridgeCapabilitiesForRoute(
     route.routing.upstream,
     realModel,
@@ -3573,17 +3576,30 @@ function resolveCodexCustomProviderRoutingDecision(
             getSessionProvider(sessionId) === source && ports.allowsEnterprisePersonalSubscription?.(source) === true,
         };
       }
-      if (!enterprise.apiKey || !provider?.models.codex?.some(candidate => candidate.id === model && !candidate.disabled)) return denied;
+      const offered = provider?.models.codex?.find(candidate => candidate.id === model && !candidate.disabled);
+      if (!enterprise.apiKey || !provider || !offered) return denied;
       const routing = providerRoutingForModel(provider, 'codex', model);
       if (!routing || routing.disabled || routing.upstream !== enterprise.origin + '/v1') return denied;
       const valid = () => sourceHostAlive() && ports.enterpriseWorkspace?.() === enterprise &&
         getSessionProvider(sessionId) === provider.id;
+      const requestedEffort = getSessionEffort(sessionId) ??
+        (isPlainObject(body) ? observedReasoningEffort(body) : undefined);
+      const effort = offered.efforts.find(candidate => candidate === requestedEffort) ?? null;
       const decision = routing.wireProtocol === 'openai-chat'
         ? createLocalBridgeDecision({ providerId: provider.id, providerSource: provider.source, routing,
             apiKey: enterprise.apiKey, oauthToken: null }, registry.get(selectedThreadIdFromHeaders(ctx.headers)),
-            model, undefined, ctx, undefined, valid)
+            model, undefined, ctx, effort, valid)
         : buildRouteDecision(routing, null, 'codex', enterprise.apiKey);
-      return decision ? { ...decision, dispatchGenerationValid: valid } : denied;
+      return decision ? {
+        ...decision, dispatchGenerationValid: valid,
+        ...(routing.wireProtocol !== 'openai-chat' ? {
+          transformRequestBody: (raw: Buffer) => {
+            const value: unknown = JSON.parse(raw.toString('utf8'));
+            return { body: isPlainObject(value)
+              ? Buffer.from(JSON.stringify(applyReasoningEffortOverride(value, effort))) : raw };
+          },
+        } : {}),
+      } : denied;
     }
     const inheritedPath = parseCodexCustomProviderPath(ctx.url);
     if (inheritedPath.kind === 'route' && inheritedPath.pathKind === 'responses' && ctx.method === 'POST') {

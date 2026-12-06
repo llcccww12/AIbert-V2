@@ -194,7 +194,7 @@ export function registerMakerBinaryVersionIpc(): void {
         return {
           kind: agentKind,
           binaryPath: null,
-          version: binary ? await probeBinaryVersion(binary, signal) : null,
+          version: binary ? await probeBinaryVersion(binary, signal, true) : null,
           latestVersion: null,
           updateAvailable: false,
           latestCheckFailed: false,

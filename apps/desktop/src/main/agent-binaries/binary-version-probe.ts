@@ -59,9 +59,10 @@ export function parseBinaryVersionOutput(stdout: string, stderr: string): string
 export async function probeBinaryVersion(
   binaryPath: string,
   signal?: AbortSignal,
+  systemCommand = false,
 ): Promise<string | null> {
   try {
-    return parseBinaryVersionOutput(await readBinaryVersionOutput(binaryPath, signal), '');
+    return parseBinaryVersionOutput(await readBinaryVersionOutput(binaryPath, signal, undefined, systemCommand), '');
   } catch {
     return null;
   }
@@ -76,6 +77,7 @@ export async function readBinaryVersionOutput(
   binaryPath: string,
   signal?: AbortSignal,
   timeoutMs = VERSION_PROBE_TIMEOUT_MS,
+  systemCommand = false,
 ): Promise<string> {
   const home = await mkdtemp(path.join(os.tmpdir(), 'aibert-version-probe-'));
   try {
@@ -89,7 +91,13 @@ export async function readBinaryVersionOutput(
           timeout: timeoutMs,
           windowsHide: true,
           signal,
-          env: { ...process.env, CODEX_HOME: home },
+          env: {
+            ...process.env,
+            CODEX_HOME: home,
+            // npm shims commonly use /usr/bin/env node. Finder's PATH misses
+            // both the shim and its sibling interpreter in the version slot.
+            ...(systemCommand ? { PATH: [path.dirname(binaryPath), process.env.PATH].filter(Boolean).join(path.delimiter) } : {}),
+          },
         },
         (error, stdout, stderr) => {
           if (error) {

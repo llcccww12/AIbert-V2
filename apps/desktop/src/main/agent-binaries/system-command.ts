@@ -1,7 +1,24 @@
 import { constants } from 'node:fs';
-import { access, stat } from 'node:fs/promises';
+import { access, readFile, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
+
+/** Finder launches do not source nvm's login-shell startup script. */
+async function darwinNodeVersionBinDirs(home: string): Promise<string[]> {
+  const root = process.env.NVM_DIR || path.join(home, '.nvm');
+  if (!path.isAbsolute(root)) return [];
+  const node = path.join(root, 'versions', 'node');
+  const versions = await readdir(node, { withFileTypes: true }).catch(() => []);
+  const ordered = versions.filter(entry => entry.isDirectory() && /^v\d+\.\d+\.\d+$/.test(entry.name))
+    .map(entry => entry.name).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  const alias = (await readFile(path.join(root, 'alias', 'default'), 'utf8').catch(() => '')).trim();
+  const preferred = /^v?\d+(?:\.\d+){0,2}$/.test(alias) ? 'v' + alias.replace(/^v/, '') : undefined;
+  if (preferred) {
+    const matchesDefault = (version: string) => version === preferred || version.startsWith(preferred + '.');
+    ordered.sort((a, b) => Number(matchesDefault(b)) - Number(matchesDefault(a)));
+  }
+  return ordered.map(version => path.join(node, version, 'bin'));
+}
 
 /** Host PATH and common installation directories, independent of the workspace and login state. */
 export async function findSystemCommand(
@@ -10,18 +27,25 @@ export async function findSystemCommand(
 ): Promise<string | null> {
   const windows = process.platform === 'win32';
   const home = homedir();
+  const nvmBinDirs = process.platform === 'darwin' && (command === 'codex' || command === 'node')
+    ? await darwinNodeVersionBinDirs(home) : [];
   const standardDirs = windows
     ? [path.join(home, '.local', 'bin')]
     : [
         path.join(home, '.local', 'bin'),
         path.join(home, '.npm-global', 'bin'),
         path.join(home, '.npm', 'bin'),
-        ...(process.platform === 'darwin' ? ['/opt/homebrew/bin'] : []),
+        ...(process.platform === 'darwin' ? [
+          '/opt/homebrew/bin',
+          path.join(home, 'Library', 'pnpm'),
+          path.join(home, '.volta', 'bin'),
+          path.join(home, '.bun', 'bin'),
+        ] : []),
         '/usr/local/bin',
         '/usr/bin',
       ];
   const executable = windows ? `${command}.exe` : command;
-  const directories = new Set([...(process.env.PATH ?? '').split(path.delimiter), ...standardDirs]);
+  const directories = new Set([...(process.env.PATH ?? '').split(path.delimiter), ...nvmBinDirs, ...standardDirs]);
   for (const directory of directories) {
     signal?.throwIfAborted();
     if (windows ? !/^[a-z]:[\\/]/i.test(directory) : !path.isAbsolute(directory)) continue;

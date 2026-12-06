@@ -3622,6 +3622,10 @@ it('routes both enterprise gateway protocols and rejects imported or stale sourc
       upstreamOverride: baseUrl, headerOverride: { authorization: 'Bearer fake-gateway-key' },
     });
     expect(responses?.dispatchGenerationValid?.()).toBe(true);
+    // A saved Codex effort must not leak into a team model without declared tiers.
+    const stale = { model: 'enterprise-responses', reasoning: { effort: 'high', summary: 'auto' } };
+    const rewritten = await responses?.transformRequestBody?.(Buffer.from(JSON.stringify(stale)), ctx);
+    expect(JSON.parse(rewritten!.body.toString())).toEqual({ model: stale.model, reasoning: { summary: 'auto' } });
 
     const chat = await request('enterprise-chat');
     expect(mockState.createResponsesChatHandler).toHaveBeenCalledWith(

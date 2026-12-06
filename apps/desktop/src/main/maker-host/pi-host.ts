@@ -226,6 +226,7 @@ export async function resolvePiNativeProviders(
           contextWindow: model.contextWindow,
           ...(model.maxOutput ? { maxTokens: model.maxOutput } : {}),
           input: model.supportsImageInput ? ['text', 'image'] : ['text'],
+          reasoning: model.efforts.length > 0,
         })),
       }];
     });

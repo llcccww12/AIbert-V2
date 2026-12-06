@@ -9,6 +9,7 @@ import type { Manifest } from '../../manifestService';
 import { createPiRuntimeRecovery } from '../pi-runtime-recovery';
 import { writeStartupBinaryUpdateMarker } from '../startup-update';
 import { newerStableVersion, PINNED_CLAUDE_VERSION, PINNED_CODEX_VERSION } from './runtimeVersionFixtures';
+import packagedCodexPin from '../../../../../../tools/codex-package/latest.json';
 
 const mocks = vi.hoisted(() => ({
   userDataDir: '',
@@ -130,6 +131,30 @@ afterEach(() => {
 afterAll(() => { fs.rmSync(tempRoot, { recursive: true, force: true }); });
 
 describe('shared startup policy through the real binary preparation chain', () => {
+  // Unit with a temporary Finder PATH and system install. About discovery is
+  // not enough: a compatible runtime must be returned to Maker independently
+  // of accounts, and must disappear from status when the external file goes.
+  it('adopts a compatible macOS system Codex when no managed runtime is ready', async () => {
+    const nvm = path.join(tempRoot, 'nvm-fallback');
+    const bin = path.join(nvm, 'versions', 'node', 'v22.23.3', 'bin');
+    const system = writeExecutable(path.join(bin, 'codex'), 'codex-cli ' + packagedCodexPin.version);
+    writeExecutable(path.join(bin, 'node'), 'unused');
+    vi.stubEnv('PATH', '/usr/bin:/bin');
+    vi.stubEnv('NVM_DIR', nvm);
+    try {
+      const status = await binaries.prepare('codex', { ...quiet, localOnly: true });
+      expect(status).toMatchObject({ ready: true, path: path.join(mocks.userDataDir, 'codex-system', 'codex') });
+      expect(binaries.getReadyBinaryPath('codex')).toBe(status.path);
+      expect(binaries.getCachedBinaryStatus('codex')).toEqual({ binaryReady: true, binaryPath: status.path });
+      expect(fs.readFileSync(status.path!, 'utf8')).toContain(system);
+      expect(await binaries.getInstallState('codex')).toMatchObject({ status: 'not_installed' });
+      fs.unlinkSync(system);
+      expect(binaries.getCachedBinaryStatus('codex')).toEqual({ binaryReady: false });
+      expect(mocks.fetchManifest).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   // Public index -> cache -> original installer. Windows has an .exe entrypoint;
   // Linux can start from a system CLI. Existing tests had no background/next-start
   // handoff. Tier: unit, real local archives with a fake network.

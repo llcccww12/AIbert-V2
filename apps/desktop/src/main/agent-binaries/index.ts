@@ -29,6 +29,8 @@ import { createPiKernelManager, type PiKernelManager } from './pi-kernel-manager
  */
 
 import path from 'node:path';
+import { accessSync, constants } from 'node:fs';
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import codexPackagePin from '../../../../../tools/codex-package/latest.json';
 import { app, BrowserWindow } from 'electron';
 import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
@@ -38,10 +40,12 @@ import { isBinaryVersionNotOlder, normalizeBinaryVersion, probeBinaryVersion } f
 import { findDevBinary } from './dev-fallback.js';
 import { readCachedBinaryStatus } from './binaryStatus.js';
 import {
+  claudeLauncherScript,
   findCachedLinuxRuntimeFallbackBinary,
   findUsableLinuxRuntimeFallbackBinary,
   prepareLinuxRuntimeFallback,
 } from './linux-runtime-fallback.js';
+import { findSystemCommand } from './system-command.js';
 import { getVendorAsset } from './manifest.js';
 import {
   fetchManifest,
@@ -270,6 +274,36 @@ function getBase(kind: AgentBinaryKind): BinaryProvisioner {
 // maker-host getMaker() 在构造期同步读, 必须早于第一次 createSession。
 
 const lastReadyPath = new Map<AgentBinaryKind, string>();
+let macSystemCodex: { binary: string; launcher: string } | undefined;
+
+async function prepareMacSystemCodex(signal?: AbortSignal): Promise<string | undefined> {
+  const binary = await findSystemCommand('codex', signal);
+  // app-server is version-coupled to the packaged client, as on Linux.
+  if (!binary || await probeBinaryVersion(binary, signal, true) !== codexPackagePin.version) return;
+  signal?.throwIfAborted();
+  const root = path.join(app.getPath('userData'), 'codex-system');
+  await mkdir(root, { recursive: true });
+  const staging = await mkdtemp(path.join(root, '.launcher-'));
+  try {
+    const launcher = path.join(root, 'codex');
+    const staged = path.join(staging, 'codex');
+    const siblingNode = path.join(path.dirname(binary), 'node');
+    let nodeBin = path.dirname(binary);
+    try {
+      accessSync(siblingNode, constants.X_OK);
+    } catch {
+      const node = await findSystemCommand('node', signal);
+      if (node) nodeBin = path.dirname(node);
+    }
+    await writeFile(staged, claudeLauncherScript(binary, nodeBin), { mode: 0o700 });
+    signal?.throwIfAborted();
+    await rename(staged, launcher);
+    macSystemCodex = { binary, launcher };
+    return launcher;
+  } finally {
+    await rm(staging, { force: true, recursive: true }).catch(() => undefined);
+  }
+}
 
 let piKernelManager: PiKernelManager | undefined;
 export function getPiKernelManager(): PiKernelManager {
@@ -283,7 +317,16 @@ export async function updateReadyPiBinary(force: boolean): Promise<string> {
 }
 
 export function getReadyBinaryPath(kind: AgentBinaryKind): string | undefined {
-  return lastReadyPath.get(kind);
+  const selected = lastReadyPath.get(kind);
+  if (kind === 'codex' && macSystemCodex && macSystemCodex.launcher === selected) {
+    try {
+      accessSync(macSystemCodex.binary, constants.X_OK);
+    } catch {
+      lastReadyPath.delete(kind);
+      return;
+    }
+  }
+  return selected;
 }
 
 /** Background/About share the cache, while the running process keeps its path. */
@@ -330,7 +373,7 @@ function formatBytes(bytes: number): string {
 
 export function getCachedBinaryStatus(kind: AgentBinaryKind): CachedBinaryStatus {
   const cfg = CONFIG[kind];
-  const cachedReadyPath = lastReadyPath.get(kind);
+  const cachedReadyPath = getReadyBinaryPath(kind);
   // dev:优先查仓库本地 runtime(apps/<devBinDir>/<platform>/<devBinaryName>)。
   const devPath = app.isPackaged
     ? null
@@ -408,6 +451,10 @@ export async function prepare(
   if (opts.localOnly) {
     const local = await getBase(kind).prepare({ localOnly: true, signal: opts.signal });
     let localPath = local.ready ? local.binaryPath : null;
+    if (!localPath && process.platform === 'darwin' && kind === 'codex') {
+      localPath = await prepareMacSystemCodex(opts.signal).catch(() => undefined) ?? null;
+      if (!localPath) lastReadyPath.delete(kind);
+    }
     if (process.platform === 'linux' && kind !== 'pi') {
       const fallback = await findUsableLinuxRuntimeFallbackBinary(kind, opts.signal);
       if (fallback && fallback !== localPath) {

@@ -611,6 +611,30 @@ function measurePanesAt(width: number): () => void {
 }
 
 describe('ModelSelector trigger variants', () => {
+  // Unit: an enterprise row uses the same shortcut as the personal workbench,
+  // and the next model must not inherit effort controls from a saved choice.
+  it('only exposes the effort slider for the selected enterprise model with declared tiers', () => {
+    const provider = {
+      id: 'aibert-enterprise-fixture', name: 'Enterprise gateway', source: 'organization',
+      agents: ['codex'], connected: true, auth: { method: 'api-key' },
+      routing: { codex: { wireProtocol: 'openai-chat' } },
+      models: { codex: [
+        { id: 'team-reasoning', name: 'Team reasoning', efforts: ['high', 'max'], defaultEffort: 'high', contextWindow: 128000 },
+        { id: 'team-standard', name: 'Team standard', efforts: [], defaultEffort: null, contextWindow: 128000 },
+      ] },
+    };
+    providersRef.providers = [provider];
+    const props = {
+      purpose: 'chat' as const, modelId: 'team-reasoning', currentProviderId: provider.id,
+      effort: 'high' as const, onModelChange: vi.fn(), onEffortChange: vi.fn(),
+      vendorKey: 'codex' as const, actualRoute: true, useMorphPopover: true, showEffortShortcut: true,
+    };
+    const { rerender } = render(React.createElement(ModelSelector, props));
+    const selector = '[data-effort-quick-menu] [role="slider"]';
+    expect(document.querySelector(selector)).not.toBeNull();
+    rerender(React.createElement(ModelSelector, { ...props, modelId: 'team-standard' }));
+    expect(document.querySelector(selector)).toBeNull();
+  });
   // Unit regression for #9453: the existing trigger tests do not opt into the local shortcut. A connected
   // multi-effort model must render both controls, then hide the shortcut under route management.
   // 2026-11-30: the shortcut opens the shared slider + speed menu (EffortQuickMenu), not a radio list.

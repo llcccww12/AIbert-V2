@@ -14,6 +14,7 @@ import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from './appSessionState';
 import { albertOAuthSecret, publishAlbertAuthState } from './authManager';
 import { clearAlbertWorkspace } from './albertWorkspace';
+import { enterpriseModelEfforts } from './albertModelCatalog';
 
 import { parseAvatarAction, validateAvatarUpload, type ProfileEditDeps } from './profileEdit';
 
@@ -542,7 +543,10 @@ export async function authorizeInBrowser(
 
 interface AlbertCatalogPage {
   total_count: number;
-  models: Array<{ id: string; display_name: string; kind: string; protocol: string; ownership_type: string }>;
+  models: Array<{
+    id: string; display_name: string; kind: string; protocol: string; ownership_type: string;
+    model?: string; supports_reasoning?: boolean;
+  }>;
 }
 
 export async function readAlbertEnterpriseProviders(origin: string, accountId: string, accessToken: string): Promise<Provider[]> {
@@ -556,12 +560,19 @@ export async function readAlbertEnterpriseProviders(origin: string, accountId: s
     for (const entry of catalog.models) {
       if (entry?.ownership_type !== 'system' || entry.kind !== 'text' || !uuid.test(entry.id) ||
           (entry.protocol !== 'openai_chat_completions' && entry.protocol !== 'openai_responses')) continue;
+      const protocol = entry.protocol === 'openai_responses' ? 'openai-responses' : 'openai-chat';
+      const suffix = '@' + entry.id;
+      const upstreamModel = typeof entry.model === 'string' && entry.model.endsWith(suffix)
+        ? entry.model.slice(0, -suffix.length) : '';
+      const efforts = entry.supports_reasoning === true && upstreamModel
+        ? enterpriseModelEfforts(upstreamModel, protocol) : [];
       models.set(entry.id, {
         id: entry.id,
         name: typeof entry.display_name === 'string' && entry.display_name.trim() ? entry.display_name : entry.id,
         nameExplicit: true,
-        route: { baseUrl: origin + '/v1', wireProtocol: entry.protocol === 'openai_responses'
-          ? 'openai-responses' : 'openai-chat' },
+        route: { baseUrl: origin + '/v1', wireProtocol: protocol },
+        reasoning: efforts.length > 0,
+        ...(efforts.length > 0 ? { discoveredMetadata: { efforts: [...efforts] } } : {}),
       });
     }
     if (catalog.models.length < pageSize || page * pageSize >= catalog.total_count) {

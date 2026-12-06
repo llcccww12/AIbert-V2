@@ -167,6 +167,31 @@ describe('maker:agent:binary-version', () => {
     expect(h.fetchManifest).not.toHaveBeenCalled();
   });
 
+  // About's real version IPC with a Finder-style PATH. A version-manager
+  // install can have both codex and its node interpreter outside that PATH.
+  it.runIf(process.platform === 'darwin')('finds the Codex installed in the default NVM node directory from About', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'aibert-about-nvm-'));
+    const bin = path.join(root, 'versions', 'node', 'v22.23.3', 'bin');
+    const executable = path.join(bin, 'codex');
+    try {
+      await mkdir(bin, { recursive: true });
+      await mkdir(path.join(root, 'alias'));
+      await writeFile(path.join(root, 'alias', 'default'), '22\n');
+      await writeFile(executable, '', { mode: 0o755 });
+      vi.stubEnv('PATH', '/usr/bin:/bin');
+      vi.stubEnv('NVM_DIR', root);
+      h.versions.set(executable, 'codex-cli 0.166.0');
+      await expect(invoke('codex', { systemOnly: true })).resolves.toMatchObject({
+        version: '0.166.0', binaryPath: null,
+      });
+      expect(h.execFile).toHaveBeenCalledWith(executable, ['--version'],
+        expect.objectContaining({ env: expect.objectContaining({ PATH: bin + ':/usr/bin:/bin' }) }), expect.any(Function));
+    } finally {
+      vi.unstubAllEnvs();
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
   it('returns the local version without touching the network', async () => {
     h.versions.set('/managed/claude-code', '2.1.258 (Claude Code)');
     h.fetchManifest.mockReturnValue(new Promise(() => {}));

@@ -240,6 +240,29 @@ it('shows only the team directory and keeps the gateway protocol of every select
   expect(provider?.models.pi).toBeUndefined();
 });
 
+// The live model directory must carry explicit tiers into all three picker
+// entries. The enable flag alone does not establish a wire-level tier.
+it.each([
+  ['gpt-5.4', 'openai_responses', ['low', 'medium', 'high', 'xhigh']],
+  ['deepseek-v4-flash', 'openai_chat_completions', ['high', 'max']],
+] as const)('projects exact catalog tiers for %s only with authorized reasoning in %s', async (modelId, protocol, tiers) => {
+  const raw = await enterprisePage().json();
+  raw.models[0].supports_reasoning = true;
+  raw.models[0].model = modelId + '@' + ids[0];
+  raw.models[0].protocol = protocol;
+  raw.models[1].supports_reasoning = true;
+  raw.models[1].model = 'unknown-gateway-model@' + ids[1];
+  vi.stubGlobal('fetch', async () => Response.json(raw));
+  const [provider] = await readAlbertEnterpriseProviders(scope.binding.origin, scope.binding.accountId, 'fake-enterprise-access');
+  setAlbertWorkspace({ owner: scope.owner, origin: scope.binding.origin, accountId: scope.binding.accountId,
+    providers: [provider!], apiKey: 'fake-enterprise-key' });
+  const models = getAlbertModelCatalog().providers[0]?.models;
+  const expected = [tiers, []];
+  expect(models?.codex?.map(model => model.efforts)).toEqual(expected);
+  expect(models?.['claude-code']?.map(model => model.efforts)).toEqual(expected);
+  expect(models?.pi?.map(model => model.efforts)).toEqual(expected);
+});
+
 it.each(['same owner', 'fast owner change'] as const)('restores the current grant and directory for %s', async (scenario) => {
   scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fake-refresh', modelKey });
   const models = Promise.withResolvers<Response>();

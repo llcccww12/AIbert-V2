@@ -92,6 +92,7 @@ describe.skipIf(!binary)('native Codex through the Desktop proxy', () => {
     let proxyForCleanup: typeof import('../codex-proxy-host.desktop.js') | undefined;
     let sessionsForCleanup: typeof import('../session-provider-store.js') | undefined;
     let clearWorkspace: (() => void) | undefined;
+    const { setSessionEffort } = await import('../session-effort-store.js');
     let agent: CodexAgent | undefined;
     let handle: AgentSessionHandle | undefined;
     try {
@@ -146,7 +147,8 @@ describe.skipIf(!binary)('native Codex through the Desktop proxy', () => {
       const { buildCodexProxySpawnArgs } = await import('../codex-gateway-config.js');
       const provider = buildUserProvider({ id: providerId, name: 'Synthetic OpenAI', runtimes: { codex: {
         baseUrl: fixture.gateway + '/v1', wireProtocol: 'openai-responses', models: [{ id: model, name: model,
-          ...(enterpriseProtocol ? { route: { baseUrl: fixture.gateway + '/v1', wireProtocol: enterpriseProtocol } } : {}),
+          ...(enterpriseProtocol ? { route: { baseUrl: fixture.gateway + '/v1', wireProtocol: enterpriseProtocol },
+            reasoning: true, reasoningEfforts: ['medium', 'high'] } : {}),
           discoveredMetadata: { efforts: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'], supportsFastMode: true } }],
       } } });
       if (enterpriseProtocol) {
@@ -167,6 +169,7 @@ describe.skipIf(!binary)('native Codex through the Desktop proxy', () => {
         routing.setCustomProviderKeyReader(() => 'synthetic-openai-key');
       }
       sessions.setSessionProvider('native-terra-api', providerId);
+      if (enterpriseProtocol) setSessionEffort('native-terra-api', 'medium');
       proxy.setCodexProxyAuthInjection('provider-oauth');
       await proxy.ensureCodexProxyReady();
       const endpoint = proxy.getCodexProxyEndpoint();
@@ -260,7 +263,8 @@ describe.skipIf(!binary)('native Codex through the Desktop proxy', () => {
       expect(failures).toEqual([]);
       expect(requests).toHaveLength(1);
       if (enterpriseProtocol) {
-        expect(requests[0]).toMatchObject({ model });
+        expect(requests[0]).toMatchObject(enterpriseProtocol === 'openai-chat'
+          ? { model, reasoning_effort: 'medium' } : { model, reasoning: { effort: 'medium' } });
         expect(events.join('')).toContain('SYNTHETIC_TERRA_OK');
         return;
       }
@@ -308,6 +312,7 @@ describe.skipIf(!binary)('native Codex through the Desktop proxy', () => {
         fs.rmSync(fixture.root, { recursive: true, force: true });
         clearWorkspace?.();
         fixture.enterprise = false;
+        setSessionEffort('native-terra-api', null);
         fixture.gateway = '';
       }
     }

@@ -723,7 +723,8 @@ function createModelRoutingTransform(): RoutingTransform {
       const agent = piSessionId ? 'pi' : 'claude-code';
       const provider = getActiveCatalog().providers.find(candidate => candidate.id === providerId);
       const model = routeLookupModelId(provider, wireModel);
-      if (!provider?.models[agent]?.some(candidate => candidate.id === model && !candidate.disabled)) return denied;
+      const offered = provider?.models[agent]?.find(candidate => candidate.id === model && !candidate.disabled);
+      if (!provider || !offered) return denied;
       const routing = providerRoutingForModel(provider, agent, model);
       if (!routing || routing.disabled || routing.upstream !== enterprise.origin + '/v1') return denied;
       const upstreamPath = routing.wireProtocol === 'openai-chat' ? '/chat/completions'
@@ -735,7 +736,28 @@ function createModelRoutingTransform(): RoutingTransform {
       const decision = buildRouteDecision(routing, null, 'codex', enterprise.apiKey);
       if (!decision) return denied;
       const authorized = { ...decision, pathOverride: upstreamPath, dispatchGenerationValid: valid };
-      if (piSessionId) return authorized;
+      if (piSessionId) return {
+        ...authorized,
+        transformRequestBody(raw) {
+          const value: unknown = JSON.parse(raw.toString('utf8'));
+          if (!isPlainObject(value)) return { body: raw };
+          const next = { ...value };
+          if (upstreamPath === '/chat/completions') {
+            const picked = getSessionEffort(sessionId) ?? next.reasoning_effort;
+            const effort = offered.efforts.find(candidate => candidate === picked);
+            if (effort) next.reasoning_effort = effort;
+            else delete next.reasoning_effort;
+          } else {
+            const { effort: wireEffort, ...otherReasoning } = isPlainObject(next.reasoning) ? next.reasoning : {};
+            const picked = getSessionEffort(sessionId) ?? wireEffort;
+            const effort = offered.efforts.find(candidate => candidate === picked);
+            if (effort) next.reasoning = { ...otherReasoning, effort };
+            else if (Object.keys(otherReasoning).length > 0) next.reasoning = otherReasoning;
+            else delete next.reasoning;
+          }
+          return { body: Buffer.from(JSON.stringify(next)) };
+        },
+      };
       const bridged = attachClaudeProviderBridge(authorized, providerId, wireModel, sessionId, valid);
       return bridged.localHandler ? bridged : denied;
     }

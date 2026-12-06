@@ -175,7 +175,7 @@ describe('AgentTaskCard', () => {
     expect(container.textContent).not.toContain('Task notification summary only');
   });
 
-  it('replaces a PI background launch receipt with the durable terminal summary', () => {
+  it.each(['AIbert', 'Cindy'])('replaces a %s PI background launch receipt with the durable terminal summary', (brand) => {
     const { container } = render(
       React.createElement(AgentTaskCard, {
         toolCall: {
@@ -185,7 +185,7 @@ describe('AgentTaskCard', () => {
           toolName: 'subagent',
           toolUseId: 'pi-tool-bg',
         },
-        result: 'Cindy subagent launched. The agent is working in the background.',
+        result: `${brand} subagent launched. The agent is working in the background.`,
         update: {
           provider: 'pi',
           taskId: 'pi-tool-bg',
@@ -197,7 +197,7 @@ describe('AgentTaskCard', () => {
     );
 
     expect(container.textContent).toContain('Durable terminal answer');
-    expect(container.textContent).not.toContain('Cindy subagent launched');
+    expect(container.textContent).not.toContain(`${brand} subagent launched`);
   });
 
   // subagent-model-chip --------------------------------------------------------

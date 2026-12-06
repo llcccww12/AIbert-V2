@@ -144,18 +144,10 @@ describe('resolveMobileDownloadUrl', () => {
     expect(resolveMobileDownloadUrl('https://cindy.app')).toBe('https://cindy.app/download/');
   });
 
-  it('maps the shipped endpoint hosts onto the canonical download pages', () => {
-    // 打包配置的真实取值:CN 是 config/endpoint.json 的 cindy.com.cn(官网 302 到
-    // cindy.cn),Global 是 cindy.app。二维码直接给最终地址,手机上少一跳。
-    const shipped = (configPath: string) =>
-      JSON.parse(readFileSync(resolve(__dirname, configPath), 'utf8')).websiteUrl as string;
-
-    expect(resolveMobileDownloadUrl(shipped('../../../../../config/endpoint.json'))).toBe(
-      'https://cindy.cn/download/',
-    );
-    expect(resolveMobileDownloadUrl(shipped('../../../../../config/endpoint.global.json'))).toBe(
-      'https://cindy.app/download/',
-    );
+  it('maps regional website aliases onto the canonical download pages', () => {
+    expect(resolveMobileDownloadUrl('https://cindy.com.cn')).toBe('https://cindy.cn/download/');
+    expect(resolveMobileDownloadUrl('https://www.cindy.app')).toBe('https://cindy.app/download/');
+    expect(resolveMobileDownloadUrl('')).toBeNull();
   });
 
   it('accepts the loopback http endpoint used by the dev manifest', () => {
@@ -382,7 +374,7 @@ describe('MobileDownloadDialog', () => {
       authQrHandoffCreate: vi.fn(async () => ({
         success: true as const,
         handoffId: 'handoff-render-fail',
-        payload: 'https://cindy.cn/download/?cindy_login=render-fail',
+        payload: 'https://cindy.cn/download/?aibert_login=render-fail',
         expiresAt: new Date(Date.now() + 120_000).toISOString(),
       })),
       authQrHandoffState,
@@ -405,7 +397,7 @@ describe('MobileDownloadDialog', () => {
 
     await waitFor(() =>
       expect(toDataURL).toHaveBeenCalledWith(
-        'https://cindy.cn/download/?cindy_login=render-fail',
+        'https://cindy.cn/download/?aibert_login=render-fail',
         expect.anything(),
       ),
     );

@@ -7,7 +7,7 @@ import type { McpDuplicateChoice, McpDuplicateReport } from '@/../shared/customM
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 afterEach(cleanup);
 const choiceName = (choice: McpDuplicateChoice) => choice === 'both' ? /settings.mcp.duplicates.keep.both/
-  : new RegExp('settings.mcp.duplicates.keep(This|These).*' + (choice === 'cindy' ? 'Cindy' : 'Claude Code'));
+  : new RegExp('settings.mcp.duplicates.keep(This|These).*' + (choice === 'cindy' ? 'AIbert' : 'Claude Code'));
 // #8902, unit/jsdom: the real notice must never decide for the user. Existing
 // dialog tests cover editing a connection, not resolving duplicate sources.
 function setup() {
@@ -64,7 +64,7 @@ it('shows every affected connection in one card when duplicate pairs overlap', a
   expect(screen.getAllByRole('group')).toHaveLength(1);
   expect(group.getByText('Magpie Extra')).toBeTruthy();
   expect(group.getByText('custom_magpie_extra')).toBeTruthy();
-  expect(group.getByRole('button', { name: /keepThese.*Cindy.*Magpie.*Magpie Extra/ }).textContent)
+  expect(group.getByRole('button', { name: /keepThese.*AIbert.*Magpie.*Magpie Extra/ }).textContent)
     .toBe('settings.mcp.duplicates.keepThese');
   expect(group.getAllByRole('button')).toHaveLength(3);
 });

@@ -290,6 +290,7 @@
     "completeWithSkipped_many": "Copié, {{count}} éléments ignorés"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "Vous êtes connecté. Les tâches partagées sont indisponibles sur ce serveur AIbert.",
     "officialRelayNote": "Les partages Agent-Net utilisent le relais de l’invitation ; les anciens partages utilisent toujours le relais AIbert.",
     "selfJoin": "Vous avez lancé cette tâche partagée, vous n'avez donc pas besoin de la rejoindre. Ouvrez-la depuis « Partagées par moi ».",
     "manageSharing": "Gérer le partage",
@@ -6499,6 +6500,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "Relais du compte AIbert",
+          "hostHint": "Les autres appareils doivent pouvoir joindre cet ordinateur et se connecter au même compte AIbert. Le relais se déconnecte lorsque l’ordinateur se met en veille ou que l’application se ferme.",
+          "copy": "Copier l’adresse du relais",
+          "active": "En cours d’utilisation",
+          "working": "Traitement en cours…",
+          "error": "Vérifiez l’adresse du relais et le serveur, puis réessayez.",
+          "deployHint": "Choisissez un hôte Linux accessible par SSH. Utilisez des adresses HTTPS accessibles pour AIbert et le relais. Redirigez les requêtes HTTPS et WebSocket du domaine du relais vers 127.0.0.1:47821 sur ce serveur.",
+          "joinHint": "Saisissez l’adresse du relais. AIbert vérifie votre compte et votre appareil avant la connexion. Sélectionnez le même relais sur les deux appareils.",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "Ce relais refuse les appareils de ce compte.",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "Le relais n’a pas pu vérifier l’appartenance au compte. Vérifiez que le serveur AIbert est à jour et accessible depuis le relais.",
+            "RELAY_UNAVAILABLE": "L’adresse du relais est inaccessible.",
+            "INVALID_LINK": "Saisissez une adresse de relais valide. Le déploiement nécessite HTTPS pour AIbert et pour le relais."
+          }
+        },
         "summary": {
           "official": "Relais AIbert"
         },
@@ -8770,6 +8787,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "Installez depuis la boutique de votre entreprise ou importez un paquet d’extension.",
       "title": "Plugins",
       "description": "Outils et intégrations qui étendent AIbert.",
       "page": {
@@ -20887,6 +20905,10 @@
       "summaryNote": "Fichier binaire ou volumineux, ou texte complet indisponible. Affichage des tailles de fichiers."
     },
     "home": {
+      "enterpriseDescription": "Recherchez les compétences approuvées par votre organisation ou gérez celles installées sur cet appareil.",
+      "enterpriseEmpty": "Aucune compétence n’a été attribuée à ce compte. Contactez votre administrateur.",
+      "enterpriseTab": "Compétences d’entreprise",
+      "personalTab": "Compétences personnelles",
       "title": "Skills",
       "description": "Gérez les skills installés ou découvrez-en d'autres sur SkillHub.",
       "descriptionLocalOnly": "Gérez les skills locaux installés sur cet appareil.",
@@ -20922,6 +20944,9 @@
       "importFailed": "Échec de l'importation du skill"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "Recherchez et découvrez des compétences, vérifiez les paquets de compétences et d’extensions, puis publiez-les depuis la console d’administration de l’entreprise."
+      },
       "official": "Officiel",
       "officialDetail": "Inclus et maintenu par AIbert.",
       "skillCreator": {

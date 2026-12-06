@@ -5,14 +5,19 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { generateKeyPairSync } from 'node:crypto';
-import { enrollmentPayload } from '@aibert/agent-net-protocol';
+import { enrollmentPayload, type EnrollmentRequest } from '@aibert/agent-net-protocol';
 import { issueCertificate, publicBytes, verifySignature } from '@aibert/agent-net-relay';
 const state = vi.hoisted(() => ({
-  subject: 'membership-a', scope: 'scope-a', base: 'https://agent-net.example.test', pending: false, unreadable: false,
+  legacy: false, subject: 'membership-a', scope: 'scope-a', base: 'https://agent-net.example.test', pending: false, unreadable: false,
   root: null as any, secrets: new Map<string, any>(), writes: [] as any[], requests: 0, bodies: [] as any[],
   beforeIssue: null as null | (() => Promise<void>), relay: null as any,
   deviceId: 'unit-device', retired: [] as string[],
 }));
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  get ALBERT_DESKTOP_BRAND() { return !state.legacy; },
+}));
+vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => state.base }));
 vi.mock('node:fs/promises', () => ({ default: { mkdir: vi.fn(async () => undefined) } }));
 vi.mock('node:fs', async (original) => ({ ...await original<any>(), existsSync: () => state.unreadable }));
 vi.mock('../../albertLogin.js', () => ({
@@ -31,19 +36,24 @@ vi.mock('../selfHostedRelayConfig.js', () => ({
 }));
 vi.mock('../crossProcessLock.js', () => ({ withCrossProcessLock: async (_path: string, _options: unknown, action: any) => action({ held: true }) }));
 vi.mock('../../maker-host/outbound-fetch.desktop.js', () => ({ outboundFetch: vi.fn(), createOutboundHttpAgent: vi.fn() }));
-vi.mock('../../albertApiClient.js', () => ({ getAlbertApiSession: async () => ({
-  json: vi.fn(async (_path: string, options: any) => {
-    options.beforeHop(); state.requests++;
-    const body = options.body; state.bodies.push(body);
-    expect(verifySignature(body.signingKey, enrollmentPayload(body), body.signature)).toBe(true);
-    await state.beforeIssue?.();
-    const certificate = issueCertificate(state.root, { networkId: 'account:unit-network', subject: 'membership-a', role: 'owner',
-      identity: { deviceId: body.deviceId, signingKey: body.signingKey, transportKey: body.transportKey } });
-    return { rootPublicKey: publicBytes(state.root), certificate };
-  }),
-}) }));
+const enrollmentResponse = async (_path: string, options: {
+  beforeHop?: () => void; baseUrl?: () => string;
+  body: EnrollmentRequest;
+}) => {
+  (options.beforeHop ?? options.baseUrl)?.();
+  state.requests++;
+  const body = options.body; state.bodies.push(body);
+  expect(verifySignature(body.signingKey, enrollmentPayload(body), body.signature)).toBe(true);
+  await state.beforeIssue?.();
+  const certificate = issueCertificate(state.root, { networkId: 'account:unit-network', subject: 'membership-a', role: 'owner',
+    identity: { deviceId: body.deviceId, signingKey: body.signingKey, transportKey: body.transportKey } });
+  return { rootPublicKey: publicBytes(state.root), certificate };
+};
+vi.mock('../../albertApiClient.js', () => ({ getAlbertApiSession: async () => ({ json: enrollmentResponse }) }));
+vi.mock('../../serverApiClient.desktop.js', () => ({ serverApiFetch: (...args: Parameters<typeof enrollmentResponse>) => enrollmentResponse(...args) }));
 import { currentOfficialAgentNetClient, ensureOfficialAgentNetClient, officialAgentNetSlot, outgoingOfficialAgentNetClient } from '../agentNetOfficial.js';
 beforeEach(() => {
+  state.legacy = false;
   state.subject = 'membership-a'; state.scope = 'scope-a'; state.pending = false; state.unreadable = false;
   state.base = 'https://agent-net.example.test'; state.root = generateKeyPairSync('ed25519').privateKey;
   state.secrets.clear(); state.writes = []; state.requests = 0; state.bodies = []; state.beforeIssue = null; state.relay = null;
@@ -102,11 +112,12 @@ it('enrolls again under a replacement identity but still rejects any other ident
 // task's authority while the boundary is pending, possibly after the user
 // selected a self-hosted relay; the old gates captured no member and the
 // Agent-Net share stayed open. Ordinary traffic must still refuse both.
-it('resolves the outgoing official identity for handover close despite a pending boundary or selected relay', async () => {
+it.each([true, false])('scopes pending-boundary cleanup to the public edition (legacy=%s)', async legacy => {
+  state.legacy = legacy;
   const enrolled = await ensureOfficialAgentNetClient('Unit device'), writes = state.writes.length;
   state.pending = true; state.relay = { relayId: 'selected-private' };
   expect(currentOfficialAgentNetClient()).toBeNull();
-  expect(outgoingOfficialAgentNetClient()?.certificate.signature).toBe(enrolled.certificate.signature);
+  expect(outgoingOfficialAgentNetClient()?.certificate.signature).toBe(legacy ? enrolled.certificate.signature : undefined);
   expect(state.writes).toHaveLength(writes);
 });
 it('pins the original root across renewal and never replaces an unreadable credential file', async () => {

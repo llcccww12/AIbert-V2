@@ -268,9 +268,9 @@ describe('AuxiliaryModelSection', () => {
     render(<AuxiliaryModelSection />);
     await selectMode('settings.auxiliaryModels.customize');
     const panel = () => screen.getByTestId('settings.auxiliaryModels.preferred.ariaLabel:panel').textContent;
-    expect(panel()).toContain('Cindy AI · 个人');
+    expect(panel()).toContain('settings.providers.xd.title · 个人');
     await act(async () => publishName('Cindy AI · Personal'));
-    expect(panel()).toContain('Cindy AI · Personal');
+    expect(panel()).toContain('settings.providers.xd.title · Personal');
     expect(h.set).not.toHaveBeenCalled();
     expect(screen.getByTestId('settings.auxiliaryModels.preferred.ariaLabel:value').textContent).toBe(AUTO_AUXILIARY_MODEL_CHAIN[0]);
 
@@ -279,10 +279,10 @@ describe('AuxiliaryModelSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'settings.auxiliaryModels.preferred.ariaLabel:select' }));
     fireEvent.click(screen.getByRole('button', { name: 'settings.auxiliaryModels.save' }));
     await act(async () => publishName('Cindy AI · 心动'));
-    expect(panel()).toContain('Cindy AI · 心动');
+    expect(panel()).toContain('settings.providers.xd.title · 心动');
     await act(async () => finishSave(state({ models: [PREFERRED_PIN], options: OPTIONS })));
-    expect(panel()).toContain('Cindy AI · 心动');
-    expect(screen.getByTestId(`settings.auxiliaryModels.preferred.ariaLabel:option:${AUTO_AUXILIARY_MODEL_CHAIN[0]}`).getAttribute('data-label')).toContain('Cindy AI · 心动');
+    expect(panel()).toContain('settings.providers.xd.title · 心动');
+    expect(screen.getByTestId(`settings.auxiliaryModels.preferred.ariaLabel:option:${AUTO_AUXILIARY_MODEL_CHAIN[0]}`).getAttribute('data-label')).toContain('settings.providers.xd.title · 心动');
     expect(screen.getByTestId('settings.auxiliaryModels.preferred.ariaLabel:value').textContent).toBe(PREFERRED_PIN);
     expect(h.get).toHaveBeenCalledTimes(1);
   });

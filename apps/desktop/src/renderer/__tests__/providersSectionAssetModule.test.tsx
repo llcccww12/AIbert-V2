@@ -307,10 +307,10 @@ it('keeps the manual refresh action after the first OpenCode Go quota snapshot',
 
 describe('ProvidersSection — Cindy AI 账户资产模块', () => {
   it.each(['Cindy AI · 个人', 'Cindy AI · 心动', 'Cindy AI · Example Studio'])(
-    'shows the source name %s in the provider list and detail header', async (name) => {
+    'preserves the account suffix from %s in the provider list and detail header', async (name) => {
       providersState.providers = [{ ...makeXd(), name }];
       renderSection();
-      expect((await screen.findAllByText(name)).length).toBeGreaterThanOrEqual(2);
+      expect((await screen.findAllByText(name.replace('Cindy AI', 'settings.providers.xd.title'))).length).toBeGreaterThanOrEqual(2);
       expect(screen.queryByText('settings.providers.xd.title')).toBeNull();
     },
   );

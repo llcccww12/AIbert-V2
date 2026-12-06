@@ -130,7 +130,7 @@ describe('Cindy file IPC', () => {
 
   it('installs a theme through the production file boundary', async () => {
     expect(await invoke(await file(themePackage))).toEqual({ type: 'theme', names: ['Mist'] });
-    const packages = path.join(state.home, '.cindy', 'themes', '.packages');
+    const packages = path.join(state.home, '.aibert', 'themes', '.packages');
     expect(fs.readdirSync(packages).filter(name => /^[a-f0-9]{64}$/.test(name))).toHaveLength(1);
     expect(loadLocalThemesSync().themes.map(theme => theme.id)).toEqual(['mist-local']);
   });

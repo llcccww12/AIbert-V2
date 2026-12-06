@@ -14,6 +14,7 @@ describe('Cindy identity compatibility', () => {
     expect(inferBotTemplatePresetId(BOT_TEMPLATE_PRESET_IDENTITIES.cindy)).toBe('cindy');
     expect(inferBotTemplatePresetId(CINDY_DEFAULT_IDENTITY)).toBe('cindy');
     expect(inferBotTemplatePresetId(previousDefaultIdentity)).toBe('cindy');
+    expect(inferBotTemplatePresetId(previousDefaultIdentity.replaceAll('Cindy', 'AIbert'))).toBe('cindy');
   });
   it('never infers a template after the user customizes any default identity', () => {
     for (const identity of [BOT_TEMPLATE_PRESET_IDENTITIES.cindy, previousDefaultIdentity, CINDY_DEFAULT_IDENTITY]) {

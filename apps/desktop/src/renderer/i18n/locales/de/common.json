@@ -285,6 +285,7 @@
     "estimateTooManyFiles": "Das Projekt enthält mehr als {{limit, number}} Dateien und kann nicht kopiert werden. Kopiere stattdessen ein Projekt mit weniger Dateien."
   },
   "sharedTask": {
+    "enterpriseUnavailable": "Du bist angemeldet. Geteilte Aufgaben sind auf diesem AIbert-Server nicht verfügbar.",
     "officialRelayNote": "Agent-Net-Freigaben verwenden das Relay der Einladung; ältere Freigaben verwenden weiterhin das AIbert-Relay.",
     "selfJoin": "Du hast diese geteilte Aufgabe gestartet und musst daher nicht beitreten. Öffne sie unter „Von mir geteilt“.",
     "manageSharing": "Freigabe verwalten",
@@ -6441,6 +6442,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "AIbert-Konto-Relay",
+          "hostHint": "Andere Geräte müssen diesen Computer erreichen und beim selben AIbert-Konto angemeldet sein. Das Relay wird beim Ruhezustand oder beim Schließen der App getrennt.",
+          "copy": "Relay-Adresse kopieren",
+          "active": "In Verwendung",
+          "working": "Wird verarbeitet…",
+          "error": "Prüfe die Relay-Adresse und den Server und versuche es erneut.",
+          "deployHint": "Wähle einen Linux-SSH-Host. AIbert und das Relay benötigen erreichbare HTTPS-Adressen. Leite HTTPS- und WebSocket-Anfragen der Relay-Domain an 127.0.0.1:47821 auf diesem Server weiter.",
+          "joinHint": "Gib die Relay-Adresse ein. AIbert prüft dein Konto und Gerät vor der Verbindung. Wähle auf beiden Geräten dasselbe Relay.",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "Dieses Relay akzeptiert keine Geräte dieses Kontos.",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "Das Relay konnte die Mitgliedschaft nicht prüfen. Stelle sicher, dass der AIbert-Server aktuell und vom Relay aus erreichbar ist.",
+            "RELAY_UNAVAILABLE": "Die Relay-Adresse ist nicht erreichbar.",
+            "INVALID_LINK": "Gib eine gültige Relay-Adresse ein. Für die Bereitstellung benötigen AIbert und das Relay HTTPS."
+          }
+        },
         "summary": {
           "official": "AIbert-Relay"
         },
@@ -8698,6 +8715,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "Installiere Plugins aus dem Unternehmensmarktplatz oder importiere ein Plugin-Paket.",
       "title": "Plugins",
       "description": "Tools und Integrationen, die AIbert erweitern.",
       "page": {
@@ -20687,6 +20705,10 @@
       "summaryNote": "Binärdatei, große Datei oder vollständiger Text nicht verfügbar. Dateigrößen werden angezeigt."
     },
     "home": {
+      "enterpriseDescription": "Suche nach Skills, die dein Unternehmen freigegeben hat, oder verwalte die auf diesem Gerät installierten Skills.",
+      "enterpriseEmpty": "Diesem Konto wurden keine Skills zugewiesen. Wende dich an die Administration.",
+      "enterpriseTab": "Unternehmensskills",
+      "personalTab": "Persönliche Skills",
       "title": "Skills",
       "description": "Verwalte installierte Skills oder entdecke weitere in SkillHub.",
       "descriptionLocalOnly": "Verwalte die auf diesem Gerät installierten lokalen Skills.",
@@ -20722,6 +20744,9 @@
       "importFailed": "Skill konnte nicht importiert werden"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "Finde und lerne Skills, prüfe Skill- und Plugin-Pakete und veröffentliche sie über die Unternehmensverwaltung."
+      },
       "official": "Offiziell",
       "officialDetail": "Von AIbert mitgeliefert und gepflegt.",
       "skillCreator": {

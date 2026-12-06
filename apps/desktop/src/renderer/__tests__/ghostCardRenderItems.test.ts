@@ -115,7 +115,7 @@ describe('ghost_card · live persisted tool identity', () => {
     } });
     makerChatStore.initGlobalListeners();
     try {
-      const translator = new AcpUpdateTranslator({ blockIdPrefix: id, mcpServerNames: ['cindy'] });
+      const translator = new AcpUpdateTranslator({ blockIdPrefix: id, mcpServerNames: ['aibert'] });
       let truncate = false;
       const { rows, persist, drain } = cardPersistence(id, payload => {
         if (source === 'complete local row') {
@@ -172,7 +172,7 @@ describe('ghost_card · settled 配对', () => {
   it.each(['turn', 'background'] as const)('reopens %s ACP tool history with the original title and two correctly paired cards', async (scope) => {
     const translator = new AcpUpdateTranslator({
       blockIdPrefix: 'acp-card-fixture',
-      mcpServerNames: ['cindy'],
+      mcpServerNames: ['aibert'],
       takeMcpToolResult: ({ input }) => {
         const plugin = (input as { ghost_id: string }).ghost_id;
         return { fullText: JSON.stringify({ xdt_card_id: 'receipt-' + plugin }), isError: false };

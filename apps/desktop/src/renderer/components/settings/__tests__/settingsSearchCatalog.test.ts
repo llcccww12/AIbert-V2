@@ -4,6 +4,7 @@ import { TAB_IDS, TAB_LABEL_KEY } from '@/lib/tabLabels';
 import zhCN from '../../../i18n/locales/zh-CN/common.json';
 import en from '../../../i18n/locales/en/common.json';
 import { mergeCloudStrings } from '../../../i18n/cloudStrings';
+import { wallpaperOptionLabelKey } from '@/lib/wallpaper';
 import { SELECTABLE_WALLPAPER_IDS } from '../../../../shared/appearanceSettings';
 import { AGENT_ISLAND_SOUND_EVENTS, AGENT_ISLAND_SOUND_OPTIONS } from '../../../../shared/agentIsland';
 
@@ -130,7 +131,7 @@ describe('settings discoverability regressions', () => {
     const documents = buildSettingsSearchDocuments(searchI18n.t, TAB_IDS, searchContext);
     for (const lng of ['zh-CN', 'en']) {
       for (const id of SELECTABLE_WALLPAPER_IDS) {
-        const query = searchI18n.t(`settings.appearance.wallpaper.options.${id}`, { lng });
+        const query = searchI18n.t(wallpaperOptionLabelKey(id), { lng });
         expect(searchSettings(documents, query).some(({ entry }) => entry.id === 'settings.appearance.wallpaper.title'), query).toBe(true);
       }
     }
@@ -599,7 +600,7 @@ describe('settings search catalog', () => {
       const visible = ids({ region, mode: 'cloud', membershipKind: 'personal' });
       expect(visible).toContain('imBot.cindy');
       expect(visible).toContain('imBot.cindy.telegram');
-      expect(visible).toContain('imBot.cindy.x');
+      expect(visible).not.toContain('imBot.cindy.x');
       expect(visible).toContain('imBot.cindy.feishu');
       expect(visible).toContain('imBot.discord');
       expect(visible).toContain('imBot.telegram');

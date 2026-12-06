@@ -320,7 +320,7 @@ describe('SettingsView Escape', () => {
     });
     expect(screen.queryAllByRole('option')).toHaveLength(0);
     for (const [wallpaperId, customWallpaperUrl, visible] of [
-      ['cindy-window', '', true],
+      ['cindy-window', '', false],
       ['night-launch', '', false],
       ['custom', `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`, true],
       ['custom', `cindy-media://client-wallpaper/${'b'.repeat(64)}.webp`, false],

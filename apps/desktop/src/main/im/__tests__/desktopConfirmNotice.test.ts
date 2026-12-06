@@ -151,9 +151,9 @@ describe('desktop confirm notice copy follows the interface language', () => {
   it('builds English notices with the card subject and task title filled in', () => {
     setMainLocale('en');
     expect(buildDesktopConfirmNoticeText(desktopConfirmSubject('githubIssue'))).toBe(
-      '🔔 The “Submit GitHub Issue” confirmation card is waiting for your confirmation in Cindy Desktop. It will be cancelled automatically if it times out; to continue, go to Cindy Desktop.',
+      '🔔 The “Submit GitHub Issue” confirmation card is waiting for your confirmation in AIbert Desktop. It will be cancelled automatically if it times out; to continue, go to AIbert Desktop.',
     );
-    expect(buildInputHandoffNoticeText('Deploy')).toBe('🔐 Your input is needed: Deploy · Open in Cindy');
+    expect(buildInputHandoffNoticeText('Deploy')).toBe('🔐 Your input is needed: Deploy · Open in AIbert');
   });
 });
 

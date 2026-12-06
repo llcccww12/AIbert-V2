@@ -290,6 +290,7 @@
     "completeWithSkipped_many": "Copiado, {{count}} itens ignorados"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "Tem sessão iniciada. As tarefas partilhadas não estão disponíveis neste servidor AIbert.",
     "officialRelayNote": "O Agent-Net usa o relay indicado no convite; as partilhas antigas continuam a usar o relay da AIbert.",
     "selfJoin": "Iniciou esta tarefa partilhada, por isso não precisa de aderir. Abra-a em «Partilhadas por mim».",
     "manageSharing": "Gerir partilhas",
@@ -6499,6 +6500,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "Relé da conta AIbert",
+          "hostHint": "Os outros dispositivos têm de aceder a este computador e iniciar sessão na mesma conta AIbert. O relé desliga-se quando o computador entra em suspensão ou a aplicação é fechada.",
+          "copy": "Copiar endereço do relé",
+          "active": "Em utilização",
+          "working": "A processar…",
+          "error": "Verifique o endereço do relé e o servidor e tente novamente.",
+          "deployHint": "Escolha um anfitrião Linux com SSH. Utilize URLs HTTPS acessíveis para o AIbert e o relé. Reencaminhe os pedidos HTTPS e WebSocket do domínio do relé para 127.0.0.1:47821 nesse servidor.",
+          "joinHint": "Introduza o endereço do relé. O AIbert verifica a sua conta e o dispositivo antes da ligação. Selecione o mesmo relé nos dois dispositivos.",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "O relé não aceita dispositivos desta conta.",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "O relé não conseguiu verificar a associação à conta. Confirme que o servidor AIbert está atualizado e acessível a partir do relé.",
+            "RELAY_UNAVAILABLE": "O endereço do relé está inacessível.",
+            "INVALID_LINK": "Introduza um endereço de relé válido. A implementação requer HTTPS para o AIbert e o relé."
+          }
+        },
         "summary": {
           "official": "Relay da AIbert"
         },
@@ -8770,6 +8787,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "Instale a partir do mercado da empresa ou importe um pacote de extensão.",
       "title": "Plugins",
       "description": "Ferramentas e integrações que expandem a AIbert.",
       "page": {
@@ -20887,6 +20905,10 @@
       "summaryNote": "Ficheiro binário ou grande, ou texto completo indisponível. A mostrar tamanhos dos ficheiros."
     },
     "home": {
+      "enterpriseDescription": "Encontre competências aprovadas pela sua organização ou faça a gestão das que já estão instaladas neste dispositivo.",
+      "enterpriseEmpty": "Não foram atribuídas competências a esta conta. Contacte o administrador.",
+      "enterpriseTab": "Competências empresariais",
+      "personalTab": "Competências pessoais",
       "title": "Skills",
       "description": "Faça a gestão das Skills instaladas ou descubra mais no SkillHub.",
       "descriptionLocalOnly": "Faça a gestão das Skills locais instaladas neste dispositivo.",
@@ -20922,6 +20944,9 @@
       "importFailed": "Falha ao importar Skill"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "Encontre e aprenda competências, verifique os pacotes de competências e extensões e publique-os na consola de administração da empresa."
+      },
       "official": "Oficial",
       "officialDetail": "Incluída e mantida pelo AIbert.",
       "skillCreator": {

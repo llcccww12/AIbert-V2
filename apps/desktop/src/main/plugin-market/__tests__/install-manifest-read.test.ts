@@ -209,7 +209,7 @@ describe('installCustomMarketPlugin · 身份卡读取闸', () => {
 
     expect(brain.packGhostDirToFile).toHaveBeenCalledWith(
       canonical,
-      expect.stringContaining('.cindy'),
+      expect.stringMatching(/\.aibert$/),
       canonical, // ← 锚点必须是上游校验过的规范根
     );
   });

@@ -1748,7 +1748,7 @@ const TELEGRAM_PENDING: ProviderBindStatusPayload = {
   principalName: null,
   scopeId: 'bot-1',
   scopeName: 'aibert_example_bot',
-  connectUrl: 'https://t.me/cindy_example_bot?start=abcdefghijklmnopqrstuvwxyz_0123456789-ABCDE',
+  connectUrl: 'https://t.me/aibert_example_bot?start=abcdefghijklmnopqrstuvwxyz_0123456789-ABCDE',
   expiresAt: Date.now() + 60_000,
   reason: null,
   remediationUrl: null,
@@ -1768,7 +1768,7 @@ const TELEGRAM_CONFIRMED: ProviderBindStatusPayload = {
   connectUrl: null,
   expiresAt: null,
   reason: null,
-  remediationUrl: 'https://t.me/cindy_example_bot',
+  remediationUrl: 'https://t.me/aibert_example_bot',
   actions: ['revoke', 'open_provider', 'add_to_group'],
 };
 
@@ -2623,7 +2623,7 @@ describe('Telegram provider capability, binding and prefs', () => {
         makeProviderBindUpdate({
           ...TELEGRAM_PENDING,
           replyTo: start.payload.requestId,
-          connectUrl: `https://example.com/cindy_example_bot?start=${'a'.repeat(43)}`,
+          connectUrl: `https://example.com/aibert_example_bot?start=${'a'.repeat(43)}`,
         }),
       ),
     );
@@ -2980,8 +2980,8 @@ describe('Telegram provider capability, binding and prefs', () => {
     await expect(manager.openProviderAction('telegram', 'provider')).resolves.toBe(true);
     await expect(manager.openProviderAction('telegram', 'add-to-group')).resolves.toBe(true);
     expect(opened).toEqual([
-      'https://t.me/cindy_example_bot',
-      'https://t.me/cindy_example_bot?startgroup=true',
+      'https://t.me/aibert_example_bot',
+      'https://t.me/aibert_example_bot?startgroup=true',
     ]);
     rejectOpen = true;
     await expect(manager.openProviderAction('telegram', 'provider')).rejects.toThrow(

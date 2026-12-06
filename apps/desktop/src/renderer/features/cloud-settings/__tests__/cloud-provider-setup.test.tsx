@@ -445,7 +445,7 @@ describe('cloud provider headers like the local page', () => {
 
   it('manages Cindy AI credentials on the instance without exposing the key', async () => {
     const { invoke } = setup();
-    await select('Cindy AI · Team');
+    await select('settings.providers.xd.title · Team');
     await openMenu();
     expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual([
       'settings.providers.xd.sync.refresh',

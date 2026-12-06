@@ -285,6 +285,7 @@
     "estimateTooManyFiles": "프로젝트 파일이 {{limit, number}}개를 넘어 복사할 수 없습니다. 파일이 더 적은 프로젝트를 복사하세요."
   },
   "sharedTask": {
+    "enterpriseUnavailable": "로그인되어 있습니다. 이 AIbert 서버에서는 공유 작업을 사용할 수 없습니다.",
     "officialRelayNote": "Agent-Net 공유는 초대에 지정된 중계를 사용하며, 기존 방식의 공유는 계속 AIbert 중계를 사용합니다.",
     "selfJoin": "내가 시작한 공유 작업이므로 참여할 필요가 없습니다. “내가 공유한 항목”에서 여세요.",
     "manageSharing": "공유 관리",
@@ -6398,6 +6399,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "AIbert 계정 릴레이",
+          "hostHint": "다른 기기가 이 컴퓨터에 연결할 수 있어야 하며 동일한 AIbert 계정에 로그인해야 합니다. 컴퓨터가 절전 모드로 전환되거나 앱이 종료되면 릴레이 연결이 끊깁니다.",
+          "copy": "릴레이 주소 복사",
+          "active": "사용 중",
+          "working": "처리 중…",
+          "error": "릴레이 주소와 서버를 확인한 뒤 다시 시도하세요.",
+          "deployHint": "Linux SSH 호스트를 선택하세요. AIbert와 릴레이에 연결할 수 있는 HTTPS URL을 사용하세요. 릴레이 도메인의 HTTPS 및 WebSocket 요청을 해당 서버의 127.0.0.1:47821로 전달하세요.",
+          "joinHint": "릴레이 주소를 입력하세요. AIbert가 연결 전에 계정과 기기를 확인합니다. 두 기기에서 같은 릴레이를 선택하세요.",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "이 릴레이는 현재 계정의 기기를 허용하지 않습니다.",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "릴레이가 계정의 멤버십을 확인하지 못했습니다. AIbert 서버가 업데이트되었으며 릴레이에서 연결할 수 있는지 확인하세요.",
+            "RELAY_UNAVAILABLE": "릴레이 주소에 연결할 수 없습니다.",
+            "INVALID_LINK": "유효한 릴레이 주소를 입력하세요. 배포하려면 AIbert와 릴레이 모두 HTTPS를 사용해야 합니다."
+          }
+        },
         "summary": {
           "official": "AIbert 공식 중계"
         },
@@ -8655,6 +8672,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "기업 플러그인 마켓에서 설치하거나 플러그인 패키지를 가져오세요.",
       "title": "플러그인",
       "description": "AIbert의 기능을 확장하는 도구와 연동입니다.",
       "page": {
@@ -20598,6 +20616,10 @@
       "summaryNote": "바이너리, 큰 파일 또는 전체 내용을 미리 볼 수 없는 파일은 크기만 표시합니다."
     },
     "home": {
+      "enterpriseDescription": "조직이 승인한 스킬을 찾거나 이 기기에 설치된 스킬을 관리하세요.",
+      "enterpriseEmpty": "이 계정에 할당된 스킬이 없습니다. 관리자에게 문의하세요.",
+      "enterpriseTab": "기업 스킬",
+      "personalTab": "개인 스킬",
       "title": "스킬",
       "description": "설치된 스킬을 관리하거나 SkillHub에서 더 많은 스킬을 찾아보세요.",
       "descriptionLocalOnly": "이 기기에 설치된 로컬 스킬을 관리하세요.",
@@ -20633,6 +20655,9 @@
       "importFailed": "스킬 가져오기 실패"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "스킬을 찾아 익히고 스킬 및 플러그인 패키지를 검증한 뒤 기업 관리 콘솔에서 게시하세요."
+      },
       "official": "공식",
       "officialDetail": "AIbert가 앱에 포함하고 관리합니다.",
       "skillCreator": {

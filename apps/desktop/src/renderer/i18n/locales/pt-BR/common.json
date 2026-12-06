@@ -290,6 +290,7 @@
     "completeWithSkipped_many": "Copiado, {{count}} itens ignorados"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "Você está conectado. As tarefas compartilhadas não estão disponíveis neste servidor AIbert.",
     "officialRelayNote": "O Agent-Net usa o relay indicado no convite; os compartilhamentos antigos continuam usando o relay da AIbert.",
     "selfJoin": "Você iniciou esta tarefa compartilhada, então não precisa entrar. Abra-a em “Compartilhadas por mim”.",
     "manageSharing": "Gerenciar compartilhamento",
@@ -6499,6 +6500,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "Relé da conta AIbert",
+          "hostHint": "Os outros dispositivos devem conseguir acessar este computador e entrar na mesma conta AIbert. O relé se desconecta quando o computador entra em suspensão ou o aplicativo é fechado.",
+          "copy": "Copiar endereço do relé",
+          "active": "Em uso",
+          "working": "Processando…",
+          "error": "Verifique o endereço do relé e o servidor e tente novamente.",
+          "deployHint": "Escolha um host Linux com SSH. Use URLs HTTPS acessíveis para o AIbert e o relé. Encaminhe as solicitações HTTPS e WebSocket do domínio do relé para 127.0.0.1:47821 nesse servidor.",
+          "joinHint": "Informe o endereço do relé. O AIbert verifica sua conta e seu dispositivo antes de se conectar. Selecione o mesmo relé nos dois dispositivos.",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "O relé não aceita dispositivos desta conta.",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "O relé não conseguiu verificar a associação à conta. Confirme se o servidor AIbert está atualizado e se o relé consegue acessá-lo.",
+            "RELAY_UNAVAILABLE": "Não foi possível acessar o endereço do relé.",
+            "INVALID_LINK": "Informe um endereço de relé válido. A implantação exige HTTPS para o AIbert e o relé."
+          }
+        },
         "summary": {
           "official": "Retransmissor AIbert"
         },
@@ -8770,6 +8787,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "Instale pelo marketplace da empresa ou importe um pacote de plug-in.",
       "title": "Plugins",
       "description": "Ferramentas e integrações que ampliam os recursos da AIbert.",
       "page": {
@@ -20887,6 +20905,10 @@
       "summaryNote": "Arquivo binário ou grande, ou texto completo indisponível. Exibindo tamanhos dos arquivos."
     },
     "home": {
+      "enterpriseDescription": "Encontre habilidades aprovadas pela sua organização ou gerencie as já instaladas neste dispositivo.",
+      "enterpriseEmpty": "Nenhuma habilidade foi atribuída a esta conta. Entre em contato com o administrador.",
+      "enterpriseTab": "Habilidades empresariais",
+      "personalTab": "Habilidades pessoais",
       "title": "Skills",
       "description": "Gerencie as Skills instaladas ou descubra mais no SkillHub.",
       "descriptionLocalOnly": "Gerencie as Skills locais instaladas neste dispositivo.",
@@ -20922,6 +20944,9 @@
       "importFailed": "Falha ao importar Skill"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "Encontre e aprenda habilidades, verifique os pacotes de habilidades e plug-ins e publique-os no console administrativo da empresa."
+      },
       "official": "Oficial",
       "officialDetail": "Incluída e mantida pelo AIbert.",
       "skillCreator": {

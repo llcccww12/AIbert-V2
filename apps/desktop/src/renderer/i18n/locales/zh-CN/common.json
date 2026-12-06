@@ -15077,6 +15077,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "{{engine}} 没有已连接的来源",
+      "engineMismatchDescription": "当前对话使用 {{engine}}。此设备已连接的来源（{{providers}}）不支持该引擎。你可以切换到兼容的引擎（必要时新建对话），或连接一个支持 {{engine}} 的来源。",
       "title": "当前模型没有可用来源",
       "description": "当前模型还没有已连接的来源，请先在设置里连接一个再发送。",
       "connect": "去连接"

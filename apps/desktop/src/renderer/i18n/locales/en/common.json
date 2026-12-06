@@ -15136,6 +15136,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "No connected source for {{engine}}",
+      "engineMismatchDescription": "This conversation uses {{engine}}. The connected sources on this device ({{providers}}) don’t support it. Switch to a compatible engine, starting a new conversation if needed, or connect a source for {{engine}}.",
       "title": "No connected source for this model",
       "description": "The current model has no connected source. Connect one in Settings to start sending.",
       "connect": "Connect"

@@ -1,3 +1,4 @@
+import { engineSourceMismatchCopy } from '@/lib/engineSourceRecovery';
 import type { AttachedFile } from '@/lib/fileTypes';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -411,7 +412,7 @@ async function submit(options: {
     checkDraftBranchBeforeStart, activeDraftPage, extractIpcError,
     resolveTaskWorktreeName, getWorktreeModelNamingEnabled: () => options.modelNaming ?? false,
     prepareLocalGoalWorktree, RemotePrecreatedWorktreeOwnerChangedError,
-    deviceDisplayName, dbToMakerAgentKind, chatEligibleSourcesForModel, askPluginModelRoute, writePluginModelRouteNote, modelCatalogKey,
+    deviceDisplayName, dbToMakerAgentKind, chatEligibleSourcesForModel, engineSourceMismatchCopy, askPluginModelRoute, writePluginModelRouteNote, modelCatalogKey,
     controlledModelRoute: { catalogHostDeviceId: options.catalogHostDeviceId },
     // 没选模型组的用例：发送路径不解析、不写说明、不记绑定。
     activeModelGroup: options.modelGroupRoute && !options.sourceRoutes ? { type: 'route', id: 'r1' } : null,

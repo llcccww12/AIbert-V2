@@ -15059,6 +15059,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "{{engine}} 无已连之来源",
+      "engineMismatchDescription": "此对话用 {{engine}}。本机所连之来源（{{providers}}）不适此引擎。可改用相合之引擎（必要时另启对话），或连可供 {{engine}} 使用之来源。",
       "title": "今之模型无可用来源",
       "description": "今之模型尚无已连之来源，请先于规制中连其一，再遣讯。",
       "connect": "往连"

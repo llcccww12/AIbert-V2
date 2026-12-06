@@ -420,6 +420,7 @@ export interface UnifiedModelPanelProps {
   catalogNotice?: ReactNode;
   /** Local catalog pending replaces only the empty state, preserving ready cross-source rows. */
   emptyCatalogNotice?: ReactNode;
+  emptySourceNotice?: ReactNode;
   /**
    * 远程 Agent：左侧栏在任务所在电脑的供应商之后列出其他电脑上的供应商。选中那台
    * 电脑上的模型 = Agent 在那台电脑运行，任务和文件仍在原电脑。
@@ -608,6 +609,7 @@ function UnifiedModelPanelContent({
   compactEffortLabelOf,
   catalogNotice,
   emptyCatalogNotice,
+  emptySourceNotice,
   remoteSources,
   quickConfig,
 }: UnifiedModelPanelProps & { panelRoot: React.RefObject<HTMLDivElement | null> }) {
@@ -2500,6 +2502,8 @@ function UnifiedModelPanelContent({
           ) : !hasRows && hiddenRowCount === 0 && !(effectiveRail.kind === 'all' && (pinnedTopHasRows || hasVisiblePluginEngineMatch))
             && !(favoritesPinnedHasRows && effectiveRail.kind === 'favorites' && !query.trim()) ? (
             emptyCatalogNotice ?? (
+              !query.trim() && effectiveRail.kind === 'all' ? emptySourceNotice : null
+            ) ?? (
               // 与跨 Harness 提示一样,空态文案在已定宽的面板内换行,不参与 max-content 撑宽。
               <div className="w-0 min-w-full px-3 py-6 text-center text-13 text-[var(--text-tertiary)]">
                 {/* 最近 / ★ 视图的空态是引导语,不是「没有匹配」(设计稿 favEmpty;两格常驻后必经)。 */}

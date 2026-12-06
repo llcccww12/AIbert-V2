@@ -183,6 +183,42 @@ describe('useVendorAuthGate device-link 来源快照复用', () => {
 });
 
 describe('useVendorAuthGate 本机恢复引导', () => {
+  // Unit regression through the send gate and real readiness hook. The remote and
+  // binary tests do not distinguish an empty catalog from an OpenAI-only login.
+  it.each([
+    { providers: [], title: 'title', description: 'description' },
+    {
+      providers: [provider({
+        id: 'openai',
+        name: 'OpenAI',
+        agents: ['codex'],
+        routing: { codex: { upstream: '', authStrategy: 'none' } },
+        models: { codex: [] },
+      })],
+      title: 'engineMismatchTitle',
+      description: 'engineMismatchDescription',
+    },
+  ])('shows $title for a locally blocked Claude Code send and opens providers', async ({
+    providers, title, description,
+  }) => {
+    realReadiness = true;
+    vi.stubGlobal('electronAPI', {
+      maker: {
+        agent: { getStatus: async () => ({ binaryReady: true }) },
+        listProviders: async () => ({ providers }),
+      },
+    });
+    const { result } = renderHook(() => useVendorAuthGate());
+
+    await expect(result.current.checkAndConfirm('cc')).resolves.toEqual({ proceed: false });
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      title: `newChat.noProvider.${title}`,
+      description: `newChat.noProvider.${description}`,
+      confirmText: 'newChat.noProvider.connect',
+    }));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/settings?tab=providers');
+  });
+
   it('Pi 组件缺失时确认进入设置 → 关于', async () => {
     revalidate.mockResolvedValue('binary-missing');
     const { result } = renderHook(() => useVendorAuthGate());

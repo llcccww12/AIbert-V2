@@ -15244,6 +15244,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "Nenhuma fonte conectada para {{engine}}",
+      "engineMismatchDescription": "Esta conversa usa {{engine}}. As fontes conectadas neste dispositivo ({{providers}}) não são compatíveis. Troque para um motor compatível, iniciando uma nova conversa se necessário, ou conecte uma fonte para {{engine}}.",
       "title": "Nenhuma fonte conectada para este modelo",
       "description": "O modelo atual não tem uma fonte conectada. Conecte uma nas Configurações para começar a enviar.",
       "connect": "Conectar"

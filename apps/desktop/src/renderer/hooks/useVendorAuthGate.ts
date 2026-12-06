@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 import {
   connectedProvidersForAgent,
   type AgentKind as ProviderAgentKind,
+  type ProviderView,
 } from '@aibert/model-providers';
 
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
@@ -40,6 +41,7 @@ import {
 } from '@/hooks/useDeviceProviders';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
 import type { AgentKind } from '@/lib/ccAgent.types';
+import { engineSourceMismatchCopy } from '@/lib/engineSourceRecovery';
 import { resolveVoiceInputReadinessRecovery } from '@/voice-input/readinessRecovery';
 
 interface DialogCopy {
@@ -61,8 +63,7 @@ type CopyKey =
 
 function buildCopy(t: (key: string) => string): Record<CopyKey, DialogCopy> {
   return {
-    // 无可用来源(cc / codex 同构):该 agent 一个已连接来源都没有 → 复用模型选择器同款
-    // 「无可用来源 → 去连接」文案,跳供应商页。send 门禁与 agent 类型无关,两个 agent 共用这一条。
+    // 本机无可用来源时默认引导去供应商页；查到其他引擎的来源时补充原因。
     'no-source': {
       title: t('newChat.noProvider.title'),
       description: t('newChat.noProvider.description'),
@@ -341,17 +342,22 @@ export function useVendorAuthGate(): UseVendorAuthGateReturn {
       // 触发一次最新检查——避免 stale state 误放行。
       const target = vendor === 'codex' ? codex : vendor === 'pi' ? pi : cc;
       // 已建会话的发送门禁计入 suspended 来源(见 useVendorReadiness 注释);草稿不传。
+      let providers: ProviderView[] = [];
+      const includeSuspended = options?.existingSessionRoute === true;
       const readiness = await target.revalidate({
-        includeSuspended: options?.existingSessionRoute === true,
+        includeSuspended,
         // SSH 任务的 Agent 在远端主机上运行,不需要本机运行时。
         skipBinary: Boolean(options?.remoteHostId),
-      });
+      }, (snapshot) => { providers = snapshot; });
       const dialogCopy = pickCopy(copy, vendor, readiness);
       if (!dialogCopy) return { proceed: true };
 
+      const mismatch = readiness === 'unauthenticated'
+        ? engineSourceMismatchCopy(providers, vendor === 'cc' ? 'claude-code' : vendor, t, includeSuspended)
+        : null;
       const ok = await confirm({
-        title: dialogCopy.title,
-        description: dialogCopy.description,
+        title: mismatch?.title ?? dialogCopy.title,
+        description: mismatch?.description ?? dialogCopy.description,
         confirmText: dialogCopy.confirmText,
         cancelText: dialogCopy.cancelText,
         // 主操作("前往设置")是非破坏性的,默认焦点交给它,

@@ -15059,6 +15059,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "{{engine}} 沒有已連線的來源",
+      "engineMismatchDescription": "目前的對話使用 {{engine}}。此裝置已連線的來源（{{providers}}）不支援該引擎。你可以切換到相容的引擎（必要時開啟新對話），或連線至支援 {{engine}} 的來源。",
       "title": "當前模型沒有可用來源",
       "description": "當前模型還沒有已連線的來源，請先在設定裡連線一個再傳送。",
       "connect": "去連線"

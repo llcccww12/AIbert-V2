@@ -1,3 +1,4 @@
+import { engineSourceMismatchCopy } from '@/lib/engineSourceRecovery';
 import '@/styles/chatContentDirection.css';
 import {
   useCallback,
@@ -6170,9 +6171,12 @@ export function ChatInput({
             },
           );
           if (connectedSources.length === 0) {
+            const mismatch = catalogDeviceId
+              ? null
+              : engineSourceMismatchCopy(providers, currentModelAgentKind, t, !!sessionId);
             const goConnect = await confirmDialog({
-              title: t('newChat.noProvider.title'),
-              description: t('newChat.noProvider.description'),
+              title: mismatch?.title ?? t('newChat.noProvider.title'),
+              description: mismatch?.description ?? t('newChat.noProvider.description'),
               confirmText: t('newChat.noProvider.connect'),
               cancelText: t('logic.confirm.cancel'),
               autoFocusConfirm: true,
@@ -6694,6 +6698,7 @@ export function ChatInput({
       restoreFiles,
       storageKey,
       deviceLinkDeviceId,
+      catalogDeviceId,
       remoteHostId,
       t,
       currentModelAgentKind,

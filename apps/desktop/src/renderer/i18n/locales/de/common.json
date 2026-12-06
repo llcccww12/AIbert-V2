@@ -15118,6 +15118,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "Keine verbundene Quelle für {{engine}}",
+      "engineMismatchDescription": "Diese Unterhaltung verwendet {{engine}}. Die verbundenen Quellen ({{providers}}) unterstützen diese Engine nicht. Wechsle zu einer kompatiblen Engine, bei Bedarf in einer neuen Unterhaltung, oder verbinde eine Quelle für {{engine}}.",
       "title": "Keine verbundene Quelle für dieses Modell",
       "description": "Für das aktuelle Modell ist keine Quelle verbunden. Verbinde eine in den Einstellungen, um Nachrichten zu senden.",
       "connect": "Verbinden"

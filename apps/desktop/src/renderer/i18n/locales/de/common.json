@@ -6449,7 +6449,7 @@
           "active": "In Verwendung",
           "working": "Wird verarbeitet…",
           "error": "Prüfe die Relay-Adresse und den Server und versuche es erneut.",
-          "deployHint": "Wähle einen Linux-SSH-Host. AIbert und das Relay benötigen erreichbare HTTPS-Adressen. Leite HTTPS- und WebSocket-Anfragen der Relay-Domain an 127.0.0.1:47821 auf diesem Server weiter.",
+          "deployHint": "Wähle einen Linux-Rechner mit SSH. AIbert und das Relay benötigen erreichbare HTTPS-Adressen. Leite HTTPS- und WebSocket-Anfragen der Relay-Domain an 127.0.0.1:47821 auf diesem Server weiter.",
           "joinHint": "Gib die Relay-Adresse ein. AIbert prüft dein Konto und Gerät vor der Verbindung. Wähle auf beiden Geräten dasselbe Relay.",
           "errors": {
             "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "Dieses Relay akzeptiert keine Geräte dieses Kontos.",

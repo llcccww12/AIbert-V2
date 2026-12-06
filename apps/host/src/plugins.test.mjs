@@ -144,7 +144,7 @@ test('Host assembly injects an existing saved credential and rejects its revoked
   } finally { await api.network.disposeAll(); }
 });
 
-// Coexistence plan A (reviewer, 2026-11-17): while a Cindy desktop app running on its own uses the
+// Coexistence plan A (reviewer, 2026-11-17): while an AIbert desktop app running on its own uses the
 // profile, plugin OAuth renews and writes nothing (plugins/authorization.ts, held-credentials.ts).
 // Unit, through the same production assembly as above: an expired access token is not renewed (no
 // token request leaves), the account vault is unchanged, and the tool fails with a refused renewal
@@ -202,7 +202,7 @@ test('while a desktop uses the profile, plugin OAuth renews and writes nothing',
     const refused = await api.network.handleFetchRequest('target', { url: 'https://api.example.test/account' });
     assert.equal(refused.ok, false);
     const text = JSON.stringify(refused);
-    assert.match(text, /HOST_PROFILE_IN_USE_BY_DESKTOP: this plugin sign-in is not renewed while a Cindy desktop app/);
+    assert.match(text, /HOST_PROFILE_IN_USE_BY_DESKTOP: this plugin sign-in is not renewed while an AIbert desktop app/);
     assert.doesNotMatch(text, /重新连接/, 'a refused renewal does not ask to reconnect');
     assert.deepEqual(requests, [], 'no token request and no API request left');
     assert.equal(JSON.stringify([...records]), before, 'the account vault is unchanged');

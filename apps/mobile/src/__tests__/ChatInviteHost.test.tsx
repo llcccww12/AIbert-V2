@@ -41,7 +41,7 @@ import { closeChatInvite, getChatInviteIntent, openManualChatInvite } from '@/ch
 import { invalidateMobileAuthOwnerForSwitch, setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { redirectSystemPath } from '../../app/+native-intent';
 
-const link = `cindy://chat-invite/${'A'.repeat(43)}`;
+const link = `aibert://chat-invite/${'A'.repeat(43)}`;
 const groupId = '00000000-0000-4000-8000-000000000001';
 let root: Root;
 let container: HTMLDivElement;
@@ -69,7 +69,7 @@ afterEach(() => {
 
 describe('the single mobile invitation host', () => {
   it('resumes the same invitation after login, without navigating or accepting early', () => {
-    render(); openLink();
+    render(); openLink(`cindy://chat-invite/${'A'.repeat(43)}`);
     expect(latest()).toMatchObject({ visible: false, link, retainTargetWhenHidden: true });
     latest().onJoined(groupId); expect(h.push).not.toHaveBeenCalled();
     signIn('owner'); ready = true; render();

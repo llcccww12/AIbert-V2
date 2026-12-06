@@ -892,7 +892,7 @@ test('headless dispatcher serves multiple clients and enforces owner and per-dev
       }] });
       assert.equal(caps.ok, true);
       assert.deepEqual(caps.result.result.value.officialTelegram, {
-        ...official, managementLabel: 'Cindy 官方 · 跟随本机启停',
+        ...official, managementLabel: 'AIbert 官方 · 跟随本机启停',
       });
       assert.ok(!JSON.stringify(caps).includes('synthetic-private-binding-id'));
     }
@@ -3682,7 +3682,7 @@ test('cindy-host remote agent-net-on rejoins a Host removed from the account bef
 // - Coverage gap: desktop Vitest tests run under desktop's toolchain; Host's Node runner verifies zero-Electron import and env parsing.
 // - Minimal failing input: valid port '41641', '0'/empty, invalid '70000'/'abc', and official vs self-hosted URLs.
 // - Tier: unit, pure functions in Node Host runner.
-test('Node Host parses CINDY_AGENT_NET_UDP_PORT and pairs only official Agent-Net regions', () => {
+test('Node Host parses CINDY_AGENT_NET_UDP_PORT and pairs only official Agent-Net regions', async () => {
   const warnings = [];
   const log = { warn: msg => warnings.push(msg) };
   assert.equal(parseAgentNetUdpPort(undefined, log), undefined);
@@ -3698,10 +3698,34 @@ test('Node Host parses CINDY_AGENT_NET_UDP_PORT and pairs only official Agent-Ne
   }
   assert.equal(warnings.length, 6);
 
-  assert.equal(getOfficialAgentNetPeerBase('https://agent-net.cindy.com.cn'), 'https://agent-net.cindy.app');
-  assert.equal(getOfficialAgentNetPeerBase('https://agent-net.cindy.app/'), 'https://agent-net.cindy.com.cn');
   assert.equal(getOfficialAgentNetPeerBase('https://self-hosted.example.test'), null);
   assert.equal(getOfficialAgentNetPeerBase('http://127.0.0.1:8787'), null);
+
+  // Use an isolated import so this test exercises regional discovery even
+  // when the source checkout omits the official service endpoints.
+  const { registerHooks } = await import('node:module');
+  const cn = 'https://agent-net.cindy.com.cn';
+  const global = 'https://agent-net.cindy.app';
+  const hook = registerHooks({ resolve(specifier, context, nextResolve) {
+    if (context.parentURL?.endsWith('?host-stun-fixture')) {
+      const base = specifier === '../../../config/endpoint.json' ? cn
+        : specifier === '../../../config/endpoint.global.json' ? global : null;
+      if (base) {
+        const manifest = JSON.stringify({ schemaVersion: 1, agentNetApiBaseUrl: base });
+        return { url: `data:text/javascript,${encodeURIComponent(`export default ${manifest}`)}`, shortCircuit: true };
+      }
+    }
+    return nextResolve(specifier, context);
+  } });
+  try {
+    const { getOfficialAgentNetPeerBase: resolvePeer } = await import(
+      '../../../packages/maker-shared/src/clientEndpointResilience.ts?host-stun-fixture');
+    assert.equal(resolvePeer(cn), global);
+    assert.equal(resolvePeer(`${global}/`), cn);
+    assert.equal(resolvePeer('https://self-hosted.example.test'), null);
+  } finally {
+    hook.deregister();
+  }
 });
 
 test('Host device-link pushes session activity, turn-ended patches, and serves history view-intent and work-details', async t => {

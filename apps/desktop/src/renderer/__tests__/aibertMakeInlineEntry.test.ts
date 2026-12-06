@@ -97,7 +97,7 @@ describe('Cindy Make composer presentation', () => {
     const renderSlot = (cindyMakeRecoveryId: string | null, session: { id: string } | null) =>
       evaluate(expression, {
         createElement,
-        CindyMakeEditingActions: 'editing-actions',
+        AIbertMakeEditingActions: 'editing-actions',
         cindyMakeRecoveryId,
         session,
         sessionId: session?.id,
@@ -174,7 +174,7 @@ describe('Cindy Make composer presentation', () => {
     visit(ast);
     expect(topSlot).toBeDefined();
     expect(topSlot!.getText(ast)).toMatch(/cindyMakeRecoveryId\s*&&\s*session\s*\?/);
-    expect(topSlot!.getText(ast)).toContain('<CindyMakeEditingActions');
+    expect(topSlot!.getText(ast)).toContain('<AIbertMakeEditingActions');
     expect(topSlot!.getText(ast)).toContain('sessionId={session.id}');
     expect(topSlot!.getText(ast)).toContain('messageId={cindyMakeRecoveryId}');
     expect(inputLock).toBeDefined();

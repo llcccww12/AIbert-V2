@@ -1,6 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getBundledEndpointManifest } from '@aibert/maker-shared/client-endpoints';
 
+// Supply a compiled snapshot and a mirror for each region. Production builds
+// without bundled service configuration deliberately ship neither.
+vi.mock('../../../../config/endpoint.json', async () => ({
+  default: (await import('./fixtures/endpointManifests')).endpointManifest('cn'),
+}));
+vi.mock('../../../../config/endpoint.global.json', async () => ({
+  default: (await import('./fixtures/endpointManifests')).endpointManifest('global'),
+}));
+vi.mock('../../../../config/endpoint-manifest-mirrors.json', () => ({
+  default: {
+    cn: ['https://mirror.example.test/endpoint.json'],
+    global: ['https://mirror.example.test/endpoint.global.json'],
+  },
+}));
+
 const storage = vi.hoisted(() => new Map<string, string>());
 vi.mock('@react-native-async-storage/async-storage', () => ({
   default: {
@@ -32,9 +47,9 @@ afterEach(() => {
 });
 
 describe('mobile endpoint startup and recovery', () => {
-  it.each(['cn', 'global'] as const)('uses the compiled GitHub backup for %s when hotfix fails', async (region) => {
+  it.each(['cn', 'global'] as const)('uses the compiled mirror for %s when hotfix fails', async (region) => {
     const fetchMock = vi.fn(async (url: string) => {
-      if (!url.startsWith('https://raw.githubusercontent.com/')) throw new TypeError('hotfix unavailable');
+      if (!url.startsWith('https://mirror.example.test/')) throw new TypeError('hotfix unavailable');
       return { ok: true, text: async () => region === 'cn' ? cnText : globalText };
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -43,7 +58,7 @@ describe('mobile endpoint startup and recovery', () => {
     expect(result).toMatchObject({ ok: true, source: 'mirror', text: region === 'cn' ? cnText : globalText });
     const filename = region === 'cn' ? 'endpoint.json' : 'endpoint.global.json';
     expect(fetchMock.mock.calls[1][0]).toContain(
-      `https://raw.githubusercontent.com/makecindy/cindy/main/config/${filename}?`,
+      `https://mirror.example.test/${filename}?`,
     );
     expect(storage.size).toBe(1);
   });

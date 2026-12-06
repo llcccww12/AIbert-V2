@@ -279,7 +279,7 @@ test('every engine the Host assembles gets the desktop runtime config: product p
   assert.equal(codex.systemPrompt, hostPrompt(read('codex-system-prompt.md')));
   assert.equal(pi.systemPrompt, [`${read('host-system-prompt.md').trim()}\n\n${read('business-ownership-prompt.md').trim()}`,
     read('pi-system-prompt.md')].map(s => s.trim()).filter(Boolean).join('\n\n'));
-  assert.ok(claude.systemPrompt.startsWith('You are Cindy'));
+  assert.ok(claude.systemPrompt.startsWith('You are AIbert'));
   assert.equal(claude.answerDeliveryPrompt, ANSWER_DELIVERY_PROMPT);
   assert.equal(codex.answerDeliveryPrompt, ANSWER_DELIVERY_PROMPT);
   assert.equal(pi.answerDeliveryPrompt, PI_ANSWER_DELIVERY_PROMPT);

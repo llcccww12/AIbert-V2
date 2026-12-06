@@ -106,7 +106,7 @@ describe("task menu usage summary", () => {
     expect(host.textContent?.match(/same-model/g)).toHaveLength(2);
     expect(host.textContent).toContain('附加费用');
     expect(host.textContent).toContain('订阅');
-    expect(host.textContent).toContain('Cindy AI');
+    expect(host.textContent).toContain('AIbert AI');
   });
   it.each(["light", "dark"])(
     "shows quota, value and context in the first-level entry with %s tokens",

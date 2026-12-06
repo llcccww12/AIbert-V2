@@ -579,7 +579,7 @@ describe("AIbertAuthClient", () => {
       kind: "handoff", region: "cn", id, scanToken,
       deviceName: "林的 MacBook Pro", platform: "darwin",
     });
-    expect(link.startsWith("https://cindy.cn/download/?cindy_login=")).toBe(true);
+    expect(link.startsWith("https://cindy.cn/download/?aibert_login=")).toBe(true);
     expect(decodeQrLoginUrl(link)).toEqual({
       kind: "handoff", region: "cn", id, scanToken,
       deviceName: "林的 MacBook Pro", platform: "darwin",

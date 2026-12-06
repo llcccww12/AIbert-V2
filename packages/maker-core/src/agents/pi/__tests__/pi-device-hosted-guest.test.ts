@@ -349,8 +349,8 @@ describe('Pi device-hosted guest sessions', () => {
     const { handle, env, configHome } = await start(true, { providerId: 'byom-a', model: 'model-a', deps });
     try {
       const models = JSON.parse(readFileSync(path.join(configHome, 'models.json'), 'utf8'));
-      expect(Object.keys(models.providers).sort()).toEqual(['byom-a', 'aibert']);
-      expect(models.providers.cindy.models).toEqual([]);
+      expect(Object.keys(models.providers).sort()).toEqual(['aibert', 'byom-a']);
+      expect(models.providers.aibert.models).toEqual([]);
       expect(models.providers['byom-a'].models.map((m: { id: string }) => m.id)).toEqual(['model-a']);
       expect(JSON.parse(env.CINDY_PI_NATIVE_PROVIDER_ADAPTERS!)).toEqual([{
         id: 'byom-a', name: 'byom-a', provider: 'byom-a', keyEnv: 'CINDY_PI_KEY_BYOM_A',
@@ -380,7 +380,7 @@ describe('Pi device-hosted guest sessions', () => {
     try {
       const models = JSON.parse(readFileSync(path.join(configHome, 'models.json'), 'utf8'));
       expect(Object.keys(models.providers)).toEqual(['aibert']);
-      expect(models.providers.cindy.models.map((model: { id: string }) => model.id)).toEqual(['m']);
+      expect(models.providers.aibert.models.map((model: { id: string }) => model.id)).toEqual(['m']);
       expect(env.CINDY_PI_KEY_BYOM_A).toBeUndefined();
       expect(env.CINDY_PI_KEY_BYOM_B).toBeUndefined();
       expect(env.CINDY_PI_BYOM_A_HEADER_authorization).toBeUndefined();
@@ -407,8 +407,8 @@ describe('Pi device-hosted guest sessions', () => {
     const { handle, env, configHome } = await start(false, { providerId: 'byom-a', model: 'model-a', deps });
     try {
       const models = JSON.parse(readFileSync(path.join(configHome, 'models.json'), 'utf8'));
-      expect(Object.keys(models.providers).sort()).toEqual(['byom-a', 'byom-b', 'aibert']);
-      expect(models.providers.cindy.models.map((model: { id: string }) => model.id)).toEqual(['m']);
+      expect(Object.keys(models.providers).sort()).toEqual(['aibert', 'byom-a', 'byom-b']);
+      expect(models.providers.aibert.models.map((model: { id: string }) => model.id)).toEqual(['m']);
       expect(env.CINDY_PI_KEY_BYOM_B).toBe('key-b');
       expect(env.CINDY_PI_BYOM_B_HEADER_authorization).toBe('header-b');
       expect(env.CINDY_PI_UNREFERENCED).toBe('stray');

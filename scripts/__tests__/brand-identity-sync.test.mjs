@@ -29,10 +29,11 @@ function extractLiteral(source, regex, label) {
 }
 
 const brandIdentitySource = readSource('packages/maker-shared/src/brandIdentity.ts');
+const aibertIdentitySource = brandIdentitySource.slice(brandIdentitySource.indexOf('const AIBERT_BRAND_IDENTITY'));
 const EXECUTABLE_NAME = extractLiteral(
-  brandIdentitySource,
+  aibertIdentitySource,
   /executableName:\s*'([^']+)'/,
-  'brandIdentity.ts executableName',
+  'brandIdentity.ts AIbert executableName',
 );
 const USER_DATA_DIR_NAME = extractLiteral(
   brandIdentitySource,
@@ -57,7 +58,7 @@ function extractRegionMap(source, mapName, label) {
   return map;
 }
 
-test('ci/lib.mjs PACKAGED_APP_NAME_BY_REGION mirrors brandIdentity.executableNameByRegion', () => {
+test('ci/lib.mjs uses the legacy release names and the AIbert dev name', () => {
   const expected = extractRegionMap(
     brandIdentitySource,
     'executableNameByRegion',
@@ -69,12 +70,13 @@ test('ci/lib.mjs PACKAGED_APP_NAME_BY_REGION mirrors brandIdentity.executableNam
     'PACKAGED_APP_NAME_BY_REGION',
     'ci/lib.mjs PACKAGED_APP_NAME_BY_REGION',
   );
-  assert.deepEqual(actual, expected);
+  const aibertNames = extractRegionMap(aibertIdentitySource, 'executableNameByRegion', 'AIbert executable names');
+  assert.deepEqual(actual, { ...expected, dev: aibertNames.dev });
 });
 
 test('AIbert packaging paths mirror the selected Desktop executable names', () => {
   const expected = extractRegionMap(
-    brandIdentitySource.slice(brandIdentitySource.indexOf('const AIBERT_BRAND_IDENTITY')),
+    aibertIdentitySource,
     'executableNameByRegion',
     'brandIdentity.ts AIbert executableNameByRegion',
   );
@@ -103,7 +105,7 @@ test('restart-desktop-remote.mjs BRAND_USER_DATA_DIR_NAME mirrors brandIdentity.
   assert.equal(value, USER_DATA_DIR_NAME);
 });
 
-test('desktop dev userData region map mirrors brandIdentity.userDataDirNameByRegion', () => {
+test('desktop dev uses the retained CN profile and the AIbert Global and Dev profiles', () => {
   const expected = extractRegionMap(
     brandIdentitySource,
     'userDataDirNameByRegion',
@@ -115,12 +117,13 @@ test('desktop dev userData region map mirrors brandIdentity.userDataDirNameByReg
     'DESKTOP_USER_DATA_DIR_NAME_BY_REGION',
     'desktop-dev-region.mjs DESKTOP_USER_DATA_DIR_NAME_BY_REGION',
   );
-  assert.deepEqual(actual, expected);
+  const aibertNames = extractRegionMap(aibertIdentitySource, 'userDataDirNameByRegion', 'AIbert profile names');
+  assert.deepEqual(actual, { ...aibertNames, cn: expected.cn });
 });
 
 test('AIbert restart profile names mirror the selected Desktop identity', () => {
   const expected = extractRegionMap(
-    brandIdentitySource.slice(brandIdentitySource.indexOf('const AIBERT_BRAND_IDENTITY')),
+    aibertIdentitySource,
     'userDataDirNameByRegion',
     'brandIdentity.ts AIbert userDataDirNameByRegion',
   );
@@ -129,10 +132,11 @@ test('AIbert restart profile names mirror the selected Desktop identity', () => 
   assert.deepEqual(actual, expected);
 });
 
-test('desktop package.json productName mirrors brandIdentity.userDataDirName', () => {
+test('desktop package.json productName mirrors the AIbert userDataDirName', () => {
   // Electron userData 目录名默认派生自 productName;brandIdentity.userDataDirName
   // 的注释也声明二者同源——两边漂移会让主进程 <userData>-dev 沙箱与 restart 脚本
   // 的 XDT_USER_DATA_DIR 落在不同目录。
   const pkg = JSON.parse(readSource('apps/desktop/package.json'));
-  assert.equal(pkg.productName, USER_DATA_DIR_NAME);
+  const aibertUserDataName = extractLiteral(aibertIdentitySource, /userDataDirName:\s*'([^']+)'/, 'AIbert userDataDirName');
+  assert.equal(pkg.productName, aibertUserDataName);
 });

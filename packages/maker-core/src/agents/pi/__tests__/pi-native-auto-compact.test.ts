@@ -697,7 +697,7 @@ describe("PiAgent native auto-compaction ownership", () => {
     expect(verifyIndex).toBeGreaterThan(setModelIndexes[0]!);
     expect(knobs.rpcCalls.some((call) => call.type === "set_compaction_reserve_tokens")).toBe(false);
     expect(knobs.nativeSettings?.compaction?.modelOverrides).toMatchObject({
-      'cindy/m': { reserveTokens: 50_000 }, 'cindy/n': { reserveTokens: 25_000 },
+      'aibert/m': { reserveTokens: 50_000 }, 'aibert/n': { reserveTokens: 25_000 },
     });
     expect(knobs.runtimeProvider).toBe("aibert");
     expect(knobs.runtimeModel).toBe("n");
@@ -734,8 +734,8 @@ describe("PiAgent native auto-compaction ownership", () => {
       // 官方 Pi 1.0 切模时按 modelOverrides 选保留量：预算必须落在**每个**可选模型上，
       // 只写顶层 reserveTokens 会被同模型的 model-level override 盖掉。
       expect(knobs.nativeSettings?.compaction?.modelOverrides).toMatchObject({
-        "cindy/m": { reserveTokens: budgetReserve(200_000, 50_000) },
-        "cindy/n": { reserveTokens: budgetReserve(100_000, 50_000) },
+        "aibert/m": { reserveTokens: budgetReserve(200_000, 50_000) },
+        "aibert/n": { reserveTokens: budgetReserve(100_000, 50_000) },
       });
       expect(readLatestPiSettings().compaction?.reserveTokens).toBe(budgetReserve(200_000, 50_000));
     } finally {
@@ -769,8 +769,8 @@ describe("PiAgent native auto-compaction ownership", () => {
       // 其它模型的按预算保留量冲回各自上限；下一次同预算再切就预演成重建。
       await handle.setModel!("n");
       expect(readLatestPiSettings().compaction?.modelOverrides).toMatchObject({
-        "cindy/m": { reserveTokens: budgetReserve(200_000, 50_000) },
-        "cindy/n": { reserveTokens: budgetReserve(100_000, 50_000) },
+        "aibert/m": { reserveTokens: budgetReserve(200_000, 50_000) },
+        "aibert/n": { reserveTokens: budgetReserve(100_000, 50_000) },
       });
       // 同预算连切第二次（n → m）：必须仍是热切，不得走重建。
       const second = await handle.previewModelSwitch?.("m");
@@ -791,7 +791,7 @@ describe("PiAgent native auto-compaction ownership", () => {
         ...(knobs.nativeSettings as { compaction?: Record<string, unknown> }),
         compaction: {
           ...(knobs.nativeSettings?.compaction as Record<string, unknown>),
-          modelOverrides: { "cindy/n": { reserveTokens: 1 } },
+          modelOverrides: { "aibert/n": { reserveTokens: 1 } },
         },
       };
       expect(await handle.previewModelSwitch?.("n")).toMatchObject({

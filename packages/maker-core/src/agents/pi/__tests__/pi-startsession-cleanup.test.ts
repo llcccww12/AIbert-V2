@@ -311,8 +311,8 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     try {
       const home = knobs.spawnedEnvs.at(-1)!.PI_CODING_AGENT_DIR!;
       const settings = JSON.parse(readFileSync(path.join(home, 'settings.json'), 'utf8'));
-      expect(settings.compaction.modelOverrides['cindy/m'].reserveTokens).toBe(50_000);
-      expect(settings.compaction.modelOverrides['cindy/other'].reserveTokens).toBe(30_000);
+      expect(settings.compaction.modelOverrides['aibert/m'].reserveTokens).toBe(50_000);
+      expect(settings.compaction.modelOverrides['aibert/other'].reserveTokens).toBe(30_000);
     } finally { await handle.close(); }
   });
 
@@ -523,7 +523,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     } });
     try {
       expect(repeatedArgValues(knobs.spawnedArgs[0]!, '--extension'))
-        .toEqual(expect.arrayContaining([expect.stringContaining('cindy-subagent')]));
+        .toEqual(expect.arrayContaining([expect.stringContaining('aibert-subagent')]));
     } finally { await handle.close(); }
   });
 

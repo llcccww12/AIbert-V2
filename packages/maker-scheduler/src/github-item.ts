@@ -174,9 +174,11 @@ export function gitlabIssueChangeFromEvents(events: readonly string[] | undefine
  * 条件写成插件事件字段（host / project / iid / kind）的 equals 条件；这里负责两边互转。
  */
 
-/** GitLab 插件的安装身份：官方安装为 cindy-gitlab，命名空间安装（如本机开发版）以 __cindy-gitlab 结尾。 */
+/** Recognize the current GitLab plugin ID and keep existing Cindy installations readable. */
 export function isGitlabPluginId(id: string): boolean {
-  return id === 'cindy-gitlab' || id.endsWith('/cindy-gitlab') || id.endsWith(':cindy-gitlab') || id.endsWith('__cindy-gitlab');
+  return ['aibert-gitlab', 'cindy-gitlab'].some(name =>
+    id === name || id.endsWith(`/${name}`) || id.endsWith(`:${name}`) || id.endsWith(`__${name}`),
+  );
 }
 
 /** group/project 或项目链接（可带 /-/ 后的页面路径）；链接给出实例地址。 */

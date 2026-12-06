@@ -292,7 +292,7 @@ test('a memory written from a teammate project lands in the project folder, as o
   const call = await f.connect(workspace);
   const written = await call('memory_write', NOTE);
   assert.notEqual(written.isError, true, JSON.stringify(written));
-  assert.deepEqual(fs.readdirSync(path.join(workspace, '.cindy', 'memory')).filter(name => name.endsWith('.md') && name.includes('release-notes')).length, 1);
+  assert.deepEqual(fs.readdirSync(path.join(workspace, '.aibert', 'memory')).filter(name => name.endsWith('.md') && name.includes('release-notes')).length, 1);
 });
 
 // The desktop binds session_search to the messages_fts search (mcp-providers.ts searchSessions); the
@@ -311,7 +311,7 @@ test('session_search on the Host finds task history, with the desktop checks on 
   assert.notEqual(search.isError, true, JSON.stringify(search));
   const { hits } = JSON.parse(search.content[0].text).data;
   assert.deepEqual(hits.map(hit => [hit.sessionId, hit.messageId, hit.sessionUrl]),
-    [['task-earlier', 'm-earlier', 'cindy://session/task-earlier?device=host-device']]);
+    [['task-earlier', 'm-earlier', 'aibert://session/task-earlier?device=host-device']]);
   assert.deepEqual(f.helperDecisions, ['task-memory']);
 
   // A caller that is not a task of this account (the desktop's restricted surface) is refused.

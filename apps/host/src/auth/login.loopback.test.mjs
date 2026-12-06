@@ -252,7 +252,7 @@ test('a refused login ends its session at most best effort and stays refused', a
 // The package region of a release (区域单元, 甲 20): built for cn, run with CINDY_HOST_REGION unset,
 // the rule must judge against cn, not the source default global. Only a release has a build region,
 // so this runs one child process with the release constant the builder bakes in
-// (__CINDY_HOST_RELEASE__, runtime-layout.mjs). Minimal failure: hostPackageRegion() ignoring the
+// (__AIBERT_HOST_RELEASE__, runtime-layout.mjs). Minimal failure: hostPackageRegion() ignoring the
 // release and answering global.
 test('a cn release judges sign-in against cn with CINDY_HOST_REGION unset', async () => {
   const { execFile } = await import('node:child_process');
@@ -260,11 +260,12 @@ test('a cn release judges sign-in against cn with CINDY_HOST_REGION unset', asyn
   const { fileURLToPath } = await import('node:url');
   const hostDir = fileURLToPath(new URL('../..', import.meta.url));
   const script = `
-    globalThis.__CINDY_HOST_RELEASE__ = { region: 'cn' };
+    globalThis.__AIBERT_HOST_RELEASE__ = { region: 'cn' };
     const { hostPackageRegion, assertHostSessionRegion } = await import(${JSON.stringify(new URL('./region-policy.ts', import.meta.url).href)});
     const verdict = (sessionRealm) => { try { assertHostSessionRegion({ packageRegion: hostPackageRegion(), sessionRealm, membershipKind: 'personal' }); return 'admitted'; } catch (error) { return error.code; } };
     process.stdout.write(JSON.stringify({ region: hostPackageRegion(), cn: verdict('cn'), global: verdict('global') }));`;
   const env = { ...process.env };
+  delete env.AIBERT_HOST_REGION;
   delete env.CINDY_HOST_REGION;
   const { stdout } = await promisify(execFile)(process.execPath,
     ['--import', 'tsx', '--import', './src/loaders/register-raw.mjs', '--input-type=module', '-e', script], { cwd: hostDir, env });

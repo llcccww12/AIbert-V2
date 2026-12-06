@@ -365,8 +365,16 @@ describe('authentication does not wait for optional plugin provisioning', () => 
     expect(deps.notifyAuthListeners).not.toHaveBeenCalled();
   });
 
-  it('returns through the real startup IPC while the owner task remains pending', async () => {
-    const run = setup('cloud');
+  // Verify the real startup IPC keeps the desktop signed out when an old local
+  // profile exists without working Albert authorization. The cloud path also
+  // checks that optional owner work never delays the response.
+  it.each([
+    { name: 'cloud', albert: false, restored: false, canEnter: true },
+    { name: 'verified Albert', albert: true, restored: true, canEnter: true },
+    { name: 'Albert without a valid grant', albert: true, restored: false, canEnter: false },
+  ])('projects $name through the startup IPC', async ({ albert, restored, canEnter }) => {
+    const run = setup(albert ? 'local' : 'cloud');
+    const expected = canEnter ? run.state : { mode: 'signed-out', dataOwnerId: null, canEnterApp: false };
     const start = bootstrap.indexOf("ipcMain.handle('auth:initialize',");
     const end = bootstrap.indexOf("ipcMain.handle('auth:get-login-state',", start);
     const compiled = transpileModule(bootstrap.slice(start, end), {
@@ -375,7 +383,9 @@ describe('authentication does not wait for optional plugin provisioning', () => 
     let initialize!: () => Promise<unknown>;
     const deps = {
       hostClientMode: false,
-      canUseAlbertLogin: () => false,
+      canUseAlbertLogin: () => albert,
+      assertTrustedAppRendererEvent: vi.fn(),
+      restoreAlbertSignIn: vi.fn(async () => restored),
       reconcileAlbertTelemetry: undefined,
       authRefreshOverride: null,
       ipcMain: {
@@ -383,7 +393,11 @@ describe('authentication does not wait for optional plugin provisioning', () => 
           initialize = handler;
         },
       },
-      authManager: run,
+      authManager: {
+        ...run,
+        getAuthState: () => expected,
+        initialize: vi.fn(run.initialize),
+      },
       companyReporting: { refresh: vi.fn() },
       authCredentialRecovery: { request: vi.fn() },
       app: { isPackaged: true },
@@ -392,10 +406,11 @@ describe('authentication does not wait for optional plugin provisioning', () => 
     };
     new Function(...Object.keys(deps), compiled)(...Object.values(deps));
     try {
-      await expect(initialize()).resolves.toBe(run.state);
+      await expect(initialize()).resolves.toBe(expected);
       expect(deps.companyReporting.refresh).toHaveBeenCalledTimes(1);
-      expect(run.task).toHaveBeenCalledTimes(1);
-      expect(deps.noteAuthColdStartState).toHaveBeenCalledWith(run.state, null);
+      expect(deps.authManager.initialize).toHaveBeenCalledTimes(canEnter ? 1 : 0);
+      if (canEnter) expect(run.task).toHaveBeenCalledTimes(1);
+      expect(deps.noteAuthColdStartState).toHaveBeenCalledWith(expected, null);
     } finally {
       run.finish();
     }

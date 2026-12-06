@@ -5,30 +5,44 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: {}, shell: {} }));
 const scope = vi.hoisted(() => ({
-  binding: { origin: 'https://enterprise.example', accountId: '52d47510-3929-4a94-a66b-bd794cf5dd0d', machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e' },
-  secret: null as string | null,
+  legacyBinding: { origin: 'https://enterprise.example', accountId: '52d47510-3929-4a94-a66b-bd794cf5dd0d', machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e' },
+  binding: null as string | null,
+  owner: 'local-v1',
+  secrets: new Map<string, string>(),
 }));
 vi.mock('../authManager', () => ({
+  albertDeviceIdentitySecret: { read: () => null },
   albertOAuthSecret: {
-    read: () => scope.secret,
-    write: (value: string) => { scope.secret = value; return true; },
-    remove: () => { scope.secret = null; },
+    read: (owner: string) => scope.secrets.get(owner),
+    write: (value: string, owner: string) => { scope.secrets.set(owner, value); return true; },
+    remove: (owner: string) => { scope.secrets.delete(owner); },
   },
+  publishAlbertAuthState: vi.fn(),
 }));
-vi.mock('../appSessionState', () => ({
-  activeOwnerScopeKey: () => 'fixture-owner',
-  getActiveAppSession: () => ({ mode: 'local' }),
+vi.mock('../appSessionState', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../appSessionState')>(),
+  activeOwnerScopeKey: () => scope.owner,
+  getActiveAppSession: () => ({ mode: 'local', dataOwnerId: scope.owner }),
   isAppSessionBoundaryPending: () => false,
 }));
 vi.mock('../userDataPath', () => ({ userDataPath: (path: string) => path }));
-vi.mock('../utils/atomicWriteFile', () => ({ readAtomicFileSync: () => JSON.stringify(scope.binding) }));
+vi.mock('../utils/atomicWriteFile', () => ({
+  readAtomicFileSync: () => scope.binding ?? JSON.stringify(scope.legacyBinding),
+  atomicWriteFileSync: (_path: string, binding: string) => { scope.binding = binding; },
+}));
 
-import { authorizeInBrowser, getAlbertAuthorization, hasAlbertAuthorization, revokeAlbertAuthorization } from '../albertLogin';
+import {
+  authorizeInBrowser, clearAlbertAuthorization, connectAlbertModel, getAlbertAuthorization,
+  getAlbertAccountProfile, hasAlbertAuthorization, isAlbertWorkspaceAuthorized, restoreAlbertSignIn, revokeAlbertAuthorization,
+} from '../albertLogin';
 
 const servers: ReturnType<typeof createServer>[] = [];
 afterEach(() => {
   vi.unstubAllGlobals();
-  scope.secret = null;
+  clearAlbertAuthorization();
+  scope.secrets.clear();
+  scope.binding = null;
+  scope.owner = 'local-v1';
   for (const server of servers.splice(0)) {
     server.close();
     server.closeAllConnections();
@@ -55,10 +69,16 @@ it('reports an unfinished browser authorization as a timeout', async () => {
   }
 });
 
-it('opens a blank local form and exchanges only the matching deployment callback', async () => {
+// Browser integration regression for the saved address and account mismatch in desktop login.
+// The older callback test stopped at token exchange and never verified workspace ownership.
+it.each(['different server', 'different account'])('allows an edited address and isolates a %s', async (change) => {
   let tenant: string;
   let tokenRequests = 0;
   let codeVerifier = '';
+  const account = {
+    id: change === 'different account' ? '52d47510-3929-4a94-a66b-bd794cf5dd0f' : scope.legacyBinding.accountId,
+    name: 'Fixture Account', email: 'fixture@example.test',
+  };
   const fixture = createServer(async (request, response) => {
     response.setHeader('Content-Type', 'application/json');
     if (request.url === '/.well-known/oauth-authorization-server') {
@@ -67,6 +87,11 @@ it('opens a blank local form and exchanges only the matching deployment callback
         authorization_endpoint: tenant + '/oauth/authorize',
         token_endpoint: tenant + '/oauth/token',
       }));
+      return;
+    }
+    if (request.url === '/api/v1/me') {
+      expect(request.headers.authorization).toBe('Bearer test-access');
+      response.end(JSON.stringify(account));
       return;
     }
     if (request.url === '/oauth/token' && request.method === 'POST') {
@@ -83,11 +108,16 @@ it('opens a blank local form and exchanges only the matching deployment callback
   await new Promise<void>((resolve, reject) => fixture.once('error', reject).listen(0, '127.0.0.1', resolve));
   tenant = `http://127.0.0.1:${(fixture.address() as AddressInfo).port}`;
 
-  const result = await authorizeInBrowser(null, async (entry) => {
+  const previous = change === 'different server' ? scope.legacyBinding.origin : tenant;
+  const previousBinding = { ...scope.legacyBinding, origin: previous };
+  scope.binding = JSON.stringify(previousBinding);
+  const oldGrant = JSON.stringify({ ...previousBinding, refreshToken: 'fixture-refresh' });
+  scope.secrets.set(scope.owner, oldGrant);
+  const result = await connectAlbertModel(async (entry) => {
     expect(entry).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/connect\/[\w-]+$/);
     const form = await fetch(entry);
     expect(form.headers.get('referrer-policy')).toBe('same-origin');
-    expect(await form.text()).toContain('name="server" type="url" required maxlength="2048" value=""');
+    expect(await form.text()).toContain(`value="${previous}" placeholder="https://your-server.example.com" autofocus`);
     expect((await submitAddress(entry, tenant, 'https://untrusted.example')).status).toBe(400);
     expect((await submitAddress(entry, 'https://cindy.app')).status).toBe(400);
 
@@ -108,25 +138,39 @@ it('opens a blank local form and exchanges only the matching deployment callback
     expect(createHash('sha256').update(codeVerifier).digest('base64url'))
       .toBe(authorize.searchParams.get('code_challenge'));
   });
-  expect(result.origin).toBe(tenant);
-  expect(result.tokens.access_token).toBe('test-access');
+  expect(result.dataOwnerId).toMatch(/^albert-/);
+  expect(result.rememberAuthorization).toThrow(/Account changed/);
+  expect(isAlbertWorkspaceAuthorized()).toBe(false);
+  scope.owner = result.dataOwnerId;
+  expect(result.rememberAuthorization()).toMatchObject(account);
+  expect(isAlbertWorkspaceAuthorized()).toBe(true);
+  await expect(getAlbertAccountProfile()).resolves.toMatchObject(account);
+  expect(scope.secrets.get('local-v1')).toBe(oldGrant);
+  scope.owner = 'local-v1';
+  expect(isAlbertWorkspaceAuthorized()).toBe(false);
+  expect(hasAlbertAuthorization()).toBe(false);
 });
 
-it('keeps an already bound deployment fixed', async () => {
-  const bound = 'https://bound.example';
-  await expect(authorizeInBrowser(bound, async (entry) => {
-    const page = await fetch(entry);
-    expect(await page.text()).toContain(`value="${bound}"`);
-    expect((await submitAddress(entry, 'https://another.example')).status).toBe(400);
-    throw new Error('Test stopped browser authorization');
-  })).rejects.toThrow('Test stopped browser authorization');
+// Cold-start regression: pre-existing local mode or a saved address can exist without a grant.
+it('keeps the workspace locked until a saved grant is successfully refreshed', async () => {
+  await expect(restoreAlbertSignIn()).resolves.toBe(false);
+  expect(isAlbertWorkspaceAuthorized()).toBe(false);
+
+  scope.secrets.set(scope.owner, JSON.stringify({ ...scope.legacyBinding, refreshToken: 'fixture-refresh' }));
+  const fetcher = vi.fn().mockResolvedValue(Response.json({
+    access_token: 'test-access', refresh_token: 'test-refresh', expires_in: 3600,
+  }));
+  vi.stubGlobal('fetch', fetcher);
+  await expect(Promise.all([restoreAlbertSignIn(), restoreAlbertSignIn()])).resolves.toEqual([true, true]);
+  expect(fetcher).toHaveBeenCalledOnce();
+  expect(isAlbertWorkspaceAuthorized()).toBe(true);
 });
 
 // Regression: after Desktop sign-out the self-hosted server still accepted the grant.
 it('revokes the saved grant at its bound origin before clearing local credentials', async () => {
-  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fixture-refresh' });
+  scope.secrets.set(scope.owner, JSON.stringify({ ...scope.legacyBinding, refreshToken: 'fixture-refresh' }));
   const fetcher = vi.fn(async (url: string, init: RequestInit) => {
-    expect(url).toBe(scope.binding.origin + '/oauth/revoke');
+    expect(url).toBe(scope.legacyBinding.origin + '/oauth/revoke');
     expect(init).toMatchObject({ method: 'POST', redirect: 'error' });
     expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({
       client_id: 'monkeyai-desktop', token: 'fixture-refresh', token_type_hint: 'refresh_token',
@@ -139,12 +183,12 @@ it('revokes the saved grant at its bound origin before clearing local credential
   await revokeAlbertAuthorization();
 
   expect(fetcher).toHaveBeenCalledOnce();
-  expect(scope.secret).toBeNull();
+  expect(scope.secrets.has(scope.owner)).toBe(false);
   expect(hasAlbertAuthorization()).toBe(false);
 });
 
 it('leaves the grant available for retry when the server cannot confirm revocation', async () => {
-  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fixture-refresh' });
+  scope.secrets.set(scope.owner, JSON.stringify({ ...scope.legacyBinding, refreshToken: 'fixture-refresh' }));
   const fetcher = vi.fn()
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(new Response(null, { status: 200 }));
@@ -157,7 +201,7 @@ it('leaves the grant available for retry when the server cannot confirm revocati
 });
 
 it('does not restore a refresh result received after its grant was revoked', async () => {
-  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fixture-refresh' });
+  scope.secrets.set(scope.owner, JSON.stringify({ ...scope.legacyBinding, refreshToken: 'fixture-refresh' }));
   const refresh = Promise.withResolvers<Response>();
   const fetcher = vi.fn()
     .mockReturnValueOnce(refresh.promise)
@@ -171,6 +215,6 @@ it('does not restore a refresh result received after its grant was revoked', asy
   refresh.resolve(Response.json({ access_token: 'late-access', refresh_token: 'late-refresh', expires_in: 60 }));
 
   expect(await pending).toBeNull();
-  expect(scope.secret).toBeNull();
+  expect(scope.secrets.has(scope.owner)).toBe(false);
   expect(hasAlbertAuthorization()).toBe(false);
 });

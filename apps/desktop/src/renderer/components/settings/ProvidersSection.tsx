@@ -3663,7 +3663,25 @@ export function ProvidersSection({ routing = false, onRoutingChange }: {
 
   // 详情头部按供应商类型分派(鉴权逻辑与重构前一致)。
   const renderDetailHeader = (p: ProviderView, children: ReactNode): ReactNode => {
-    if (isOrganizationManagedProvider(p)) return <ManagedProviderHeader key={p.id} provider={p} children={children} />;
+    if (isOrganizationManagedProvider(p)) {
+      if (albertProfile && import.meta.env.VITE_ALBERT_ENTERPRISE === '1') {
+        return (
+          <DetailHeader
+            key={p.id}
+            icon={providerIcon(p, 18)}
+            title={p.name}
+            subtitle={t('settings.providers.byok.managed')}
+            provider={p}
+            status={p.connected
+              ? { kind: 'connected' }
+              : { kind: 'neutral', label: t('settings.providers.byok.unavailable') }}
+          >
+            {children}
+          </DetailHeader>
+        );
+      }
+      return <ManagedProviderHeader key={p.id} provider={p} children={children} />;
+    }
     if (p.id === 'xd')
       return <XdGatewayHeader children={children} provider={p} onChanged={refetch} />;
     if (p.id === 'anthropic')

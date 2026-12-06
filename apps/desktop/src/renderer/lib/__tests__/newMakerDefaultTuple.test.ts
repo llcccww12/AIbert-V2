@@ -58,6 +58,27 @@ function resolve(providers: ProviderView[], availableAgents = allAgents) {
 }
 
 describe('resolveNewMakerDefaultTuple', () => {
+  // Unit: the new-task default resolver used by the composer must recover a factory
+  // default from a connected enterprise-only catalog. Personal defaults have no
+  // match in 0.1.25 even when the account has an authorized Codex model.
+  it('resolves the enterprise default only from an available enterprise Codex route', () => {
+    const gateway: ProviderView = {
+      ...provider({ id: 'aibert-enterprise-fixture', access: 'managed', models: {
+        codex: [model('8f1277fe-8ae3-4134-b440-8938cdc1e2f1', null)],
+      } }),
+      source: 'organization',
+      routing: { codex: { upstream: 'https://enterprise.example/v1', authStrategy: 'api-key-header', wireProtocol: 'openai-chat' } },
+    };
+    const personal = provider({ id: 'openai', access: 'subscription', models: { codex: [model('gpt-6.2-sol')] } });
+    const args = { providers: [gateway], enterprise: true, providersLoading: false,
+      availableAgents: allAgents, availableAgentsLoaded: true };
+    expect(resolveNewMakerDefaultTuple(args)).toEqual({
+      vendor: 'codex', providerId: gateway.id, model: gateway.models.codex![0]!.id, effort: null,
+    });
+    expect(resolveNewMakerDefaultTuple({ ...args, providers: [{ ...gateway, connected: false }, personal] })).toBeNull();
+    expect(resolveNewMakerDefaultTuple({ ...args, availableAgents: new Set(['pi'] as const) })).toBeNull();
+  });
+
   it.each([
     { defaultEffort: undefined, efforts: ['low', 'medium', 'high'], expected: 'medium' },
     { defaultEffort: 'max', efforts: ['low', 'medium', 'high'], expected: 'high' },

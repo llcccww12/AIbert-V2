@@ -52,6 +52,15 @@ Codex 经 AIbert AI 网关使用 `x-ai/grok*` 或 `x-ai-grok/grok*` 时，两个
 `codexXdGateway.e2e.test.ts`；后者使用真实 Codex、隔离目录和本地假网关，不代表
 真实上游已验收。
 
+### 企业网关的选择与发信
+
+企业版以登录后下发的授权目录和 Codex 运行时共同决定新任务的默认组合。旧任务保留失效的来源提示，
+可在同一个模型选择器里改选当前授权模型。供应商设置从企业目录快照读取连接状态。
+Codex 使用该任务绑定的企业来源和网关凭证，按模型的协议直发 Responses 或本地转换为 Chat Completions。
+使用 Chat Completions 的模型可以显示「Codex 兼容模式」。排查可用性时分别检查授权、运行时和网关请求。
+原生回归见 [Codex 回环网关测试](../../apps/desktop/src/main/maker-host/__tests__/codexTerraProxy.integration.test.ts)
+中的企业用例。
+
 ## 上下文显示错误的排查顺序
 
 先检查活动目录是否就写错了窗口，再检查当前路由的运行时上报与校正，最后检查旧任务

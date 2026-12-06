@@ -37,7 +37,7 @@ const {
   setProviderOrderSpy: vi.fn(async () => ({ ok: true as const })),
   refetchProvidersSpy: vi.fn(),
   confirmSpy: vi.fn(async () => false),
-  authState: { dataOwnerId: 'owner-1' as string | null },
+  authState: { dataOwnerId: 'owner-1' as string | null, albertProfile: null as object | null },
   providerSnapshotState: {
     dataOwnerId: 'owner-1' as string | null,
     ownerGeneration: 1,
@@ -175,6 +175,7 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({
     mode: 'cloud',
     dataOwnerId: authState.dataOwnerId,
+    albertProfile: authState.albertProfile,
     exitLocalMode: vi.fn(async () => undefined),
   }),
 }));
@@ -258,6 +259,7 @@ beforeEach(() => {
   localStorage.clear();
   setDataOwnerGeneration('owner-1');
   authState.dataOwnerId = 'owner-1';
+  authState.albertProfile = null;
   providerSnapshotState.dataOwnerId = 'owner-1';
   providerSnapshotState.ownerGeneration = 1;
   providerSnapshotState.customConnected = true;
@@ -301,6 +303,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe('ProvidersSection — 双栏管理', () => {
@@ -400,6 +403,26 @@ describe('ProvidersSection — 双栏管理', () => {
     await waitFor(() => expect(screen.queryByText('settings.providers.detail.suspendedBanner')).toBeNull());
     expect(await screen.findByText('GPT test')).toBeTruthy();
     expect(updateCustomProvider).not.toHaveBeenCalled();
+  });
+
+  // Unit: settings must show the enterprise gateway connection from its own provider
+  // snapshot. A connected organization provider missing from the separate BYOK status
+  // is the smallest reproduction of 0.1.25 showing a false unavailable badge.
+  it('shows a connected Albert enterprise provider without querying BYOK status', async () => {
+    vi.stubEnv('VITE_ALBERT_ENTERPRISE', '1');
+    authState.albertProfile = {};
+    providerSnapshotState.customOverride = {
+      id: 'enterprise-test', name: 'Enterprise Gateway', source: 'organization',
+      auth: { method: 'managed' }, agents: ['codex'], routing: {}, models: { codex: [] },
+      connected: true,
+    };
+    providerSnapshotState.order = ['enterprise-test'];
+    render(<MemoryRouter><ProvidersSection /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: /Enterprise Gateway/ }));
+    expect(await screen.findByText(/settings.providers.detail.singleAgentNote/)).toBeTruthy();
+    expect(screen.getByText('settings.providers.pill.connected')).toBeTruthy();
+    expect(screen.queryByText('settings.providers.byok.unavailable')).toBeNull();
+    expect(window.electronAPI.modelAccess.getByokStatus).not.toHaveBeenCalled();
   });
 
   // Unit: an opaque enterprise UUID has no inferred brand. The settings rail

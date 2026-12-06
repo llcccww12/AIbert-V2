@@ -20,10 +20,14 @@ import type { CodexModelListItem } from '../../../../../../packages/maker-core/s
 import type { AgentSessionHandle } from '../../../../../../packages/maker-core/src/agents/base-agent.js';
 import type { Logger } from '../../../../../../packages/maker-core/src/interfaces/logger.js';
 
-const fixture = vi.hoisted(() => ({ root: '', gateway: '' }));
+const fixture = vi.hoisted(() => ({ root: '', gateway: '', enterprise: false }));
 vi.mock('electron', () => ({ app: {
   isPackaged: true, getPath: () => fixture.root, getAppPath: () => fixture.root,
 }, safeStorage: { isEncryptionAvailable: () => false } }));
+vi.mock('../../albertWorkspace.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../../albertWorkspace.js')>(),
+  isAlbertWorkspaceRequired: () => fixture.enterprise,
+}));
 vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
 vi.mock('../../clientEndpointsService.js', async () => {
   const { TEST_CLIENT_ENDPOINTS } = await import('../../../test/vitest/clientEndpointsFixture');
@@ -43,8 +47,17 @@ vi.mock('@aibert/anthropic-compat-proxy', async importOriginal => {
 const binary = process.env.CINDY_TEST_CODEX_BINARY;
 const logger: Logger = { trace() {}, debug() {}, info() {}, warn() {}, error() {}, fatal() {}, child: () => logger };
 
-describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', () => {
-  it.each([
+describe.skipIf(!binary)('native Codex through the Desktop proxy', () => {
+  // Native integration: an opaque enterprise catalog ID must complete one turn
+  // through each gateway protocol. The proxy unit tests stub the Chat serializer.
+  it.each<{
+    model: string; effort: string; declareFastMode: boolean; mode: string;
+    ultrafast: boolean; enterpriseProtocol?: 'openai-chat' | 'openai-responses';
+  }>([
+    { model: '8f1277fe-8ae3-4134-b440-8938cdc1e2f1', effort: 'medium',
+      declareFastMode: false, mode: 'enterprise', ultrafast: false, enterpriseProtocol: 'openai-chat' },
+    { model: '8f1277fe-8ae3-4134-b440-8938cdc1e2f1', effort: 'medium',
+      declareFastMode: false, mode: 'enterprise', ultrafast: false, enterpriseProtocol: 'openai-responses' },
     { model: 'gpt-5.6-terra', effort: 'max', declareFastMode: false, mode: 'task', ultrafast: false },
     { model: 'gpt-6.1-terra', effort: 'xhigh', declareFastMode: false, mode: 'task', ultrafast: false },
     // #12423 integration: exact model missing from native discovery, one Fast
@@ -59,21 +72,26 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
       model, effort: 'medium', declareFastMode: true, mode: 'task', ultrafast: true,
     })),
     { model: 'gpt-6.2-sol', effort: 'medium', declareFastMode: true, mode: 'review', ultrafast: true },
-  ])('forwards $model with the selected speed to a loopback API ($mode, ultrafast=$ultrafast)', async ({
-    model, effort, declareFastMode, mode, ultrafast,
+  ])('forwards $model to a loopback API ($mode, ultrafast=$ultrafast, gateway=$enterpriseProtocol)', async ({
+    model, effort, declareFastMode, mode, ultrafast, enterpriseProtocol,
   }) => {
     fixture.root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-terra-native-'));
+    fixture.enterprise = !!enterpriseProtocol;
+    const providerId = enterpriseProtocol ? 'aibert-enterprise-fixture' : 'openai-api';
+    const upstreamPath = enterpriseProtocol === 'openai-chat' ? '/v1/chat/completions' : '/v1/responses';
     const home = path.join(fixture.root, 'home');
     const codex = path.join(fixture.root, 'codex');
     const work = path.join(fixture.root, 'work');
     const requests: Array<Record<string, unknown>> = [];
     const failures: unknown[] = [];
+    const upstreamPaths: Array<string | undefined> = [];
     let homeSpy: { mockRestore(): void } | undefined;
     let server: ReturnType<typeof createServer> | undefined;
     let catalogForCleanup: typeof import('../active-catalog.js') | undefined;
     let routingForCleanup: typeof import('../provider-route.js') | undefined;
     let proxyForCleanup: typeof import('../codex-proxy-host.desktop.js') | undefined;
     let sessionsForCleanup: typeof import('../session-provider-store.js') | undefined;
+    let clearWorkspace: (() => void) | undefined;
     let agent: CodexAgent | undefined;
     let handle: AgentSessionHandle | undefined;
     try {
@@ -81,14 +99,24 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
       homeSpy = vi.spyOn(os, 'homedir').mockReturnValue(home);
       const apiServer = createServer(async (req, res) => {
         try {
+          upstreamPaths.push(req.url);
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(Buffer.from(chunk));
-          if (req.method !== 'POST' || !req.url?.endsWith('/responses')) {
+          if (req.method !== 'POST' || (enterpriseProtocol ? req.url !== upstreamPath : !req.url?.endsWith('/responses'))) {
             res.writeHead(404).end();
             return;
           }
           expect(req.headers.authorization).toBe('Bearer synthetic-openai-key');
           requests.push(JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>);
+          if (enterpriseProtocol === 'openai-chat') {
+            const events = [
+              { choices: [{ index: 0, delta: { role: 'assistant', content: 'SYNTHETIC_TERRA_OK' }, finish_reason: null }] },
+              { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+            ];
+            res.writeHead(200, { 'content-type': 'text/event-stream', connection: 'close' });
+            res.end(events.map(event => 'data: ' + JSON.stringify(event) + '\n\n').join('') + 'data: [DONE]\n\n');
+            return;
+          }
           const item = { type: 'message', id: 'msg_terra_result', role: 'assistant', status: 'completed',
             content: [{ type: 'output_text', text: 'SYNTHETIC_TERRA_OK', annotations: [] }] };
           const events = [
@@ -116,13 +144,29 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
       const sessions = await import('../session-provider-store.js');
       sessionsForCleanup = sessions;
       const { buildCodexProxySpawnArgs } = await import('../codex-gateway-config.js');
-      const provider = buildUserProvider({ id: 'openai-api', name: 'Synthetic OpenAI', runtimes: { codex: {
+      const provider = buildUserProvider({ id: providerId, name: 'Synthetic OpenAI', runtimes: { codex: {
         baseUrl: fixture.gateway + '/v1', wireProtocol: 'openai-responses', models: [{ id: model, name: model,
+          ...(enterpriseProtocol ? { route: { baseUrl: fixture.gateway + '/v1', wireProtocol: enterpriseProtocol } } : {}),
           discoveredMetadata: { efforts: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'], supportsFastMode: true } }],
       } } });
-      catalog.setCustomProviders([provider]);
-      routing.setCustomProviderKeyReader(() => 'synthetic-openai-key');
-      sessions.setSessionProvider('native-terra-api', 'openai-api');
+      if (enterpriseProtocol) {
+        const { activeOwnerScopeKey, commitVolatileAppSession, getActiveAppSession } = await import('../../appSessionState.js');
+        const previous = getActiveAppSession();
+        commitVolatileAppSession('local');
+        const { setAlbertWorkspace } = await import('../../albertWorkspace.js');
+        setAlbertWorkspace({
+          owner: activeOwnerScopeKey(), accountId: 'fixture', origin: fixture.gateway,
+          providers: [{ ...provider, source: 'organization' }], apiKey: 'synthetic-openai-key',
+        });
+        clearWorkspace = () => {
+          setAlbertWorkspace(null);
+          commitVolatileAppSession(previous.mode, previous.dataOwnerId);
+        };
+      } else {
+        catalog.setCustomProviders([provider]);
+        routing.setCustomProviderKeyReader(() => 'synthetic-openai-key');
+      }
+      sessions.setSessionProvider('native-terra-api', providerId);
       proxy.setCodexProxyAuthInjection('provider-oauth');
       await proxy.ensureCodexProxyReady();
       const endpoint = proxy.getCodexProxyEndpoint();
@@ -174,7 +218,9 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
       expect(await agent.refreshLocalModels({ credentialMode: 'provider-oauth',
         onModelsListed: models => { listed = models; } })).toBe(true);
       const discovered = listed.find(item => item.model === model);
-      if (ultrafast) {
+      if (enterpriseProtocol) {
+        expect(discovered).toBeUndefined();
+      } else if (ultrafast) {
         expect(declaresUltrafast).toBe(true);
       } else if (declareFastMode) {
         expect(discovered).toBeUndefined();
@@ -182,15 +228,19 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
         expect(discovered?.supportedReasoningEfforts?.map(item => item.reasoningEffort)).toContain('ultra');
         expect(discovered?.additionalSpeedTiers).toContain('fast');
       }
-      handle = await agent.startSession({ sessionId: 'native-terra-api', providerId: 'openai-api', model,
-        effort: declareFastMode ? 'medium' : 'ultra', fastMode: ultrafast ? 'ultrafast' : true, workingDir: work,
+      handle = await agent.startSession({ sessionId: 'native-terra-api', providerId, model,
+        effort: enterpriseProtocol ? undefined : declareFastMode ? 'medium' : 'ultra', fastMode: enterpriseProtocol ? false : ultrafast ? 'ultrafast' : true, workingDir: work,
         ...(review ? { reviewMode: true } : {}),
         permissionMode: 'bypassPermissions', makerMemoryEnabled: false });
       const events: string[] = [];
       const complete = (async () => {
         for await (const event of handle!.events()) {
           events.push(JSON.stringify(event));
-          if (event.type === 'error') throw new Error(JSON.stringify(event));
+          if (event.type === 'error') {
+            const data = event.data;
+            if (data && typeof data === 'object' && 'isTerminal' in data && data.isTerminal === false) continue;
+            throw new Error(JSON.stringify({ event, upstreamPaths, failures: failures.map(String) }));
+          }
           if (event.type === 'done') return;
         }
         throw new Error('Native Codex ended before completing the turn');
@@ -209,6 +259,11 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
       }
       expect(failures).toEqual([]);
       expect(requests).toHaveLength(1);
+      if (enterpriseProtocol) {
+        expect(requests[0]).toMatchObject({ model });
+        expect(events.join('')).toContain('SYNTHETIC_TERRA_OK');
+        return;
+      }
       expect(requests[0]).toMatchObject({ model, reasoning: { effort }, service_tier: ultrafast ? 'ultrafast' : 'priority' });
       if (declareFastMode && !review) {
         for (const fastMode of ultrafast ? [true, false] : [false]) {
@@ -251,6 +306,8 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
           await new Promise<void>(resolve => apiServer.close(() => resolve()));
         }
         fs.rmSync(fixture.root, { recursive: true, force: true });
+        clearWorkspace?.();
+        fixture.enterprise = false;
         fixture.gateway = '';
       }
     }

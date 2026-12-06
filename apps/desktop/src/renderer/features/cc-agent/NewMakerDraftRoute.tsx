@@ -1893,13 +1893,14 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
   const suggestedDefaultTuple = useMemo(
     () =>
       resolveNewMakerDefaultTuple({
+        enterprise: enterpriseDesktop,
         isModelEnabled,
         providers: localProviders,
         providersLoading: localProvidersLoading,
         availableAgents: availableVendors,
         availableAgentsLoaded,
       }),
-    [localProviders, localProvidersLoading, availableVendors, availableAgentsLoaded, defaultVisibilityVersion],
+    [enterpriseDesktop, localProviders, localProvidersLoading, availableVendors, availableAgentsLoaded, defaultVisibilityVersion],
   );
   useEffect(() => {
     // 远程主机 / device-link 的可用 Harness 与来源属于执行端，不能拿控制端本机登录态替它选。

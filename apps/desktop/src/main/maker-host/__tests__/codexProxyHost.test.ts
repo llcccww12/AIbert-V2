@@ -3638,9 +3638,12 @@ it('routes both enterprise gateway protocols and rejects imported or stale sourc
 
     setSessionProvider(session, provider.id);
     expect((await runLocalRefusal(await request('unassigned-model'))).status).toBe(403);
-    setAlbertWorkspace({ owner, origin, accountId, providers: [], apiKey: null });
+    // A visible catalog row and a saved task binding cannot authorize dispatch
+    // after the grant is lost, even with a personal OAuth bearer on the request.
+    setAlbertWorkspace({ owner, origin, accountId, providers: [provider], apiKey: null });
     expect(chat?.dispatchGenerationValid?.()).toBe(false);
     expect((await runLocalRefusal(await request('enterprise-chat'))).status).toBe(403);
+    expect((await runLocalRefusal(await request('enterprise-responses'))).status).toBe(403);
 
     setAlbertWorkspace(null);
     expect((await runLocalRefusal(await request('enterprise-responses'))).status).toBe(403);

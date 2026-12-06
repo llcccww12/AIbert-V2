@@ -1542,6 +1542,27 @@ describe('ModelSelector trigger variants', () => {
     } finally { providersRef.providers = providersRef.DEFAULT_PROVIDERS; }
   });
 
+  // Unit: a saved personal source missing from the enterprise snapshot must
+  // leave the authorized replacement model reachable in the actual selector.
+  it('changes an unavailable personal binding to the selected enterprise gateway model', async () => {
+    const model = { id: '8f1277fe-8ae3-4134-b440-8938cdc1e2f1', name: 'DeepSeek-V4-Flash',
+      mode: 'chat', contextWindow: 128000, efforts: [], defaultEffort: null };
+    providersRef.providers = [{ id: 'aibert-enterprise-fixture', name: 'Enterprise Gateway',
+      source: 'organization', connected: true, agents: ['codex'],
+      routing: { codex: { wireProtocol: 'openai-chat' } }, models: { codex: [model] } }];
+    const change = vi.fn();
+    try {
+      render(React.createElement(ModelSelector, { purpose: 'chat', remoteAgent: undefined,
+        modelId: 'gpt-6.2-sol', effort: 'high', onModelChange: vi.fn(), onEffortChange: vi.fn(),
+        vendorKey: 'codex', currentProviderId: 'openai', actualRoute: true,
+        sourceDisconnected: true, onProviderChange: change, unifiedPanel: true,
+      }));
+      fireEvent.click(screen.getByRole('button', { name: /已断开/ }));
+      fireEvent.click(await screen.findByText('DeepSeek-V4-Flash'));
+      await waitFor(() => expect(change).toHaveBeenCalledWith('aibert-enterprise-fixture', model.id, '', false));
+    } finally { providersRef.providers = providersRef.DEFAULT_PROVIDERS; }
+  });
+
   // Unit: a Cindy AI task whose engine lost the model while its next send moves it to the engine the
   // catalog names (docs/dev-rules/protocol-compatibility/model-access-silent-switch.md). The case above
   // covers a source that really lacks the model; here sending works, yet the trigger was red and the

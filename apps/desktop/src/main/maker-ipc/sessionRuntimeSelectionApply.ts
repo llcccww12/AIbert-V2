@@ -144,6 +144,7 @@ export type ApplySessionRuntimeSelection = (
  * lacks one does not compile.
  */
 export interface SessionRuntimeSelectionPorts {
+  requireEnterpriseTaskModel?: typeof import('../albertTaskModel.js').requireAlbertTaskModel;
   maker: Maker;
   agentSwitchPending: PendingAgentSwitchRegistry;
   broadcastSessionRuntimeProjection: (sessionId: string, baselineOverride?: SessionRuntimeProfile) => Promise<void>;
@@ -247,6 +248,7 @@ export function createHandleSetModel(bindPorts: () => SessionRuntimeSelectionPor
       persistSessionFields,
       markRemoteSettingPersistedInsideHandler,
       getDesktopProviderService,
+      requireEnterpriseTaskModel,
       resolveConfiguredContextWindow,
       readStoredSessionContextWindowBudget,
       listSshCodexProviders,
@@ -413,6 +415,10 @@ export function createHandleSetModel(bindPorts: () => SessionRuntimeSelectionPor
       }
       const live = makerPort.getSession(sessionId);
       if (runtimeStatus.agentKind === 'acp') {
+        await requireEnterpriseTaskModel?.({
+          agentKind: 'acp', model, providerId: runtimeStatus.providerId,
+          agentDeviceId: runtimeStatus.agentDeviceId, remoteHostId: runtimeStatus.remoteHostId,
+        });
         if ((internalOptions.source !== 'user' && internalOptions.source !== 'fallback') || (live && live.agentKind !== 'acp')) {
           return { deferred: false, superseded: true };
         }
@@ -508,6 +514,10 @@ export function createHandleSetModel(bindPorts: () => SessionRuntimeSelectionPor
       if (live?.agentKind === 'acp') return { deferred: false, superseded: true };
       const maker = makerPort as BuiltinSessionsMaker;
       if (runtimeStatus.agentDeviceId && !runtimeStatus.remoteHostId) {
+        await requireEnterpriseTaskModel?.({
+          agentKind: dbToMakerAgentKind(runtimeStatus.agentKind), model, providerId: runtimeStatus.providerId,
+          agentDeviceId: runtimeStatus.agentDeviceId,
+        });
         return applyAgentDeviceRuntimeSelection({
           sessionId, model, providerId, atomicSelection, internalOptions, runtimeStatus,
           assertRuntimeOwnerCurrent, assertSharedTaskCurrent, supersededByOwnerBoundary,
@@ -623,6 +633,15 @@ export function createHandleSetModel(bindPorts: () => SessionRuntimeSelectionPor
           );
         }
       }
+      const enterpriseProvider = await requireEnterpriseTaskModel?.({
+        agentKind: currentAgentKind,
+        model,
+        providerId: effectiveProviderId === undefined ? currentProviderId : effectiveProviderId,
+        remoteHostId: runtimeStatus.remoteHostId,
+        agentDeviceId: runtimeStatus.agentDeviceId,
+      });
+      if (supersededByOwnerBoundary()) return { deferred: false, superseded: true };
+      if (enterpriseProvider) effectiveProviderId = enterpriseProvider;
       if (runtimeStatus.remoteHostId) {
         const targetId = effectiveProviderId === undefined ? currentProviderId : effectiveProviderId;
         const target = (sshCodexProviders ?? getActiveCatalog().providers).find((provider) => provider.id === targetId);

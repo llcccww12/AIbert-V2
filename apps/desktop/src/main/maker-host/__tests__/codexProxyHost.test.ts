@@ -59,7 +59,10 @@ const mockState = vi.hoisted(() => {
   return state;
 });
 
-const enterprise = vi.hoisted(() => ({ required: false }));
+const enterprise = vi.hoisted(() => ({ required: false, allowPersonal: false }));
+vi.mock('../../albertSubscriptionPolicyState.js', () => ({
+  allowsAlbertPersonalSubscriptions: () => enterprise.allowPersonal,
+}));
 vi.mock('../../albertWorkspace.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../albertWorkspace.js')>(),
   isAlbertWorkspaceRequired: () => enterprise.required,
@@ -3654,6 +3657,64 @@ it('routes both enterprise gateway protocols and rejects imported or stale sourc
     setCustomProviderConfigs([]);
     commitVolatileAppSession(previous.mode, previous.dataOwnerId);
     enterprise.required = false;
+  }
+});
+
+
+// Unit: a task can hold the same personal OAuth bearer throughout policy
+// changes. The Desktop proxy must still reject the saved route on deny or revoke.
+it('authorizes an explicit personal Codex subscription only while enterprise policy allows it', async () => {
+  const host = await freshCodexProxyHost();
+  const { activeOwnerScopeKey, commitVolatileAppSession, getActiveAppSession } = await import('../../appSessionState.js');
+  const { setAlbertWorkspace } = await import('../../albertWorkspace.js');
+  const { setDiscoveredCodexModels } = await import('../active-catalog.js');
+  const { setAlbertPersonalCatalogProjection } = await import('../../albertModelCatalog.js');
+  const { projectAlbertPersonalSubscriptionSource } = await import('../../albertPersonalSource.js');
+  setAlbertPersonalCatalogProjection(readLocal => {
+    if (!enterprise.allowPersonal) return;
+    const local = readLocal();
+    return { ...local, providers: local.providers.flatMap(projectAlbertPersonalSubscriptionSource) };
+  });
+  const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
+  const previous = getActiveAppSession();
+  enterprise.required = true;
+  commitVolatileAppSession('local');
+  const sessionId = 'enterprise-personal-task';
+  const threadId = 'enterprise-personal-thread';
+  const model = 'gpt-6.2-sol';
+  try {
+    setAlbertWorkspace({
+      owner: activeOwnerScopeKey(), origin: 'https://enterprise.example', accountId: 'fixture',
+      providers: [], apiKey: null,
+    });
+    setDiscoveredCodexModels([{ id: model, name: 'Sol', contextWindow: 272000, efforts: [], defaultEffort: null }]);
+    host.registerComposed(sessionId, threadId, '');
+    const route = host.createModelRoutingTransform('oauth-bearer');
+    const request = () => route({ model, input: [] }, {
+      reqId: 1, method: 'POST', url: '/responses', headers: {
+        'thread-id': threadId, authorization: 'Bearer synthetic-personal-oauth',
+      },
+    });
+    setSessionProvider(sessionId, 'openai');
+    expect((await runLocalRefusal(await request())).status).toBe(403);
+    enterprise.allowPersonal = true;
+    clearSessionProvider(sessionId);
+    expect((await runLocalRefusal(await request())).status).toBe(403);
+    setSessionProvider(sessionId, 'openai');
+    const allowed = await request();
+    expect(allowed?.upstreamOverride).toBe('https://chatgpt.com/backend-api/codex');
+    expect(allowed?.dispatchGenerationValid?.()).toBe(true);
+    enterprise.allowPersonal = false;
+    expect(allowed?.dispatchGenerationValid?.()).toBe(false);
+    expect((await runLocalRefusal(await request())).status).toBe(403);
+  } finally {
+    host.unregister(sessionId);
+    clearSessionProvider(sessionId);
+    setAlbertWorkspace(null);
+    setDiscoveredCodexModels([]);
+    enterprise.allowPersonal = false;
+    enterprise.required = false;
+    commitVolatileAppSession(previous.mode, previous.dataOwnerId);
   }
 });
 

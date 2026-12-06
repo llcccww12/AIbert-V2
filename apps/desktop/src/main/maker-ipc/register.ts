@@ -1,4 +1,5 @@
-import { requireAlbertTaskModel, requireAlbertWorkspace } from '../albertWorkspace.js';
+import { isAlbertWorkspaceRequired, requireAlbertWorkspace } from '../albertWorkspace.js';
+import { requireAlbertTaskModel } from '../albertTaskModel.js';
 import { createSessionModelChoiceStore, finalizeAppliedSessionModelChoice, parseSessionModelChoice } from '../localDb/sessionModelChoice.js';
 import { companionMergeIds, companionSwitchOptions, registerCompanionCloudControl } from '../companion-cloud/control.js';
 import { getPluginModelPickerAgents, isPluginModelPickerRouteAvailable } from '../plugin-runtime/ghostModelPicker.js';
@@ -11034,7 +11035,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     creationOwner: getDbClient,
     closeCancelledSession: async session => { await maker.closeSessionIfCurrent(session); },
     bootstrapSession: async (co) => {
-      requireAlbertTaskModel(co);
+      await requireAlbertTaskModel(co);
       assertSessionCreationCurrent();
       await ensureRemoteReadyForSessionStart({ createOpts: co });
       assertSessionCreationCurrent();
@@ -12138,6 +12139,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   };
 
   const agentSwitchDeps: MakerSessionAgentSwitchHandlerDeps = {
+    requireEnterpriseTaskModel: requireAlbertTaskModel,
     cancelPendingRemoteStart,
     readOwnerGeneration: () => getActiveAppSession().generation,
     resolveHandoffWindow: ({ sessionId, agent, model, providerId, agentDeviceId }) =>
@@ -19191,7 +19193,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     );
 
   // Assembled before the runtime selection and the other helpers below; each is read when a fallback runs.
-  const maybeApplySessionRuntimeFallback = createSessionRuntimeFallback<Session>({
+  const applySessionRuntimeFallback = createSessionRuntimeFallback<Session>({
     maker,
     readSessionRuntimeProfiles: (sessionId) => readSessionRuntimeProfiles(sessionId),
     canApplyAutomaticRuntimeSelection: (sessionId, generation) => canApplyAutomaticRuntimeSelection(sessionId, generation),
@@ -19270,6 +19272,11 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     runtimeSelectionRequiresModelWindowConfirmation: (result) => runtimeSelectionRequiresModelWindowConfirmation(result),
     log,
   });
+
+  const maybeApplySessionRuntimeFallback: typeof applySessionRuntimeFallback = (...args) =>
+    isAlbertWorkspaceRequired() && !args[5]?.manual
+      ? Promise.resolve({ session: null, outcome: 'unchanged' })
+      : applySessionRuntimeFallback(...args);
 
   // model-groups.md §6.1：用户点了横幅「换到 X 继续」。与自动接替同一条切换(立即换、跨位置交接、钉账号槽位)，
   // 不登记「下一条消息再换」：任务停在启动前的错误上时，登记的换引擎/换位置意图与重试之间容易对不上，
@@ -24936,6 +24943,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   };
 
   const handleSetModel = createHandleSetModel(() => ({
+    requireEnterpriseTaskModel: requireAlbertTaskModel,
     maker,
     agentSwitchPending,
     broadcastSessionRuntimeProjection,
@@ -25343,6 +25351,10 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     beforeDelivery?: () => Promise<void>,
   ) {
     return withSendToSessionLock(sessionId, async () => {
+      if (isAlbertWorkspaceRequired()) {
+        const binding = await readSharedTaskTaskCreateOpts(sessionId);
+        await requireAlbertTaskModel({ ...binding, model: binding.model ?? '' });
+      }
       const liveKind = maker.getSession(sessionId)?.agentKind;
       if (liveKind === 'acp') {
         return compactAcpSessionFromHost(sessionId, instructions, beforeMutation, beforeDelivery);

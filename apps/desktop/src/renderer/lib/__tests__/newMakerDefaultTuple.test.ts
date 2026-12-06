@@ -77,6 +77,18 @@ describe('resolveNewMakerDefaultTuple', () => {
     });
     expect(resolveNewMakerDefaultTuple({ ...args, providers: [{ ...gateway, connected: false }, personal] })).toBeNull();
     expect(resolveNewMakerDefaultTuple({ ...args, availableAgents: new Set(['pi'] as const) })).toBeNull();
+    const otherRuntimes = {
+      ...gateway,
+      agents: ['codex', 'claude-code', 'pi'] as AgentKind[],
+      models: { ...gateway.models, 'claude-code': [model('claude-route', null)], pi: [model('pi-route', null)] },
+      routing: { ...gateway.routing, 'claude-code': gateway.routing.codex, pi: gateway.routing.codex },
+    };
+    expect(resolveNewMakerDefaultTuple({ ...args, providers: [otherRuntimes], preferredVendor: 'cc' }))
+      .toMatchObject({ vendor: 'cc', model: 'claude-route' });
+    expect(resolveNewMakerDefaultTuple({
+      ...args, providers: [otherRuntimes], availableAgents: new Set(['pi'] as const),
+    })).toMatchObject({ vendor: 'pi', model: 'pi-route' });
+
   });
 
   it.each([

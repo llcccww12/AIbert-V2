@@ -1444,6 +1444,7 @@ describe('homepage submission to Main admission and first-message handoff', () =
         runInNewContext(executable('catalogRefresh'), {
           availableAgentsLoaded: true, localAlternate: null, availableVendors: new Set(vendors),
           usesDeviceCatalog: target === 'Device Link', effectiveRemoteHostId: remoteHostId,
+          enterpriseDesktop: false,
           fallbackUnavailableVendor: draftStore.fallbackUnavailableVendor,
         })();
         const saved = JSON.parse(storage.get(draftStore.__STORAGE_KEY)!);

@@ -428,6 +428,7 @@ export function createHostRuntimeSelection(deps: HostRuntimeSelectionDeps) {
     return key ? listPluginEngineViews().find((engine) => engine.key === key)?.name ?? null : null;
   };
   const agentSwitchDeps: MakerSessionAgentSwitchHandlerDeps = explicitPorts<MakerSessionAgentSwitchHandlerDeps>({
+    requireEnterpriseTaskModel: undefined,
     // Ports for moving a task to or between other computers (release table, B5): the Host refuses a
     // switch with a non-empty agentDeviceId at its entry and refuses tasks running elsewhere at send,
     // so these are never reached; written out so a new one is a decision (explicit-ports.ts).
@@ -572,6 +573,7 @@ export function createHostRuntimeSelection(deps: HostRuntimeSelectionDeps) {
     applyContextWindowBudget: () => contextWindowBudgetReconcile.sessionContextWindowBudgetApplier,
   }), sessionId, patch, options);
   const ports = (): SessionRuntimeSelectionPorts => explicitPorts<SessionRuntimeSelectionPorts>({
+    requireEnterpriseTaskModel: undefined,
     maker: maker(),
     agentSwitchPending: pendingSwitches,
     broadcastSessionRuntimeProjection,

@@ -153,6 +153,8 @@ export interface AnthropicCompatProxyHostPorts {
   /** Optional inbound admission, checked before all routing (the Node Host requires inbound
    * credentials on its loopback proxy). Not set: no check, as before. */
   authorizeInbound?: import('@aibert/anthropic-compat-proxy').ProxyOptions['authorizeInbound'];
+  allowsEnterprisePersonalSubscription?: (providerId: string) => boolean;
+  enterpriseWorkspace?: () => import('../albertWorkspace.js').AlbertWorkspace | null | undefined;
 }
 
 /** One loopback proxy with its routing, transforms, recovery rules and observers. */
@@ -175,7 +177,10 @@ const requestSizeProviders = new WeakMap<Readonly<Record<string, string>>, strin
 // 复刻 codex-proxy-host.ts 的 setCodexProxyGatewayKeyReader 套路。
 let _readGatewayKey: () => string | null = () => null;
 
-function attachClaudeProviderBridge(route: RoutingDecision, providerId: string, wireModel: string, sessionId?: string): RoutingDecision {
+function attachClaudeProviderBridge(
+  route: RoutingDecision, providerId: string, wireModel: string, sessionId?: string,
+  canDispatch?: () => boolean,
+): RoutingDecision {
   if (route.localHandler) return route;
   const provider = getActiveCatalog().providers.find(p => p.id === providerId);
   const lookupModel = routeLookupModelId(provider, wireModel);
@@ -186,7 +191,7 @@ function attachClaudeProviderBridge(route: RoutingDecision, providerId: string, 
   // another host without becoming a different provider (e.g. Copilot Business).
   const nativeRow = model && routing && model.api ? invocationModelRecord(model, routing.upstream) : undefined;
   const requiresNativeAuth = requiresNativeProviderAuth(nativeRow);
-  if (provider?.source === 'user' && model && routing &&
+  if (provider && (provider.source === 'user' || canDispatch) && model && routing &&
       (requiresNativeAuth || routing.wireProtocol === 'openai-chat' || routing.wireProtocol === 'openai-responses' || (model.api && model.api !== 'anthropic-messages'))) {
     const base = route.upstreamOverride ?? routing.upstream;
     const protocol = routing.wireProtocol === 'openai-responses' ? 'openai-responses' : 'openai-chat';
@@ -206,7 +211,10 @@ function attachClaudeProviderBridge(route: RoutingDecision, providerId: string, 
         reasoningField: thinkingFormat === 'qwen' ? 'enable_thinking'
           : thinkingFormat === 'zai' ? 'thinking.type' : 'reasoning_effort',
       },
-      fetchImpl: outboundFetch,
+      fetchImpl: canDispatch ? (url, init) => canDispatch()
+        ? outboundFetch(url, init)
+        : Promise.resolve(Response.json({ error: { message: 'Enterprise model authorization changed.' } }, { status: 403 }))
+        : outboundFetch,
     });
     return { ...route, localHandler: args => handler.handle({ ...args,
       ...(routing.modelInterface && isPlainObject(args.parsedBody) ? { parsedBody: { ...args.parsedBody, model: routing.modelInterface.wireModelId } } : {}),
@@ -683,6 +691,54 @@ function createModelRoutingTransform(): RoutingTransform {
       ? isPiProxySubagentRoute(piSessionId, claimedPiSessionToken)
       : false;
     const selectedPiProviderId = piSessionId ? getSessionProvider(piSessionId) : null;
+    const enterprise = ports.enterpriseWorkspace?.();
+    if (enterprise !== undefined) {
+      const denied = refuseGuestProviderRoute(403, 'enterprise_model_unavailable',
+        'Choose a model available to your signed-in enterprise account.');
+      const sdkSessionId = headerValue(ctx.headers, 'x-claude-code-session-id');
+      const sessionId = piSessionId ?? (sdkSessionId && _resolveCcSessionId ? _resolveCcSessionId(sdkSessionId) : null);
+      if (!enterprise || !sessionId || guest || subagentRoute || hasHostedSessionModelAccess(sessionId) ||
+          ctx.method !== 'POST') return denied;
+      const providerId = getSessionProvider(sessionId);
+      if (piSessionId && piProviderId && providerId && registeredPiProviderId === piProviderId &&
+          (piProviderId === providerId || poolAuthorizationProvider(piSessionId, piProviderId) === providerId) &&
+          !enterprise.providers.some(provider => provider.id === providerId) &&
+          isOpenAiSubscriptionProviderId(piProviderId) && ports.allowsEnterprisePersonalSubscription?.(providerId)) {
+        return {
+          localHandler: getPiNativeSubscriptionHandler(piProviderId, sessionId, undefined,
+            getPiProxySubscriptionAccount(piSessionId, claimedPiSessionToken), model =>
+              ports.enterpriseWorkspace?.() === enterprise &&
+              getSessionProvider(sessionId) === providerId &&
+              getPiProxySessionProvider(piSessionId, claimedPiSessionToken) === piProviderId &&
+              ports.allowsEnterprisePersonalSubscription?.(providerId) === true &&
+              getActiveCatalog().providers.some(candidate => candidate.id === providerId &&
+                candidate.models.pi?.some(entry => !entry.disabled &&
+                  entry.id.replace(/^chatgpt\//, '') === model.replace(/^chatgpt\//, '')))),
+        };
+      }
+      if (!enterprise.apiKey || !isPlainObject(body)) return denied;
+      const wireModel = typeof body.model === 'string' ? body.model : '';
+      if (!providerId || !enterprise.providers.some(provider => provider.id === providerId) ||
+          (piSessionId && (piProviderId !== providerId || registeredPiProviderId !== providerId))) return denied;
+      const agent = piSessionId ? 'pi' : 'claude-code';
+      const provider = getActiveCatalog().providers.find(candidate => candidate.id === providerId);
+      const model = routeLookupModelId(provider, wireModel);
+      if (!provider?.models[agent]?.some(candidate => candidate.id === model && !candidate.disabled)) return denied;
+      const routing = providerRoutingForModel(provider, agent, model);
+      if (!routing || routing.disabled || routing.upstream !== enterprise.origin + '/v1') return denied;
+      const upstreamPath = routing.wireProtocol === 'openai-chat' ? '/chat/completions'
+        : routing.wireProtocol === 'openai-responses' ? '/responses' : null;
+      const path = ctx.url.split('?', 1)[0]?.replace(/^\/v1(?=\/)/, '');
+      if (!upstreamPath || path !== (piSessionId ? upstreamPath : '/messages')) return denied;
+      const valid = () => ports.enterpriseWorkspace?.() === enterprise && getSessionProvider(sessionId) === providerId
+        && (!piSessionId || authenticatePiProxySession(piSessionId, claimedPiSessionToken));
+      const decision = buildRouteDecision(routing, null, 'codex', enterprise.apiKey);
+      if (!decision) return denied;
+      const authorized = { ...decision, pathOverride: upstreamPath, dispatchGenerationValid: valid };
+      if (piSessionId) return authorized;
+      const bridged = attachClaudeProviderBridge(authorized, providerId, wireModel, sessionId, valid);
+      return bridged.localHandler ? bridged : denied;
+    }
     const piGuest = piSessionId ? guestProviderRouteForSession(piSessionId) : null;
     const poolRoute = readPoolExecutionRoute(piSessionId);
     const hostedAccess = piSessionId ? getPiProxyHostedModelAccess(piSessionId, claimedPiSessionToken) : undefined;

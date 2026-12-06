@@ -1448,7 +1448,7 @@ export function resolveRemoteModelListStatus({
 
 // Mounted only when the local draft panel has no selectable rows. Registration
 // can outlive a missing binary, so use the same path readiness as the send gate.
-function CodexDraftCatalogRecovery({ fallback }: { fallback: ReactNode }) {
+function DraftRuntimeRecovery({ fallback, agent = 'codex' }: { fallback: ReactNode; agent?: AgentKind }) {
   const { t } = useTranslation();
   const canNavigate = useInRouterContext();
   const [binaryMissing, setBinaryMissing] = useState(false);
@@ -1458,7 +1458,7 @@ function CodexDraftCatalogRecovery({ fallback }: { fallback: ReactNode }) {
     const owner = getDataOwnerGeneration();
     const readStatus = async () => {
       try {
-        const status = await window.electronAPI.maker.agent.getStatus('codex');
+        const status = await window.electronAPI.maker.agent.getStatus(agent);
         if (active && isDataOwnerGenerationCurrent(owner)) {
           setBinaryMissing(status?.binaryReady === false);
         }
@@ -1468,12 +1468,14 @@ function CodexDraftCatalogRecovery({ fallback }: { fallback: ReactNode }) {
     };
     void readStatus();
     return () => { active = false; };
-  }, []);
+  }, [agent]);
 
   if (!binaryMissing || !canNavigate) return fallback;
+  const titleKey = agent === 'claude-code' ? 'logic.confirm.ccBinaryMissingTitle'
+    : agent === 'pi' ? 'logic.confirm.piBinaryMissingTitle' : 'logic.confirm.codexBinaryMissingTitle';
   return (
     <div className="flex items-center justify-between gap-3 p-3 text-sm" role="status">
-      <span>{t('logic.confirm.codexBinaryMissingTitle')}</span>
+      <span>{t(titleKey)}</span>
       <Link to="/settings?tab=about" className="shrink-0 underline">
         {t('settings.tabs.about')}
       </Link>
@@ -4216,9 +4218,12 @@ function ModelSelectorContentView({
           <UnifiedModelPanel
             emptySourceNotice={localCatalogNotice ? null
               : connectedEmptyCatalog && !interactionDisabled &&
-                connectedProvidersForAgent(providers, 'codex').some((provider) => provider.id === 'openai')
-                ? <CodexDraftCatalogRecovery fallback={sourceEmptyState} />
-                : sourceEmptyState}
+                providers.some(provider => provider.connected && provider.id.startsWith('aibert-enterprise-'))
+                ? <DraftRuntimeRecovery key={currentAgentKind ?? 'codex'} agent={currentAgentKind ?? 'codex'} fallback={sourceEmptyState} />
+                : connectedEmptyCatalog && !interactionDisabled &&
+                  connectedProvidersForAgent(providers, 'codex').some((provider) => provider.id === 'openai')
+                  ? <DraftRuntimeRecovery fallback={sourceEmptyState} />
+                  : sourceEmptyState}
             // The offline note above already explains why this share lists no models; skip the
             // generic "no matching models" line under it (a search still reports no results).
             {...(browsedShareOffline && !query.trim() ? { emptyCatalogNotice: <></> } : {})}

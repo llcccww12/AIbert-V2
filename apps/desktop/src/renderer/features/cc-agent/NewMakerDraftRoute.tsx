@@ -80,7 +80,7 @@ import { DraftDirectoryRecoveryNotice } from './DraftDirectoryRecoveryNotice';
 import { NEW_MAKER_DRAFT_KEY } from './newMakerDraftKeys';
 import { CreateWorkerPopover, type CreateWorkerForm } from './CreateWorkerPopover';
 import { createWorkerLabel } from './workerLabel';
-import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -1034,9 +1034,6 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
    * 一格。改动前把 vendor 塞进快照再在失效效应里比,切走引擎会把**上一个引擎**的锚点判失效
    * 并清掉 —— 持久化之后那等于一切引擎只能记住最后一次选择。
    */
-  useEffect(() => {
-    if (enterpriseDesktop && savedDraft.vendor !== 'codex') switchVendor('codex', { remoteFollow: true });
-  }, [enterpriseDesktop, savedDraft.vendor]);
   const draftFavoriteAnchor = useDraftFavoriteAnchor(normalizeDbAgentKind(draft.vendor));
   const persistedAgentKind: 'cc' | 'codex' | 'pi' = normalizeDbAgentKind(draft.vendor);
   const authVendor: 'cc' | 'codex' | 'pi' = persistedAgentKind;
@@ -1316,7 +1313,7 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
   const isDeviceLinkDraft = effectiveDeviceLinkDeviceId != null;
   // 插件模型只在本机新任务提供；远程设备 / SSH / 另一台电脑跑 Agent / 协同模式不提供(模型目录
   // 不在本机)。记住的模型后来被插件撤下或插件不可用时，按没选处理，用底下的普通模型。
-  const pluginModelsAllowed = !isDeviceLinkDraft && !effectiveRemoteHostId && !effectiveAgentDeviceId && draft.vendor !== 'orca';
+  const pluginModelsAllowed = !enterpriseDesktop && !isDeviceLinkDraft && !effectiveRemoteHostId && !effectiveAgentDeviceId && draft.vendor !== 'orca';
   const pluginModels = usePluginModels(pluginModelsAllowed);
   const activePluginModel = useMemo(
     () => (pluginModelsAllowed && draft.pluginModel
@@ -1635,7 +1632,7 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
     return findModelGroupRoute(modelGroupsConfig, selection) ? selection : null;
   }, [modelGroupsAllowed, activePluginModel, dlPluginEngine, modelGroupsConfig, draft.modelGroup, isDeviceLinkDraft, devicesModelGroups]);
   // 非 SSH 草稿、没在用插件模型或插件引擎时，供应商路由成员的模型一律经路由开任务(本机与被控端一致)。
-  const sourceRoutesImplicit = modelGroupsAllowed && !effectiveRemoteHostId && !activePluginModel && !dlPluginEngine;
+  const sourceRoutesImplicit = !enterpriseDesktop && modelGroupsAllowed && !effectiveRemoteHostId && !activePluginModel && !dlPluginEngine;
   /** 组里没有能用的模型时，说明里写用户原来选的那个模型的显示名。 */
   const localProvidersForGroupNoteRef = useRef<ReturnType<typeof useProviders>['providers']>([]);
   const keptModelNameForGroupNote = (agentKind: Parameters<typeof dbToMakerAgentKind>[0], providerId: string | null | undefined, model: string) =>
@@ -1894,13 +1891,14 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
     () =>
       resolveNewMakerDefaultTuple({
         enterprise: enterpriseDesktop,
+        preferredVendor: savedDraft.vendor,
         isModelEnabled,
         providers: localProviders,
         providersLoading: localProvidersLoading,
         availableAgents: availableVendors,
         availableAgentsLoaded,
       }),
-    [enterpriseDesktop, localProviders, localProvidersLoading, availableVendors, availableAgentsLoaded, defaultVisibilityVersion],
+    [enterpriseDesktop, savedDraft.vendor, localProviders, localProvidersLoading, availableVendors, availableAgentsLoaded, defaultVisibilityVersion],
   );
   useEffect(() => {
     // 远程主机 / device-link 的可用 Harness 与来源属于执行端，不能拿控制端本机登录态替它选。
@@ -1982,7 +1980,10 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
   );
   const draftLocalProvidersLoading =
     localProvidersLoading || (!!sshCodexDraftHostId && sshCodexDraft.status === 'loading');
-  const draftPreferredProviderId = chatPrefs.providerId;
+  const retainEnterpriseDraftSource = !enterpriseDesktop || !!localAlternate ||
+    savedDraft.defaultTupleSelectionCustomized || draft.modelChosenByVendor[draft.vendor] === true;
+  const draftPreferredProviderId = retainEnterpriseDraftSource || chatPrefs.providerId?.startsWith('aibert-enterprise-')
+    ? chatPrefs.providerId : null;
   const providers = catalogDeviceId ? deviceProviders : draftLocalProviders;
   /**
    * 远程 Agent 只能用运行 Agent 那台电脑开放了「允许被远程调用」的供应商(那台是最终裁决方,
@@ -2103,9 +2104,12 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
     (!usesDeviceCatalog && !effectiveRemoteHostId && savedDraft.defaultTupleSelectionCustomized);
   const autoCalibrationProviders = useMemo(() => {
     if (draftModelChosenByUser || draftPreferredProviderId) return calibrationProviders;
-    const healthy = calibrationProviders.filter((p) => !p.modelDiscoveryFailure);
-    return healthy.length > 0 ? healthy : calibrationProviders;
-  }, [calibrationProviders, draftModelChosenByUser, draftPreferredProviderId]);
+    const candidates = enterpriseDesktop
+      ? calibrationProviders.filter(provider => provider.id.startsWith('aibert-enterprise-'))
+      : calibrationProviders;
+    const healthy = candidates.filter(provider => !provider.modelDiscoveryFailure);
+    return healthy.length > 0 ? healthy : candidates;
+  }, [calibrationProviders, draftModelChosenByUser, draftPreferredProviderId, enterpriseDesktop]);
   /**
    * 目录在运行 Agent 的那台(同账号另一台电脑 / 分享来的供应商)时,草稿的模型必须存在于
    * **那份目录**里。
@@ -3289,7 +3293,7 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
       : false;
 
   const enterpriseHasNoModels = enterpriseDesktop && !localProvidersLoading && !localProvidersLoadFailed &&
-    !localProviders.some(provider => provider.connected && provider.models.codex?.length);
+    !localProviders.some(provider => provider.connected && Object.values(provider.models).some(models => models?.length));
   const localModelIssue = enterpriseHasNoModels ? 'enterpriseNoModels' : !usesDeviceCatalog && !effectiveRemoteHostId &&
     !activePluginEngine && !activePluginModel && !effectiveDisplayModelGroup &&
     (savedDraft.defaultTupleSelectionCustomized || localAlternate)
@@ -3990,12 +3994,12 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
   // (优先 cc),避免 tablist 卡在被隐藏段、且防止创建出注定 requireAgent 报错的会话。
   // 只在已加载可用性后收敛;fallback 一定可见,收敛一次即稳定(switchVendor 同值早返,不成环)。
   useEffect(() => {
-    if (!availableAgentsLoaded || localAlternate) return;
+    if (!availableAgentsLoaded || localAlternate || (enterpriseDesktop && savedDraft.defaultTupleSelectionCustomized)) return;
     fallbackUnavailableVendor(availableVendors, {
       // 直连 SSH 读到的仍是本机注册列表，短暂缺项时保留用户手选的引擎。
       differentCatalog: usesDeviceCatalog,
     });
-  }, [availableAgentsLoaded, availableVendors, usesDeviceCatalog, localAlternate]);
+  }, [availableAgentsLoaded, availableVendors, usesDeviceCatalog, localAlternate, enterpriseDesktop, savedDraft.defaultTupleSelectionCustomized]);
 
   // ─── 用户在 ChatInput 改 model/effort/permission 后,落进当前 vendor 的 prefs ──
   // 权限 / 计划模式不是默认模型 tuple：按界面 Harness 的槽写，但不改变 storage 中最新
@@ -8860,6 +8864,11 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
                   {!newGoalOpen && (localModelIssueText || (localAlternate && !localAlternate.agentDevice)) && (
                     <p role="status" className="mt-2 px-3 text-12 text-[var(--text-secondary)]">
                       {localModelIssueText ?? t('ccAgent.draft.savedModel.thisTaskOnly')}
+                      {enterpriseDesktop && localModelIssue === 'engine' && (
+                        <Link to="/settings?tab=about" className="ml-2 underline">
+                          {t('settings.tabs.about')}
+                        </Link>
+                      )}
                     </p>
                   )}
                   {!newGoalOpen && directoryRecoveryNotice}

@@ -1,3 +1,4 @@
+import { canUseAlbertPersonalSubscriptionRoute } from '../albertPersonalSource.js';
 /**
  * Desktop 端 anthropic-compat-proxy 生命周期管理 ——
  *
@@ -19,6 +20,7 @@
 // The proxy itself lives in anthropicCompatProxyHostCore.ts (shared with the Node Host).
 // This module builds the single Desktop instance. Its ports resolve the Desktop modules
 // when called, never when this module loads.
+import { getAlbertWorkspace, isAlbertWorkspaceRequired } from '../albertWorkspace.js';
 import type { RoutingTransform } from '@aibert/anthropic-compat-proxy';
 import { createAttachmentRecovery, createRequestSizeController } from './oversized-attachment-recovery.js';
 import { outboundFetch } from './outbound-fetch.desktop.js';
@@ -33,6 +35,8 @@ import { readSilentEncryptedRetrySettings } from './silent-encrypted-retry-store
 import { createAnthropicCompatProxyHost } from './anthropicCompatProxyHostCore.js';
 
 const desktopProxy = createAnthropicCompatProxyHost({
+  allowsEnterprisePersonalSubscription: canUseAlbertPersonalSubscriptionRoute,
+  enterpriseWorkspace: () => isAlbertWorkspaceRequired() ? getAlbertWorkspace() : undefined,
   createAttachmentRecovery: (...args) => createAttachmentRecovery(...args),
   createRequestSizeController: (...args) => createRequestSizeController(...args),
   outboundFetch: (...args) => outboundFetch(...args),

@@ -223,6 +223,7 @@ interface CodexImageGenerationLogParams {
 
 export interface CodexProxyHostPorts {
   diagnoseLocalResponsesLifecycle?: boolean;
+  allowsEnterprisePersonalSubscription?: (providerId: string) => boolean;
   enterpriseWorkspace?: () => import('../albertWorkspace.js').AlbertWorkspace | null | undefined;
   bearerKeyFromHeaders: typeof import('../model-access/gatewayKeyRejection.js').bearerKeyFromHeaders;
   reportCindyGatewayKeyRejected: typeof import('../model-access/gatewayKeyRejection.js').reportCindyGatewayKeyRejected;
@@ -3556,10 +3557,23 @@ function resolveCodexCustomProviderRoutingDecision(
         'Choose a model available to your signed-in enterprise account.');
       const sessionId = sessionIdFromHeaders(ctx.headers);
       const model = isPlainObject(body) && typeof body.model === 'string' ? body.model : '';
-      if (!enterprise?.apiKey || !sessionId || ctx.method !== 'POST' ||
+      if (!enterprise || !sessionId || guestSessionId || hasHostedSessionModelAccess(sessionId) || ctx.method !== 'POST' ||
           ctx.url.split('?', 1)[0] !== '/responses') return denied;
-      const provider = enterprise.providers.find(candidate => candidate.id === getSessionProvider(sessionId));
-      if (!provider?.models.codex?.some(candidate => candidate.id === model)) return denied;
+      const source = getSessionProvider(sessionId);
+      const provider = enterprise.providers.find(candidate => candidate.id === source);
+      if (!provider && source && !headerValue(ctx.headers, 'x-openai-subagent') &&
+          (frozenAuthInjection ?? getCodexProxyAuthInjection()) === 'oauth-bearer' &&
+          bearerKeyFromHeaders(ctx.headers) && ports.allowsEnterprisePersonalSubscription?.(source)) {
+        const selected = getActiveCatalog().providers.find(candidate => candidate.id === source);
+        if (!selected?.models.codex?.some(candidate => !candidate.disabled &&
+            candidate.id.replace(/^chatgpt\//, '') === model.replace(/^chatgpt\//, ''))) return denied;
+        return {
+          upstreamOverride: CODEX_OAUTH_UPSTREAM,
+          dispatchGenerationValid: () => sourceHostAlive() && ports.enterpriseWorkspace?.() === enterprise &&
+            getSessionProvider(sessionId) === source && ports.allowsEnterprisePersonalSubscription?.(source) === true,
+        };
+      }
+      if (!enterprise.apiKey || !provider?.models.codex?.some(candidate => candidate.id === model && !candidate.disabled)) return denied;
       const routing = providerRoutingForModel(provider, 'codex', model);
       if (!routing || routing.disabled || routing.upstream !== enterprise.origin + '/v1') return denied;
       const valid = () => sourceHostAlive() && ports.enterpriseWorkspace?.() === enterprise &&

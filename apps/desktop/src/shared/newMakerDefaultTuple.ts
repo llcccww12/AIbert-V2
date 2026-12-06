@@ -251,14 +251,21 @@ export function resolveNewMakerDefaultTuples(args: {
 
 /** The first candidate remains the ordinary new-task default. */
 export function resolveNewMakerDefaultTuple(
-  args: Parameters<typeof resolveNewMakerDefaultTuples>[0] & { enterprise?: boolean },
+  args: Parameters<typeof resolveNewMakerDefaultTuples>[0] & { enterprise?: boolean; preferredVendor?: MakerVendor },
 ): NewMakerDefaultTuple | null {
   if (args.enterprise) {
-    if (args.providersLoading || !args.availableAgentsLoaded || !args.availableAgents.has('codex')) return null;
-    for (const provider of connectedProvidersForAgent([...args.providers], 'codex')) {
-      if (provider.source !== 'organization' || !isAvailableDefaultProvider(provider)) continue;
-      const model = matchingModel(provider, 'codex', [], 'other', args.isModelEnabled);
-      if (model) return { vendor: 'codex', providerId: provider.id, model: model.id, effort: tupleEffort(model) };
+    if (args.providersLoading || !args.availableAgentsLoaded) return null;
+    const agents: AgentKind[] = ['codex', 'claude-code', 'pi'];
+    const preferred = agents.find(agent => vendorForAgent(agent) === args.preferredVendor);
+    const order = preferred ? [preferred, ...agents.filter(agent => agent !== preferred)] : agents;
+    for (const agent of order) {
+      const vendor = vendorForAgent(agent);
+      if (!args.availableAgents.has(vendor)) continue;
+      for (const provider of connectedProvidersForAgent([...args.providers], agent)) {
+        if (provider.source !== 'organization' || !isAvailableDefaultProvider(provider)) continue;
+        const model = matchingModel(provider, agent, [], 'other', args.isModelEnabled);
+        if (model) return { vendor, providerId: provider.id, model: model.id, effort: tupleEffort(model) };
+      }
     }
     return null;
   }

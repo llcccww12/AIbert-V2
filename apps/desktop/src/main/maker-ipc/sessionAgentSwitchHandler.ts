@@ -265,6 +265,7 @@ export interface AgentSwitchSessionRow {
 const AGENT_DEVICE_ID_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 export interface MakerSessionAgentSwitchHandlerDeps {
+  requireEnterpriseTaskModel?: typeof import('../albertTaskModel.js').requireAlbertTaskModel;
   /**
    * 任务要换到供应商组那一项(组所在电脑上那个建了组的供应商)时，由组按它的状态选一台能用的电脑
    * (docs/product-rules/provider-groups.md §6)：返回选中那台的位置；不是组那一项或组读不到返回 null(照用户选的位置)；
@@ -1147,6 +1148,15 @@ export async function performSessionAgentSwitch(
   if (!row || row.status === 'deleted') {
     throwIpcError('NOT_FOUND', `Session ${sessionId} not found`);
   }
+  const enterpriseProvider = await deps.requireEnterpriseTaskModel?.({
+    agentKind: targetAgentKind,
+    model,
+    providerId: normalizedProviderId,
+    remoteHostId: row.remoteHostId,
+    agentDeviceId: requestedAgentDeviceId === undefined ? row.agentDeviceId : requestedAgentDeviceId,
+  });
+  if (enterpriseProvider) normalizedProviderId = enterpriseProvider;
+  throwIfAgentSwitchAborted(signal);
   if (params.runtimeSource === 'agent' && row.status === 'archived') {
     throwIpcError('UNSUPPORTED_CAPABILITY', 'archived task cannot change harness');
   }

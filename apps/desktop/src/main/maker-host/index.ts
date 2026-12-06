@@ -198,7 +198,8 @@ import {
 } from './session-storage.js';
 import { desktopMakerLogger } from './logger-adapter.js';
 import { guardedOutboundFetch } from './outbound-fetch.desktop.js';
-import { isAlbertWorkspaceRequired, requireAlbertTaskModel } from '../albertWorkspace.js';
+import { isAlbertWorkspaceRequired } from '../albertWorkspace.js';
+import { requireAlbertTaskModel } from '../albertTaskModel.js';
 import { captureCodexLocalAuthPolicy, resolveConnectedDefaultProviderIdForModel } from './provider-route.js';
 import { resolveSessionCcDebugFile, trackSessionCcDebugFile } from '../logger.js';
 import { resetProviderModelAutoRefreshCooldowns } from './provider-model-auto-refresh.js';
@@ -2116,10 +2117,6 @@ export function getMaker(): Maker {
         routedAccount: readModelGroupRoutedAccount,
       }),
     };
-    if (isAlbertWorkspaceRequired()) {
-      delete makerAgents['claude-code'];
-      makerAgents.codex = codexAgent;
-    }
     attachAgentsToMakerMemory(makerMemoryManager, makerAgents);
     if (makerMemoryManager.isEnabled()) {
       void makerMemoryManager.enable();
@@ -2517,7 +2514,7 @@ export function getMaker(): Maker {
         return getRemoteAgentProxyEnv(remoteHost);
       },
     });
-    const piAgent = isAlbertWorkspaceRequired() ? null : buildPiAgentForDesktop();
+    const piAgent = buildPiAgentForDesktop();
     if (piAgent) makerAgents.pi = withSubscriptionAccounts(piAgent, {
       getState: desktopPiAuthAdapter.getState, preparePool: prepareLegacyOpenAiPool,
       routedAccount: readModelGroupRoutedAccount,
@@ -2677,7 +2674,7 @@ export function getMaker(): Maker {
             agentKind: session.agentKind, model: session.model, providerId: getSessionProvider(session.id),
             remoteHostId: session.remoteHostId, agentDeviceId: session.agentDeviceId,
           });
-          assertEnterpriseModel();
+          await assertEnterpriseModel();
           // 所有入口（桌面、IM turnRunner、自动化、Orca 等）的本机 ACP 发送共用此边界，
           // 确保受管 worktree 后台 full checkout 完成后再派发 session/prompt；
           // 远程/共享 ACP（agentDeviceId 非空）延后到 RemoteExecutor 首个工作树工具前等待。
@@ -2685,10 +2682,10 @@ export function getMaker(): Maker {
             await WorktreeManager.ensureBackgroundCheckoutReady(session.id, signal);
           }
           await applyProjectDirectoriesForTurn(session);
-          assertEnterpriseModel();
+          await assertEnterpriseModel();
         },
         prepareStartOptions: async (sessionId, opts) => {
-          const enterpriseProvider = requireAlbertTaskModel(opts);
+          const enterpriseProvider = await requireAlbertTaskModel(opts);
           if (enterpriseProvider) opts.providerId = enterpriseProvider;
           pendingBotRuntimeSnapshots.delete(sessionId);
           // Agent 在另一台电脑上运行的任务：所有入口(界面、定时任务、IM、协同等)恢复时都以任务
@@ -2705,7 +2702,7 @@ export function getMaker(): Maker {
               });
             }
           }
-          requireAlbertTaskModel(opts);
+          await requireAlbertTaskModel(opts);
           // Plugin engines bring their own models and sign-in; Cindy account providers are not involved.
           const providerReady = enterpriseProvider || opts.agentKind === 'acp' || await ensureCurrentAccountProviderReadiness();
           if (!providerReady) {
@@ -2839,7 +2836,7 @@ export function getMaker(): Maker {
           applyBotRuntimeToolPolicy(createOpts, botRuntimeSnapshot,
             getPluginRegistry().getDisabledRuntimePluginIds(opts.workingDir),
             _mcpProviders[companionToolAgentKind(createOpts.agentKind)] ?? []);
-          requireAlbertTaskModel(opts);
+          await requireAlbertTaskModel(opts);
         },
         onBeforeStart: async ({ agentKind, workingDir, remoteHostId }) => {
           // 延迟记忆重启 pending 时,本地 Codex 新会话加入 shared host 前先尝试
@@ -3001,7 +2998,7 @@ export function getMaker(): Maker {
       });
     };
     _registerPiAgent = () => {
-      if (isAlbertWorkspaceRequired() || !_maker || _maker.listAvailableAgents().includes('pi')) return false;
+      if (!_maker || _maker.listAvailableAgents().includes('pi')) return false;
       const next = buildPiAgentForDesktop();
       if (!next) return false;
       const registered = _maker.registerAgent('pi', withSubscriptionAccounts(next, {

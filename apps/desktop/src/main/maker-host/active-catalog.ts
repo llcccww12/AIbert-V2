@@ -1,4 +1,5 @@
-import { isAlbertWorkspaceRequired, getAlbertWorkspaceCatalog, getAlbertWorkspaceRevision } from '../albertWorkspace.js';
+import { getAlbertModelCatalog } from '../albertModelCatalog.js';
+import { isAlbertWorkspaceRequired, getAlbertWorkspaceRevision } from '../albertWorkspace.js';
 import type { ModelImageInputCatalogModel } from '../../shared/modelImageInputOverride.js';
 import { effectiveGatewayModelCost } from '../../shared/modelPriceQuote.js';
 import { projectCurrentModelSources } from './model-source-snapshots.js';
@@ -2069,7 +2070,10 @@ export function getActiveLocalModelCatalog() {
  * (安全兜底,绝不抛)。消费方(路由 / 标题 / 能力派生 / 注册表)统一走这里。
  */
 export function getActiveCatalog(): Catalog {
-  if (isAlbertWorkspaceRequired()) return getAlbertWorkspaceCatalog();
+  return isAlbertWorkspaceRequired() ? getAlbertModelCatalog(getLocalModelCatalog) : getLocalModelCatalog();
+}
+
+function getLocalModelCatalog(): Catalog {
   if (!merged) {
     const catalog = computeMerged();
     merged = { ...catalog, providers: catalog.providers.map(projectCurrentModelSources) };

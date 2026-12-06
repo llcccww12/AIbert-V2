@@ -112,6 +112,10 @@ import {
 } from './model-discovery/xai.js';
 import { createProviderService, type ProviderService } from './provider-service.js';
 import { readModelDisableOverrides, setProviderDisabled } from './model-disable-store.js';
+import { getCachedBinaryStatus } from '../agent-binaries/index.js';
+import { allowsAlbertPersonalSubscriptions, refreshAlbertPersonalSubscriptionPolicy } from '../albertSubscriptionPolicy.js';
+import { isAlbertPersonalSubscriptionSource, projectAlbertPersonalSubscriptionSource } from '../albertPersonalSource.js';
+import { getAlbertModelCatalog, setAlbertPersonalCatalogProjection } from '../albertModelCatalog.js';
 import { getAlbertWorkspace, isAlbertWorkspaceRequired, readAlbertModelKey } from '../albertWorkspace.js';
 import { listCustomProvidersWithSecureHeaders } from './custom-provider-header-secrets.js';
 import { updateCustomProviderIfUnchanged } from './custom-provider-store.js';
@@ -327,10 +331,15 @@ function handleProviderSecretsCleared(): void {
  * 调用点：bootstrap-electron 的 registerMakerIpcsAfterSplash，第一次 getMaker() 构造之前。
  */
 export function ensureActiveCatalogLoaded(): Promise<Catalog> {
+  setAlbertPersonalCatalogProjection(readLocalCatalog => {
+    if (!allowsAlbertPersonalSubscriptions()) return;
+    const catalog = readLocalCatalog();
+    return { ...catalog, providers: catalog.providers.flatMap(projectAlbertPersonalSubscriptionSource) };
+  });
   // 接通自定义供应商密钥读取器（idempotent）：provider-route 用 setter 注入避免触电，
   // 这里在路由发生前（splash 早于任何 turn）把真实 safeStorage 读取接进去。
   setCustomProviderKeyReader((id, agent) => isAlbertWorkspaceRequired()
-    ? agent === 'codex' ? readAlbertModelKey(id) : null
+    ? readAlbertModelKey(id)
     : readCustomProviderKey(id, agent));
   setCustomProviderHeaderReader(readCustomProviderHeaders);
   setProviderOAuthTokenReader((providerId, agent, options) => {
@@ -883,7 +892,7 @@ function notifyNativeProviderClaimed(): void {
 
 let singleton: ProviderService | null = null;
 const enterpriseProviders = createProviderService({
-  getCatalog: getActiveCatalog,
+  getCatalog: getAlbertModelCatalog,
   connection: { xd: () => false, openai: () => false, anthropic: () => false, xai: () => false },
   customApiKeyConnected: provider => Boolean(readAlbertModelKey(provider.id)),
 });
@@ -947,10 +956,31 @@ export function getDesktopProviderService(options: { allowSideEffects?: boolean 
     async listProviders(opts) {
       const workspace = getAlbertWorkspace();
       if (!workspace) return [];
-      const list = await enterpriseProviders.listProviders({ ...opts, catalog: undefined, getCatalog: undefined });
-      return getAlbertWorkspace() === workspace ? list : [];
+      const enterprise = await enterpriseProviders.listProviders({ ...opts, catalog: undefined, getCatalog: undefined });
+      const allowed = opts?.snapshotOnly ? allowsAlbertPersonalSubscriptions() : await refreshAlbertPersonalSubscriptionPolicy();
+      const personal = allowed && getAlbertWorkspace() === workspace
+        ? (await getOrdinaryDesktopProviderService({ allowSideEffects: false }).listProviders({
+          ...opts,
+          allowSideEffects: false,
+          includeMediaReadiness: false,
+          catalog: undefined,
+          getCatalog: () => {
+            const catalog = getActiveCatalog();
+            return { ...catalog, providers: catalog.providers.filter(isAlbertPersonalSubscriptionSource) };
+          },
+        })).filter(provider => provider.connected).flatMap(projectAlbertPersonalSubscriptionSource)
+        : [];
+      if (getAlbertWorkspace() !== workspace) return [];
+      const ready = new Set((['codex', 'claude-code', 'pi'] as const)
+        .filter(agent => getCachedBinaryStatus(agent).binaryReady));
+      const visible = [...enterprise, ...(allowsAlbertPersonalSubscriptions() ? personal : [])];
+      return visible.map(provider => ({ ...provider, agents: provider.agents.filter(agent => ready.has(agent)) }));
     },
   };
+  return getOrdinaryDesktopProviderService(options);
+}
+
+function getOrdinaryDesktopProviderService(options: { allowSideEffects?: boolean }): ProviderService {
   setGuestProviderModelCatalogReader(getDesktopProviderModelAccessCatalog);
   const authState = getAuthState();
   const ownerId = getActiveAppSession().dataOwnerId;

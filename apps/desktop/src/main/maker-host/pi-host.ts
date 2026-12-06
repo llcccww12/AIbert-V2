@@ -1,8 +1,10 @@
+import { getAlbertWorkspace, isAlbertWorkspaceRequired, readAlbertModelKey } from '../albertWorkspace.js';
+import { projectAlbertModelProviders } from '../albertModelCatalog.js';
 import { createPiAuthAdapter } from './pi-auth.js';
 import { hasProxyEnvConfig } from '@aibert/anthropic-compat-proxy';
 import { ensureCliProxyBridge } from './cli-proxy-bridge.js';
 import { resolveDesktopOutboundProxy } from './outbound-proxy-resolver.js';
-import { piNativeKeyEnvVar, wireProtocolToPiApi, resolvePiBundledModelById, urlOrigin, officialPiRouteMatches, piModelCatalog, anthropicRootForV1Endpoint, type PiCatalogModel } from './pi-native-catalog.js';
+import { piSubscriptionHeaders, piNativeKeyEnvVar, wireProtocolToPiApi, resolvePiBundledModelById, urlOrigin, officialPiRouteMatches, piModelCatalog, anthropicRootForV1Endpoint, type PiCatalogModel } from './pi-native-catalog.js';
 export { buildPiNativeProvidersFromConfigs, type PiBundledModelCatalog, type PiBundledModelInfo, piNativeKeyEnvVar, resolvePiBundledModelById } from './pi-native-catalog.js';
 import { listCindyManagedSkills } from './managed-skills.js';
 import { scanLocalCustomizations } from '../skillhub/customizationScanHost';
@@ -46,6 +48,7 @@ import type {
   AgentRuntimeConfig,
   AuthAdapterOptions,
   PiMcpServerRef,
+  PiNativeProviderSpec,
 } from '@aibert/maker-core';
 import {
   resolvePiModelRoute,
@@ -109,6 +112,7 @@ import {
 } from './pi-package-store.js';
 import { mutateAuthorizedPiManagedPackage } from './pi-managed-package-mutation.js';
 import {
+  buildPiSubscriptionNativeProviders,
   createPiNativeProviderResolver,
   createPiSubscriptionConnectionReader,
   resolvePiCindyGatewayModelApi,
@@ -191,9 +195,44 @@ export async function buildXaiPiNativeProvider(
 }
 
 export async function resolvePiNativeProviders(
-  ...args: Parameters<typeof piNativeProviderResolver.resolvePiNativeProviders>
+  ctx: Parameters<typeof piNativeProviderResolver.resolvePiNativeProviders>[0],
 ): ReturnType<typeof piNativeProviderResolver.resolvePiNativeProviders> {
-  return piNativeProviderResolver.resolvePiNativeProviders(...args);
+  if (!isAlbertWorkspaceRequired()) return piNativeProviderResolver.resolvePiNativeProviders(ctx);
+  const enterprise = getAlbertWorkspace();
+  if (!enterprise || ctx.remoteHostId) return { providers: [], env: {} };
+  if (!isAnthropicCompatProxyHandleReady() && ctx.purpose !== 'preview') await ensureAnthropicCompatProxyReady();
+  if (!isAnthropicCompatProxyHandleReady() || getAlbertWorkspace() !== enterprise) {
+    if (ctx.purpose === 'preview') return { providers: [], env: {} };
+    throw new Error('The enterprise model requires the local model proxy.');
+  }
+  const endpoint = getClaudeEndpoint();
+  const baseUrl = endpoint.replace(/\/+$/, '') + '/v1';
+  const subscriptions = buildPiSubscriptionNativeProviders(getDesktopProviderModelAccessCatalog(), endpoint);
+  const enterpriseProviders = !enterprise.apiKey ? [] : projectAlbertModelProviders(enterprise.providers)
+    .flatMap<PiNativeProviderSpec>(provider => {
+      const runtime = provider.routing.pi;
+      if (!runtime || !provider.models.pi?.length) return [];
+      return [{
+        id: provider.id,
+        name: provider.name,
+        baseUrl,
+        api: 'openai-responses',
+        apiKeyEnvVar: 'CINDY_PI_API_KEY',
+        headers: piSubscriptionHeaders(provider.id),
+        models: provider.models.pi.map(model => ({
+          id: model.id,
+          name: model.name,
+          api: (model.route?.wireProtocol ?? runtime.wireProtocol) === 'openai-chat' ? 'openai-completions' : 'openai-responses',
+          contextWindow: model.contextWindow,
+          ...(model.maxOutput ? { maxTokens: model.maxOutput } : {}),
+          input: model.supportsImageInput ? ['text', 'image'] : ['text'],
+        })),
+      }];
+    });
+  return {
+    providers: [...enterpriseProviders, ...subscriptions.providers],
+    env: { ...subscriptions.env, CINDY_PI_API_KEY: 'cindy-pi-provider-auth-placeholder' },
+  };
 }
 
 // ── AuthAdapter(XD 网关 key)─────────────────────────────────────────────────
@@ -285,7 +324,14 @@ export function buildPiAgent(opts: BuildPiAgentOpts): PiAgent | null {
     getManagedSkills: listCindyManagedSkills,
     scanLocalCustomizations,
     ...createPiModelResolvers({ getCatalog: getActiveCatalog, resolveContextProviderId: resolveModelContextProviderId }),
-    auth: desktopPiAuthAdapter,
+    auth: {
+      getState: options => options?.providerId && readAlbertModelKey(options.providerId)
+        ? Promise.resolve({ authenticated: true, authSource: 'api-key' }) : desktopPiAuthAdapter.getState(options),
+      getAuthEnv: options => options?.providerId && readAlbertModelKey(options.providerId)
+        ? Promise.resolve({ CINDY_PI_API_KEY: 'cindy-pi-provider-auth-placeholder' }) : desktopPiAuthAdapter.getAuthEnv(options),
+      triggerLogin: () => desktopPiAuthAdapter.triggerLogin(),
+      logout: () => desktopPiAuthAdapter.logout(),
+    },
     runtimeConfig: buildDesktopPiRuntimeConfig(),
     get binaryPath() { return resolvePiBinaryPath() ?? binaryPath; },
     logger: opts.logger,

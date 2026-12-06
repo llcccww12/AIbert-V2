@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { getPluginToolUi } from '@aibert/plugin-protocol';
 import { runInNewContext } from 'node:vm';
 /**
@@ -1976,7 +1977,7 @@ describe('FORGE_GUIDE', () => {
     expect(FORGE_GUIDE).toContain(
       'Desktop 信任来源已经完成的版本选择，不再按 `minHostVersion` 追加筛选或确认弹窗',
     );
-    expect(FORGE_GUIDE).toContain('用到新能力时，填开发测试所用的 Cindy 版本');
+    expect(FORGE_GUIDE).toContain(`用到新能力时，填开发测试所用的 ${BRAND_NAME} 版本`);
 
     const manualSection = FORGE_GUIDE.slice(
       FORGE_GUIDE.indexOf('## 3.6 manual:按需披露复杂工作流与分层资料'),
@@ -2253,7 +2254,7 @@ describe('FORGE_GUIDE', () => {
       'ghost_forge_install',
       'cindy-signatures.json',
       '发布者签名',
-      'Cindy 审核签名',
+      `${BRAND_NAME} 审核签名`,
       '不要让 Agent 读取、生成或回显正式私钥',
       '/preview/',
       'settingsHtml',
@@ -2318,24 +2319,18 @@ describe('FORGE_GUIDE', () => {
       '`mainView.icon`',
       '`puzzle`、`globe`、`code`、`folder`、`database`、`chart-column`',
       '只控制主视图的左侧导航入口',
-      // 2026-07-28 图标与官方仓门禁(#809):§1/§2 的 icon 字段说明、
-      // §8.1 官方插件仓的四语言 locale 与 assets/icon.png 惯例。
+      // 图标约束、私有市场上架权限和可用的范例与源码指引。
       '"icon": "assets/icon.png"',
       '不收 svg',
-      '发布到官方插件仓的额外门禁',
-      'makecindy/cindy-official-plugins',
-      '四语言 locale 缺一不可',
-      // 2026-08-19 范例与源码指引:§1 补官方插件仓 URL(真实完整范例)与
-      // 主仓地址(插件基座,apps/desktop/src/main/plugin-runtime/),并写死边界
-      // ——API 契约一律以手册为准,main 分支可能与用户安装版本不一致。
-      'github.com/makecindy/cindy-official-plugins',
-      // 范例判据是"含 ghost.json 的一级目录",不是"每个一级目录"——
-      // 仓库根还有 .tests/docs 等基础设施目录(PR #3023 review)。
-      '每个**含 ghost.json 的',
-      '不是插件',
+      `发布到 ${BRAND_NAME} 私有插件市场`,
+      '插件清单中的作者和权限声明都不赋予上架资格',
+      '已登录的企业管理员',
+      `管理员在目标 ${BRAND_NAME} 管理台「资源管理 → 插件市场」上传并核对预览`,
+      '私有部署的发布入口是企业管理台',
+      '[交互页面示例](examples/interactive-pages/README.md)',
       'apps/desktop/src/main/plugin-runtime/',
-      'API 契约一律以本手册为准',
-      'github.com/makecindy/cindy',
+      `插件调用以目标 ${BRAND_NAME} 版本和本手册声明的 API 为准`,
+      `客户端源码使用部署方提供的 ${BRAND_NAME} 仓库或对应构建的源码副本`,
       // 2026-07-29 寄存通道(#784):§2 的 media 类目 + §4.0.1 章节,
       // 以及 §6 沙箱红线里"改图只认名下媒体"的口径更新。
       "kind: 'deposit_media'",
@@ -2389,7 +2384,7 @@ describe('FORGE_GUIDE', () => {
       'icon',
       '聊天模型解耦',
       '不要因为用户正在使用 GLM',
-      'Create a polished square app icon for a Cindy plugin named "{{name}}"',
+      `Create a polished square app icon for a ${BRAND_NAME} plugin named "{{name}}"`,
       'Purpose: {{one-sentence purpose}}',
       'No text, letters, numbers',
       'Output a 1024×1024 PNG',

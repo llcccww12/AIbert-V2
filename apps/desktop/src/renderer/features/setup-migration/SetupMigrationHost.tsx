@@ -6,6 +6,7 @@
  *   session restored at startup is not a sign-in and never opens it;
  * - renders the setup dialog wherever it was opened from.
  */
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { useEffect, useRef } from 'react';
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -38,7 +39,8 @@ async function legacyMigrationSettled(stillWanted: () => boolean): Promise<void>
 }
 
 export function SetupMigrationHost() {
-  const { mode, dataOwnerId, isAuthenticated, isInitializing } = useAuth();
+  const { mode, dataOwnerId, isAuthenticated, isInitializing, albertProfile } = useAuth();
+  const enterpriseDesktop = ALBERT_DESKTOP_BRAND && import.meta.env.VITE_ALBERT_ENTERPRISE === '1' && !!albertProfile;
   // An account, or local mode: both are a person starting to use this computer.
   const signedInOwner =
     !isInitializing && ((mode === 'cloud' && isAuthenticated) || mode === 'local') ? dataOwnerId : null;
@@ -69,7 +71,7 @@ export function SetupMigrationHost() {
   }, []);
 
   useEffect(() => {
-    if (isInitializing) return;
+    if (isInitializing || enterpriseDesktop) return;
     if (!startupSeen.current) {
       startupSeen.current = true;
       // Restored at startup: this account signed in on this computer before.
@@ -97,7 +99,7 @@ export function SetupMigrationHost() {
       })();
     }, SIGN_IN_SETTLE_MS);
     return () => window.clearTimeout(timer);
-  }, [isInitializing, signedInOwner]);
+  }, [enterpriseDesktop, isInitializing, signedInOwner]);
 
   return (
     <>

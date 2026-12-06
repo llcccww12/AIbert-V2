@@ -39,6 +39,7 @@ vi.mock('@/lib/scrollbarAutoHide', () => ({ flashScrollbar: () => {} }));
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
   act(() => closeSetupMigration());
   closeFirstRunGuide();
   cleanup();
@@ -315,6 +316,22 @@ it('stays quiet for a session restored at startup, while keeping the preferences
   expect(setupMigration.firstRunGuide).not.toHaveBeenCalled();
   expect(getFirstRunGuideState().open).toBe(false);
   expect(setupMigration.host.ready).toHaveBeenCalledTimes(2);
+});
+
+// Component regression through SetupMigrationHost: an enterprise sign-in must leave the
+// workspace visible instead of opening the personal provider guide. Personal sign-in and
+// startup restoration below do not cover this build with an authenticated Albert profile.
+it('skips the personal get-started guide after an enterprise sign-in', async () => {
+  vi.stubEnv('VITE_ALBERT_ENTERPRISE', '1');
+  const { setupMigration } = installApi();
+  vi.useFakeTimers();
+  auth.current = signedOut;
+  const view = render(<SetupMigrationHost />);
+  auth.current = { ...signedIn, albertProfile: { serverOrigin: 'https://enterprise.example' } };
+  view.rerender(<SetupMigrationHost />);
+  await act(async () => { await vi.advanceTimersByTimeAsync(7000); });
+  expect(getFirstRunGuideState().open).toBe(false);
+  expect(setupMigration.firstRunGuide).not.toHaveBeenCalled();
 });
 
 it('opens the get-started guide once after a sign-in, on the path Main decided', async () => {

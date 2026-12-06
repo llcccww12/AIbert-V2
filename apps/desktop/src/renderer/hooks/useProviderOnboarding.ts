@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { sortPresetsForRegion } from '@aibert/model-providers';
 import type { ProviderPreset, ProviderView } from '@aibert/model-providers';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useProviders } from '@/hooks/useProviders';
@@ -96,7 +97,8 @@ interface UseProviderOnboardingOptions {
 export function useProviderOnboarding(
   options?: UseProviderOnboardingOptions,
 ): UseProviderOnboardingReturn {
-  const { mode } = useAuth();
+  const { mode, albertProfile } = useAuth();
+  const enterpriseDesktop = ALBERT_DESKTOP_BRAND && import.meta.env.VITE_ALBERT_ENTERPRISE === '1' && !!albertProfile;
   const { providers, loading } = useProviders();
 
   const dismissed = useSyncExternalStore(
@@ -111,7 +113,8 @@ export function useProviderOnboarding(
     if (!loading && hasAnyConnected) resetProviderOnboardingDismissal();
   }, [loading, hasAnyConnected]);
 
-  const visible = !options?.remote && !loading && !hasAnyConnected && (options?.dismissible === false || !dismissed);
+  const visible = !enterpriseDesktop && !options?.remote && !loading && !hasAnyConnected &&
+    (options?.dismissible === false || !dismissed);
 
   const xdProvider = useMemo(() => providers.find((p) => p.id === 'xd'), [providers]);
 

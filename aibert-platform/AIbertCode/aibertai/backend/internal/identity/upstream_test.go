@@ -139,7 +139,7 @@ func TestOIDCEmailBinding(t *testing.T) {
 			if err != nil || again.ID != owner.ID || again.Role != role || again.Email != owner.Email {
 				t.Fatalf("未复用同邮箱账号: user=%+v err=%v", again, err)
 			}
-			if _, err := s.updateUser(t.Context(), owner.ID, owner.Name, role, "disabled", ""); err != nil {
+			if _, err := s.updateUser(t.Context(), owner.ID, owner.Name, role, "disabled", nil); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := s.upsertIdentity(t.Context(), profile, false, false); !errors.Is(err, ErrUserDisabled) {

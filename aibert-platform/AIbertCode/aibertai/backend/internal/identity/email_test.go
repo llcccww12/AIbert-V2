@@ -274,7 +274,7 @@ func TestEmailAutoRegistration(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if _, err := s.updateUser(t.Context(), existing.ID, existing.Name, existing.Role, test.existingStatus, ""); err != nil {
+				if _, err := s.updateUser(t.Context(), existing.ID, existing.Name, existing.Role, test.existingStatus, nil); err != nil {
 					t.Fatal(err)
 				}
 			}

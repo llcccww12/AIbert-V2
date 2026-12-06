@@ -103,7 +103,7 @@ func (s *Service) RequireAgent(next http.Handler) http.Handler {
 			writeError(r.Context(), w, http.StatusServiceUnavailable, "service_unavailable", "认证服务暂不可用")
 			return
 		}
-		user := User{ID: row.ID, Name: row.Name, Email: row.Email, AvatarURL: row.AvatarUrl, Role: row.Role, Status: row.Status, JoinedAt: row.JoinedAt, LastLoginAt: row.LastLoginAt}
+		user := User{ID: row.ID, Name: row.Name, Email: row.Email, AvatarURL: row.AvatarUrl, Role: row.Role, Status: row.Status, JoinedAt: row.JoinedAt, LastLoginAt: row.LastLoginAt, AllowPersonalSubscriptions: &row.AllowPersonalSubscriptions}
 		logging.Bind(r.Context(), slog.String("user_id", row.ID))
 		ctx = context.WithValue(r.Context(), userContextKey{}, user)
 		ctx = context.WithValue(ctx, credentialKey{}, AccessCredential{UserID: row.ID, Reference: reference, ExpiresAt: row.AccessExpiresAt})

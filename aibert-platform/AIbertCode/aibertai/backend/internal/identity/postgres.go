@@ -1,10 +1,10 @@
 package identity
 
 import (
+	"aibertai.local/backend/logging"
 	"context"
 	"errors"
 	"fmt"
-	"aibertai.local/backend/logging"
 	"log/slog"
 	"time"
 
@@ -205,7 +205,7 @@ func (s *Service) listUsers(ctx context.Context) ([]User, error) {
 
 	users := make([]User, 0)
 	for _, row := range rows {
-		user := User{ID: row.ID, Name: row.Name, Email: row.Email, AvatarURL: row.AvatarUrl, Role: row.Role, Status: row.Status, JoinedAt: row.JoinedAt, LastLoginAt: row.LastLoginAt}
+		user := User{ID: row.ID, Name: row.Name, Email: row.Email, AvatarURL: row.AvatarUrl, Role: row.Role, Status: row.Status, JoinedAt: row.JoinedAt, LastLoginAt: row.LastLoginAt, AllowPersonalSubscriptions: &row.AllowPersonalSubscriptions}
 		users = append(users, user)
 	}
 	return users, nil
@@ -217,10 +217,15 @@ func (s *Service) userByID(ctx context.Context, id string) (User, error) {
 
 func readProfileUser(ctx context.Context, q *sqlc.Queries, id string) (User, error) {
 	row, queryErr := q.GetUser(ctx, id)
-	return User{ID: row.ID, Name: row.Name, Email: row.Email, AvatarURL: row.AvatarUrl, Role: row.Role, Status: row.Status, JoinedAt: row.JoinedAt, LastLoginAt: row.LastLoginAt}, queryErr
+	return User{ID: row.ID, Name: row.Name, Email: row.Email, AvatarURL: row.AvatarUrl, Role: row.Role, Status: row.Status, JoinedAt: row.JoinedAt, LastLoginAt: row.LastLoginAt, AllowPersonalSubscriptions: &row.AllowPersonalSubscriptions}, queryErr
 }
 
-func (s *Service) updateUser(ctx context.Context, id, name, role, status, passwordHash string) (User, error) {
+func (s *Service) setPersonalSubscriptions(ctx context.Context, id string, allowed bool) (User, error) {
+	row, err := sqlc.New(s.db).SetPersonalSubscriptions(ctx, sqlc.SetPersonalSubscriptionsParams{ID: id, Allowed: allowed})
+	return User{ID: row.ID, Name: row.Name, Email: row.Email, AvatarURL: row.AvatarUrl, Role: row.Role, Status: row.Status, JoinedAt: row.JoinedAt, LastLoginAt: row.LastLoginAt, AllowPersonalSubscriptions: &row.AllowPersonalSubscriptions}, err
+}
+
+func (s *Service) updateUser(ctx context.Context, id, name, role, status string, allowPersonalSubscriptions *bool) (User, error) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return User{}, err
@@ -235,14 +240,20 @@ func (s *Service) updateUser(ctx context.Context, id, name, role, status, passwo
 			return User{}, err
 		}
 	}
-	result, err := s.writer.UpdateUser(ctx, tx, member.UpdateUser{ID: id, Name: name, Role: role, Status: status, PasswordHash: passwordHash})
+	result, err := s.writer.UpdateUser(ctx, tx, member.UpdateUser{ID: id, Name: name, Role: role, Status: status})
 	if errors.Is(err, pgx.ErrNoRows) {
 		return User{}, ErrNotFound
 	}
 	if err != nil {
 		return User{}, err
 	}
-	user, err := readProfileUser(ctx, sqlc.New(tx), result.ID)
+	q := sqlc.New(tx)
+	if allowPersonalSubscriptions != nil {
+		if _, err := q.SetPersonalSubscriptions(ctx, sqlc.SetPersonalSubscriptionsParams{ID: result.ID, Allowed: *allowPersonalSubscriptions}); err != nil {
+			return User{}, err
+		}
+	}
+	user, err := readProfileUser(ctx, q, result.ID)
 	if err != nil {
 		return User{}, err
 	}

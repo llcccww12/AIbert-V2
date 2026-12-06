@@ -830,6 +830,7 @@ export const deDE = {
       groupsDescription:
         "Organisieren Sie Mitglieder in Gruppen und verwalten Sie Zugriffsrechte.",
       membersTitle: "Mitglieder",
+      allowPersonalSubscriptions: "Persönliche Abonnements erlauben",
       memberActions: "Aktionen für {{member}}",
       viewDetails: "Details anzeigen",
       confirmMemberAction:

@@ -58,7 +58,7 @@ func TestLoginRoles(t *testing.T) {
 				if account.promote {
 					role = "admin"
 				}
-				if _, err := s.updateUser(t.Context(), user.ID, user.Name, role, account.status, ""); err != nil {
+				if _, err := s.updateUser(t.Context(), user.ID, user.Name, role, account.status, nil); err != nil {
 					t.Fatal(err)
 				}
 				want := http.StatusOK

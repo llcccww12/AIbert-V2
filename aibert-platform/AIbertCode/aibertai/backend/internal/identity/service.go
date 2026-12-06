@@ -47,14 +47,15 @@ var Clients = map[string]Client{
 }
 
 type User struct {
-	ID          string     `json:"id"`
-	Name        string     `json:"name"`
-	Email       string     `json:"email"`
-	AvatarURL   string     `json:"avatar_url,omitempty"`
-	Role        string     `json:"role"`
-	Status      string     `json:"status"`
-	JoinedAt    time.Time  `json:"joined_at"`
-	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
+	AllowPersonalSubscriptions *bool      `json:"allow_personal_subscriptions,omitempty"`
+	ID                         string     `json:"id"`
+	Name                       string     `json:"name"`
+	Email                      string     `json:"email"`
+	AvatarURL                  string     `json:"avatar_url,omitempty"`
+	Role                       string     `json:"role"`
+	Status                     string     `json:"status"`
+	JoinedAt                   time.Time  `json:"joined_at"`
+	LastLoginAt                *time.Time `json:"last_login_at,omitempty"`
 }
 
 func userFromMember(value member.User) User {

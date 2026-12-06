@@ -820,6 +820,7 @@ export const ruRU = {
       groupsDescription:
         "Объединяйте участников в группы и управляйте доступом.",
       membersTitle: "Участники",
+      allowPersonalSubscriptions: "Разрешить личные подписки",
       memberActions: "Действия для {{member}}",
       viewDetails: "Посмотреть детали",
       confirmMemberAction:

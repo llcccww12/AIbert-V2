@@ -16,6 +16,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Switch } from "@/components/ui/switch"
 import { ApiError, api } from "@/lib/api"
 import {
   credits,
@@ -33,6 +34,7 @@ type AccountMember = {
   status: "active" | "disabled"
   joined_at: string
   last_login_at?: string
+  allow_personal_subscriptions?: boolean
 }
 
 export function AccountDialog({
@@ -80,6 +82,24 @@ export function AccountDialog({
   useEffect(() => {
     loadAccount()
   }, [loadAccount])
+  const setPersonalSubscriptions = async (checked: boolean) => {
+    if (running.current) return
+    running.current = true
+    setBusy(true)
+    try {
+      const updated = await api<AccountMember>(memberPath, {
+        method: "PATCH",
+        body: JSON.stringify({ allow_personal_subscriptions: checked }),
+      })
+      setMember(updated)
+      showToast({ status: "success", title: t("resources.operationCompleted") })
+    } catch (error) {
+      showToast({ status: "error", title: (error as Error).message })
+    } finally {
+      running.current = false
+      setBusy(false)
+    }
+  }
   const saveAdjustment = async () => {
     if (running.current) return
     running.current = true
@@ -177,6 +197,22 @@ export function AccountDialog({
                         </dd>
                       </div>
                     ))}
+
+                    {typeof member.allow_personal_subscriptions === "boolean" && (
+                      <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                        <dt id="member-personal-subscriptions" className="text-muted-foreground">
+                          {t("pages.membersAndGroups.allowPersonalSubscriptions")}
+                        </dt>
+                        <dd>
+                          <Switch
+                            aria-labelledby="member-personal-subscriptions"
+                            checked={member.allow_personal_subscriptions}
+                            disabled={busy}
+                            onCheckedChange={setPersonalSubscriptions}
+                          />
+                        </dd>
+                      </div>
+                    )}
 
                     {[
                       ["剩余积分", data.account.balance],

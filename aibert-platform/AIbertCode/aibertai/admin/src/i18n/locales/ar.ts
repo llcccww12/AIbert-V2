@@ -783,6 +783,7 @@ export const ar = {
       },
       groupsDescription: "نظّم الأعضاء في مجموعات وأدِر صلاحيات الوصول.",
       membersTitle: "الأعضاء",
+      allowPersonalSubscriptions: "السماح بالاشتراكات الشخصية",
       memberActions: "إجراءات العضو {{member}}",
       viewDetails: "عرض التفاصيل",
       confirmMemberAction:

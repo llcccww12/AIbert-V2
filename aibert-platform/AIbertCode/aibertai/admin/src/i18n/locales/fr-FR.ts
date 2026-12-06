@@ -830,6 +830,7 @@ export const frFR = {
       groupsDescription:
         "Organisez les membres en groupes et gérez leurs accès.",
       membersTitle: "Membres",
+      allowPersonalSubscriptions: "Autoriser les abonnements personnels",
       memberActions: "Actions pour {{member}}",
       viewDetails: "Voir les détails",
       confirmMemberAction:

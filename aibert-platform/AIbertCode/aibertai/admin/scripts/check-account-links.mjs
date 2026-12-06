@@ -106,6 +106,10 @@ try {
       )
       const errors = [],
         queries = []
+      // Browser integration verifies that the live account dialog reads and updates
+      // the persisted switch value without sending unrelated profile fields.
+      let allowPersonalSubscriptions = false
+      const subscriptionWrites = []
       page.on("pageerror", (error) => errors.push(error.message))
       await page.route("**/*", async (route) => {
         const url = new URL(route.request().url())
@@ -158,7 +162,15 @@ try {
               timezone: "Asia/Shanghai",
               generated_at: at,
             }
-          else if (url.pathname === `/api/admin/v1/users/${user}`)
+          else if (url.pathname === `/api/admin/v1/users/${user}`) {
+            if (route.request().method() === "PATCH") {
+              const input = route.request().postDataJSON()
+              assert.deepEqual(input, {
+                allow_personal_subscriptions: !allowPersonalSubscriptions,
+              })
+              allowPersonalSubscriptions = input.allow_personal_subscriptions
+              subscriptionWrites.push(allowPersonalSubscriptions)
+            }
             body = {
               id: user,
               name: "同名用户",
@@ -166,8 +178,9 @@ try {
               role: "user",
               status: "active",
               joined_at: at,
+              allow_personal_subscriptions: allowPersonalSubscriptions,
             }
-          else if (url.pathname === `/api/admin/v1/billing/accounts/${user}`)
+          } else if (url.pathname === `/api/admin/v1/billing/accounts/${user}`)
             body = {
               account: {
                 available: "100",
@@ -301,6 +314,15 @@ try {
             (el) => el.textContent.trim() === "分析"
           )
         )
+        const subscriptions = page.getByRole("switch", {
+          name: "允许个人订阅",
+        })
+        assert.equal(await subscriptions.getAttribute("aria-checked"), "false")
+        await subscriptions.click()
+        await subscriptions.and(page.locator('[aria-checked="true"]')).waitFor()
+        await subscriptions.click()
+        await subscriptions.and(page.locator('[aria-checked="false"]')).waitFor()
+        assert.deepEqual(subscriptionWrites, [true, false])
         await page.setViewportSize({ width, height: 500 })
         await page.waitForFunction(
           () =>
@@ -443,7 +465,7 @@ try {
             document.querySelector("#task-history-user").value === "同名用户"
         )
         await click(page, "#task-history-user")
-        await page.keyboard.press("Control+a")
+        await page.keyboard.press("ControlOrMeta+a")
         await page.keyboard.insertText(other)
         await page.waitForFunction(
           (id) =>
@@ -474,7 +496,7 @@ try {
         await Promise.all([response(other), page.goForward()])
         await ready(1)
         await click(page, "#task-history-user")
-        await page.keyboard.press("Control+a")
+        await page.keyboard.press("ControlOrMeta+a")
         await page.keyboard.press("Backspace")
         await page.keyboard.press("Escape")
         await Promise.all([

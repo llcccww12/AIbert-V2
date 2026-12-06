@@ -201,3 +201,7 @@ Agent 模型列表包含 `ownership_type`（固定为 `system` / `user`）及 `u
 知识库列表与详情返回 `avatar_path`，通过管理端 `/api/admin/v1/kb/{id}/avatar` 或客户端 `/api/v1/kb/{id}/avatar` 读取，均检查相应身份与知识库访问权限，不公开存储地址。无图标时使用默认图标。
 
 增量迁移 `000041_kb_permissions` 在 `knowledge_bases` 新增 `avatar_s3_key text NOT NULL DEFAULT ''`，历史知识库默认为无自定义图标，不改变原有业务数据。该迁移回滚会删除图标存储键及文档修改元数据字段，不删除知识库及其内容。
+
+## 成员个人订阅权限
+
+管理员在成员账户详情中设置权限。使用现有管理员会话向 `PATCH /api/admin/v1/users/{userID}` 发送 `{"allow_personal_subscriptions":true}` 授权，发送 `false` 撤回。调用沿用成员编辑审计。旧版成员编辑请求省略此字段时保留原值。管理员成员列表和详情均返回权限状态。成员使用 Bearer 调用 `GET /api/v1/me` 获取本人实时生效的布尔值，既有令牌也可读取最新值。默认值为 `false`，需要数据库迁移 `000061_user_personal_subscriptions_add`。

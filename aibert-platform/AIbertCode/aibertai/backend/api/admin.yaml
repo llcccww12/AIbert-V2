@@ -2605,6 +2605,27 @@ paths:
               required:
               - reason
   /api/admin/v1/users:
+    get:
+      summary: 列出成员及个人订阅权限
+      responses:
+        '200':
+          description: 成员列表。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users]
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminMember'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ResourceError500'
     post:
       summary: 创建用户并加入分组
       description: 创建用户、保存密码哈希与写入全部直接分组关系在同一事务内完成，任一失败全部回滚。普通成员自动生成包含数字及大小写字母的 16 位随机初始密码，忽略请求中的 password；管理员使用请求中填写的初始密码。密码明文仅在创建成功的本次响应中通过 initial_password 返回，不写入成员资料、缓存或日志。group_ids 未传、为 null 或为空数组时不建立分组关系，用户自动显示在虚拟根分组下。重复分组 ID 自动去重，不可选择根分组、不存在或已删除的分组。只加入指定分组，不自动加入其父分组或子分组。批量添加可逐个调用此接口，每个用户独立提交。
@@ -2659,14 +2680,14 @@ paths:
           format: uuid
     get:
       summary: 根据 ID 查询成员资料
-      description: 返回当前成员的姓名、邮箱、角色、状态、加入时间和最近登录时间。已删除或不存在的成员返回 404。
+      description: 返回当前成员的姓名、邮箱、角色、状态、加入时间、最近登录时间和个人订阅权限。已删除或不存在的成员返回 404。
       responses:
         '200':
           description: 成员资料。
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EmailAuthUser'
+                $ref: '#/components/schemas/AdminMember'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2675,6 +2696,59 @@ paths:
           $ref: '#/components/responses/ResourceError404'
         '500':
           $ref: '#/components/responses/ResourceError500'
+    patch:
+      summary: 更新成员资料或个人订阅权限
+      description: 可仅提交个人订阅权限。修改成员资料时须同时提交 name、role 和 status。省略权限字段保留原值。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              anyOf:
+                - required: [name, role, status]
+                - required: [allow_personal_subscriptions]
+                  not:
+                    anyOf:
+                      - required: [name]
+                      - required: [role]
+                      - required: [status]
+              properties:
+                name: {type: string, minLength: 1}
+                role: {type: string, enum: [admin, user]}
+                status: {type: string, enum: [active, disabled]}
+                allow_personal_subscriptions:
+                  type: boolean
+                  description: true 允许，false 禁止。省略时保留原值。
+      responses:
+        '200':
+          description: 更新后的成员资料。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMember'
+        '400':
+          $ref: '#/components/responses/ResourceError400'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ResourceError404'
+        '409':
+          description: 成员角色或状态变更与组织约束冲突。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/ResourceError500'
+        '503':
+          description: 席位或成员写入服务不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/admin/v1/users/{userID}/reset-password:
     parameters:
       - in: path
@@ -5450,6 +5524,15 @@ components:
       properties:
         user: {$ref: '#/components/schemas/EmailAuthUser'}
         custom_avatar_url: {type: string}
+    AdminMember:
+      allOf:
+        - $ref: '#/components/schemas/EmailAuthUser'
+        - type: object
+          required: [allow_personal_subscriptions]
+          properties:
+            allow_personal_subscriptions:
+              type: boolean
+              default: false
     EmailAuthUser:
       type: object
       required:

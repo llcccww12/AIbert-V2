@@ -75,7 +75,7 @@ describe('splitGroupDnd', () => {
       writeSplitGroupSessionDragData(dataTransfer, 'session-remote', { deviceId: 'device-b' }),
     ).toBe(true);
     expect(values.get(SPLIT_GROUP_SESSION_LINK_MIME)).toBe(
-      'cindy://session/session-remote?device=device-b',
+      'aibert://session/session-remote?device=device-b',
     );
     expect(writeSplitGroupSessionDragData(dataTransfer, '   ')).toBe(false);
   });

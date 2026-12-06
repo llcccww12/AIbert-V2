@@ -10588,6 +10588,7 @@
     "albertDevSubtitle": "Melde dich im Browser an, um fortzufahren.",
     "albertDevWaiting": "Warte auf die Autorisierung im Browser…",
     "albertDevTimedOut": "Die Autorisierung im Browser ist abgelaufen. Melde dich erneut an und schließe die Autorisierung im Browser ab.",
+    "albertChangeServer": "Serveradresse ändern",
     "albertDevFailed": "Die Anmeldung bei {{appName}} ist fehlgeschlagen. Prüfe die Serveradresse und versuche es erneut."
   },
   "legalTermsUpdate": {

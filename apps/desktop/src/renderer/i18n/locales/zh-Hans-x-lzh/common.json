@@ -10544,6 +10544,7 @@
     "albertDevSubtitle": "于浏览器登入，既毕返应用。",
     "albertDevWaiting": "正待浏览器授权…",
     "albertDevTimedOut": "浏览器授权已超时，请重新登录并在浏览器中完成授权。",
+    "albertChangeServer": "更易服务器地址",
     "albertDevFailed": "未能登入 {{appName}}，请核服务器地址再试"
   },
   "legalTermsUpdate": {

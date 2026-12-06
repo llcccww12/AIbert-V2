@@ -8,6 +8,7 @@ interface DeviceGrant {
   origin: string;
   accountId: string;
   machineId: string;
+  alternateGrant?: boolean;
   accessToken: string;
   grantId: string;
   expiresAt: number;
@@ -18,7 +19,10 @@ const channels = { acp: [1], runtime_api: [1] };
 const keyFields = ['origin', 'accountId', 'machineId'] as const;
 
 function deviceKey(grant: DeviceGrant) {
-  const saved = albertDeviceIdentitySecret.read();
+  // A changed server gets a fresh device registration. Existing profiles
+  // continue to use the original secret and never load it at the new origin.
+  const machineId = grant.alternateGrant === undefined ? undefined : grant.machineId;
+  const saved = albertDeviceIdentitySecret.read(machineId);
   if (saved) {
     const record = JSON.parse(saved) as Pick<DeviceGrant, typeof keyFields[number]> & { key: string };
     if (keyFields.some((field) => record[field] !== grant[field])) return null;
@@ -29,7 +33,7 @@ function deviceKey(grant: DeviceGrant) {
     origin: grant.origin, accountId: grant.accountId, machineId: grant.machineId,
     key: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'),
   };
-  return albertDeviceIdentitySecret.write(JSON.stringify(record)) ? privateKey : null;
+  return albertDeviceIdentitySecret.write(JSON.stringify(record), machineId) ? privateKey : null;
 }
 
 export function startAlbertDevicePresence(

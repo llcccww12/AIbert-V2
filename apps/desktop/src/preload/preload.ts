@@ -2677,7 +2677,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   authEnterLocal: () => ipcRenderer.invoke('auth:enter-local'),
   getAlbertAccountProfile: () => ipcRenderer.invoke('auth:albert-profile'),
   openAlbertPluginMarketAdmin: (): Promise<void> => ipcRenderer.invoke('albert:open-plugin-market-admin'),
-  signInToAlbert: () => ipcRenderer.invoke('auth:albert-sign-in'),
+  signInToAlbert: (changeServer?: true) => ipcRenderer.invoke('auth:albert-sign-in', changeServer),
   updateAlbertAvatar: (avatar: import('../main/profileEdit').AvatarAction) =>
     ipcRenderer.invoke('profile:albert-update-avatar', avatar),
   getAlbertFeedbackAvailability: (): Promise<import('../shared/albertFeedback').AlbertFeedbackAvailability> =>

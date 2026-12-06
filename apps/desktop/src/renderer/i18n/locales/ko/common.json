@@ -10544,6 +10544,7 @@
     "albertDevSubtitle": "브라우저에서 로그인하여 계속하세요.",
     "albertDevWaiting": "브라우저 인증을 기다리는 중…",
     "albertDevTimedOut": "브라우저 인증 시간이 초과되었습니다. 다시 로그인하여 브라우저에서 인증을 완료하세요.",
+    "albertChangeServer": "서버 주소 변경",
     "albertDevFailed": "{{appName}} 로그인에 실패했습니다. 서버 주소를 확인한 후 다시 시도하세요."
   },
   "legalTermsUpdate": {

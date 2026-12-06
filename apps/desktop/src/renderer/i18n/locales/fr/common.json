@@ -10666,6 +10666,7 @@
     "albertDevSubtitle": "Connectez-vous dans votre navigateur pour continuer.",
     "albertDevWaiting": "En attente de l’autorisation dans le navigateur…",
     "albertDevTimedOut": "L’autorisation dans le navigateur a expiré. Reconnectez-vous et terminez l’autorisation dans le navigateur.",
+    "albertChangeServer": "Modifier l’adresse du serveur",
     "albertDevFailed": "La connexion à {{appName}} a échoué. Vérifiez l’adresse du serveur et réessayez."
   },
   "legalTermsUpdate": {

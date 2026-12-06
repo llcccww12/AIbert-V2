@@ -2445,7 +2445,7 @@ interface ElectronAPI {
   authEnterLocal: () => Promise<AuthStateChangePayload>;
   getAlbertAccountProfile: () => Promise<import('../shared/albertAccountProfile').AlbertAccountProfile | null>;
   openAlbertPluginMarketAdmin: () => Promise<void>;
-  signInToAlbert: () => Promise<{
+  signInToAlbert: (changeServer?: true) => Promise<{
     state: AuthStateChangePayload;
     profile: import('../shared/albertAccountProfile').AlbertAccountProfile;
   }>;

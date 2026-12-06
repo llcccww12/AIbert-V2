@@ -7695,7 +7695,7 @@ interface ElectronAPI {
       /** checkLatest 额外比较当前通道的线上版本；不传只读本地版本，离线也不等待。 */
       getBinaryVersion: (
         agentKind: 'claude-code' | 'codex' | 'pi',
-        options?: { checkLatest?: boolean },
+        options?: { checkLatest?: boolean; systemOnly?: boolean },
       ) => Promise<{
         kind: 'claude-code' | 'codex' | 'pi';
         binaryPath: string | null;

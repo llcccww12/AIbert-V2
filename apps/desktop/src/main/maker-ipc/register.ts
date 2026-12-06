@@ -1,3 +1,4 @@
+import { requireAlbertTaskModel, requireAlbertWorkspace } from '../albertWorkspace.js';
 import { createSessionModelChoiceStore, finalizeAppliedSessionModelChoice, parseSessionModelChoice } from '../localDb/sessionModelChoice.js';
 import { companionMergeIds, companionSwitchOptions, registerCompanionCloudControl } from '../companion-cloud/control.js';
 import { getPluginModelPickerAgents, isPluginModelPickerRouteAvailable } from '../plugin-runtime/ghostModelPicker.js';
@@ -11033,6 +11034,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     creationOwner: getDbClient,
     closeCancelledSession: async session => { await maker.closeSessionIfCurrent(session); },
     bootstrapSession: async (co) => {
+      requireAlbertTaskModel(co);
       assertSessionCreationCurrent();
       await ensureRemoteReadyForSessionStart({ createOpts: co });
       assertSessionCreationCurrent();
@@ -21127,6 +21129,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     },
     {
       sendToAgentAccepted: async (sessionId, message, createOpts, sendOpts) => {
+        requireAlbertWorkspace();
         if (handoffProvisioningHolder?.isBlocked(sessionId)) {
           throwIpcError('PRECONDITION_FAILED', 'Worktree is not ready yet; wait or retry worktree creation first');
         }

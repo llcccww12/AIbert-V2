@@ -1,3 +1,4 @@
+import { isAlbertWorkspaceRequired, getAlbertWorkspace } from './albertWorkspace.js';
 import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { isDefinitiveRefreshError } from './authRefreshError.js';
 import { mapMembershipToAuthUser, type User, type CurrentUser } from '../shared/authUser.js';
@@ -4116,6 +4117,9 @@ function broadcastToRenderers(channel: string, payload: unknown): void {
 function snapshotAuthState(): AuthState {
   if (delegatedAuthState) return delegatedAuthState;
   const appSession = getActiveAppSession();
+  if (isAlbertWorkspaceRequired() && !getAlbertWorkspace()) {
+    return snapshotLoggedOutAuthState(isOwnerChangeShellPending() || isAppSessionBoundaryPending());
+  }
   const isCloudAuthenticated =
     appSession.mode === 'cloud' && accessToken !== null && currentUser !== null;
   return {
@@ -4179,6 +4183,13 @@ function snapshotLoggedOutAuthState(ownerBoundaryPending = false): AuthState {
 
 function notifyRenderer(): void {
   broadcastToRenderers('auth:state-change', snapshotAuthState());
+}
+
+/** Publish enterprise admission through the same IPC and in-process listeners. */
+export function publishAlbertAuthState(): AuthState {
+  notifyRenderer();
+  notifyAuthListeners();
+  return snapshotAuthState();
 }
 
 function notifyRendererAuthBoundaryPending(): void {

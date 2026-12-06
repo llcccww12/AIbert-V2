@@ -18274,6 +18274,7 @@
       "remoteNativeOauthUnavailable": "Tarefas remotas não podem usar uma assinatura do Claude — escolha um modelo via gateway ou chave de API",
       "claudeSubscriptionWorkspaceOverride": "As configurações .claude desta pasta alteram para onde o Claude envia solicitações ou como ele faz login, então a assinatura do Claude não pode ser usada aqui. Remova essas configurações ou escolha um modelo com gateway ou chave de API",
       "savedModel": {
+        "enterpriseNoModels": "Não há modelos disponíveis para sua conta corporativa.",
         "loading": "Conectando ao modelo selecionado…",
         "checkFailed": "Não foi possível verificar o modelo selecionado",
         "engine": "O mecanismo selecionado não está disponível. Escolha um modelo para esta tarefa.",

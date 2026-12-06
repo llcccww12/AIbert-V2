@@ -861,7 +861,8 @@ export function NewMakerDraftRoute() {
 
 function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: string }) {
   const { t, i18n } = useTranslation();
-  const { dataOwnerId, dataOwnerGeneration } = useAuth();
+  const { dataOwnerId, dataOwnerGeneration, albertProfile } = useAuth();
+  const enterpriseDesktop = ALBERT_DESKTOP_BRAND && import.meta.env.VITE_ALBERT_ENTERPRISE === '1' && !!albertProfile;
   const savedDraft = useNewMakerDraft();
   const [alternateModel, setAlternateModel, forgetRemoteAlternateDraftModel] = useAlternateDraftModel(
     NEW_MAKER_DRAFT_KEY, dataOwnerGeneration, !savedDraft.deviceLinkDeviceId && !savedDraft.remoteHostId,
@@ -1033,6 +1034,9 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
    * 一格。改动前把 vendor 塞进快照再在失效效应里比,切走引擎会把**上一个引擎**的锚点判失效
    * 并清掉 —— 持久化之后那等于一切引擎只能记住最后一次选择。
    */
+  useEffect(() => {
+    if (enterpriseDesktop && savedDraft.vendor !== 'codex') switchVendor('codex', { remoteFollow: true });
+  }, [enterpriseDesktop, savedDraft.vendor]);
   const draftFavoriteAnchor = useDraftFavoriteAnchor(normalizeDbAgentKind(draft.vendor));
   const persistedAgentKind: 'cc' | 'codex' | 'pi' = normalizeDbAgentKind(draft.vendor);
   const authVendor: 'cc' | 'codex' | 'pi' = persistedAgentKind;
@@ -1342,7 +1346,7 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
   //     (与手机端远程建任务同一套 `maker:list-plugin-engines` / `maker:create-session` 通道；选择只留内存，
   //     不写本机 newMakerDraft)，以及被控电脑名单里同账号其他电脑与它收到的插件供应商分享开放的引擎
   //     (经被控电脑代读，与内置模型同一套名单，provider-sharing.md §5.1)。SSH、协同与共享任务访客不提供。
-  const pluginEnginesAllowed = !isDeviceLinkDraft && !effectiveRemoteHostId;
+  const pluginEnginesAllowed = !enterpriseDesktop && !isDeviceLinkDraft && !effectiveRemoteHostId;
   const controlledPluginEnginesAllowed =
     isDeviceLinkDraft && !isSharedTaskPeer(effectiveDeviceLinkDeviceId) && !effectiveRemoteHostId;
   const pluginEngineList = usePluginEngines(pluginEnginesAllowed);
@@ -3283,7 +3287,9 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
       ? sshCodexDraftHostId ? (sshDraftSelection?.fastMode ?? false) : localAlternate?.fast ?? resolveDraftFast(calibratedDraftModel)
       : false;
 
-  const localModelIssue = !usesDeviceCatalog && !effectiveRemoteHostId &&
+  const enterpriseHasNoModels = enterpriseDesktop && !localProvidersLoading && !localProvidersLoadFailed &&
+    !localProviders.some(provider => provider.connected && provider.models.codex?.length);
+  const localModelIssue = enterpriseHasNoModels ? 'enterpriseNoModels' : !usesDeviceCatalog && !effectiveRemoteHostId &&
     !activePluginEngine && !activePluginModel && !effectiveDisplayModelGroup &&
     (savedDraft.defaultTupleSelectionCustomized || localAlternate)
     ? savedDraftModelIssue({

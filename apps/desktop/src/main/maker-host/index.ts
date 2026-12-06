@@ -198,6 +198,7 @@ import {
 } from './session-storage.js';
 import { desktopMakerLogger } from './logger-adapter.js';
 import { guardedOutboundFetch } from './outbound-fetch.desktop.js';
+import { isAlbertWorkspaceRequired, requireAlbertTaskModel } from '../albertWorkspace.js';
 import { captureCodexLocalAuthPolicy, resolveConnectedDefaultProviderIdForModel } from './provider-route.js';
 import { resolveSessionCcDebugFile, trackSessionCcDebugFile } from '../logger.js';
 import { resetProviderModelAutoRefreshCooldowns } from './provider-model-auto-refresh.js';
@@ -1902,7 +1903,7 @@ export function getMaker(): Maker {
       prepareCodexExtraSpawnConfig: createCodexSpawnConfig({
         get binaryPath() { return codexPath(); },
         getCodexHome, getCodexExtraSpawnConfig, broadcastCodexRuntimeRoute, readClaudeApiKey, isReplacedCindyGatewayKey, getDesktopSelectableCatalog, resolveDesktopModelContextProviderId,
-        hasCodexOAuthLogin: () => desktopCodexAuthAdapter.hasCodexOAuthLogin(),
+        hasCodexOAuthLogin: () => isAlbertWorkspaceRequired() ? Promise.resolve(false) : desktopCodexAuthAdapter.hasCodexOAuthLogin(),
         listProviders: () => getDesktopProviderService().listProviders({ allowSideEffects: false }),
         readSubagentOAuth: getChatgptBridgeAuthForDispatch,
         prepareRemote: async (_providers, ctx) => {
@@ -2115,6 +2116,10 @@ export function getMaker(): Maker {
         routedAccount: readModelGroupRoutedAccount,
       }),
     };
+    if (isAlbertWorkspaceRequired()) {
+      delete makerAgents['claude-code'];
+      makerAgents.codex = codexAgent;
+    }
     attachAgentsToMakerMemory(makerMemoryManager, makerAgents);
     if (makerMemoryManager.isEnabled()) {
       void makerMemoryManager.enable();
@@ -2512,7 +2517,7 @@ export function getMaker(): Maker {
         return getRemoteAgentProxyEnv(remoteHost);
       },
     });
-    const piAgent = buildPiAgentForDesktop();
+    const piAgent = isAlbertWorkspaceRequired() ? null : buildPiAgentForDesktop();
     if (piAgent) makerAgents.pi = withSubscriptionAccounts(piAgent, {
       getState: desktopPiAuthAdapter.getState, preparePool: prepareLegacyOpenAiPool,
       routedAccount: readModelGroupRoutedAccount,
@@ -2668,6 +2673,11 @@ export function getMaker(): Maker {
       // 启动前的 Skill 共享与关闭后的清理都由 desktop host 注入。
       lifecycleHooks: {
         beforeTurn: async (session, signal) => {
+          const assertEnterpriseModel = () => requireAlbertTaskModel({
+            agentKind: session.agentKind, model: session.model, providerId: getSessionProvider(session.id),
+            remoteHostId: session.remoteHostId, agentDeviceId: session.agentDeviceId,
+          });
+          assertEnterpriseModel();
           // 所有入口（桌面、IM turnRunner、自动化、Orca 等）的本机 ACP 发送共用此边界，
           // 确保受管 worktree 后台 full checkout 完成后再派发 session/prompt；
           // 远程/共享 ACP（agentDeviceId 非空）延后到 RemoteExecutor 首个工作树工具前等待。
@@ -2675,8 +2685,11 @@ export function getMaker(): Maker {
             await WorktreeManager.ensureBackgroundCheckoutReady(session.id, signal);
           }
           await applyProjectDirectoriesForTurn(session);
+          assertEnterpriseModel();
         },
         prepareStartOptions: async (sessionId, opts) => {
+          const enterpriseProvider = requireAlbertTaskModel(opts);
+          if (enterpriseProvider) opts.providerId = enterpriseProvider;
           pendingBotRuntimeSnapshots.delete(sessionId);
           // Agent 在另一台电脑上运行的任务：所有入口(界面、定时任务、IM、协同等)恢复时都以任务
           // 记录为准，Agent 回到原来那台电脑。读失败按本机任务处理(本机任务的启动与原来完全一致；
@@ -2692,8 +2705,9 @@ export function getMaker(): Maker {
               });
             }
           }
+          requireAlbertTaskModel(opts);
           // Plugin engines bring their own models and sign-in; Cindy account providers are not involved.
-          const providerReady = opts.agentKind === 'acp' ? true : await ensureCurrentAccountProviderReadiness();
+          const providerReady = enterpriseProvider || opts.agentKind === 'acp' || await ensureCurrentAccountProviderReadiness();
           if (!providerReady) {
             // 未登录 / 正在切账号时这里恒 false。主机通路只把失败压成 errorCode +
             // message 两个字符串，所以稳定标记必须写进 message 本身：调用方据此把
@@ -2825,6 +2839,7 @@ export function getMaker(): Maker {
           applyBotRuntimeToolPolicy(createOpts, botRuntimeSnapshot,
             getPluginRegistry().getDisabledRuntimePluginIds(opts.workingDir),
             _mcpProviders[companionToolAgentKind(createOpts.agentKind)] ?? []);
+          requireAlbertTaskModel(opts);
         },
         onBeforeStart: async ({ agentKind, workingDir, remoteHostId }) => {
           // 延迟记忆重启 pending 时,本地 Codex 新会话加入 shared host 前先尝试
@@ -2986,7 +3001,7 @@ export function getMaker(): Maker {
       });
     };
     _registerPiAgent = () => {
-      if (!_maker || _maker.listAvailableAgents().includes('pi')) return false;
+      if (isAlbertWorkspaceRequired() || !_maker || _maker.listAvailableAgents().includes('pi')) return false;
       const next = buildPiAgentForDesktop();
       if (!next) return false;
       const registered = _maker.registerAgent('pi', withSubscriptionAccounts(next, {

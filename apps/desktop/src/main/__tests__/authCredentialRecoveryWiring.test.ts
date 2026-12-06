@@ -37,6 +37,7 @@ describe('production credential recovery wiring', () => {
         authManager: { dispatchLoginAction: dispatch },
         authCredentialRecovery: { request },
         assertTrustedAppRendererEvent: guard,
+        isAlbertWorkspaceRequired: () => false,
       };
       new Function(...Object.keys(deps), compiled)(...Object.values(deps));
       await expect(handler('untrusted', { type: 'reset' })).rejects.toThrow('untrusted');

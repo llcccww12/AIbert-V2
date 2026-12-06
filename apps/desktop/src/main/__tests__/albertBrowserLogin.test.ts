@@ -7,8 +7,12 @@ vi.mock('electron', () => ({ app: {}, shell: {} }));
 const scope = vi.hoisted(() => ({
   binding: { origin: 'https://enterprise.example', accountId: '52d47510-3929-4a94-a66b-bd794cf5dd0d', machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e' },
   secret: null as string | null,
+  owner: 'fixture-owner',
+  boundaryPending: false,
+  publishAuthState: vi.fn(),
 }));
 vi.mock('../authManager', () => ({
+  publishAlbertAuthState: scope.publishAuthState,
   albertOAuthSecret: {
     read: () => scope.secret,
     write: (value: string) => { scope.secret = value; return true; },
@@ -16,19 +20,24 @@ vi.mock('../authManager', () => ({
   },
 }));
 vi.mock('../appSessionState', () => ({
-  activeOwnerScopeKey: () => 'fixture-owner',
+  activeOwnerScopeKey: () => scope.owner,
   getActiveAppSession: () => ({ mode: 'local' }),
-  isAppSessionBoundaryPending: () => false,
+  isAppSessionBoundaryPending: () => scope.boundaryPending,
 }));
 vi.mock('../userDataPath', () => ({ userDataPath: (path: string) => path }));
 vi.mock('../utils/atomicWriteFile', () => ({ readAtomicFileSync: () => JSON.stringify(scope.binding) }));
 
-import { authorizeInBrowser, getAlbertAuthorization, hasAlbertAuthorization, revokeAlbertAuthorization } from '../albertLogin';
+import { authorizeInBrowser, clearAlbertAuthorization, getAlbertAuthorization, hasAlbertAuthorization, readAlbertEnterpriseProviders, restoreAlbertModelWorkspace, revokeAlbertAuthorization } from '../albertLogin';
+import { getAlbertWorkspace, setAlbertWorkspace } from '../albertWorkspace';
 
 const servers: ReturnType<typeof createServer>[] = [];
 afterEach(() => {
   vi.unstubAllGlobals();
-  scope.secret = null;
+  setAlbertWorkspace(null);
+  clearAlbertAuthorization();
+  scope.owner = 'fixture-owner';
+  scope.boundaryPending = false;
+  scope.publishAuthState.mockClear();
   for (const server of servers.splice(0)) {
     server.close();
     server.closeAllConnections();
@@ -173,4 +182,99 @@ it('does not restore a refresh result received after its grant was revoked', asy
   expect(await pending).toBeNull();
   expect(scope.secret).toBeNull();
   expect(hasAlbertAuthorization()).toBe(false);
+});
+
+// Production catalog and grant restoration, unit tier with fake HTTP responses.
+// The old browser tests covered PKCE and OAuth separately. A team model plus a
+// personal item checks the live directory query, source isolation and both wire kinds.
+const ids = [
+  '00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000006',
+  '00000000-0000-4000-8000-000000000007',
+];
+const modelKey = { id: '00000000-0000-4000-8000-000000000008', api_key: 'fake-enterprise-key' };
+
+function enterprisePage() {
+  const models = ids.map((id, index) => ({
+    id, display_name: `Model ${index + 1}`, kind: 'text', ownership_type: index === 2 ? 'user' : 'system',
+    protocol: index === 1 ? 'openai_chat_completions' : 'openai_responses',
+  }));
+  return Response.json({ models, total_count: models.length, page: 1, page_size: 100 });
+}
+
+it('shows only the team directory and keeps the gateway protocol of every selectable Codex model', async () => {
+  const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+    expect(new URL(url).searchParams.get('owner')).toBe('team');
+    expect(init.headers).toEqual({ Authorization: 'Bearer fake-enterprise-access' });
+    return enterprisePage();
+  });
+  vi.stubGlobal('fetch', fetcher);
+  const [provider] = await readAlbertEnterpriseProviders(scope.binding.origin, scope.binding.accountId, 'fake-enterprise-access');
+  expect(provider?.models.codex?.map(model => [model.id, model.route?.wireProtocol ?? 'openai-responses']))
+    .toEqual([[ids[0], 'openai-responses'], [ids[1], 'openai-chat']]);
+  expect(provider?.models.pi).toBeUndefined();
+});
+
+it.each(['same owner', 'fast owner change'] as const)('restores the current grant and directory for %s', async (scenario) => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fake-refresh', modelKey });
+  const models = Promise.withResolvers<Response>();
+  const fetcher = vi.fn(async (url: string) => {
+    switch (new URL(url).pathname) {
+      case '/oauth/token': return Response.json({
+        access_token: 'fake-access', refresh_token: 'fake-rotated', expires_in: 3600,
+      });
+      case '/api/v1/me': return Response.json({ id: scope.binding.accountId });
+      case '/api/v1/models': return models.promise;
+      default: throw new Error('Restore should not provision another Key');
+    }
+  });
+  vi.stubGlobal('fetch', fetcher);
+  const pending = restoreAlbertModelWorkspace();
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+  if (scenario === 'fast owner change') scope.owner = 'different-owner';
+  models.resolve(enterprisePage());
+  const restored = await pending;
+  if (scenario === 'fast owner change') expect(restored).toBeNull();
+  else expect(restored).toMatchObject({ owner: scope.owner, origin: scope.binding.origin, accountId: scope.binding.accountId, apiKey: modelKey.api_key });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(JSON.parse(scope.secret!).modelKey).toEqual(modelKey);
+});
+
+it('keeps an account with an empty enterprise directory signed in without provisioning any key', async () => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fake-refresh' });
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(Response.json({ access_token: 'fake-access', refresh_token: 'fake-rotated', expires_in: 3600 }))
+    .mockResolvedValueOnce(Response.json({ id: scope.binding.accountId }))
+    .mockResolvedValueOnce(Response.json({ models: [], total_count: 0, page: 1, page_size: 100 }));
+  vi.stubGlobal('fetch', fetcher);
+  await expect(restoreAlbertModelWorkspace()).resolves.toEqual({ owner: scope.owner, origin: scope.binding.origin, accountId: scope.binding.accountId, providers: [], apiKey: null });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+
+it('closes a signed-in workspace when OAuth renewal is explicitly rejected', async () => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fake-refresh', modelKey });
+  setAlbertWorkspace({ ...scope.binding, owner: scope.owner, providers: [], apiKey: modelKey.api_key });
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+  await expect(getAlbertAuthorization()).resolves.toBeNull();
+  expect(getAlbertWorkspace()).toBeNull();
+  expect(scope.publishAuthState).toHaveBeenCalledOnce();
+  expect(JSON.parse(scope.secret!)).not.toHaveProperty('refreshToken');
+});
+
+it('blocks inference while the currently bound key is being revoked on sign-out', async () => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fake-refresh', modelKey });
+  setAlbertWorkspace({ ...scope.binding, owner: scope.owner, providers: [], apiKey: modelKey.api_key });
+  const deletion = Promise.withResolvers<Response>();
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(Response.json({ access_token: 'fake-access', refresh_token: 'fake-rotated', expires_in: 3600 }))
+    .mockReturnValueOnce(deletion.promise)
+    .mockResolvedValueOnce(new Response(null, { status: 200 }));
+  vi.stubGlobal('fetch', fetcher);
+  const pending = revokeAlbertAuthorization();
+  expect(getAlbertWorkspace()).toBeNull();
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+  expect(fetcher.mock.calls[1]).toEqual([scope.binding.origin + '/api/v1/api-keys/' + modelKey.id,
+    expect.objectContaining({ method: 'DELETE', headers: { Authorization: 'Bearer fake-access' } })]);
+  deletion.resolve(new Response(null, { status: 204 }));
+  await pending;
+  expect(scope.secret).toBeNull();
 });

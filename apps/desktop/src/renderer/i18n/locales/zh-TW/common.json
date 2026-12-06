@@ -18017,6 +18017,7 @@
       "remoteNativeOauthUnavailable": "遠端任務不能使用 Claude 訂閱，請選擇閘道器或 API Key 模型",
       "claudeSubscriptionWorkspaceOverride": "這個工作目錄的 .claude 設定修改了 Claude 的上游位址或驗證方式，不能在這裡使用 Claude 訂閱。請移除這些設定，或選擇閘道器或 API Key 模型",
       "savedModel": {
+        "enterpriseNoModels": "你的企業帳號目前沒有可用的模型。",
         "loading": "正在連線至所選模型…",
         "checkFailed": "無法檢查所選模型",
         "engine": "所選引擎無法使用，請為本次任務選擇模型",

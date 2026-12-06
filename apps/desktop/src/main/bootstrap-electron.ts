@@ -353,11 +353,12 @@ import { readXCompanionAssignment } from './hook-control/ipc.js';
 import type { BotControlState } from '@aibert/mcps';
 import { setTelegramRemoteSource } from './device-link/telegramRemoteControl';
 import * as authManager from './authManager';
-import { connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
+import { getAlbertWorkspace, isAlbertWorkspaceRequired, requireAlbertWorkspace, requireAlbertWorkspaceSignIn, setAlbertWorkspace } from './albertWorkspace';
+import { upsertCustomProviderFromMain } from './maker-ipc/providerHandlers';
+import { connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, restoreAlbertModelWorkspace, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
 import { startAlbertDevicePresence } from './albertDevicePresence';
 import { setAlbertTaskReportingAuthorization } from './albertTaskReporter';
 import { submitAlbertFeedback } from './albertFeedback';
-import { upsertCustomProviderFromMain } from './maker-ipc/providerHandlers';
 import { createAuthCredentialRecovery } from './authCredentialRecovery';
 import {
   evaluateRelaunchBusyActivity,
@@ -1467,6 +1468,8 @@ function hostDelegation(): HostDelegationConfig | null {
 }
 
 const hostClientMode = hostDelegation() !== null;
+if (ALBERT_DESKTOP_BRAND && import.meta.env.VITE_ALBERT_ENTERPRISE === '1' &&
+    isAlbertLoginEnabled() && !hostClientMode) requireAlbertWorkspaceSignIn();
 function projectWindowOwnerStamp() {
   if (!hostClientMode) return getActiveDataOwnerPushStamp();
   const { dataOwnerId, ownerGeneration } = authManager.getAuthState();
@@ -1753,6 +1756,7 @@ function markMakerProviderRefreshConfigured(): void {
 }
 
 async function waitForCurrentAccountProviderModelsReady(): Promise<void> {
+  if (requireAlbertWorkspace()) return;
   const ready = await ensureCurrentAccountProviderReadiness();
   if (!ready) {
     throwIpcError(
@@ -7242,10 +7246,37 @@ const registerIpcHandlers = () => {
   const canUseAlbertLogin = () => ALBERT_DESKTOP_BRAND && isAlbertLoginEnabled() && !hostClientMode;
   if (canUseAlbertLogin()) configurePrivatePluginMarket(() => hasAlbertAuthorization() ? getAlbertServerUrl() ?? '' : '');
   let enterAlbertWorkspace: Promise<authManager.AuthState> | undefined;
+  let restoreAlbertWorkspace: Promise<authManager.AuthState> | undefined;
+  let albertLoginPending = false;
+  let albertLogoutPending = false;
+  let albertSignedOut = false;
   let reconcileAlbertTelemetry: ((restart?: boolean) => void) | undefined;
   app.once('will-quit', () => companyReporting?.dispose());
   ipcMain.handle('auth:initialize', async (event) => {
     try {
+      if (canUseAlbertLogin() && isAlbertWorkspaceRequired()) {
+        assertTrustedAppRendererEvent(event);
+        if (albertLoginPending || albertLogoutPending || albertSignedOut || getAlbertWorkspace()) {
+          return authManager.getAuthState();
+        }
+        restoreAlbertWorkspace ??= (async () => {
+          if (getActiveAppSession().mode !== 'local' || !hasAlbertAuthorization()) return authManager.getAuthState();
+          await authManager.initialize();
+          try {
+            const restored = await restoreAlbertModelWorkspace();
+            if (restored && restored.owner === activeOwnerScopeKey() && !isAppSessionBoundaryPending()) {
+              setAlbertWorkspace(restored);
+              refreshSelectableModelsAndBroadcast({});
+              markStartupMilestone('auth-initialized');
+            }
+          } catch {
+            authBoundaryLog.warn(`${BRAND_NAME} enterprise sign-in could not be restored`);
+          }
+          return authManager.publishAlbertAuthState();
+        })().finally(() => { restoreAlbertWorkspace = undefined; });
+        await restoreAlbertWorkspace;
+        return authManager.getAuthState();
+      }
       let pendingCompletion: Promise<authManager.AuthState> | null = null;
       let state = await authManager
         .initialize({
@@ -7307,6 +7338,9 @@ const registerIpcHandlers = () => {
     assertTrustedAppRendererEvent(event);
     // Login can be the first real credential operation to observe an unavailable
     // backend. Reuse the bounded, idle-only recovery after the action settles.
+    if (isAlbertWorkspaceRequired()) {
+      throwIpcError('PRECONDITION_FAILED', `Use your ${BRAND_NAME} enterprise account to sign in.`);
+    }
     return authManager.dispatchLoginAction(action).finally(() => authCredentialRecovery.request());
   });
 
@@ -7336,18 +7370,42 @@ const registerIpcHandlers = () => {
     return authManager.decideQrLoginHandoff(id, approve);
   });
 
-  ipcMain.handle('auth:logout', async () => {
-    await authManager.logout();
+  const signOutOfAlbert = async () => {
+    if (albertLoginPending || albertLogoutPending || restoreAlbertWorkspace || isAppSessionBoundaryPending()) {
+      throwIpcError('PRECONDITION_FAILED', 'An account transition is already in progress');
+    }
+    albertLogoutPending = true;
+    if (isAlbertWorkspaceRequired()) {
+      albertSignedOut = true;
+      setAlbertWorkspace(null);
+      authManager.publishAlbertAuthState();
+      refreshSelectableModelsAndBroadcast({});
+    }
+    try {
+      await revokeAlbertAuthorization();
+      syncAlbertSharingConnection();
+      return await authManager.exitLocalMode();
+    } finally {
+      albertLogoutPending = false;
+    }
+  };
+  ipcMain.handle('auth:logout', async (event) => {
+    if (isAlbertWorkspaceRequired()) {
+      assertTrustedAppRendererEvent(event);
+      await signOutOfAlbert();
+    } else await authManager.logout();
   });
 
   ipcMain.handle('auth:accounts:list', (event) => {
     assertTrustedAppRendererEvent(event);
+    if (isAlbertWorkspaceRequired()) return [];
     return authManager.listSavedAccounts();
   });
 
   ipcMain.handle('auth:accounts:sync', async (event) => {
     assertTrustedAppRendererEvent(event);
     try {
+      if (isAlbertWorkspaceRequired()) throwIpcError('PRECONDITION_FAILED', 'Use your enterprise account to sign in.');
       return await authManager.syncSavedAccounts();
     } catch (error) {
       throwAuthAccountIpcError(error);
@@ -7357,6 +7415,7 @@ const registerIpcHandlers = () => {
   ipcMain.handle('auth:accounts:switch', async (event, accountKey: unknown) => {
     assertTrustedAppRendererEvent(event);
     try {
+      if (isAlbertWorkspaceRequired()) throwIpcError('PRECONDITION_FAILED', 'Use your enterprise account to sign in.');
       await authManager.switchSavedAccount(accountKey);
     } catch (error) {
       throwAuthAccountIpcError(error);
@@ -7366,6 +7425,7 @@ const registerIpcHandlers = () => {
   ipcMain.handle('auth:accounts:begin-add', async (event) => {
     assertTrustedAppRendererEvent(event);
     try {
+      if (isAlbertWorkspaceRequired()) throwIpcError('PRECONDITION_FAILED', 'Use your enterprise account to sign in.');
       return await authManager.beginAddAccountLogin();
     } catch (error) {
       throwAuthAccountIpcError(error);
@@ -7378,6 +7438,7 @@ const registerIpcHandlers = () => {
   });
 
   ipcMain.handle('auth:enter-local', async () => {
+    if (isAlbertWorkspaceRequired()) requireAlbertWorkspace();
     if (getActiveAppSession().mode === 'local') {
       return authManager.getAuthState();
     }
@@ -7438,47 +7499,65 @@ const registerIpcHandlers = () => {
     return submitAlbertFeedback(feedback);
   });
 
-  let albertLoginPending = false;
-  let albertLogoutPending = false;
   ipcMain.handle('auth:albert-sign-in', async (event) => {
     assertTrustedAppRendererEvent(event);
-    if (!canUseAlbertLogin() || getActiveAppSession().mode === 'cloud' || albertLoginPending || albertLogoutPending) {
+    if (!canUseAlbertLogin() || getAlbertWorkspace() || getActiveAppSession().mode === 'cloud' ||
+        albertLoginPending || albertLogoutPending) {
       throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} sign-in is unavailable`);
     }
     albertLoginPending = true;
     try {
+      await restoreAlbertWorkspace;
+      if (getAlbertWorkspace()) throw new Error('The enterprise account is already signed in');
       await authManager.waitForSessionInvalidation();
       const initialOwner = activeOwnerScopeKey();
-      const connection = await connectAlbertModel();
+      const connection = await connectAlbertModel(isAlbertWorkspaceRequired());
       let enteredOwner: string | null = null;
       try {
         if (activeOwnerScopeKey() !== initialOwner || isAppSessionBoundaryPending()) {
           throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
         }
-        let state = authManager.getAuthState();
-        if (state.mode !== 'local') {
-          state = await authManager.enterLocalMode();
+        // Reauthorization can follow revocation while the old local owner is
+        // still resident. Retire its sessions before accepting the new grant.
+        if (connection.enterprise && getActiveAppSession().mode === 'local') {
+          await authManager.exitLocalMode();
+        }
+        if (getActiveAppSession().mode !== 'local') {
+          await authManager.enterLocalMode();
           enteredOwner = activeOwnerScopeKey();
         }
+        if (isAppSessionBoundaryPending() || getActiveAppSession().mode !== 'local') {
+          throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+        }
         const localOwner = activeOwnerScopeKey();
-        const model = connection.model;
-        if (model) {
-          const owner = getActiveAppSession().dataOwnerId;
-          if (!owner) throw new Error('Missing local profile');
-          const storage = await localDbEnsureReady(owner);
-          if (!storage.ready) throw new Error('Could not open the local profile');
-          const db = await ensureLifecycleDbClient(owner);
-          if (db.mode === 'failed' || db.mode === 'skipped') throw new Error('Could not open the local profile');
-          if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
-            throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+        if (!connection.enterprise) {
+          const model = connection.model;
+          if (model) {
+            const owner = getActiveAppSession().dataOwnerId;
+            if (!owner) throw new Error('Missing local profile');
+            const storage = await localDbEnsureReady(owner);
+            if (!storage.ready) throw new Error('Could not open the local profile');
+            const db = await ensureLifecycleDbClient(owner);
+            if (db.mode === 'failed' || db.mode === 'skipped') throw new Error('Could not open the local profile');
+            if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
+              throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+            }
+            const saved = await upsertCustomProviderFromMain(model.config, model.keys);
+            if (!saved.ok) throw new Error(`Could not save the ${BRAND_NAME} model connection`);
           }
-          const saved = await upsertCustomProviderFromMain(model.config, model.keys);
-          if (!saved.ok) throw new Error(`Could not save the ${BRAND_NAME} model connection`);
         }
         if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
           throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
         }
         const profile = connection.rememberAuthorization();
+        if (connection.enterprise) {
+          albertSignedOut = false;
+          setAlbertWorkspace({ owner: localOwner, origin: connection.origin, accountId: connection.accountId,
+            providers: connection.providers, apiKey: connection.apiKey });
+          refreshSelectableModelsAndBroadcast({});
+          markStartupMilestone('auth-initialized');
+        }
+        const state = connection.enterprise ? authManager.publishAlbertAuthState() : authManager.getAuthState();
         reconcileAlbertTelemetry?.(true);
         void connection.registerClient().catch((error: unknown) => {
           authBoundaryLog.warn(`${BRAND_NAME} client registration failed`, error);
@@ -7486,7 +7565,7 @@ const registerIpcHandlers = () => {
         focusMainWindow();
         return { state, profile };
       } catch (error) {
-        await connection.model?.revoke().catch(() => undefined);
+        await (connection.enterprise ? connection.discard() : connection.model?.revoke())?.catch(() => undefined);
         if (enteredOwner === activeOwnerScopeKey() && !isAppSessionBoundaryPending()) await authManager.exitLocalMode();
         throw error;
       }
@@ -7500,18 +7579,7 @@ const registerIpcHandlers = () => {
     if (getActiveAppSession().mode !== 'local') {
       throwIpcError('PRECONDITION_FAILED', 'Local mode is not active.');
     }
-    if (!ALBERT_DESKTOP_BRAND) return authManager.exitLocalMode();
-    if (albertLoginPending || albertLogoutPending || isAppSessionBoundaryPending()) {
-      throwIpcError('PRECONDITION_FAILED', 'An account transition is already in progress');
-    }
-    albertLogoutPending = true;
-    try {
-      await revokeAlbertAuthorization();
-      syncAlbertSharingConnection();
-      return await authManager.exitLocalMode();
-    } finally {
-      albertLogoutPending = false;
-    }
+    return canUseAlbertLogin() ? signOutOfAlbert() : authManager.exitLocalMode();
   });
 
   ipcMain.handle('auth:refresh', async () => {
@@ -7826,6 +7894,7 @@ const registerIpcHandlers = () => {
       // IPC handlers live for the whole process, while the concrete Maker is
       // replaced at every data-owner boundary. The facade resolves it lazily.
       const ipcMaker = createDynamicMaker(() => {
+        requireAlbertWorkspace();
         if (isAppSessionBoundaryPending()) {
           throwIpcError(
             'PRECONDITION_FAILED',

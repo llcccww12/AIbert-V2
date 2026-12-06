@@ -112,6 +112,7 @@ import {
 import {
   gatewayDefaultRouteDecision,
   getProviderRoutingDescriptor,
+  providerRoutingForModel,
   getSessionRoutingDescriptor,
   resolveProviderRouteById,
   oauthRefreshFailedDecision,
@@ -222,6 +223,7 @@ interface CodexImageGenerationLogParams {
 
 export interface CodexProxyHostPorts {
   diagnoseLocalResponsesLifecycle?: boolean;
+  enterpriseWorkspace?: () => import('../albertWorkspace.js').AlbertWorkspace | null | undefined;
   bearerKeyFromHeaders: typeof import('../model-access/gatewayKeyRejection.js').bearerKeyFromHeaders;
   reportCindyGatewayKeyRejected: typeof import('../model-access/gatewayKeyRejection.js').reportCindyGatewayKeyRejected;
   createAttachmentRecovery: typeof import('./oversized-attachment-recovery.js').createAttachmentRecovery;
@@ -1692,6 +1694,7 @@ function createChatBridgeDecision(
   requestModelOverride?: string,
   reasoningEffortOverride?: CodexSubagentRouteSnapshot['reasoningEffort'],
   downshift?: DownshiftRequest,
+  canDispatch?: () => boolean,
 ): RoutingDecision | null {
   if (!route) return null;
   const catalogNativeModel = getActiveCatalog().providers.find(p => p.id === route.providerId)?.models.codex?.find(m => m.id === (requestModelOverride ?? wireModel));
@@ -1732,6 +1735,11 @@ function createChatBridgeDecision(
     ? { ...routedCapabilities, systemMessagePolicy }
     : routedCapabilities;
   const onUpstreamError = bridgeUpstreamErrorObserver(route, downshift);
+  const fetchUpstream: typeof outboundFetch = canDispatch
+    ? (url, init) => canDispatch()
+      ? outboundFetch(url, init)
+      : Promise.resolve(Response.json({ error: { message: 'Enterprise model authorization changed.' } }, { status: 403 }))
+    : outboundFetch;
   const handler = createResponsesChatHandler({
     upstreamBase: route.routing.upstream,
     ...(route.routing.requestPath ? { chatCompletionsPath: route.routing.requestPath } : {}),
@@ -1741,7 +1749,7 @@ function createChatBridgeDecision(
     ...(onUpstreamError ? { onUpstreamError } : {}),
     // localHandler 分支的上游请求由 chat bridge 自己发,绕开了 compat-proxy 转发层的
     // 出站代理;显式注入代理感知 fetch(见 outbound-fetch.ts)。
-  }, { logger: log, fetchImpl: outboundFetch });
+  }, { logger: log, fetchImpl: fetchUpstream });
   return {
     localHandler: ({ rawBody, parsedBody, ctx, res }) => {
       let body = prepareLocalBridgeBody({
@@ -1814,7 +1822,7 @@ function createChatBridgeDecision(
           fetchImpl: async (url, init) => {
             // The native adapter may issue another HTTP request before settling.
             if (downshift) downshift.transport = undefined;
-            const response = await outboundFetch(url, init);
+            const response = await fetchUpstream(url, init);
             if (!response.ok && onUpstreamError
               && (isDownshiftDenialStatus(response.status) || isCustomRoutedProvider({ source: route.providerSource }))) {
               const body = await readBoundedResponseText(response.clone());
@@ -2122,6 +2130,7 @@ function createLocalBridgeDecision(
   requestModelOverride: string | undefined,
   ctx: RequestTransformCtx,
   reasoningEffortOverride?: CodexSubagentRouteSnapshot['reasoningEffort'],
+  canDispatch?: () => boolean,
 ): RoutingDecision | null {
   if (!route) return null;
   const threadId = selectedThreadIdFromHeaders(ctx.headers);
@@ -2136,6 +2145,7 @@ function createLocalBridgeDecision(
       requestModelOverride,
       reasoningEffortOverride,
       downshift,
+      canDispatch,
     );
     if (decision) {
       recordCodexThreadUpstreamForDiagnostics(threadId, route.routing.upstream);
@@ -3540,6 +3550,27 @@ function resolveCodexCustomProviderRoutingDecision(
   guestSessionId?: string,
 ): RoutingTransform {
   return (body, ctx) => {
+    const enterprise = ports.enterpriseWorkspace?.();
+    if (enterprise !== undefined) {
+      const denied = codexRouteFailure(403, 'enterprise_model_unavailable',
+        'Choose a model available to your signed-in enterprise account.');
+      const sessionId = sessionIdFromHeaders(ctx.headers);
+      const model = isPlainObject(body) && typeof body.model === 'string' ? body.model : '';
+      if (!enterprise?.apiKey || !sessionId || ctx.method !== 'POST' ||
+          ctx.url.split('?', 1)[0] !== '/responses') return denied;
+      const provider = enterprise.providers.find(candidate => candidate.id === getSessionProvider(sessionId));
+      if (!provider?.models.codex?.some(candidate => candidate.id === model)) return denied;
+      const routing = providerRoutingForModel(provider, 'codex', model);
+      if (!routing || routing.disabled || routing.upstream !== enterprise.origin + '/v1') return denied;
+      const valid = () => sourceHostAlive() && ports.enterpriseWorkspace?.() === enterprise &&
+        getSessionProvider(sessionId) === provider.id;
+      const decision = routing.wireProtocol === 'openai-chat'
+        ? createLocalBridgeDecision({ providerId: provider.id, providerSource: provider.source, routing,
+            apiKey: enterprise.apiKey, oauthToken: null }, registry.get(selectedThreadIdFromHeaders(ctx.headers)),
+            model, undefined, ctx, undefined, valid)
+        : buildRouteDecision(routing, null, 'codex', enterprise.apiKey);
+      return decision ? { ...decision, dispatchGenerationValid: valid } : denied;
+    }
     const inheritedPath = parseCodexCustomProviderPath(ctx.url);
     if (inheritedPath.kind === 'route' && inheritedPath.pathKind === 'responses' && ctx.method === 'POST') {
       // Select the first smart child before validating the inherited parent URL.
@@ -4075,6 +4106,7 @@ async function createCodexProxyHandle(
   const guestGuard = guestProviderId ? createCodexGuestRoutingGuard(guestProviderId, frozenAuthInjection, guestSessionId, frozenCustomProviderRoutes, guestAccount) : undefined;
   const route: RoutingTransform = guestGuard
     ? async (body, ctx) => {
+      if (ports.enterpriseWorkspace?.() !== undefined) return modelRoute(body, ctx);
       const guarded = await guestGuard(body, ctx);
       return guarded !== undefined ? guarded : modelRoute(body, ctx);
     }
@@ -4387,7 +4419,7 @@ async function createCodexProxyHandle(
      */
     resolveWebSocketUpstream: ({ headers }) => {
       // Member budgets and grants are evaluated for every request on the isolated guest proxy.
-      if (guestProviderId) return null;
+      if (guestProviderId || ports.enterpriseWorkspace?.() !== undefined) return null;
       if ((frozenAuthInjection ?? getCodexProxyAuthInjection()) !== 'oauth-bearer') return null;
       // Hosted owner tasks need HTTP so every model request (and later revocation) reaches the live grant check.
       if (hasHostedSessionModelAccess(sessionIdFromHeaders(headers))) return null;

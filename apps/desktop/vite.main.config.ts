@@ -66,6 +66,9 @@ export default defineConfig(({ mode }) => {
     },
     define: {
       __ALBERT_DESKTOP_BRAND__: JSON.stringify(privateDeployment),
+      'import.meta.env.VITE_ALBERT_ENTERPRISE': JSON.stringify(
+        privateDeployment && readMainEnvPreservingEmpty('VITE_ALBERT_ENTERPRISE') === '1' ? '1' : '',
+      ),
       __AIBERT_DESKTOP_IDENTITY__: JSON.stringify(aibertPackage || aibertDevProfile),
       __AIBERT_APP_UPDATE_BASE_URL__: JSON.stringify(
         aibertPackage || aibertIsolatedRelease ? readMainEnvPreservingEmpty('AIBERT_UPDATE_BASE_URL').trim() : '',

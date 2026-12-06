@@ -18274,6 +18274,7 @@
       "remoteNativeOauthUnavailable": "Les tâches distantes ne peuvent pas utiliser d'abonnement Claude : choisissez une passerelle ou un modèle avec clé API",
       "claudeSubscriptionWorkspaceOverride": "Les paramètres .claude de ce dossier modifient la destination des requêtes de Claude ou sa méthode de connexion : l'abonnement Claude ne peut donc pas être utilisé ici. Supprimez ces paramètres, ou choisissez une passerelle ou un modèle avec clé API",
       "savedModel": {
+        "enterpriseNoModels": "Aucun modèle n’est disponible pour votre compte d’entreprise.",
         "loading": "Connexion au modèle sélectionné…",
         "checkFailed": "Impossible de vérifier le modèle sélectionné",
         "engine": "Le moteur sélectionné est indisponible. Choisissez un modèle pour cette tâche.",

@@ -18017,6 +18017,7 @@
       "remoteNativeOauthUnavailable": "远程差事不可用 Claude 订阅，请择网关或 API Key 模型",
       "claudeSubscriptionWorkspaceOverride": "此工作目录之 .claude 设置改易 Claude 之上游地址或验证方式，故此处不可用 Claude 订阅。请除此诸设置，或择网关或 API Key 模型",
       "savedModel": {
+        "enterpriseNoModels": "企业账户暂无可用模型。",
         "loading": "方连所择模型…",
         "checkFailed": "未能察所择模型",
         "engine": "所择引擎不可用，请为此务另择模型",

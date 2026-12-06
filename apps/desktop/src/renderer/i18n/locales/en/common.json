@@ -18117,6 +18117,7 @@
       "remoteNativeOauthUnavailable": "Remote tasks can't use a Claude subscription — pick a gateway or API key model",
       "claudeSubscriptionWorkspaceOverride": "This folder's .claude settings change where Claude sends requests or how it signs in, so the Claude subscription can't be used here. Remove those settings, or pick a gateway or API key model",
       "savedModel": {
+        "enterpriseNoModels": "Your enterprise account has no available models.",
         "loading": "Connecting to the selected model…",
         "checkFailed": "Could not check the selected model",
         "engine": "The selected engine is unavailable. Choose a model for this task.",

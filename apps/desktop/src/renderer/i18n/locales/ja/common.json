@@ -18017,6 +18017,7 @@
       "remoteNativeOauthUnavailable": "リモートタスクでは Claude サブスクリプションを使用できません。ゲートウェイまたは API キーのモデルを選択してください",
       "claudeSubscriptionWorkspaceOverride": "このフォルダーの .claude 設定が Claude の接続先または認証方法を変更しているため、ここでは Claude サブスクリプションを使用できません。該当する設定を削除するか、ゲートウェイまたは API キーのモデルを選択してください",
       "savedModel": {
+        "enterpriseNoModels": "企業アカウントで利用できるモデルがありません。",
         "loading": "選択したモデルに接続中…",
         "checkFailed": "選択したモデルを確認できませんでした",
         "engine": "選択したエンジンは利用できません。このタスクで使うモデルを選択してください。",

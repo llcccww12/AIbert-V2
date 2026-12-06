@@ -18274,6 +18274,7 @@
       "remoteNativeOauthUnavailable": "Las tareas remotas no pueden usar una suscripción de Claude: elige una puerta de enlace o un modelo con clave API",
       "claudeSubscriptionWorkspaceOverride": "La configuración de .claude de esta carpeta cambia adónde envía solicitudes Claude o cómo inicia sesión, por lo que no se puede usar la suscripción de Claude aquí. Elimina esa configuración o elige un modelo con puerta de enlace o clave de API",
       "savedModel": {
+        "enterpriseNoModels": "No hay modelos disponibles para tu cuenta de empresa.",
         "loading": "Conectando con el modelo seleccionado…",
         "checkFailed": "No se pudo comprobar el modelo seleccionado",
         "engine": "El motor seleccionado no está disponible. Elige un modelo para esta tarea.",

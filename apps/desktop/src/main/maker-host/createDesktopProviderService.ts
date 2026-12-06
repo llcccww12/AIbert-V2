@@ -112,6 +112,7 @@ import {
 } from './model-discovery/xai.js';
 import { createProviderService, type ProviderService } from './provider-service.js';
 import { readModelDisableOverrides, setProviderDisabled } from './model-disable-store.js';
+import { getAlbertWorkspace, isAlbertWorkspaceRequired, readAlbertModelKey } from '../albertWorkspace.js';
 import { listCustomProvidersWithSecureHeaders } from './custom-provider-header-secrets.js';
 import { updateCustomProviderIfUnchanged } from './custom-provider-store.js';
 import { migrateManagedOllamaProvider } from '../local-model-runtime/managedOllamaProvider.js';
@@ -328,7 +329,9 @@ function handleProviderSecretsCleared(): void {
 export function ensureActiveCatalogLoaded(): Promise<Catalog> {
   // 接通自定义供应商密钥读取器（idempotent）：provider-route 用 setter 注入避免触电，
   // 这里在路由发生前（splash 早于任何 turn）把真实 safeStorage 读取接进去。
-  setCustomProviderKeyReader(readCustomProviderKey);
+  setCustomProviderKeyReader((id, agent) => isAlbertWorkspaceRequired()
+    ? agent === 'codex' ? readAlbertModelKey(id) : null
+    : readCustomProviderKey(id, agent));
   setCustomProviderHeaderReader(readCustomProviderHeaders);
   setProviderOAuthTokenReader((providerId, agent, options) => {
     if (isXaiSubscriptionProviderId(providerId)) return readXaiProviderOAuthToken(options, providerId);
@@ -879,6 +882,11 @@ function notifyNativeProviderClaimed(): void {
 }
 
 let singleton: ProviderService | null = null;
+const enterpriseProviders = createProviderService({
+  getCatalog: getActiveCatalog,
+  connection: { xd: () => false, openai: () => false, anthropic: () => false, xai: () => false },
+  customApiKeyConnected: provider => Boolean(readAlbertModelKey(provider.id)),
+});
 
 /**
  * User-selectable desktop catalog. Account-free local sessions do not receive
@@ -886,6 +894,7 @@ let singleton: ProviderService | null = null;
  * Cindy account session keeps the full active catalog.
  */
 export function getDesktopSelectableCatalog(): Catalog {
+  if (isAlbertWorkspaceRequired()) return getActiveCatalog();
   return filterLegacyGptContextProfiles(projectSubscriptionPoolCatalog(getDesktopSelectableBaseCatalog()));
 }
 
@@ -934,6 +943,14 @@ setMergedProviderPoolResolver((providerId) => {
 
 /** 进程内单例：注入 active-catalog（同步读）+ 实时连接状态读取器。 */
 export function getDesktopProviderService(options: { allowSideEffects?: boolean } = {}): ProviderService {
+  if (isAlbertWorkspaceRequired()) return {
+    async listProviders(opts) {
+      const workspace = getAlbertWorkspace();
+      if (!workspace) return [];
+      const list = await enterpriseProviders.listProviders({ ...opts, catalog: undefined, getCatalog: undefined });
+      return getAlbertWorkspace() === workspace ? list : [];
+    },
+  };
   setGuestProviderModelCatalogReader(getDesktopProviderModelAccessCatalog);
   const authState = getAuthState();
   const ownerId = getActiveAppSession().dataOwnerId;

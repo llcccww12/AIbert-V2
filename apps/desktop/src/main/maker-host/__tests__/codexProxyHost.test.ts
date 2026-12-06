@@ -59,6 +59,12 @@ const mockState = vi.hoisted(() => {
   return state;
 });
 
+const enterprise = vi.hoisted(() => ({ required: false }));
+vi.mock('../../albertWorkspace.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../albertWorkspace.js')>(),
+  isAlbertWorkspaceRequired: () => enterprise.required,
+}));
+
 vi.mock('../pi-provider-transport.js', async importOriginal => ({ ...await importOriginal<typeof import('../pi-provider-transport.js')>(), createPiProviderFetch: mockState.createPiProviderFetch, handlePiProviderRequest: mockState.handlePiProviderRequest }));
 
 // Proxy routing does not perform standby-share cloud mutations. Keep this
@@ -3550,6 +3556,104 @@ describe('createModelRoutingTransform —— session-less 控制面请求(桶③
     host.setCodexProxyGatewayKeyReader(() => null);
   });
 });
+
+// Production desktop proxy, unit tier: a packaged enterprise client must
+// reject the smallest local OpenAI request even when native OAuth is available.
+// The ordinary control-plane tests above intentionally allow that same route.
+it('blocks the native OAuth fallback in the enterprise desktop proxy', async () => {
+  const host = await import('../codex-proxy-host.desktop.js');
+  enterprise.required = true;
+  try {
+    const decision = await host.createModelRoutingTransform('oauth-bearer')(undefined, {
+      reqId: 1, method: 'GET', url: '/models', headers: {},
+    });
+    expect(decision?.upstreamOverride).toBeUndefined();
+    expect(decision?.localHandler).toBeTypeOf('function');
+  } finally {
+    enterprise.required = false;
+  }
+});
+
+// Real Desktop proxy decisions for a bound task, with fake gateway credentials.
+// This covers approved model switches, a stale decision, and an imported source
+// that advertises the exact same model ID. The normal proxy tests do not bind an
+// enterprise workspace, so a fallback or reused credential would go undetected.
+it('routes both enterprise gateway protocols and rejects imported or stale sources', async () => {
+  const host = await freshCodexProxyHost();
+  const { buildUserProvider } = await import('@aibert/model-providers');
+  const { activeOwnerScopeKey, beginAppSessionBoundary, commitVolatileAppSession, getActiveAppSession } =
+    await import('../../appSessionState.js');
+  const { setAlbertWorkspace } = await import('../../albertWorkspace.js');
+  const { getActiveCatalog, setCustomProviderConfigs } = await import('../active-catalog.js');
+  const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
+  const previous = getActiveAppSession();
+  const origin = 'https://enterprise.example';
+  const baseUrl = origin + '/v1';
+  const accountId = 'fixture-backend-account';
+  const provider = { ...buildUserProvider({
+    id: 'enterprise-test', name: 'Fixture',
+    runtimes: { codex: { baseUrl, models: [
+      { id: 'enterprise-responses', name: 'Enterprise Responses' },
+      { id: 'enterprise-chat', name: 'Enterprise Chat', route: { baseUrl, wireProtocol: 'openai-chat' } },
+    ] } },
+  }), source: 'organization' as const };
+  const session = 'enterprise-fixture-session';
+  const thread = 'enterprise-fixture-thread';
+  const ctx = { reqId: 1, method: 'POST', url: '/responses',
+    headers: { 'thread-id': thread, authorization: 'Bearer fake-native-token' } };
+  const route = host.createModelRoutingTransform('oauth-bearer');
+  const request = (model: string) => route({ model, input: [] }, ctx);
+  enterprise.required = true;
+  commitVolatileAppSession('local');
+  const owner = activeOwnerScopeKey();
+  try {
+    setAlbertWorkspace({ owner, origin, accountId, providers: [provider], apiKey: 'fake-gateway-key' });
+    setCustomProviderConfigs([{ id: 'imported-local-provider', name: 'Imported', runtimes: {
+      codex: { baseUrl: 'https://imported.example/v1', models: [{ id: 'enterprise-responses', name: 'Enterprise Responses' }] },
+    } }]);
+    expect(getActiveCatalog().providers.map(candidate => candidate.id)).toEqual([provider.id]);
+    host.registerComposed(session, thread, 'composition');
+    setSessionProvider(session, provider.id);
+    const responses = await request('enterprise-responses');
+    expect(responses).toMatchObject({
+      upstreamOverride: baseUrl, headerOverride: { authorization: 'Bearer fake-gateway-key' },
+    });
+    expect(responses?.dispatchGenerationValid?.()).toBe(true);
+
+    const chat = await request('enterprise-chat');
+    expect(mockState.createResponsesChatHandler).toHaveBeenCalledWith(
+      expect.objectContaining({ upstreamBase: baseUrl }), expect.anything(),
+    );
+    expect(chat?.localHandler).toBeTypeOf('function');
+    expect(chat?.dispatchGenerationValid?.()).toBe(true);
+
+    const release = beginAppSessionBoundary();
+    try {
+      expect(responses?.dispatchGenerationValid?.()).toBe(false);
+      expect((await runLocalRefusal(await request('enterprise-chat'))).status).toBe(403);
+    } finally { release(); }
+
+    setSessionProvider(session, 'imported-local-provider');
+    expect((await runLocalRefusal(await request('enterprise-responses'))).status).toBe(403);
+
+    setSessionProvider(session, provider.id);
+    expect((await runLocalRefusal(await request('unassigned-model'))).status).toBe(403);
+    setAlbertWorkspace({ owner, origin, accountId, providers: [], apiKey: null });
+    expect(chat?.dispatchGenerationValid?.()).toBe(false);
+    expect((await runLocalRefusal(await request('enterprise-chat'))).status).toBe(403);
+
+    setAlbertWorkspace(null);
+    expect((await runLocalRefusal(await request('enterprise-responses'))).status).toBe(403);
+  } finally {
+    setAlbertWorkspace(null);
+    host.unregister(session);
+    clearSessionProvider(session);
+    setCustomProviderConfigs([]);
+    commitVolatileAppSession(previous.mode, previous.dataOwnerId);
+    enterprise.required = false;
+  }
+});
+
 
 describe('codex proxy auth injection state', () => {
   it('exposes the spawn-time auth injection mode', async () => {

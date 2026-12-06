@@ -30,6 +30,12 @@ export function setAlbertWorkspace(next: AlbertWorkspace | null): void {
   revision += 1;
 }
 
+export function clearAlbertWorkspace(owner: string): boolean {
+  if (workspace?.owner !== owner) return false;
+  setAlbertWorkspace(null);
+  return true;
+}
+
 export function getAlbertWorkspace(): AlbertWorkspace | null {
   return workspace && !isAppSessionBoundaryPending() && getActiveAppSession().mode === 'local' &&
     workspace.owner === activeOwnerScopeKey() ? workspace : null;

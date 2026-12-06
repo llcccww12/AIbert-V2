@@ -13,7 +13,7 @@ import { userDataPath } from './userDataPath';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from './appSessionState';
 import { albertOAuthSecret, publishAlbertAuthState } from './authManager';
-import { getAlbertWorkspace, setAlbertWorkspace } from './albertWorkspace';
+import { clearAlbertWorkspace } from './albertWorkspace';
 
 import { parseAvatarAction, validateAvatarUpload, type ProfileEditDeps } from './profileEdit';
 
@@ -105,9 +105,7 @@ function rememberAlbertAuthorization(binding: AlbertProfileBinding, tokens: Albe
 }
 
 function closeAlbertWorkspace(): void {
-  if (!getAlbertWorkspace()) return;
-  setAlbertWorkspace(null);
-  publishAlbertAuthState();
+  if (clearAlbertWorkspace(activeOwnerScopeKey())) publishAlbertAuthState();
 }
 
 export function clearAlbertAuthorization(accessToken?: string): void {
@@ -214,7 +212,7 @@ export async function getAlbertAuthorization(): Promise<{ origin: string; access
       // receive this token. Other transport failures may follow a rotation.
       const code = (error as { cause?: { code?: string } } | null)?.cause?.code;
       if (refreshPending?.result !== result || activeOwnerScopeKey() !== scope ||
-          !matchesAlbertProfile(binding, activeAlbertProfile()) || authorization) return null;
+          !matchesAlbertProfile(binding, readAlbertProfileBinding()) || authorization) return null;
       if ((code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'ECONNREFUSED') &&
           albertOAuthSecret.write(JSON.stringify(saved))) throw error;
       const status = (error as { status?: number } | null)?.status;

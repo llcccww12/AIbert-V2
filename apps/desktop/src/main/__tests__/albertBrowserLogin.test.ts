@@ -250,11 +250,18 @@ it('keeps an account with an empty enterprise directory signed in without provis
   expect(fetcher).toHaveBeenCalledTimes(3);
 });
 
-it('closes a signed-in workspace when OAuth renewal is explicitly rejected', async () => {
+// Unit: renewal can return a 401 while an owner boundary pauses inference. Even
+// if that boundary rolls back, the real authorization path must retire the workspace.
+it.each([false, true])('closes the workspace when OAuth renewal fails (boundary pending: %s)', async (boundaryPending) => {
   scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fake-refresh', modelKey });
   setAlbertWorkspace({ ...scope.binding, owner: scope.owner, providers: [], apiKey: modelKey.api_key });
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
-  await expect(getAlbertAuthorization()).resolves.toBeNull();
+  const renewal = Promise.withResolvers<Response>();
+  vi.stubGlobal('fetch', vi.fn().mockReturnValue(renewal.promise));
+  const authorization = getAlbertAuthorization();
+  scope.boundaryPending = boundaryPending;
+  renewal.resolve(new Response(null, { status: 401 }));
+  await expect(authorization).resolves.toBeNull();
+  scope.boundaryPending = false;
   expect(getAlbertWorkspace()).toBeNull();
   expect(scope.publishAuthState).toHaveBeenCalledOnce();
   expect(JSON.parse(scope.secret!)).not.toHaveProperty('refreshToken');

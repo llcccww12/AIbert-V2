@@ -7382,7 +7382,14 @@ const registerIpcHandlers = () => {
       refreshSelectableModelsAndBroadcast({});
     }
     try {
-      await revokeAlbertAuthorization();
+      await revokeAlbertAuthorization().catch(async (error: unknown) => {
+        if (isAlbertWorkspaceRequired()) {
+          // Persist local sign-out even when the backend could not revoke the key.
+          await authManager.exitLocalMode();
+          syncAlbertSharingConnection();
+        }
+        throw error;
+      });
       syncAlbertSharingConnection();
       return await authManager.exitLocalMode();
     } finally {

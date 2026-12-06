@@ -1,9 +1,8 @@
 /**
  * Stable application-session identity shared by auth, local data and secret stores.
  *
- * Only the mode is persisted. A cloud owner is accepted only after auth has
- * verified a real membership for the current process; local mode always uses
- * the reserved owner below and never masquerades as a server user id.
+ * Cloud ownership is verified each process start. Local mode uses the reserved
+ * owner or a separate namespace derived from a verified Albert account.
  */
 import os from 'node:os';
 import { getUserDataDir } from './userDataPath.js';
@@ -54,6 +53,7 @@ export function ownerScopedUserDataPath(...parts: string[]): string {
 
 interface PersistedAppSessionSettings {
   activeMode: AppSessionMode;
+  localOwnerId?: string;
 }
 
 const log = createLogger('appSessionState');
@@ -68,12 +68,18 @@ function normalize(raw: unknown): PersistedAppSessionSettings {
     raw && typeof raw === 'object'
       ? (raw as { activeMode?: unknown }).activeMode
       : undefined;
+  const localOwnerId = (raw as Partial<PersistedAppSessionSettings> | null)?.localOwnerId;
   return {
     activeMode:
       activeMode === 'local' || activeMode === 'cloud' || activeMode === 'signed-out'
         ? activeMode
         : 'signed-out',
+    ...(activeMode === 'local' && isAlbertLocalOwnerId(localOwnerId) ? { localOwnerId } : {}),
   };
+}
+
+export function isAlbertLocalOwnerId(value: unknown): value is string {
+  return typeof value === 'string' && /^albert-[a-f0-9]{64}$/.test(value);
 }
 
 const store = createOverrideSettingsFile<PersistedAppSessionSettings>({
@@ -115,13 +121,13 @@ export function setAppSessionCommitBoundaryHook(hook: (() => void) | null): void
 
 function ensureLoaded(): ActiveAppSession {
   if (active) return active;
-  const persistedMode = store.read().activeMode;
+  const { activeMode: persistedMode, localOwnerId } = store.read();
   // Cloud is only an intent at process start. It becomes an active session
   // after auth verifies the persisted refresh token and supplies its owner.
   const initialMode: AppSessionMode = persistedMode === 'local' ? 'local' : 'signed-out';
   active = {
     mode: initialMode,
-    dataOwnerId: initialMode === 'local' ? LOCAL_DATA_OWNER_ID : null,
+    dataOwnerId: initialMode === 'local' ? localOwnerId ?? LOCAL_DATA_OWNER_ID : null,
     generation: 0,
   };
   return active;
@@ -208,19 +214,19 @@ export function isAppSessionBoundaryLocallyPending(): boolean {
 
 /**
  * Commit a stable session after its required runtime is ready.
- * Cloud commits require a verified membership id; local uses the reserved id.
+ * Callers supply the verified cloud membership or Albert local owner id.
  */
 export function commitActiveAppSession(
   mode: AppSessionMode,
-  cloudOwnerId?: string | null,
+  ownerId?: string | null,
   forceBumpGeneration = false,
 ): ActiveAppSession {
   const previous = ensureLoaded();
   let dataOwnerId: string | null = null;
   if (mode === 'local') {
-    dataOwnerId = LOCAL_DATA_OWNER_ID;
+    dataOwnerId = isAlbertLocalOwnerId(ownerId) ? ownerId : LOCAL_DATA_OWNER_ID;
   } else if (mode === 'cloud') {
-    const normalized = cloudOwnerId?.trim();
+    const normalized = ownerId?.trim();
     if (!normalized) throw new Error('cloud app session requires a verified data owner');
     dataOwnerId = normalized;
   }
@@ -230,7 +236,10 @@ export function commitActiveAppSession(
     return { ...previous };
   }
 
-  store.writePatch({ activeMode: mode });
+  store.writePatch({
+    activeMode: mode,
+    localOwnerId: mode === 'local' && isAlbertLocalOwnerId(dataOwnerId) ? dataOwnerId : undefined,
+  });
   invalidateSessionRequests();
   if (ownerChanged) appSessionCommitBoundaryHook?.();
   active = {
@@ -250,15 +259,15 @@ export function commitActiveAppSession(
 /** Update only this process after a passive instance signs out or is quarantined. */
 export function commitVolatileAppSession(
   mode: AppSessionMode,
-  cloudOwnerId?: string | null,
+  ownerId?: string | null,
   forceBumpGeneration = false,
 ): ActiveAppSession {
   const previous = ensureLoaded();
   let dataOwnerId: string | null = null;
   if (mode === 'local') {
-    dataOwnerId = LOCAL_DATA_OWNER_ID;
+    dataOwnerId = isAlbertLocalOwnerId(ownerId) ? ownerId : LOCAL_DATA_OWNER_ID;
   } else if (mode === 'cloud') {
-    const normalized = cloudOwnerId?.trim();
+    const normalized = ownerId?.trim();
     if (!normalized) throw new Error('cloud app session requires a verified data owner');
     dataOwnerId = normalized;
   }

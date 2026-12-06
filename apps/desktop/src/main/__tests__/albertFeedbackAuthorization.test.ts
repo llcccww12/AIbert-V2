@@ -18,9 +18,10 @@ vi.mock('../utils/atomicWriteFile', () => ({ readAtomicFileSync: () => JSON.stri
 vi.mock('../authManager', () => ({
   albertOAuthSecret: { read: () => storage.value, write: storage.write, remove: storage.remove },
 }));
-vi.mock('../appSessionState', () => ({
+vi.mock('../appSessionState', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../appSessionState')>(),
   activeOwnerScopeKey: () => lifecycle.scope,
-  getActiveAppSession: () => ({ mode: lifecycle.mode }),
+  getActiveAppSession: () => ({ mode: lifecycle.mode, dataOwnerId: 'local-v1' }),
   isAppSessionBoundaryPending: () => false,
 }));
 
@@ -56,7 +57,7 @@ describe('AIbert feedback authorization', () => {
     expect(send).toHaveBeenCalledOnce();
     expect(send.mock.calls[0]?.[0]).toBe(`${binding.origin}/oauth/token`);
     expect((send.mock.calls[0]?.[1]?.body as URLSearchParams).get('refresh_token')).toBe('fake-original');
-    expect(JSON.parse(storage.value)).toEqual({ ...binding, refreshToken: 'fake-replacement' });
+    expect(JSON.parse(storage.value)).toMatchObject({ ...binding, refreshToken: 'fake-replacement' });
   });
 
   it('requires reauthorization after a refresh with an uncertain outcome', async () => {

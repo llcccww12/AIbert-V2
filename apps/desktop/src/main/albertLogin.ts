@@ -11,8 +11,8 @@ import { createIpcError } from '../shared/ipc-errors';
 import { parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { userDataPath } from './userDataPath';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile';
-import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from './appSessionState';
-import { albertOAuthSecret } from './authManager';
+import { activeOwnerScopeKey, getActiveAppSession, isAlbertLocalOwnerId, isAppSessionBoundaryPending, LOCAL_DATA_OWNER_ID } from './appSessionState';
+import { albertDeviceIdentitySecret, albertOAuthSecret, publishAlbertAuthState } from './authManager';
 
 import { parseAvatarAction, validateAvatarUpload, type ProfileEditDeps } from './profileEdit';
 
@@ -24,6 +24,7 @@ interface AlbertProfileBinding {
   origin: string;
   accountId: string;
   machineId: string;
+  legacyOwnerId?: string | null;
   profile?: AlbertAccountProfile;
 }
 
@@ -48,16 +49,49 @@ interface SavedAlbertGrant extends AlbertProfileBinding {
 }
 
 let authorization: (AlbertProfileBinding & { tokens: AlbertTokens; expiresAt: number }) | null = null;
+let verifiedOwnerId: string | null = null;
 let refreshPending: {
   owner: string;
   grant: SavedAlbertGrant;
   result: Promise<AlbertTokens | null>;
 } | null = null;
 
+function albertOwnerId(origin: string, accountId: string): string {
+  return 'albert-' + createHash('sha256').update(JSON.stringify([origin, accountId])).digest('hex');
+}
+
+function profileOwnerId(binding: Pick<AlbertProfileBinding, 'origin' | 'accountId' | 'legacyOwnerId'>): string {
+  const ownerId = albertOwnerId(binding.origin, binding.accountId);
+  return binding.legacyOwnerId === ownerId ? LOCAL_DATA_OWNER_ID : ownerId;
+}
+
 function activeAlbertProfile(): AlbertProfileBinding | null {
-  return getActiveAppSession().mode === 'local' && !isAppSessionBoundaryPending()
-    ? readAlbertProfileBinding()
-    : null;
+  const session = getActiveAppSession();
+  if (session.mode !== 'local' || isAppSessionBoundaryPending()) return null;
+  const binding = readAlbertProfileBinding();
+  return binding && profileOwnerId(binding) === session.dataOwnerId ? binding : null;
+}
+
+export function isAlbertWorkspaceAuthorized(): boolean {
+  const session = getActiveAppSession();
+  return session.mode === 'local' && verifiedOwnerId !== null && verifiedOwnerId === session.dataOwnerId &&
+    !isAppSessionBoundaryPending();
+}
+
+function closeAlbertWorkspace(): void {
+  if (verifiedOwnerId === null) return;
+  verifiedOwnerId = null;
+  publishAlbertAuthState();
+}
+
+export async function restoreAlbertSignIn(): Promise<boolean> {
+  if (isAlbertWorkspaceAuthorized()) return true;
+  const owner = activeOwnerScopeKey();
+  const binding = activeAlbertProfile();
+  if (!binding || !await getAlbertAuthorization() || activeOwnerScopeKey() !== owner ||
+      !matchesAlbertProfile(binding, activeAlbertProfile())) return false;
+  verifiedOwnerId = profileOwnerId(binding);
+  return true;
 }
 
 function matchesAlbertProfile(binding: AlbertProfileBinding, other: Partial<AlbertProfileBinding> | null): boolean {
@@ -65,7 +99,7 @@ function matchesAlbertProfile(binding: AlbertProfileBinding, other: Partial<Albe
 }
 
 function readAlbertGrant(binding: AlbertProfileBinding): SavedAlbertGrant | null {
-  const raw = albertOAuthSecret.read();
+  const raw = albertOAuthSecret.read(profileOwnerId(binding));
   if (!raw) return null;
   try {
     const saved = JSON.parse(raw) as Partial<SavedAlbertGrant> | null;
@@ -76,17 +110,23 @@ function readAlbertGrant(binding: AlbertProfileBinding): SavedAlbertGrant | null
   }
 }
 
-function rememberAlbertAuthorization(binding: AlbertProfileBinding, tokens: AlbertTokens): void {
-  if (!albertOAuthSecret.write(JSON.stringify({ ...binding, refreshToken: tokens.refresh_token, scope: tokens.scope }))) {
+function storeAlbertAuthorization(binding: AlbertProfileBinding, tokens: AlbertTokens): void {
+  if (!albertOAuthSecret.write(JSON.stringify({ ...binding, refreshToken: tokens.refresh_token, scope: tokens.scope }), profileOwnerId(binding))) {
     throw new Error(`Could not save ${BRAND_NAME} authorization`);
   }
+}
+
+function activateAlbertAuthorization(binding: AlbertProfileBinding, tokens: AlbertTokens): void {
   authorization = { ...binding, tokens, expiresAt: Date.now() + tokens.expires_in * 1000 };
 }
 
 export function clearAlbertAuthorization(accessToken?: string): void {
   if (accessToken && authorization?.tokens.access_token !== accessToken) return;
-  albertOAuthSecret.remove();
+  const binding = authorization ?? readAlbertProfileBinding();
+  if (binding) albertOAuthSecret.remove(profileOwnerId(binding));
   authorization = null;
+  refreshPending = null;
+  closeAlbertWorkspace();
 }
 
 export async function revokeAlbertAuthorization(): Promise<void> {
@@ -126,7 +166,9 @@ export function hasAlbertAuthorization(): boolean {
 
 export function getAlbertSharingIdentity() {
   const binding = activeAlbertProfile();
-  return binding && hasAlbertAuthorization() ? binding : null;
+  return binding && hasAlbertAuthorization() ? {
+    origin: binding.origin, accountId: binding.accountId, machineId: binding.machineId,
+  } : null;
 }
 
 export function getAlbertAccountScope(): string | null {
@@ -150,21 +192,25 @@ export async function getAlbertAuthorization(): Promise<{ origin: string; access
     if (!saved) return null;
     // The server rotates refresh tokens. Consume the saved token before sending
     // it so an interrupted or ambiguous request cannot replay it after restart.
-    clearAlbertAuthorization();
+    albertOAuthSecret.remove(profileOwnerId(binding));
+    authorization = null;
     const result: Promise<AlbertTokens | null> = exchangeAlbertTokens(binding.origin, {
       client_id: clientId, grant_type: 'refresh_token', refresh_token: saved.refreshToken,
     }).then((tokens) => {
       if (refreshPending?.result !== result || activeOwnerScopeKey() !== scope ||
           !matchesAlbertProfile(binding, activeAlbertProfile()) || authorization) return null;
-      rememberAlbertAuthorization(binding, tokens);
+      storeAlbertAuthorization(binding, tokens);
+      activateAlbertAuthorization(binding, tokens);
       return tokens;
     }).catch((error: unknown) => {
       // A DNS failure or refused connection guarantees the endpoint could not
       // receive this token. Other transport failures may follow a rotation.
       const code = (error as { cause?: { code?: string } } | null)?.cause?.code;
+      if (refreshPending?.result !== result || activeOwnerScopeKey() !== scope ||
+          !matchesAlbertProfile(binding, activeAlbertProfile()) || authorization) return null;
       if ((code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'ECONNREFUSED') &&
-          refreshPending?.result === result && activeOwnerScopeKey() === scope &&
-          matchesAlbertProfile(binding, activeAlbertProfile()) && !authorization && albertOAuthSecret.write(JSON.stringify(saved))) throw error;
+          albertOAuthSecret.write(JSON.stringify(saved), profileOwnerId(binding))) throw error;
+      closeAlbertWorkspace();
       return null;
     }).finally(() => {
       if (refreshPending?.result === result) refreshPending = null;
@@ -196,7 +242,11 @@ export async function getAlbertTelemetryAuthorization() {
   if (!access || !current || !matchesAlbertProfile(binding, current) ||
       current.tokens.access_token !== access.accessToken || !permitsAlbertTelemetry(current.tokens.scope) ||
       typeof current.tokens.grant_id !== 'string' || !uuid.test(current.tokens.grant_id)) return null;
-  return { ...binding, accessToken: access.accessToken, grantId: current.tokens.grant_id, expiresAt: current.expiresAt };
+  return {
+    origin: binding.origin, accountId: binding.accountId, machineId: binding.machineId,
+    dataOwnerId: profileOwnerId(binding), accessToken: access.accessToken,
+    grantId: current.tokens.grant_id, expiresAt: current.expiresAt,
+  };
 }
 
 function readAlbertProfileBinding(): AlbertProfileBinding | null {
@@ -208,7 +258,9 @@ function readAlbertProfileBinding(): AlbertProfileBinding | null {
       typeof data.machineId !== 'string' || !uuid.test(data.machineId)) {
     throw new Error(`Invalid ${BRAND_NAME} local profile binding`);
   }
-  return { origin, accountId: data.accountId, machineId: data.machineId };
+  const accountId = data.accountId;
+  const legacyOwnerId = data.legacyOwnerId === undefined ? albertOwnerId(origin, accountId) : data.legacyOwnerId;
+  return { origin, accountId, machineId: data.machineId, legacyOwnerId: isAlbertLocalOwnerId(legacyOwnerId) ? legacyOwnerId : null };
 }
 
 function saveAlbertProfile(binding: AlbertProfileBinding, account: AlbertAccount): AlbertAccountProfile {
@@ -325,7 +377,7 @@ function sendConnectPage(res: ServerResponse, language: string | undefined, boun
 <main><h1>${zh ? '登录' : 'Sign in to'} ${BRAND_NAME}</h1>
 <form method="post">
 <label for="server">${zh ? '服务器地址' : 'Server address'}</label>
-<input id="server" name="server" type="url" required maxlength="2048" value="${address}" placeholder="https://your-server.example.com"${boundOrigin ? ' readonly' : ' autofocus'}>
+<input id="server" name="server" type="url" required maxlength="2048" value="${address}" placeholder="https://your-server.example.com" autofocus>
 ${invalid ? `<p role="alert">${zh ? `无法连接 ${BRAND_NAME} 服务，请检查地址后重试。` : `Could not connect to ${BRAND_NAME}. Check the server address and try again.`}</p>` : ''}
 <button>${zh ? '继续' : 'Continue'}</button>
 </form></main></html>`);
@@ -373,9 +425,10 @@ export async function authorizeInBrowser(
       } else if (req.method === 'POST' && req.headers.origin === `http://${host}` && !submitting && !origin) {
         submitting = true;
         void (async () => {
+          let chosen: string | null = null;
           try {
-            const chosen = await readConnectAddress(req);
-            if (!chosen || (boundOrigin && chosen !== boundOrigin)) {
+            chosen = await readConnectAddress(req);
+            if (!chosen) {
               sendConnectPage(res, language, boundOrigin, true);
               return;
             }
@@ -385,14 +438,14 @@ export async function authorizeInBrowser(
             if (parseAlbertServerUrl(metadata?.issuer) !== chosen ||
                 URL.parse(metadata.authorization_endpoint)?.href !== chosen + '/oauth/authorize' ||
                 URL.parse(metadata.token_endpoint)?.href !== chosen + '/oauth/token') {
-              sendConnectPage(res, language, boundOrigin, true);
+              sendConnectPage(res, language, chosen, true);
               return;
             }
             if (closed || res.destroyed) return;
             origin = chosen;
             res.writeHead(303, { Location: chosen + authorizationUrl }).end();
           } catch {
-            if (!res.destroyed) sendConnectPage(res, language, boundOrigin, true);
+            if (!res.destroyed) sendConnectPage(res, language, chosen ?? boundOrigin, true);
           } finally {
             submitting = false;
           }
@@ -458,27 +511,52 @@ export async function authorizeInBrowser(
   }
 }
 
-export async function connectAlbertModel() {
+function readRegisteredMachineId(identity: Pick<AlbertProfileBinding, 'origin' | 'accountId'>, ownerId: string): string | null {
+  const raw = albertDeviceIdentitySecret.read(ownerId);
+  if (!raw) return null;
+  try {
+    const saved = JSON.parse(raw) as Partial<AlbertProfileBinding> | null;
+    return saved?.origin === identity.origin && saved.accountId === identity.accountId &&
+      typeof saved.machineId === 'string' && uuid.test(saved.machineId) ? saved.machineId : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function connectAlbertModel(openBrowser?: (url: string) => Promise<void>) {
   const profile = readAlbertProfileBinding();
-  const { origin, tokens } = await authorizeInBrowser(profile?.origin ?? null);
+  const { origin, tokens } = await authorizeInBrowser(profile?.origin ?? null, openBrowser);
   const headers = { Authorization: `Bearer ${tokens.access_token}` };
   const account = await request<AlbertAccount>(origin, '/api/v1/me', { headers });
-  if (!uuid.test(account?.id)) throw new Error(`Missing ${BRAND_NAME} account`);
-  if (profile && profile.accountId !== account.id) {
-    throw new Error(`This local profile is linked to another ${BRAND_NAME} account`);
+  if (typeof account?.id !== 'string' || !uuid.test(account.id) ||
+      typeof account.name !== 'string' || typeof account.email !== 'string') {
+    throw new Error(`Invalid ${BRAND_NAME} account profile`);
   }
-  const binding = profile ?? { origin, accountId: account.id, machineId: randomUUID() };
-  const catalog = await request<{
-    models: Array<{ id: string; display_name: string; kind: string; protocol: string }>;
-  }>(origin, '/api/v1/models?page=1&page_size=100', { headers });
-  const model = catalog.models.find((entry) => uuid.test(entry.id) && entry.kind === 'text' &&
-    (entry.protocol === 'openai_chat_completions' || entry.protocol === 'openai_responses'));
-  const modelConnection = model ? await provisionAlbertModel(origin, headers, model) : null;
+  const identity = { origin, accountId: account.id, legacyOwnerId: profile?.legacyOwnerId ?? null };
+  const dataOwnerId = profileOwnerId(identity);
+  const machineId = profile?.origin === origin && profile.accountId === account.id
+    ? profile.machineId : readRegisteredMachineId(identity, dataOwnerId) ?? randomUUID();
+  const binding = { ...identity, machineId };
   return {
-    model: modelConnection,
+    dataOwnerId,
+    prepareModel: async () => {
+      const catalog = await request<{
+        models: Array<{ id: string; display_name: string; kind: string; protocol: string }>;
+      }>(origin, '/api/v1/models?page=1&page_size=100', { headers });
+      const model = catalog.models.find((entry) => uuid.test(entry.id) && entry.kind === 'text' &&
+        (entry.protocol === 'openai_chat_completions' || entry.protocol === 'openai_responses'));
+      return model ? provisionAlbertModel(origin, headers, model) : null;
+    },
     rememberAuthorization: () => {
+      const session = getActiveAppSession();
+      if (session.mode !== 'local' || session.dataOwnerId !== dataOwnerId || isAppSessionBoundaryPending()) {
+        throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+      }
+      storeAlbertAuthorization(binding, tokens);
       const saved = saveAlbertProfile(binding, account);
-      rememberAlbertAuthorization(binding, tokens);
+      activateAlbertAuthorization(binding, tokens);
+      refreshPending = null;
+      verifiedOwnerId = dataOwnerId;
       return saved;
     },
     registerClient: () => request<unknown>(origin, `/api/v1/endpoints/${binding.machineId}`, {

@@ -192,6 +192,7 @@ import {
   commitVolatileAppSession,
   getActiveAppSession,
   getActiveDataOwnerPushStamp,
+  isAlbertLocalOwnerId,
   isAppSessionBoundaryPending,
   LOCAL_DATA_OWNER_ID,
   type AppSessionMode,
@@ -342,6 +343,7 @@ type ProjectionRepairTeardown = (reason: string) => void | Promise<void>;
 let accountSwitchTeardown: AccountSwitchTeardown | null = null;
 let authSessionTeardown: AuthSessionTeardown | null = null;
 let projectionRepairTeardown: ProjectionRepairTeardown | null = null;
+let isAlbertWorkspaceAuthorized: (() => boolean) | undefined;
 
 const stableOwnerPostCommitCoordinator = new StableOwnerPostCommitCoordinator({
   snapshot: () => {
@@ -351,6 +353,7 @@ const stableOwnerPostCommitCoordinator = new StableOwnerPostCommitCoordinator({
       dataOwnerId: session.dataOwnerId,
       stable:
         !isAppSessionBoundaryPending() &&
+        (isAlbertWorkspaceAuthorized?.() ?? true) &&
         isGhostSkillProjectionBoundaryStableForOwner(session.dataOwnerId),
     };
   },
@@ -953,19 +956,23 @@ function removeAtomicSafeOrThrow(key: string): void {
   }
 }
 
+function albertSecretStorageKey(key: string, ownerId?: string): string {
+  return isAlbertLocalOwnerId(ownerId) ? `${key}-${ownerId}` : key;
+}
+
 const ALBERT_OAUTH_SECRET = 'aibert-oauth-session';
 
 // AIbert grants stay separate from Cindy's account and provider credentials.
 export const albertOAuthSecret = {
-  read: () => readAtomicSafe(ALBERT_OAUTH_SECRET),
-  write: (value: string) => writeAtomicSafe(ALBERT_OAUTH_SECRET, value),
-  remove: () => removeAtomicSafeOrThrow(ALBERT_OAUTH_SECRET),
+  read: (ownerId?: string) => readAtomicSafe(albertSecretStorageKey(ALBERT_OAUTH_SECRET, ownerId)),
+  write: (value: string, ownerId?: string) => writeAtomicSafe(albertSecretStorageKey(ALBERT_OAUTH_SECRET, ownerId), value),
+  remove: (ownerId?: string) => removeAtomicSafeOrThrow(albertSecretStorageKey(ALBERT_OAUTH_SECRET, ownerId)),
 };
 
 const ALBERT_DEVICE_SECRET = 'aibert-device-identity';
 export const albertDeviceIdentitySecret = {
-  read: () => readAtomicSafe(ALBERT_DEVICE_SECRET),
-  write: (value: string) => writeAtomicSafe(ALBERT_DEVICE_SECRET, value),
+  read: (ownerId?: string) => readAtomicSafe(albertSecretStorageKey(ALBERT_DEVICE_SECRET, ownerId)),
+  write: (value: string, ownerId?: string) => writeAtomicSafe(albertSecretStorageKey(ALBERT_DEVICE_SECRET, ownerId), value),
 };
 
 function removeSafe(key: string): void {
@@ -2765,6 +2772,7 @@ async function withCloudOwnerCommit<T>(opts: {
 async function withAccountFreeOwnerCommit(opts: {
   reason: string;
   nextMode: Extract<AppSessionMode, 'signed-out' | 'local'>;
+  localOwnerId?: string;
   credentialStoreUnavailable?: boolean;
   preservePersistedRefreshToken?: boolean;
   notify?: boolean;
@@ -2787,6 +2795,7 @@ async function withAccountFreeOwnerCommit(opts: {
   let forceBumpGeneration = false;
   const notify = opts.notify ?? true;
   const previousOwnerId = getActiveAppSession().dataOwnerId;
+  const nextOwnerId = opts.nextMode === 'local' ? opts.localOwnerId ?? LOCAL_DATA_OWNER_ID : null;
   if (isPassiveSharedUserDataInstance()) {
     if (opts.validateBeforeCommit && !opts.validateBeforeCommit()) {
       throw new AuthApiError(
@@ -2807,7 +2816,7 @@ async function withAccountFreeOwnerCommit(opts: {
       });
       authCleared = true;
     }
-    commitVolatileAppSession(opts.nextMode);
+    commitVolatileAppSession(opts.nextMode, nextOwnerId);
     if (notify) {
       notifyRenderer();
       notifyAuthListeners();
@@ -2817,7 +2826,7 @@ async function withAccountFreeOwnerCommit(opts: {
   try {
     await withGhostSkillProjectionOwnerCommit({
       previousOwnerId,
-      nextOwnerId: opts.nextMode === 'local' ? LOCAL_DATA_OWNER_ID : null,
+      nextOwnerId,
       prepareTransition: async ({ ownerChanged }) => {
         notifyRendererAuthBoundaryPending();
         enterOwnerChangeShellPending();
@@ -2858,12 +2867,12 @@ async function withAccountFreeOwnerCommit(opts: {
           });
           authCleared = true;
         }
-        commitActiveAppSession(opts.nextMode);
+        commitActiveAppSession(opts.nextMode, nextOwnerId);
         // Same-owner account-free repair: advance the owner generation after the
         // real commit so activeOwnerScopeKey() changes and stale captured scopes
         // are rejected across the teardown.
         if (forceBumpGeneration) {
-          commitActiveAppSession(opts.nextMode, undefined, true);
+          commitActiveAppSession(opts.nextMode, nextOwnerId, true);
         }
       },
     });
@@ -2919,16 +2928,16 @@ async function recoverAccountFreeOwnerAtStartup(
    * 兜底代际要在推进代际的同一同步时刻登记,不能等本函数返回(PR #6273 review P1)。
    * 本地提交失败仅保留轮换证据,不把清理代际当作超时兜底接续。
    */
-  opts: { coldStartTimeoutRecovery?: boolean; preserveResourceRefreshUncertainty?: boolean } = {},
+  opts: { coldStartTimeoutRecovery?: boolean; preserveResourceRefreshUncertainty?: boolean; localOwnerId?: string } = {},
 ): Promise<void> {
-  const ownerId = mode === 'local' ? LOCAL_DATA_OWNER_ID : null;
+  const ownerId = mode === 'local' ? opts.localOwnerId ?? LOCAL_DATA_OWNER_ID : null;
   if (isGhostSkillProjectionBoundaryStableForOwner(ownerId)) {
     if (credentialStoreUnavailable) credentialStoreHealth.noteStartupFailure();
     if (getActiveAppSession().mode !== mode || getActiveAppSession().dataOwnerId !== ownerId) {
       if (isPassiveSharedUserDataInstance()) {
-        commitVolatileAppSession(mode);
+        commitVolatileAppSession(mode, ownerId);
       } else {
-        commitActiveAppSession(mode);
+        commitActiveAppSession(mode, ownerId);
       }
     }
     requestStableOwnerPostCommit('owner-already-stable');
@@ -2937,6 +2946,7 @@ async function recoverAccountFreeOwnerAtStartup(
   await withAccountFreeOwnerCommit({
     reason,
     nextMode: mode,
+    localOwnerId: opts.localOwnerId,
     credentialStoreUnavailable,
     notify: false,
     clearOnFailure: mode === 'signed-out',
@@ -4106,6 +4116,17 @@ function broadcastToRenderers(channel: string, payload: unknown): void {
   }
 }
 
+export function configureAlbertWorkspaceAdmission(check: () => boolean): void {
+  isAlbertWorkspaceAuthorized = check;
+}
+
+export function publishAlbertAuthState(): AuthState {
+  notifyRenderer();
+  notifyAuthListeners();
+  requestStableOwnerPostCommit('albert-auth-changed');
+  return snapshotAuthState();
+}
+
 /**
  * 当前登录态快照(所有状态出口共用)。
  *
@@ -4115,6 +4136,9 @@ function broadcastToRenderers(channel: string, payload: unknown): void {
  */
 function snapshotAuthState(): AuthState {
   if (delegatedAuthState) return delegatedAuthState;
+  if (isAlbertWorkspaceAuthorized && !isAlbertWorkspaceAuthorized()) {
+    return snapshotLoggedOutAuthState(isOwnerChangeShellPending() || isAppSessionBoundaryPending());
+  }
   const appSession = getActiveAppSession();
   const isCloudAuthenticated =
     appSession.mode === 'cloud' && accessToken !== null && currentUser !== null;
@@ -4912,7 +4936,7 @@ export function hasNoPersistedAuthCredentials(): boolean {
 }
 
 /** Enter the account-free local session through the shared projection boundary. */
-export async function enterLocalMode(): Promise<AuthState> {
+export async function enterLocalMode(localOwnerId?: string): Promise<AuthState> {
   if (hostNotStartedInClientMode()) throw createIpcError('PRECONDITION_FAILED', HOST_NOT_STARTED);
   assertInstanceAuthMutationAllowed();
   stopColdStartRecovery();
@@ -4924,6 +4948,7 @@ export async function enterLocalMode(): Promise<AuthState> {
   await withAccountFreeOwnerCommit({
     reason: 'enter-local-mode',
     nextMode: 'local',
+    localOwnerId,
   });
   return snapshotAuthState();
 }
@@ -5585,7 +5610,9 @@ export async function initialize(options: AuthInitializeOptions = {}): Promise<A
   // Local mode is a committed account-free session. It must win before any
   // persisted cloud refresh token is inspected or any auth network call runs.
   if (getActiveAppSession().mode === 'local') {
-    await recoverAccountFreeOwnerAtStartup('local', 'cold-start-local-recovery');
+    await recoverAccountFreeOwnerAtStartup('local', 'cold-start-local-recovery', false, {
+      localOwnerId: getActiveAppSession().dataOwnerId ?? undefined,
+    });
     return snapshotAuthState();
   }
   // 进程内已登录快路径:auth 状态是 main 进程全局的,主窗登录后其它 renderer

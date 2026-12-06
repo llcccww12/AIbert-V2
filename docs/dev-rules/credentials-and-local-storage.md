@@ -85,6 +85,14 @@ runtime 冻结密文；暂存写入失败时仅凭原密文摘要继续。安全
 - 测试只使用明显无效的假凭证，不读取或复制开发者真实的 `HOME`、Agent home、
   Electron userData 或系统凭证目录。
 
+### Albert 桌面登录
+
+桌面进程按规范化服务器根地址与服务端账号 ID 选择工作台资料和加密凭证。升级前已绑定的
+服务器和账号继续使用原本的本地资料、OAuth 授权及设备密钥。`aibert-server.json` 记录
+最近成功登录的绑定及原资料归属，`app-session.json` 记录当前本地资料分区，两份文件均只存
+非秘密元数据。新账号的 OAuth 凭证和设备密钥使用各自的 `safeStorage` 记录。恢复会话时，
+主进程须核对本地分区与授权绑定，并成功恢复 OAuth 授权后才向界面公开当前工作台。
+
 ### 自定义 MCP 请求头
 
 `custom_mcp_servers.headers` 的非空请求头整体使用系统 `safeStorage` 加密，保存为

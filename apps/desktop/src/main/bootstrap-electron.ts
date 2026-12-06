@@ -353,7 +353,7 @@ import { readXCompanionAssignment } from './hook-control/ipc.js';
 import type { BotControlState } from '@aibert/mcps';
 import { setTelegramRemoteSource } from './device-link/telegramRemoteControl';
 import * as authManager from './authManager';
-import { connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
+import { connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, isAlbertWorkspaceAuthorized, restoreAlbertSignIn, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
 import { startAlbertDevicePresence } from './albertDevicePresence';
 import { setAlbertTaskReportingAuthorization } from './albertTaskReporter';
 import { submitAlbertFeedback } from './albertFeedback';
@@ -7240,25 +7240,24 @@ const registerIpcHandlers = () => {
 
   const companyReporting = !hostClientMode ? createCompanyTokenReporting(onAnalyticsPermissionChange) : null;
   const canUseAlbertLogin = () => ALBERT_DESKTOP_BRAND && isAlbertLoginEnabled() && !hostClientMode;
-  if (canUseAlbertLogin()) configurePrivatePluginMarket(() => hasAlbertAuthorization() ? getAlbertServerUrl() ?? '' : '');
-  let enterAlbertWorkspace: Promise<authManager.AuthState> | undefined;
+  if (canUseAlbertLogin()) {
+    authManager.configureAlbertWorkspaceAdmission(isAlbertWorkspaceAuthorized);
+    configurePrivatePluginMarket(() => hasAlbertAuthorization() ? getAlbertServerUrl() ?? '' : '');
+  }
   let reconcileAlbertTelemetry: ((restart?: boolean) => void) | undefined;
   app.once('will-quit', () => companyReporting?.dispose());
   ipcMain.handle('auth:initialize', async (event) => {
     try {
+      const usesAlbertSignIn = canUseAlbertLogin();
+      if (usesAlbertSignIn) assertTrustedAppRendererEvent(event);
       let pendingCompletion: Promise<authManager.AuthState> | null = null;
-      let state = await authManager
-        .initialize({
+      const state = usesAlbertSignIn && !(await restoreAlbertSignIn().catch(() => false))
+        ? authManager.getAuthState()
+        : await authManager.initialize({
           onColdStartPending: (completion) => {
             pendingCompletion = completion;
           },
-        })
-        .finally(() => { if (!hostClientMode) authCredentialRecovery.request(); });
-      if (canUseAlbertLogin() && state.mode === 'signed-out' && !getAlbertServerUrl()) {
-        assertTrustedAppRendererEvent(event);
-        enterAlbertWorkspace ??= authManager.enterLocalMode().finally(() => { enterAlbertWorkspace = undefined; });
-        state = await enterAlbertWorkspace;
-      }
+        }).finally(() => { if (!hostClientMode) authCredentialRecovery.request(); });
       // 启动里程碑记在这里而不是 authManager.initialize() 体内:那个函数会被
       // authColdStartRecovery 测试按源码抽出单独执行。冷启动门超时先返回时,
       // 以后台完成的那次登录为准。
@@ -7397,7 +7396,11 @@ const registerIpcHandlers = () => {
       telemetryOwner = null;
     };
     const reconcile = (restart = false) => {
-      if (isQuitting || isAppSessionBoundaryPending() || !hasAlbertAuthorization()) return;
+      if (isQuitting || isAppSessionBoundaryPending()) return;
+      if (!isAlbertWorkspaceAuthorized()) {
+        disconnect();
+        return;
+      }
       const owner = activeOwnerScopeKey();
       if (!restart && owner === telemetryOwner) return;
       disconnect();
@@ -7418,7 +7421,7 @@ const registerIpcHandlers = () => {
   }
   ipcMain.handle('auth:albert-profile', (event) => {
     assertTrustedAppRendererEvent(event);
-    return canUseAlbertLogin() ? getAlbertAccountProfile() : null;
+    return canUseAlbertLogin() && isAlbertWorkspaceAuthorized() ? getAlbertAccountProfile() : null;
   });
   ipcMain.handle('albert:open-plugin-market-admin', async (event) => {
     assertTrustedAppRendererEvent(event);
@@ -7442,7 +7445,7 @@ const registerIpcHandlers = () => {
   let albertLogoutPending = false;
   ipcMain.handle('auth:albert-sign-in', async (event) => {
     assertTrustedAppRendererEvent(event);
-    if (!canUseAlbertLogin() || getActiveAppSession().mode === 'cloud' || albertLoginPending || albertLogoutPending) {
+    if (!canUseAlbertLogin() || isAlbertWorkspaceAuthorized() || albertLoginPending || albertLogoutPending) {
       throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} sign-in is unavailable`);
     }
     albertLoginPending = true;
@@ -7451,45 +7454,55 @@ const registerIpcHandlers = () => {
       const initialOwner = activeOwnerScopeKey();
       const connection = await connectAlbertModel();
       let enteredOwner: string | null = null;
+      let profile: ReturnType<typeof connection.rememberAuthorization>;
       try {
         if (activeOwnerScopeKey() !== initialOwner || isAppSessionBoundaryPending()) {
           throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
         }
-        let state = authManager.getAuthState();
-        if (state.mode !== 'local') {
-          state = await authManager.enterLocalMode();
+        const session = getActiveAppSession();
+        if (session.mode !== 'local' || session.dataOwnerId !== connection.dataOwnerId) {
+          await authManager.enterLocalMode(connection.dataOwnerId);
           enteredOwner = activeOwnerScopeKey();
         }
-        const localOwner = activeOwnerScopeKey();
-        const model = connection.model;
+        profile = connection.rememberAuthorization();
+      } catch (error) {
+        if (enteredOwner === activeOwnerScopeKey() && !isAppSessionBoundaryPending()) await authManager.exitLocalMode();
+        throw error;
+      }
+
+      const localOwner = activeOwnerScopeKey();
+      let model: Awaited<ReturnType<typeof connection.prepareModel>> = null;
+      try {
+        model = await connection.prepareModel();
         if (model) {
-          const owner = getActiveAppSession().dataOwnerId;
-          if (!owner) throw new Error('Missing local profile');
+          if (localOwner !== activeOwnerScopeKey() || !isAlbertWorkspaceAuthorized()) {
+            throw new Error(`Account changed during ${BRAND_NAME} model setup`);
+          }
+          const owner = connection.dataOwnerId;
           const storage = await localDbEnsureReady(owner);
           if (!storage.ready) throw new Error('Could not open the local profile');
           const db = await ensureLifecycleDbClient(owner);
           if (db.mode === 'failed' || db.mode === 'skipped') throw new Error('Could not open the local profile');
-          if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
-            throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+          if (localOwner !== activeOwnerScopeKey() || !isAlbertWorkspaceAuthorized()) {
+            throw new Error(`Account changed during ${BRAND_NAME} model setup`);
           }
           const saved = await upsertCustomProviderFromMain(model.config, model.keys);
           if (!saved.ok) throw new Error(`Could not save the ${BRAND_NAME} model connection`);
         }
-        if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
-          throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
-        }
-        const profile = connection.rememberAuthorization();
-        reconcileAlbertTelemetry?.(true);
-        void connection.registerClient().catch((error: unknown) => {
-          authBoundaryLog.warn(`${BRAND_NAME} client registration failed`, error);
-        });
-        focusMainWindow();
-        return { state, profile };
-      } catch (error) {
-        await connection.model?.revoke().catch(() => undefined);
-        if (enteredOwner === activeOwnerScopeKey() && !isAppSessionBoundaryPending()) await authManager.exitLocalMode();
-        throw error;
+      } catch {
+        if (model) void model.revoke().catch(() => undefined);
+        authBoundaryLog.warn(`${BRAND_NAME} model setup failed after sign-in`);
       }
+      if (localOwner !== activeOwnerScopeKey() || !isAlbertWorkspaceAuthorized()) {
+        throwIpcError('PRECONDITION_FAILED', `Account changed during ${BRAND_NAME} sign-in`);
+      }
+      const state = authManager.publishAlbertAuthState();
+      reconcileAlbertTelemetry?.(true);
+      void connection.registerClient().catch((error: unknown) => {
+        authBoundaryLog.warn(`${BRAND_NAME} client registration failed`, error);
+      });
+      focusMainWindow();
+      return { state, profile };
     } finally {
       albertLoginPending = false;
     }

@@ -10,9 +10,10 @@ import { loginPalettes } from "@/theme/tokens";
 import { loginMessages } from "@/auth/loginMessages";
 
 it('opens only configured enterprise legal URLs', async () => {
-  vi.resetModules();
   vi.stubEnv('EXPO_PUBLIC_AIBERT_TERMS_OF_SERVICE_URL', 'https://enterprise.example.invalid/terms');
   vi.stubEnv('EXPO_PUBLIC_AIBERT_PRIVACY_POLICY_URL', 'https://enterprise.example.invalid/privacy');
+  // reset-modules: simulate app startup with deployment URLs that LEGAL_LINKS reads at import.
+  vi.resetModules();
   try {
     const { LEGAL_LINKS } = await import('@/config/legalLinks');
     expect(LEGAL_LINKS).toEqual({
@@ -21,7 +22,6 @@ it('opens only configured enterprise legal URLs', async () => {
     });
   } finally {
     vi.unstubAllEnvs();
-    vi.resetModules();
   }
 });
 
@@ -93,15 +93,15 @@ describe("parseLegalSegments(单 key 内联链接标记,词序无关)", () => {
 });
 
 it('leaves legal destinations unavailable when unconfigured or invalid', async () => {
-  vi.resetModules();
   vi.stubEnv('EXPO_PUBLIC_AIBERT_TERMS_OF_SERVICE_URL', undefined);
   vi.stubEnv('EXPO_PUBLIC_AIBERT_PRIVACY_POLICY_URL', 'file:///privacy');
+  // reset-modules: simulate another app startup with missing or invalid deployment URLs.
+  vi.resetModules();
   try {
     const { LEGAL_LINKS } = await import('@/config/legalLinks');
     expect(LEGAL_LINKS).toEqual({ termsOfService: '', privacyPolicy: '' });
   } finally {
     vi.unstubAllEnvs();
-    vi.resetModules();
   }
 });
 

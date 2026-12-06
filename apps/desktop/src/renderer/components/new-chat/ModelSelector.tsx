@@ -54,6 +54,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link, useInRouterContext } from 'react-router-dom';
 
 import { cn } from '@/lib/utils';
 import { flashScrollbar } from '@/lib/scrollbarAutoHide';
@@ -1443,6 +1444,41 @@ export function resolveRemoteModelListStatus({
     return 'loading';
   }
   return 'ready';
+}
+
+// Mounted only when the local draft panel has no selectable rows. Registration
+// can outlive a missing binary, so use the same path readiness as the send gate.
+function CodexDraftCatalogRecovery({ fallback }: { fallback: ReactNode }) {
+  const { t } = useTranslation();
+  const canNavigate = useInRouterContext();
+  const [binaryMissing, setBinaryMissing] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const owner = getDataOwnerGeneration();
+    const readStatus = async () => {
+      try {
+        const status = await window.electronAPI.maker.agent.getStatus('codex');
+        if (active && isDataOwnerGenerationCurrent(owner)) {
+          setBinaryMissing(status?.binaryReady === false);
+        }
+      } catch {
+        // A failed status read cannot establish that the binary is missing.
+      }
+    };
+    void readStatus();
+    return () => { active = false; };
+  }, []);
+
+  if (!binaryMissing || !canNavigate) return fallback;
+  return (
+    <div className="flex items-center justify-between gap-3 p-3 text-sm" role="status">
+      <span>{t('logic.confirm.codexBinaryMissingTitle')}</span>
+      <Link to="/settings?tab=about" className="shrink-0 underline">
+        {t('settings.tabs.about')}
+      </Link>
+    </div>
+  );
 }
 
 export function ModelSelectorContent(props: ModelSelectorContentProps) {
@@ -4178,7 +4214,11 @@ function ModelSelectorContentView({
             enabled={pickerOpen && !homeDeviceId && !deviceIdProp && !remoteAgent?.catalogHostDeviceId && !providersOverride && !sshCatalogProviders}
           >
           <UnifiedModelPanel
-            emptySourceNotice={localCatalogNotice ? null : sourceEmptyState}
+            emptySourceNotice={localCatalogNotice ? null
+              : connectedEmptyCatalog && !interactionDisabled &&
+                connectedProvidersForAgent(providers, 'codex').some((provider) => provider.id === 'openai')
+                ? <CodexDraftCatalogRecovery fallback={sourceEmptyState} />
+                : sourceEmptyState}
             // The offline note above already explains why this share lists no models; skip the
             // generic "no matching models" line under it (a search still reports no results).
             {...(browsedShareOffline && !query.trim() ? { emptyCatalogNotice: <></> } : {})}

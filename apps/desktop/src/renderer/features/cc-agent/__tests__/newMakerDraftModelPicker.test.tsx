@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, Link, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Editor } from '@tiptap/react';
 import type { ProviderView } from '@aibert/model-providers';
@@ -13,6 +13,7 @@ const host = vi.hoisted(() => ({
   providers: [] as ProviderView[],
   codexBinaryReady: true,
   agentStatus: vi.fn(),
+  refreshModels: vi.fn(),
   createSession: vi.fn(),
   editor: null as Editor | null,
 }));
@@ -63,6 +64,7 @@ const bridge: object = new Proxy({}, {
     if (key === 'getState') return async () => ({ effectiveEnabled: false });
     if (key === 'listAvailableAgents') return async () => ['claude-code', 'codex'];
     if (key === 'uiPrompts' || key === 'listPickerModels') return async () => [];
+    if (key === 'requestProviderModelsAutoRefresh') return host.refreshModels;
     if (key === 'getStatus') return host.agentStatus;
     if (key === 'listProviders') return async () => ({ providers: host.providers });
     if (key === 'setGlobalShortcut') return async () => ({ ok: true });
@@ -78,7 +80,7 @@ const bridge: object = new Proxy({}, {
 
 function SettingsDestination() {
   const { search } = useLocation();
-  return <div>{search}</div>;
+  return <div>{search}<Link to="/cc-agent/new">Back to draft</Link></div>;
 }
 
 function renderHome() {
@@ -110,6 +112,7 @@ beforeEach(() => {
     authReady: true,
   }));
   host.createSession.mockReset();
+  host.refreshModels.mockReset().mockResolvedValue(undefined);
   vi.stubGlobal('electronAPI', bridge);
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 });
@@ -166,12 +169,10 @@ it('submits the first task with the Codex model chosen from a default Claude dra
 
 // A connected provider that declares the current engine but has no chat models
 // previously suppressed the recovery card and showed the search-empty state.
-it.each(['no connections', 'connected empty catalogs', 'registered Codex with no binary'])(
+it.each(['no connections', 'connected empty catalogs'])(
   'opens provider settings from the empty homepage (%s)',
   async (state) => {
     const disconnected = state === 'no connections';
-    const missingBinary = state === 'registered Codex with no binary';
-    host.codexBinaryReady = !missingBinary;
     if (!disconnected) host.providers = [{ ...openai, models: { codex: [] } }];
     if (state === 'connected empty catalogs') host.providers.push({
       id: 'xd',
@@ -190,10 +191,29 @@ it.each(['no connections', 'connected empty catalogs', 'registered Codex with no
       expect(screen.getByText('settings.auxiliaryModels.noResults')).toBeTruthy();
       expect(screen.queryByText('newChat.modelSelector.source.emptyDesc')).toBeNull();
     }
-    if (missingBinary) expect(host.agentStatus).toHaveBeenCalledWith('codex');
     fireEvent.click(screen.getByRole('button', {
       name: disconnected ? 'newChat.modelSelector.source.connectCta' : 'newChat.modelSelector.source.manage',
     }));
     expect(await screen.findByText('?tab=providers')).toBeTruthy();
   },
 );
+
+
+it('opens About for a registered but missing Codex, then reopens a populated picker after provisioning', async () => {
+  host.codexBinaryReady = false;
+  host.providers = [{ ...openai, models: { codex: [] } }];
+  renderHome();
+  await openPicker();
+  expect(await screen.findByText('logic.confirm.codexBinaryMissingTitle')).toBeTruthy();
+  fireEvent.click(screen.getByRole('link', { name: 'settings.tabs.about' }));
+  expect(await screen.findByText('?tab=about')).toBeTruthy();
+
+  // Simulate an external provisioning success and its resulting provider snapshot.
+  host.codexBinaryReady = true;
+  host.providers = [openai];
+  fireEvent.click(screen.getByRole('link', { name: 'Back to draft' }));
+  await openPicker();
+  expect(await screen.findByRole('option', { name: /GPT-5.4/ })).toBeTruthy();
+  expect(screen.queryByText('logic.confirm.codexBinaryMissingTitle')).toBeNull();
+  expect(host.refreshModels).toHaveBeenNthCalledWith(2, 'model-selector-open');
+});

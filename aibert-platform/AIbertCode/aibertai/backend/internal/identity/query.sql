@@ -202,6 +202,7 @@ SELECT
     u.status,
     u.joined_at,
     u.last_login_at,
+    u.allow_personal_subscriptions,
     t.access_expires_at,
     g.id AS grant_id,
     t.client_id,
@@ -263,7 +264,8 @@ SELECT
     ROLE,
     status,
     joined_at,
-    last_login_at
+    last_login_at,
+    allow_personal_subscriptions
 FROM
     users
 WHERE
@@ -304,12 +306,21 @@ SELECT
     ROLE,
     status,
     joined_at,
-    last_login_at
+    last_login_at,
+    allow_personal_subscriptions
 FROM
     users
 WHERE
     id = $1
     AND deleted_at IS NULL;
+
+-- name: SetPersonalSubscriptions :one
+UPDATE users
+SET allow_personal_subscriptions = sqlc.arg(allowed), updated_at = now()
+WHERE id = sqlc.arg(id) AND deleted_at IS NULL
+RETURNING id, name, email,
+    coalesce(nullif(btrim(custom_avatar_url), ''), nullif(btrim(avatar_url), ''), '')::text AS avatar_url,
+    role, status, joined_at, last_login_at, allow_personal_subscriptions;
 
 -- name: UpdateUser :one
 UPDATE

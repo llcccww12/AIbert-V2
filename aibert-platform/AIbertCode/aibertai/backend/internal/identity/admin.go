@@ -40,6 +40,7 @@ func (s *Service) RegisterAgent(router chi.Router) {
 	router.Get("/users", s.searchUsers)
 	router.Get("/me", func(w http.ResponseWriter, r *http.Request) {
 		user, _ := UserFromContext(r.Context())
+		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(r.Context(), w, http.StatusOK, user)
 	})
 	router.Put("/me/avatar", s.putAvatar)
@@ -63,26 +64,45 @@ func (s *Service) getUser(w http.ResponseWriter, r *http.Request) {
 
 func (s *Service) patchUser(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		Name   string `json:"name"`
-		Role   string `json:"role"`
-		Status string `json:"status"`
+		Name                       *string         `json:"name"`
+		Role                       *string         `json:"role"`
+		Status                     *string         `json:"status"`
+		AllowPersonalSubscriptions json.RawMessage `json:"allow_personal_subscriptions"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&input); err != nil {
 		slog.WarnContext(r.Context(), "操作失败", "module", "identity", "operation", "patchUser", "error", err)
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid_request", "请求格式无效")
 		return
 	}
-	input.Name = strings.TrimSpace(input.Name)
-	if input.Name == "" || (input.Role != "admin" && input.Role != "user") || (input.Status != "active" && input.Status != "disabled") {
-		writeError(r.Context(), w, http.StatusBadRequest, "invalid_request", "name、role 或 status 无效")
-		return
+	var allowed *bool
+	if input.AllowPersonalSubscriptions != nil {
+		if err := json.Unmarshal(input.AllowPersonalSubscriptions, &allowed); err != nil || allowed == nil {
+			writeError(r.Context(), w, http.StatusBadRequest, "invalid_request", "allow_personal_subscriptions 必须为布尔值")
+			return
+		}
 	}
-	current, _ := UserFromContext(r.Context())
-	if current.ID == chi.URLParam(r, "userID") && (input.Role != "admin" || input.Status != "active") {
-		writeError(r.Context(), w, http.StatusConflict, "cannot_disable_self", "不能停用自己或移除自己的管理员角色")
-		return
+	userID := chi.URLParam(r, "userID")
+	var user User
+	var err error
+	if allowed != nil && input.Name == nil && input.Role == nil && input.Status == nil {
+		user, err = s.setPersonalSubscriptions(r.Context(), userID, *allowed)
+	} else {
+		if input.Name == nil || input.Role == nil || input.Status == nil {
+			writeError(r.Context(), w, http.StatusBadRequest, "invalid_request", "name、role 或 status 无效")
+			return
+		}
+		name, role, status := strings.TrimSpace(*input.Name), *input.Role, *input.Status
+		if name == "" || (role != "admin" && role != "user") || (status != "active" && status != "disabled") {
+			writeError(r.Context(), w, http.StatusBadRequest, "invalid_request", "name、role 或 status 无效")
+			return
+		}
+		current, _ := UserFromContext(r.Context())
+		if current.ID == userID && (role != "admin" || status != "active") {
+			writeError(r.Context(), w, http.StatusConflict, "cannot_disable_self", "不能停用自己或移除自己的管理员角色")
+			return
+		}
+		user, err = s.updateUser(r.Context(), userID, name, role, status, allowed)
 	}
-	user, err := s.updateUser(r.Context(), chi.URLParam(r, "userID"), input.Name, input.Role, input.Status, "")
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrNotFound), errors.Is(err, pgx.ErrNoRows):

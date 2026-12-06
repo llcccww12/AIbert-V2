@@ -818,6 +818,7 @@ export const es419 = {
       groupsDescription:
         "Organiza a los miembros en grupos y administra el acceso.",
       membersTitle: "Miembros",
+      allowPersonalSubscriptions: "Permitir suscripciones personales",
       memberActions: "Acciones para {{member}}",
       viewDetails: "Ver detalles",
       confirmMemberAction:

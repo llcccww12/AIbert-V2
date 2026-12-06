@@ -2282,3 +2282,5 @@ JOIN project_chat_members owner ON owner.group_id = e.group_id AND owner.user_id
 JOIN users u ON u.id = a.owner_id AND u.status = 'active' AND u.deleted_at IS NULL
 JOIN users requester ON requester.id = e.requester_id AND requester.status = 'active' AND requester.deleted_at IS NULL
 WHERE e.requester_id = a.owner_id OR ga.guest_access = 'chat';
+
+ALTER TABLE users ADD COLUMN allow_personal_subscriptions boolean NOT NULL DEFAULT false;

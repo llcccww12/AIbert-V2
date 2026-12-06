@@ -8,6 +8,38 @@ servers:
 security:
   - OAuthAccessToken: []
 paths:
+  /api/v1/me:
+    get:
+      summary: 读取当前令牌所属成员的资料和个人订阅权限
+      description: 每次读取当前有效权限。该接口仅返回本人资料。
+      responses:
+        '200':
+          description: 当前成员资料。
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/EmailAuthUser'
+                  - type: object
+                    required: [allow_personal_subscriptions]
+                    properties:
+                      allow_personal_subscriptions:
+                        type: boolean
+                        default: false
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: 令牌无权访问。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 认证或设备授权状态暂不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/project-chat/v1/me:
     get:
       summary: 获取项目群身份和能力

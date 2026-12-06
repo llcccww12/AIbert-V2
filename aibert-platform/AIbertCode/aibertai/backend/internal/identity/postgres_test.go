@@ -81,7 +81,7 @@ func TestOAuthAdminClientLogin(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := s.updateUser(t.Context(), user.ID, user.Name, "admin", "active", ""); err != nil {
+			if _, err := s.updateUser(t.Context(), user.ID, user.Name, "admin", "active", nil); err != nil {
 				t.Fatal(err)
 			}
 			for _, adminOnly := range []bool{false, true} {
@@ -94,7 +94,7 @@ func TestOAuthAdminClientLogin(t *testing.T) {
 			if err := pool.QueryRow(t.Context(), "SELECT count(*) FROM user_identities WHERE user_id = $1", user.ID).Scan(&identities); err != nil || identities != 1 {
 				t.Fatalf("第三方身份未正确复用: count=%d err=%v", identities, err)
 			}
-			if _, err := s.updateUser(t.Context(), user.ID, user.Name, "admin", "disabled", ""); err != nil {
+			if _, err := s.updateUser(t.Context(), user.ID, user.Name, "admin", "disabled", nil); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := s.upsertIdentity(t.Context(), profile, false, false); !errors.Is(err, ErrUserDisabled) {
@@ -116,7 +116,7 @@ func TestOAuthRegistrationConflictWithAdmin(t *testing.T) {
 	if err != nil || row.ID != user.ID || row.Role != "admin" {
 		t.Fatalf("OAuth 注册邮箱冲突未保留管理员身份: user=%+v err=%v", row, err)
 	}
-	if _, err := s.updateUser(t.Context(), user.ID, user.Name, "admin", "disabled", ""); err != nil {
+	if _, err := s.updateUser(t.Context(), user.ID, user.Name, "admin", "disabled", nil); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := sqlc.New(pool).CreateIdentityUser(t.Context(), params); !errors.Is(err, pgx.ErrNoRows) {

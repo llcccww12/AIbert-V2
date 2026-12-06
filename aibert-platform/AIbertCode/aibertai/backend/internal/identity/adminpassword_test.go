@@ -61,7 +61,7 @@ func TestAdminResetPassword(t *testing.T) {
 				t.Fatal(err)
 			}
 			if tc.status == "disabled" {
-				if _, err := service.updateUser(t.Context(), user.ID, user.Name, user.Role, "disabled", ""); err != nil {
+				if _, err := service.updateUser(t.Context(), user.ID, user.Name, user.Role, "disabled", nil); err != nil {
 					t.Fatal(err)
 				}
 			}

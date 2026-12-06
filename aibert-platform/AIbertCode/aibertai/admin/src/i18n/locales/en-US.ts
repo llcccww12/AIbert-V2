@@ -1805,6 +1805,7 @@ export const enUS = {
       },
       groupsDescription: "Organize members into groups and manage access.",
       membersTitle: "Members",
+      allowPersonalSubscriptions: "Allow personal subscriptions",
       memberActions: "Actions for {{member}}",
       viewDetails: "View details",
       confirmMemberAction:

@@ -807,6 +807,7 @@ export const jaJP = {
       },
       groupsDescription: "メンバーをグループに整理し、アクセス権を管理します。",
       membersTitle: "メンバー",
+      allowPersonalSubscriptions: "個人サブスクリプションを許可",
       memberActions: "{{member}} のメンバー操作",
       viewDetails: "詳細を見る",
       confirmMemberAction:

@@ -918,6 +918,7 @@ SELECT
     u.status,
     u.joined_at,
     u.last_login_at,
+    u.allow_personal_subscriptions,
     t.access_expires_at,
     g.id AS grant_id,
     t.client_id,
@@ -941,23 +942,24 @@ WHERE
 `
 
 type GetTokenUserRow struct {
-	ID                string
-	Name              string
-	Email             string
-	AvatarUrl         string
-	Role              string
-	Status            string
-	JoinedAt          time.Time
-	LastLoginAt       *time.Time
-	AccessExpiresAt   time.Time
-	GrantID           string
-	ClientID          string
-	Scopes            []string
-	Audience          string
-	Purpose           string
-	MachineID         *string
-	KeyID             *string
-	RevocationVersion int64
+	ID                         string
+	Name                       string
+	Email                      string
+	AvatarUrl                  string
+	Role                       string
+	Status                     string
+	JoinedAt                   time.Time
+	LastLoginAt                *time.Time
+	AllowPersonalSubscriptions bool
+	AccessExpiresAt            time.Time
+	GrantID                    string
+	ClientID                   string
+	Scopes                     []string
+	Audience                   string
+	Purpose                    string
+	MachineID                  *string
+	KeyID                      *string
+	RevocationVersion          int64
 }
 
 func (q *Queries) GetTokenUser(ctx context.Context, accessTokenHash string) (GetTokenUserRow, error) {
@@ -972,6 +974,7 @@ func (q *Queries) GetTokenUser(ctx context.Context, accessTokenHash string) (Get
 		&i.Status,
 		&i.JoinedAt,
 		&i.LastLoginAt,
+		&i.AllowPersonalSubscriptions,
 		&i.AccessExpiresAt,
 		&i.GrantID,
 		&i.ClientID,
@@ -994,7 +997,8 @@ SELECT
     ROLE,
     status,
     joined_at,
-    last_login_at
+    last_login_at,
+    allow_personal_subscriptions
 FROM
     users
 WHERE
@@ -1003,14 +1007,15 @@ WHERE
 `
 
 type GetUserRow struct {
-	ID          string
-	Name        string
-	Email       string
-	AvatarUrl   string
-	Role        string
-	Status      string
-	JoinedAt    time.Time
-	LastLoginAt *time.Time
+	ID                         string
+	Name                       string
+	Email                      string
+	AvatarUrl                  string
+	Role                       string
+	Status                     string
+	JoinedAt                   time.Time
+	LastLoginAt                *time.Time
+	AllowPersonalSubscriptions bool
 }
 
 func (q *Queries) GetUser(ctx context.Context, id string) (GetUserRow, error) {
@@ -1025,6 +1030,7 @@ func (q *Queries) GetUser(ctx context.Context, id string) (GetUserRow, error) {
 		&i.Status,
 		&i.JoinedAt,
 		&i.LastLoginAt,
+		&i.AllowPersonalSubscriptions,
 	)
 	return i, err
 }
@@ -1110,7 +1116,8 @@ SELECT
     ROLE,
     status,
     joined_at,
-    last_login_at
+    last_login_at,
+    allow_personal_subscriptions
 FROM
     users
 WHERE
@@ -1120,14 +1127,15 @@ ORDER BY
 `
 
 type ListUsersRow struct {
-	ID          string
-	Name        string
-	Email       string
-	AvatarUrl   string
-	Role        string
-	Status      string
-	JoinedAt    time.Time
-	LastLoginAt *time.Time
+	ID                         string
+	Name                       string
+	Email                      string
+	AvatarUrl                  string
+	Role                       string
+	Status                     string
+	JoinedAt                   time.Time
+	LastLoginAt                *time.Time
+	AllowPersonalSubscriptions bool
 }
 
 func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
@@ -1148,6 +1156,7 @@ func (q *Queries) ListUsers(ctx context.Context) ([]ListUsersRow, error) {
 			&i.Status,
 			&i.JoinedAt,
 			&i.LastLoginAt,
+			&i.AllowPersonalSubscriptions,
 		); err != nil {
 			return nil, err
 		}
@@ -1517,6 +1526,49 @@ func (q *Queries) SearchUsers(ctx context.Context, arg SearchUsersParams) ([]Sea
 		return nil, err
 	}
 	return items, nil
+}
+
+const setPersonalSubscriptions = `-- name: SetPersonalSubscriptions :one
+UPDATE users
+SET allow_personal_subscriptions = $1, updated_at = now()
+WHERE id = $2 AND deleted_at IS NULL
+RETURNING id, name, email,
+    coalesce(nullif(btrim(custom_avatar_url), ''), nullif(btrim(avatar_url), ''), '')::text AS avatar_url,
+    role, status, joined_at, last_login_at, allow_personal_subscriptions
+`
+
+type SetPersonalSubscriptionsParams struct {
+	Allowed bool
+	ID      string
+}
+
+type SetPersonalSubscriptionsRow struct {
+	ID                         string
+	Name                       string
+	Email                      string
+	AvatarUrl                  string
+	Role                       string
+	Status                     string
+	JoinedAt                   time.Time
+	LastLoginAt                *time.Time
+	AllowPersonalSubscriptions bool
+}
+
+func (q *Queries) SetPersonalSubscriptions(ctx context.Context, arg SetPersonalSubscriptionsParams) (SetPersonalSubscriptionsRow, error) {
+	row := q.db.QueryRow(ctx, setPersonalSubscriptions, arg.Allowed, arg.ID)
+	var i SetPersonalSubscriptionsRow
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.AvatarUrl,
+		&i.Role,
+		&i.Status,
+		&i.JoinedAt,
+		&i.LastLoginAt,
+		&i.AllowPersonalSubscriptions,
+	)
+	return i, err
 }
 
 const touchLogin = `-- name: TouchLogin :execresult

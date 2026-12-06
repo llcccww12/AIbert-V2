@@ -58,6 +58,7 @@ import { createPluginRegistry } from '../maker-host/plugins/index.js';
 import { isAllowedRemoteMcpUrl, isDesktopLoopbackMcpUrl } from './piMcpTransport.js';
 import { RUNTIME_MCP_NAMES_KEY } from '../maker-host/agentCapabilityCatalog.js';
 import { hasImChannelVendorOptions } from '../../shared/botImConnection.js';
+import { GHOST_MCP_SERVER_NAME } from '../../shared/ghost.js';
 import { REMOTE_COLLAB_SERVER_NAMES } from './codexHttpBridge.js';
 
 
@@ -237,10 +238,10 @@ async function getPiExtraSpawnConfig(
         return !disabledPluginIds.includes(pluginId)
           && (!allowedPluginIds || allowedPluginIds.includes(pluginId));
       }
-      // cindy is the always-on plugin gateway (ghost_list / ghost_info / ghost_call).
+      // The plugin gateway is always on (ghost_list / ghost_info / ghost_call).
       // It has no plugin id on purpose — empty ghost_list, not a missing server.
       // Frozen Bot allowlists therefore must not treat it as an unknown host provider.
-      if (server.name === 'cindy') return true;
+      if (server.name === GHOST_MCP_SERVER_NAME) return true;
       // Use the exact frozen capability snapshot for every provider, including
       // shared host providers without an optional toolset id.
       if (allowedPluginIds) {

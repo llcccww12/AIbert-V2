@@ -26,6 +26,7 @@ import {
 } from '../codexHttpBridge.desktop.js';
 import { CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY, CODEX_DISABLED_BUILTIN_PLUGIN_IDS_KEY } from '../codexBuiltinToolPolicy.js';
 import { isBotToolsetAvailableOnTarget } from '../../../shared/botRemoteCapabilities.js';
+import { GHOST_MCP_SERVER_NAME } from '../../../shared/ghost.js';
 import { resolveBotAllowedBuiltinPluginIds } from '../../maker-host/plugins/types.js';
 
 function noopLogger(): Logger {
@@ -153,7 +154,7 @@ describe('remote injection shared pure functions (R4 P3)', () => {
   });
 
   it('withMcpRouteIdentity preserves the base route and encodes opaque identity', () => {
-    const result = new URL(withMcpRouteIdentity('http://127.0.0.1:47921/mcp/cindy_orca', {
+    const result = new URL(withMcpRouteIdentity('http://127.0.0.1:47921/mcp/aibert_orca', {
       sessionId: 'session / 1',
       sessionInstanceId: 'instance?1',
     }));
@@ -255,7 +256,8 @@ describe('codexHttpBridge', () => {
   it('keeps every agy catalog within the shared budget while full help and normal calls still work', async () => {
     const run = vi.fn(async (args: Record<string, unknown>) => ({ content: [{ type: 'text' as const, text: `ran ${String(args.plugin)}` }] }));
     const long = (topic: string) => `${topic}. ${'Detailed guidance for this tool. '.repeat(40)}`;
-    const serverNames = ['cindy', 'aibert_orca', 'aibert_helper', 'aibert_scheduler', 'app_proxy', COMPANION_CONNECTIONS_MCP_NAME,
+    const rareToolName = `${GHOST_MCP_SERVER_NAME}_rare_0`;
+    const serverNames = [GHOST_MCP_SERVER_NAME, 'aibert_orca', 'aibert_helper', 'aibert_scheduler', 'app_proxy', COMPANION_CONNECTIONS_MCP_NAME,
       ...Array.from({ length: 10 }, (_, i) => `extra_${i}`)];
     const proxied = Array.from({ length: 8 }, (_, i) => ({
       name: `upstream_${i}`, description: long(`Upstream ${i}`),
@@ -277,7 +279,7 @@ describe('codexHttpBridge', () => {
       }
       const server = new McpServer({ name, version: '1.0.0' });
       const plain = { title: z.string(), note: z.string().optional() };
-      if (name === 'cindy') {
+      if (name === GHOST_MCP_SERVER_NAME) {
         server.registerTool('ghost_call', { description: long('Call a plugin tool'), inputSchema: { plugin: z.string().min(1) } }, run);
         server.registerTool('ghost_info', { description: long('Inspect a plugin'), inputSchema: plain }, run);
       }
@@ -302,13 +304,13 @@ describe('codexHttpBridge', () => {
     const bytes = (tools: Array<{ name: string; description?: string; inputSchema: unknown }>) => tools.reduce(
       (sum, tool) => sum + Buffer.byteLength(JSON.stringify({ name: tool.name, description: tool.description, parameters: tool.inputSchema })), 0);
     const clients = await Promise.all(serverNames.map(name => open('antigravity-client', name)));
-    const ordinary = await open('other-client', 'cindy');
+    const ordinary = await open('other-client', GHOST_MCP_SERVER_NAME);
     try {
       const listed = await Promise.all(clients.map(client => client.listTools()));
       expect(bytes(listed.flatMap(result => result.tools))).toBeLessThanOrEqual(ANTIGRAVITY_TOTAL_DECLARATION_BYTES);
       const names = (index: number) => listed[index]!.tools.map(tool => tool.name);
       expect(names(0)).toEqual(expect.arrayContaining(['ghost_call', 'ghost_info', 'describe_tool', 'run_tool']));
-      expect(names(0)).not.toContain('cindy_rare_0');
+      expect(names(0)).not.toContain(rareToolName);
       expect(names(3)).toEqual(['list_tools', 'call_tool']);
       expect(names(4)).toEqual(['describe_tool', 'run_tool']);
       expect(names(5)).toEqual([]);
@@ -322,22 +324,22 @@ describe('codexHttpBridge', () => {
       const full = (await ordinary.listTools()).tools;
       expect(full.map(tool => tool.name)).not.toContain('describe_tool');
       const agy = clients[0]!;
-      const help = await agy.callTool({ name: 'describe_tool', arguments: { name: 'cindy_rare_0' } });
-      const definition = full.find(tool => tool.name === 'cindy_rare_0')!;
+      const help = await agy.callTool({ name: 'describe_tool', arguments: { name: rareToolName } });
+      const definition = full.find(tool => tool.name === rareToolName)!;
       expect(JSON.parse((help.content as [{ text: string }])[0].text))
         .toEqual({ name: definition.name, description: definition.description, inputSchema: definition.inputSchema });
       const index = JSON.parse(((await agy.callTool({ name: 'describe_tool', arguments: {} })).content as [{ text: string }])[0].text);
       expect(index).toEqual(expect.arrayContaining([
         expect.objectContaining({ name: 'ghost_call', declared: true }),
-        expect.objectContaining({ name: 'cindy_rare_0', declared: false }),
+        expect.objectContaining({ name: rareToolName, declared: false }),
       ]));
 
       // run_tool becomes the original tools/call: the real schema still rejects bad input.
-      expect((await agy.callTool({ name: 'run_tool', arguments: { name: 'cindy_rare_0', arguments: { plugin: '' } } })).isError).toBe(true);
+      expect((await agy.callTool({ name: 'run_tool', arguments: { name: rareToolName, arguments: { plugin: '' } } })).isError).toBe(true);
       expect((await agy.callTool({ name: 'run_tool', arguments: { name: 'missing_tool' } })).isError).toBe(true);
       expect((await agy.callTool({ name: 'ghost_call', arguments: { plugin: '' } })).isError).toBe(true);
       expect(run).not.toHaveBeenCalled();
-      expect((await agy.callTool({ name: 'run_tool', arguments: { name: 'cindy_rare_0', arguments: { plugin: 'github' } } })).content)
+      expect((await agy.callTool({ name: 'run_tool', arguments: { name: rareToolName, arguments: { plugin: 'github' } } })).content)
         .toEqual([{ type: 'text', text: 'ran github' }]);
       expect((await agy.callTool({ name: 'ghost_call', arguments: { plugin: 'gitlab' } })).content)
         .toEqual([{ type: 'text', text: 'ran gitlab' }]);
@@ -398,9 +400,9 @@ describe('codexHttpBridge', () => {
   });
 
   // Transport regression: ordinary helper tests do not pass a startup task
-  // into a server factory. The first cindy initialize must capture the same
+  // into a server factory. The first plugin gateway initialize must capture the same
   // workdir that its subsequent registered task uses.
-  it('builds the cindy server from the bound startup task before Codex registers its thread', async () => {
+  it('builds the plugin gateway from the bound startup task before Codex registers its thread', async () => {
     const create = vi.fn((ctx?: import('@aibert/mcps').LiziMcpSessionContext) => {
       const server = createTestServer();
       if (ctx) server.tool('task_catalog', {}, async () => ({
@@ -408,10 +410,10 @@ describe('codexHttpBridge', () => {
       }));
       return server;
     });
-    bridge = await startCodexHttpBridge({ serverFactories: { cindy: create }, logger: noopLogger() });
+    bridge = await startCodexHttpBridge({ serverFactories: { [GHOST_MCP_SERVER_NAME]: create }, logger: noopLogger() });
     const current = bridge;
     const context = { agentKind: 'codex', sessionId: 'local-task', sessionInstanceId: 'instance', workingDir: '/task' };
-    const url = withMcpRouteIdentity(current.url('cindy'), { sessionInstanceId: 'instance' });
+    const url = withMcpRouteIdentity(current.url(GHOST_MCP_SERVER_NAME), { sessionInstanceId: 'instance' });
     const headers: Record<string, string> = {
       authorization: `Bearer ${current.token}`, accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
@@ -1978,10 +1980,11 @@ describe('codexHttpBridge', () => {
       xdt_card_id: 'card-12880',
       xdt_card_turn_end: true,
     });
-    const serverNames = ['cindy', ...Array.from({ length: 12 }, (_, i) => `extra_${i}`)];
+    const hiddenToolPrefix = `${GHOST_MCP_SERVER_NAME}_hidden_`;
+    const serverNames = [GHOST_MCP_SERVER_NAME, ...Array.from({ length: 12 }, (_, i) => `extra_${i}`)];
     const serverFactories = Object.fromEntries(serverNames.map((name) => [name, () => {
       const server = new McpServer({ name, version: '1.0.0' });
-      if (name === 'cindy') {
+      if (name === GHOST_MCP_SERVER_NAME) {
         server.registerTool(
           'ghost_call',
           {
@@ -2002,7 +2005,7 @@ describe('codexHttpBridge', () => {
         );
         for (let i = 0; i < 8; i += 1) {
           server.registerTool(
-            `cindy_hidden_${i}`,
+            `${hiddenToolPrefix}${i}`,
             { description: long(`Hidden ${i}`), inputSchema: { value: z.string() } },
             async (args) => ({ content: [{ type: 'text' as const, text: `hidden:${args.value}` }] }),
           );
@@ -2029,7 +2032,7 @@ describe('codexHttpBridge', () => {
     const recorderA = bridge.enableMcpToolResultRecording!('acp-sess-a', 'inst-a');
     const recorderB = bridge.enableMcpToolResultRecording!('acp-sess-b', 'inst-b');
 
-    const urlA = withMcpRouteIdentity(bridge.url('cindy'), { sessionId: 'acp-sess-a', sessionInstanceId: 'inst-a' });
+    const urlA = withMcpRouteIdentity(bridge.url(GHOST_MCP_SERVER_NAME), { sessionId: 'acp-sess-a', sessionInstanceId: 'inst-a' });
     const clientA = new Client({ name: 'antigravity-client', version: '1' });
     await clientA.connect(new StreamableHTTPClientTransport(new URL(urlA), {
       requestInit: { headers: { Authorization: 'Bearer tok-a' } },
@@ -2043,18 +2046,18 @@ describe('codexHttpBridge', () => {
       });
       // Session B must not observe Session A's receipt.
       expect(recorderB.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toBeNull();
       expect(recorderA.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toEqual({ fullText: cardPayload, isError: false });
       // Consumed once.
       expect(recorderA.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toBeNull();
@@ -2062,12 +2065,12 @@ describe('codexHttpBridge', () => {
       // 2. Budget-hidden tool invoked via AntigravityCatalogTransport's run_tool keeps outer run_tool identity.
       await clientA.callTool({
         name: 'run_tool',
-        arguments: { name: 'cindy_hidden_0', arguments: { value: 'hello' } },
+        arguments: { name: `${hiddenToolPrefix}0`, arguments: { value: 'hello' } },
       });
       expect(recorderA.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'run_tool',
-        input: { name: 'cindy_hidden_0', arguments: { value: 'hello' } },
+        input: { name: `${hiddenToolPrefix}0`, arguments: { value: 'hello' } },
       })).toEqual({ fullText: 'hidden:hello', isError: false });
 
       // 3. Tool-level error preserves isError: true.
@@ -2076,7 +2079,7 @@ describe('codexHttpBridge', () => {
         arguments: { ghost_id: 'cindy-github', tool: 'fail_card', args: {} },
       });
       expect(recorderA.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'fail_card', args: {} },
       })).toEqual({ fullText: '{"ok":false,"errorCode":"DENIED"}', isError: true });
@@ -2088,7 +2091,7 @@ describe('codexHttpBridge', () => {
       });
       recorderA.clear();
       expect(recorderA.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12881' } },
       })).toBeNull();
@@ -2097,7 +2100,7 @@ describe('codexHttpBridge', () => {
         arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12882' } },
       });
       expect(recorderA.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12882' } },
       })).toEqual({ fullText: cardPayload, isError: false });
@@ -2109,7 +2112,7 @@ describe('codexHttpBridge', () => {
         arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12883' } },
       });
       expect(recorderA.take({
-        serverName: 'aibert',
+        serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12883' } },
       })).toBeNull();

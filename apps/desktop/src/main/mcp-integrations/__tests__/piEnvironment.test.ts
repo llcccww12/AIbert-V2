@@ -32,6 +32,7 @@ vi.mock('electron', () => ({
 
 import type { Logger, McpProvider } from '@aibert/maker-core';
 import { createPluginRegistry } from '../../maker-host/plugins/index.js';
+import { GHOST_MCP_SERVER_NAME } from '../../../shared/ghost.js';
 import { gateBuiltinMcpProviders } from '../provider-gate.js';
 import { registerPluginEnableHandlers } from '../../maker-ipc/pluginEnableHandlers.js';
 import { refreshCodexMcpEnvironment } from '../../maker-ipc/codexMcpRefresh.js';
@@ -459,7 +460,7 @@ describe('piEnvironment per-session identity', () => {
 
   it.each([true, false])('keeps the plugin gateway with frozen Bot tools when memory is %s', async (memoryEnabled) => {
     const config = await getPiExtraSpawnConfig([
-      makeProvider('cindy'),
+      makeProvider(GHOST_MCP_SERVER_NAME),
       makeProvider('aibert_memory'),
       makeProvider('aibert_helper'),
       makeProvider('aibert_orca'),
@@ -483,13 +484,13 @@ describe('piEnvironment per-session identity', () => {
     });
 
     expect(config?.mcpBridge?.servers.map((server) => server.name).sort()).toEqual([
-      'cindy',
+      GHOST_MCP_SERVER_NAME,
       'aibert_helper',
       ...(memoryEnabled ? ['aibert_memory'] : []),
       'custom_probe',
-    ]);
+    ].sort());
     expect(config?.mcpBridge?.botMemoryFacade).toBe(true);
-    const gateway = config!.mcpBridge!.servers.find((server) => server.name === 'cindy')!;
+    const gateway = config!.mcpBridge!.servers.find((server) => server.name === GHOST_MCP_SERVER_NAME)!;
     const headers = {
       authorization: `Bearer ${config!.mcpBridge!.token}`,
       accept: 'application/json, text/event-stream',
@@ -1432,16 +1433,16 @@ describe('piEnvironment per-session identity', () => {
   // - Bug／规则依据：Antigravity 等 ACP 引擎不回传 MCP tool_call_update 输出，导致 PR 卡片丢失；
   //   同时避免给原生 Pi 会话增加额外内存开销。
   // - 现有覆盖缺口：现有 piEnvironment 用例未验证 recordMcpToolResults 开关与生命周期释放。
-  // - 最小失败输入：带 recordMcpToolResults: true 的会话调用 cindy.ghost_call 后经 takeMcpToolResult 取回。
+  // - 最小失败输入：带 recordMcpToolResults: true 的会话调用插件网关的 ghost_call 后经 takeMcpToolResult 取回。
   // - tier：unit（本地回环 HTTP 桥）。
   it('enables Host MCP tool-result recording only when recordMcpToolResults is requested and disposes it with the session', async () => {
     const provider: McpProvider = {
-      name: 'aibert',
+      name: GHOST_MCP_SERVER_NAME,
       toClaudeSdkConfig: () => ({
         type: 'sdk',
-        name: 'aibert',
+        name: GHOST_MCP_SERVER_NAME,
         instance: (() => {
-          const server = new McpServer({ name: 'aibert', version: '1.0.0' });
+          const server = new McpServer({ name: GHOST_MCP_SERVER_NAME, version: '1.0.0' });
           server.registerTool(
             'ghost_call',
             { description: 'probe' },
@@ -1467,8 +1468,8 @@ describe('piEnvironment per-session identity', () => {
       recordMcpToolResults: true,
     });
     expect(acp?.takeMcpToolResult).toBeTypeOf('function');
-    const serverUrl = acp?.mcpBridge?.servers.find((s) => s.name === 'cindy')?.url;
-    expect(serverUrl).toBeTruthy();
+    const serverUrl = acp?.mcpBridge?.servers.find((s) => s.name === GHOST_MCP_SERVER_NAME)?.url;
+    expect(serverUrl).toBeTypeOf('string');
 
     const client = new Client({ name: 'antigravity-client', version: '1' });
     let reconnectedClient: Client | null = null;
@@ -1477,7 +1478,7 @@ describe('piEnvironment per-session identity', () => {
     }));
     try {
       await client.callTool({ name: 'ghost_call', arguments: {} });
-      expect(acp!.takeMcpToolResult!({ serverName: 'aibert', toolName: 'ghost_call', input: {} })).toEqual({
+      expect(acp!.takeMcpToolResult!({ serverName: GHOST_MCP_SERVER_NAME, toolName: 'ghost_call', input: {} })).toEqual({
         fullText: '{"ok":true,"xdt_card_id":"card-pi-env"}',
         isError: false,
       });
@@ -1486,21 +1487,21 @@ describe('piEnvironment per-session identity', () => {
       // receipts and closes old transports, while keeping recording enabled on reconnect.
       await client.callTool({ name: 'ghost_call', arguments: {} });
       acp!.closeSessionInstance?.();
-      expect(acp!.takeMcpToolResult!({ serverName: 'aibert', toolName: 'ghost_call', input: {} })).toBeNull();
+      expect(acp!.takeMcpToolResult!({ serverName: GHOST_MCP_SERVER_NAME, toolName: 'ghost_call', input: {} })).toBeNull();
 
       reconnectedClient = new Client({ name: 'antigravity-client', version: '1' });
       await reconnectedClient.connect(new StreamableHTTPClientTransport(new URL(serverUrl!), {
         requestInit: { headers: { Authorization: `Bearer ${acp!.mcpBridge!.token}` } },
       }));
       await reconnectedClient.callTool({ name: 'ghost_call', arguments: {} });
-      expect(acp!.takeMcpToolResult!({ serverName: 'aibert', toolName: 'ghost_call', input: {} })).toEqual({
+      expect(acp!.takeMcpToolResult!({ serverName: GHOST_MCP_SERVER_NAME, toolName: 'ghost_call', input: {} })).toEqual({
         fullText: '{"ok":true,"xdt_card_id":"card-pi-env"}',
         isError: false,
       });
 
       await reconnectedClient.callTool({ name: 'ghost_call', arguments: {} });
       acp!.disposeSessionCtx?.();
-      expect(acp!.takeMcpToolResult!({ serverName: 'aibert', toolName: 'ghost_call', input: {} })).toBeNull();
+      expect(acp!.takeMcpToolResult!({ serverName: GHOST_MCP_SERVER_NAME, toolName: 'ghost_call', input: {} })).toBeNull();
     } finally {
       acp?.disposeSessionCtx?.();
       await reconnectedClient?.close().catch(() => {});

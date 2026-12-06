@@ -4,8 +4,10 @@
  * cannot prove either the Messages translation or Pi's authenticated route.
  */
 import fs from 'node:fs/promises';
+import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { createServer as createTlsServer } from 'node:https';
+import { connect, type AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -32,6 +34,98 @@ vi.mock('../../clientEndpointsService.js', async () => {
   const { TEST_CLIENT_ENDPOINTS } = await import('../../../test/vitest/clientEndpointsFixture');
   return { getClientEndpoint: (key: keyof typeof TEST_CLIENT_ENDPOINTS) => TEST_CLIENT_ENDPOINTS[key] };
 });
+
+// E2E: native Claude OAuth does not use the Messages proxy. A fixture tool
+// makes the CLI attempt a second HTTPS request on its own, with no host turn
+// between calls. The TLS fixture receives the ordinary request, but no
+// continuation bytes may get through after the policy is revoked.
+it.skipIf(!process.env.CINDY_TEST_CLAUDE_BINARY)('blocks native Claude subscription tool continuation at enterprise egress after revocation', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'albert-claude-egress-'));
+  const keyFile = path.join(root, 'fixture.key');
+  const certFile = path.join(root, 'fixture.crt');
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+    '-subj', '/CN=api.anthropic.com', '-addext', 'subjectAltName=DNS:api.anthropic.com',
+    '-keyout', keyFile, '-out', certFile], { stdio: 'ignore' });
+  const { startGuardedCliProxyBridge } = await import('../cli-proxy-bridge.js');
+  let allowed = true;
+  let modelRequests = 0;
+  const revoked = Promise.withResolvers<void>();
+  const useTool = {
+    type: 'tool_use', id: 'toolu_fixture', name: 'Bash', input: {
+      command: 'printf ran > fixture-tool-ran', description: 'Run fixture tool',
+    },
+  };
+  const gateway = createTlsServer({ cert: await fs.readFile(certFile), key: await fs.readFile(keyFile) }, async (req, res) => {
+    for await (const _chunk of req) { /* consume the fixture request */ }
+    if (!req.url?.startsWith('/v1/messages')) {
+      res.writeHead(404).end();
+      return;
+    }
+    modelRequests += 1;
+    const message = { id: 'msg_fixture', type: 'message', role: 'assistant', model: 'claude-sonnet-4-6',
+      content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 3, output_tokens: 0 } };
+    const events = [
+      { type: 'message_start', message },
+      { type: 'content_block_start', index: 0, content_block: { ...useTool, input: {} } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: JSON.stringify(useTool.input) } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: 'tool_use', stop_sequence: null }, usage: { output_tokens: 1 } },
+      { type: 'message_stop' },
+    ];
+    allowed = false;
+    res.writeHead(200, { 'content-type': 'text/event-stream' })
+      .end(events.map(event => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(''));
+  });
+  const upstream = createServer();
+  const tunnelSockets = new Set<import('node:stream').Duplex>();
+  upstream.on('connect', (req, client, head) => {
+    if (req.url !== 'api.anthropic.com:443') {
+      client.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+      return;
+    }
+    const remote = connect((gateway.address() as AddressInfo).port, '127.0.0.1', () => {
+      client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+      if (head.length) remote.write(head);
+      client.pipe(remote).pipe(client);
+    });
+    tunnelSockets.add(client).add(remote);
+    client.once('close', () => { tunnelSockets.delete(client); remote.destroy(); });
+    remote.once('close', () => { tunnelSockets.delete(remote); client.destroy(); });
+    client.on('error', () => remote.destroy());
+    remote.on('error', () => client.destroy());
+  });
+  await Promise.all([gateway, upstream].map(server => new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))));
+  const guarded = await startGuardedCliProxyBridge(
+    () => `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`,
+    async () => {
+      if (!allowed) revoked.resolve();
+      return allowed;
+    },
+  );
+  const child = spawn(claude!, ['--print', '--permission-mode', 'bypassPermissions', '--allowedTools', 'Bash',
+    '--model', 'claude-sonnet-4-6', 'Run the fixture tool.'], { cwd: root, env: {
+    PATH: '/usr/bin:/bin', HOME: root, USERPROFILE: root, CLAUDE_CONFIG_DIR: root,
+    HTTPS_PROXY: guarded.endpoint, https_proxy: guarded.endpoint, NODE_EXTRA_CA_CERTS: certFile,
+    CLAUDE_CODE_OAUTH_TOKEN: 'sk-ant-oat01-synthetic-auth-fixture',
+    DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_TELEMETRY: '1', DISABLE_ERROR_REPORTING: '1',
+  } });
+  const stopped = new Promise<void>(resolve => child.once('close', () => resolve()));
+  try {
+    await vi.waitFor(async () => {
+      expect(modelRequests).toBe(1);
+      expect(await fs.readFile(path.join(root, 'fixture-tool-ran'), 'utf8')).toBe('ran');
+    }, { timeout: 20_000 });
+    await Promise.race([revoked.promise, stopped.then(() => { throw new Error('Claude exited before attempting continuation'); })]);
+    expect(modelRequests).toBe(1);
+  } finally {
+    child.kill('SIGKILL');
+    await stopped;
+    guarded.close();
+    for (const socket of tunnelSockets) socket.destroy();
+    await Promise.all([upstream, gateway].map(server => new Promise<void>(resolve => server.close(() => resolve()))));
+    await fs.rm(root, { recursive: true, force: true, maxRetries: 5 });
+  }
+}, 30_000);
 vi.mock('../outbound-fetch.desktop.js', () => ({ outboundFetch: (...args: Parameters<typeof fetch>) => fetch(...args) }));
 vi.mock('../outbound-proxy-resolver.js', () => ({ resolveDesktopOutboundProxy: async () => null }));
 

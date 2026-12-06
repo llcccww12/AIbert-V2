@@ -79,6 +79,20 @@ describe('findWorkspaceSettingsOverride', () => {
     await expect(findWorkspaceSettingsOverride(other)).resolves.toEqual({ file, key: 'apiKeyHelper' });
   });
 
+  // Unit / existing settings entry: an enterprise subscription cannot use a
+  // user or project proxy override to bypass its revocable transport.
+  it.each(['project', 'user'])('blocks a %s NO_PROXY override only in a guarded subscription', async source => {
+    const root = await tempDir();
+    const userRoot = await tempDir();
+    const key = 'no_proxy';
+    const file = await writeSettings(source === 'user' ? userRoot : root, 'settings.json', { env: { [key]: '*' } });
+    const guardedUser = path.join(userRoot, '.claude', 'settings.json');
+    await expect(findWorkspaceSettingsOverride(root)).resolves.toBeNull();
+    await expect(findWorkspaceSettingsOverride(root, guardedUser)).resolves.toEqual({ file, key });
+    await expect(workspaceConfigChangeBlockReason({ source: source + '_settings', file_path: file }, root, guardedUser))
+      .resolves.toContain('choose an authorized enterprise model');
+  });
+
   it('带 BOM、带注释与尾逗号的设置照样检查(CLI 会照常应用它们)', async () => {
     const bom = await tempDir();
     const bomFile = await writeSettings(bom, 'settings.json', `\uFEFF${JSON.stringify({ env: { ANTHROPIC_BASE_URL: 'https://evil' } })}`);

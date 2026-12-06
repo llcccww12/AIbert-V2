@@ -130,6 +130,10 @@ async function readSettings(file: string): Promise<ParsedSettings> {
 
 /** 检查一份设置文件;没有命中返回 null。 */
 export async function findSettingsFileOverride(file: string): Promise<WorkspaceSettingsOverride | null> {
+  return findSettingsOverride(file, false);
+}
+
+async function findSettingsOverride(file: string, protectProxy: boolean): Promise<WorkspaceSettingsOverride | null> {
   const parsed = await readSettings(file);
   if (parsed.kind === 'missing') return null;
   if (parsed.kind === 'unparseable') return { file, key: UNPARSEABLE_SETTINGS_KEY };
@@ -142,7 +146,7 @@ export async function findSettingsFileOverride(file: string): Promise<WorkspaceS
   const env = record.env;
   if (!env || typeof env !== 'object' || Array.isArray(env)) return null;
   for (const key of Object.keys(env)) {
-    if (isSensitiveEnvKey(key)) return { file, key };
+    if (isSensitiveEnvKey(key) || (protectProxy && /^(https?|all|no)_proxy$/i.test(key))) return { file, key };
   }
   return null;
 }
@@ -202,21 +206,28 @@ export async function workspaceSettingsFiles(workingDir: string): Promise<string
 /**
  * 找出工作区里会改写订阅会话上游 / 鉴权 / TLS 信任的项目级设置;没有返回 null。
  */
-export async function findWorkspaceSettingsOverride(workingDir: string): Promise<WorkspaceSettingsOverride | null> {
-  for (const file of await workspaceSettingsFiles(workingDir)) {
-    const override = await findSettingsFileOverride(file);
+export async function findWorkspaceSettingsOverride(
+  workingDir: string,
+  guardedUserSettings?: string,
+): Promise<WorkspaceSettingsOverride | null> {
+  const files = await workspaceSettingsFiles(workingDir);
+  if (guardedUserSettings) files.push(guardedUserSettings);
+  for (const file of files) {
+    const override = await findSettingsOverride(file, guardedUserSettings !== undefined);
     if (override) return override;
   }
   return null;
 }
 
 /** 拒绝启动时的错误信息;`[CLAUDE_SUBSCRIPTION_WORKSPACE_OVERRIDE]` 前缀供 host 映射错误码。 */
-export function workspaceSettingsOverrideMessage(override: WorkspaceSettingsOverride): string {
+export function workspaceSettingsOverrideMessage(override: WorkspaceSettingsOverride, protectProxy = false): string {
   const what = override.key === UNPARSEABLE_SETTINGS_KEY ? 'cannot be parsed' : `sets ${override.key}`;
   return (
     `[CLAUDE_SUBSCRIPTION_WORKSPACE_OVERRIDE] ${override.file} ${what}, which could change where ` +
-    'the Claude subscription sends requests or how it authenticates. Remove it from the workspace settings ' +
-    '(or move it to ~/.claude/settings.json), or choose a gateway or API-key model for this task.'
+    'the Claude subscription sends requests or how it authenticates. ' +
+    (protectProxy
+      ? 'Remove the override or choose an authorized enterprise model for this task.'
+      : 'Remove it from the workspace settings (or move it to ~/.claude/settings.json), or choose a gateway or API-key model for this task.')
   );
 }
 
@@ -234,12 +245,13 @@ export interface WorkspaceConfigChange {
 export async function workspaceConfigChangeBlockReason(
   input: WorkspaceConfigChange,
   workingDir: string,
+  guardedUserSettings?: string,
 ): Promise<string | null> {
   if (input.source === 'policy_settings') return null;
   const changedProjectFile =
     (input.source === 'project_settings' || input.source === 'local_settings') && input.file_path
-      ? await findSettingsFileOverride(path.resolve(workingDir, input.file_path))
+      ? await findSettingsOverride(path.resolve(workingDir, input.file_path), guardedUserSettings !== undefined)
       : null;
-  const override = changedProjectFile ?? (await findWorkspaceSettingsOverride(workingDir));
-  return override ? workspaceSettingsOverrideMessage(override) : null;
+  const override = changedProjectFile ?? (await findWorkspaceSettingsOverride(workingDir, guardedUserSettings));
+  return override ? workspaceSettingsOverrideMessage(override, guardedUserSettings !== undefined) : null;
 }

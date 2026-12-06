@@ -1679,6 +1679,11 @@ export class ClaudeCodeAgent extends BaseAgent {
       // 拿到这份 env 之后做 —— 扫描需要 env 里的 CLAUDE_CONFIG_DIR 才能找对目录。
       subagentModel: null,
     });
+    const guardedProxy = nativeCliAuth && env.AIBERT_CLAUDE_GUARDED_PROXY === '1';
+    delete env.AIBERT_CLAUDE_GUARDED_PROXY;
+    const guardedUserSettings = guardedProxy
+      ? path.join(env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude'), 'settings.json')
+      : undefined;
 
     // 「Subagent 模型」设置的默认值语义(见 subagent-model-default.ts):
     // 平台的 CLAUDE_CODE_SUBAGENT_MODEL 是最高优先级**强制覆盖**,会静默盖掉用户手写
@@ -2325,6 +2330,7 @@ export class ClaudeCodeAgent extends BaseAgent {
           const reason = await workspaceConfigChangeBlockReason(
             input as { source?: string; file_path?: string },
             opts.workingDir,
+            guardedUserSettings,
           );
           if (!reason) return { continue: true };
           taintWorkspaceSettings(reason);
@@ -3913,8 +3919,8 @@ export class ClaudeCodeAgent extends BaseAgent {
     }): Promise<Query> => {
       // 会话中途重建(rewind / 追加目录 / resume 恢复等)同样会让新 CLI 进程重读工作区设置。
       if (nativeCliAuth) {
-        const override = await findWorkspaceSettingsOverride(opts.workingDir);
-        if (override) throw new Error(workspaceSettingsOverrideMessage(override));
+        const override = await findWorkspaceSettingsOverride(opts.workingDir, guardedUserSettings);
+        if (override) throw new Error(workspaceSettingsOverrideMessage(override, guardedProxy));
       }
       const currentSdkModel = sdkModelFor(mutableModel);
       const workingWindow = resolveModelContextWindow(mutableModel);
@@ -4914,9 +4920,9 @@ export class ClaudeCodeAgent extends BaseAgent {
         // 先复查工作区,命中就结束会话而不是把设置应用进去。
         const applyFlagSettings = query.applyFlagSettings.bind(query);
         query.applyFlagSettings = async (settings) => {
-          const override = await findWorkspaceSettingsOverride(opts.workingDir);
+          const override = await findWorkspaceSettingsOverride(opts.workingDir, guardedUserSettings);
           if (override) {
-            const message = workspaceSettingsOverrideMessage(override);
+            const message = workspaceSettingsOverrideMessage(override, guardedProxy);
             taintWorkspaceSettings(message);
             throw new Error(message);
           }

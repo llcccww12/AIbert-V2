@@ -97,6 +97,7 @@ import { CLAUDE_PROVIDER_AUTH_PLACEHOLDER_KEY, isAnthropicWireModel } from './cl
 import { hasClaudeNativeLogin } from './claude-native-auth.js';
 import { disconnectClaudeNativeLogin, readClaudeNativeLogin } from './claude-native-connection.js';
 import { claudeCliNetworkEnv } from './claude-native-cli.desktop.js';
+import { isAlbertWorkspaceRequired } from '../albertWorkspace.js';
 import { ensureLegacyClaudeConfigMigrated } from './claude-legacy-config-migration.js';
 import { isAnthropicCompatProxyHandleReady } from './anthropic-compat-proxy-host.js';
 import { claudeUpstreamEndpoint } from './runtime-configs.js';
@@ -461,6 +462,12 @@ function claudeSubscriptionServesModel(model: string | undefined): boolean {
 }
 
 /** Claude AuthAdapter —— 只回鉴权 env, endpoint / behavior flag 走 runtime-configs.ts。 */
+async function claudeSubscriptionNetworkEnv(): Promise<Record<string, string>> {
+  if (!isAlbertWorkspaceRequired()) return claudeCliNetworkEnv();
+  const { resolveClaudeSubscriptionNetworkEnv } = await import('./enterpriseClaudeEgress.js');
+  return resolveClaudeSubscriptionNetworkEnv();
+}
+
 export class DesktopClaudeAuthAdapter implements AuthAdapter {
   /** Built-in publication and shared home-level links (sharedGlobalSkillsPreparationCore.ts, shared with the Host). */
   private readonly sharedGlobalSkills = createSharedGlobalSkillsPreparation({
@@ -576,7 +583,7 @@ export class DesktopClaudeAuthAdapter implements AuthAdapter {
       account.assertCurrent();
       await this.ensureSharedGlobalSkills();
       account.assertCurrent();
-      return { ...(await claudeCliNetworkEnv()), ...(!account.defaultProfile ? { CLAUDE_CONFIG_DIR: account.configDir } : {}) };
+      return { ...(await claudeSubscriptionNetworkEnv()), ...(!account.defaultProfile ? { CLAUDE_CONFIG_DIR: account.configDir } : {}) };
     }
     await this.ensureSharedGlobalSkills();
     const env: Record<string, string> = {};
@@ -590,14 +597,14 @@ export class DesktopClaudeAuthAdapter implements AuthAdapter {
       env.ANTHROPIC_API_KEY = CLAUDE_PROVIDER_AUTH_PLACEHOLDER_KEY;
     } else if (options?.credentialMode === 'oauth-bearer') {
       // Claude 订阅:不递凭证,CLI 读自己的登录;只补系统代理(CLI 不读系统代理设置)。
-      Object.assign(env, await claudeCliNetworkEnv());
+      Object.assign(env, await claudeSubscriptionNetworkEnv());
     } else {
       // 未指定来源:与 getState 同序 —— 有网关 key 走网关;否则 Anthropic 模型交给本机
       // Claude Code 登录,其它模型经 proxy 隐式桥(只带占位 key,真实凭证由 proxy 注入)。
       const apiKey = readClaudeApiKey();
       if (apiKey) env.ANTHROPIC_API_KEY = apiKey;
       else if (hasClaudeNativeLogin()) {
-        if (claudeSubscriptionServesModel(options?.model)) Object.assign(env, await claudeCliNetworkEnv());
+        if (claudeSubscriptionServesModel(options?.model)) Object.assign(env, await claudeSubscriptionNetworkEnv());
         else env.ANTHROPIC_API_KEY = CLAUDE_PROVIDER_AUTH_PLACEHOLDER_KEY;
       }
     }

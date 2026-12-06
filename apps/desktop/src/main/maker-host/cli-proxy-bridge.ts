@@ -14,6 +14,7 @@
 
 import http from 'node:http';
 import { connect as netConnect, type Socket } from 'node:net';
+import { Transform, type Duplex } from 'node:stream';
 
 import { parseOutboundProxyUrl, socks5Connect, type OutboundProxyTarget } from '@aibert/anthropic-compat-proxy';
 
@@ -32,7 +33,7 @@ export type CliProxyResolver = (
 let server: http.Server | null = null;
 let listening: Promise<string> | null = null;
 let resolveRoute: CliProxyResolver | null = null;
-const sockets = new Set<Socket>();
+const sockets = new Set<Duplex>();
 
 function parseConnectAuthority(authority: string | undefined): { host: string; port: number } | null {
   if (!authority) return null;
@@ -61,7 +62,7 @@ function targetUrlOf(host: string, port: number): string {
   return port === 443 ? `https://${hostPart}/` : `https://${hostPart}:${port}/`;
 }
 
-function track(socket: Socket): void {
+function track(socket: Duplex): void {
   sockets.add(socket);
   socket.once('close', () => sockets.delete(socket));
 }
@@ -113,50 +114,78 @@ function connectViaHttpProxy(proxy: OutboundProxyTarget, host: string, port: num
   });
 }
 
-async function openUpstream(host: string, port: number): Promise<Socket> {
-  const raw = resolveRoute ? await resolveRoute(targetUrlOf(host, port)) : null;
+async function openUpstream(host: string, port: number, resolver: CliProxyResolver | null): Promise<Socket> {
+  const raw = resolver ? await resolver(targetUrlOf(host, port)) : null;
   const proxy = parseOutboundProxyUrl(raw);
   if (!proxy) return connectDirect(host, port);
   if (proxy.kind === 'socks5') return socks5Connect(proxy, host, port);
   return connectViaHttpProxy(proxy, host, port);
 }
 
-function handleConnect(req: http.IncomingMessage, client: Socket, head: Buffer): void {
-  track(client);
+type TunnelAdmission = () => Promise<boolean>;
+
+async function handleConnect(
+  req: http.IncomingMessage,
+  client: Duplex,
+  head: Buffer,
+  resolver: CliProxyResolver | null,
+  trackSocket: (socket: Duplex) => void,
+  authorize?: TunnelAdmission,
+): Promise<void> {
+  trackSocket(client);
   client.on('error', () => client.destroy());
   const target = parseConnectAuthority(req.url);
   if (!target) {
     client.end('HTTP/1.1 400 Bad Request\r\n\r\n');
     return;
   }
-  openUpstream(target.host, target.port).then(
-    (remote) => {
-      track(remote);
-      if (client.destroyed) {
-        remote.destroy();
-        return;
-      }
-      const closeBoth = () => {
-        remote.destroy();
-        client.destroy();
-      };
-      remote.on('error', closeBoth);
-      client.on('error', closeBoth);
-      remote.once('close', () => client.destroy());
-      client.once('close', () => remote.destroy());
-      client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-      if (head.length > 0) remote.write(head);
-      remote.pipe(client);
+  try {
+    if (authorize && !(await authorize())) {
+      client.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+      return;
+    }
+    if (client.destroyed) return;
+    const remote = await openUpstream(target.host, target.port, resolver);
+    trackSocket(remote);
+    if (client.destroyed) {
+      remote.destroy();
+      return;
+    }
+    const closeBoth = () => {
+      remote.destroy();
+      client.destroy();
+    };
+    remote.on('error', closeBoth);
+    client.on('error', closeBoth);
+    remote.once('close', () => client.destroy());
+    client.once('close', () => remote.destroy());
+    client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+    if (head.length > 0) client.unshift(head);
+    remote.pipe(client);
+    if (!authorize) {
       client.pipe(remote);
-    },
-    (err: unknown) => {
-      log.warn('proxy bridge tunnel failed', {
-        target: formatAuthority(target.host, target.port),
-        message: err instanceof Error ? err.message : String(err),
-      });
-      if (!client.destroyed) client.end('HTTP/1.1 502 Bad Gateway\r\n\r\n');
-    },
-  );
+      return;
+    }
+    // Keep TLS end to end, while also gating continuations on a reused tunnel.
+    // Holding outbound bytes here forces a policy refresh after expiry.
+    const gate = new Transform({
+      transform(chunk, _encoding, callback) {
+        void authorize().then(allowed => {
+          if (allowed && !client.destroyed && !remote.destroyed) callback(null, chunk);
+          else callback(new Error('Enterprise subscription authorization ended'));
+        }, (error: Error) => callback(error));
+      },
+    });
+    gate.once('error', closeBoth);
+    client.once('close', () => gate.destroy());
+    client.pipe(gate).pipe(remote);
+  } catch (err) {
+    log.warn('proxy bridge tunnel failed', {
+      target: formatAuthority(target.host, target.port),
+      message: err instanceof Error ? err.message : String(err),
+    });
+    if (!client.destroyed) client.end('HTTP/1.1 502 Bad Gateway\r\n\r\n');
+  }
 }
 
 /**
@@ -170,7 +199,9 @@ export function ensureCliProxyBridge(resolver: CliProxyResolver): Promise<string
     res.writeHead(405, { 'content-type': 'text/plain', connection: 'close' });
     res.end('CONNECT only\n');
   });
-  srv.on('connect', handleConnect);
+  srv.on('connect', (request, client, head) => {
+    void handleConnect(request, client, head, resolveRoute, track);
+  });
   srv.on('clientError', (_err, socket) => socket.destroy());
   const pending = new Promise<string>((resolve, reject) => {
     srv.once('error', reject);
@@ -197,6 +228,40 @@ export function ensureCliProxyBridge(resolver: CliProxyResolver): Promise<string
     }
   });
   return pending;
+}
+
+/** Dedicated listener for a single enterprise authorization scope. */
+export async function startGuardedCliProxyBridge(
+  resolver: CliProxyResolver,
+  authorize: TunnelAdmission,
+): Promise<{ endpoint: string; close: () => void }> {
+  const active = new Set<Duplex>();
+  const trackActive = (socket: Duplex) => {
+    active.add(socket);
+    socket.once('close', () => active.delete(socket));
+  };
+  const listener = http.createServer((_req, res) => res.writeHead(405).end());
+  listener.on('connect', (request, client, head) => {
+    void handleConnect(request, client, head, resolver, trackActive, authorize);
+  });
+  listener.on('clientError', (_err, socket) => socket.destroy());
+  await new Promise<void>((resolve, reject) => {
+    listener.once('error', reject);
+    listener.listen(0, '127.0.0.1', resolve);
+  });
+  listener.unref();
+  const address = listener.address();
+  if (!address || typeof address === 'string') {
+    listener.close();
+    throw new Error('Enterprise Claude proxy has no port');
+  }
+  return {
+    endpoint: `http://127.0.0.1:${address.port}`,
+    close() {
+      listener.close();
+      for (const socket of active) socket.destroy();
+    },
+  };
 }
 
 /** 关闭桥与所有隧道(app 退出、单测)。 */

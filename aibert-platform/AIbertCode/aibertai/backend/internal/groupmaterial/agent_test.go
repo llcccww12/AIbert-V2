@@ -69,7 +69,9 @@ func TestGroupMaterialsPermissionsAndRevisions(t *testing.T) {
 	}
 	for _, path := range paths {
 		name := filepath.Base(path)
-		if name >= "000039_" && name != "000057_project_chat.up.sql" && name != "000058_project_chat_materials.up.sql" && name != "000059_project_chat_workspace.up.sql" {
+		if name >= "000039_" && name != "000057_project_chat.up.sql" &&
+			name != "000058_project_chat_materials.up.sql" && name != "000059_project_chat_workspace.up.sql" &&
+			name != "000061_user_personal_subscriptions_add.up.sql" {
 			continue
 		}
 		data, err := os.ReadFile(path)

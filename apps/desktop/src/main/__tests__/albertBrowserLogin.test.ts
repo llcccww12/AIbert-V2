@@ -12,6 +12,7 @@ const scope = vi.hoisted(() => ({
     machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e',
   } as { origin: string; accountId: string; machineId: string; alternateGrant?: boolean },
   alternateSecret: null as string | null,
+  bindingPresent: true,
   failBindingWrite: false,
   secret: null as string | null,
   owner: 'fixture-owner',
@@ -40,10 +41,11 @@ vi.mock('../appSessionState', () => ({
 }));
 vi.mock('../userDataPath', () => ({ userDataPath: (path: string) => path }));
 vi.mock('../utils/atomicWriteFile', () => ({
-  readAtomicFileSync: () => JSON.stringify(scope.binding),
+  readAtomicFileSync: () => scope.bindingPresent ? JSON.stringify(scope.binding) : null,
   atomicWriteFileSync: (_path: string, value: string) => {
     if (scope.failBindingWrite) throw new Error('fixture binding write failed');
     scope.binding = JSON.parse(value);
+    scope.bindingPresent = true;
   },
 }));
 
@@ -564,4 +566,85 @@ it.each(['cancel', 'different account', 'failed binding write', 'success from se
       scope.failBindingWrite = false;
     }
   },
+);
+
+// Opt-in integration with two isolated backend processes and PostgreSQL.
+// The regular fixtures cover a legacy /me and forced commit failures. This
+// case proves the real auth, directory and per-member policy contract.
+it.skipIf(!process.env.AIBERT_TEST_ENTERPRISE_ORIGINS)(
+  'logs in, switches origin and applies real backend member policy',
+  async () => {
+    const origins = process.env.AIBERT_TEST_ENTERPRISE_ORIGINS!.split(',').map(value => new URL(value));
+    expect(origins).toHaveLength(2);
+    expect(origins.every(url => url.protocol === 'http:' && url.hostname === '127.0.0.1' &&
+      url.port && url.href === url.origin + '/')).toBe(true);
+    const [a, b] = origins.map(url => url.origin);
+    const admin = { email: 'integration@example.test', password: 'isolated-fixture-password-391' };
+    const member = { ...admin, email: 'member-integration@example.test' };
+    const login = async (origin: string, credentials: typeof admin, adminOnly = false) => {
+      const response = await fetch(origin + '/api/auth/v1' + (adminOnly ? '/admin/login' : '/login'), {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(credentials),
+      });
+      expect(response.status, await response.text()).toBe(200);
+      return response.headers.getSetCookie().map(cookie => cookie.split(';', 1)[0]).join('; ');
+    };
+    const accountId = 'a29f8199-a557-4308-a015-cffc1dda1e10';
+    const previous = scope.binding;
+    scope.bindingPresent = false;
+    const activate = async (origin: string, changing: boolean) => {
+      vi.mocked(shell.openExternal).mockImplementation(async entry => {
+        const address = await submitAddress(entry, origin);
+        expect(address.status).toBe(303);
+        const redirect = await fetch(address.headers.get('location')!, { redirect: 'manual' });
+        expect(redirect.status).toBe(302);
+        const requestId = new URL(redirect.headers.get('location')!).searchParams.get('request_id');
+        const cookie = await login(origin, member);
+        const requestUrl = origin + '/api/auth/v1/client-requests/' + requestId;
+        const details = await (await fetch(requestUrl, { headers: { Cookie: cookie } })).json();
+        expect(details.user.id).toBe(accountId);
+        const approval = await fetch(requestUrl + '/complete', {
+          method: 'POST',
+          headers: { Cookie: cookie, Origin: origin, 'X-CSRF-Token': details.csrf_token, 'content-type': 'application/json' },
+          body: JSON.stringify({ approved_scopes: details.scopes }),
+        });
+        const response = await approval.text();
+        expect(approval.status, response).toBe(200);
+        const callback = new URL(JSON.parse(response).launch_url);
+        expect(callback.hostname).toBe('127.0.0.1');
+        expect((await fetch(callback)).status).toBe(200);
+      });
+      const connection = await connectAlbertModel(true, changing);
+      if (!connection.enterprise) throw new Error('Expected an enterprise connection');
+      connection.rememberAuthorization();
+      setAlbertWorkspace({ owner: scope.owner, origin: connection.origin, accountId: connection.accountId,
+        providers: connection.providers, apiKey: connection.apiKey });
+      expect(getAlbertModelCatalog().providers[0]?.models.pi?.[0]?.route?.baseUrl).toBe(origin + '/v1');
+      expect(connection.apiKey).toBeTruthy();
+      return connection.providers[0]!.id;
+    };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const firstProvider = await activate(a!, false);
+      expect(await refreshAlbertPersonalSubscriptionPolicy()).toBe(true);
+      expect(await activate(b!, true)).not.toBe(firstProvider);
+      expect(allowsAlbertPersonalSubscriptions()).toBe(false);
+      expect(await refreshAlbertPersonalSubscriptionPolicy()).toBe(false);
+      const cookie = await login(b!, admin, true);
+      for (const allowed of [true, false]) {
+        const response = await fetch(b! + '/api/admin/v1/users/' + accountId, {
+          method: 'PATCH', headers: { Cookie: cookie, 'content-type': 'application/json' },
+          body: JSON.stringify({ allow_personal_subscriptions: allowed }),
+        });
+        expect(response.status, await response.text()).toBe(200);
+        vi.setSystemTime(Date.now() + 30_001);
+        expect(await refreshAlbertPersonalSubscriptionPolicy()).toBe(allowed);
+      }
+      await revokeAlbertAuthorization();
+    } finally {
+      vi.useRealTimers();
+      scope.binding = previous;
+      scope.bindingPresent = true;
+    }
+  },
+  30_000,
 );

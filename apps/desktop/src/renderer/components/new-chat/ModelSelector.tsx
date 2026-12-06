@@ -3785,25 +3785,40 @@ function ModelSelectorContentView({
   const noConnectedSources =
     sourcesEnabled && !deviceId && currentAgentKind && !providersLoading &&
     connected.length === 0;
-  const sourceMismatch = noConnectedSources && currentAgentKind
+  // The unified composer decides emptiness after considering all selectable
+  // rows. A connected source may still have no models available to the draft.
+  const offerDraftSourceRecovery =
+    purpose === 'chat' && unifiedPanel && !!quickConfig && !!onUnifiedSelectProp &&
+    !actualRoute && !deviceId && !mixedCatalog && !providersLoading && showProvidersEntry;
+  const connectedEmptyCatalog = offerDraftSourceRecovery &&
+    providers.some((provider) => provider.connected && !provider.suspended && !provider.removed);
+  const sourceMismatch = noConnectedSources && !connectedEmptyCatalog && currentAgentKind
     ? engineSourceMismatchCopy(providers, currentAgentKind, t)
     : null;
-  const sourceEmptyState = noConnectedSources ? (
+  const sourceEmptyState = noConnectedSources || offerDraftSourceRecovery ? (
       <div className="flex flex-col gap-3.5 p-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--model-item-hover)]">
-            <Unplug size={16} className="text-[var(--text-secondary)]" />
+            {connectedEmptyCatalog ? (
+              <CircleAlert size={16} className="text-[var(--text-secondary)]" />
+            ) : (
+              <Unplug size={16} className="text-[var(--text-secondary)]" />
+            )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="text-sm font-medium text-[var(--model-item-text)]">
-              {sourceMismatch?.title ?? t('newChat.modelSelector.source.emptyTitle')}
+              {connectedEmptyCatalog
+                ? t('settings.auxiliaryModels.noResults')
+                : sourceMismatch?.title ?? t('newChat.modelSelector.source.emptyTitle')}
             </span>
-            <span className="text-12 font-normal text-[var(--text-secondary)]">
-              {sourceMismatch?.description ?? t('newChat.modelSelector.source.emptyDesc')}
-            </span>
+            {!connectedEmptyCatalog && (
+              <span className="text-12 font-normal text-[var(--text-secondary)]">
+                {sourceMismatch?.description ?? t('newChat.modelSelector.source.emptyDesc')}
+              </span>
+            )}
           </div>
         </div>
-        {!unifiedPanel && !agentSwitch && onNavigateToProviders && (
+        {onNavigateToProviders && (offerDraftSourceRecovery || (!unifiedPanel && !agentSwitch)) && (
           <button
             type="button"
             disabled={interactionDisabled}
@@ -3814,7 +3829,9 @@ function ModelSelectorContentView({
             )}
           >
             <span className="text-13 font-medium text-[var(--accent-pure-cta-fg)]">
-              {t('newChat.modelSelector.source.connectCta')}
+              {t(connectedEmptyCatalog
+                ? 'newChat.modelSelector.source.manage'
+                : 'newChat.modelSelector.source.connectCta')}
             </span>
           </button>
         )}

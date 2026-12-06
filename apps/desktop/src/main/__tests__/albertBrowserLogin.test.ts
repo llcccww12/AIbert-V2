@@ -48,6 +48,8 @@ vi.mock('../utils/atomicWriteFile', () => ({
 }));
 
 import { authorizeInBrowser, clearAlbertAuthorization, connectAlbertModel, getAlbertAuthorization, hasAlbertAuthorization, readAlbertEnterpriseProviders, restoreAlbertModelWorkspace, revokeAlbertAuthorization } from '../albertLogin';
+import { getAlbertModelCatalog } from '../albertModelCatalog';
+import { allowsAlbertPersonalSubscriptions, refreshAlbertPersonalSubscriptionPolicy } from '../albertSubscriptionPolicy';
 import { getAlbertWorkspace, setAlbertWorkspace } from '../albertWorkspace';
 
 const servers: ReturnType<typeof createServer>[] = [];
@@ -369,9 +371,10 @@ it('retries the previous key and OAuth revocation on explicit enterprise sign-in
   ]);
 });
 
-// Integration via the production browser and login entry. The previously fixed
-// address (covered above) could never reach a second origin. Distinct origins
-// with the same account ID and an unusable old endpoint reproduce the gap.
+// Standard tier: the real browser/login, catalog and /me readers run against
+// two fixture origins. The address-only cases could not detect a stale allow
+// or a mixed directory. Reuse the same account ID with distinct model IDs and
+// opposite policies, including an old allow that arrives after the commit.
 it.each(['cancel', 'different account', 'failed binding write', 'success from settings', 'success from login'] as const)(
   'isolates the previous enterprise authorization on server change: %s',
   async (scenario) => {
@@ -380,7 +383,35 @@ it.each(['cancel', 'different account', 'failed binding write', 'success from se
     scope.secret = oldSecret;
     const nextOrigin = 'https://next.example.test';
     const nextKey = { id: ids[0]!, api_key: 'fresh-model-key-fixture' };
+    const oldModel = '00000000-0000-4000-8000-000000000009';
     const loopback = fetch;
+    const switchedPolicy = scenario === 'success from login';
+    const lateOldPolicy = Promise.withResolvers<Response>();
+    const oldPolicyPending = Promise.withResolvers<void>();
+    let holdOldPolicy = false;
+    const oldPolicy = () => Response.json({ id: oldBinding.accountId, allow_personal_subscriptions: true });
+    const oldServerCalls = vi.fn(async (url: URL, init?: RequestInit) => {
+      switch (url.pathname) {
+        case '/oauth/token':
+          expect((init?.body as URLSearchParams).get('refresh_token')).toBe('old-refresh-fixture');
+          return Response.json({ access_token: 'old-access', refresh_token: 'old-refresh-fixture', expires_in: 3600 });
+        case '/api/v1/models':
+          expect(init?.headers).toEqual({ Authorization: 'Bearer old-access' });
+          return Response.json({ models: [{
+            id: oldModel, display_name: 'Old model', kind: 'text',
+            protocol: 'openai_responses', ownership_type: 'system',
+          }], total_count: 1 });
+        case '/api/v1/me':
+          expect(init?.headers).toEqual({ Authorization: 'Bearer old-access' });
+          if (holdOldPolicy) {
+            oldPolicyPending.resolve();
+            return lateOldPolicy.promise;
+          }
+          return oldPolicy();
+        default:
+          throw new Error('Unexpected old fixture request: ' + url.pathname);
+      }
+    });
     const serverCalls = vi.fn(async (url: URL, init: RequestInit | undefined) => {
       expect(url.origin).toBe(nextOrigin);
       expect(JSON.stringify(init?.headers ?? {})).not.toContain(modelKey.api_key);
@@ -400,6 +431,7 @@ it.each(['cancel', 'different account', 'failed binding write', 'success from se
           return Response.json({
             id: scenario === 'different account' ? ids[1] : oldBinding.accountId,
             name: 'Fixture', email: 'fixture@example.test',
+            allow_personal_subscriptions: switchedPolicy,
           });
         case '/api/v1/models':
           expect(init?.headers).toEqual({ Authorization: 'Bearer next-access' });
@@ -419,7 +451,8 @@ it.each(['cancel', 'different account', 'failed binding write', 'success from se
     });
     vi.stubGlobal('fetch', (raw: string | URL, init?: RequestInit) => {
       const url = new URL(raw);
-      return url.hostname === '127.0.0.1' ? loopback(raw, init) : serverCalls(url, init);
+      if (url.hostname === '127.0.0.1') return loopback(raw, init);
+      return url.origin === oldBinding.origin ? oldServerCalls(url, init) : serverCalls(url, init);
     });
 
     vi.mocked(shell.openExternal).mockImplementation(async (entry) => {
@@ -440,7 +473,31 @@ it.each(['cancel', 'different account', 'failed binding write', 'success from se
       callback.searchParams.set('code', 'fresh-code-fixture');
       expect((await loopback(callback)).status).toBe(200);
     });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    let pendingOldPolicy: Promise<boolean> | undefined;
+    const expectVisibleModels = (origin: string, models: string[]) => {
+      const providers = getAlbertModelCatalog().providers;
+      expect(providers).toHaveLength(1);
+      for (const agent of ['codex', 'claude-code', 'pi'] as const) {
+        expect(providers[0]?.models[agent]?.map(model => [model.id, model.route?.baseUrl]))
+          .toEqual(models.map(model => [model, origin + '/v1']));
+      }
+      return providers[0]!.id;
+    };
     try {
+      const oldWorkspace = await restoreAlbertModelWorkspace();
+      if (!oldWorkspace) throw new Error('Expected the initial enterprise workspace');
+      setAlbertWorkspace(oldWorkspace);
+      const oldProvider = expectVisibleModels(oldBinding.origin, [oldModel]);
+      await expect(refreshAlbertPersonalSubscriptionPolicy()).resolves.toBe(true);
+      const savedOldSecret = scope.secret;
+      if (scenario === 'success from settings') {
+        holdOldPolicy = true;
+        vi.setSystemTime(Date.now() + 30_001);
+        pendingOldPolicy = refreshAlbertPersonalSubscriptionPolicy();
+        await oldPolicyPending.promise;
+      }
+
       const pending = connectAlbertModel(true, scenario !== 'success from login');
       if (scenario === 'cancel') {
         await expect(pending).rejects.toThrow('[CONNECTION_CANCELLED]');
@@ -454,28 +511,54 @@ it.each(['cancel', 'different account', 'failed binding write', 'success from se
         expect(candidate.providers[0]?.models.codex?.[0]?.route?.baseUrl).toBe(nextOrigin + '/v1');
         expect(candidate.apiKey).toBe(nextKey.api_key);
         expect(scope.binding).toEqual(oldBinding);
-        expect(scope.secret).toBe(oldSecret);
+        expect(scope.secret).toBe(savedOldSecret);
+        scope.boundaryPending = true;
+        expect(getAlbertModelCatalog().providers).toEqual([]);
+        expect(allowsAlbertPersonalSubscriptions()).toBe(false);
+        scope.owner = 'fixture-owner-next-generation';
         if (scenario === 'failed binding write') {
           scope.failBindingWrite = true;
           expect(() => candidate.rememberAuthorization()).toThrow('fixture binding write failed');
+          setAlbertWorkspace({ ...oldWorkspace, owner: scope.owner });
+          scope.boundaryPending = false;
           await candidate.discard();
+          expect(allowsAlbertPersonalSubscriptions()).toBe(false);
         } else {
           candidate.rememberAuthorization();
+          setAlbertWorkspace({ owner: scope.owner, origin: candidate.origin, accountId: candidate.accountId,
+            providers: candidate.providers, apiKey: candidate.apiKey });
+          scope.boundaryPending = false;
           expect(scope.binding).toMatchObject({ origin: nextOrigin, accountId: oldBinding.accountId });
           expect(scope.binding.machineId).not.toBe(oldBinding.machineId);
           expect(scope.secret).toBeNull();
           expect(JSON.parse(scope.alternateSecret!)).toMatchObject({ refreshToken: 'next-refresh', modelKey: nextKey });
           await expect(getAlbertAuthorization()).resolves.toEqual({ origin: nextOrigin, accessToken: 'next-access' });
+          expect(expectVisibleModels(nextOrigin, [ids[0]!, ids[1]!])).not.toBe(oldProvider);
+          expect(allowsAlbertPersonalSubscriptions()).toBe(false);
+          await expect(refreshAlbertPersonalSubscriptionPolicy()).resolves.toBe(switchedPolicy);
+          if (pendingOldPolicy) {
+            lateOldPolicy.resolve(oldPolicy());
+            await expect(pendingOldPolicy).resolves.toBe(false);
+          }
+          expect(allowsAlbertPersonalSubscriptions()).toBe(switchedPolicy);
+          expect(serverCalls.mock.calls.filter(([url]) => url.pathname === '/api/v1/me')).toHaveLength(2);
           await revokeAlbertAuthorization();
           expect(scope.alternateSecret).toBeNull();
+          expect(getAlbertModelCatalog().providers).toEqual([]);
+          expect(allowsAlbertPersonalSubscriptions()).toBe(false);
           expect(new Set(serverCalls.mock.calls.map(([url]) => url.origin))).toEqual(new Set([nextOrigin]));
           return;
         }
       }
       expect(scope.binding).toEqual(oldBinding);
-      expect(scope.secret).toBe(oldSecret);
+      expect(scope.secret).toBe(savedOldSecret);
       expect(scope.alternateSecret).toBeNull();
+      expect(expectVisibleModels(oldBinding.origin, [oldModel])).toBe(oldProvider);
+      await expect(refreshAlbertPersonalSubscriptionPolicy()).resolves.toBe(true);
     } finally {
+      lateOldPolicy.resolve(oldPolicy());
+      await pendingOldPolicy;
+      vi.useRealTimers();
       clearAlbertAuthorization();
       scope.binding = oldBinding;
       scope.failBindingWrite = false;

@@ -7506,27 +7506,39 @@ const registerIpcHandlers = () => {
     return submitAlbertFeedback(feedback);
   });
 
-  ipcMain.handle('auth:albert-sign-in', async (event) => {
+  ipcMain.handle('auth:albert-sign-in', async (event, changeServer?: unknown) => {
     assertTrustedAppRendererEvent(event);
-    if (!canUseAlbertLogin() || getAlbertWorkspace() || getActiveAppSession().mode === 'cloud' ||
+    if (changeServer !== undefined && changeServer !== true) {
+      throwIpcError('INVALID_PARAMS', 'Invalid enterprise sign-in request');
+    }
+    if (!canUseAlbertLogin() || (changeServer && (!isAlbertWorkspaceRequired() ||
+        authManager.isPassiveSharedUserDataInstance())) ||
+        (getAlbertWorkspace() && !changeServer) || getActiveAppSession().mode === 'cloud' ||
         albertLoginPending || albertLogoutPending) {
       throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} sign-in is unavailable`);
     }
     albertLoginPending = true;
     try {
       await restoreAlbertWorkspace;
-      if (getAlbertWorkspace()) throw new Error('The enterprise account is already signed in');
+      const previousWorkspace = getAlbertWorkspace();
+      if (previousWorkspace && !changeServer) throw new Error('The enterprise account is already signed in');
       await authManager.waitForSessionInvalidation();
       const initialOwner = activeOwnerScopeKey();
-      const connection = await connectAlbertModel(isAlbertWorkspaceRequired());
+      const connection = await connectAlbertModel(isAlbertWorkspaceRequired(), changeServer === true);
       let enteredOwner: string | null = null;
+      let committed = false;
       try {
         if (activeOwnerScopeKey() !== initialOwner || isAppSessionBoundaryPending()) {
           throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
         }
         // Reauthorization can follow revocation while the old local owner is
         // still resident. Retire its sessions before accepting the new grant.
-        if (connection.enterprise && getActiveAppSession().mode === 'local') {
+        const changingServer = connection.enterprise && connection.changingOrigin;
+        if (changingServer && authManager.isPassiveSharedUserDataInstance()) {
+          throwIpcError('PRECONDITION_FAILED', 'Change the server in the primary app instance');
+        }
+        const changingLocalServer = changingServer && getActiveAppSession().mode === 'local';
+        if (connection.enterprise && !changingLocalServer && getActiveAppSession().mode === 'local') {
           await authManager.exitLocalMode();
         }
         if (getActiveAppSession().mode !== 'local') {
@@ -7556,11 +7568,34 @@ const registerIpcHandlers = () => {
         if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
           throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
         }
-        const profile = connection.rememberAuthorization();
+        const commit = () => {
+          const profile = connection.rememberAuthorization();
+          committed = true;
+          if (connection.enterprise) {
+            albertSignedOut = false;
+            setAlbertWorkspace({ owner: activeOwnerScopeKey(), origin: connection.origin, accountId: connection.accountId,
+              providers: connection.providers, apiKey: connection.apiKey });
+          }
+          return profile;
+        };
+        let profile: ReturnType<typeof commit> | undefined;
+        if (changingLocalServer) {
+          let failure: { error: unknown } | undefined;
+          await authManager.commitAlbertServerChange(() => {
+            try {
+              profile = commit();
+            } catch (error) {
+              if (previousWorkspace) {
+                setAlbertWorkspace({ ...previousWorkspace, owner: activeOwnerScopeKey() });
+              }
+              failure = { error };
+            }
+          });
+          if (failure) throw failure.error;
+        } else {
+          profile = commit();
+        }
         if (connection.enterprise) {
-          albertSignedOut = false;
-          setAlbertWorkspace({ owner: localOwner, origin: connection.origin, accountId: connection.accountId,
-            providers: connection.providers, apiKey: connection.apiKey });
           refreshSelectableModelsAndBroadcast({});
           markStartupMilestone('auth-initialized');
         }
@@ -7570,10 +7605,13 @@ const registerIpcHandlers = () => {
           authBoundaryLog.warn(`${BRAND_NAME} client registration failed`, error);
         });
         focusMainWindow();
+        if (!profile) throw new Error('The enterprise profile was not committed');
         return { state, profile };
       } catch (error) {
-        await (connection.enterprise ? connection.discard() : connection.model?.revoke())?.catch(() => undefined);
-        if (enteredOwner === activeOwnerScopeKey() && !isAppSessionBoundaryPending()) await authManager.exitLocalMode();
+        if (!committed) {
+          await (connection.enterprise ? connection.discard() : connection.model?.revoke())?.catch(() => undefined);
+          if (enteredOwner === activeOwnerScopeKey() && !isAppSessionBoundaryPending()) await authManager.exitLocalMode();
+        }
         throw error;
       }
     } finally {

@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
+import { albertSignInErrorKey } from '@/lib/albertSignIn';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOptionalConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { useProductSignIn } from '@/hooks/useProductSignIn';
@@ -35,7 +36,7 @@ function abbreviateUserId(id: string): string {
 }
 
 export function UserProfileCard() {
-  const { user, mode, albertProfile, updateAlbertAvatar } = useAuth();
+  const { user, mode, albertProfile, updateAlbertAvatar, changeAlbertServer } = useAuth();
   const account = albertProfile ?? user;
   const handleLocalSignIn = useProductSignIn();
   const confirmDialog = useOptionalConfirmDialog();
@@ -45,6 +46,7 @@ export function UserProfileCard() {
   const [avatarError, setAvatarError] = useState(false);
   const [orgLogoError, setOrgLogoError] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [changingServer, setChangingServer] = useState(false);
   const { t } = useTranslation();
   // aria-label(动作)会覆盖子文本作为可访问名称;可见的 ID 文本经 aria-describedby
   // 暴露给辅助技术,让读屏用户复制前也能核对 ID。
@@ -288,6 +290,23 @@ export function UserProfileCard() {
             <LogOut size={14} aria-hidden="true" />
             {t('settings.logout.button')}
           </Button>
+          {albertProfile && changeAlbertServer && (
+            <Button
+              variant="secondary"
+              size="md"
+              compact
+              type="button"
+              disabled={changingServer}
+              onClick={() => {
+                setChangingServer(true);
+                void changeAlbertServer()
+                  .catch((error) => toast.error(t(albertSignInErrorKey(error))))
+                  .finally(() => setChangingServer(false));
+              }}
+            >
+              {t(changingServer ? 'login.albertDevWaiting' : 'login.albertChangeServer')}
+            </Button>
+          )}
           {mode === 'cloud' && (
             <Button
               variant="secondary"

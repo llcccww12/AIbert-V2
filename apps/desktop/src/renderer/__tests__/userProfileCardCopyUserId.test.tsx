@@ -34,6 +34,7 @@ const mocks = vi.hoisted(() => ({
     } | null,
     mode: 'cloud' as 'cloud' | 'local',
     albertProfile: null as AlbertAccountProfile | null,
+    changeAlbertServer: undefined as (() => Promise<void>) | undefined,
     updateAlbertAvatar: vi.fn(async () => undefined),
     exitLocalMode: vi.fn(),
   },
@@ -108,6 +109,7 @@ describe('UserProfileCard copy user ID', () => {
     };
     mocks.authState.mode = 'cloud';
     mocks.authState.albertProfile = null;
+    mocks.authState.changeAlbertServer = undefined;
     mocks.authState.exitLocalMode.mockReset();
     mocks.handleLogout.mockReset();
   });
@@ -115,6 +117,22 @@ describe('UserProfileCard copy user ID', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+  });
+
+  // Unit through the settings card. A signed-in enterprise profile previously
+  // had only sign-out; the change action must directly start fresh authorization.
+  it('offers server change from the signed-in enterprise profile', async () => {
+    mocks.authState.user = null;
+    mocks.authState.mode = 'local';
+    mocks.authState.albertProfile = { id: 'enterprise-user', name: 'Fixture', email: 'fixture@example.test', avatar: null };
+    const changeServer = vi.fn(async () => undefined);
+    mocks.authState.changeAlbertServer = changeServer;
+    renderCard();
+
+    fireEvent.click(screen.getByRole('button', { name: 'login.albertChangeServer' }));
+    await waitFor(() => expect(changeServer).toHaveBeenCalledExactlyOnceWith());
+    expect(mocks.handleLogout).not.toHaveBeenCalled();
+    expect(screen.getByText('fixture@example.test')).toBeTruthy();
   });
 
   it('shows the email prominently and keeps a compact copyable user ID', async () => {

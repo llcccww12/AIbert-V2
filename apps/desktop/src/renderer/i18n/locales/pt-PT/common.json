@@ -10666,6 +10666,7 @@
     "albertDevSubtitle": "Inicie sessão no navegador para continuar.",
     "albertDevWaiting": "A aguardar autorização no navegador…",
     "albertDevTimedOut": "O tempo para autorizar no navegador expirou. Inicie sessão novamente e conclua a autorização no navegador.",
+    "albertChangeServer": "Alterar o endereço do servidor",
     "albertDevFailed": "Não foi possível iniciar sessão em {{appName}}. Confirme o endereço do servidor e tente novamente."
   },
   "legalTermsUpdate": {

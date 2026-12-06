@@ -22,6 +22,7 @@ import { setCurrentAuthDeviceId } from '@/lib/authDeviceIdStore';
 import { createLogger } from '@/lib/logger';
 import { getLoginEmailCaptchaGate } from '@/lib/loginCaptchaGate';
 import { toast } from '@/lib/toast';
+import { extractIpcError } from '@/utils/ipcError';
 import {
   createAuthService,
   type AuthService,
@@ -122,6 +123,7 @@ export interface AuthContextValue {
   /** null explicitly marks clients that cannot create a local identity. */
   enterLocalMode: (() => Promise<void>) | null;
   signInToAlbert: (() => Promise<void>) | null;
+  changeAlbertServer?: () => Promise<void>;
   albertProfile?: AlbertAccountProfile | null;
   updateAlbertAvatar?: (avatar: Parameters<Window['electronAPI']['updateAlbertAvatar']>[0]) => Promise<void>;
   exitLocalMode: () => Promise<void>;
@@ -679,19 +681,23 @@ export function AuthProvider({
     return () => { ++albertProfileRevision.current; };
   }, [albertDesktop, mode, dataOwnerId, dataOwnerGeneration]);
 
-  const signInToAlbert = useCallback(() => {
+  const signInToAlbert = useCallback((changeServer?: true) => {
     if (albertSignInPending.current) return albertSignInPending.current;
-    const authorize = () => authServiceRef.current!.signInToAlbert();
+    const authorize = () => authServiceRef.current!.signInToAlbert(changeServer);
     // Signing in from the workspace keeps its data owner and running tasks.
     const pending = (mode === 'local' ? authorize() : runDataOwnerBoundary(authorize))
       .then(({ state, profile }) => {
         ++albertProfileRevision.current;
         applyIncomingState(state);
         setAlbertProfile(profile);
+      }).catch((error: unknown) => {
+        if (extractIpcError(error)?.code !== 'CONNECTION_CANCELLED') throw error;
       }).finally(() => { albertSignInPending.current = null; });
     albertSignInPending.current = pending;
     return pending;
   }, [mode, applyIncomingState, runDataOwnerBoundary]);
+
+  const changeAlbertServer = useCallback(() => signInToAlbert(true), [signInToAlbert]);
 
   const updateAlbertAvatar = useCallback(async (avatar: Parameters<Window['electronAPI']['updateAlbertAvatar']>[0]) => {
     if (avatar.type === 'keep') return;
@@ -770,6 +776,8 @@ export function AuthProvider({
         ? null
         : enterLocalMode,
       signInToAlbert: albertDesktop ? signInToAlbert : null,
+      changeAlbertServer: albertDesktop && import.meta.env.VITE_ALBERT_ENTERPRISE === '1'
+        ? changeAlbertServer : undefined,
       albertProfile: mode === 'local' ? albertProfile : null,
       updateAlbertAvatar: albertDesktop ? updateAlbertAvatar : undefined,
       exitLocalMode,
@@ -807,6 +815,7 @@ export function AuthProvider({
       cancelAddAccount,
       enterLocalMode,
       signInToAlbert,
+      changeAlbertServer,
       albertDesktop,
       albertProfile,
       updateAlbertAvatar,

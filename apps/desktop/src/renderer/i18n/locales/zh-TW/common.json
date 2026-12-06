@@ -10544,6 +10544,7 @@
     "albertDevSubtitle": "在瀏覽器登入，完成後返回應用程式。",
     "albertDevWaiting": "等待瀏覽器授權…",
     "albertDevTimedOut": "瀏覽器授權已逾時，請重新登入並在瀏覽器中完成授權。",
+    "albertChangeServer": "更換伺服器位址",
     "albertDevFailed": "{{appName}} 登入失敗，請確認伺服器位址後再試一次"
   },
   "legalTermsUpdate": {

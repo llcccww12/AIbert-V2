@@ -79,7 +79,7 @@ export interface AuthService extends AuthStateObserver {
   beginAddAccount(): Promise<DesktopLoginActionResult>;
   cancelAddAccount(): Promise<void>;
   enterLocalMode(): Promise<AuthState>;
-  signInToAlbert(): Promise<{ state: AuthState; profile: AlbertAccountProfile }>;
+  signInToAlbert(changeServer?: true): Promise<{ state: AuthState; profile: AlbertAccountProfile }>;
   exitLocalMode(): Promise<AuthState>;
   getAccountDeletionAvailability(): Promise<DesktopAccountDeletionAvailabilityResult>;
   requestAccountDeletionChallenge(): Promise<DesktopAccountDeletionChallengeResult>;
@@ -213,8 +213,8 @@ export function createAuthService(): AuthService {
       return window.electronAPI.authEnterLocal() as Promise<AuthState>;
     },
 
-    async signInToAlbert() {
-      const { state, profile } = await window.electronAPI.signInToAlbert();
+    async signInToAlbert(changeServer) {
+      const { state, profile } = await window.electronAPI.signInToAlbert(changeServer);
       return { state: normalizeAuthState(state), profile };
     },
 

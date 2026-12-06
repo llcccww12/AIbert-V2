@@ -6,7 +6,13 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: {}, shell: { openExternal: vi.fn() } }));
 const scope = vi.hoisted(() => ({
-  binding: { origin: 'https://enterprise.example', accountId: '52d47510-3929-4a94-a66b-bd794cf5dd0d', machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e' },
+  binding: {
+    origin: 'https://enterprise.example',
+    accountId: '52d47510-3929-4a94-a66b-bd794cf5dd0d',
+    machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e',
+  } as { origin: string; accountId: string; machineId: string; alternateGrant?: boolean },
+  alternateSecret: null as string | null,
+  failBindingWrite: false,
   secret: null as string | null,
   owner: 'fixture-owner',
   boundaryPending: false,
@@ -15,9 +21,16 @@ const scope = vi.hoisted(() => ({
 vi.mock('../authManager', () => ({
   publishAlbertAuthState: scope.publishAuthState,
   albertOAuthSecret: {
-    read: () => scope.secret,
-    write: (value: string) => { scope.secret = value; return true; },
-    remove: () => { scope.secret = null; },
+    read: (alternate?: boolean) => alternate ? scope.alternateSecret : scope.secret,
+    write: (value: string, alternate?: boolean) => {
+      if (alternate) scope.alternateSecret = value;
+      else scope.secret = value;
+      return true;
+    },
+    remove: (alternate?: boolean) => {
+      if (alternate) scope.alternateSecret = null;
+      else scope.secret = null;
+    },
   },
 }));
 vi.mock('../appSessionState', () => ({
@@ -26,7 +39,13 @@ vi.mock('../appSessionState', () => ({
   isAppSessionBoundaryPending: () => scope.boundaryPending,
 }));
 vi.mock('../userDataPath', () => ({ userDataPath: (path: string) => path }));
-vi.mock('../utils/atomicWriteFile', () => ({ readAtomicFileSync: () => JSON.stringify(scope.binding) }));
+vi.mock('../utils/atomicWriteFile', () => ({
+  readAtomicFileSync: () => JSON.stringify(scope.binding),
+  atomicWriteFileSync: (_path: string, value: string) => {
+    if (scope.failBindingWrite) throw new Error('fixture binding write failed');
+    scope.binding = JSON.parse(value);
+  },
+}));
 
 import { authorizeInBrowser, clearAlbertAuthorization, connectAlbertModel, getAlbertAuthorization, hasAlbertAuthorization, readAlbertEnterpriseProviders, restoreAlbertModelWorkspace, revokeAlbertAuthorization } from '../albertLogin';
 import { getAlbertWorkspace, setAlbertWorkspace } from '../albertWorkspace';
@@ -37,6 +56,7 @@ afterEach(() => {
   vi.mocked(shell.openExternal).mockReset();
   setAlbertWorkspace(null);
   clearAlbertAuthorization();
+  scope.secret = scope.alternateSecret = null;
   scope.owner = 'fixture-owner';
   scope.boundaryPending = false;
   scope.publishAuthState.mockClear();
@@ -316,7 +336,7 @@ it('retries the previous key and OAuth revocation on explicit enterprise sign-in
         attempts += 1;
         return Response.json({ access_token: 'new-access', refresh_token: `fresh-refresh-${attempts}`, expires_in: 3600 });
       case '/api/v1/me':
-        return Response.json({ id: scope.binding.accountId });
+        return Response.json({ id: scope.binding.accountId, name: 'Fixture', email: 'fixture@example.test' });
       case '/api/v1/models':
         return Response.json({ models: [{ id: scope.binding.accountId, display_name: 'Fixture', kind: 'text',
           protocol: 'openai_responses', ownership_type: 'system' }], total_count: 1 });
@@ -348,3 +368,117 @@ it('retries the previous key and OAuth revocation on explicit enterprise sign-in
     'delete-old-key', 'revoke-old-refresh', 'create-new-key',
   ]);
 });
+
+// Integration via the production browser and login entry. The previously fixed
+// address (covered above) could never reach a second origin. Distinct origins
+// with the same account ID and an unusable old endpoint reproduce the gap.
+it.each(['cancel', 'different account', 'failed binding write', 'success from settings', 'success from login'] as const)(
+  'isolates the previous enterprise authorization on server change: %s',
+  async (scenario) => {
+    const oldBinding = scope.binding;
+    const oldSecret = JSON.stringify({ ...oldBinding, refreshToken: 'old-refresh-fixture', modelKey });
+    scope.secret = oldSecret;
+    const nextOrigin = 'https://next.example.test';
+    const nextKey = { id: ids[0]!, api_key: 'fresh-model-key-fixture' };
+    const loopback = fetch;
+    const serverCalls = vi.fn(async (url: URL, init: RequestInit | undefined) => {
+      expect(url.origin).toBe(nextOrigin);
+      expect(JSON.stringify(init?.headers ?? {})).not.toContain(modelKey.api_key);
+      switch (url.pathname) {
+        case '/.well-known/oauth-authorization-server':
+          expect(init?.headers).toBeUndefined();
+          return Response.json({
+            issuer: nextOrigin, authorization_endpoint: nextOrigin + '/oauth/authorize',
+            token_endpoint: nextOrigin + '/oauth/token',
+          });
+        case '/oauth/token':
+          expect((init?.body as URLSearchParams).get('grant_type')).toBe('authorization_code');
+          expect((init?.body as URLSearchParams).get('refresh_token')).toBeNull();
+          return Response.json({ access_token: 'next-access', refresh_token: 'next-refresh', expires_in: 3600 });
+        case '/api/v1/me':
+          expect(init?.headers).toEqual({ Authorization: 'Bearer next-access' });
+          return Response.json({
+            id: scenario === 'different account' ? ids[1] : oldBinding.accountId,
+            name: 'Fixture', email: 'fixture@example.test',
+          });
+        case '/api/v1/models':
+          expect(init?.headers).toEqual({ Authorization: 'Bearer next-access' });
+          return enterprisePage();
+        case '/api/v1/api-keys':
+          expect(init?.method).toBe('POST');
+          expect(init?.headers).toMatchObject({ Authorization: 'Bearer next-access' });
+          return Response.json(nextKey);
+        case '/oauth/revoke':
+          expect((init?.body as URLSearchParams).get('token')).toBe('next-refresh');
+          return new Response(null, { status: 200 });
+        case '/api/v1/api-keys/' + nextKey.id:
+          return new Response(null, { status: 204 });
+        default:
+          throw new Error('Unexpected fixture request: ' + url.pathname);
+      }
+    });
+    vi.stubGlobal('fetch', (raw: string | URL, init?: RequestInit) => {
+      const url = new URL(raw);
+      return url.hostname === '127.0.0.1' ? loopback(raw, init) : serverCalls(url, init);
+    });
+
+    vi.mocked(shell.openExternal).mockImplementation(async (entry) => {
+      const form = await (await loopback(entry)).text();
+      expect(form).toContain(`value="${oldBinding.origin}"`);
+      expect(form).not.toContain('readonly');
+      if (scenario === 'cancel') {
+        const cancel = new URL(form.match(/action="([^"]+)"/)![1]!, entry);
+        expect((await loopback(cancel, { method: 'POST', headers: { Origin: cancel.origin } })).status).toBe(200);
+        return;
+      }
+      const response = await submitAddress(entry, nextOrigin);
+      expect(response.status).toBe(303);
+      const authorize = new URL(response.headers.get('location')!);
+      expect(authorize.origin).toBe(nextOrigin);
+      const callback = new URL(authorize.searchParams.get('redirect_uri')!);
+      callback.searchParams.set('state', authorize.searchParams.get('state')!);
+      callback.searchParams.set('code', 'fresh-code-fixture');
+      expect((await loopback(callback)).status).toBe(200);
+    });
+    try {
+      const pending = connectAlbertModel(true, scenario !== 'success from login');
+      if (scenario === 'cancel') {
+        await expect(pending).rejects.toThrow('[CONNECTION_CANCELLED]');
+        expect(serverCalls).not.toHaveBeenCalled();
+      } else if (scenario === 'different account') {
+        await expect(pending).rejects.toThrow('linked to another');
+        expect(serverCalls.mock.calls.at(-1)?.[0].pathname).toBe('/oauth/revoke');
+      } else {
+        const candidate = await pending;
+        if (!candidate.enterprise) throw new Error('Expected an enterprise connection');
+        expect(candidate.providers[0]?.models.codex?.[0]?.route?.baseUrl).toBe(nextOrigin + '/v1');
+        expect(candidate.apiKey).toBe(nextKey.api_key);
+        expect(scope.binding).toEqual(oldBinding);
+        expect(scope.secret).toBe(oldSecret);
+        if (scenario === 'failed binding write') {
+          scope.failBindingWrite = true;
+          expect(() => candidate.rememberAuthorization()).toThrow('fixture binding write failed');
+          await candidate.discard();
+        } else {
+          candidate.rememberAuthorization();
+          expect(scope.binding).toMatchObject({ origin: nextOrigin, accountId: oldBinding.accountId });
+          expect(scope.binding.machineId).not.toBe(oldBinding.machineId);
+          expect(scope.secret).toBeNull();
+          expect(JSON.parse(scope.alternateSecret!)).toMatchObject({ refreshToken: 'next-refresh', modelKey: nextKey });
+          await expect(getAlbertAuthorization()).resolves.toEqual({ origin: nextOrigin, accessToken: 'next-access' });
+          await revokeAlbertAuthorization();
+          expect(scope.alternateSecret).toBeNull();
+          expect(new Set(serverCalls.mock.calls.map(([url]) => url.origin))).toEqual(new Set([nextOrigin]));
+          return;
+        }
+      }
+      expect(scope.binding).toEqual(oldBinding);
+      expect(scope.secret).toBe(oldSecret);
+      expect(scope.alternateSecret).toBeNull();
+    } finally {
+      clearAlbertAuthorization();
+      scope.binding = oldBinding;
+      scope.failBindingWrite = false;
+    }
+  },
+);

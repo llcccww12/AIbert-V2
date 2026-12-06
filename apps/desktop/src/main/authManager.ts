@@ -955,18 +955,22 @@ function removeAtomicSafeOrThrow(key: string): void {
 }
 
 const ALBERT_OAUTH_SECRET = 'aibert-oauth-session';
+const albertOAuthSecretKey = (alternate: boolean) => alternate ? ALBERT_OAUTH_SECRET + '-alternate' : ALBERT_OAUTH_SECRET;
 
 // AIbert grants stay separate from Cindy's account and provider credentials.
 export const albertOAuthSecret = {
-  read: () => readAtomicSafe(ALBERT_OAUTH_SECRET),
-  write: (value: string) => writeAtomicSafe(ALBERT_OAUTH_SECRET, value),
-  remove: () => removeAtomicSafeOrThrow(ALBERT_OAUTH_SECRET),
+  read: (alternate = false) => readAtomicSafe(albertOAuthSecretKey(alternate)),
+  write: (value: string, alternate = false) => writeAtomicSafe(albertOAuthSecretKey(alternate), value),
+  remove: (alternate = false) => removeAtomicSafeOrThrow(albertOAuthSecretKey(alternate)),
 };
 
 const ALBERT_DEVICE_SECRET = 'aibert-device-identity';
+const albertDeviceSecretKey = (machineId: string | undefined) => machineId
+  ? `${ALBERT_DEVICE_SECRET}-${crypto.createHash('sha256').update(machineId).digest('hex')}`
+  : ALBERT_DEVICE_SECRET;
 export const albertDeviceIdentitySecret = {
-  read: () => readAtomicSafe(ALBERT_DEVICE_SECRET),
-  write: (value: string) => writeAtomicSafe(ALBERT_DEVICE_SECRET, value),
+  read: (machineId?: string) => readAtomicSafe(albertDeviceSecretKey(machineId)),
+  write: (value: string, machineId?: string) => writeAtomicSafe(albertDeviceSecretKey(machineId), value),
 };
 
 function removeSafe(key: string): void {
@@ -2766,6 +2770,7 @@ async function withCloudOwnerCommit<T>(opts: {
 async function withAccountFreeOwnerCommit(opts: {
   reason: string;
   nextMode: Extract<AppSessionMode, 'signed-out' | 'local'>;
+  commitAlbertServerChange?: () => void;
   credentialStoreUnavailable?: boolean;
   preservePersistedRefreshToken?: boolean;
   notify?: boolean;
@@ -2815,29 +2820,35 @@ async function withAccountFreeOwnerCommit(opts: {
     }
     return;
   }
+  const prepareTransition = async ({ ownerChanged }: { ownerChanged: boolean }) => {
+    notifyRendererAuthBoundaryPending();
+    enterOwnerChangeShellPending();
+    heldOwnerChangeShell = true;
+    releaseBoundary = beginAppSessionBoundary();
+    forceBumpGeneration = !ownerChanged;
+    if (ownerChanged || opts.commitAlbertServerChange) {
+      if (!authSessionTeardown) {
+        throw new Error('account-free owner transition requires a teardown hook');
+      }
+      await authSessionTeardown(opts.reason);
+    } else {
+      if (!projectionRepairTeardown) {
+        throw new Error('account-free projection repair requires a teardown hook');
+      }
+      await projectionRepairTeardown(opts.reason);
+    }
+  };
   try {
     await withGhostSkillProjectionOwnerCommit({
       previousOwnerId,
       nextOwnerId: opts.nextMode === 'local' ? LOCAL_DATA_OWNER_ID : null,
-      prepareTransition: async ({ ownerChanged }) => {
-        notifyRendererAuthBoundaryPending();
-        enterOwnerChangeShellPending();
-        heldOwnerChangeShell = true;
-        releaseBoundary = beginAppSessionBoundary();
-        if (ownerChanged) {
-          if (!authSessionTeardown) {
-            throw new Error('account-free owner transition requires a teardown hook');
-          }
-          await authSessionTeardown(opts.reason);
-        } else {
-          if (!projectionRepairTeardown) {
-            throw new Error('account-free projection repair requires a teardown hook');
-          }
-          forceBumpGeneration = true;
-          await projectionRepairTeardown(opts.reason);
-        }
-      },
+      prepareTransition,
       prepareCommit: async () => {
+        // A stable local projection skips the Ghost transition hook. Changing
+        // gateway authorization still requires retiring the local runtime.
+        if (opts.commitAlbertServerChange && !releaseBoundary) {
+          await prepareTransition({ ownerChanged: false });
+        }
         if (opts.validateBeforeCommit && !opts.validateBeforeCommit()) {
           throw new AuthApiError(
             'AUTH_FLOW_SUPERSEDED',
@@ -2866,6 +2877,7 @@ async function withAccountFreeOwnerCommit(opts: {
         if (forceBumpGeneration) {
           commitActiveAppSession(opts.nextMode, undefined, true);
         }
+        opts.commitAlbertServerChange?.();
       },
     });
   } catch (error) {
@@ -4937,6 +4949,20 @@ export async function enterLocalMode(): Promise<AuthState> {
     nextMode: 'local',
   });
   return snapshotAuthState();
+}
+
+/** Retire sessions using the old enterprise gateway while retaining the local data owner. */
+export async function commitAlbertServerChange(commit: () => void): Promise<void> {
+  assertInstanceAuthMutationAllowed();
+  if (getActiveAppSession().mode !== 'local' || isAppSessionBoundaryPending() || isPassiveSharedUserDataInstance()) {
+    throw createIpcError('PRECONDITION_FAILED', 'The local workspace is unavailable');
+  }
+  await withAccountFreeOwnerCommit({
+    reason: 'enterprise-server-change',
+    nextMode: 'local',
+    authAlreadyCleared: true,
+    commitAlbertServerChange: commit,
+  });
 }
 
 /** Leave local mode without deleting its owner-scoped data. */

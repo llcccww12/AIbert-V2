@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { registerAppServer, clearAppServerConfigs } from '../../mcp-apps/runtime.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -1885,7 +1886,7 @@ describe('codexHttpBridge', () => {
     expect(await readRpcResponse(callResp)).toMatchObject({
       result: {
         isError: true,
-        content: [{ type: 'text', text: expect.stringContaining('verified Cindy session') }],
+        content: [{ type: 'text', text: expect.stringContaining(`verified ${BRAND_NAME} session`) }],
       },
     });
   });

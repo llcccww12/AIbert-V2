@@ -18,6 +18,7 @@
  * 升级不成持久授权,持久授权也不借票据通道。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -250,7 +251,7 @@ export async function validateLibraryCandidateLocation(req: {
         /* 受管根本身不存在(未登录早期)按词法比较 */
       }
       if (isInsideDir(realManaged, path.join(realCandidate, ghostId)) || isInsideDir(managed, libraryRoot)) {
-        return { ok: false, errorCode: 'PATH_INVALID', message: '所选目录位于 Cindy 管理的数据区内;请选择其它位置' };
+        return { ok: false, errorCode: 'PATH_INVALID', message: `所选目录位于 ${BRAND_NAME} 管理的数据区内;请选择其它位置` };
       }
     }
   }

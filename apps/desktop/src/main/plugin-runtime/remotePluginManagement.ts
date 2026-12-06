@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { extractIpcError } from '../../shared/ipcError.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { isSharedTaskPeer, isProviderSharePeer, type RemoteActionInvokeRequest, type RemoteActionInvokeResponse } from '@aibert/device-link';
@@ -221,7 +222,7 @@ export class RemotePluginManagement {
   }
   private async publish(peer: string, request: RemoteActionInvokeRequest): Promise<unknown> {
     const publication = this.deps.publication;
-    if (!publication) throw new RemoteResourceRegistryError('UNSUPPORTED_CAPABILITY', 'Update Cindy on the target computer');
+    if (!publication) throw new RemoteResourceRegistryError('UNSUPPORTED_CAPABILITY', `Update ${BRAND_NAME} on the target computer`);
     const input = request.input ?? {};
     const target = request.resourceRef?.id;
 

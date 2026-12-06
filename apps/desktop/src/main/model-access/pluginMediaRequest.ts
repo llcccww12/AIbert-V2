@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
@@ -214,7 +215,7 @@ export function createPluginMediaRequester(deps: Dependencies) {
     try {
       connection = deps.getConnection();
     } catch {
-      return failure('CONNECTION_UNAVAILABLE', '当前账号的 Cindy AI 网关连接未就绪');
+      return failure('CONNECTION_UNAVAILABLE', `当前账号的 ${BRAND_NAME} AI 网关连接未就绪`);
     }
     let path: string;
     let modelPath: string[] | undefined = ['model'];
@@ -255,7 +256,7 @@ export function createPluginMediaRequester(deps: Dependencies) {
           if (!context.isCurrent()) return denied();
           const media = guide.operations.find(item => item.capability === operation);
           if (!media || media.request.bodyEncoding === 'multipart') {
-            return failure('UNAVAILABLE', '此模型没有可用的 Cindy AI JSON 媒体接口');
+            return failure('UNAVAILABLE', `此模型没有可用的 ${BRAND_NAME} AI JSON 媒体接口`);
           }
           path = media.request.path;
           modelPath = media.request.bodyModelPath;

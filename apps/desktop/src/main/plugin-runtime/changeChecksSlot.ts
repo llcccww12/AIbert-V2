@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { randomUUID } from 'node:crypto';
 
 import { ghostInstallApprovalToken, type InstalledGhost } from '../../shared/ghost.js';
@@ -74,7 +75,7 @@ export class GhostChangeChecksSlot {
         ok: true,
         providers: [
           ...(this.deps.conversationChanges
-            ? [{ providerId: '@cindy/local-history', name: 'Cindy', sources: ['cindy'] }]
+            ? [{ providerId: '@cindy/local-history', name: BRAND_NAME, sources: ['cindy'] }]
             : []),
           ...this.deps
             .list()

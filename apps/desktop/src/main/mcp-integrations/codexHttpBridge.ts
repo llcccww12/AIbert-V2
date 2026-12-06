@@ -14,6 +14,7 @@
  * before-quit 调 shutdown 收 server。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -1377,7 +1378,7 @@ function writeBlockedToolCallResponse(
     ? `Built-in tool "${pluginId}" is disabled for this session. ${disabledGuidance}`
     : reason === 'ambiguous_thread_context'
       ? `Built-in tool "${pluginId}" received calls from more than one session in a single batch and cannot tell them apart. Retry the calls one session at a time.`
-      : `Built-in tool "${pluginId}" could not bind this call to a verified Cindy session. This is a session-routing problem, not a plugin setup problem. Start a new task and try again.`;
+      : `Built-in tool "${pluginId}" could not bind this call to a verified ${BRAND_NAME} session. This is a session-routing problem, not a plugin setup problem. Start a new task and try again.`;
   const disabledResult = (id: unknown) => ({
     jsonrpc: '2.0',
     id: id ?? null,

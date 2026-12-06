@@ -17,6 +17,7 @@
  * 旧版扩展按精确 URL 寻址,页面在两次调用之间跳转时报 PAGE_CHANGED,不猜新页。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { randomUUID } from 'node:crypto';
 import fsSync from 'node:fs';
 import path from 'node:path';
@@ -77,7 +78,7 @@ interface TargetRecord {
 }
 
 export const USER_BROWSER_UNSUPPORTED_HINT =
-  '用户浏览器执行端不支持此操作;需要时请明确告知用户并改用 Cindy 专用浏览器(external),不要自行切换。';
+  `用户浏览器执行端不支持此操作;需要时请明确告知用户并改用 ${BRAND_NAME} 专用浏览器(external),不要自行切换。`;
 
 /** 旧版扩展的能力表(供 MCP 层在调用前拒绝,与 status 一并告知模型)。 */
 export const USER_BROWSER_CAPABILITIES = Object.freeze({
@@ -181,7 +182,7 @@ function unsupported(action: BackendRequest['action'], what: string): BackendRes
 function outdated(action: BackendRequest['action'], what: string): BackendResult {
   return actionFailed(
     action,
-    `${what}需要 Cindy 浏览器扩展 ${USER_BROWSER_PARITY_VERSION} 或更新版本:请告知用户在扩展管理页更新或重新加载 Cindy 扩展;也可以改用 Cindy 专用浏览器(external),不要自行切换。`,
+    `${what}需要 ${BRAND_NAME} 浏览器扩展 ${USER_BROWSER_PARITY_VERSION} 或更新版本:请告知用户在扩展管理页更新或重新加载 ${BRAND_NAME} 扩展;也可以改用 ${BRAND_NAME} 专用浏览器(external),不要自行切换。`,
     'BROWSER_RUNTIME_INVALID_REQUEST',
   );
 }
@@ -192,7 +193,7 @@ const UPLOAD_BATCH_BYTES_MAX = 30_000_000;
 const UPLOAD_CHUNK_BYTES = 4_000_000;
 const UPLOAD_CHUNKED_BYTES_MAX = 1024 * 1024 * 1024;
 function uploadTooLarge(action: BackendRequest['action'], scope: 'file' | 'batch'): BackendResult {
-  const manual = '请告知用户在原浏览器的当前页面手动选择文件，选好后 Cindy 可以继续操作。';
+  const manual = `请告知用户在原浏览器的当前页面手动选择文件，选好后 ${BRAND_NAME} 可以继续操作。`;
   const message = scope === 'file'
     ? `单个文件超过 1 GiB，扩展无法把它安全地放入页面内存。${manual}`
     : `这些文件合计超过 1 GiB。如果每个文件都能单独上传，可以按当前扩展支持的大小分批上传。${manual}`;
@@ -233,16 +234,16 @@ const TAB_ACTION_LABEL: Partial<Record<BackendRequest['action'], string>> = {
 };
 
 const NOT_CONFIGURED_MESSAGE =
-  '没有已启用的浏览器扩展插件提供页面控制(安装并启用 Cindy Chrome 插件后再选择「我的浏览器」)。';
+  `没有已启用的浏览器扩展插件提供页面控制(安装并启用 ${BRAND_NAME} Chrome 插件后再选择「我的浏览器」)。`;
 const DISCONNECTED_MESSAGE =
   '浏览器扩展尚未连接；start 会尝试启动浏览器并等待连接。自动启动后仍未连接时检查扩展是否启用或需要配对；未连接不代表未安装。';
 const BROWSER_RUNNING_DISCONNECTED_MESSAGE =
-  '检测到用户浏览器已在运行，但 Cindy 扩展尚未连接（可能是扩展休眠、未启用或需要配对）；已跳过重复启动浏览器。请切换到浏览器唤醒或检查 Cindy 扩展状态后再试，不要反复重试，也不要自行切换浏览器模式或通过 shell 启动 Playwright / Chrome。';
+  `检测到用户浏览器已在运行，但 ${BRAND_NAME} 扩展尚未连接（可能是扩展休眠、未启用或需要配对）；已跳过重复启动浏览器。请切换到浏览器唤醒或检查 ${BRAND_NAME} 扩展状态后再试，不要反复重试，也不要自行切换浏览器模式或通过 shell 启动 Playwright / Chrome。`;
 const LAUNCH_COOLDOWN_DISCONNECTED_MESSAGE =
-  '刚刚已尝试启动用户浏览器但 Cindy 扩展仍未连接；请检查浏览器中的 Cindy 扩展是否已启用或需要配对，避免反复重试启动。';
+  `刚刚已尝试启动用户浏览器但 ${BRAND_NAME} 扩展仍未连接；请检查浏览器中的 ${BRAND_NAME} 扩展是否已启用或需要配对，避免反复重试启动。`;
 
 const UNPAIRED_MESSAGE =
-  '浏览器扩展已连到 Cindy,但还没完成配对或授权:请让用户在 Cindy Chrome 插件页确认这个浏览器,或重新启用插件后再查询 status。';
+  `浏览器扩展已连到 ${BRAND_NAME},但还没完成配对或授权:请让用户在 ${BRAND_NAME} Chrome 插件页确认这个浏览器,或重新启用插件后再查询 status。`;
 
 const DEFAULT_RECONNECT_WAIT_MS = 8_000;
 const DEFAULT_LAUNCH_COOLDOWN_MS = 60_000;
@@ -492,7 +493,7 @@ export class UserBrowserBackend implements BrowserBackend {
         return actionOk(req.action, {
           ready: true,
           backend: this.kind,
-          note: 'Cindy 会按需启动用户浏览器，不会关闭它。',
+          note: `${BRAND_NAME} 会按需启动用户浏览器，不会关闭它。`,
         });
       case 'profiles':
         return this.handleProfiles(req);
@@ -713,7 +714,7 @@ export class UserBrowserBackend implements BrowserBackend {
           : 'BROWSER_RUNTIME_ACTION_FAILED',
       message:
         error === 'DEBUGGER_NOT_ALLOWED' || error === 'DEBUGGER_UNAVAILABLE'
-          ? `${error}:这一步需要 Chrome 的调试接口,Cindy 扩展没有这项能力(Chrome 不允许扩展按需申请)。不要重试,也不要让用户去找开启入口;请告知用户这一步可以改用 Cindy 专用浏览器(external),由用户决定,不要自行切换。`
+          ? `${error}:这一步需要 Chrome 的调试接口,${BRAND_NAME} 扩展没有这项能力(Chrome 不允许扩展按需申请)。不要重试,也不要让用户去找开启入口;请告知用户这一步可以改用 ${BRAND_NAME} 专用浏览器(external),由用户决定,不要自行切换。`
           : `${error}:${message}`,
       data: {
         error,
@@ -945,11 +946,11 @@ export class UserBrowserBackend implements BrowserBackend {
       ...(unpaired ? { reason: 'pairing-required' } : {}),
       ...(outdatedClients.length
         ? {
-            updateNote: `有 ${outdatedClients.length} 个连接的 Cindy 扩展低于 ${USER_BROWSER_PARITY_VERSION},只支持基础读取与交互;更新扩展后可用截图、上传、页面脚本等完整能力。`,
+            updateNote: `有 ${outdatedClients.length} 个连接的 ${BRAND_NAME} 扩展低于 ${USER_BROWSER_PARITY_VERSION},只支持基础读取与交互;更新扩展后可用截图、上传、页面脚本等完整能力。`,
           }
         : {}),
       capabilities: userBrowserCapabilities(control),
-      note: '用户自己的浏览器:用 open 在 Cindy 的后台窗口里开自己的页面,和用户共用登录态,不抢焦点;不要在用户自己的标签页上操作,也不要关闭、重排或切换它们。',
+      note: `用户自己的浏览器:用 open 在 ${BRAND_NAME} 的后台窗口里开自己的页面,和用户共用登录态,不抢焦点;不要在用户自己的标签页上操作,也不要关闭、重排或切换它们。`,
       ...(doctor
         ? {
             port: status.port,
@@ -968,7 +969,7 @@ export class UserBrowserBackend implements BrowserBackend {
     if (req.proxyServer !== undefined || req.proxyAllowedHostnames !== undefined) {
       return actionFailed(
         req.action,
-        '用户浏览器执行端不支持指定代理;需要代理时改用 Cindy 专用浏览器',
+        `用户浏览器执行端不支持指定代理;需要代理时改用 ${BRAND_NAME} 专用浏览器`,
         'BROWSER_RUNTIME_INVALID_REQUEST',
       );
     }
@@ -1037,7 +1038,7 @@ export class UserBrowserBackend implements BrowserBackend {
         if (listed.error !== 'EXTENSION_TIMEOUT' && listed.error !== 'BROWSER_TIMEOUT') return failure;
         const recovery = supportsParity
           ? '已知网页地址时，无需先调用 tabs。直接用 read（传 url）读取，或用 open（传 url）打开，再用返回的 targetId 操作。若有多个浏览器连接，先用 profiles 查看连接 id，再传 profile。'
-          : '请在浏览器的扩展管理页更新 Cindy 扩展，再重试 tabs。';
+          : `请在浏览器的扩展管理页更新 ${BRAND_NAME} 扩展，再重试 tabs。`;
         return { ...failure, message: `${failure.message} ${recovery}` };
       }
       if (listed.truncated !== true) complete.add(client.id);
@@ -1078,7 +1079,7 @@ export class UserBrowserBackend implements BrowserBackend {
     return actionOk(req.action, {
       backend: this.kind,
       tabs,
-      note: '这些是用户浏览器里当前打开的标签页。owner:"user" 是用户自己的页签:不要在上面点击、输入或跳转,也不要关闭或重排;要用同一网站就 open 一个新页面(和用户共用登录态),需要它的账号或位置时把它的 url 传给 open。只有用户明确让你看这一页时才读取它。owner:"cindy" 是 Cindy 窗口里的页面,可以直接复用。',
+      note: `这些是用户浏览器里当前打开的标签页。owner:"user" 是用户自己的页签:不要在上面点击、输入或跳转,也不要关闭或重排;要用同一网站就 open 一个新页面(和用户共用登录态),需要它的账号或位置时把它的 url 传给 open。只有用户明确让你看这一页时才读取它。owner:"cindy" 是 ${BRAND_NAME} 窗口里的页面,可以直接复用。`,
     });
   }
 
@@ -1509,7 +1510,7 @@ export class UserBrowserBackend implements BrowserBackend {
         return actionOk(req.action, {
           ...base,
           note:
-            '已在 Chrome 的 Cindy 窗口里切到这一页(不抢焦点,浏览器图标会闪动提醒):需要用户亲手操作(例如登录)时,请告诉用户切到那个窗口完成,完成后再继续。',
+            `已在 Chrome 的 ${BRAND_NAME} 窗口里切到这一页(不抢焦点,浏览器图标会闪动提醒):需要用户亲手操作(例如登录)时,请告诉用户切到那个窗口完成,完成后再继续。`,
         });
       case 'screenshot':
       case 'pdf':
@@ -1649,7 +1650,7 @@ export class UserBrowserBackend implements BrowserBackend {
       if (!chunked) {
         return actionFailed(
           req.action,
-          `上传文件总大小超过约 30 MB。请告知用户把 Cindy 浏览器扩展更新到 ${USER_BROWSER_CHUNKED_UPLOAD_VERSION} 或更新版本，或在原浏览器的当前页面手动选择文件。`,
+          `上传文件总大小超过约 30 MB。请告知用户把 ${BRAND_NAME} 浏览器扩展更新到 ${USER_BROWSER_CHUNKED_UPLOAD_VERSION} 或更新版本，或在原浏览器的当前页面手动选择文件。`,
           'BROWSER_RUNTIME_INVALID_REQUEST',
         );
       }

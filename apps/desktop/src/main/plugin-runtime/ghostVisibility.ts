@@ -9,6 +9,7 @@
  * 披露是产品有意接受的取舍，不要重新合并成 GHOST_NOT_FOUND。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { compareAIbertVersions } from '@aibert/plugin-protocol';
 
 import { isValidGhostId, type InstalledGhost } from '../../shared/ghost.js';
@@ -171,7 +172,7 @@ function classifyGhostAvailability(
       errorCode: 'GHOST_NOT_FOUND',
       // 这是 model-visible 的 tool result，按 #907 口径说「未登录」，不再
       // 使用已废弃的「本地模式」；末句的「本地」只描述能力落在本机。
-      message: '该插件需要 Cindy 账号，未登录状态不可用；不要重试，改用本地可用方式。',
+      message: `该插件需要 ${BRAND_NAME} 账号，未登录状态不可用；不要重试，改用本地可用方式。`,
     };
   }
   if (ghost.retirement) {

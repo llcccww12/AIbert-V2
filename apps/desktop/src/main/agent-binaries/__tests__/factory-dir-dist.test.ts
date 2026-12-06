@@ -17,6 +17,8 @@ import { create as createTar } from 'tar';
 import { createHash, randomUUID } from 'node:crypto';
 import { app } from 'electron';
 
+import codexPackagePin from '../../../../../../tools/codex-package/latest.json';
+import { probeBinaryVersion } from '../binary-version-probe.js';
 import type { VendorAsset } from '../manifest.js';
 
 const FAKE_SHA = 'b'.repeat(64);
@@ -291,4 +293,130 @@ describe('createBinaryProvisioner tar-gz-dir', () => {
     expect(await makeProvisioner({ optionalAsset: true }).peekNeedsDownload()).toBe(false);
     expect(await makeProvisioner().peekNeedsDownload()).toBe(true);
   });
+});
+
+// Startup must adopt only verified app resources and preserve earlier managed
+// installs. Real tar extraction exercises the production install lock and marker.
+describe('bundled Codex startup archive', () => {
+  const binaryName = path.join('bin', 'codex');
+
+  function setup(
+    archive: NonNullable<Parameters<typeof createBinaryProvisioner>[1]>,
+    localVersionResolver = probeBinaryVersion,
+    installSubdir = 'bundled-dist-' + randomUUID(),
+  ) {
+    const installRoot = path.join(app.getPath('userData'), installSubdir);
+    const provisioner = createBinaryProvisioner({
+      vendorKey: 'codex',
+      manifestField: 'codexPackage',
+      installSubdir,
+      artifact: { kind: 'tar-gz-dir', binaryName },
+      localVersionResolver,
+    }, archive);
+    return { provisioner, installRoot, installSubdir };
+  }
+
+  it.runIf(process.platform !== 'win32').each(['verified', 'existing', 'missing', 'wrong-length', 'wrong-hash', 'wrong-architecture'])(
+    'prepares startup with %s resources', async (scenario) => {
+      const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-bundle-fixture-'));
+      const source = path.join(fixture, 'codex.tar.gz');
+      fs.mkdirSync(path.join(fixture, 'bin'));
+      fs.writeFileSync(path.join(fixture, binaryName), '#!/bin/sh\necho codex-cli 1.2.3\n', { mode: 0o755 });
+      await createTar({ cwd: fixture, file: source, gzip: true }, ['bin']);
+      const bytes = fs.readFileSync(source);
+      const { provisioner, installRoot } = setup({
+        source: scenario === 'missing' ? path.join(fixture, 'missing.tar.gz') : source,
+        version: '1.2.3',
+        platform: scenario === 'wrong-architecture' ? 'darwin-x64' : 'darwin-arm64',
+        size: bytes.length + (scenario === 'wrong-length' ? 1 : 0),
+        sha256: scenario === 'wrong-hash' ? FAKE_SHA : createHash('sha256').update(bytes).digest('hex'),
+      });
+      try {
+        if (scenario === 'existing') {
+          const existing = path.join(installRoot, '1.0.0');
+          fs.mkdirSync(path.join(existing, 'bin'), { recursive: true });
+          fs.writeFileSync(path.join(existing, binaryName), '#!/bin/sh\necho codex-cli 1.0.0\n', { mode: 0o755 });
+          fs.writeFileSync(path.join(existing, '.verified'), '');
+        }
+        const result = await provisioner.prepare({ localOnly: true });
+        if (scenario === 'verified' || scenario === 'existing') {
+          const version = scenario === 'verified' ? '1.2.3' : '1.0.0';
+          expect(result).toEqual({ ready: true, binaryPath: path.join(installRoot, version, binaryName) });
+          expect(fs.existsSync(path.join(installRoot, version, '.verified'))).toBe(true);
+          expect(fs.readdirSync(installRoot)).toEqual([version]);
+        } else {
+          expect(result.ready).toBe(false);
+          expect(fs.readdirSync(installRoot)).toEqual([]);
+        }
+        expect(mocks.download).not.toHaveBeenCalled();
+        expect(mocks.fetchManifest).not.toHaveBeenCalled();
+      } finally {
+        fs.rmSync(installRoot, { recursive: true, force: true });
+        fs.rmSync(fixture, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it('preserves an unresponsive same-version directory across cancellation and a startup retry', async () => {
+    const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-bundle-retry-'));
+    fs.mkdirSync(path.join(fixture, 'bin'));
+    fs.writeFileSync(path.join(fixture, binaryName), 'bundled', { mode: 0o755 });
+    const source = path.join(fixture, 'codex.tar.gz');
+    await createTar({ cwd: fixture, file: source, gzip: true }, ['bin']);
+    const bytes = fs.readFileSync(source);
+    const archive = {
+      source,
+      version: '1.2.3',
+      platform: 'darwin-arm64',
+      size: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    };
+    const controller = new AbortController();
+    const { provisioner, installRoot, installSubdir } = setup(archive, async (binary) => {
+      if (binary.includes('.bundled-')) controller.abort();
+      return binary.includes('.bundled-') ? '1.2.3' : null;
+    });
+    const existing = path.join(installRoot, archive.version);
+    const existingBinary = path.join(existing, binaryName);
+    try {
+      fs.mkdirSync(path.dirname(existingBinary), { recursive: true });
+      fs.writeFileSync(existingBinary, 'existing', { mode: 0o755 });
+      fs.writeFileSync(path.join(existing, '.verified'), '');
+
+      expect((await provisioner.prepare({ localOnly: true, signal: controller.signal })).ready).toBe(false);
+      expect(fs.readFileSync(existingBinary, 'utf8')).toBe('existing');
+      expect(fs.readdirSync(installRoot)).toEqual(['1.2.3']);
+
+      const restarted = setup(archive, async (binary) => binary.includes('.bundled-') ? '1.2.3' : null, installSubdir);
+      const result = await restarted.provisioner.prepare({ localOnly: true });
+      expect(result).toEqual({ ready: true, binaryPath: path.join(installRoot, '1.2.3-bundled', binaryName) });
+      expect(fs.readFileSync(existingBinary, 'utf8')).toBe('existing');
+      expect(fs.readFileSync(result.binaryPath, 'utf8')).toBe('bundled');
+    } finally {
+      fs.rmSync(installRoot, { recursive: true, force: true });
+      fs.rmSync(fixture, { recursive: true, force: true });
+    }
+  });
+
+  // Opt-in integration evidence for the exact official archive selected for packaging.
+  const officialSource = process.env.AIBERT_TEST_CODEX_ARCHIVE;
+  it.runIf(process.platform === 'darwin' && process.arch === 'arm64' && !!officialSource)(
+    'executes the pinned official macOS arm64 Codex after installation', async () => {
+      const { size, sha256 } = codexPackagePin.runtimeAssets['darwin-arm64'];
+      const { provisioner, installRoot } = setup({
+        source: officialSource!,
+        version: codexPackagePin.version,
+        platform: 'darwin-arm64',
+        size,
+        sha256,
+      });
+      try {
+        const result = await provisioner.prepare({ localOnly: true });
+        expect(result.ready).toBe(true);
+        expect(await probeBinaryVersion(result.binaryPath)).toBe(codexPackagePin.version);
+      } finally {
+        fs.rmSync(installRoot, { recursive: true, force: true });
+      }
+    }, 30_000,
+  );
 });

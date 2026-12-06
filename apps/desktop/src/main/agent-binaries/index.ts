@@ -29,6 +29,7 @@ import { createPiKernelManager, type PiKernelManager } from './pi-kernel-manager
  */
 
 import path from 'node:path';
+import codexPackagePin from '../../../../../tools/codex-package/latest.json';
 import { app, BrowserWindow } from 'electron';
 import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
@@ -241,6 +242,17 @@ function getBase(kind: AgentBinaryKind): BinaryProvisioner {
   let base = baseProvisioners.get(kind);
   if (!base) {
     const cfg = CONFIG[kind];
+    const bundledCodex = kind === 'codex' && app.isPackaged &&
+      BRAND_IDENTITY === AIBERT_BRAND_IDENTITY && typeof process.resourcesPath === 'string' &&
+      getPlatformKey() === 'darwin-arm64'
+      ? {
+          platform: 'darwin-arm64',
+          source: path.join(process.resourcesPath, 'aibert-codex-darwin-arm64.tar.gz'),
+          version: codexPackagePin.version,
+          size: codexPackagePin.runtimeAssets['darwin-arm64'].size,
+          sha256: codexPackagePin.runtimeAssets['darwin-arm64'].sha256,
+        }
+      : undefined;
     base = createBinaryProvisioner({
       vendorKey: cfg.vendorKey,
       manifestField: cfg.manifestField,
@@ -248,7 +260,7 @@ function getBase(kind: AgentBinaryKind): BinaryProvisioner {
       artifact: { kind: cfg.artifactKind, binaryName: cfg.binaryName },
       optionalAsset: cfg.optionalAsset,
       localVersionResolver: cfg.preserveLocalVersion ? probeBinaryVersion : undefined,
-    });
+    }, bundledCodex);
     baseProvisioners.set(kind, base);
   }
   return base;

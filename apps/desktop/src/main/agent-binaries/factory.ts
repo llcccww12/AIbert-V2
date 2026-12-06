@@ -15,6 +15,8 @@
  */
 
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { Transform } from 'node:stream';
 import fs from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { pipeline } from 'node:stream/promises';
@@ -179,7 +181,18 @@ async function extractTarGzDir(srcTarGz: string, destDir: string, binaryName: st
 
 // ── 唯一 export ────────────────────────────────────────────────────────────
 
-export function createBinaryProvisioner(config: BinaryProvisionerConfig): BinaryProvisioner {
+interface BundledArchive {
+  source: string;
+  platform: string;
+  version: string;
+  size: number;
+  sha256: string;
+}
+
+export function createBinaryProvisioner(
+  config: BinaryProvisionerConfig,
+  bundledArchive?: BundledArchive,
+): BinaryProvisioner {
   let state: VendorRuntimeState = { status: 'not_installed' };
   let preparing: ReturnType<BinaryProvisioner['prepare']> | undefined;
   const localVersionCache = new Map<string, { mtimeMs: number; size: number; version: string }>();
@@ -232,6 +245,51 @@ export function createBinaryProvisioner(config: BinaryProvisionerConfig): Binary
           signal,
         )
       : findLatestVerifiedBinary(config.installSubdir, deriveBinaryName());
+  }
+
+  // The caller supplies a build-time pin and fixed package resource. Publish
+  // only after the isolated staging copy passes verification and execution.
+  async function installBundledArchive(archive: BundledArchive, signal?: AbortSignal) {
+    const staging = await fs.promises.mkdtemp(path.join(getInstallRoot(config.installSubdir), '.bundled-'));
+    try {
+      const stagedArchive = path.join(staging, 'runtime.tar.gz');
+      let size = 0;
+      const hash = createHash('sha256');
+      const verify = new Transform({
+        transform(chunk: Buffer, _encoding, callback) {
+          size += chunk.length;
+          if (size > archive.size) return callback(new Error('bundled_archive_size_mismatch'));
+          hash.update(chunk);
+          callback(null, chunk);
+        },
+      });
+      await pipeline(fs.createReadStream(archive.source), verify, fs.createWriteStream(stagedArchive), { signal });
+      if (size !== archive.size || hash.digest('hex') !== archive.sha256) {
+        throw new Error('bundled_archive_integrity_mismatch');
+      }
+
+      const dist = path.join(staging, 'dist');
+      await fs.promises.mkdir(dist);
+      const binaryName = deriveBinaryName();
+      await extractTarGzDir(stagedArchive, dist, binaryName);
+      const stagedBinary = path.join(dist, binaryName);
+      await fs.promises.chmod(stagedBinary, 0o755);
+      if (await config.localVersionResolver?.(stagedBinary, signal) !== archive.version) {
+        throw new Error('bundled_archive_version_mismatch');
+      }
+      signal?.throwIfAborted();
+      await fs.promises.writeFile(path.join(dist, '.verified'), '');
+      // Preserve existing version directories even if a probe timed out.
+      const pinnedDir = getVersionDir(config.installSubdir, archive.version);
+      const versionDir = fs.existsSync(pinnedDir)
+        ? getVersionDir(config.installSubdir, `${archive.version}-bundled`)
+        : pinnedDir;
+      if (fs.existsSync(versionDir)) throw new Error('bundled_install_target_exists');
+      await fs.promises.rename(dist, versionDir);
+      return { version: archive.version, binaryPath: path.join(versionDir, binaryName) };
+    } finally {
+      await fs.promises.rm(staging, { recursive: true, force: true }).catch(() => undefined);
+    }
   }
 
   function exclusivelyPrepare(
@@ -302,9 +360,14 @@ export function createBinaryProvisioner(config: BinaryProvisionerConfig): Binary
           const cached = getCachedManifest();
           const asset = cached && getVendorAsset(cached, config.manifestField);
           if (!asset || !hasPreparedBinaryDownload(config.vendorKey, asset)) {
-            if (!local) return { ready: false, binaryPath: '', error: 'runtime_not_installed' };
-            emit({ status: 'ready', installedVersion: local.version, binaryPath: local.binaryPath }, onProgress);
-            return { ready: true, binaryPath: local.binaryPath };
+            const bundled = !local && bundledArchive?.platform === getPlatformKey() &&
+              config.artifact.kind === 'tar-gz-dir' && fs.existsSync(bundledArchive.source)
+              ? await installBundledArchive(bundledArchive, opts.signal).catch(() => null)
+              : null;
+            const ready = local ?? bundled;
+            if (!ready) return { ready: false, binaryPath: '', error: 'runtime_not_installed' };
+            emit({ status: 'ready', installedVersion: ready.version, binaryPath: ready.binaryPath }, onProgress);
+            return { ready: true, binaryPath: ready.binaryPath };
           }
           // Reuse the existing verifier/installer, but never download on a miss.
           opts = { ...opts, allowDownload: false, checkForUpdates: false };

@@ -1,4 +1,5 @@
 import { execSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import * as os from 'node:os';
@@ -926,6 +927,34 @@ function stageRipgrep(targetPlatform: string, targetArch: string): void {
   console.log(`[forge:prePackage] ripgrep ${key} -> ${dest} (${sizeMb} MB)`);
 }
 
+function bundledCodexArchive(targetPlatform: string, targetArch: string): string | undefined {
+  const configured = process.env.AIBERT_EMBED_CODEX_ARCHIVE;
+  if (!configured) return undefined;
+  if (!ALBERT_PACKAGE || targetPlatform !== 'darwin' || targetArch !== 'arm64' || CINDY_REGION !== 'global') {
+    throw new Error('Embedded Codex requires an AIbert macOS arm64 global package');
+  }
+  const archive = path.resolve(configured);
+  if (path.basename(archive) !== 'aibert-codex-darwin-arm64.tar.gz') {
+    throw new Error('Expected an aibert-codex-darwin-arm64.tar.gz archive');
+  }
+  return archive;
+}
+
+async function verifyBundledCodexArchive(archive: string): Promise<void> {
+  const pin = _require('../../tools/codex-package/latest.json').runtimeAssets['darwin-arm64'] as
+    { size: number; sha256: string };
+  const hash = createHash('sha256');
+  let size = 0;
+  for await (const chunk of fs.createReadStream(archive)) {
+    size += chunk.length;
+    if (size > pin.size) throw new Error('Embedded Codex archive exceeds the pinned size');
+    hash.update(chunk);
+  }
+  if (size !== pin.size || hash.digest('hex') !== pin.sha256) {
+    throw new Error('Embedded Codex archive does not match the pinned length and SHA-256');
+  }
+}
+
 function extraResourcesForTarget(targetPlatform: string): string[] {
   const base = [
     'resources/source-metadata.json',
@@ -957,6 +986,8 @@ function extraResourcesForTarget(targetPlatform: string): string[] {
     // 非开源 / source-available / 商业条款组件单列,避免与开源包数量混淆。
     'resources/THIRD-PARTY-RESTRICTED.txt',
   ];
+  const codexArchive = bundledCodexArchive(targetPlatform, requestedTargetArch());
+  if (codexArchive) base.push(codexArchive);
   if (ALBERT_PACKAGE) base.push('resources/icon-albert.png');
   else base.push('resources/icon.png', 'resources/teammate-portrait-gallery.png');
 
@@ -2264,6 +2295,11 @@ const config: ForgeConfig = {
     prePackage: async (_forgeConfig, platform, arch) => {
       const targetPlatform = requestedTargetPlatform();
       const targetArch = requestedTargetArch();
+      const codexArchive = bundledCodexArchive(platform, arch);
+      if (codexArchive) {
+        await verifyBundledCodexArchive(codexArchive);
+        console.log('[forge:prePackage] verified pinned macOS arm64 Codex archive');
+      }
       stageSourceMetadata();
       if (targetPlatform === 'win32') {
         if (targetArch !== 'x64') {

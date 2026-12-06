@@ -285,6 +285,7 @@
     "estimateTooManyFiles": "プロジェクトのファイルが {{limit, number}} 個を超えているため、コピーできません。ファイル数の少ないプロジェクトをコピーしてください。"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "ログイン済みです。この AIbert サーバーでは共有タスクを利用できません。",
     "officialRelayNote": "Agent-Net の共有は招待で指定されたリレーを使用します。旧方式の共有は引き続き AIbert リレーを使用します。",
     "selfJoin": "これは自分が開始した共有タスクのため、参加する必要はありません。「自分が共有中」から開いてください。",
     "manageSharing": "共有管理",
@@ -6398,6 +6399,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "AIbert アカウントリレー",
+          "hostHint": "他の端末からこのコンピューターに接続できることと、同じ AIbert アカウントでログインすることが必要です。コンピューターがスリープするか、アプリを閉じるとリレーが切断されます。",
+          "copy": "リレーアドレスをコピー",
+          "active": "使用中",
+          "working": "処理中…",
+          "error": "リレーアドレスとサーバーを確認し、もう一度お試しください。",
+          "deployHint": "Linux の SSH ホストを選択してください。AIbert とリレーには到達可能な HTTPS URL が必要です。リレーのドメインからの HTTPS と WebSocket のリクエストを、そのサーバーの 127.0.0.1:47821 に転送してください。",
+          "joinHint": "リレーアドレスを入力してください。AIbert は接続前にアカウントと端末を確認します。両方の端末で同じリレーを選択してください。",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "このリレーは現在のアカウントの端末を受け付けません。",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "リレーがアカウントの所属を確認できませんでした。AIbert サーバーが更新済みで、リレーから到達できることを確認してください。",
+            "RELAY_UNAVAILABLE": "リレーアドレスに接続できません。",
+            "INVALID_LINK": "有効なリレーアドレスを入力してください。デプロイには AIbert とリレーの両方で HTTPS が必要です。"
+          }
+        },
         "summary": {
           "official": "AIbert 公式リレー"
         },
@@ -8655,6 +8672,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "企業のプラグインマーケットからインストールするか、プラグインパッケージをインポートしてください。",
       "title": "プラグイン",
       "description": "AIbert の機能を広げるツールと連携。",
       "page": {
@@ -20598,6 +20616,10 @@
       "summaryNote": "バイナリ、大きなファイル、または全文を取得できないため、ファイルサイズのみ表示します。"
     },
     "home": {
+      "enterpriseDescription": "組織が承認したスキルを探すか、この端末にインストール済みのスキルを管理できます。",
+      "enterpriseEmpty": "このアカウントに割り当てられたスキルはありません。管理者にお問い合わせください。",
+      "enterpriseTab": "企業向けスキル",
+      "personalTab": "個人用スキル",
       "title": "スキル",
       "description": "インストール済みのスキルを管理し、SkillHub で新しいスキルを探します。",
       "descriptionLocalOnly": "このデバイスにインストールされたローカルスキルを管理します。",
@@ -20611,6 +20633,9 @@
         "organization": "組織",
         "mine": "管理対象"
       },
+      "enterpriseBrowse": "企業向けスキルを見る",
+      "enterpriseRefresh": "更新",
+      "enterpriseSignIn": "企業サーバーにログインすると、割り当てられたスキルを確認できます。",
       "catalogMore": "もっと見る",
       "loadMore": "さらに読み込む",
       "loadingMore": "読み込み中…",
@@ -20630,6 +20655,9 @@
       "importFailed": "スキルのインポートに失敗しました"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "スキルを探して学習し、スキルとプラグインのパッケージを検証し、企業管理コンソールから公開できます。"
+      },
       "official": "公式",
       "officialDetail": "AIbert がアプリに同梱し、管理しています。",
       "skillCreator": {
@@ -22416,7 +22444,7 @@
     "pluginCapability": "宣言されたイベントを自動化に送ります。このプラグインを選んだ自動化だけが実行されます。",
     "advancedSettings": "詳細設定"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "AIbert のビルドに必要なローカル環境を確認します。使い方：/cindy-make-doctor",
     "title": "AIbert Make · 環境チェック",
     "scope": "このコンピューターのツールを確認",

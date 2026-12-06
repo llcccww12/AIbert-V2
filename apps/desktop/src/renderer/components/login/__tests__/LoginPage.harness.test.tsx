@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { vi } from 'vitest';
 
 import {
@@ -47,6 +47,10 @@ vi.mock('@/components/title-bar/WindowControls', () => ({ WindowControls: () => 
 import { LoginPage } from '../LoginPage';
 import { LoginBrandStage } from '../LoginBrandStage';
 import { desktopScale, sloganShiftX } from '../loginScale';
+
+// Exercise the legacy account form and its scenario fixtures.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 function scenarioClient(scenario: string, region: 'cn' | 'global' = 'cn') {
   return new AIbertAuthClient({

@@ -131,9 +131,9 @@ test('native codec rejects an incomplete identity and does not replace a record 
   const options = { userDataDir, platform: 'win32', electronBinary: 'test-electron',
     run: () => ({ status: 1, stderr: 'test-only-secret', stdout: '' }),
   };
-  fs.writeFileSync(path.join(userDataDir, 'keychain-identity'), 'Cindy');
+  fs.writeFileSync(path.join(userDataDir, 'keychain-identity'), 'AIbert');
   await assert.rejects(createCredentialStore(options), /CREDENTIAL_IDENTITY_UNAVAILABLE/);
-  fs.writeFileSync(path.join(userDataDir, 'keychain-identity'), 'Cindy\n');
+  fs.writeFileSync(path.join(userDataDir, 'keychain-identity'), 'AIbert\n');
   const store = await createCredentialStore(options);
   const storageDir = path.join(userDataDir, 'safe-storage');
   fs.mkdirSync(storageDir);

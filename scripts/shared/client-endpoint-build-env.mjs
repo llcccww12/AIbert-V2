@@ -5,9 +5,12 @@
  * region 与 CN/Global 两份清单的 CDN 基址。基址直接取仓内正本的 cdnBaseUrl，
  * 避免再维护一份 production-endpoints.json 镜像。
  */
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import endpointConfig from './client-endpoint-build-env.cjs';
+
+// Node loads the CommonJS reader even when Vite bundles this wrapper as ESM.
+const endpointConfig = createRequire(import.meta.url)('./client-endpoint-build-env.cjs');
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const CLIENT_BUILD_REGIONS = Object.freeze(['cn', 'global', 'dev']);

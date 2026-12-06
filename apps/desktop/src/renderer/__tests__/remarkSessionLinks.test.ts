@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { Root, Paragraph, PhrasingContent } from 'mdast';
 
 import remarkSessionLinks from '../components/chat/remarkSessionLinks';
+
+// This suite exercises the retained Cindy edition, including xdt-maker links.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 const SESSION_URL = 'xdt-maker://session/03e0c22d-19db-4ac5-814f-1ea04040b471';
 

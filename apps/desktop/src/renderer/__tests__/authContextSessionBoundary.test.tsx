@@ -2,7 +2,7 @@
 
 import type { PropsWithChildren } from 'react';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
   let authStateListener: ((state: unknown) => void) | undefined;
@@ -115,6 +115,10 @@ import {
   recordRecentModel,
 } from '@/state/recentModels';
 import { __testing as ssoOrgHistoryTesting } from '@/state/ssoOrgHistory';
+
+// Exercise legacy account switches and local mode.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 function user(id: string) {
   return {

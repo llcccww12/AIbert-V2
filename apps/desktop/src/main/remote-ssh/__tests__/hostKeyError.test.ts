@@ -30,7 +30,7 @@ describe('localized host key errors', () => {
       fingerprint: 'SHA256:new',
       filePath: '/data/known-hosts.json',
     });
-    expect(message).toContain('先退出 Cindy，只删除这个键，保留文件和其他主机');
+    expect(message).toContain('先退出 AIbert，只删除这个键，保留文件和其他主机');
     expect(message).toContain('不要删除整个文件');
   });
 

@@ -22,6 +22,10 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => true }));
+vi.mock('@/contexts/AuthContext', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/contexts/AuthContext')>(),
+  useAuth: () => ({ albertProfile: null, user: null }),
+}));
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 const refreshCatalog = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock('@/lib/remoteCatalogSnapshot', () => ({ retryProviderShareCatalog: refreshCatalog }));

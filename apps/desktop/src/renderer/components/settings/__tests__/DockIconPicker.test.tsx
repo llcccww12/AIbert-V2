@@ -13,6 +13,7 @@ import {
 } from '../../../../shared/appearanceSettings';
 import { createOverrideSettingsFile } from '../../../../main/maker-host/override-settings-file';
 import { withCrossProcessLock } from '../../../../main/device-link/crossProcessLock';
+import { dockAppIconLabelKey } from '../AppearanceSection.settings-search';
 import { DockIconPicker } from '../DockIconPicker';
 
 const h = vi.hoisted(() => ({ error: vi.fn() }));
@@ -61,15 +62,15 @@ function mount(setPatch: (patch: Partial<AppearanceSettings>) => Promise<Appeara
   } as unknown as typeof window.electronAPI;
   render(<DockIconPicker />);
 }
-function choose(icon: string) {
+function choose(icon: AppearanceSettings['appIcon']) {
   fireEvent.click(
-    screen.getByRole('radio', { name: 'settings.appearance.appIcon.options.' + icon }),
+    screen.getByRole('radio', { name: dockAppIconLabelKey(icon) }),
   );
 }
-function selected(icon: string) {
+function selected(icon: AppearanceSettings['appIcon']) {
   expect(
     screen
-      .getByRole('radio', { name: 'settings.appearance.appIcon.options.' + icon })
+      .getByRole('radio', { name: dockAppIconLabelKey(icon) })
       .getAttribute('aria-checked'),
   ).toBe('true');
 }

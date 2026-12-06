@@ -80,7 +80,7 @@ describe('Codex thread MCP server tools', () => {
         first: { nextCursor: 'next', data: [] },
         next: { nextCursor: null, data: [{ name: 'aibert_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } }] },
       },
-      cindy: {
+      aibert: {
         first: { nextCursor: 'next', data: [] },
         next: { nextCursor: null, data: [{ name: 'aibert', runtimeStatus: 'failed', tools: { ghost_info: {} } }] },
       },

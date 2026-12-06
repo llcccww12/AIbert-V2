@@ -31,11 +31,15 @@ vi.mock('electron', () => ({
   BrowserWindow: { getAllWindows: () => [] },
 }));
 vi.mock('node:child_process', () => ({ execFile: mocks.execFile }));
+vi.mock('../system-command.js', () => ({
+  findSystemCommand: async (command: string) => mocks.systemCommands.get(command) ?? null,
+}));
 vi.mock('../../manifestService.js', () => ({
   getCachedManifest: () => mocks.cachedManifest,
   fetchManifest: mocks.fetchManifest,
   getPlatformKey: () => process.platform === 'win32' ? 'win32-x64' : process.platform === 'linux' ? 'linux-x64' : 'darwin-arm64',
   getAgentRuntimeBaseUrl: () => 'https://cdn.test',
+  isIsolatedAgentRuntimeUpdate: () => false,
 }));
 vi.mock('../../downloader/index.js', () => ({
   download: mocks.download,
@@ -90,16 +94,11 @@ beforeEach(async () => {
     return mocks.cachedManifest;
   });
   mocks.execFile.mockReset().mockImplementation((
-    command: string, args: string[], options: { signal?: AbortSignal },
+    command: string, _args: string[], options: { signal?: AbortSignal },
     callback: (error: Error | null, stdout: string, stderr: string) => void,
   ) => {
     if (options.signal?.aborted) {
       callback(new Error('aborted'), '', '');
-      return;
-    }
-    if (command === '/bin/sh') {
-      const commandName = [...mocks.systemCommands.keys()].find((name) => args.join(' ').includes(name));
-      callback(null, commandName ? mocks.systemCommands.get(commandName)! : '', '');
       return;
     }
     try { callback(null, fs.readFileSync(command, 'utf8'), ''); }

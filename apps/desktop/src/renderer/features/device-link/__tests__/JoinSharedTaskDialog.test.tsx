@@ -55,12 +55,19 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-it('explains unavailable sharing for a signed-in AIbert account', () => {
+it('lets a signed-in AIbert account retry when its server cannot load shared tasks', async () => {
   enterprise.signedIn = true;
+  const loadAccount = state.account.getMockImplementation()!;
+  state.account.mockImplementation(request => request.action === 'owned'
+    ? Promise.reject(new Error('Sharing unavailable'))
+    : loadAccount(request));
   render(<MemoryRouter><SharedTaskDialog open presentation="settings" onOpenChange={vi.fn()} /></MemoryRouter>);
-  expect(screen.getByText('sharedTask.enterpriseUnavailable')).toBeTruthy();
+  expect(await screen.findByText('sharedTask.ownedLoadFailed')).toBeTruthy();
   expect(screen.queryByText('sharedTask.login')).toBeNull();
-  expect(state.account).not.toHaveBeenCalled();
+  expect(state.account).toHaveBeenCalledWith(expect.objectContaining({ action: 'owned' }));
+  state.account.mockImplementation(loadAccount);
+  fireEvent.click(screen.getByRole('button', { name: 'sharedTask.retryAction' }));
+  expect(await screen.findByText('First owned task')).toBeTruthy();
 });
 it.each(['cindy-make', 'cindy-make-merge'])('filters %s from owned and joined account management without the host upgrading', async source => {
   state.rawSessions.mockReturnValue([]);

@@ -461,7 +461,7 @@ describe('SessionCard visual cases', () => {
     expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['复制任务链接', 'sharedTask.leaveShort']);
     await user.click(screen.getByRole('menuitem', { name: '复制任务链接' }));
     const url = new URL(await navigator.clipboard.readText());
-    expect(url.protocol + '//' + url.host + url.pathname).toBe(`cindy://session/${session.id}`);
+    expect(url.protocol + '//' + url.host + url.pathname).toBe(`aibert://session/${session.id}`);
     expect(url.searchParams.get('device')).toBe(session.deviceLinkDeviceId);
     expect(screen.queryByRole('group', { name: '标签' })).toBeNull();
     expect(onClick).not.toHaveBeenCalled();

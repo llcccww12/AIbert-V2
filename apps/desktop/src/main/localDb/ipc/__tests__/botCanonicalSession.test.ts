@@ -2336,7 +2336,7 @@ describe('Bot canonical Session lifecycle', () => {
       return result.items.map(item => ({ id: item.ref.id, name: item.display.title }));
     };
     const first = await mobileList();
-    expect(first).toEqual([expect.objectContaining({ id: 'cindy-default', name: 'Cindy' })]);
+    expect(first).toEqual([expect.objectContaining({ id: 'cindy-default', name: 'AIbert' })]);
     expect(first[0]).not.toHaveProperty('identitySource');
     await invoke('local-db:bots:list', undefined);
     expect(h.sqlite!.prepare('SELECT COUNT(*) AS n FROM bot_profiles').get()).toEqual({ n: 1 });
@@ -4538,7 +4538,7 @@ describe('Bot canonical Session lifecycle', () => {
       .get('bot-1');
 
     expect(identity).toContain('You are Release Bot');
-    expect(identity).toContain('intelligent AI assistant running as a Cindy Bot');
+    expect(identity).toContain('intelligent AI assistant running as an AIbert Bot');
   });
 
   it.each([
@@ -4661,8 +4661,8 @@ describe('Bot canonical Session lifecycle', () => {
       const opts = await runtimeIdentity(created.id, updated.currentVersion);
       expect(opts.botProfilePrompt).toBe(expected);
       expect(opts.botProfilePrompt).not.toContain('OldName');
-      expect(opts.botProfileContextPrompt).toContain('Active Cindy Bot profile: NewName.');
-      expect(opts.botProfileContextPrompt).not.toContain('Active Cindy Bot profile: OldName.');
+      expect(opts.botProfileContextPrompt).toContain('Active AIbert Bot profile: NewName.');
+      expect(opts.botProfileContextPrompt).not.toContain('Active AIbert Bot profile: OldName.');
     });
 
     it('uses the new description when a generated default SOUL is renamed and described', async () => {

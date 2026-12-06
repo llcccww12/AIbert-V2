@@ -543,12 +543,12 @@ describe('personal source integration and packaging', () => {
         'apps',
         'desktop',
         'out',
-        'Cindy-' + process.platform + '-' + process.arch,
+        'AIbert-' + process.platform + '-' + process.arch,
       );
       vi.spyOn(versionStore, 'retainPersonalVersion').mockImplementation(async (input) => {
         expect(h.locked()).toBe(true);
         expect(input.sourceDirectory).toBe(
-          process.platform === 'darwin' ? path.join(packaged, 'Cindy.app') : packaged,
+          process.platform === 'darwin' ? path.join(packaged, 'AIbert.app') : packaged,
         );
         await mkdir(retainedDirectory, { recursive: true });
         await writeFile(path.join(retainedDirectory, 'pending.txt'), 'retained app');

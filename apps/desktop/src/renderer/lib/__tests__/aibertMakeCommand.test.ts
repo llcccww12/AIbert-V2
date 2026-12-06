@@ -175,12 +175,12 @@ describe('native environment-check entry', () => {
   );
 
   it.each([
-    ['en', 'Cindy Make · Environment'],
-    ['zh-CN', 'Cindy Make · 环境检查'],
-    ['zh-TW', 'Cindy Make · 環境檢查'],
-    ['ja', 'Cindy Make · 環境チェック'],
-    ['ko', 'Cindy Make · 환경 검사'],
-  ])('uses the selected language for a new Doctor title, keeping Cindy Make fixed: %s', async (locale, title) => {
+    ['en', 'AIbert Make · Environment'],
+    ['zh-CN', 'AIbert Make · 环境检查'],
+    ['zh-TW', 'AIbert Make · 環境檢查'],
+    ['ja', 'AIbert Make · 環境チェック'],
+    ['ko', 'AIbert Make · 환경 검사'],
+  ])('uses the selected language for a new Doctor title, keeping AIbert Make fixed: %s', async (locale, title) => {
     await i18n.changeLanguage(locale);
     await tryStartCindyMakeCommand(input({ text: '/cindy-make-doctor', sessionId: undefined }));
     expect(h.ensureTask).toHaveBeenCalledWith(expect.objectContaining({ title, sessionId: undefined }));

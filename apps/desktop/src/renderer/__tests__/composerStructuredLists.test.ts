@@ -1657,7 +1657,7 @@ describe('composer structured list serialization', () => {
   });
 
   it('preserves nested markers and projects atom ranges into wire offsets', () => {
-    const href = 'cindy://session/session-a?message=message-a';
+    const href = 'aibert://session/session-a?message=message-a';
     const editor = makeEditor({
       type: 'doc',
       content: [
@@ -1866,7 +1866,7 @@ describe('composer structured list serialization', () => {
     });
 
     const serialized = serializeEditorContent(editor);
-    const href = 'cindy://bot/bot-dash-1';
+    const href = 'aibert://bot/bot-dash-1';
     expect(serialized.text).toBe(`[Dash Bot](${href})`);
     expect(serialized.mentions).toEqual([]);
     expect(serialized.agentReferences).toEqual([{

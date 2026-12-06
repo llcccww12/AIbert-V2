@@ -1042,7 +1042,7 @@ function hostImportGraph(): Promise<string[]> {
         builder.onResolve({ filter: /\?raw$/ }, () => ({ path: 'raw', namespace: 'raw' }));
         builder.onLoad({ filter: /.*/, namespace: 'raw' }, () => ({ contents: '', loader: 'text' }));
         builder.onResolve({ filter: /^[^./]/ }, args => (isBuiltin(args.path)
-          || !(args.path.startsWith('@cindy/') || /^aibert-tools(\/|$)/.test(args.path) || args.path.startsWith('#'))
+          || !(args.path.startsWith('@aibert/') || /^aibert-tools(\/|$)/.test(args.path) || args.path.startsWith('#'))
           ? { path: args.path, external: true } : undefined));
       } }],
     });

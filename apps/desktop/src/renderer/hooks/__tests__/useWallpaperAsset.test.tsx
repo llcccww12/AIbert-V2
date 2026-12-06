@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWallpaperAsset } from '../useWallpaperAsset';
 import { type WallpaperId, type WallpaperDownloadProgress } from '@/../shared/appearanceSettings';
 import manifest from '@/../shared/wallpaper-video-manifest.json';
 import { initialDownloadProgress } from '@/../shared/downloadProgress';
+
+// Exercise CDN-backed wallpaper downloads in the edition that downloads its assets.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 const image = vi.fn();
 const video = vi.fn();

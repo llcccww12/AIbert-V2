@@ -293,10 +293,10 @@ describe('scanAtResources context providers', () => {
       'file',
     ]);
     expect(result.items[0].relPath).toBe(
-      'cindy://browser-tab/tab-1?url=https%3A%2F%2Fexample.com%2Fdocs',
+      'aibert://browser-tab/tab-1?url=https%3A%2F%2Fexample.com%2Fdocs',
     );
     expect(result.items[1].relPath).toBe(
-      'cindy://desktop-window/11/22?app=Code.exe',
+      'aibert://desktop-window/11/22?app=Code.exe',
     );
   });
 
@@ -413,7 +413,7 @@ describe('scanAtResources context providers', () => {
         {
           type: 'session',
           name: 'Release planning',
-          relPath: 'cindy://session/history-1',
+          relPath: 'aibert://session/history-1',
           description: 'Plan the release',
         },
       ],
@@ -438,7 +438,7 @@ describe('scanAtResources context providers', () => {
     expect(result.items).toMatchObject([
       {
         type: 'session',
-        relPath: 'cindy://session/remote-history?device=device-1',
+        relPath: 'aibert://session/remote-history?device=device-1',
       },
     ]);
     expect(window.electronAPI.deviceLink.invoke).toHaveBeenCalledWith(
@@ -475,7 +475,7 @@ describe('scanAtResources context providers', () => {
     expect(result.items).toMatchObject([{
       type: 'session',
       name: '未命名任务',
-      relPath: 'cindy://session/older-than-sidebar-cap',
+      relPath: 'aibert://session/older-than-sidebar-cap',
     }]);
     expect(window.electronAPI.localDb.conversations.search).toHaveBeenCalledWith({
       query: '未命名',
@@ -515,7 +515,7 @@ describe('scanAtResources context providers', () => {
     expect(result.items).toMatchObject([{
       type: 'session',
       name: 'Untitled session',
-      relPath: 'cindy://session/remote-history?device=device-1',
+      relPath: 'aibert://session/remote-history?device=device-1',
     }]);
     expect(window.electronAPI.deviceLink.invoke).toHaveBeenCalledWith(
       'device-1',
@@ -548,7 +548,7 @@ describe('scanAtResources context providers', () => {
 
     expect(result.items).toMatchObject([{
       type: 'session',
-      relPath: 'cindy://session/legacy-remote-history?device=device-1',
+      relPath: 'aibert://session/legacy-remote-history?device=device-1',
     }]);
     expect(window.electronAPI.deviceLink.invoke).toHaveBeenNthCalledWith(
       2,

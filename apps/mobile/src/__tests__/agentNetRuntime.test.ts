@@ -12,6 +12,13 @@ import { createPrivateNetwork, generateIdentity, verifyCertificate } from '../..
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { parseAttachmentOssRef } from '@/session/attachmentOssRef';
 
+vi.mock('../../../../config/endpoint.json', async () => ({
+  default: (await import('./fixtures/endpointManifests')).endpointManifest('cn'),
+}));
+vi.mock('../../../../config/endpoint.global.json', async () => ({
+  default: (await import('./fixtures/endpointManifests')).endpointManifest('global'),
+}));
+
 const fake = vi.hoisted(() => ({ target: vi.fn(), open: vi.fn(), identity: vi.fn(), enabled: false, agentNetOnly: false,
   onlyEncrypted: false, createTransport: vi.fn(), rawFetch: vi.fn(), verifyCertificate: vi.fn(), readDirectory: vi.fn(),
   setPreferences: vi.fn(async (_patch: unknown) => undefined),

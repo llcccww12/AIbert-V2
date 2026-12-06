@@ -21,6 +21,9 @@ afterEach(() => {
   process.argv = originalArgv;
 });
 
+// The isolated entry retains the previews for both product editions.
+const macPreviewCount = 9;
+
 async function emittedPngs(entryPath = entry) {
   const normalizedEntry = entryPath.replace(/\\/g, '/');
   const config = rendererConfig({ command: 'build', mode: 'production' });
@@ -61,7 +64,7 @@ describe('Dock preview assets in renderer builds', () => {
 
   it.each(['darwin', 'mas'])('keeps every Dock PNG for %s', async (platform) => {
     vi.stubEnv('ELECTRON_FORGE_PLATFORM', platform);
-    expect(await emittedPngs()).toHaveLength(6);
+    expect(await emittedPngs()).toHaveLength(macPreviewCount);
   });
 
   it.each([['--platform', 'win32'], ['--platform=linux']])(
@@ -76,6 +79,6 @@ describe('Dock preview assets in renderer builds', () => {
   it('gives the explicit environment target precedence over CLI arguments', async () => {
     vi.stubEnv('ELECTRON_FORGE_PLATFORM', 'darwin');
     process.argv = [...originalArgv.slice(0, 2), '--platform=win32'];
-    expect(await emittedPngs()).toHaveLength(6);
+    expect(await emittedPngs()).toHaveLength(macPreviewCount);
   });
 });

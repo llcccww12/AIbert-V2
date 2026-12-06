@@ -3118,7 +3118,7 @@ describe('AgentIslandService native publishing', () => {
       expect(mocks.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
         type: 'warning',
         title: 'macOS folder access denied',
-        message: 'Cindy cannot access your Desktop folder',
+        message: 'AIbert cannot access your Desktop folder',
         buttons: ['Open System Settings', 'Cancel'],
       }));
       expect(mocks.openExternal).not.toHaveBeenCalled();
@@ -3156,7 +3156,7 @@ describe('AgentIslandService native publishing', () => {
       ));
       expect(mocks.showMessageBox).toHaveBeenCalledWith(
         mainWindow,
-        expect.objectContaining({ message: 'Cindy cannot access your Documents folder' }),
+        expect.objectContaining({ message: 'AIbert cannot access your Documents folder' }),
       );
     } finally {
       platformSpy.mockRestore();
@@ -3621,7 +3621,7 @@ describe('AgentIslandService native publishing', () => {
     service.handleAgentEvent({ sessionId: 's1', agentKind: 'codex' }, doneEvent());
 
     // Regression: the system activity must open the task it actually displays, even with Agent Notch off.
-    expect(liveActivity.sync).toHaveBeenLastCalledWith(expect.objectContaining({ taskUrl: 'cindy://session/s1' }));
+    expect(liveActivity.sync).toHaveBeenLastCalledWith(expect.objectContaining({ taskUrl: 'aibert://session/s1' }));
     expect(playSoundWithoutHelper.mock.calls).toEqual([[customSound('start.wav')], [customSound('complete.wav')]]);
     expect(playSound).not.toHaveBeenCalled();
     expect([service.ownsTaskAlert('done'), service.ownsTaskAlert('needs-reply'), service.ownsTaskAlert('error')])
@@ -7861,7 +7861,7 @@ describe('Agent Island device sessions', () => {
     service.setEnabled(true);
     service.setDeviceSessions([deviceSession('needs-interaction')]);
     expect(liveActivity.sync).toHaveBeenLastCalledWith(expect.objectContaining({
-      status: 'attention', taskUrl: 'cindy://session/remote-1?device=device-a',
+      status: 'attention', taskUrl: 'aibert://session/remote-1?device=device-a',
     }));
   });
 

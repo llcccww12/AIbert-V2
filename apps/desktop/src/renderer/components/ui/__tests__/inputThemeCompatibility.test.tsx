@@ -61,7 +61,7 @@ function consumed(field: HTMLInputElement, prefix: string, theme: Theme): string
 }
 
 function loadTheme(type: ThemeType, colors: Record<string, string>): Theme {
-  const dir = path.join(sandbox.home, '.cindy', 'themes');
+  const dir = path.join(sandbox.home, '.aibert', 'themes');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'input-compat.json');
   const bytes = `${JSON.stringify({ id: 'input-compat', name: 'Input compatibility fixture', type, colors }, null, 2)}\n`;

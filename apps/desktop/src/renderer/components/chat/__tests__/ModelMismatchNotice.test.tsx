@@ -40,7 +40,7 @@ describe('ModelMismatchNotice', () => {
 
     expect(screen.getByText('为什么实际响应的模型不同')).toBeTruthy();
     expect(
-      screen.getByText('Cindy 已按你选择的 Fable 5.2 发送本轮请求，但 Anthropic 实际由 Opus 4.8 返回了结果。'),
+      screen.getByText('AIbert 已按你选择的 Fable 5.2 发送本轮请求，但 Anthropic 实际由 Opus 4.8 返回了结果。'),
     ).toBeTruthy();
     expect(
       screen.getByText('无需重新设置：这只影响本轮，后续消息仍会继续请求 Fable 5.2。'),
@@ -67,7 +67,7 @@ describe('ModelMismatchNotice', () => {
     expect(screen.getByText('Why a different model answered')).toBeTruthy();
     expect(
       screen.getByText(
-        'Cindy sent this turn to Fable 5.2 as you selected, and the model provider returned the reply using Opus 4.8.',
+        'AIbert sent this turn to Fable 5.2 as you selected, and the model provider returned the reply using Opus 4.8.',
       ),
     ).toBeTruthy();
   });

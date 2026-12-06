@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -13,6 +13,11 @@ vi.mock('react-i18next', async (importOriginal) => ({
         : params ? `${key}:${JSON.stringify(params)}` : key,
   }),
 }));
+
+vi.hoisted(() => {
+  vi.stubEnv('VITE_AIBERT_GIFT_CARD_TERMS_URL', 'https://legal.example.test/gift-card');
+});
+afterAll(() => vi.unstubAllEnvs());
 
 const api = vi.hoisted(() => ({ getGiftCardPurchasePolicy: vi.fn() }));
 vi.mock('../api', () => ({ billingApi: api }));

@@ -326,10 +326,10 @@ it('stamps a sanitized tasks.send relay beside the Host-named plugin and leaves 
   await dispatch('cindy-wechat-groups', 'task', 'plugin-task:r', '发布时间定了吗？', [], 'ctx', relay);
   await dispatch('cindy-wechat-groups', 'task', 'plugin-task:s', '发布时间定了吗？', [], undefined);
   const [relayed, legacy] = sendToSessionInternal.mock.calls.map(([params]) => params.sourcePlugin);
-  expect(relayed).toEqual({ pluginId: 'cindy-wechat-groups', name: '微信群里的 Cindy',
+  expect(relayed).toEqual({ pluginId: 'cindy-wechat-groups', name: '微信群里的 AIbert',
     relay: { platform: 'wechat', chatType: 'group', chatName: '产品"群"', sender: { id: 'wxid_a', name: 'Chris', isOwner: false } } });
   expect(readMessageSourcePlugin({ sourcePlugin: relayed })).toEqual(relayed);
-  expect(JSON.stringify(legacy)).toBe('{"pluginId":"cindy-wechat-groups","name":"微信群里的 Cindy"}');
+  expect(JSON.stringify(legacy)).toBe('{"pluginId":"cindy-wechat-groups","name":"微信群里的 AIbert"}');
 });
 
 it('reviews accepted plugin task text alongside earlier user restrictions', () => {

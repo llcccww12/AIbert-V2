@@ -72,7 +72,7 @@ it.each(['cindy-friend', 'other-app'])('labels app=%s and excludes it from card 
   const peer = node({ id: app, app, appVersion: '1.4.0', encrypted: true });
   render(<><DeviceNodePopover node={peer} relayName="Cindy" onRemoteDesktop={vi.fn()} onSwitch={vi.fn()} />
     <RemoteSwitchBatch nodes={[peer]} entries={new Map()} /></>);
-  const appName = app === 'cindy-friend' ? 'Cindy Friend' : app;
+  const appName = app === 'cindy-friend' ? 'AIbert Friend' : app;
   expect(screen.getByText(`${appName} · Work PC`)).toBeTruthy();
   expect(screen.getByText(`Windows · ${appName} 1.4.0`)).toBeTruthy();
   expect(remoteDesktop()).toBeNull();
@@ -81,11 +81,11 @@ it.each(['cindy-friend', 'other-app'])('labels app=%s and excludes it from card 
 });
 
 // App version routing must preserve both legacy omission and explicit Cindy.
-it.each([undefined, 'cindy'])('keeps the Cindy version label for app=%s', app => {
+it.each([undefined, 'cindy'])('uses the AIbert version label for app=%s', app => {
   render(<DeviceNodePopover node={node({ id: `version-${app ?? 'legacy'}`, app, appVersion: '1.4.0', remoteControlEnabled: false })}
     relayName="Cindy" onRemoteDesktop={vi.fn()} />);
   expect(screen.getByText('Work PC')).toBeTruthy();
-  expect(screen.getByText('Windows · Cindy 1.4.0')).toBeTruthy();
+  expect(screen.getByText('Windows · AIbert 1.4.0')).toBeTruthy();
 });
 
 afterEach(() => { cleanup(); peerUpdateStore.resetForTest(); vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -416,7 +416,7 @@ describe('HubNodePopover', () => {
         onUpdate={onSelfUpdate}
       />,
     );
-    expect(screen.getByText('macOS · Cindy 0.1.143')).toBeTruthy();
+    expect(screen.getByText('macOS · AIbert 0.1.143')).toBeTruthy();
     const selfBtn = await screen.findByRole('button', { name: 'settings.remoteControl.v2.peerUpdate.availableTip' });
     fireEvent.click(selfBtn);
     expect(onSelfUpdate).toHaveBeenCalledWith({

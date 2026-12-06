@@ -269,6 +269,12 @@ const common = (definition, plugins, overlay) => ({
     'import.meta.env.DEV': 'false',
     'import.meta.env.MODE': '"production"',
     'import.meta.env.VITE_AIBERT_AUTH_REGION': JSON.stringify(definition.authRegion ?? 'global'),
+    // Preview fixtures have no deployment-specific legal links or service manifests.
+    'import.meta.env.VITE_AIBERT_TERMS_OF_SERVICE_URL': 'undefined',
+    'import.meta.env.VITE_AIBERT_PRIVACY_POLICY_URL': 'undefined',
+    'import.meta.env.VITE_AIBERT_GIFT_CARD_TERMS_URL': 'undefined',
+    'import.meta.env.VITE_ENDPOINT_MANIFEST_BASE_URL': 'undefined',
+    'import.meta.env.VITE_ENDPOINT_MANIFEST_PEER_BASE_URL': 'undefined',
     'process.env.NODE_ENV': '"production"',
   },
   logLevel: 'silent',

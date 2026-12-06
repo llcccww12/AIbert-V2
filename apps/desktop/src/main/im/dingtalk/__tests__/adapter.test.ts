@@ -103,7 +103,7 @@ describe('dingtalk turn permission boundary', () => {
     const copy = adapter.ui.error!.permissionModeUnsupported;
     const message = typeof copy === 'function' ? copy('bypassPermissions') : copy;
     expect(message).toContain('尚未执行');
-    expect(message).toContain('Cindy');
+    expect(message).toContain('AIbert');
     expect(message).toContain('自动审批');
     expect(message).not.toContain('/permission');
   });

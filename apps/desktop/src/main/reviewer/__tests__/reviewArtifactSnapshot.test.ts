@@ -129,7 +129,7 @@ describe('materializeReviewArtifactSnapshots', () => {
     const mirrorPath = path.join(
       workingDir,
       'node_modules',
-      '@cindy',
+      '@aibert',
       'maker-core',
       'src',
       'index.ts',
@@ -163,7 +163,7 @@ describe('materializeReviewArtifactSnapshots', () => {
     const mirrorPath = path.join(
       workingDir,
       'node_modules',
-      '@cindy',
+      '@aibert',
       'maker-core',
       'src',
       'index.ts',
@@ -194,7 +194,7 @@ describe('materializeReviewArtifactSnapshots', () => {
     const mirrorPath = path.join(
       workingDir,
       'node_modules',
-      '@cindy',
+      '@aibert',
       'maker-core',
       'src',
       'index.ts',

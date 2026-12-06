@@ -8527,8 +8527,8 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
                       textOnly
                       testId="create-agent-brand-lockup"
                       className={cn(
-                        'albert-home-wordmark h-auto font-bold tracking-normal',
-                        isDraftNarrow ? 'text-4xl' : 'text-5xl',
+                        'albert-home-wordmark h-auto font-medium tracking-normal',
+                        isDraftNarrow ? 'text-24' : 'text-28',
                       )}
                     />
                   </div>

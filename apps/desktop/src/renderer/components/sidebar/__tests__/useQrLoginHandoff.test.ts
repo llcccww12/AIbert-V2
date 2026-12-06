@@ -18,7 +18,7 @@ function fakeApi(states: Array<Awaited<ReturnType<QrLoginHandoffApi['authQrHando
     authQrHandoffCreate: vi.fn(async () => ({
       success: true as const,
       handoffId: `handoff-${++created}-xxxxxxxx`,
-      payload: `https://cindy.example/download/?cindy_login=${created}`,
+      payload: `https://cindy.example/download/?aibert_login=${created}`,
       expiresAt: new Date(Date.now() + 120_000).toISOString(),
     })),
     authQrHandoffState: vi.fn(async () => states.shift() ?? { success: true as const, status: 'pending' as const }),

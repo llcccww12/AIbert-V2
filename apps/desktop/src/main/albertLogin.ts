@@ -313,7 +313,7 @@ function sendConnectPage(res: ServerResponse, language: string | undefined, boun
 <html lang="${zh ? 'zh' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${zh ? '登录' : 'Sign in to'} ${BRAND_NAME}</title>
 <style>
-  :root{color-scheme:light dark;font:16px system-ui}
+  :root{color-scheme:light dark;font-family:system-ui}
   body{margin:0;min-height:100svh;display:grid;place-items:center;background:Canvas;color:CanvasText;padding:1rem;box-sizing:border-box}
   main{box-sizing:border-box;width:min(100%,27rem);padding:2rem;border:1px solid color-mix(in srgb,CanvasText 16%,Canvas);border-radius:1rem}
   h1{font-size:1.5rem;margin:0 0 1.5rem}

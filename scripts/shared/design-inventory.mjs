@@ -601,12 +601,12 @@ export function catalogSurfaces() {
     {
       id: 'desktop.issues.guide',
       platform: 'desktop',
-      title: 'Issue 引导页',
-      productionEntry: 'hash `/issues`（IssueTrackerFeatureLayout，已迁 GitHub 后的引导页）',
-      reachableComponents: ['IssueTrackerFeatureLayout'],
+      title: '问题反馈页',
+      productionEntry: 'hash `/issues`（AlbertFeedbackPage）',
+      reachableComponents: ['AlbertFeedbackPage'],
       styleRoots: ['apps/desktop/src/renderer/features/issue-tracker'],
       routerPaths: ['/issues'],
-      routeEntryComponents: { '/issues': 'IssueTrackerFeatureLayout' },
+      routeEntryComponents: { '/issues': 'AlbertFeedbackPage' },
     },
     {
       id: 'desktop.skillhub.local',

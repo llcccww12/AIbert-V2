@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LEGAL_LINKS } from '../../../../shared/legalLinks';
+
+// These public-edition features are excluded from the enterprise build.
+vi.hoisted(() => {
+  vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0');
+  vi.stubEnv('VITE_AIBERT_PRIVACY_POLICY_URL', 'https://legal.example.test/privacy');
+  vi.stubEnv('VITE_AIBERT_TERMS_OF_SERVICE_URL', 'https://legal.example.test/terms');
+});
+afterAll(() => vi.unstubAllEnvs());
 
 const toast = vi.hoisted(() => ({
   error: vi.fn(),

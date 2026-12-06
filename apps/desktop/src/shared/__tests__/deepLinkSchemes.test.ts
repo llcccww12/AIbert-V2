@@ -3,7 +3,7 @@
  * 生成一律主 scheme;解析两种 scheme 都认;切片按实际命中前缀长度。
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import {
   DEEP_LINK_PRIMARY_SCHEME,
@@ -21,6 +21,10 @@ import {
   stripDeepLinkPathPrefix,
   textContainsDeepLink,
 } from '../deepLinkSchemes';
+
+// This suite exercises the retained Cindy edition, including xdt-maker links.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 describe('deepLinkSchemes constants', () => {
   it('primary scheme is cindy and legacy xdt-maker is still recognized', () => {

@@ -26,7 +26,7 @@
 | `desktop.chat.session` | desktop | 会话工作台 | hash `/cc-agent/:sessionId`；副窗经 `/cc-agent/boot` 解析后落到同一会话视图 |
 | `desktop.cloud.settings` | desktop | 云实例设置 | hash `/cloud-settings`（CloudSettingsRoute → CloudSettingsView；只在配置了云实例服务的客户端出现入口） |
 | `desktop.dev.maker-experimental` | desktop | Maker 实验诊断页 | hash `/maker-experimental`（MakerExperimentalView；EXPERIMENTAL_FEATURES 现为空，仍是生产路由） |
-| `desktop.issues.guide` | desktop | Issue 引导页 | hash `/issues`（IssueTrackerFeatureLayout，已迁 GitHub 后的引导页） |
+| `desktop.issues.guide` | desktop | 问题反馈页 | hash `/issues`（AlbertFeedbackPage） |
 | `desktop.native.app-menu` | desktop | 应用菜单 | Menu.setApplicationMenu（用户可见出口，不展开业务逻辑） |
 | `desktop.native.system-notification` | desktop | 系统通知 | notificationService（系统通知出口） |
 | `desktop.native.tray` | desktop | 系统托盘 | windowsTrayLifecycle（Windows 托盘菜单） |
@@ -105,7 +105,7 @@
 | `/cc-agent/orca/:sessionId` | OrcaWorkflowRoute | `desktop.chat.orca-workflow` |
 | `/cc-agent/scheduled` | SchedulerPage | `desktop.chat.scheduled` |
 | `/cloud-settings` | CloudSettingsRoute | `desktop.cloud.settings` |
-| `/issues` | IssueTrackerFeatureLayout | `desktop.issues.guide` |
+| `/issues` | AlbertFeedbackPage | `desktop.issues.guide` |
 | `/login` | LoginPage | `desktop.auth.login` |
 | `/maker-experimental` | MakerExperimentalView | `desktop.dev.maker-experimental` |
 | `/plugins` | GhostPluginPage | `desktop.plugins.installed` |

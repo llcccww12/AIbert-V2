@@ -1,5 +1,10 @@
 import fs from 'node:fs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Exercise the legacy Skill Hub publisher and server API.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 const TEST_ROOT = '/tmp/xdt-publish-service-test';
 const authState = vi.hoisted(() => ({

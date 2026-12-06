@@ -21,6 +21,7 @@ vi.mock('../../manifestService.js', () => ({
   fetchManifest: mocks.fetchManifest,
   getCachedManifest: mocks.getCachedManifest,
   getAgentRuntimeBaseUrl: () => 'https://cdn.test',
+  isIsolatedAgentRuntimeUpdate: () => false,
   getPlatformKey: () => 'darwin-arm64',
 }));
 vi.mock('../manifest.js', () => ({

@@ -24,6 +24,7 @@ export { getCodexHome } from './codex-home-path.js';
  */
 
 import { app, safeStorage } from 'electron';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { isCodexAccountProvider, codexAccountState, codexAccountHome, prepareCodexAccountHome, parseCodexAccountIdentity } from './codex-account-auth.desktop.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
@@ -519,7 +520,7 @@ export class DesktopClaudeAuthAdapter implements AuthAdapter {
     if (options?.credentialMode === 'gateway-key') {
       const apiKey = readClaudeApiKey();
       return apiKey
-        ? { authenticated: true, identity: 'API Key · Cindy AI', authSource: 'api-key' }
+        ? { authenticated: true, identity: `API Key · ${BRAND_NAME}`, authSource: 'api-key' }
         : { authenticated: false, errorReason: 'no_key' };
     }
     if (options?.credentialMode === 'provider-oauth') {

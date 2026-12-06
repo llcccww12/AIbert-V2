@@ -312,7 +312,7 @@ it.each([undefined, 'ssh-host'])('keeps local/SSH sends on the existing local re
   const { send } = setup({ proceed: true, vendor: 'codex', gate: result.current, remoteHostId });
   await expect(send('next message', 'model', '', 'ask', undefined, undefined, { literalText: true }))
     .resolves.toBe(true);
-  expect(revalidate).toHaveBeenCalledExactlyOnceWith({ includeSuspended: true, skipBinary: Boolean(remoteHostId) });
+  expect(revalidate).toHaveBeenCalledExactlyOnceWith({ includeSuspended: true, skipBinary: Boolean(remoteHostId) }, expect.any(Function));
   expect(invoke).not.toHaveBeenCalled();
 });
 
@@ -342,7 +342,7 @@ it.each([
   expect(confirm).not.toHaveBeenCalled();
   if (next === null) {
     expect(invoke).not.toHaveBeenCalled();
-    expect(revalidate).toHaveBeenCalledExactlyOnceWith({ includeSuspended: true, skipBinary: false });
+    expect(revalidate).toHaveBeenCalledExactlyOnceWith({ includeSuspended: true, skipBinary: false }, expect.any(Function));
   } else {
     expect(invoke).toHaveBeenCalledTimes(2);
     expect(revalidate).not.toHaveBeenCalled();
@@ -382,7 +382,7 @@ it.each([
   expect(storeSend).toHaveBeenCalledTimes(ready ? 1 : 0);
   if (!current) {
     expect(invoke).not.toHaveBeenCalled();
-    expect(revalidate).toHaveBeenCalledExactlyOnceWith({ includeSuspended: true, skipBinary: false });
+    expect(revalidate).toHaveBeenCalledExactlyOnceWith({ includeSuspended: true, skipBinary: false }, expect.any(Function));
   } else {
     expect(revalidate).not.toHaveBeenCalled();
     expect(invoke).toHaveBeenCalledWith(taskHost ?? current,

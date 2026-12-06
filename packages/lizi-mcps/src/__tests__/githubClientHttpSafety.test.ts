@@ -45,7 +45,7 @@ it('identifies AIbert on each GitHub API transport without changing authenticati
   await client.getArtifactDownloadUrl(1);
   expect(sent).toHaveLength(3);
   for (const headers of sent) {
-    expect(headers.get('user-agent')).toBe('AIbert (+https://cindy.app)');
+    expect(headers.get('user-agent')).toBe('AIbert');
     expect(headers.get('authorization')).toBe('Bearer fixture-token');
   }
 });

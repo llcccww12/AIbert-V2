@@ -247,7 +247,7 @@ describe('checkMigrationCompatibility', () => {
       path.join(sourceDrizzleDir, 'scripts', '0062_flaky_mimic.ts'),
       'utf8',
     );
-    const badScript = canonicalScript.replace('@lizi/maker-scheduler', '@aibert/maker-scheduler');
+    const badScript = canonicalScript.replace('@lizi/maker-scheduler', '@cindy/maker-scheduler');
     writeFileSync(sqlPath, readFileSync(path.join(sourceDrizzleDir, fileName), 'utf8'), 'utf8');
     writeFileSync(scriptPath, badScript, 'utf8');
 

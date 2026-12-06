@@ -85,7 +85,7 @@ beforeEach(() => {
 
 describe('GitHub identity wiring', () => {
   it.each([
-    ['root', '_root__aibert-github', installed()],
+    ['root', '_root__cindy-github', installed()],
     ['legacy flat', 'cindy-github', installed({ dir: path.join('/virtual', 'cindy-brain', 'cindy-github') })],
   ] as const)('%s PAT offers personal identity and dispatches to its physical instance', async (_label, key, ghost) => {
     h.ghosts = [ghost];
@@ -100,7 +100,7 @@ describe('GitHub identity wiring', () => {
   it('approved host login offers personal identity without a saved PAT', async () => {
     h.probe.mockResolvedValue(true);
     await expect(resolveGithubIssueSubmissionChoices(buildGithubUserSubmitterDeps())).resolves.toEqual(personal);
-    expect(h.dispatch).toHaveBeenCalledWith(expect.objectContaining({ ghostId: '_root__aibert-github' }));
+    expect(h.dispatch).toHaveBeenCalledWith(expect.objectContaining({ ghostId: '_root__cindy-github' }));
   });
 
   it('offers valid CLI identity after one second even when the short network probe fails', async () => {
@@ -120,8 +120,8 @@ describe('GitHub identity wiring', () => {
     }
   });
 
-  it.each(['_root__aibert-github', 'cindy-github'])('workdir disabled by %s never probes or dispatches', async (key) => {
-    h.saved.add('_root__aibert-github');
+  it.each(['_root__cindy-github', 'cindy-github'])('workdir disabled by %s never probes or dispatches', async (key) => {
+    h.saved.add('_root__cindy-github');
     h.disabled.add(key);
     await expect(resolveGithubIssueSubmissionChoices(buildGithubUserSubmitterDeps(), '/repo')).resolves.toEqual(platformOnly);
     expect(h.dispatch).not.toHaveBeenCalled();
@@ -136,7 +136,7 @@ describe('GitHub identity wiring', () => {
     ['ambiguous', [installed(), installed({ dir: path.join('/virtual', 'cindy-github') })]],
   ] as const)('%s cannot borrow a saved or host credential', async (_label, ghosts) => {
     h.ghosts = [...ghosts];
-    h.saved.add('_root__aibert-github');
+    h.saved.add('_root__cindy-github');
     h.saved.add('cindy-github');
     h.probe.mockResolvedValue(true);
     await expect(resolveGithubIssueSubmissionChoices(buildGithubUserSubmitterDeps())).resolves.toEqual(platformOnly);
@@ -159,7 +159,7 @@ describe('GitHub identity wiring', () => {
     expect(h.probe).not.toHaveBeenCalled();
   });
   it.each([false, true])('My Issues distinguishes absent credentials from a saved but failing PAT (saved=%s)', async (saved) => {
-    if (saved) h.saved.add('_root__aibert-github');
+    if (saved) h.saved.add('_root__cindy-github');
     h.dispatch.mockResolvedValue({ ok: false, errorCode: 'AUTH_REQUIRED', message: 'No login' });
     const result = await getMyIssuesService().list({ force: true });
     expect(result.githubEnhancement).toBeNull();
@@ -169,15 +169,15 @@ describe('GitHub identity wiring', () => {
   });
 
   it('My Issues readiness and search share the root installation', async () => {
-    h.saved.add('_root__aibert-github');
+    h.saved.add('_root__cindy-github');
     const deps = buildGithubUserSubmitterDeps();
     const instanceId = await deps.resolveInstanceId(null);
-    expect(instanceId).toBe('_root__aibert-github');
+    expect(instanceId).toBe('_root__cindy-github');
     h.dispatch.mockResolvedValue({ ok: true, result: { data: { items: [] } } });
     await expect(callCindyGithubOperation(deps, 'search_issues_and_prs', { q: 'synthetic' }, { instanceId: instanceId! }))
       .resolves.toMatchObject({ ok: true, data: { items: [] } });
     expect(h.scans).toBe(1);
-    expect(h.dispatch).toHaveBeenCalledWith(expect.objectContaining({ ghostId: '_root__aibert-github' }));
+    expect(h.dispatch).toHaveBeenCalledWith(expect.objectContaining({ ghostId: '_root__cindy-github' }));
   });
 
   it('uses the registry storage identity instead of deriving a new credential key', async () => {
@@ -196,9 +196,9 @@ describe('GitHub identity wiring', () => {
   });
 
   it.each(['PAT', 'CLI'])('rechecks directory access before create after a successful %s identity response', async (source) => {
-    if (source === 'PAT') h.saved.add('_root__aibert-github');
+    if (source === 'PAT') h.saved.add('_root__cindy-github');
     h.dispatch.mockImplementationOnce(async () => {
-      h.disabled.add('_root__aibert-github');
+      h.disabled.add('_root__cindy-github');
       return { ok: true, result: { data: { login: 'synthetic-user' } } };
     });
     await expect(postGithubIssueAsUser(buildGithubUserSubmitterDeps(),
@@ -211,7 +211,7 @@ describe('GitHub identity wiring', () => {
   it.each(['PAT', 'CLI'].flatMap(source =>
     ['revision', 'directory', 'instance', 'unchanged'].map(change => [source, change] as const),
   ))('binds the %s confirmation to its original install (%s)', async (source, change) => {
-    if (source === 'PAT') h.saved.add('_root__aibert-github');
+    if (source === 'PAT') h.saved.add('_root__cindy-github');
     const deps = buildGithubUserSubmitterDeps();
     h.dispatch.mockImplementation(async (request) => request.args.name === 'create_issue'
       ? { ok: true, result: { data: { number: 80, html_url: 'https://github.com/makecindy/cindy/issues/80' } } }
@@ -223,7 +223,7 @@ describe('GitHub identity wiring', () => {
         // A replacement can keep the same login; only a matching install may submit.
         const over: Partial<InstalledGhost> = change === 'revision'
           ? { approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000002' } }
-          : change === 'directory' ? { dir: path.join('/other', 'cindy-github'), instanceKey: '_root__aibert-github' }
+          : change === 'directory' ? { dir: path.join('/other', 'cindy-github'), instanceKey: '_root__cindy-github' }
           : change === 'instance' ? { dir: path.join('/virtual', 'cindy-github'), instanceKey: 'cindy-github' }
           : {};
         h.ghosts = [installed(over)];
@@ -290,10 +290,10 @@ describe('GitHub identity wiring', () => {
     h.preciseMissing = true;
     h.ghosts = present ? [installed()] : [installed({ namespace: 'acme',
       dir: path.join('/virtual', '_ns', 'acme', 'cindy-github') })];
-    h.saved.add('_root__aibert-github');
+    h.saved.add('_root__cindy-github');
     h.saved.add('_ns__acme__cindy-github');
     const result = await callCindyGithubOperation(buildGithubUserSubmitterDeps({ pinInstallation: false }), 'get_current_user', {},
-      { instanceId: '_root__aibert-github' });
+      { instanceId: '_root__cindy-github' });
     expect(result.ok).toBe(present);
     expect(h.scans).toBe(1);
     expect(h.dispatch).toHaveBeenCalledTimes(present ? 1 : 0);

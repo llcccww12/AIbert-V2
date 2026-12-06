@@ -18,6 +18,9 @@ const MIGRATION_PATH_RE = /^apps\/desktop\/drizzle\/\d{4}_.+\.sql$/;
 const MIGRATION_SCRIPT_PATH_RE = /^apps\/desktop\/drizzle\/scripts\/\d{4}_.+\.ts$/;
 const BASELINE_GIT_PATH = 'apps/desktop/drizzle/migration-baseline.json';
 const BASELINE_FILE = path.join('apps', 'desktop', 'drizzle', 'migration-baseline.json');
+const LEGACY_IMPORT_SOURCE = '51440f675cbc8a42c582614dda6b3c34e65c298d';
+const PUBLIC_IMPORT_SOURCE = '25520c1efef230ec9e82119bd6485e27ba1db159';
+
 
 function runGit(repoRoot, args) {
   const result = spawnSync('git', args, {
@@ -34,6 +37,24 @@ function runGit(repoRoot, args) {
 
 export function normalizedSha256(content) {
   return crypto.createHash('sha256').update(content.replace(/\r\n/g, '\n')).digest('hex');
+}
+
+/**
+ * Public clones have no old repository objects. The initial public import
+ * contains the same frozen files and the original manifest, plus later migrations.
+ */
+function runtimeBaselineSource(repoRoot, baseline) {
+  try {
+    return { commit: resolveCommit(repoRoot, baseline.runtimeSourceCommit), imported: false };
+  } catch (error) {
+    if (baseline.runtimeSourceCommit !== LEGACY_IMPORT_SOURCE) throw error;
+  }
+  const commit = resolveCommit(repoRoot, PUBLIC_IMPORT_SOURCE);
+  const original = JSON.parse(runGit(repoRoot, ['show', `${commit}:${BASELINE_GIT_PATH}`]));
+  if (JSON.stringify(baseline) !== JSON.stringify(original)) {
+    throw new Error(`${BASELINE_FILE} 与公开仓迁入快照不一致`);
+  }
+  return { commit, imported: true };
 }
 
 /** 读取并严格校验新仓固定的迁移基线。 */
@@ -90,25 +111,27 @@ export function readMigrationBaseline(repoRoot) {
       throw new Error(`${BASELINE_FILE} runtime script 条目不合法: ${fileName}`);
     }
   }
-  const runtimeSourceCommit = resolveCommit(repoRoot, baseline.runtimeSourceCommit);
-  const sourceScriptPaths = runGit(repoRoot, [
-    'ls-tree',
-    '-r',
-    '--name-only',
-    runtimeSourceCommit,
-    '--',
-    'apps/desktop/drizzle/scripts',
-  ])
-    .split(/\r?\n/)
-    .filter((gitPath) => MIGRATION_SCRIPT_PATH_RE.test(gitPath))
-    .sort();
-  const declaredScriptPaths = runtimeEntries
-    .map(([fileName]) => `apps/desktop/drizzle/scripts/${fileName}`)
-    .sort();
-  if (JSON.stringify(sourceScriptPaths) !== JSON.stringify(declaredScriptPaths)) {
-    throw new Error(
-      `${BASELINE_FILE} runtime script 集合与 ${runtimeSourceCommit.slice(0, 10)} 不一致`,
-    );
+  const { commit: runtimeSourceCommit, imported } = runtimeBaselineSource(repoRoot, baseline);
+  if (!imported) {
+    const sourceScriptPaths = runGit(repoRoot, [
+      'ls-tree',
+      '-r',
+      '--name-only',
+      runtimeSourceCommit,
+      '--',
+      'apps/desktop/drizzle/scripts',
+    ])
+      .split(/\r?\n/)
+      .filter((gitPath) => MIGRATION_SCRIPT_PATH_RE.test(gitPath))
+      .sort();
+    const declaredScriptPaths = runtimeEntries
+      .map(([fileName]) => `apps/desktop/drizzle/scripts/${fileName}`)
+      .sort();
+    if (JSON.stringify(sourceScriptPaths) !== JSON.stringify(declaredScriptPaths)) {
+      throw new Error(
+        `${BASELINE_FILE} runtime script 集合与 ${runtimeSourceCommit.slice(0, 10)} 不一致`,
+      );
+    }
   }
   for (const [fileName, expectedHash] of runtimeEntries) {
     const gitPath = `apps/desktop/drizzle/scripts/${fileName}`;

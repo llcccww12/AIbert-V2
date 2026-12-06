@@ -341,7 +341,7 @@ describe('HookTaskCard attached context', () => {
   it('marks the channel header as a source so share images keep only the message body', () => {
     const { container } = render(<HookTaskCard im="slack" userText="帮我看下这个报错" />);
     const header = container.querySelector(`[${SHARE_SOURCE_ATTR}]`);
-    expect(header?.textContent).toBe('Cindy · 来自 Slack');
+    expect(header?.textContent).toBe('AIbert · 来自 Slack');
     const clone = container.cloneNode(true) as HTMLElement;
     stripMessageSources(clone);
     expect(clone.textContent).not.toContain('来自 Slack');
@@ -375,7 +375,7 @@ describe('HookTaskCard attached context', () => {
         </ConfirmDialogProvider>
       </MemoryRouter>,
     );
-    expect(screen.getByText(`Cindy · 来自 ${channel}`)).toBeTruthy();
+    expect(screen.getByText(`AIbert · 来自 ${channel}`)).toBeTruthy();
     expect(screen.queryByRole('textbox')).toBeNull();
     fireEvent.mouseEnter(screen.getByText(editText.replace(/\s+/g, ' ')).closest('[data-user-msg-id]')!);
     await act(async () => {
@@ -395,7 +395,7 @@ describe('HookTaskCard attached context', () => {
   // speaker and group. Gap: no existing case renders a card together with a plugin source.
   it.each([
     [false, 'Chris · 来自 微信 群「产品群」'],
-    [true, 'Cindy · 来自 微信'],
+    [true, 'AIbert · 来自 微信'],
   ])('keeps the plugin label above a relayed WeChat card (owner=%s)', async (isOwner, heading) => {
     const relay = { platform: 'wechat', chatType: 'group' as const, chatName: '产品群', sender: { id: 'wxid_a', name: 'Chris', isOwner } };
     const context = '[渠道说明] 回复会发回微信群。\n\n<group_chat_context>\n[群里最近的消息]\n[10:01] Dana: 今天发版吗\n</group_chat_context>\n';

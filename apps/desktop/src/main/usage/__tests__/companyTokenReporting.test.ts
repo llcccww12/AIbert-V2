@@ -1,10 +1,15 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest';
+
 import fs, { mkdtempSync, readdirSync, readFileSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createCompanyTokenReporting } from '../companyTokenReporting.desktop';
 import { companyExecutionReporting, startCompanyUsage } from '../companyTokenFacts';
 import { closeLegacyConsentMigration, isAnalyticsAllowed, setAnalyticsEnabled } from '../../analytics-settings-store';
+
+// Exercise enterprise reporting in the edition that exposes it.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 const ports = vi.hoisted(() => ({
   fetch: vi.fn(),

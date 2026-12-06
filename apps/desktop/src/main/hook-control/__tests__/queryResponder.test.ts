@@ -210,15 +210,15 @@ describe('hookModelProviderName', () => {
     provider('openai', 'OpenAI', 'builtin', ['gpt-5.5']),
   ];
 
-  it('只有一家提供时写这一家的展示名(xd 按产品名写成 Cindy AI)', () => {
+  it('只有一家提供时写这一家的展示名(xd 按产品名写成 AIbert AI)', () => {
     expect(hookModelProviderName(providers, 'codex', 'relay-only')).toBe('My Relay');
-    expect(hookModelProviderName(providers, 'codex', 'xd-only')).toBe('Cindy AI');
+    expect(hookModelProviderName(providers, 'codex', 'xd-only')).toBe('AIbert AI');
   });
 
   it('多家都提供同一个模型时, 写未指定来源时默认会走的那一家, 不按清单先后', () => {
     // codex 的默认来源: openai 优先, 其次 xd, 再兜底首项。
     expect(hookModelProviderName(providers, 'codex', 'gpt-5.5')).toBe('OpenAI');
-    expect(hookModelProviderName(providers.slice(0, 2), 'codex', 'gpt-5.5')).toBe('Cindy AI');
+    expect(hookModelProviderName(providers.slice(0, 2), 'codex', 'gpt-5.5')).toBe('AIbert AI');
     expect(hookModelProviderName(providers.slice(0, 1), 'codex', 'gpt-5.5')).toBe('My Relay');
   });
 

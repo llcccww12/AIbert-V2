@@ -159,7 +159,7 @@ it.each(['live', 'history', 'unclassified'] as const)('attributes a send prepara
     : <ErrorBanner error={message} agentKind="codex" retryText="原消息" onRetry={retry} />}</I18nextProvider>);
   expect(screen.getByText(surface === 'unclassified'
     ? zhCN.chat.errorBanner.replyFailed
-    : '未发送消息，Cindy 未能及时确认安全记录')).toBeTruthy();
+    : '未发送消息，AIbert 未能及时确认安全记录')).toBeTruthy();
   if (surface === 'live') {
     fireEvent.click(screen.getByRole('button', { name: zhCN.chat.errorBanner.retry }));
     expect(retry).toHaveBeenCalledWith('原消息');

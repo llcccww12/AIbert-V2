@@ -339,9 +339,10 @@ function launchServe(t, { startHostSystemProxySettings, resolveAccountUser, warn
   const ports = {
     server, PORT: 0, profileDir, instanceId: 'fixture', account: {}, runtime: {}, shuttingDown: false,
     process: { argv: ['node', 'main.ts', 'serve'], env: {}, stdout: { write() {} } },
-    console: { log() {}, warn, error() {} }, resolveHostRegion() {}, publishHostEndpoint() {}, resolveHostDataDir: () => profileDir,
+    console: { log() {}, warn, error() {} }, resolveHostRegion() {}, readHostEnv() {}, publishHostEndpoint() {}, resolveHostDataDir: () => profileDir,
     discoverHostOwner: () => ({}), readAdoptedSessionState: async () => ({ authenticated: true }),
     startHostSystemProxySettings, resolveAccountUser,
+    harnessBinaries: { status: () => ({}) }, warnIfNoAgentBinaries() {},
     disposeOwnerRuntime() {}, commitVolatileAppSession() {}, classifyHostStartFailure() {},
   };
   const body = ts.transpileModule(`return async () => {

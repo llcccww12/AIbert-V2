@@ -118,12 +118,12 @@ export function LoginTitleBlock({
   if (compact) {
     return (
       <div className="space-y-1.5 text-center">
-        <h1 className="px-5 text-2xl font-medium leading-tight text-[var(--login-title-text)]">
+        <h1 className="px-5 text-24 font-medium leading-tight text-[var(--login-title-text)]">
           {title}
           {regionPill && (
             <span
               data-testid="login-region-pill"
-              className="ml-1.5 inline-block rounded-full bg-[var(--login-brand-accent)] px-2 align-middle text-xs leading-5 text-[var(--login-inverted-button-border)]"
+              className="ml-1.5 inline-block rounded-full bg-[var(--login-brand-accent)] px-2 align-middle text-xs leading-[1.667] text-[var(--login-inverted-button-border)]"
             >
               {regionPill}
             </span>
@@ -369,7 +369,7 @@ export function LoginInput({
             paddingLeft: compact ? 14 : center
               ? 0
               : CONTROL.textPadLeft + (prefix != null ? PHONE_PREFIX.reserve : 0),
-            fontSize: compact ? 14 : CONTROL.fontSize,
+            fontSize: compact ? 'var(--text-14)' : CONTROL.fontSize,
             fontWeight: filled || error ? 700 : 400,
             color: filled || error ? LOGIN_COLORS.controlText : LOGIN_COLORS.controlPlaceholder,
             // focus 态(正文档墨水边)由全局无法内联表达的 :focus 承载 → CSS var 交给
@@ -536,7 +536,7 @@ export function LoginPrimaryButton({
         background: disabled ? LOGIN_COLORS.disabledButtonBg : LOGIN_COLORS.primaryButtonBg,
         border: `1px solid ${disabled ? LOGIN_COLORS.controlBorderDisabled : LOGIN_COLORS.primaryButtonBorder}`,
         color: disabled ? LOGIN_COLORS.disabledButtonText : LOGIN_COLORS.primaryButtonText,
-        fontSize: compact ? 14 : CONTROL.fontSize,
+        fontSize: compact ? 'var(--text-14)' : CONTROL.fontSize,
         opacity: 1,
       }}
     >
@@ -1042,8 +1042,8 @@ export function LoginConsentRow({
         id="login-consent-statement"
         className={compact ? 'text-pretty' : 'whitespace-nowrap'}
         style={{
-          fontSize: compact ? 12 : CONSENT_ROW.fontSize,
-          lineHeight: compact ? '18px' : '23px',
+          fontSize: compact ? 'var(--text-12)' : CONSENT_ROW.fontSize,
+          lineHeight: compact ? 1.5 : '23px',
           color: compact ? LOGIN_COLORS.secondaryText : LOGIN_COLORS.controlText,
         }}
       >
@@ -1268,7 +1268,7 @@ export function LoginErrorText({ children, compact = false }: { children: ReactN
         top: compact ? undefined : ERROR_TEXT.y,
         width: compact ? undefined : ERROR_TEXT.width,
         height: compact ? undefined : ERROR_TEXT.height,
-        fontSize: compact ? 13 : ERROR_TEXT.fontSize,
+        fontSize: compact ? 'var(--text-13)' : ERROR_TEXT.fontSize,
         color: LOGIN_COLORS.errorFg,
       }}
     >

@@ -121,7 +121,7 @@ it('does not reopen a manually previewed clipboard invitation after cancellation
   await act(async () => h.view.model.closed());
   await appState('background'); await appState('active');
   expect(getChatInviteIntent()).toBeNull();
-  const fresh = `cindy://chat-invite/${'C'.repeat(43)}`;
+  const fresh = `aibert://chat-invite/${'C'.repeat(43)}`;
   h.clipboard.mockResolvedValue(fresh);
   await appState('background'); await appState('active');
   expect(getChatInviteIntent()?.link).toBe(fresh);

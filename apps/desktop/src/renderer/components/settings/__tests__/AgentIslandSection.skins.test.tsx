@@ -54,7 +54,7 @@ describe('AgentIslandSection character disclosure', () => {
     render(<AgentIslandSection />);
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
     expect(skinList()).toBeNull();
-    expect(toggle().textContent).toContain('settings.agentIsland.skins.cindy.name');
+    expect(toggle().textContent).toContain('AIbert');
 
     fireEvent.click(toggle());
     expect(toggle().getAttribute('aria-expanded')).toBe('true');

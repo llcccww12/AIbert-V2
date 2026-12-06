@@ -3,7 +3,7 @@ import { openFirstRunGuide, parkFirstRunGuide, getFirstRunGuideState } from '@/f
 
 import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
 import type { AuthState, DesktopLoginActionResult } from '@/lib/authService';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * AuthContext initialize 链 .catch 回归(implementation-plan Step 3b WHAT2 v6.3)。
@@ -58,6 +58,10 @@ import { AuthProvider, useAuth } from '../AuthContext';
 import { useLogin } from '@/hooks/useLogin';
 import { prefetchDeviceProviders, useDeviceProviders } from '@/hooks/useDeviceProviders';
 import { prefetchDeviceCapabilities, useAgentCapabilities } from '@/hooks/useAgentCapabilities';
+
+// Exercise the legacy account entry and local mode.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 function AuthProbe() {
   const { isInitializing, isAuthenticated, user, loginState } = useAuth();

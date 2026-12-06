@@ -299,7 +299,7 @@ for (const [label, providerId, home] of [['the ChatGPT login', 'openai', 'codexH
       f.writeLogin(f[home], f.jwt(exp));
       before = f.snapshot();
       await assert.rejects(f.bridge.getChatgptBridgeAuth(providerId),
-        /^Error: HOST_PROFILE_IN_USE_BY_DESKTOP: the ChatGPT sign-in has expired, and it is not renewed while a Cindy desktop app/);
+        /^Error: HOST_PROFILE_IN_USE_BY_DESKTOP: the ChatGPT sign-in has expired, and it is not renewed while an AIbert desktop app/);
       assert.deepEqual([f.counts.reconcile, f.counts.renew], [0, 0]);
       assert.deepEqual(f.snapshot(), before);
     }
@@ -580,7 +580,7 @@ test('while a desktop uses the profile, the xAI login is neither renewed nor sig
   writeLogin('xai-token-expiring', Date.now() + 60_000);
   before = f.snapshot();
   await assert.rejects(grok.getGrokAccessToken(),
-    /^Error: HOST_PROFILE_IN_USE_BY_DESKTOP: the SuperGrok sign-in has expired, and it is not renewed while a Cindy desktop app/);
+    /^Error: HOST_PROFILE_IN_USE_BY_DESKTOP: the SuperGrok sign-in has expired, and it is not renewed while an AIbert desktop app/);
   assert.deepEqual(f.outbound, []);
   assert.deepEqual(f.snapshot(), before);
   // Held, the upstream rejects a valid token: nothing renewed, signed out or unbound; the token is refused afterwards.
@@ -659,7 +659,7 @@ test('while a desktop uses the profile, the Xiaoyuzhou recipe reads no secret an
   const fetchImpl = async url => { sent.push(String(url)); return new Response(JSON.stringify({ success: false }), { status: 500 }); };
   const before = f.snapshot();
   await assert.rejects(withRecipeHost(secrets, () => requestXiaoyuzhouJson('/v1/profile', {}, fetchImpl)),
-    /^Error: HOST_PROFILE_IN_USE_BY_DESKTOP: this browser recipe sign-in, whose renewal replaces its refresh token, is not used while a Cindy desktop app/);
+    /^Error: HOST_PROFILE_IN_USE_BY_DESKTOP: this browser recipe sign-in, whose renewal replaces its refresh token, is not used while an AIbert desktop app/);
   assert.deepEqual(sent, [], 'no renewal and no request left');
   assert.deepEqual(f.snapshot(), before);
   assert.equal((await withRecipeHost(secrets, async () => readSecretJSON('spotify'))).access_token, 'sp-access');

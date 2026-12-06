@@ -13,7 +13,7 @@ dev_identities() { # 输出「指纹 名称」，只取 Apple Development / Deve
 resolve_signing_identity() {
   setopt localoptions nullglob
   local DATA="${PERSONAL_DATA_DIR:?}" UPD="${PERSONAL_STATE_DIR:?}"
-  local fp="" src="" ids c leaf tmp
+  local fp="" src="" ids c leaf tmp helper
   ids=$(dev_identities)
   if is_fp "${CINDY_REMOTE_CREDENTIALS_SIGNING_IDENTITY:-}"; then
     fp=$CINDY_REMOTE_CREDENTIALS_SIGNING_IDENTITY; src="环境变量"
@@ -24,7 +24,8 @@ resolve_signing_identity() {
   fi
   if [ -z "$fp" ]; then
     tmp=$(mktemp -d 2>/dev/null)
-    for helper in "$DATA"/remote-desktop/native-credentials/*/cindy-macos-remote-credentials; do
+    for helper in "$DATA"/remote-desktop/native-credentials/*/aibert-macos-remote-credentials \
+      "$DATA"/remote-desktop/native-credentials/*/cindy-macos-remote-credentials; do
       [ -f "$helper" ] && [ -n "$tmp" ] || continue
       rm -f "$tmp"/cert*
       codesign -d --extract-certificates="$tmp/cert" "$helper" >/dev/null 2>&1 || continue

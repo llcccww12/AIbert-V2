@@ -180,7 +180,7 @@ describe('代输入 requests the agent makes', () => {
     h.desktop.driver.windows = async () => { throw new Error('locked'); };
     const problem = await h.service.checkTarget({ app: 'Example' });
     expect(problem?.errorCode).toBe('SCREEN_LOCKED');
-    expect(problem!.message).toContain('Cindy\'s remote desktop');
+    expect(problem!.message).toContain('AIbert\'s remote desktop');
     expect(buildInputHandoffContinuation({ status: 'failed', reason: 'failure', steps: 0, failure: 'screen_locked' }))
       .toContain(problem!.message);
     expect(h.snapshots).toEqual([]);
@@ -361,7 +361,7 @@ describe('代输入 continuation for the agent', () => {
     expect(text).toContain('failure=screen_locked');
     expect(text).toContain('only after they confirm it is unlocked');
     // The owner is often away: say what still works from the phone.
-    expect(text).toContain('Cindy\'s remote desktop');
+    expect(text).toContain('AIbert\'s remote desktop');
     expect(text).toContain('not from the single-window view');
     expect(text).toContain('sudo -A');
   });

@@ -2241,12 +2241,12 @@ export function createRemoteAgentHost(deps: RemoteAgentHostDeps) {
   /** 转给组内电脑的打开载荷：已按受邀者复核过；来源换成那台上的供应商，带防转圈标记与受邀者的 relay 键。 */
   /**
    * 这台自己的托管 Skill：命令名 → SKILL.md 所在目录。列不出来时当作没有。受邀者只能看到、也只能复用 Cindy 内置的
-   * (`cindy:`)：提供者装的插件不对受邀者透露、也不被受邀者点名复制进它的任务。
+   * (`aibert:` 或旧版 `cindy:`)：提供者装的插件不对受邀者透露、也不被受邀者点名复制进它的任务。
    */
   async function ownManagedSkills(guest: boolean): Promise<Map<string, string>> {
     try {
       return new Map((await deps.managedSkills?.() ?? [])
-        .filter((skill) => !guest || skill.command.startsWith('cindy:'))
+        .filter((skill) => !guest || /^(?:aibert|cindy):/.test(skill.command))
         .map((skill) => [skill.command, skill.dir]));
     } catch (error) {
       deps.log?.warn('remote agent: managed skills unavailable', { error: String(error) });

@@ -661,6 +661,8 @@ function LocalPluginCatalogSource({
   const catalogOwnerKey = pluginCatalogOwnerKey(mode, dataOwnerId, dataOwnerGeneration, marketLocale)
     + (ALBERT_DESKTOP_BRAND ? `:${albertProfile?.id ?? 'signed-out'}` : '');
   const catalogMemory = usePluginCatalogMemory(catalogOwnerKey, 'local', ALBERT_DESKTOP_BRAND && albertProfile ? 'market' : 'installed');
+  const catalogAccount = JSON.stringify([contributionOwner, albertProfile?.id]);
+  const lastCatalogAccount = useRef<string | undefined>(undefined);
   const catalogMemoryRef = useRef(catalogMemory);
   catalogMemoryRef.current = catalogMemory;
   const [query, setQuery] = usePluginCatalogState(catalogMemory, 'query');
@@ -818,6 +820,10 @@ function LocalPluginCatalogSource({
   // 失败原因已经用提示告诉过用户;离开插件页后不再留着失败标记。
   useEffect(() => clearFailedPluginInstallProgress, []);
   useEffect(() => {
+    // Locale-only changes keep the current detail. The locale refresh waits for Main to
+    // acknowledge the new locale before requesting data for the new cache partition.
+    if (lastCatalogAccount.current === catalogAccount) return;
+    lastCatalogAccount.current = catalogAccount;
     setMarketDetail(null);
     marketBusyLockRef.current = null;
     setMarketBusy(null);
@@ -828,7 +834,7 @@ function LocalPluginCatalogSource({
     // The retained bucket may have missed installation changes off-route.
     // Show it immediately, but revalidate once through the existing reader.
     void refreshMarket();
-  }, [clearPluginCatalogScrollRestore, refreshMarket, catalogOwnerKey]);
+  }, [clearPluginCatalogScrollRestore, refreshMarket, catalogAccount]);
   const refreshMarketOnForeground = useCallback(async () => {
     await Promise.all([refreshMarket(true), foregroundDetailRefresh.current?.()]);
   }, [refreshMarket]);

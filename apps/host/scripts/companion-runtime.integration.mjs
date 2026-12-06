@@ -48,6 +48,7 @@ import { mergeCompanionsInto } from '../../desktop/src/main/companion-cloud/merg
 import { runDeviceLinkInvokeContext } from '../../desktop/src/main/device-link/invoke-context.ts';
 import { createHostMessageStore } from '../src/message-store.ts';
 import { createHostScheduler } from '../src/agent/scheduler.ts';
+import { PROJECT_AUTOMATION_REL_SEGMENTS } from '../../desktop/src/shared/projectAutomationPaths.ts';
 import { teammateWorkspaceDir } from '../../desktop/src/main/maker-ipc/botProjectMemory.ts';
 
 const until = async (check, reason) => {
@@ -1014,7 +1015,7 @@ test('starts a handed-over companion with its canonical task and fences a move o
     const { canonical_session_id: taskId } = profileRow(id) ?? {};
     const task = opened.db.prepare('SELECT status, source FROM sessions WHERE id=?');
     const dir = teammateWorkspaceDir(ownerScopedUserDataPath(), id);
-    const definitionPath = path.join(dir, '.cindy', 'automations', 'schedules.json');
+    const definitionPath = path.join(dir, ...PROJECT_AUTOMATION_REL_SEGMENTS);
     const schedule = (await engine.list()).find(row => row.workingDir === dir && row.projectConfigId === automation.id);
     assert.ok(taskId && schedule, 'installed fixture needs its original task and project schedule');
     await lstat(definitionPath);

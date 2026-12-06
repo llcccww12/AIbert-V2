@@ -167,7 +167,7 @@ interface ShowSessionEventPayload {
 }
 
 /**
- * Toast 文案分两层：title 同时标识 Cindy 与任务，body 放结构化终态。
+ * Toast 文案分两层：title 同时标识 AIbert 与任务，body 放结构化终态。
  * 不能只依赖 Windows AUMID / macOS bundle 元数据标识来源：不同系统和通知中心
  * 展示的 app 元数据并不一致，只显示任务名时容易被误认成同名插件主动发出的通知。
  */
@@ -597,7 +597,7 @@ export function initNotificationService(deps: NotificationServiceDeps): void {
   ipcMain.handle(
     'notification:show-session-event',
     async (event, payload: ShowSessionEventPayload): Promise<void> => {
-      // 这条 handler 的 channels / markAttention 全由 renderer 自报,先验来源:只认 Cindy
+      // 这条 handler 的 channels / markAttention 全由 renderer 自报,先验来源:只认 AIbert
       // 自有顶层 renderer(插件 webview 等其它 webContents 一律 PERMISSION_DENIED)。
       assertTrustedAppRendererEvent(event);
       // renderer payload 不可信:mobile 通道会把 title/kind 送出本机(经 relay/APNs),
@@ -950,10 +950,10 @@ function showDesktopToast(safeTitle: string, kind: SessionEventKind, onClick: ()
 
   const avatar = avatarJpeg ? nativeImage.createFromBuffer(Buffer.from(avatarJpeg, 'base64')) : undefined;
   const notif = new Notification({
-    title: teammate && safeTitle.trim().toLowerCase() === 'cindy'
+    title: teammate && safeTitle.trim().toLowerCase() === CLIENT_NOTIFICATION_NAME.toLowerCase()
       ? CLIENT_NOTIFICATION_NAME : `${CLIENT_NOTIFICATION_NAME} · ${safeTitle}`,
     body,
-    // Without a session there is no island state change, so no Cindy sound will play.
+    // Without a session there is no island state change, so no AIbert sound will play.
     silent: !keepSystemSound && shouldSilenceTaskNotification(kind),
     ...(avatar && !avatar.isEmpty() ? { icon: avatar } : devNotificationIcon ? { icon: devNotificationIcon } : {}),
   });

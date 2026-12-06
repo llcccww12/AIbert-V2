@@ -1,6 +1,6 @@
 import { GHOST_MCP_SERVER_NAME } from '../../shared/ghost.js';
 import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
-import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { createProjectToolCallbacks } from './projectToolCallbacks.js';
 import { resolveAutomaticProjectIcon } from '../projectAutomaticIcon.desktop.js';
 import { readSubscriptionSessionAccount, readSubscriptionUsage } from '../subscription-accounts/runtime.js';
@@ -1079,14 +1079,14 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           return {
             ok: false,
             errorCode: 'SKILL_DISABLED',
-            message: 'Cindy Learn is disabled in Local Skills.',
+            message: `${BRAND_NAME} Learn is disabled in Local Skills.`,
           };
         }
         if (!getLearnController()) {
           return {
             ok: false,
             errorCode: 'HOST_NOT_READY',
-            message: 'Cindy Learn is not ready yet.',
+            message: `${BRAND_NAME} Learn is not ready yet.`,
           };
         }
         const sessionInstanceId = context.sessionInstanceId;
@@ -1097,7 +1097,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           return {
             ok: false,
             errorCode: 'USER_REQUEST_REQUIRED',
-            message: 'Cindy Learn is not authorized for this task instance.',
+            message: `${BRAND_NAME} Learn is not authorized for this task instance.`,
           };
         }
         const authorization = await consumeLearnInvocationGrant(request, sessionInstanceId);
@@ -1117,7 +1117,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
             return {
               ok: false,
               errorCode: 'SKILL_DISABLED',
-              message: 'Cindy Learn is disabled in Local Skills.',
+              message: `${BRAND_NAME} Learn is disabled in Local Skills.`,
             };
           }
           const controller = getLearnController();
@@ -1125,7 +1125,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
             return {
               ok: false,
               errorCode: 'HOST_NOT_READY',
-              message: 'Cindy Learn is not ready yet.',
+              message: `${BRAND_NAME} Learn is not ready yet.`,
             };
           }
           if (!deps.isCurrentLocalSessionInstance?.(
@@ -1135,7 +1135,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
             return {
               ok: false,
               errorCode: 'USER_REQUEST_REQUIRED',
-              message: 'Cindy Learn is not authorized for this task instance.',
+              message: `${BRAND_NAME} Learn is not authorized for this task instance.`,
             };
           }
           const { runId } = await controller.startLearn({
@@ -1156,7 +1156,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           return {
             ok: false,
             errorCode,
-            message: err instanceof Error ? err.message : 'Failed to start Cindy Learn.',
+            message: err instanceof Error ? err.message : `Failed to start ${BRAND_NAME} Learn.`,
           };
         }
       },
@@ -1742,12 +1742,12 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           const result = await runtime.switchHome(teammateId, targetDeviceId, whenBusy ? { whenBusy } : undefined);
           if (result.ok) return { ok: true, teammateId, homeDeviceId: targetDeviceId };
           if (result.code === 'FAILED' && result.handOverFailure === 'HOME_NOT_READY') {
-            return { ok: false, errorCode: result.handOverFailure, message: 'The buddy is not ready to move on its main computer. Open Cindy on that computer and check the buddy in the companions list. Retry the move once the original chat accepts messages.' };
+            return { ok: false, errorCode: result.handOverFailure, message: `The buddy is not ready to move on its main computer. Open ${BRAND_NAME} on that computer and check the buddy in the companions list. Retry the move once the original chat accepts messages.` };
           }
           if (result.code === 'SKILL_TARGET_OUTDATED') {
             const skill = result.oversizedSkill;
             const reason = skill ? `Skill "${skill.slug}" has a ${skill.bodyBytes}-byte body, above the target's 64 KiB limit.` : "A skill exceeds the target's 64 KiB limit.";
-            return { ok: false, errorCode: result.code, message: `${reason} The buddy is still on its original computer. Update Cindy on the target computer and retry.` };
+            return { ok: false, errorCode: result.code, message: `${reason} The buddy is still on its original computer. Update ${BRAND_NAME} on the target computer and retry.` };
           }
           return { ok: false, errorCode: result.code, message: `The buddy did not move (${result.code})` };
         },

@@ -6,6 +6,7 @@
  * 单次上限、频控令牌桶、配额硬顶、撤回幂等、不进产物账)。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -929,7 +930,7 @@ describe('目录空清单 = 能力暂不可用', () => {
   // 账号切换期间网关能力暂时为否:仍按临时状态回复,不能误判为未登录。
   // 首次登录凭证还在下发(key 未写入)或同步暂时失败(同账号可重试)同理。
   it.each([
-    [false, false, false, 'NO_CANDIDATE', 'Cindy 模型服务未登录'],
+    [false, false, false, 'NO_CANDIDATE', `${BRAND_NAME} 模型服务未登录`],
     [true, false, false, undefined, '模型目录暂时取不到'],
     [false, true, false, undefined, '模型目录暂时取不到'],
     [false, false, true, undefined, '模型目录暂时取不到'],

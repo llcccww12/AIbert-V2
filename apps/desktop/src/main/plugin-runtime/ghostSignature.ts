@@ -10,6 +10,7 @@
  * key 命中且审核签名有效才叫“该准确版本已审核”。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import crypto from 'node:crypto';
 
 import JSZip from 'jszip';
@@ -374,7 +375,7 @@ export async function verifyGhostZipSignatures(
       } catch {
         reviewed = false;
       }
-      if (!reviewed) return { ok: false, reason: 'Cindy 审核签名验证失败，包可能已被修改' };
+      if (!reviewed) return { ok: false, reason: `${BRAND_NAME} 审核签名验证失败，包可能已被修改` };
       reviewerName = trustedReviewer.name;
     }
   }

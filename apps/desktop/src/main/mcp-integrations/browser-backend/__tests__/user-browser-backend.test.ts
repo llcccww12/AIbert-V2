@@ -12,6 +12,7 @@
  * - tier:unit(假桥接);实测耗时 < 1 秒。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -206,7 +207,7 @@ describe('UserBrowserBackend · 标签页与寻址', () => {
 
     const result = await call(backend(fake.control), { action: 'tabs' });
 
-    expect(result.message).toMatch(/更新.*Cindy.*扩展.*重试 tabs/);
+    expect(result.message).toMatch(new RegExp(`更新.*${BRAND_NAME}.*扩展.*重试 tabs`));
     expect(result.message).not.toMatch(/read|open/);
   });
 
@@ -1058,7 +1059,7 @@ describe('UserBrowserBackend · 读取与动作', () => {
       const b = backend(fake.control);
       await call(b, { action: 'tabs' });
       const refused = await call(b, { action: 'pdf', targetId: 't1' });
-      expect(refused).toMatchObject({ ok: false, message: expect.stringContaining('Cindy 专用浏览器') });
+      expect(refused).toMatchObject({ ok: false, message: expect.stringContaining(`${BRAND_NAME} 专用浏览器`) });
       expect(refused.message).not.toContain('开启」');
     }
   });

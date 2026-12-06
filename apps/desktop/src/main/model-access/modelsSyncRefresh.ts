@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   isAIbertAutoModelId,
   MODEL_ACCESS_CATALOG_V5_SCHEMA_VERSION,
@@ -79,7 +80,7 @@ export function withModelsSyncOverallDeadline<T>(
   let timeout: ReturnType<typeof setTimeout> | null = null;
   const deadline = new Promise<never>((_, reject) => {
     timeout = setTimeout(
-      () => reject(new Error(`Cindy AI model list refresh timed out after ${timeoutMs}ms`)),
+      () => reject(new Error(`${BRAND_NAME} AI model list refresh timed out after ${timeoutMs}ms`)),
       timeoutMs,
     );
     timeout.unref?.();

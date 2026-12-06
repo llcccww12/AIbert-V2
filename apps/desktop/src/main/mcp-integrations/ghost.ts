@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { EvaluationError } from '../evaluations/errors.js';
 import { getPluginToolUi } from '@aibert/plugin-protocol';
 
@@ -773,7 +774,7 @@ async function getForgeSessionFsGate(
 /** 意识显示名(确认卡标题用;查不到回落 id)。 */
 function ghostDisplayName(ghostId: string): string {
   if (ghostId === CINDY_FORGE_GRANT_ID) return 'Forge';
-  if (ghostId === CINDY_SESSION_FS_GRANT_ID) return 'Cindy';
+  if (ghostId === CINDY_SESSION_FS_GRANT_ID) return BRAND_NAME;
   const g = findInstalledGhostByInstanceId(getGhostManager().list(), ghostId);
   return g?.manifest.name ?? ghostId;
 }
@@ -796,7 +797,7 @@ function isInsideSessionWorkdir(targetAbs: string, workdirAbs: string | null): b
  * 超时后卡片已撤下，用户回到电脑也点不到旧卡，只能等用户就位后由 Agent 重新发起。
  */
 const DESKTOP_ONLY_CONFIRM_TIMEOUT_FACTS =
-  'Cindy 在运行它的那台电脑上弹出了确认卡，时限内没有人确认，本次调用已取消，那张卡也已撤下。这不是用户拒绝。'
+  `${BRAND_NAME} 在运行它的那台电脑上弹出了确认卡，时限内没有人确认，本次调用已取消，那张卡也已撤下。这不是用户拒绝。`
   + '这类确认目前只能在那台电脑上处理，手机和 IM 里都无法确认。不要自动重试；请告诉用户这一步需要在那台电脑上点允许，'
   + '等用户表示已在电脑旁后再重新调用一次（会弹出新的确认卡）';
 const GRANT_CONFIRM_TIMEOUT_MESSAGE =
@@ -914,7 +915,7 @@ async function requestGrantConfirm(params: {
       decision.reason === 'timeout'
         ? GRANT_CONFIRM_TIMEOUT_MESSAGE
         : decision.reason === 'session_closed' || decision.reason === 'session_aborted'
-          ? `Cindy 已取消本次过户请求（${decision.reason}），并非用户手动拒绝。`
+          ? `${BRAND_NAME} 已取消本次过户请求（${decision.reason}），并非用户手动拒绝。`
           : '用户拒绝了本次过户请求,不要重试;如确有需要请先与用户沟通',
   };
 }
@@ -991,7 +992,7 @@ async function requestMediaPathRevealConfirm(params: {
   }
   const decision = await bridge.request(params.sessionId, {
     ghostId: 'cindy-media',
-    ghostName: 'Cindy Media',
+    ghostName: `${BRAND_NAME} Media`,
     lane: 'reveal_path',
     items: [
       {
@@ -1013,7 +1014,7 @@ async function requestMediaPathRevealConfirm(params: {
     errorCode: 'LOCAL_PATH_REVEAL_DENIED',
     message:
       decision.reason === 'session_closed' || decision.reason === 'session_aborted'
-        ? `Cindy 已取消本机路径确认（${decision.reason}），并非用户手动拒绝。`
+        ? `${BRAND_NAME} 已取消本机路径确认（${decision.reason}），并非用户手动拒绝。`
         : '用户未允许把本机路径返回给 Agent，不要重试',
   };
 }
@@ -1836,7 +1837,7 @@ type StartupGhostCatalog = {
 const startupCatalogs = new WeakMap<object, StartupGhostCatalog>();
 
 const PAGE_CONTROL_TOOL_MESSAGE =
-  '这个插件工具已由 Cindy 的 browser 工具取代:读取或操作用户自己的浏览器,请用 aibert_browser 的 browser 工具,浏览器目标选「我的浏览器」(user-browser)。';
+  `这个插件工具已由 ${BRAND_NAME} 的 browser 工具取代:读取或操作用户自己的浏览器,请用 aibert_browser 的 browser 工具,浏览器目标选「我的浏览器」(user-browser)。`;
 
 
 function ghostRecall(ghost: InstalledGhost): string | undefined {
@@ -2027,22 +2028,22 @@ function getCindyGhostsMcpDeps(
     },
   });
   const BUILTIN_MCP_SERVER_HINTS = new Map<string, string>([
-    ['cindy', 'Built-in MCP server `cindy` is the plugin gateway itself (ghost_list / ghost_info / ghost_call), not an installed plugin. For Cindy host controls (worktree, session title, send_to_session), call built-in MCP server `aibert_helper` directly instead of ghost_info / ghost_market_search.'],
-    ['cindy-helper', 'Built-in MCP server `aibert_helper` is a Cindy host toolset, not an installed plugin. Call `aibert_helper` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-scheduler', 'Built-in MCP server `aibert_scheduler` is a Cindy host toolset, not an installed plugin. Call `aibert_scheduler` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-memory', 'Built-in MCP server `aibert_memory` is a Cindy host toolset, not an installed plugin. Call `aibert_memory` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-browser', 'Built-in MCP server `aibert_browser` is a Cindy host toolset, not an installed plugin. Call `aibert_browser` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-computer', 'Built-in MCP server `aibert_computer` is a Cindy host toolset, not an installed plugin. Call `aibert_computer` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-ssh', 'Built-in MCP server `aibert_ssh` is a Cindy host toolset, not an installed plugin. Call `aibert_ssh` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-orca', 'Built-in MCP server `aibert_orca` is a Cindy host toolset, not an installed plugin. Call `aibert_orca` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-docs', 'Built-in MCP server `aibert_docs` is a Cindy host toolset, not an installed plugin. Call `aibert_docs` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-wechat', 'Built-in MCP server `aibert_wechat` is a Cindy host toolset, not an installed plugin. Call `aibert_wechat` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-slack', 'Built-in MCP server `aibert_slack` is a Cindy host toolset, not an installed plugin. Call `aibert_slack` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-discord', 'Built-in MCP server `aibert_discord` is a Cindy host toolset, not an installed plugin. Call `aibert_discord` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-feishu-bot', 'Built-in MCP server `aibert_feishu_bot` is a Cindy host toolset, not an installed plugin. Call `aibert_feishu_bot` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-group-history', 'Built-in MCP server `aibert_group_history` is a Cindy host toolset, not an installed plugin. Call `aibert_group_history` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-imessage', 'Built-in MCP server `aibert_imessage` is a Cindy host toolset, not an installed plugin. Call `aibert_imessage` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-telegram-bot', 'Built-in MCP server `aibert_telegram_bot` is a Cindy host toolset, not an installed plugin. Call `aibert_telegram_bot` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy', `Built-in MCP server \`cindy\` is the plugin gateway itself (ghost_list / ghost_info / ghost_call), not an installed plugin. For ${BRAND_NAME} host controls (worktree, session title, send_to_session), call built-in MCP server \`aibert_helper\` directly instead of ghost_info / ghost_market_search.`],
+    ['cindy-helper', `Built-in MCP server \`aibert_helper\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_helper\` \`list_tools\` / \`call_tool\` directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-scheduler', `Built-in MCP server \`aibert_scheduler\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_scheduler\` \`list_tools\` / \`call_tool\` directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-memory', `Built-in MCP server \`aibert_memory\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_memory\` \`list_tools\` / \`call_tool\` directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-browser', `Built-in MCP server \`aibert_browser\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_browser\` \`list_tools\` / \`call_tool\` directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-computer', `Built-in MCP server \`aibert_computer\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_computer\` \`list_tools\` / \`call_tool\` directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-ssh', `Built-in MCP server \`aibert_ssh\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_ssh\` \`list_tools\` / \`call_tool\` directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-orca', `Built-in MCP server \`aibert_orca\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_orca\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-docs', `Built-in MCP server \`aibert_docs\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_docs\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-wechat', `Built-in MCP server \`aibert_wechat\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_wechat\` \`list_tools\` / \`call_tool\` directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-slack', `Built-in MCP server \`aibert_slack\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_slack\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-discord', `Built-in MCP server \`aibert_discord\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_discord\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-feishu-bot', `Built-in MCP server \`aibert_feishu_bot\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_feishu_bot\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-group-history', `Built-in MCP server \`aibert_group_history\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_group_history\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-imessage', `Built-in MCP server \`aibert_imessage\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_imessage\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
+    ['cindy-telegram-bot', `Built-in MCP server \`aibert_telegram_bot\` is a ${BRAND_NAME} host toolset, not an installed plugin. Call \`aibert_telegram_bot\` tools directly instead of ghost_info / ghost_call / ghost_market_search.`],
   ]);
   async function visibilityFailure(
     failure: Extract<ReturnType<typeof classifyGhostVisibility>, { ok: false }>,
@@ -3025,7 +3026,7 @@ function getCindyGhostsMcpDeps(
           return {
             ok: false,
             errorCode: 'INVALID_INPUT',
-            message: request.withUi ? `交互页面要求 minHostVersion >= ${PLUGIN_UI_MIN_AIBERT_VERSION}` : 'minHostVersion 必须是插件实际依赖的首个 Cindy 正式版本（major.minor.patch）',
+            message: request.withUi ? `交互页面要求 minHostVersion >= ${PLUGIN_UI_MIN_AIBERT_VERSION}` : `minHostVersion 必须是插件实际依赖的首个 ${BRAND_NAME} 正式版本（major.minor.patch）`,
           };
         }
         const currentCindyVersion = hostDeps.getAppVersion?.().trim();
@@ -3044,7 +3045,7 @@ function getCindyGhostsMcpDeps(
             ok: false,
             errorCode: 'INVALID_INPUT',
             message:
-              '当前是未发布或预发布 Cindy 构建，请明确填写 minHostVersion（插件实际依赖的首个 Cindy 正式版本）',
+              `当前是未发布或预发布 ${BRAND_NAME} 构建，请明确填写 minHostVersion（插件实际依赖的首个 ${BRAND_NAME} 正式版本）`,
           };
         }
         const access = await authorizeForgeOutsideWorkdir({

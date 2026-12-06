@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { describe, expect, it, vi } from 'vitest';
 import type { XdGatewayModelInfo } from '../../maker-host/active-catalog.js';
 import { resolveSilentGatewaySwitchTarget } from '../../maker-ipc/silentGatewaySwitch.js';
@@ -306,7 +307,7 @@ describe('waitForModelsSyncRefresh', () => {
       });
       const bounded = withModelsSyncOverallDeadline(operation, 25);
       const rejection = expect(bounded).rejects.toThrow(
-        'Cindy AI model list refresh timed out after 25ms',
+        `${BRAND_NAME} AI model list refresh timed out after 25ms`,
       );
 
       await vi.advanceTimersByTimeAsync(25);

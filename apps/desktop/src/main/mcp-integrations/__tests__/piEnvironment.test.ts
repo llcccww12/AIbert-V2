@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -1367,7 +1368,7 @@ describe('piEnvironment per-session identity', () => {
       result?: { isError?: boolean; content?: { text?: string }[] };
     };
     expect(result.result?.isError).toBe(true);
-    expect(result.result?.content?.[0]?.text).toContain('verified Cindy session');
+    expect(result.result?.content?.[0]?.text).toContain(`verified ${BRAND_NAME} session`);
   });
 
   it('registers the worker bridge before the Pi session role is available', async () => {

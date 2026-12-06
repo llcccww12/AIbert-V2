@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { MobilePluginPreview, type MobilePreviewReader } from './mobilePreview.js';
 import { createHash, randomUUID } from 'node:crypto';
 import {
@@ -678,7 +679,7 @@ export class MobilePluginPages {
           if (!this.deps.management)
             throw new RemoteResourceRegistryError(
               'UNSUPPORTED_CAPABILITY',
-              'Update Cindy on the target computer',
+              `Update ${BRAND_NAME} on the target computer`,
             );
           return this.deps.management.invoke(context.controllerDeviceId, request);
         }

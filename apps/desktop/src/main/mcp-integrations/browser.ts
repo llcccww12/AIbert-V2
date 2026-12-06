@@ -1,4 +1,5 @@
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fs from 'node:fs';
 import os from 'node:os';
 import nodePath from 'node:path';
@@ -437,7 +438,7 @@ async function stopExternalRuntimeIfUsed(): Promise<void> {
     if (isRealProfileError(err) && err.code === 'STOP_FAILED' && (await managedPortHeldByAnotherCindy())) {
       throw new RealProfileError(
         'FOREIGN_AGENT_BROWSER',
-        'Another Cindy is using the agent browser port, so copied logins cannot be changed now.',
+        `Another ${BRAND_NAME} is using the agent browser port, so copied logins cannot be changed now.`,
       );
     }
     throw err;

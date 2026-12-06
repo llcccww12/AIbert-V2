@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -394,7 +395,7 @@ describe('collab send outcome semantics', () => {
         pluginRegistry: { isEnabled: () => true, getPlugins: () => [] } as never, invokeRemote: vi.fn() });
       const tools = (mockState.capturedProvidersConfig!.xdtHelper as XdtHelperMcpDeps).teammateHome!;
       const result = await tools.move({ callerSessionId: 'task', teammateId: 'bot', targetDeviceId: 'laptop' });
-      expect(result).toMatchObject({ ok: false, errorCode: 'SKILL_TARGET_OUTDATED', message: expect.stringMatching(/research-paper-writing.*71560.*Update Cindy/) });
+      expect(result).toMatchObject({ ok: false, errorCode: 'SKILL_TARGET_OUTDATED', message: expect.stringMatching(new RegExp(`research-paper-writing.*71560.*Update ${BRAND_NAME}`)) });
       // #12842: a new home supplies the detail; an older home only reports FAILED.
       switchHome.mockResolvedValueOnce({ ok: false, code: 'FAILED', handOverFailure: 'HOME_NOT_READY' });
       const move = () => tools.move({ callerSessionId: 'task', teammateId: 'bot', targetDeviceId: 'laptop' });
@@ -628,7 +629,7 @@ describe('collab send outcome semantics', () => {
     })).resolves.toEqual({
       ok: false,
       errorCode: 'SKILL_DISABLED',
-      message: 'Cindy Learn is disabled in Local Skills.',
+      message: `${BRAND_NAME} Learn is disabled in Local Skills.`,
     });
   });
 
@@ -722,7 +723,7 @@ describe('collab send outcome semantics', () => {
     })).resolves.toEqual({
       ok: false,
       errorCode: 'USER_REQUEST_REQUIRED',
-      message: 'Cindy Learn is not authorized for this task instance.',
+      message: `${BRAND_NAME} Learn is not authorized for this task instance.`,
     });
     expect(isCurrentLocalSessionInstance).toHaveBeenNthCalledWith(
       2,

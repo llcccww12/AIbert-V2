@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { getPluginToolUi, pluginHasToolUi } from '@aibert/plugin-protocol';
 import { MCP_APPS_MAX_BYTES } from '../mcp-apps/protocol.js';
 import { findFeatureRetirement } from '../../shared/featureRetirements.js';
@@ -447,7 +448,7 @@ export const RENAME_RETRY_EXHAUSTED_HINT = '文件可能被安全软件或其它
 
 const STARTUP_UNINSTALL_CLEANUP_PENDING = {
   code: 'uninstall-startup-cleanup-pending',
-  reason: '上次卸载尚未完成。Cindy 会在下次启动时继续清理，清理完成后可重新安装',
+  reason: `上次卸载尚未完成。${BRAND_NAME} 会在下次启动时继续清理，清理完成后可重新安装`,
 } as const;
 
 /** install / update 的失败分类 —— IPC 层据此映射错误码。 */

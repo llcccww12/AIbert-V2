@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { cloudQuotaOwnerKey, noteQuotaCredentialStatus, setQuotaCredentialStatusReader } from './quotaCredentialState.js';
 import { createByokCache } from './byokCache.js';
 import { byokSnapshotSecretIo } from '../secrets/providerSecretStore.js';
@@ -479,7 +480,7 @@ export function noteModelAccessAgentBinariesReady(): void {
  */
 export async function refreshXdGatewayModels(): Promise<void> {
   if (!getAppCapabilities().canUseCindyGateway) {
-    throwIpcError('PERMISSION_DENIED', 'Cindy AI requires a Cindy account.');
+    throwIpcError('PERMISSION_DENIED', `${BRAND_NAME} AI requires a ${BRAND_NAME} account.`);
   }
   // Capture the call boundary before credential recovery can schedule a request. A flight that
   // already existed here may have read entitlement before a just-completed payment; explicit
@@ -508,11 +509,11 @@ export async function refreshXdGatewayModels(): Promise<void> {
     case 'succeeded':
       return;
     case 'not-started':
-      throwIpcError('MODEL_ACCESS_FAILED', 'Cindy AI model list refresh did not start.');
+      throwIpcError('MODEL_ACCESS_FAILED', `${BRAND_NAME} AI model list refresh did not start.`);
     case 'account-changed':
-      throwIpcError('MODEL_ACCESS_FAILED', 'Cindy AI account changed during model list refresh.');
+      throwIpcError('MODEL_ACCESS_FAILED', `${BRAND_NAME} AI account changed during model list refresh.`);
     case 'failed':
-      throwIpcError('MODEL_ACCESS_FAILED', 'Cindy AI model list refresh failed.');
+      throwIpcError('MODEL_ACCESS_FAILED', `${BRAND_NAME} AI model list refresh failed.`);
   }
 }
 
@@ -635,13 +636,13 @@ export function initModelAccess(): void {
 
   const retry = async (): Promise<ModelAccessStatus> => {
     if (!getAppCapabilities().canUseCindyGateway) {
-      throwIpcError('PERMISSION_DENIED', 'Cindy AI requires a Cindy account.');
+      throwIpcError('PERMISSION_DENIED', `${BRAND_NAME} AI requires a ${BRAND_NAME} account.`);
     }
     return statusWithAccountTier(await sync.retry());
   };
   const rotate = async (): Promise<ModelAccessStatus> => {
     if (!getAppCapabilities().canUseCindyGateway) {
-      throwIpcError('PERMISSION_DENIED', 'Cindy AI requires a Cindy account.');
+      throwIpcError('PERMISSION_DENIED', `${BRAND_NAME} AI requires a ${BRAND_NAME} account.`);
     }
     try {
       return statusWithAccountTier(await sync.rotate());

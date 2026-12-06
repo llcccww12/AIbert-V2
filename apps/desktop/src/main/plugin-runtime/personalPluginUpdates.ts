@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fs from 'node:fs';
 import path from 'node:path';
 import { compareAIbertVersions } from '@aibert/plugin-protocol';
@@ -46,7 +47,7 @@ export async function applyPersonalPluginUpdates(directory: string, deps: Person
     if (!deps.isCurrent()) throw new Error('Personal plugin owner changed');
     const target = deps.findLocal(entry.id);
     if (!target || target.namespace !== 'local' || target.namespaceState !== 'confirmed' || target.approval.state !== 'approved') {
-      results.push({ id: entry.id, state: 'deferred', reason: 'No approved, confirmed local installation; install through Cindy first' }); continue;
+      results.push({ id: entry.id, state: 'deferred', reason: `No approved, confirmed local installation; install through ${BRAND_NAME} first` }); continue;
     }
     const order = compareAIbertVersions(entry.version, target.manifest.version);
     if (order === null || order < 0) {

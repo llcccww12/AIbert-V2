@@ -4,6 +4,7 @@
  * 回调取自生产 index.ts 源码(同 ghostLocalFileIpc 的抽取方式)。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fs from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -58,7 +59,7 @@ describe('ghosts:errand-prefs (plugin model & tasks)', () => {
     let models = [remote, 'cat:xd:codex:local-model'];
     const resolver = createAuxiliaryModelChainResolver({ readAuxiliaryModelSettings: () => ({ models }) });
     const deps = { readPluginTaskConfig: () => ({}), getEffectiveAuxiliaryModelLabel: resolver.getEffectiveAuxiliaryModelLabel };
-    expect(read(deps, 'writer')).toMatchObject({ auxiliaryModelLabel: 'local-model · Cindy AI' });
+    expect(read(deps, 'writer')).toMatchObject({ auxiliaryModelLabel: `local-model · ${BRAND_NAME} AI` });
     models = [remote];
     expect(read(deps, 'writer')).toMatchObject({ auxiliaryModelLabel: null });
   });

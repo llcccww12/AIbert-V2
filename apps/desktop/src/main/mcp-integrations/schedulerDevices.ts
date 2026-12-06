@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { DeviceLinkError, type InvokeResultPayload } from '@aibert/device-link';
 import type { MobileAgentCapabilities } from '@aibert/maker-shared/agent-capabilities';
 import { parseScheduleUnsupportedReason } from '@aibert/maker-shared/schedule-errors';
@@ -202,7 +203,7 @@ export function createSchedulerRemoteDeps(deps: {
           if (!receiver.ok) return failure(receiver.error.code, receiver.error.message, deps.translate);
           if (receiver.result !== 'cloud' && receiver.result !== 'local') {
             return { ok: false, code: 'INVALID_PARAMS', message: receiver.result === 'signed-out'
-              ? '目标电脑需要登录 Cindy 账号才能配置 Webhook' : '目标电脑没有可用的 Webhook 接收服务' };
+              ? `目标电脑需要登录 ${BRAND_NAME} 账号才能配置 Webhook` : '目标电脑没有可用的 Webhook 接收服务' };
           }
         }
         operationStarted = true;

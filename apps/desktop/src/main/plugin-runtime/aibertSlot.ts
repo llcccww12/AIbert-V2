@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { isStrictBase64Chars, parseBase64DataUrl } from '@aibert/maker-shared';
 import type { PluginMediaRequestContext } from '../model-access/pluginMediaRequest.js';
 import { EvaluationError } from '../evaluations/errors.js';
@@ -512,7 +513,7 @@ const CATEGORY_LABEL: Record<CindyKindInfo['category'], string> = { image: '图�
 
 /** 模型服务凭证暂时取不到(账号切换 / 下发中 / 同步暂时失败)时给插件的统一文案。 */
 const MODEL_ACCESS_TRANSIENT_MESSAGE =
-  'Cindy 模型服务正在准备凭证(账号切换、登录后下发或同步暂时失败),这是主机侧临时状态,' +
+  `${BRAND_NAME} 模型服务正在准备凭证(账号切换、登录后下发或同步暂时失败),这是主机侧临时状态,` +
   '不是本插件的问题;请如实告知用户稍后再试,不要频繁重试。';
 
 /**
@@ -623,7 +624,7 @@ export class GhostCindySlot {
         && current?.instanceKey === ghost?.instanceKey && current?.dir === ghost?.dir
         && ghostCindyModelActionApproved(current, 'media_request');
     };
-    const forbidden = { ok: false as const, errorCode: 'PERMISSION_DENIED', message: '插件或账号未获准直接调用 Cindy AI 媒体能力' };
+    const forbidden = { ok: false as const, errorCode: 'PERMISSION_DENIED', message: `插件或账号未获准直接调用 ${BRAND_NAME} AI 媒体能力` };
     if (!isCurrent()) return forbidden;
     if (!this.deps.dispatchMediaRequest) return { ok: false, errorCode: 'UNAVAILABLE', message: '宿主不支持媒体直调' };
 
@@ -824,7 +825,7 @@ export class GhostCindySlot {
         });
         return {
           ok: false,
-          message: 'Cindy AI 搜索失败，请稍后再试',
+          message: `${BRAND_NAME} AI 搜索失败，请稍后再试`,
           errorCode: 'INTERNAL',
         };
       }
@@ -939,7 +940,7 @@ export class GhostCindySlot {
       return { ok: false, message: '意识不在可用状态' };
     }
     if (!ghost.manifest.cindy) {
-      return { ok: false, message: '本意识未声明 cindy 能力,无权请 Cindy 代办' };
+      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
     }
     // 能力粒度资格审:详单里没申请的动作点不了(缺详单 = 零能力,提示作者补声明)。
     const declaredActions: readonly string[] = ghost.manifest.cindy?.[info.category] ?? [];
@@ -969,8 +970,8 @@ export class GhostCindySlot {
         return {
           ok: false,
           message:
-            `当前没有可用的${category}模型：Cindy 模型服务未登录，其他已连接的供应商也没有可用的${category}模型。` +
-            `请如实告知用户：登录 Cindy，或在设置中连接或启用支持${category}的模型后再试。`,
+            `当前没有可用的${category}模型：${BRAND_NAME} 模型服务未登录，其他已连接的供应商也没有可用的${category}模型。` +
+            `请如实告知用户：登录 ${BRAND_NAME}，或在设置中连接或启用支持${category}的模型后再试。`,
           errorCode: 'NO_CANDIDATE',
         };
       }
@@ -1392,7 +1393,7 @@ export class GhostCindySlot {
       return { ok: false, message: '意识不在可用状态' };
     }
     if (!ghost.manifest.cindy) {
-      return { ok: false, message: '本意识未声明 cindy 能力,无权请 Cindy 代办' };
+      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
     }
     const declared: readonly string[] = ghost.manifest.cindy?.media ?? [];
     if (!declared.includes('deposit')) {
@@ -1425,7 +1426,7 @@ export class GhostCindySlot {
     if (!ghost.manifest.cindy) {
       return {
         ok: false,
-        message: '本意识未声明 cindy 能力，无权请 Cindy 搜索',
+        message: `本意识未声明 cindy 能力，无权请 ${BRAND_NAME} 搜索`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -1504,7 +1505,7 @@ export class GhostCindySlot {
     if (!searchWeb) {
       return {
         ok: false,
-        message: '主机当前不支持 Cindy AI 搜索(能力未接线)',
+        message: `主机当前不支持 ${BRAND_NAME} AI 搜索(能力未接线)`,
         errorCode: 'NOT_CONFIGURED',
       };
     }
@@ -1546,7 +1547,7 @@ export class GhostCindySlot {
       ) {
         return {
           ok: false,
-          message: 'Cindy AI 搜索只允许由当前插件真实在途的工具调用触发',
+          message: `${BRAND_NAME} AI 搜索只允许由当前插件真实在途的工具调用触发`,
           errorCode: 'PERMISSION_DENIED',
         };
       }
@@ -1649,7 +1650,7 @@ export class GhostCindySlot {
     if (!ghost.manifest.cindy) {
       return {
         ok: false,
-        message: '本意识未声明 cindy 能力,无权请 Cindy 代办',
+        message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -1837,7 +1838,7 @@ export class GhostCindySlot {
     if (!ghost.manifest.cindy) {
       return {
         ok: false,
-        message: '本意识未声明 cindy 能力,无权请 Cindy 代办',
+        message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -2366,7 +2367,7 @@ export class GhostCindySlot {
       return { ok: false, message: '意识不在可用状态' };
     }
     if (!ghost.manifest.cindy) {
-      return { ok: false, message: '本意识未声明 cindy 能力,无权请 Cindy 代办' };
+      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
     }
     if (typeof p.jobId !== 'string' || p.jobId.length === 0 || p.jobId.length > MAX_JOB_ID_LEN) {
       return { ok: false, message: 'jobId 不合法(mode:submit 受理时返回的任务号)' };

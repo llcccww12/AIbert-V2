@@ -21,6 +21,7 @@
  * 纯逻辑 + 依赖注入:窗口投递由 plugin-runtime/index.ts 组装时注入,单测喂假 deps。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { InstalledGhost } from '../../shared/ghost.js';
 import {
   GHOST_FORM_MIN_INTERVAL_MS,
@@ -93,7 +94,7 @@ export class GhostFormSlot {
     }
     if (this.dialogInFlight) return fail('BUSY', '已有一个表单在等用户填写');
     if (!this.deps.hasFocusedWindow()) {
-      return fail('UNAVAILABLE', 'Cindy 窗口不在前台;表单只在用户正看着 Cindy 时弹出');
+      return fail('UNAVAILABLE', `${BRAND_NAME} 窗口不在前台;表单只在用户正看着 ${BRAND_NAME} 时弹出`);
     }
 
     this.dialogInFlight = true;

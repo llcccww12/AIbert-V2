@@ -46,6 +46,7 @@ describe('mobile native deep-link redirects', () => {
   // A single AIbert task or device URL suffices to expose the previous mismatch.
   it('routes AIbert preview links through the native entry', async () => {
     vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '1');
+    // reset-modules: simulate a fresh preview build startup, where branding and its scheme are read at import.
     vi.resetModules();
     try {
       const { buildMobileSessionDeepLink: buildLink } = await import('@/session/sessionLinks');

@@ -63,7 +63,8 @@ func chatDatabase(t *testing.T) *pgxpool.Pool {
 	}
 	for _, path := range migrations {
 		name := filepath.Base(path)
-		if name >= "000039_" && name != "000057_project_chat.up.sql" && name != "000060_project_chat_replies.up.sql" {
+		if name >= "000039_" && name != "000057_project_chat.up.sql" &&
+			name != "000060_project_chat_replies.up.sql" && name != "000061_user_personal_subscriptions_add.up.sql" {
 			continue
 		}
 		sql, err := os.ReadFile(path)

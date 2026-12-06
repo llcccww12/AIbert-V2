@@ -30,13 +30,21 @@ export function readinessFromBinaryStatus(
   return binaryReady ? null : 'binary-missing';
 }
 
+interface RevalidateOptions {
+  includeSuspended?: boolean;
+  skipBinary?: boolean;
+}
+
 export function useVendorReadiness(vendorKey: 'cc' | 'codex' | 'pi'): {
   readiness: Readiness;
-  revalidate: (opts?: { includeSuspended?: boolean; skipBinary?: boolean }) => Promise<Readiness>;
+  revalidate: (opts?: RevalidateOptions, onProviders?: (providers: ProviderView[]) => void) => Promise<Readiness>;
 } {
   const [readiness, setReadiness] = useState<Readiness>('loading');
 
-  const revalidate = useCallback(async (opts?: { includeSuspended?: boolean; skipBinary?: boolean }): Promise<Readiness> => {
+  const revalidate = useCallback(async (
+    opts?: RevalidateOptions,
+    onProviders?: (providers: ProviderView[]) => void,
+  ): Promise<Readiness> => {
     const agent: AgentKind = vendorKey === 'cc' ? 'claude-code' : vendorKey === 'pi' ? 'pi' : 'codex';
 
     // 轴 2(正交于来源):本地二进制是运行时前提,缺了连发都发不了 → 优先返回
@@ -73,6 +81,7 @@ export function useVendorReadiness(vendorKey: 'cc' | 'codex' | 'pi'): {
     } catch {
       providers = [];
     }
+    onProviders?.(providers);
     // includeSuspended:已建会话的发送门禁传 true —— 供应商级停用是准入轴,不打断
     // 运行中会话,门禁只回答「凭证还连着吗」;全停时把继续发送判成 unauthenticated
     // 会误堵旧会话(PR #744 review 第十七轮)。新路由(草稿)保持准入口径。

@@ -1,3 +1,4 @@
+import { engineSourceMismatchCopy } from '@/lib/engineSourceRecovery';
 import { useRemoteProviderDisable } from '@/lib/remoteProviderDisable';
 import { listedSourceFolds } from '@aibert/model-providers';
 import { deviceDisplayName } from '@/lib/deviceName';
@@ -77,7 +78,7 @@ import { ProductMark } from '@/components/icons/ProductMark';
 import { CustomProviderIcon } from '@/components/icons/CustomProviderIcon';
 import { hasProviderLogo, ProviderLogoMark } from '@/components/icons/ProviderLogoMark';
 import { agentOptionOf } from './agentOptions';
-import type { SelectableVendor } from '@/lib/agentVendors';
+import { ENGINE_TITLE_KEYS, type SelectableVendor } from '@/lib/agentVendors';
 import { FastModeToggle } from './FastModeToggle';
 import {
   UnifiedModelPanel,
@@ -3781,28 +3782,28 @@ function ModelSelectorContentView({
 
   // 0 个可连来源:整张引导卡取代列表(仅 providers 加载完成后判,避免拉取期闪空态)。
   // device-link 远程会话不显示该引导(控制端无法替被控端连来源)→ 退化为扁平兜底列表。
-  const emptyState =
-    !unifiedPanel &&
-    sourcesEnabled &&
-    !deviceId &&
-    currentAgentKind &&
-    !providersLoading &&
-    connected.length === 0 ? (
+  const noConnectedSources =
+    sourcesEnabled && !deviceId && currentAgentKind && !providersLoading &&
+    connected.length === 0;
+  const sourceMismatch = noConnectedSources && currentAgentKind
+    ? engineSourceMismatchCopy(providers, currentAgentKind, t)
+    : null;
+  const sourceEmptyState = noConnectedSources ? (
       <div className="flex flex-col gap-3.5 p-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--model-item-hover)]">
             <Unplug size={16} className="text-[var(--text-secondary)]" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-sm font-medium text-[var(--model-item-text)]">
-              {t('newChat.modelSelector.source.emptyTitle')}
+            <span className="text-sm font-medium text-[var(--model-item-text)]">
+              {sourceMismatch?.title ?? t('newChat.modelSelector.source.emptyTitle')}
             </span>
             <span className="text-12 font-normal text-[var(--text-secondary)]">
-              {t('newChat.modelSelector.source.emptyDesc')}
+              {sourceMismatch?.description ?? t('newChat.modelSelector.source.emptyDesc')}
             </span>
           </div>
         </div>
-        {onNavigateToProviders && (
+        {!unifiedPanel && !agentSwitch && onNavigateToProviders && (
           <button
             type="button"
             disabled={interactionDisabled}
@@ -3819,6 +3820,8 @@ function ModelSelectorContentView({
         )}
       </div>
     ) : null;
+
+  const emptyState = unifiedPanel || agentSwitch ? null : sourceEmptyState;
 
   // 统一面板的三个标签 / 能力回调(2026-08-19 预审 P2-4):包 useCallback 免得 render body
   // 裸函数每帧换引用,把面板内 useCallback / useMemo 的缓存全部打穿。
@@ -4158,6 +4161,7 @@ function ModelSelectorContentView({
             enabled={pickerOpen && !homeDeviceId && !deviceIdProp && !remoteAgent?.catalogHostDeviceId && !providersOverride && !sshCatalogProviders}
           >
           <UnifiedModelPanel
+            emptySourceNotice={localCatalogNotice ? null : sourceEmptyState}
             // The offline note above already explains why this share lists no models; skip the
             // generic "no matching models" line under it (a search still reports no results).
             {...(browsedShareOffline && !query.trim() ? { emptyCatalogNotice: <></> } : {})}
@@ -4630,7 +4634,7 @@ function ModelSelectorContentView({
         }}
       >
         <MenuHighlightLayer />
-        {!hasAnyModel ? (
+        {agentSwitch && sourceEmptyState ? sourceEmptyState : !hasAnyModel ? (
           // 发现还在途、且用户没在搜索时不摆「无结果」:那句话和下方的「正在获取」自相矛盾,
           // 而用户看到「没有模型」就会走。搜索无命中是本地过滤的确定结论,照常显示。
           remoteStatusInList && trimmedQuery.length === 0 ? (
@@ -5166,13 +5170,7 @@ export function ModelSelector({
         : placeholder ?? t('newChat.modelSelector.trigger.placeholder')));
   const showingPlaceholder = !modelId && !fallbackOption?.active && !preserveDraftModel;
   const agentName =
-    agentIdentity && !followLabelShown
-      ? agentIdentity.vendorKey === 'cc'
-        ? t('newChat.modelSelector.trigger.agent.claudeCode')
-        : agentIdentity.vendorKey === 'pi'
-          ? t('newChat.modelSelector.trigger.agent.pi')
-          : t('newChat.modelSelector.trigger.agent.codex')
-      : null;
+    agentIdentity && agentKind && !followLabelShown ? t(ENGINE_TITLE_KEYS[agentKind]) : null;
   const baseDisplayIdentityLabel = agentName
     ? `${agentName} · ${displayLabel}`
     : displayLabel;

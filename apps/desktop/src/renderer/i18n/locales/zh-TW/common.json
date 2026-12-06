@@ -2834,6 +2834,8 @@
       "harnessUpdateCancel": "取消",
       "harnessUpdateBusyDescription": "目前有任務進行中，重新啟動會中斷它們。確定要立即重新啟動並更新嗎？",
       "harnessUpdateFailed": "無法安排 Agent 更新，請稍後再試。",
+      "harnessSystemCliVersion": "偵測到本機 CLI · {{version}}",
+      "harnessAppRuntime": "AIbert 執行環境 · {{version}}",
       "harnessManage": "管理 {{name}} 版本",
       "harnessChecking": "檢查中…",
       "harnessCheckFailed": "無法檢查更新，開啟選單再試",
@@ -15059,6 +15061,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "{{engine}} 沒有已連線的來源",
+      "engineMismatchDescription": "目前的對話使用 {{engine}}。此裝置已連線的來源（{{providers}}）不支援該引擎。你可以切換到相容的引擎（必要時開啟新對話），或連線至支援 {{engine}} 的來源。",
       "title": "當前模型沒有可用來源",
       "description": "當前模型還沒有已連線的來源，請先在設定裡連線一個再傳送。",
       "connect": "去連線"

@@ -2834,6 +2834,8 @@
       "harnessUpdateCancel": "罷",
       "harnessUpdateBusyDescription": "今有差事方行，重啟將斷之。果欲即刻重啟而更之乎？",
       "harnessUpdateFailed": "未能安排 Agent 之更新，請稍後再試。",
+      "harnessSystemCliVersion": "本機有 CLI · {{version}}",
+      "harnessAppRuntime": "AIbert 運行時 · {{version}}",
       "harnessManage": "理 {{name}} 版本",
       "harnessChecking": "方察…",
       "harnessCheckFailed": "未能察更新，啟選單再試",
@@ -15059,6 +15061,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "{{engine}} 無已連之來源",
+      "engineMismatchDescription": "此對話用 {{engine}}。本機所連之來源（{{providers}}）不適此引擎。可改用相合之引擎（必要時另啟對話），或連可供 {{engine}} 使用之來源。",
       "title": "今之模型無可用來源",
       "description": "今之模型尚無已連之來源，請先於規制中連其一，再遣訊。",
       "connect": "往連"

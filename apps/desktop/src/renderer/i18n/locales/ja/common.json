@@ -2834,6 +2834,8 @@
       "harnessUpdateCancel": "キャンセル",
       "harnessUpdateBusyDescription": "進行中のタスクがあります。再起動すると中断されます。それでも今すぐ再起動して更新しますか？",
       "harnessUpdateFailed": "Agent の更新を予約できませんでした。しばらくしてからもう一度お試しください。",
+      "harnessSystemCliVersion": "端末の CLI を検出 · {{version}}",
+      "harnessAppRuntime": "AIbert ランタイム · {{version}}",
       "harnessManage": "{{name}} のバージョンを管理",
       "harnessChecking": "確認中…",
       "harnessCheckFailed": "更新を確認できません。メニューを開いて再試行してください。",
@@ -15059,6 +15061,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "{{engine}} に対応する接続済みソースがありません",
+      "engineMismatchDescription": "この会話は {{engine}} を使っています。この端末で接続済みのソース（{{providers}}）は対応していません。対応するエンジンに切り替えるか（必要なら新しい会話を開始）、{{engine}} に対応するソースを接続してください。",
       "title": "このモデルに利用可能なソースがありません",
       "description": "現在のモデルには接続済みのソースがありません。設定でソースを接続してから送信してください。",
       "connect": "接続する"

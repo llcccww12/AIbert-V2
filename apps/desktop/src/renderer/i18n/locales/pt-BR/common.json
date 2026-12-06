@@ -2902,6 +2902,8 @@
       "harnessUpdateCancel": "Cancelar",
       "harnessUpdateBusyDescription": "Há tarefas em andamento e reiniciar vai interrompê-las. Reiniciar e atualizar mesmo assim?",
       "harnessUpdateFailed": "Não foi possível agendar a atualização do Agent. Tente novamente mais tarde.",
+      "harnessSystemCliVersion": "CLI do sistema detectada · {{version}}",
+      "harnessAppRuntime": "Ambiente de execução do AIbert · {{version}}",
       "harnessManage": "Gerenciar versão de {{name}}",
       "harnessChecking": "Verificando…",
       "harnessCheckFailed": "Não foi possível verificar atualizações. Abra o menu para tentar novamente.",
@@ -15244,6 +15246,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "Nenhuma fonte conectada para {{engine}}",
+      "engineMismatchDescription": "Esta conversa usa {{engine}}. As fontes conectadas neste dispositivo ({{providers}}) não são compatíveis. Troque para um motor compatível, iniciando uma nova conversa se necessário, ou conecte uma fonte para {{engine}}.",
       "title": "Nenhuma fonte conectada para este modelo",
       "description": "O modelo atual não tem uma fonte conectada. Conecte uma nas Configurações para começar a enviar.",
       "connect": "Conectar"

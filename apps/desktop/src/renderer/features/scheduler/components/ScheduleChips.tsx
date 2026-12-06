@@ -36,6 +36,7 @@ import {
   isCodexGatewayWireModel,
 } from '@aibert/model-providers';
 import * as sessionService from '@/lib/sessionService';
+import { ENGINE_TITLE_KEYS } from '@/lib/agentVendors';
 import type { Session } from '@/lib/ccAgent.types';
 import { cn } from '@/lib/utils';
 import {
@@ -1170,7 +1171,7 @@ export function ModelEffortChip({
   const catalogModel = source ? getModel(source, effectiveId, agentKind) : undefined;
   const effectiveEffort = effectiveId ? effortValue || catalogModel?.defaultEffort || current?.defaultEffort || '' : '';
   const modelLabel = catalogModel?.name || current?.displayName || effectiveId || t('scheduler.chips.model.default');
-  const agentLabel = t(`newChat.modelSelector.trigger.agent.${agentKind === 'claude-code' ? 'claudeCode' : agentKind}`);
+  const agentLabel = t(ENGINE_TITLE_KEYS[agentKind]);
   const effortLabel = (e: EffortValue) => t(`effortLevels.${e}`);
   const display = followModel?.active ? followModel.label : followsSessionModel
     ? [

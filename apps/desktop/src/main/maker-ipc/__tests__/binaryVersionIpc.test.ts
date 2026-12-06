@@ -6,6 +6,9 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 const h = vi.hoisted(() => ({
   handlers: new Map<string, (...args: unknown[]) => unknown>(),
@@ -118,6 +121,50 @@ describe('maker:agent:binary-version', () => {
 
     await expect(invoke('codex')).resolves.toMatchObject({ version: 'codex-cli 0.145.0' });
     expect(h.trust).not.toHaveBeenCalled();
+  });
+
+  // Unit / clean-profile regression: use a local PATH fixture while the managed
+  // copy remains separate. Reject relative entries, and never return a host path
+  // or consult the managed update channel for this probe.
+  it('reads the system CLI version past relative entries and the managed Codex launcher', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'aibert-about-cli-'));
+    const other = path.join(root, 'other');
+    const managed = path.join(root, 'codex-package', '0.166.0', 'codex-path');
+    const command = process.platform === 'win32' ? 'codex.exe' : 'codex';
+    const executable = path.join(root, command);
+    const relative = path.relative(process.cwd(), other);
+    try {
+      await mkdir(other);
+      await mkdir(managed, { recursive: true });
+      await writeFile(path.join(other, command), '', { mode: 0o755 });
+      await writeFile(path.join(managed, command), '', { mode: 0o755 });
+      await writeFile(executable, '', { mode: 0o755 });
+      vi.stubEnv('PATH', [relative, managed, root].join(path.delimiter));
+      h.versions.set(executable, 'codex-cli 0.143.0');
+
+      await expect(invoke('codex', { systemOnly: true })).resolves.toMatchObject({
+        version: '0.143.0',
+        binaryPath: null,
+        latestVersion: null,
+        updateAvailable: false,
+      });
+      expect(h.execFile).toHaveBeenCalledExactlyOnceWith(
+        executable, ['--version'], expect.any(Object), expect.any(Function),
+      );
+      expect(h.fetchManifest).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+      await rm(root, { force: true, recursive: true });
+    }
+  });
+
+  // Unit / trusted-renderer boundary: device-link can still read the managed
+  // version, but opting into host PATH discovery must stop before any probe.
+  it('denies system CLI probing through device-link', async () => {
+    h.isDeviceLink.mockReturnValue(true);
+    await expect(invoke('codex', { systemOnly: true })).rejects.toThrow('PERMISSION_DENIED');
+    expect(h.execFile).not.toHaveBeenCalled();
+    expect(h.fetchManifest).not.toHaveBeenCalled();
   });
 
   it('returns the local version without touching the network', async () => {

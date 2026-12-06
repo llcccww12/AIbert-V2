@@ -1,3 +1,4 @@
+import { engineSourceMismatchCopy } from '@/lib/engineSourceRecovery';
 import { buildUserMessageAttachmentPayload } from '@/lib/messageAttachmentPayload';
 import { isComposerAttachmentDrag } from '@/lib/composerDrop';
 import { applyAlternateDraftModel, useAlternateDraftModel } from './alternateDraftModel';
@@ -6037,7 +6038,10 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
             const keptHasSource = (!!catalogDeviceId && deviceProvidersUnsupported)
               || chatEligibleSourcesForModel(providers, sendBaseRoute.model, dbToMakerAgentKind(sendBaseRoute.persistedAgentKind), { onlyConnected: true }).length > 0;
             if (!keptHasSource) {
-              toast.error(t('newChat.noProvider.description'));
+              const mismatch = catalogDeviceId ? null : engineSourceMismatchCopy(
+                providers, dbToMakerAgentKind(sendBaseRoute.persistedAgentKind), t,
+              );
+              toast.error(mismatch?.description ?? t('newChat.noProvider.description'));
               return;
             }
           }
@@ -7447,7 +7451,12 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
         if ((activeModelGroup || activePluginModel) && !routedTo) {
           const keptHasSource = (!!catalogDeviceId && deviceProvidersUnsupported)
             || chatEligibleSourcesForModel(providers, goalBaseRoute.model, dbToMakerAgentKind(goalBaseRoute.persistedAgentKind), { onlyConnected: true }).length > 0;
-          if (!keptHasSource) throw new Error(t('newChat.noProvider.description'));
+          if (!keptHasSource) {
+            const mismatch = catalogDeviceId ? null : engineSourceMismatchCopy(
+              providers, dbToMakerAgentKind(goalBaseRoute.persistedAgentKind), t,
+            );
+            throw new Error(mismatch?.description ?? t('newChat.noProvider.description'));
+          }
         }
         const routeAgentDeviceId = routedTo ? routedTo.agentDeviceId : effectiveAgentDeviceId;
         const persistedAgentKind = routedTo?.agentKind ?? goalBaseRoute.persistedAgentKind;

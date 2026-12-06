@@ -6,7 +6,6 @@
  * cache, and finally downloads the pinned official binary with SHA-256
  * verification. No system Node/npm/curl installation is required.
  */
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -22,11 +21,12 @@ export type FallbackDownloadCallbacks = Partial<
   Pick<DownloadOptions, 'onProgress' | 'onRetry' | 'onVerifying'>
 >;
 import { parseBinaryVersionOutput, readBinaryVersionOutput } from './binary-version-probe.js';
+import { findSystemCommand } from './system-command.js';
 
 export type LinuxRuntimeFallbackKind = 'claude-code' | 'codex';
 
 interface RuntimeConfig {
-  commandName: string;
+  commandName: 'claude' | 'codex';
   version: string;
 }
 
@@ -49,7 +49,6 @@ const CONFIG: Record<LinuxRuntimeFallbackKind, RuntimeConfig> = {
 
 const STARTUP_INSTALL_TIMEOUT_MS = 5 * 60_000;
 const VERIFY_TIMEOUT_MS = 15_000;
-const LOOKUP_TIMEOUT_MS = 5_000;
 
 /**
  * pin 文件(`tools/{claude,codex}/latest.json`)里 `runtimeAssets` 的键,同时也是
@@ -73,25 +72,6 @@ function codexLinuxAsset(arch: string = process.arch): string {
 
 function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
-}
-
-function commandLookupScript(commandName: string): string {
-  const quotedName = shellQuote(commandName);
-  return `
-name=${quotedName}
-if command -v "$name" >/dev/null 2>&1; then
-  command -v "$name"
-  exit 0
-fi
-for dir in "$HOME/.local/bin" "$HOME/.npm-global/bin" "$HOME/.npm/bin" "/usr/local/bin" "/usr/bin"; do
-  candidate="$dir/$name"
-  if [ -x "$candidate" ]; then
-    printf '%s\\n' "$candidate"
-    exit 0
-  fi
-done
-exit 1
-`.trim();
 }
 
 export function runtimeInstallRoot(userDataPath: string, kind: LinuxRuntimeFallbackKind): string {
@@ -203,54 +183,6 @@ function probeCancelledError(command: string): Error {
   return new Error(`${path.basename(command)} install cancelled`);
 }
 
-/** Run a short CLI probe without blocking Electron's main thread. */
-function execProbe(
-  command: string,
-  args: string[],
-  options: { env?: NodeJS.ProcessEnv; signal?: AbortSignal; timeoutMs: number },
-): Promise<{ stdout: string; stderr: string }> {
-  return new Promise((resolve, reject) => {
-    if (options.signal?.aborted) {
-      reject(probeCancelledError(command));
-      return;
-    }
-    execFile(
-      command,
-      args,
-      {
-        encoding: 'utf8',
-        env: options.env,
-        signal: options.signal,
-        timeout: options.timeoutMs,
-        windowsHide: true,
-      },
-      (error, stdout, stderr) => {
-        if (error) {
-          reject(options.signal?.aborted ? probeCancelledError(command) : error);
-          return;
-        }
-        resolve({ stdout: String(stdout), stderr: String(stderr) });
-      },
-    );
-  });
-}
-
-async function findCommandAsync(
-  commandName: string,
-  signal?: AbortSignal,
-): Promise<string | null> {
-  try {
-    const result = await execProbe('/bin/sh', ['-c', commandLookupScript(commandName)], {
-      signal,
-      timeoutMs: LOOKUP_TIMEOUT_MS,
-    });
-    return result.stdout.split(/\r?\n/).map((line) => line.trim()).find(Boolean) ?? null;
-  } catch {
-    if (signal?.aborted) throw probeCancelledError(commandName);
-    return null;
-  }
-}
-
 async function readExecutableVersion(
   binaryPath: string,
   signal?: AbortSignal,
@@ -269,7 +201,7 @@ async function findSystemBinaryAsync(
   kind: LinuxRuntimeFallbackKind,
   signal?: AbortSignal,
 ): Promise<string | null> {
-  const candidate = await findCommandAsync(CONFIG[kind].commandName, signal);
+  const candidate = await findSystemCommand(CONFIG[kind].commandName, signal);
   if (!candidate) return null;
   const versionOutput = await readExecutableVersion(candidate, signal);
   if (!versionOutput) return null;
@@ -278,7 +210,7 @@ async function findSystemBinaryAsync(
   // an exact repository-pin match.
   if (kind === 'claude-code') {
     if (!systemRuntimeVersionSupportsPin(kind, versionOutput)) return null;
-    const nodePath = await findCommandAsync('node', signal);
+    const nodePath = await findSystemCommand('node', signal);
     if (!nodePath) return candidate;
     try {
       const launcher = materializeSystemClaudeLauncher(candidate, path.dirname(nodePath));

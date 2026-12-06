@@ -9,7 +9,11 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The shared-quota rail observes auth; this component fixture has no auth host.
-vi.mock('@/contexts/AuthContext', () => ({ useOptionalAuthUser: () => null, useOptionalAuthDeviceId: () => null }));
+vi.mock('@/contexts/AuthContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/contexts/AuthContext')>()),
+  useOptionalAuthUser: () => null,
+  useOptionalAuthDeviceId: () => null,
+}));
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -17,7 +21,9 @@ vi.mock('react-i18next', async (importOriginal) => ({
     t: (key: string, options?: Record<string, string>) =>
       key === 'newChat.modelSelector.unified.railRemoteProvider'
         ? `${options?.provider ?? ''} · ${options?.device ?? ''}`
-        : options?.defaultValue ?? key,
+        : key === 'newChat.noProvider.engineMismatchDescription'
+          ? `${key}: ${options?.engine}, ${options?.providers}`
+          : options?.defaultValue ?? key,
   }),
 }));
 
@@ -131,6 +137,7 @@ import { __resetForTest as resetEnginePrefs } from '@/state/modelEnginePrefs';
 import { __resetForTest as resetFavorites } from '@/state/modelFavorites';
 
 const studio = { deviceId: 'device-c', name: 'Studio' };
+const initialLocalCatalog = catalogs.local;
 const share = { deviceId: 'share:abc', name: '来自 Magi 的分享' };
 const SHARE_CELL = 'S Shared · 来自 Magi 的分享';
 const ENTRY = 'newChat.modelSelector.source.connect';
@@ -167,6 +174,7 @@ async function browse(name: string) {
 }
 
 beforeEach(() => {
+  catalogs.local = initialLocalCatalog;
   catalogs.shareError = null;
   catalogs.shareLoading = false;
   catalogs.byDevice['share:abc'] = [{ ...(catalogs.byDevice['share:abc'][0] as object), connected: true, hidden: false }];
@@ -240,6 +248,31 @@ describe('模型面板底部「配置模型」', () => {
       status: 'active', hostOnline: false, hostCapable: false }];
     renderPanel();
     expect(screen.queryByRole('button', { name: SHARE_CELL })).toBeNull();
+  });
+
+  // Unit / clean-install regression: a Claude-only picker on a Codex-only
+  // catalog otherwise renders the ordinary search empty state. Existing tests
+  // exercise the settings entry with populated model lists.
+  it('explains the source mismatch in the unified picker and keeps provider settings reachable', () => {
+    catalogs.local = [{
+      id: 'openai',
+      name: 'OpenAI',
+      source: 'builtin',
+      auth: { method: 'oauth' },
+      agents: ['codex'],
+      routing: { codex: {} },
+      models: { codex: [] },
+      connected: true,
+    }];
+    const { onNavigateToProviders } = renderPanel({}, {
+      unifiedPanel: true,
+      unifiedAgents: ['claude-code'],
+    });
+    expect(screen.queryByText('newChat.noProvider.engineMismatchTitle')).not.toBeNull();
+    expect(screen.queryByText('newChat.noProvider.engineMismatchDescription: newChat.modelSelector.trigger.agent.claudeCode, OpenAI')).not.toBeNull();
+    expect(screen.queryByText('newChat.modelSelector.search.noResults')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: ENTRY }));
+    expect(onNavigateToProviders).toHaveBeenCalledExactlyOnceWith(undefined);
   });
 
   it('本机目录照旧显示，打开供应商页不带目标', () => {

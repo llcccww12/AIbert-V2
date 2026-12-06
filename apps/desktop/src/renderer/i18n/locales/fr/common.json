@@ -2902,6 +2902,8 @@
       "harnessUpdateCancel": "Annuler",
       "harnessUpdateBusyDescription": "Des tâches sont en cours et le redémarrage les interrompra. Redémarrer et mettre à jour quand même ?",
       "harnessUpdateFailed": "Impossible de planifier la mise à jour de l'Agent. Veuillez réessayer plus tard.",
+      "harnessSystemCliVersion": "CLI système détectée · {{version}}",
+      "harnessAppRuntime": "Environnement d’exécution AIbert · {{version}}",
       "harnessManage": "Gérer la version de {{name}}",
       "harnessChecking": "Vérification…",
       "harnessCheckFailed": "Impossible de rechercher des mises à jour. Ouvrez le menu pour réessayer.",
@@ -15244,6 +15246,8 @@
       }
     },
     "noProvider": {
+      "engineMismatchTitle": "Aucune source connectée pour {{engine}}",
+      "engineMismatchDescription": "Cette conversation utilise {{engine}}. Les sources connectées sur cet appareil ({{providers}}) ne sont pas compatibles. Passez à un moteur compatible, dans une nouvelle conversation si nécessaire, ou connectez une source pour {{engine}}.",
       "title": "Aucune source connectée pour ce modèle",
       "description": "Le modèle actuel n'a aucune source connectée. Connectez-en une dans les Paramètres pour commencer à envoyer des messages.",
       "connect": "Connecter"

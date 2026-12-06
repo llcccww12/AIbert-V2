@@ -22541,7 +22541,7 @@
     "pluginCapability": "Publishes declared events to automations. Only automations that chose this plugin can run.",
     "advancedSettings": "Advanced settings"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "Check the local environment for building AIbert. Usage: /cindy-make-doctor",
     "title": "AIbert Make · Environment",
     "scope": "Check tools on this computer",

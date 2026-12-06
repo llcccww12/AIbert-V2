@@ -204,6 +204,10 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
+vi.mock('@/contexts/AuthContext', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/contexts/AuthContext')>(),
+  useAuth: () => ({ albertProfile: null, user: null }),
+}));
 vi.mock('@/features/device-link/useDeviceLinkDeviceList', () => ({
   useDeviceLinkDeviceList: () => [],
 }));

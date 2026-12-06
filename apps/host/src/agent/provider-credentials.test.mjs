@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createProviderRouteResolver } from './provider-credentials.mjs';
 import { dataOwnerStorageKey } from '../../../desktop/src/main/dataOwnerPath.ts';
 import { createProviderCatalog } from './providers.mjs';
@@ -8,9 +11,21 @@ import { fetchGatewayCredentials } from './gateway.mjs';
 // Fresh-profile regression: no copied desktop vault is needed after login.
 // Unit: the production provisioning adapter must validate the response and
 // preserve HTTP failures without returning keys in its error messages.
-test('fresh Host login provisions a validated gateway connection', async () => {
+test('fresh Host login provisions a validated gateway connection', async (t) => {
+  const endpointDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-host-gateway-'));
+  t.after(() => fs.rmSync(endpointDir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(endpointDir, 'endpoint.global.json'), JSON.stringify({
+    schemaVersion: 1,
+    modelAccessApiBaseUrl: 'https://model-access.example.test',
+  }));
+  const previousEndpointDir = process.env.AIBERT_HOST_ENDPOINT_DIR;
+  t.after(() => {
+    if (previousEndpointDir === undefined) delete process.env.AIBERT_HOST_ENDPOINT_DIR;
+    else process.env.AIBERT_HOST_ENDPOINT_DIR = previousEndpointDir;
+  });
+  process.env.AIBERT_HOST_ENDPOINT_DIR = endpointDir;
   const connection = await fetchGatewayCredentials({ sessionToken: 'test-session', region: 'global', request: async (url, options) => {
-    assert.ok(url.endsWith('/api/model-access/credentials'));
+    assert.equal(url, 'https://model-access.example.test/api/model-access/credentials');
     assert.equal(options.headers.authorization, 'Bearer test-session');
     assert.equal(options.redirect, 'error');
     return { ok: true, json: async () => ({ apiKey: 'test-key', endpoint: 'https://gateway.example/' }) };
@@ -225,9 +240,6 @@ const { setXdGatewayModels, getXdGatewayModels, markXdGatewayModelAccessUnknown,
 const { tombstoneGuardOptions } = await import('../../../desktop/src/main/maker-host/model-route-guard-catalog.ts');
 const { createHostModelAccess } = await import('./model-access.ts');
 const { configureHostOwner } = await import('./claude-auth.mjs');
-const fs = await import('node:fs');
-const os = await import('node:os');
-const path = await import('node:path');
 
 const ROUND = [{ id: 'open-model', agents: ['claude-code'] }, { id: 'paid-model', agents: ['claude-code'], availability: 'requires_payment' }];
 const refusedByGuard = () => tombstoneGuardOptions(getActiveCatalog()).isPaymentRequiredTombstone('xd', 'paid-model', 'claude-code');

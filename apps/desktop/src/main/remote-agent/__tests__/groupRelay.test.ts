@@ -3529,16 +3529,16 @@ describe('provider group reshare consent', () => {
     });
     const personal = { files: [], managedSkills: [
       { command: 'cindy:pr', dir: '.claude/skills/cindy-pr', digest: await managedSkillDigest(pr), reuse: true },
-      { command: 'aibert:learn', dir: '.claude/skills/cindy-learn', digest: await managedSkillDigest(learn), reuse: true },
+      { command: 'aibert:learn', dir: '.claude/skills/aibert-learn', digest: await managedSkillDigest(learn), reuse: true },
       { command: 'cindy:big', dir: '.claude/skills/cindy-big', digest: await managedSkillDigest(big), reuse: true },
       // 受邀者点名提供者装的插件 Skill：组所在电脑不替它补文件。
       { command: 'aibert-plugin-x:secret', dir: '.claude/skills/cindy-plugin-x-secret-00000000', digest: await managedSkillDigest(secret), reuse: true },
     ] };
-    const learnFile = { path: '.claude/skills/cindy-learn/SKILL.md', data: Buffer.from('learn').toString('base64') };
+    const learnFile = { path: '.claude/skills/aibert-learn/SKILL.md', data: Buffer.from('learn').toString('base64') };
     const first = await openAsGuest(env, C_AT_B, openPayload('task-1', { personal }));
     expect(opens[0].personal).toMatchObject({
       files: [],
-      managedSkills: [personal.managedSkills[0], { command: 'aibert:learn', dir: '.claude/skills/cindy-learn' }],
+      managedSkills: [personal.managedSkills[0], { command: 'aibert:learn', dir: '.claude/skills/aibert-learn' }],
       managedFiles: [learnFile],
     });
     expect((opens[0].personal.managedSkills as Array<Record<string, unknown>>)[1]).not.toHaveProperty('reuse');

@@ -70,7 +70,7 @@ describe('composer session-link chip presentation', () => {
     expect(chip.className).toContain('text-12');
     expect(chip.className).toContain('border-[var(--border-default)]');
     expect(chip.querySelector('path')?.getAttribute('d')).toBe(
-      'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+      'M15 10l5 5-5 5',
     );
   });
 });

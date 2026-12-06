@@ -290,6 +290,7 @@
     "completeWithSkipped_many": "Copiado, elementos {{count}} omitidos"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "Has iniciado sesión. Las tareas compartidas no están disponibles en este servidor de AIbert.",
     "officialRelayNote": "Los recursos compartidos de Agent-Net usan el relé indicado en la invitación; los recursos compartidos antiguos siguen usando el relé de AIbert.",
     "selfJoin": "Iniciaste esta tarea compartida, así que no necesitas unirte. Ábrela desde “Compartido por mí”.",
     "manageSharing": "Gestionar el uso compartido",
@@ -6499,6 +6500,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "Relé de cuenta de AIbert",
+          "hostHint": "Los demás dispositivos deben poder acceder a este equipo e iniciar sesión en la misma cuenta de AIbert. El relé se desconecta cuando el equipo se suspende o se cierra la aplicación.",
+          "copy": "Copiar dirección del relé",
+          "active": "En uso",
+          "working": "Procesando…",
+          "error": "Comprueba la dirección del relé y el servidor e inténtalo de nuevo.",
+          "deployHint": "Elige un servidor Linux con SSH. Usa direcciones HTTPS accesibles para AIbert y el relé. Reenvía las solicitudes HTTPS y WebSocket del dominio del relé a 127.0.0.1:47821 en ese servidor.",
+          "joinHint": "Introduce la dirección del relé. AIbert verifica tu cuenta y dispositivo antes de conectar. Selecciona el mismo relé en ambos dispositivos.",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "El relé no acepta dispositivos de esta cuenta.",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "El relé no pudo verificar la pertenencia a la cuenta. Comprueba que el servidor de AIbert esté actualizado y que el relé pueda acceder a él.",
+            "RELAY_UNAVAILABLE": "No se puede acceder a la dirección del relé.",
+            "INVALID_LINK": "Introduce una dirección de relé válida. El despliegue requiere HTTPS tanto para AIbert como para el relé."
+          }
+        },
         "summary": {
           "official": "Retransmisor de AIbert"
         },
@@ -8770,6 +8787,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "Instala desde el mercado de tu empresa o importa un paquete de complemento.",
       "title": "Complementos",
       "description": "Herramientas e integraciones que amplían AIbert.",
       "page": {
@@ -20887,6 +20905,10 @@
       "summaryNote": "Archivo binario o grande, o texto completo no disponible. Se muestran los tamaños de archivo."
     },
     "home": {
+      "enterpriseDescription": "Busca las habilidades aprobadas por tu organización o administra las instaladas en este dispositivo.",
+      "enterpriseEmpty": "Esta cuenta no tiene habilidades asignadas. Ponte en contacto con el administrador.",
+      "enterpriseTab": "Habilidades empresariales",
+      "personalTab": "Habilidades personales",
       "title": "Habilidades",
       "description": "Administra las habilidades instaladas o descubre más en SkillHub.",
       "descriptionLocalOnly": "Administra las habilidades locales instaladas en este dispositivo.",
@@ -20900,6 +20922,9 @@
         "organization": "Organización",
         "mine": "Administrados"
       },
+      "enterpriseBrowse": "Ver habilidades empresariales",
+      "enterpriseRefresh": "Actualizar",
+      "enterpriseSignIn": "Inicia sesión en el servidor de tu empresa para ver las habilidades que tienes asignadas.",
       "catalogMore": "Más",
       "loadMore": "Cargar más",
       "loadingMore": "Cargando…",
@@ -20919,6 +20944,9 @@
       "importFailed": "No se pudo importar la habilidad"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "Busca y aprende habilidades, verifica paquetes de habilidades y complementos y publícalos desde la consola de administración de la empresa."
+      },
       "official": "Oficial",
       "officialDetail": "Incluido y mantenido por AIbert.",
       "skillCreator": {
@@ -22733,7 +22761,7 @@
     "pluginCapability": "Publica los eventos declarados para las automatizaciones. Solo pueden ejecutarse las automatizaciones que eligieron este complemento.",
     "advancedSettings": "Configuraciones avanzadas"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "Comprueba el entorno local para compilar AIbert. Uso: /cindy-make-doctor",
     "title": "AIbert Make · Entorno",
     "scope": "Comprobar herramientas en esta computadora",

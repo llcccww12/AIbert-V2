@@ -427,8 +427,8 @@ describe('TodaySpendChip device-link remote sessions', () => {
     expect(container.textContent).toContain('今日');
     expect(container.textContent).not.toContain('剩余 ');
     fireEvent.click(screen.getByRole('button', { name: 'quotaCard.usageTitle' }));
-    expect(screen.getByText('Cindy AI · 心动')).toBeTruthy();
-    expect(screen.queryByText('Cindy AI · 个人')).toBeNull();
+    expect(screen.getByText('settings.providers.xd.title · 心动')).toBeTruthy();
+    expect(screen.queryByText('settings.providers.xd.title · 个人')).toBeNull();
   });
 
   it('远程 codex 会话按订阅形态渲染被控端账号窗口(组合 payload 选桶)', () => {

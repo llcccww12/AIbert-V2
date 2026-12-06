@@ -22444,7 +22444,7 @@
     "pluginCapability": "向自动化提交已声明的事件，只触发选了这个插件的自动化",
     "advancedSettings": "高级设置"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "检查本机构建 AIbert 所需的环境。用法：/cindy-make-doctor",
     "title": "AIbert Make · 环境检查",
     "scope": "检查本机已有工具",

@@ -16,7 +16,7 @@ import {
 } from '../linuxInstallation';
 import { stageLinuxBuildInfo } from '../../../forge-linux';
 import { buildLinuxUpdateScript } from '../updateScriptLinux';
-import { allDeepLinkSchemes } from '@aibert/maker-shared/brand-identity';
+import { AIBERT_BRAND_IDENTITY, UPSTREAM_BRAND_IDENTITY, allDeepLinkSchemes } from '@aibert/maker-shared/brand-identity';
 
 describe('Linux install routing', () => {
   it('requires exact Debian package ownership, not the existence of dpkg', () => {
@@ -264,34 +264,45 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
     expect(fs.readlinkSync(dangling)).toBe('missing-release');
     expect(fs.existsSync(path.join(prefix, 'current', 'Cindy'))).toBe(true);
   });
-  it('registers a valid stable desktop entry with no real desktop changes', () => {
-    const bin = path.join(root, 'fake-bin');
-    fs.mkdirSync(bin);
-    const mimeLog = path.join(root, 'mime-args');
-    fs.writeFileSync(path.join(bin, 'xdg-mime'), '#!/bin/sh\nprintf "%s\\n" "$@" > "$CINDY_TEST_MIME_LOG"\n', { mode: 0o755 });
-    const data = path.join(root, 'home', 'data');
-    const result = spawnSync('bash', [
-      path.resolve(__dirname, '../../../resources/linux/register-desktop.sh'), prefix,
-    ], {
-      env: { ...process.env, HOME: path.join(root, 'home'), XDG_DATA_HOME: data,
-        XDG_CONFIG_HOME: path.join(root, 'home', 'config'), PATH: bin + path.delimiter + process.env.PATH,
-        CINDY_TEST_MIME_LOG: mimeLog },
-      encoding: 'utf8', timeout: 15_000,
-    });
-    expect(result.stderr).toBe('');
-    expect(result.status).toBe(0);
-    const entries = fs.readdirSync(path.join(data, 'applications')).filter((name) => name.endsWith('.desktop'));
-    expect(entries).toHaveLength(1);
-    expect(entries[0]).toBe(linuxUserDesktopName(prefix));
-    const desktop = fs.readFileSync(path.join(data, 'applications', entries[0]), 'utf8');
-    expect(desktop).toContain('/launch" %U');
-    expect(desktop).not.toContain('/releases/');
-    expect(desktop).toContain('StartupWMClass=' + entries[0].replace(/\.desktop$/, ''));
-    expect(desktop).toContain('space \\\\$literal');
-    expect(fs.readFileSync(mimeLog, 'utf8').trim().split('\n')).toEqual([
-      'default', entries[0], ...allDeepLinkSchemes().map((scheme) => 'x-scheme-handler/' + scheme),
-    ]);
-  });
+  it.each([UPSTREAM_BRAND_IDENTITY, AIBERT_BRAND_IDENTITY])(
+    'registers the $displayName desktop entry and its login links in an isolated profile',
+    (identity) => {
+      const prefix = path.join(root, 'home', `${identity.displayName}'s link space $literal`);
+      expect(run('1.0.0', false, { prefix }).status).toBe(0);
+      if (identity === AIBERT_BRAND_IDENTITY) {
+        fs.writeFileSync(path.join(prefix, 'current', 'resources', 'icon-albert.png'), 'fixture');
+      }
+      const mimeTypes = allDeepLinkSchemes(identity).map(scheme => 'x-scheme-handler/' + scheme);
+      const bin = path.join(root, 'fake-bin-' + identity.displayName);
+      fs.mkdirSync(bin);
+      const mimeLog = path.join(root, 'mime-args-' + identity.displayName);
+      fs.writeFileSync(path.join(bin, 'xdg-mime'), '#!/bin/sh\nprintf "%s\\n" "$@" > "$CINDY_TEST_MIME_LOG"\n', { mode: 0o755 });
+      const data = path.join(root, 'home', 'data-' + identity.displayName);
+      const result = spawnSync('bash', [
+        path.resolve(__dirname, '../../../resources/linux/register-desktop.sh'), prefix,
+      ], {
+        env: { ...process.env, HOME: path.join(root, 'home'), XDG_DATA_HOME: data,
+          XDG_CONFIG_HOME: path.join(root, 'home', 'config'), PATH: bin + path.delimiter + process.env.PATH,
+          CINDY_TEST_MIME_LOG: mimeLog },
+        encoding: 'utf8', timeout: 15_000,
+      });
+      expect(result.stderr).toBe('');
+      expect(result.status).toBe(0);
+      const entries = fs.readdirSync(path.join(data, 'applications')).filter((name) => name.endsWith('.desktop'));
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toBe(linuxUserDesktopName(prefix));
+      const desktop = fs.readFileSync(path.join(data, 'applications', entries[0]), 'utf8');
+      expect(desktop).toContain(`Name=${identity.displayName} (User)`);
+      expect(desktop).toContain(`MimeType=${mimeTypes.join(';')};`);
+      expect(desktop).toContain('/launch" %U');
+      expect(desktop).not.toContain('/releases/');
+      expect(desktop).toContain('StartupWMClass=' + entries[0].replace(/\.desktop$/, ''));
+      expect(desktop).toContain('space \\\\$literal');
+      expect(fs.readFileSync(mimeLog, 'utf8').trim().split('\n')).toEqual([
+        'default', entries[0], ...mimeTypes,
+      ]);
+    },
+  );
   it('runs the detached updater and relaunches with the same backend on success and failure', () => {
     const launchLog = path.join(root, 'launch-args');
     const logPath = path.join(root, 'update.log');

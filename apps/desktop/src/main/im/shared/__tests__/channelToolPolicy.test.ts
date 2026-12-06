@@ -13,7 +13,7 @@ it('requires the command input for an ACP command approval', () => {
 });
 
 describe('production channel policy for Pi management', () => {
-  it.each(['aibert_pi_command', 'aibert_pi_extension', 'mcp__aibert__cindy_pi_command'])('requires confirmation for %s mutations', name => {
+  it.each(['aibert_pi_command', 'aibert_pi_extension', 'mcp__aibert__aibert_pi_command'])('requires confirmation for %s mutations', name => {
     for (const args of [['update'], ['update', '--self'], ['update', '--all'], ['update', '--extensions'],
       ['update', '--extension', 'npm:example'], ['install', 'npm:example'], ['remove', 'npm:example'], ['uninstall', 'npm:example']]) {
       expect(channelForceConfirmToolCall(name, { args })).toBe(true);

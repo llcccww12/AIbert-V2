@@ -48,7 +48,7 @@ describe('theme creator draft', () => {
     expect(draft.text?.content?.[0].content?.[0].text).toBe(`/${name} The style I want:`);
     expect(draft.text?.content?.slice(1)).toEqual(previousText.content);
     expect(draft.attachments).toEqual([attachment]);
-    expect(draft.builtInSkillIntent).toEqual({ name: 'cindy-theme-creator', commandName: name });
+    expect(draft.builtInSkillIntent).toEqual({ name: 'aibert-theme-creator', commandName: name });
     expect(draft.focusAtEnd).toBe(true);
     expect(host.commands).toHaveBeenCalledWith('claude-code', null, { forceReload: true });
     expect(host.resetTargets).toHaveBeenCalledTimes(1);

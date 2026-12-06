@@ -6,14 +6,21 @@
  * 供应商分享的受邀者任务里 WebFetch 也由本机提供，同样改回自带工具名。
  */
 import type { AgentEvent, AgentKind } from '@aibert/maker-core';
+import { CINDY_EXEC_MCP_SERVER } from '../executor/ccMcp';
 
-const EXEC_PREFIX = 'mcp__cindy_exec__';
+const EXEC_PREFIXES = [`mcp__${CINDY_EXEC_MCP_SERVER}__`, 'mcp__cindy_exec__'];
 const EXEC_TOOLS = new Set(['Bash', 'BashOutput', 'KillShell', 'Read', 'Write', 'Edit', 'NotebookEdit', 'WebFetch']);
 
+export function executionToolName(name: unknown): string | null {
+  if (typeof name !== 'string') return null;
+  const prefix = EXEC_PREFIXES.find((candidate) => name.startsWith(candidate));
+  if (!prefix) return null;
+  return name.slice(prefix.length);
+}
+
 export function builtinToolName(name: unknown): string | null {
-  if (typeof name !== 'string' || !name.startsWith(EXEC_PREFIX)) return null;
-  const builtin = name.slice(EXEC_PREFIX.length);
-  return EXEC_TOOLS.has(builtin) ? builtin : null;
+  const builtin = executionToolName(name);
+  return builtin && EXEC_TOOLS.has(builtin) ? builtin : null;
 }
 
 function renameField(data: unknown, field: string): unknown {

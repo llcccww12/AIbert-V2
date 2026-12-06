@@ -285,6 +285,7 @@
     "estimateTooManyFiles": "案中文件逾 {{limit, number}} 个，不可拷贝。请改录文件较少之案。"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "账号已登入。此 AIbert 服务器未开共享任务。",
     "officialRelayNote": "Agent-Net 分享循邀请所定中转；旧版分享仍经 AIbert 官方中转。",
     "selfJoin": "此共事乃君所发起，无须加入。请自「吾所发起」启之",
     "manageSharing": "共事之管",
@@ -6398,6 +6399,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "AIbert 账号中转",
+          "hostHint": "他机须能通此电脑，且登入同一 AIbert 账号。电脑休眠或应用关闭，中转即断。",
+          "copy": "复制中转地址",
+          "active": "使用中",
+          "working": "办理中…",
+          "error": "请核查中转地址及服务器，而后再试。",
+          "deployHint": "择 Linux SSH 主机。AIbert 与中转皆须用可达之 HTTPS 地址。将中转域名之 HTTPS 与 WebSocket 请求转至该主机之 127.0.0.1:47821。",
+          "joinHint": "填中转地址。AIbert 先核账号及器具，而后连通。两机须择同一中转。",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "此中转不纳此账号之器具。",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "中转未能核验所属。请查 AIbert 服务器是否已更新，且可自中转连通。",
+            "RELAY_UNAVAILABLE": "中转地址未能连通。",
+            "INVALID_LINK": "请填有效之中转地址。部署之时，AIbert 与中转皆须用 HTTPS。"
+          }
+        },
         "summary": {
           "official": "AIbert 官设中继"
         },
@@ -8655,6 +8672,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "可于企业法器市集安装，亦可导入法器包。",
       "title": "法器",
       "description": "增益 AIbert 神通之器具与集成。",
       "page": {
@@ -20598,6 +20616,10 @@
       "summaryNote": "卷为二进位、过大或不能全览，仅示卷之大小。"
     },
     "home": {
+      "enterpriseDescription": "可览企业所准之技，亦可理本机已置之技。",
+      "enterpriseEmpty": "此账号未获授技艺，请联系主管。",
+      "enterpriseTab": "企业技艺",
+      "personalTab": "个人技艺",
       "title": "技艺",
       "description": "管已装之技艺，或往 SkillHub 探求更多。",
       "descriptionLocalOnly": "管此机所装之本地技艺。",
@@ -20611,6 +20633,9 @@
         "organization": "组织",
         "mine": "吾所管"
       },
+      "enterpriseBrowse": "览企业诸技",
+      "enterpriseRefresh": "更新目录",
+      "enterpriseSignIn": "登入企业之服，乃可览所授之技。",
       "catalogMore": "余者",
       "loadMore": "载更多",
       "loadingMore": "方载…",
@@ -20630,6 +20655,9 @@
       "importFailed": "纳技艺未成"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "寻习技艺，校验技艺与法器之包，并于企业后台发布。"
+      },
       "official": "官方",
       "officialDetail": "AIbert 随应用程序附之，并自行维护。",
       "skillCreator": {
@@ -22416,7 +22444,7 @@
     "pluginCapability": "向自动化呈已声明之事，唯触发择此法器之自动化",
     "advancedSettings": "高级之设"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "察此机建置 AIbert 所需之环境。用法：/cindy-make-doctor",
     "title": "AIbert Make · 察境",
     "scope": "察此机现有之工具",

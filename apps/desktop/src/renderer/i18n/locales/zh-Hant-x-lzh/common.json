@@ -285,6 +285,7 @@
     "estimateTooManyFiles": "案中檔案逾 {{limit, number}} 個，不可複製。請改錄檔案較少之案。"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "帳號已登入。此 AIbert 伺服器未開共享任務。",
     "officialRelayNote": "Agent-Net 分享循邀請所定中轉；舊版分享仍經 AIbert 官方中轉。",
     "selfJoin": "此共事乃君所發起，無須加入。請自「吾所發起」啟之",
     "manageSharing": "共事之管",
@@ -6398,6 +6399,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "AIbert 帳號中繼",
+          "hostHint": "他機須能通此電腦，且登入同一 AIbert 帳號。電腦休眠或應用程式關閉，中繼即斷。",
+          "copy": "複製中繼位址",
+          "active": "使用中",
+          "working": "辦理中…",
+          "error": "請核查中繼位址及伺服器，而後再試。",
+          "deployHint": "擇 Linux SSH 主機。AIbert 與中繼皆須用可達之 HTTPS 網址。將中繼網域之 HTTPS 與 WebSocket 請求轉至該主機之 127.0.0.1:47821。",
+          "joinHint": "填中繼位址。AIbert 先核帳號及裝置，而後連通。兩機須擇同一中繼。",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "此中繼不納此帳號之裝置。",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "中繼未能核驗所屬。請查 AIbert 伺服器是否已更新，且可自中繼連通。",
+            "RELAY_UNAVAILABLE": "中繼位址未能連通。",
+            "INVALID_LINK": "請填有效之中繼位址。部署之時，AIbert 與中繼皆須用 HTTPS。"
+          }
+        },
         "summary": {
           "official": "AIbert 官設中繼"
         },
@@ -8655,6 +8672,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "可於企業法器市集安裝，亦可匯入法器套件。",
       "title": "法器",
       "description": "增益 AIbert 神通之器具與整合。",
       "page": {
@@ -20598,6 +20616,10 @@
       "summaryNote": "卷為二進位、過大或不能全覽，僅示卷之大小。"
     },
     "home": {
+      "enterpriseDescription": "可覽企業所准之技，亦可理本機已置之技。",
+      "enterpriseEmpty": "此帳號未獲授技藝，請聯絡主管。",
+      "enterpriseTab": "企業技藝",
+      "personalTab": "個人技藝",
       "title": "技藝",
       "description": "管已裝之技藝，或往 SkillHub 探求更多。",
       "descriptionLocalOnly": "管此機所裝之本地技藝。",
@@ -20611,6 +20633,9 @@
         "organization": "組織",
         "mine": "吾所管"
       },
+      "enterpriseBrowse": "覽企業諸技",
+      "enterpriseRefresh": "更新目錄",
+      "enterpriseSignIn": "登入企業之服，乃可覽所授之技。",
       "catalogMore": "餘者",
       "loadMore": "載更多",
       "loadingMore": "方載…",
@@ -20630,6 +20655,9 @@
       "importFailed": "納技藝未成"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "尋習技藝，驗證技藝與法器之套件，並於企業管理主控台發佈。"
+      },
       "official": "官方",
       "officialDetail": "AIbert 隨應用程式附之，並自行維護。",
       "skillCreator": {
@@ -22416,7 +22444,7 @@
     "pluginCapability": "向自動化呈已聲明之事，唯觸發擇此法器之自動化",
     "advancedSettings": "進階之設"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "察此機建置 AIbert 所需之環境。用法：/cindy-make-doctor",
     "title": "AIbert Make · 察境",
     "scope": "察此機現有之工具",

@@ -3855,7 +3855,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
         };
       };
     };
-    const m = config.providers.cindy.models.find((x) => x.id === 'm');
+    const m = config.providers.aibert.models.find((x) => x.id === 'm');
     expect(m?.maxTokens).toBe(64_000);
     expect(m?.cost).toEqual({
       input: 3,
@@ -3863,7 +3863,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       cacheRead: 0.3,
       cacheWrite: 3.75,
     });
-    expect(config.providers.cindy.headers).toEqual({
+    expect(config.providers.aibert.headers).toEqual({
       'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
       'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
     });
@@ -3899,7 +3899,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     };
 
     expect(resolver).toHaveBeenCalledWith('openai', 'chatgpt/gpt-retired');
-    expect(config.providers.cindy.models).toEqual(
+    expect(config.providers.aibert.models).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: 'm' }),
         expect.objectContaining({
@@ -3950,7 +3950,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     expect(deps.resolvePiRuntimeModelDescriptor).toHaveBeenCalledWith('openai', 'chatgpt/gpt-missing');
     expect(deps.resolvePiGatewayModelDescriptor).toHaveBeenCalledWith('openai', 'm');
     const config = JSON.parse(readFileSync(path.join(captured.env.PI_CODING_AGENT_DIR as string, 'models.json'), 'utf8'));
-    expect(config.providers.cindy.models.map((model: { id: string }) => model.id))
+    expect(config.providers.aibert.models.map((model: { id: string }) => model.id))
       .not.toContain('chatgpt/gpt-missing');
     await handle.close();
   });
@@ -3973,11 +3973,11 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       providerId: 'openai',
     });
     const config = JSON.parse(readFileSync(path.join(captured.env.PI_CODING_AGENT_DIR as string, 'models.json'), 'utf8')) as {
-      providers: { cindy: { models: Array<{ id: string }> } };
+      providers: { aibert: { models: Array<{ id: string }> } };
     };
 
     expect(resolver).not.toHaveBeenCalled();
-    expect(config.providers.cindy.models.some((model) => model.id === 'chatgpt/gpt-retired')).toBe(false);
+    expect(config.providers.aibert.models.some((model) => model.id === 'chatgpt/gpt-retired')).toBe(false);
     await handle.close();
   });
 

@@ -94,15 +94,15 @@ describe('MyDevicesPanel device identity', () => {
       const row = document.querySelector(`[data-device-id="${d.deviceId}"]`);
       expect(row?.textContent).not.toContain(d.deviceId);
       if (!d.isSelf && d.name === 'Mac Studio') expect(row?.textContent).toMatch(/Mac Studio \(\d\)/);
-      const appName = d.app === 'cindy-friend' ? 'Cindy Friend' : d.app ?? 'Cindy';
+      const appName = d.app === 'cindy-friend' ? 'AIbert Friend' : d.app ?? 'AIbert';
       if (d.appVersion) expect(row?.textContent).toContain(`${appName} ${d.appVersion}`);
       else {
-        expect(row?.textContent).not.toContain('Cindy null');
-        expect(row?.textContent).not.toContain('Cindy undefined');
+        expect(row?.textContent).not.toContain('AIbert null');
+        expect(row?.textContent).not.toContain('AIbert undefined');
       }
       if (d.app) expect(row?.textContent).not.toContain('settings.remoteControl.myDevices.iCan');
     }
-    expect(document.querySelector('[data-device-id="foreign-0001"]')?.textContent).toContain('Cindy Friend · Friend Mac');
+    expect(document.querySelector('[data-device-id="foreign-0001"]')?.textContent).toContain('AIbert Friend · Friend Mac');
     expect(document.querySelector('[data-device-id="foreign-0002"]')?.textContent).toContain('future-app · Other Mac');
   });
 });

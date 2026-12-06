@@ -373,7 +373,7 @@ describe('Make history controls', () => {
     });
     act(() => f.historyChanged());
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'aibertMake.personal.errors.checksFailedcindyMake.personal.diagnostic.unavailable',
+      'aibertMake.personal.errors.checksFailedaibertMake.personal.diagnostic.unavailable',
     );
     expect(screen.queryByRole('button', { name: 'aibertMake.history.actions.build' })).toBeNull();
     fireEvent.click(

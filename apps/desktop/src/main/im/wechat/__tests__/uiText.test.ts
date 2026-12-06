@@ -66,7 +66,7 @@ describe('WeChat UI text', () => {
       + 'Fix the authentication in the desktop app under Settings → Providers, then just keep sending messages.',
     );
     expect(__testing.wechatPreDispatchFailureText('missing_auth')).toBe(
-      "The current Agent isn't authorized yet. Connect a model service in Cindy first.",
+      "The current Agent isn't authorized yet. Connect a model service in AIbert first.",
     );
     const prompt = __testing.formatWechatInteractionPrompt({
       kind: 'permission',

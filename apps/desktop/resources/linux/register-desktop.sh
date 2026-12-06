@@ -38,18 +38,20 @@ exec_path=${exec_path//\$/\\\\$}
 exec_path=${exec_path//\`/\\\\\`}
 icon=$prefix/current/resources/icon.png
 display_name='Cindy (User)'
+mime_types=(x-scheme-handler/cindy x-scheme-handler/xdt-maker)
 if [[ -f "$prefix/current/resources/icon-albert.png" ]]; then
   icon=$prefix/current/resources/icon-albert.png
   display_name='AIbert (User)'
+  mime_types=(x-scheme-handler/aibert)
 fi
 icon=${icon//\\/\\\\}
 printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=$display_name" \
   "Exec=\"$exec_path\" %U" "Icon=$icon" 'Terminal=false' \
   'Categories=Development;' "StartupWMClass=$app_id" \
-  'MimeType=x-scheme-handler/cindy;x-scheme-handler/xdt-maker;' > "$temp"
+  "MimeType=$(printf '%s;' "${mime_types[@]}")" > "$temp"
 desktop-file-validate "$temp"
 mv -T -- "$temp" "$dest"
 update-desktop-database "$apps_dir"
-xdg-mime default "$id" x-scheme-handler/cindy x-scheme-handler/xdt-maker
+xdg-mime default "$id" "${mime_types[@]}"
 printf 'Menu entry and login links registered: %s\n' "$dest"
 printf 'CLI: use %s/launch (add a cindy symlink to your PATH if desired).\n' "$prefix"

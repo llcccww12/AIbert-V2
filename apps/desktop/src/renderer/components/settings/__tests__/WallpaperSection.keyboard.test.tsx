@@ -2,7 +2,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WallpaperSection } from '../WallpaperSection';
 import { WallpaperSettingsProvider } from '@/hooks/useWallpaperSettings';
 import {
@@ -10,6 +10,10 @@ import {
   type AppearanceSettings,
   type WallpaperId,
 } from '@/../shared/appearanceSettings';
+
+// Exercise keyboard selection of wallpaper assets in the CDN-backed edition.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 let saved: AppearanceSettings;

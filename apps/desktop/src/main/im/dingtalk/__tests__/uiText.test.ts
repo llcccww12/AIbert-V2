@@ -20,7 +20,7 @@ describe('DingTalk UI text pack', () => {
     expect(ui.slash.help).not.toContain('/permission');
     expect(ui.slash.help).not.toContain('/ctr');
     expect(ui.slash.help).not.toContain('/session');
-    expect(ui.slash.interactiveCommandUnsupported?.('/model')).toContain('Cindy 桌面端');
+    expect(ui.slash.interactiveCommandUnsupported?.('/model')).toContain('AIbert 桌面端');
   });
 
   it('relabels inherited Telegram copy for DingTalk', () => {
@@ -33,12 +33,12 @@ describe('DingTalk UI text follows the interface language', () => {
   it('serves its own copy and the inherited pack in English, with variables filled', () => {
     setMainLocale('en');
     expect(ui.slash.interactiveCommandUnsupported?.('/model')).toBe(
-      "DingTalk doesn't support interactive choices for /model yet. Change this setting in Cindy Desktop instead.",
+      "DingTalk doesn't support interactive choices for /model yet. Change this setting in AIbert Desktop instead.",
     );
     expect(ui.slash.unknownCommand('/ctr')).toContain("I don't recognize the command `/ctr`");
     expect(ui.slash.help).toContain('/new   Start a new chat');
     const copy = ui.error?.permissionModeUnsupported;
-    expect(typeof copy === 'function' ? copy('default') : copy).toContain('“Auto-review” in Cindy');
+    expect(typeof copy === 'function' ? copy('default') : copy).toContain('“Auto-review” in AIbert');
     expect(ui.slash.detachedBySlash).not.toContain('Telegram');
     expect(ui.slash.detachedBySlash).toContain('DingTalk');
   });

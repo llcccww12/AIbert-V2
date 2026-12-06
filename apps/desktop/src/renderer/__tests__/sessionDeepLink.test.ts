@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { deviceLinkProjectKey, projectKeyForDeepLink, projectIdentityKey } from '../../shared/projectKeys';
 
 import {
@@ -10,6 +10,10 @@ import {
   PROJECT_DEEP_LINK_RE_SOURCE,
   SESSION_DEEP_LINK_RE_SOURCE,
 } from '../lib/deepLink';
+
+// This suite exercises the retained Cindy edition, including xdt-maker links.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 describe('buildProjectDeepLink(严格编码,review P2)', () => {
   it('keeps same-path projects on different hosts distinct after copying and pasting', () => {

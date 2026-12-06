@@ -285,6 +285,7 @@
     "estimateTooManyFiles": "專案檔案超過 {{limit, number}} 個，無法複製。請改為複製檔案較少的專案。"
   },
   "sharedTask": {
+    "enterpriseUnavailable": "你已登入。此 AIbert 伺服器目前無法使用共享任務。",
     "officialRelayNote": "Agent-Net 分享使用邀請指定的中繼；舊版分享仍經 AIbert 官方中繼。",
     "selfJoin": "這是你發起的共享任務，無需加入。請從「我發起的」開啟",
     "manageSharing": "共享管理",
@@ -6398,6 +6399,22 @@
     },
     "remoteControl": {
       "relay": {
+        "account": {
+          "server": "AIbert 帳號中繼",
+          "hostHint": "其他裝置必須能連線至這台電腦，並登入同一個 AIbert 帳號。電腦進入睡眠或關閉應用程式時，中繼會中斷連線。",
+          "copy": "複製中繼位址",
+          "active": "使用中",
+          "working": "處理中…",
+          "error": "請檢查中繼位址和伺服器狀態，然後再試一次。",
+          "deployHint": "選擇 Linux SSH 主機。AIbert 伺服器與中繼都必須使用可連線的 HTTPS 網址。請將中繼網域的 HTTPS 和 WebSocket 請求轉送至該伺服器的 127.0.0.1:47821。",
+          "joinHint": "輸入中繼位址。AIbert 會在連線前驗證帳號與裝置。請在兩台裝置上選擇同一個中繼。",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "此中繼不接受這個帳號的裝置。",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "中繼無法驗證帳號成員資格。請確認 AIbert 伺服器已更新，且中繼可以連線。",
+            "RELAY_UNAVAILABLE": "無法連線至中繼位址。",
+            "INVALID_LINK": "請輸入有效的中繼位址。部署時，AIbert 和中繼皆須使用 HTTPS。"
+          }
+        },
         "summary": {
           "official": "AIbert 官方中繼"
         },
@@ -8655,6 +8672,7 @@
       }
     },
     "ghosts": {
+      "enterpriseEmptyHint": "可從企業插件市集安裝，也可匯入插件套件。",
       "title": "插件",
       "description": "擴充 AIbert 能力的工具與整合。",
       "page": {
@@ -20598,6 +20616,10 @@
       "summaryNote": "檔案為二進位、過大或無法完整預覽，僅顯示檔案大小。"
     },
     "home": {
+      "enterpriseDescription": "瀏覽組織已核准的技能，或管理這台裝置上已安裝的技能。",
+      "enterpriseEmpty": "目前沒有技能分配給此帳號，請聯絡管理員。",
+      "enterpriseTab": "企業技能",
+      "personalTab": "個人技能",
       "title": "技能",
       "description": "管理已安裝的技能，或從 SkillHub 探索更多技能。",
       "descriptionLocalOnly": "管理本機安裝的本地技能。",
@@ -20611,6 +20633,9 @@
         "organization": "組織",
         "mine": "我的管理"
       },
+      "enterpriseBrowse": "查看所有企業技能",
+      "enterpriseRefresh": "重新整理目錄",
+      "enterpriseSignIn": "登入企業伺服器後，即可查看分配給你的技能。",
       "catalogMore": "更多",
       "loadMore": "載入更多",
       "loadingMore": "載入中…",
@@ -20630,6 +20655,9 @@
       "importFailed": "匯入技能失敗"
     },
     "builtIn": {
+      "aibertDoc": {
+        "description": "搜尋並學習技能，驗證技能和插件套件，並透過企業管理主控台發布。"
+      },
       "official": "官方",
       "officialDetail": "由 AIbert 隨應用程式提供並維護。",
       "skillCreator": {
@@ -22416,7 +22444,7 @@
     "pluginCapability": "向自動化提交已宣告的事件，只觸發選了這個插件的自動化",
     "advancedSettings": "進階設定"
   },
-  "cindyMakeDoctor": {
+  "aibertMakeDoctor": {
     "description": "檢查本機建置 AIbert 所需的環境。用法：/cindy-make-doctor",
     "title": "AIbert Make · 環境檢查",
     "scope": "檢查本機現有工具",

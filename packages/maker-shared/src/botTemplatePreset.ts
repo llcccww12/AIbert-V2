@@ -57,9 +57,11 @@ export const CINDY_DEFAULT_IDENTITY = [
 
 export const ALBERT_DEFAULT_IDENTITY = CINDY_DEFAULT_IDENTITY.replaceAll('Cindy', 'Albert');
 
+const PREVIOUS_CINDY_DEFAULT_IDENTITY = PREVIOUS_AIBERT_DEFAULT_IDENTITY.replaceAll('AIbert', 'Cindy');
+
 export function inferBotTemplatePresetId(identitySource: string): BotTemplatePresetId | null {
   if (identitySource === ALBERT_DEFAULT_IDENTITY || identitySource === CINDY_DEFAULT_IDENTITY
-    || identitySource === PREVIOUS_AIBERT_DEFAULT_IDENTITY) return 'cindy';
+    || identitySource === PREVIOUS_AIBERT_DEFAULT_IDENTITY || identitySource === PREVIOUS_CINDY_DEFAULT_IDENTITY) return 'cindy';
   return (
     BOT_TEMPLATE_PRESET_IDS.find(
       (templateId) => BOT_TEMPLATE_PRESET_IDENTITIES[templateId] === identitySource,

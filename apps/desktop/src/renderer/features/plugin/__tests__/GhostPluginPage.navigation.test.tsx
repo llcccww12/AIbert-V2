@@ -2238,7 +2238,7 @@ describe('retirement migration from the original plugin', () => {
   });
 
   it.each(['legacy', 'root'] as const)('enables the %s replacement without reinstalling it', async (layout) => {
-    const instanceId = layout === 'root' ? '_root__aibert-simulator' : 'cindy-simulator';
+    const instanceId = layout === 'root' ? '_root__cindy-simulator' : 'cindy-simulator';
     const installed = { ...replacement, namespace: null,
       dir: path.join('plugins', ...(layout === 'root' ? ['_ns', '_root'] : []), 'cindy-simulator') };
     const bridge = installFixture([old, installed]);

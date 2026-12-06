@@ -230,7 +230,7 @@ beforeEach(() => {
       workingDir: path.join(
         os.tmpdir(),
         'history-runtime-profile',
-        'cindy-make',
+        'personal-build',
         'worktrees',
         'aaaa',
       ),

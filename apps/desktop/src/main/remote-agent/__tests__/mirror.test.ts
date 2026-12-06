@@ -509,10 +509,10 @@ describe('collectPersonalConfig', () => {
     });
     expect(personal.managedSkills).toEqual([
       { command: 'cindy:pr', dir: '.claude/skills/cindy-pr', digest, reuse: true },
-      { command: 'aibert:learn', dir: '.claude/skills/cindy-learn', digest: await managedSkillDigest(learn) },
+      { command: 'aibert:learn', dir: '.claude/skills/aibert-learn', digest: await managedSkillDigest(learn) },
     ]);
     expect(decode(personal.files)).toEqual({ '.claude/skills/mine/SKILL.md': 'mine' });
-    expect(decode(personal.managedFiles ?? [])).toEqual({ '.claude/skills/cindy-learn/SKILL.md': 'learn skill' });
+    expect(decode(personal.managedFiles ?? [])).toEqual({ '.claude/skills/aibert-learn/SKILL.md': 'learn skill' });
   });
 
   // 整个带或整个不带：有单个过大的文件、或受邀者任务里的凭证类文件，该 Skill 整个不带(不留只有 SKILL.md 的半个)；
@@ -557,7 +557,7 @@ describe('collectPersonalConfig', () => {
     const dirs = Object.fromEntries(['pr-v1', 'pr-v2', 'learn', 'mine'].map((name) => [name, path.join(root, name)]));
     for (const dir of [project, ...Object.values(dirs)]) fs.mkdirSync(dir, { recursive: true });
     const projection = { shadowDir: shadow, mirrorRoot: path.dirname(shadow) };
-    const first = roots([['.claude/skills/cindy-pr', dirs['pr-v1'], true], ['.claude/skills/cindy-learn', dirs.learn, true], ['.claude/skills/mine', dirs.mine, false]]);
+    const first = roots([['.claude/skills/cindy-pr', dirs['pr-v1'], true], ['.claude/skills/aibert-learn', dirs.learn, true], ['.claude/skills/mine', dirs.mine, false]]);
     const workspace = new ExecutorWorkspace({ workingDir: project });
     workspace.setAliases(shadowAliases(projection, project, first));
     workspace.setVirtualRoot(path.dirname(shadow));
@@ -570,7 +570,7 @@ describe('collectPersonalConfig', () => {
     expect(localOf('.claude/skills/cindy-pr/run.mjs')).toBe(path.join(dirs['pr-v2'], 'run.mjs'));
     expect(localOf('.claude/skills/mine/a.md')).toBe(path.join(dirs.mine, 'a.md'));
     // 已停用的不再指向它原来的本机目录，只剩工作区的普通映射。
-    expect(localOf('.claude/skills/cindy-learn/x.md')).toBe(path.join(project, '.claude/skills/cindy-learn/x.md'));
+    expect(localOf('.claude/skills/aibert-learn/x.md')).toBe(path.join(project, '.claude/skills/aibert-learn/x.md'));
   });
 
   // 本机里托管的 `cindy:pr` 与个人的 `cindy-pr` 是两个命令：暂存目录撞名时共存，不丢掉托管的；

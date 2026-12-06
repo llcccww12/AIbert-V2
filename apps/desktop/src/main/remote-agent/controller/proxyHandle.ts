@@ -34,6 +34,7 @@ import type { ExecutorAction } from '../executor/gate';
 import type { ExecutorConfirmation } from '../executor/executor';
 import type { ExecutorWorkspace } from '../executor/workspace';
 import { resolveExecutorShell } from '../executor/shell';
+import { executionToolName } from './eventMap';
 import { describePermissionAction } from '@aibert/maker-shared';
 import { isProviderShareCredentialSessionApproval } from '../../../shared/providerShareCredentialConsent';
 import { encodeSendOptions, encodeUserMessage } from '../wire';
@@ -184,7 +185,7 @@ export function approvalActionsFor(
       return [];
     }
   }
-  const name = request.toolName.replace(/^mcp__cindy_exec__/, '').toLowerCase();
+  const name = (executionToolName(request.toolName) ?? request.toolName).toLowerCase();
   const actions: ExecutorAction[] = [];
   if (EXEC_TOOLS.has(name)) {
     const raw = input.command;

@@ -12,11 +12,15 @@ import { delegationPayload, type Delegation } from '@aibert/agent-net-protocol';
 import { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@aibert/agent-net';
 import { RoutedDeviceLinkClient, providerShareGuestPeer, providerShareHostPeer, sharedTaskGuestPeer, sharedTaskHostPeer } from '@aibert/device-link';
-const state = vi.hoisted(() => ({ key: 'owner-a', origin: 'https://private.example.test', pending: false, api: null as any,
+const state = vi.hoisted(() => ({ legacy: false, key: 'owner-a', origin: 'https://private.example.test', pending: false, api: null as any,
   relay: null as any, config: null as any, privateSharing: false,
   files: new Map<string, string>(), writes: [] as string[], http: vi.fn(), card: vi.fn(), agentNetEnabled: true, onlyEncrypted: false,
   sessionRoute: null as null | ((peer: string) => unknown),
   scopedTarget: vi.fn(),
+}));
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  get ALBERT_DESKTOP_BRAND() { return !state.legacy; },
 }));
 vi.mock('node:fs', () => ({ default: {
   existsSync: (file: string) => state.files.has(file), statSync: (file: string) => ({ size: state.files.get(file)?.length ?? 0 }),
@@ -76,7 +80,7 @@ function unitIdentityCard() {
     expiresAt: new Date(exp * 1000).toISOString() };
 }
 beforeEach(() => {
-  state.key = 'owner-a'; state.pending = false; state.files.clear(); state.writes = [];
+  state.legacy = false; state.key = 'owner-a'; state.pending = false; state.files.clear(); state.writes = [];
   state.relay = null; state.config = null; state.agentNetEnabled = true; state.onlyEncrypted = false;
   state.privateSharing = false;
   state.http.mockReset(); state.card.mockReset();
@@ -434,6 +438,8 @@ it('discards a late join after an account boundary without writing into the next
   expect([...state.files.keys()].some(file => file.includes('owner-b'))).toBe(false);
 });
 it('closes an already-hosted task through the old owner authority while the account boundary is pending', async () => {
+  // This compatibility path consumes the public edition's access token.
+  state.legacy = true;
   // Bug #10092: teardown always runs with the boundary pending. Capture went
   // through owner() and threw, aborting every switch after its services were
   // torn down; resolving the host authority with the ordinary accessors would
@@ -466,6 +472,8 @@ it('closes an already-hosted task through the old owner authority while the acco
   expect(state.http.mock.calls.at(-1)?.[0]).toBe(state.api.base + '/api/agent-net/sharing/shared-tasks/lan-task/close');
 });
 it('observes an outgoing committed create and closes it with captured credentials after the account changes', async () => {
+  // This compatibility path consumes the public edition's access token.
+  state.legacy = true;
   const route = selectedAgentNetSharingRoute('shared-task')!; rememberAgentNetSharingService(route);
   const close = captureAgentNetSharingBoundaryClose('unit-outgoing-access', 'https://auth.example.test');
   let started!: () => void, finish!: (response: Response) => void;

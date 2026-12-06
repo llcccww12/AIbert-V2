@@ -634,7 +634,7 @@ describe('guest agents', () => {
       op: 'open', runId: RUN_1, agentKind: 'claude-code',
       payload: { json: openPayload('task-1', { personal: { files: [], managedSkills: [
         { command: 'cindy:pr', dir: '.claude/skills/cindy-pr', digest, reuse: true },
-        { command: 'aibert:learn', dir: '.claude/skills/cindy-learn', digest: '0'.repeat(64), reuse: true },
+        { command: 'aibert:learn', dir: '.claude/skills/aibert-learn', digest: '0'.repeat(64), reuse: true },
         // 受邀者点名提供者装的插件 Skill(指纹它是知道不了的，但不能因此靠猜就复制进它的任务)。
         { command: 'aibert-plugin-x:secret', dir: '.claude/skills/cindy-plugin-x-secret-00000000', digest: await managedSkillDigest(secret), reuse: true },
       ] } }) },

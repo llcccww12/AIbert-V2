@@ -25,7 +25,7 @@ AIbert 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 p
 统一 `AgentEvent`。关键装配点:
 
 - **provider/model**:`index.ts writeModelsJson` 把 host 注入的模型清单挂在单一自建
-  provider `cindy` 下,写进 `<agentHome>/models.json`。`baseUrl = runtimeConfig.endpoint`
+  provider `aibert` 下,写进 `<agentHome>/models.json`。`baseUrl = runtimeConfig.endpoint`
   —— Desktop 与 Host 的本地代理路由使用 anthropic-compat proxy(loopback)。实际启动和
   live-refresh 等待在途创建；未就绪时明确失败，不把真上游写入启动快照、静默丢失选定来源。
   失败后的下一次显式启动可重新创建，关闭期间的旧创建结果会回收，不增加后台重试。

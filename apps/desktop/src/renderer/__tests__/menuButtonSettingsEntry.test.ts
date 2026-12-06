@@ -37,7 +37,7 @@ describe('MenuButton — settings menu item (#1881)', () => {
 
   it('keeps the existing help / issues / check-for-updates items', () => {
     expect(source).toContain("t('titleBar.menuItems.help')");
-    expect(source).toContain("t('titleBar.menuItems.issues')");
+    expect(source).toContain("t(ALBERT_DESKTOP_BRAND ? 'albertFeedback.title' : 'titleBar.menuItems.issues')");
     expect(source).toContain("t('titleBar.menuItems.checkForUpdates')");
   });
 });

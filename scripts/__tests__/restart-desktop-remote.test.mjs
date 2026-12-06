@@ -1331,16 +1331,17 @@ test("AIbertAI login is forwarded only to its isolated development profile", () 
 	assert.ok(unsetKeys(darwinStaleDevEnvUnset({})).includes("VITE_ALBERT_DEV"));
 });
 
-// Unit regression for the AIbert launcher: the same named sandbox previously
-// opened a Cindy profile and authorized the wrong isolated-auth proof path.
-test("AIbert restart derives and authorizes only its separate profile", () => {
+// Unit regression for the AIbert launcher: only the selected region and
+// isolation name may write an isolated-auth proof for the derived profile.
+test("AIbert restart authorizes only the selected isolated profile", () => {
 	const isolatedArg = "--isolated=aibert-mvp";
 	const config = { isolatedArg, selectedRegion: "global", aibert: true };
 	const userDataDir = resolveRestartTargetUserDataDir(config);
 	assert.equal(path.basename(userDataDir), "AIbertGlobal-dev2-aibert-mvp");
 	const proof = { ...config, userDataDir, userDataDirEpoch: "1", userDataDerivedByRestart: true };
 	assert.equal(isTrustedIsolatedAuthUserDataDir(proof), true);
-	assert.equal(isTrustedIsolatedAuthUserDataDir({ ...proof, aibert: false }), false);
+	assert.equal(isTrustedIsolatedAuthUserDataDir({ ...proof, selectedRegion: "cn" }), false);
+	assert.equal(isTrustedIsolatedAuthUserDataDir({ ...proof, isolatedArg: "--isolated=another" }), false);
 });
 
 // Regression: an Agent PTY now opens a fresh Terminal.app, which does not inherit

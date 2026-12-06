@@ -3,6 +3,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { albertIcon } from '@/hooks/useBrandLogo';
 import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import { hasProviderLogo, ProviderLogoMark } from '../ProviderLogoMark';
 
@@ -14,8 +15,12 @@ describe('ProviderLogoMark', () => {
     for (const entry of entries) {
       expect(hasProviderLogo(entry.id), entry.id).toBe(true);
       const mark = render(<ProviderLogoMark providerId={entry.id} size={15} />);
-      expect(mark.container.querySelector('svg'), entry.id).not.toBeNull();
-      expect(mark.container.querySelector('path'), entry.id).not.toBeNull();
+      if (entry.id === 'xd') {
+        expect(mark.container.querySelector('img')?.getAttribute('src')).toBe(albertIcon);
+      } else {
+        expect(mark.container.querySelector('svg'), entry.id).not.toBeNull();
+        expect(mark.container.querySelector('path'), entry.id).not.toBeNull();
+      }
       mark.unmount();
     }
   });

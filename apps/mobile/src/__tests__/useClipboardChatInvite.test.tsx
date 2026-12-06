@@ -20,7 +20,7 @@ import { getMobileAuthOwner, setMobileAuthOwner } from '@/auth/authOwnerGenerati
 import { getChatInviteIntent, closeChatInvite, openManualChatInvite, receiveChatInviteLink, setManualChatInviteLink } from '@/chat/chatInviteIntent';
 const link = `https://invite.example.test/chat-invite/${'s'.repeat(32)}`;
 const canonical = link;
-const other = `cindy://chat-invite/${'B'.repeat(43)}`;
+const other = `aibert://chat-invite/${'B'.repeat(43)}`;
 let root: Root;
 function Harness({ enabled }: { enabled: boolean }) { useClipboardChatInvite(enabled, getMobileAuthOwner()); return null; }
 const render = (enabled = true) => act(async () => root.render(createElement(Harness, { enabled })));
@@ -59,7 +59,7 @@ it.each(['ios', 'android'])('does not revive the previous clipboard after anothe
   receiveChatInviteLink(other); close();
   await state('background'); h.version = '2'; await state('active');
   expect(getChatInviteIntent()).toBeNull();
-  const fresh = `cindy://chat-invite/${'C'.repeat(43)}`;
+  const fresh = `aibert://chat-invite/${'C'.repeat(43)}`;
   await state('background'); h.version = '3'; h.read.mockResolvedValue(fresh); await state('active');
   expect(getChatInviteIntent()?.link).toBe(fresh);
 });

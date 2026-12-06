@@ -181,7 +181,7 @@ describe('Host runtime config parity with the desktop assembly', () => {
       expect(host[kind].systemPrompt, `${kind} systemPrompt`).toBe(desktop[kind].systemPrompt);
       expect(host[kind].answerDeliveryPrompt, `${kind} answerDeliveryPrompt`).toBe(desktop[kind].answerDeliveryPrompt);
     }
-    expect(host.claude.systemPrompt).toContain('You are Cindy');
+    expect(host.claude.systemPrompt).toContain('You are AIbert');
   });
 
   it('every field matches under the default settings; only the listed fields may differ', async () => {

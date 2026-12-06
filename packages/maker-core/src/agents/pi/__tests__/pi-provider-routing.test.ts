@@ -708,7 +708,7 @@ describe("Pi provider-aware model routing", () => {
     });
     expect(descriptorResolver).toHaveBeenCalledWith("openai", "shared-model");
     expect(
-      models.providers.cindy?.models.find(
+      models.providers.aibert?.models.find(
         (model) => model.id === "shared-model",
       ),
     ).toMatchObject({
@@ -866,7 +866,7 @@ describe("Pi provider-aware model routing", () => {
     ) as {
       providers: Record<string, { models?: Array<Record<string, unknown>> }>;
     };
-    expect(gatewayModels.providers.cindy?.models).toEqual(
+    expect(gatewayModels.providers.aibert?.models).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           id: "gateway-fallback-model",
@@ -1783,7 +1783,7 @@ describe("Pi provider-aware model routing", () => {
         { apiKey: string; models: Array<Record<string, unknown>> }
       >;
     };
-    expect(models.providers.cindy?.apiKey).toBe("$CINDY_PI_API_KEY");
+    expect(models.providers.aibert?.apiKey).toBe("$CINDY_PI_API_KEY");
     expect(models.providers.xai?.apiKey).toBe("$CINDY_PI_XAI_PROXY_API_KEY");
     expect(
       models.providers.xai?.models.find((model) => model.id === "xai/grok-4.6"),
@@ -3763,7 +3763,7 @@ describe("Pi provider-aware model routing", () => {
     };
     expect(resolver).toHaveBeenCalledWith("openai", "shared-model");
     expect(
-      models.providers.cindy?.models.find(
+      models.providers.aibert?.models.find(
         (model) => model.id === "shared-model",
       ),
     ).toMatchObject({
@@ -3794,7 +3794,7 @@ describe("Pi provider-aware model routing", () => {
       "http://127.0.0.1:9988/v1beta",
     ],
   ] as const)(
-    "keeps provider cindy while emitting Gateway API %s",
+    "keeps provider aibert while emitting Gateway API %s",
     async (api, modelId, baseUrl) => {
       const deps: AgentDeps = {
         auth: {
@@ -3877,8 +3877,8 @@ describe("Pi provider-aware model routing", () => {
           }
         >;
       };
-      expect(models.providers.cindy?.api).toBe("anthropic-messages");
-      const model = models.providers.cindy?.models.find(
+      expect(models.providers.aibert?.api).toBe("anthropic-messages");
+      const model = models.providers.aibert?.models.find(
         (candidate) => candidate.id === modelId,
       );
       expect(model).toMatchObject({ api });
@@ -3945,7 +3945,7 @@ describe("Pi provider-aware model routing", () => {
         thinkingLevelMap?: Record<string, string | null>;
       }> }>;
     };
-    expect(models.providers.cindy?.models).toEqual([
+    expect(models.providers.aibert?.models).toEqual([
       expect.objectContaining({
         id: 'z-ai/glm-5.3-flash',
         api: 'openai-responses',
@@ -3984,7 +3984,7 @@ describe("Pi provider-aware model routing", () => {
       model: 'google/gemini-4-argon', providerId: 'xd', thinkingEnabled: false });
     try {
       const models = JSON.parse(readFileSync(path.join(captured.env.PI_CODING_AGENT_DIR as string, 'models.json'), 'utf8'));
-      const map = models.providers.cindy.models[0].thinkingLevelMap;
+      const map = models.providers.aibert.models[0].thinkingLevelMap;
       expect(map).toEqual({ ...(off !== undefined ? { off } : {}),
         minimal: null, low: 'low', medium: 'medium', high: 'high', xhigh: null, max: null });
       expect(captured.requests).toContainEqual({ type: 'set_thinking_level', level: 'off' });
@@ -4032,7 +4032,7 @@ describe("Pi provider-aware model routing", () => {
         thinkingLevelMap?: Record<string, string | null>;
       }> }>;
     };
-    expect(models.providers.cindy?.models?.[0]?.thinkingLevelMap).toEqual({
+    expect(models.providers.aibert?.models?.[0]?.thinkingLevelMap).toEqual({
       minimal: null,
       low: null,
       medium: null,
@@ -4086,7 +4086,7 @@ describe("Pi provider-aware model routing", () => {
       providers: Record<string, { models?: Array<{ id: string; compat?: Record<string, unknown> }> }>;
     };
     // gateway 路由也必须吃上自愈结果，否则学习一次却不生效、还被防循环闩锁永久关闭。
-    expect(models.providers.cindy?.models).toEqual([
+    expect(models.providers.aibert?.models).toEqual([
       expect.objectContaining({
         id: 'z-ai/glm-5.3-flash',
         compat: expect.objectContaining({
@@ -4094,7 +4094,7 @@ describe("Pi provider-aware model routing", () => {
         }),
       }),
     ]);
-    expect(models.providers.cindy?.models?.[0].compat).not.toHaveProperty('supportsLongCacheRetention', false);
+    expect(models.providers.aibert?.models?.[0].compat).not.toHaveProperty('supportsLongCacheRetention', false);
     const rules = JSON.parse(readFileSync(path.join(captured.env.PI_CODING_AGENT_DIR as string, 'pi-cache-compatibility.json'), 'utf8'));
     expect(rules).toContainEqual(expect.objectContaining({ provider: 'aibert', id: 'z-ai/glm-5.3-flash', providerId: 'xd', api: 'openai-completions' }));
     await handle.close();
@@ -4170,7 +4170,7 @@ describe("Pi provider-aware model routing", () => {
       >;
     };
     expect(
-      models.providers.cindy?.models.find(
+      models.providers.aibert?.models.find(
         (model) => model.id === "byom-only-model",
       ),
     ).toBeUndefined();
@@ -4237,7 +4237,7 @@ describe("Pi provider-aware model routing", () => {
       ),
     ) as { providers: Record<string, { models: Array<{ id: string }> }> };
     expect(
-      models.providers.cindy?.models.find(
+      models.providers.aibert?.models.find(
         (model) => model.id === "shared-future-model",
       ),
     ).toBeUndefined();
@@ -6683,7 +6683,7 @@ describe("Pi provider-aware model routing", () => {
     const models = JSON.parse(modelsJson!) as {
       providers: Record<string, { models: Array<{ id: string }> }>;
     };
-    expect(models.providers.cindy?.models).toEqual([]);
+    expect(models.providers.aibert?.models).toEqual([]);
   });
 
   function installPlanModeExtension(): void {
@@ -7024,7 +7024,7 @@ describe("Pi provider-aware model routing", () => {
         { models: Array<{ id: string; input: string[] }> }
       >;
     };
-    expect(modelsJson.providers.cindy?.models).toEqual(
+    expect(modelsJson.providers.aibert?.models).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: "gateway-text", input: ["text"] }),
         expect.objectContaining({

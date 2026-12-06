@@ -67,7 +67,7 @@ describe('Feishu control copy follows the interface language', () => {
         missing: 'gateway-key',
       }),
     ).toBe(
-      '⚠️ 当前对话使用供应商「Cindy AI」（opus），需要先配置 Cindy AI Key。\n' +
+      '⚠️ 当前对话使用供应商「Cindy AI」（opus），需要先配置 AIbert AI Key。\n' +
         '修改“新对话配置”后直接继续发送消息即可；若当前对话单独选过模型，请发送 `/model` 重新选择。',
     );
   });

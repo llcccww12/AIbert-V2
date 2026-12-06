@@ -54,7 +54,7 @@ describe('authorizeReviewExplicitArtifacts', () => {
     const mirrorPath = path.join(
       workingDir,
       'node_modules',
-      '@cindy',
+      '@aibert',
       'maker-core',
       'src',
       'index.ts',

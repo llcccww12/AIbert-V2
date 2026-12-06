@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { getBundledEndpointManifest } from '@aibert/maker-shared/client-endpoints';
+import { endpointManifest } from './fixtures/endpointManifests';
 
 const h = vi.hoisted(() => ({
   auth: { user: { id: 'phone-owner' }, accountGeneration: 1, apiFetch: vi.fn(), getAccessToken: vi.fn() },
@@ -35,10 +35,10 @@ vi.mock('react-native', () => ({ AppState: { currentState: 'active', addEventLis
 vi.mock('expo-router', async () => { const { useEffect } = await import('react'); return { useIsFocused: () => true, useFocusEffect: (fn: any) => useEffect(fn, [fn]) }; });
 
 const bases = { cn: 'https://hotfix.cindy.com.cn/cindy', global: 'https://hotfix.cindy.app/cindy' };
-const texts = Object.fromEntries(Object.entries(bases).map(([region, base]) => [region,
+const texts = Object.fromEntries((['cn', 'global'] as const).map(region => [region,
   process.env.CINDY_CHAT_PUBLIC_MANIFEST_DIR
     ? readFileSync(join(process.env.CINDY_CHAT_PUBLIC_MANIFEST_DIR, `${region}.json`), 'utf8')
-    : getBundledEndpointManifest(region as 'cn' | 'global', `${base}/endpoint.json`)!,
+    : JSON.stringify(endpointManifest(region)),
 ])) as Record<'cn' | 'global', string>;
 const roomId = '00000000-0000-4000-8000-000000000001';
 const self = '00000000-0000-4000-8000-000000000002';

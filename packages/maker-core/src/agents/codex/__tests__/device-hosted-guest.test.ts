@@ -704,8 +704,8 @@ describe('Codex device-hosted guest sessions', () => {
     const resumes = fixture.request.mock.calls.filter(([method]) => method === Method.ThreadResume);
     expect(resumes).toHaveLength(2);
     expect(resumes[1][1]).toMatchObject({ threadId: originalId, config: {
-      'mcp_servers.cindy.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert',
-      'mcp_servers.cindy.enabled': true,
+      'mcp_servers.aibert.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert',
+      'mcp_servers.aibert.enabled': true,
       'mcp_servers.aibert_helper.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert_helper',
       'mcp_servers.local_docs.enabled': false,
     } });

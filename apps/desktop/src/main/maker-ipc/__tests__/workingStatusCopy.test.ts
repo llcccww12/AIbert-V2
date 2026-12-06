@@ -111,7 +111,7 @@ it.each([
   const calls = [
     ['bot_memory', { action, ...privateArgs }],
     ['mcp__aibert_memory__call_tool', { name: `memory_${action}`, args: privateArgs }],
-    [`mcp__cindy_memory__memory_${action}`, privateArgs],
+    [`mcp__aibert_memory__memory_${action}`, privateArgs],
   ] as const;
   for (const [tool, input] of calls) {
     const phase = publicToolPhase(tool, input);

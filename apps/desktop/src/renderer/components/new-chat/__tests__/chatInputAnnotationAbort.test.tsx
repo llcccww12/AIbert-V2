@@ -456,7 +456,7 @@ it.each([
   await act(async () => fireEvent.click(send));
   await waitFor(() => expect(onSend).toHaveBeenCalledOnce());
   expect(onSend.mock.calls[0]?.[6]?.agentReferences).toEqual(expect.arrayContaining([
-    expect.objectContaining({ kind: 'bot', botId: 'rosa', href: 'cindy://bot/rosa' }),
+    expect.objectContaining({ kind: 'bot', botId: 'rosa', href: 'aibert://bot/rosa' }),
   ]));
 });
 

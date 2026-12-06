@@ -134,7 +134,7 @@ describe('buildCcRemoteHttpMcpServers', () => {
       ensureForward: async () => 47921, getBridgeToken: () => 'remote-test-token', isCollabEnabled: () => false,
     });
     expect(Object.keys(servers)).toEqual(['aibert_helper']);
-    expect(servers.aibert_helper).toEqual({ type: 'http', url: 'http://127.0.0.1:47921/mcp/cindy_helper?session=bot-session&instance=bot-instance', headers: { Authorization: 'Bearer remote-test-token' } });
+    expect(servers.aibert_helper).toEqual({ type: 'http', url: 'http://127.0.0.1:47921/mcp/aibert_helper?session=bot-session&instance=bot-instance', headers: { Authorization: 'Bearer remote-test-token' } });
     expect(registered.get('bot-session')).toMatchObject({ sessionInstanceId: 'bot-instance', remoteHostId: 'host-1' });
     cleanup();
     expect(registered.size).toBe(0);
@@ -373,7 +373,7 @@ describe('buildCcRemoteHttpMcpServers', () => {
     expect(Object.keys(servers).sort()).toEqual(['aibert_orca', 'orca_worker_bridge']);
     expect(servers.aibert_orca).toEqual({
       type: 'http',
-      url: 'http://127.0.0.1:47921/mcp/cindy_orca?session=s1&instance=instance-1',
+      url: 'http://127.0.0.1:47921/mcp/aibert_orca?session=s1&instance=instance-1',
       headers: { Authorization: 'Bearer persistent-test-token' },
     });
     // ctx 以 sessionId 为 key 注册,带 agentKind / vendorOptions。
@@ -560,7 +560,7 @@ describe('buildCcRemoteHttpMcpServers', () => {
     ]);
     expect(servers.aibert_memory).toEqual({
       type: 'http',
-      url: 'http://127.0.0.1:47921/mcp/cindy_memory?session=s1',
+      url: 'http://127.0.0.1:47921/mcp/aibert_memory?session=s1',
       headers: { Authorization: 'Bearer persistent-test-token' },
     });
     // ctx 必须带 remoteHostId — aibert_memory 据此把远端路径隔离到

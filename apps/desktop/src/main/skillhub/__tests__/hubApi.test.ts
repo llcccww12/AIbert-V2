@@ -3,7 +3,8 @@
  * (`/api/skills-hub/skills/<name>`)。skillhubApiFetch 必须给 serverApiFetch 传不含身份的
  * logLabel 路由模板,否则 4xx/5xx 的 not_ok 日志会把 skill 名外泄进 serverApiClient scope。
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
 
 const mocks = vi.hoisted(() => ({ serverApiFetch: vi.fn() }));
 
@@ -25,6 +26,10 @@ vi.mock('../../clientEndpointsService', () => ({ getClientEndpoint: endpoint }))
 vi.mock('../../appCapabilities.js', () => ({ requireAppCapability: () => undefined }));
 
 import { skillhubApiFetch } from '../hubApi';
+
+// Exercise the legacy Skill Hub server API adapter.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 describe('skillhubApiFetch', () => {
   beforeEach(() => {

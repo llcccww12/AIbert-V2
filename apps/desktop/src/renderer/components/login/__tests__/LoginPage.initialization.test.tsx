@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { useState } from 'react';
+
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { AIbertAuthClient, reduceAuthFlow, type AuthFlowState } from '@aibert/auth-client';
 import { createScenarioFetch } from '@aibert/auth-client/fixtures';
@@ -42,6 +43,10 @@ vi.mock('@/components/sidebar/AccountSwitcherDialog', () => ({
 import { AppShellCoverProvider } from '@/contexts/AppShellCoverContext';
 import { AddAccountLoginPage } from '../AddAccountLoginPage';
 import { LoginPage } from '../LoginPage';
+
+// Exercise the legacy account form and initialization.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 let identifierState: AuthFlowState;
 let publishState: (state: DesktopLoginState | null) => void;

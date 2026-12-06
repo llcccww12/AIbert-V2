@@ -240,9 +240,6 @@ const { setXdGatewayModels, getXdGatewayModels, markXdGatewayModelAccessUnknown,
 const { tombstoneGuardOptions } = await import('../../../desktop/src/main/maker-host/model-route-guard-catalog.ts');
 const { createHostModelAccess } = await import('./model-access.ts');
 const { configureHostOwner } = await import('./claude-auth.mjs');
-const fs = await import('node:fs');
-const os = await import('node:os');
-const path = await import('node:path');
 
 const ROUND = [{ id: 'open-model', agents: ['claude-code'] }, { id: 'paid-model', agents: ['claude-code'], availability: 'requires_payment' }];
 const refusedByGuard = () => tombstoneGuardOptions(getActiveCatalog()).isPaymentRequiredTombstone('xd', 'paid-model', 'claude-code');

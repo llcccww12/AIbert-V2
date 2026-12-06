@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import React, { act, type ReactNode } from 'react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, expect, it, vi } from 'vitest';
 import {
   DEFAULT_APPEARANCE_SETTINGS,
   type AppearanceSettings,
 } from '../../shared/appearanceSettings';
+
+// Exercise the wallpaper picker in the CDN-backed edition.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 const h = vi.hoisted(() => ({ roots: [] as Array<{ unmount(): void }> }));
 vi.mock('react-dom/client', async (original) => {

@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
+
 import { powerMonitor } from 'electron';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, expect, it, vi } from 'vitest';
 const fixture = vi.hoisted(() => ({
   windows: [] as any[],
   handlers: new Map<string, Function>(),
@@ -121,6 +122,10 @@ import { REMOTE_VIEWER } from '../../../shared/remoteDesktopViewer';
 import { PluginLiveScreenViews } from '../pluginViews';
 import { LIVE_SCREEN_RELAY } from '../../../shared/liveScreenView';
 import { remoteInvoke } from '../../device-link/index';
+
+// Exercise the viewer using the legacy Device Link capability.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 let manager: RemoteDesktopViewerWindows;
 afterEach(() => {
   manager?.reset();

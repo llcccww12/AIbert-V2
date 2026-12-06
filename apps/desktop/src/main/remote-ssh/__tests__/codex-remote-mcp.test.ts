@@ -106,7 +106,7 @@ describe('renderManagedMcpBlock', () => {
   it('renders one mcp_servers table per server with bridge url and bearer env var', () => {
     const block = renderManagedMcpBlock({ remotePort: 47921, serverNames: SERVERS, tokenFingerprint: 'fp-test' });
     expect(block).toContain('[mcp_servers.aibert_orca]');
-    expect(block).toContain('url = "http://127.0.0.1:47921/mcp/cindy_orca"');
+    expect(block).toContain('url = "http://127.0.0.1:47921/mcp/aibert_orca"');
     expect(block).toContain('[mcp_servers.orca_worker_bridge]');
     expect(block).toContain('url = "http://127.0.0.1:47921/mcp/orca_worker_bridge"');
     expect(block.match(/bearer_token_env_var = "LIZI_MCP_TOKEN"/g)).toHaveLength(2);
@@ -167,7 +167,7 @@ describe('mergeManagedMcpBlock', () => {
     const fresh = renderManagedMcpBlock({ remotePort: 47930, serverNames: SERVERS, tokenFingerprint: 'fp-test' });
     const { next, changed } = mergeManagedMcpBlock(existing, fresh);
     expect(changed).toBe(true);
-    expect(next).toContain('url = "http://127.0.0.1:47930/mcp/cindy_orca"');
+    expect(next).toContain('url = "http://127.0.0.1:47930/mcp/aibert_orca"');
     expect(next).not.toContain('47921');
     expect(next).toContain('model = "gpt-5.5"');
     expect(next).toContain('[history]');
@@ -296,7 +296,7 @@ describe('mergeManagedMcpBlock', () => {
     const existing = [
       '# >>> cindy-remote-mcp (managed, do not edit) >>>',
       '[mcp_servers.aibert_orca]',
-      'url = "http://127.0.0.1:47921/mcp/cindy_orca"',
+      'url = "http://127.0.0.1:47921/mcp/aibert_orca"',
       '',
       '[history]',
       'persistence = "save-all"',
@@ -374,7 +374,7 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
     expect(parsed.history.persistence).toBe('save-all');
     expect(parsed.mcp_servers.aibert_helper.enabled).toBe(false);
     expect(parsed.mcp_servers.aibert_helper.startup_timeout_sec).toBe(600);
-    expect(parsed.mcp_servers.aibert_orca.url).toBe('http://127.0.0.1:47921/mcp/cindy_orca');
+    expect(parsed.mcp_servers.aibert_orca.url).toBe('http://127.0.0.1:47921/mcp/aibert_orca');
     return parsed;
   };
 
@@ -1865,7 +1865,7 @@ describe('remote helper transport', () => {
     expect(decodeWrittenConfig(inputs)).toContain('enabled = false');
     const config = buildRemoteCodexSessionMcpConfig(host.id, 'bot-instance', helperConfigOpts);
     expect(config).toMatchObject({
-      'mcp_servers.aibert_helper.url': 'http://127.0.0.1:47921/mcp/cindy_helper?instance=bot-instance',
+      'mcp_servers.aibert_helper.url': 'http://127.0.0.1:47921/mcp/aibert_helper?instance=bot-instance',
       'mcp_servers.aibert_helper.bearer_token_env_var': 'LIZI_MCP_TOKEN',
       'mcp_servers.aibert_helper.enabled': true,
     });
@@ -1910,7 +1910,7 @@ describe('remote helper transport', () => {
         expect(await ensureRemoteCodexMcpBridge(host, deps(false)))
           .toMatchObject({ ok: true, daemonRebootstrapped: true });
         expect(buildRemoteCodexSessionMcpConfig(host.id, 'bot-instance', opts()))
-          .toHaveProperty('mcp_servers.aibert_helper.url', 'http://127.0.0.1:47921/mcp/cindy_helper?instance=bot-instance');
+          .toHaveProperty('mcp_servers.aibert_helper.url', 'http://127.0.0.1:47921/mcp/aibert_helper?instance=bot-instance');
       } finally {
         vi.mocked(getRemoteMcpBridgeToken).mockReturnValue('test-persistent-token');
       }

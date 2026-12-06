@@ -34,7 +34,7 @@ function evaluate(expression: ts.Expression, scope: Record<string, unknown>): un
 
 describe('Cindy Make composer presentation', () => {
   it('opens preflight in place and only routes standalone diagnostics to their container', () => {
-    expect(composer).toContain('<CindyMakePreflightDialog');
+    expect(composer).toContain('<AIbertMakePreflightDialog');
     expect(composer).toContain("makeResult.kind === 'preflight'");
     expect(composer).toContain('setMakePreflight({');
     expect(composer).toContain('else if (makeResult.sessionId !== sourceSessionId)');
@@ -42,7 +42,7 @@ describe('Cindy Make composer presentation', () => {
 
   it('keeps question, plan and permission prompts ahead of the first-execution input lock', () => {
     const promptHost = sessionView.indexOf('<InteractionPromptHost');
-    const mask = sessionView.indexOf('<CindyMakeComposerMask');
+    const mask = sessionView.indexOf('<AIbertMakeComposerMask');
     const input = sessionView.indexOf('<ChatInput', mask);
     expect(promptHost).toBeGreaterThan(-1);
     expect(mask).toBeGreaterThan(promptHost);
@@ -78,8 +78,8 @@ describe('Cindy Make composer presentation', () => {
       }
     }
     expect(sessionView).toContain('if (cindyMakeInputLocked) return false;');
-    expect(sessionView).not.toContain('CindyMakeResumeCard');
-    const testCard = sessionView.indexOf('<CindyMakeTestCard', mask);
+    expect(sessionView).not.toContain('AIbertMakeResumeCard');
+    const testCard = sessionView.indexOf('<AIbertMakeTestCard', mask);
     expect(testCard).toBeGreaterThan(mask);
     expect(testCard).toBeLessThan(input);
   });

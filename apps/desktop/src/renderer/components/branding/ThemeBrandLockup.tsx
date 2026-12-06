@@ -88,7 +88,7 @@ export interface ThemeBrandLockupProps {
 export function ThemeBrandLockup({ theme, className, testId, textOnly }: ThemeBrandLockupProps) {
   if (textOnly) {
     return (
-      <h1 data-testid={testId} className={cn('flex h-[50px] items-center text-2xl font-medium tracking-tight text-[var(--text-primary)]', className)}>
+      <h1 data-testid={testId} className={cn('flex h-[50px] items-center text-24 font-medium tracking-tight text-[var(--text-primary)]', className)}>
         {BRAND_NAME}
       </h1>
     );
@@ -97,7 +97,7 @@ export function ThemeBrandLockup({ theme, className, testId, textOnly }: ThemeBr
     return (
       <div data-testid={testId} className={cn('flex h-[50px] items-center gap-[9px]', className)}>
         <img src={albertIcon} alt="" draggable={false} className="size-[50px] select-none object-contain" />
-        <span className="text-2xl font-medium text-[var(--text-primary)]">{BRAND_NAME}</span>
+        <span className="text-24 font-medium text-[var(--text-primary)]">{BRAND_NAME}</span>
       </div>
     );
   }
@@ -144,7 +144,7 @@ function ThemeArtworkLockup({ theme, className, testId }: ThemeBrandLockupProps)
         className="relative h-[37.5px] w-[110px] shrink-0 overflow-hidden"
       >
         {ALBERT_DESKTOP_BRAND && logo === defaultLogo ? (
-          <span className="flex h-full items-center text-2xl font-medium text-[var(--text-primary)]">
+          <span className="flex h-full items-center text-24 font-medium text-[var(--text-primary)]">
             {BRAND_NAME}
           </span>
         ) : (

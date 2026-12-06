@@ -68,7 +68,7 @@ describe('splitGroupDnd', () => {
     expect(writeSplitGroupSessionDragData(dataTransfer, ' session-a ')).toBe(true);
     expect(dataTransfer.effectAllowed).toBe('copyMove');
     expect(values.get(SPLIT_GROUP_SESSION_MIME)).toBe('session-a');
-    expect(values.get(SPLIT_GROUP_SESSION_LINK_MIME)).toBe('cindy://session/session-a');
+    expect(values.get(SPLIT_GROUP_SESSION_LINK_MIME)).toBe('aibert://session/session-a');
     expect(values.has('text/plain')).toBe(false);
     expect(values.has('text/uri-list')).toBe(false);
     expect(

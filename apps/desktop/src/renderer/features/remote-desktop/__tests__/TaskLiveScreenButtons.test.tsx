@@ -52,13 +52,13 @@ const listed = (id: string, name: string, taskIds: string[], state = 'running') 
 });
 /** The same plugin installed on this computer, by default able to show another computer's device. */
 const plugin = (patch: { enabled?: boolean; remote?: boolean } = {}) => ({
-  dir: '/plugins/_ns/_root/cindy-simulator',
+  dir: '/plugins/_ns/_root/aibert-simulator',
   namespace: null,
   namespaceState: 'confirmed',
   enabled: patch.enabled !== false,
   approval: { state: 'approved', revision: 'r' },
   manifest: {
-    id: 'cindy-simulator',
+    id: 'aibert-simulator',
     name: 'Device Simulator',
     taskView: { html: 'task.html', ...(patch.remote === false ? {} : { remote: true }) },
   },
@@ -84,13 +84,13 @@ it.each(['installed', 'update-without-remote', 'other-source', 'lookup-unavailab
   async (state) => {
     installed.ghosts = [plugin({ remote: false })];
     lookup.mockResolvedValue({ items: [{
-      pluginId: 'cindy-simulator', ghostId: 'cindy-simulator',
+      pluginId: 'aibert-simulator', ghostId: 'aibert-simulator',
       namespace: state === 'other-source' ? 'other' : null,
       installState: state === 'installed' ? 'installed' : 'update-available',
     }] });
     if (state === 'lookup-unavailable') lookup.mockResolvedValue({ items: [], unavailableReason: 'offline' });
     if (state === 'update-without-remote') detail.mockResolvedValue({
-      pluginId: 'cindy-simulator', ghostId: 'cindy-simulator', namespace: null,
+      pluginId: 'aibert-simulator', ghostId: 'aibert-simulator', namespace: null,
       installState: 'update-available', releaseId: 'newer-release',
       manifest: plugin({ remote: false }).manifest,
     });
@@ -129,18 +129,18 @@ it.each(['legacy-root', 'root-current-layout', 'different-detail-source', 'diffe
     const old = {
       ...plugin({ remote: false }),
       dir: scenario === 'root-current-layout'
-        ? '/plugins/_ns/_root/cindy-simulator'
-        : '/plugins/cindy-simulator',
+        ? '/plugins/_ns/_root/aibert-simulator'
+        : '/plugins/aibert-simulator',
     };
     installed.ghosts = [old];
     lookup.mockResolvedValue({ items: [{
-      pluginId: 'cindy-simulator', ghostId: 'cindy-simulator',
+      pluginId: 'aibert-simulator', ghostId: 'aibert-simulator',
       ...(scenario === 'root-current-layout' ? { namespace: null } : {}),
       installState: 'update-available',
     }] });
     const release = {
-      pluginId: 'cindy-simulator',
-      ghostId: scenario === 'different-detail-id' ? 'other-plugin' : 'cindy-simulator',
+      pluginId: 'aibert-simulator',
+      ghostId: scenario === 'different-detail-id' ? 'other-plugin' : 'aibert-simulator',
       ...(scenario === 'different-detail-source' ? { namespace: 'acme' } : {}),
       installState: 'update-available', releaseId: 'legacy-compatible-release',
       manifest: plugin().manifest,
@@ -161,13 +161,13 @@ it.each(['legacy-root', 'root-current-layout', 'different-detail-source', 'diffe
     fireEvent.click(within(notice()!).getByRole('button', { name: 'Check for compatible update' }));
     for (let i = 0; i < 4; i++) await settle();
     if (scenario === 'legacy-root') {
-      expect(install).toHaveBeenCalledExactlyOnceWith('cindy-simulator', {
+      expect(install).toHaveBeenCalledExactlyOnceWith('aibert-simulator', {
         expectedReleaseId: release.releaseId,
         expectedManifest: release.manifest,
         expectedInstalledApproval: 'approved:r',
         allowSourceReplacement: false,
       });
-      expect(openTab).toHaveBeenCalledWith('task-1', 'cindy-simulator');
+      expect(openTab).toHaveBeenCalledWith('task-1', 'aibert-simulator');
       expect(toasts.info).not.toHaveBeenCalled();
     } else {
       expect(install).not.toHaveBeenCalled();
@@ -201,12 +201,12 @@ beforeEach(async () => {
   navigate.mockClear();
   for (const fn of Object.values(toasts)) fn.mockClear();
   lookup.mockReset();
-  lookup.mockResolvedValue({ items: [{ pluginId: 'cindy-simulator', ghostId: 'cindy-simulator', namespace: null, installState: 'not-installed' }] });
+  lookup.mockResolvedValue({ items: [{ pluginId: 'aibert-simulator', ghostId: 'aibert-simulator', namespace: null, installState: 'not-installed' }] });
   detail.mockReset();
   detail.mockImplementation(async (pluginId: string) => ({
     ...(await lookup.mock.results.at(-1)?.value)?.items.find((item: { pluginId: string }) => item.pluginId === pluginId),
     releaseId: `release-${pluginId}`,
-    manifest: { id: 'cindy-simulator', taskView: { html: 'task.html', remote: true } },
+    manifest: { id: 'aibert-simulator', taskView: { html: 'task.html', remote: true } },
   }));
   install.mockReset();
   install.mockResolvedValue({ ghost: plugin() });
@@ -323,9 +323,9 @@ it('asks above the composer and sets the plugin up right here when this computer
   await settle();
   await settle();
   await settle();
-  expect(install).toHaveBeenCalledExactlyOnceWith('cindy-simulator', {
-    expectedReleaseId: 'release-cindy-simulator',
-    expectedManifest: { id: 'cindy-simulator', taskView: { html: 'task.html', remote: true } },
+  expect(install).toHaveBeenCalledExactlyOnceWith('aibert-simulator', {
+    expectedReleaseId: 'release-aibert-simulator',
+    expectedManifest: { id: 'aibert-simulator', taskView: { html: 'task.html', remote: true } },
     allowSourceReplacement: false,
   });
   expect(navigate).not.toHaveBeenCalled();
@@ -343,7 +343,7 @@ it('asks above the composer and sets the plugin up right here when this computer
 
   // Missing support: check for a release that really supplies it, then update in place.
   installed.ghosts = [plugin({ remote: false })];
-  lookup.mockResolvedValue({ items: [{ pluginId: 'cindy-simulator', ghostId: 'cindy-simulator', namespace: null, installState: 'update-available' }] });
+  lookup.mockResolvedValue({ items: [{ pluginId: 'aibert-simulator', ghostId: 'aibert-simulator', namespace: null, installState: 'update-available' }] });
   view.rerender(<Entries />);
   await settle();
   expect(notice()?.textContent).toContain('does not support remote viewing');
@@ -351,7 +351,7 @@ it('asks above the composer and sets the plugin up right here when this computer
   await settle();
   await settle();
   await settle();
-  expect(install).toHaveBeenLastCalledWith('cindy-simulator', expect.objectContaining({
+  expect(install).toHaveBeenLastCalledWith('aibert-simulator', expect.objectContaining({
     expectedInstalledApproval: 'approved:r',
     allowSourceReplacement: false,
   }));
@@ -404,7 +404,7 @@ it('keeps every plugin entry and setup need while merging duplicate install keys
     pluginName: 'Second',
   };
   const entries = taskLiveScreenEntries(
-    [a, b, { ...a, plugin: 'cindy-simulator' }] as never,
+    [a, b, { ...a, plugin: 'aibert-simulator' }] as never,
     [own] as never,
   );
   expect(entries).toHaveLength(2);
@@ -422,17 +422,17 @@ it('keeps every plugin entry and setup need while merging duplicate install keys
 });
 
 it('matches stamped logical source instead of the physical install name', () => {
-  const stamped = { ...plugin(), namespace: 'acme', instanceKey: 'cindy-simulator' };
+  const stamped = { ...plugin(), namespace: 'acme', instanceKey: 'aibert-simulator' };
   const remote = [
     {
       ...listed('same', 'Org phone', ['task-1']),
-      plugin: 'cindy-simulator',
-      pluginIdentity: '_ns__acme__cindy-simulator',
+      plugin: 'aibert-simulator',
+      pluginIdentity: '_ns__acme__aibert-simulator',
     },
     {
       ...listed('other', 'Root phone', ['task-1']),
       plugin: '_root__aibert-simulator',
-      pluginIdentity: 'cindy-simulator',
+      pluginIdentity: 'aibert-simulator',
     },
   ];
   const entries = taskLiveScreenEntries(remote as never, [stamped] as never);
@@ -451,16 +451,16 @@ it('matches stamped logical source instead of the physical install name', () => 
 // Unit: exercise the actual shared lookup through both the notice and the title-bar entry;
 // one same-name listing from another source must never be installed.
 it.each([
-  { name: 'organization alongside root', identity: '_ns__acme__cindy-simulator', sources: [null, 'acme'], installs: 'item-1' },
+  { name: 'organization alongside root', identity: '_ns__acme__aibert-simulator', sources: [null, 'acme'], installs: 'item-1' },
   { name: 'local with only root available', identity: '_ns__local__aibert-simulator', sources: [null], installs: null },
-  { name: 'root with unknown legacy source', identity: 'cindy-simulator', sources: [undefined], installs: null },
-  { name: 'root with explicit verified source', identity: 'cindy-simulator', sources: [null], installs: 'item-0' },
-  { name: 'ambiguous same-source listings', identity: '_ns__acme__cindy-simulator', sources: ['acme', 'acme'], installs: null },
-  { name: 'no listing', identity: '_ns__acme__cindy-simulator', sources: [], installs: null },
+  { name: 'root with unknown legacy source', identity: 'aibert-simulator', sources: [undefined], installs: null },
+  { name: 'root with explicit verified source', identity: 'aibert-simulator', sources: [null], installs: 'item-0' },
+  { name: 'ambiguous same-source listings', identity: '_ns__acme__aibert-simulator', sources: ['acme', 'acme'], installs: null },
+  { name: 'no listing', identity: '_ns__acme__aibert-simulator', sources: [], installs: null },
 ])('installs only the listing from the verified source: $name', async ({ identity, sources, installs }) => {
   installed.ghosts = [];
   lookup.mockResolvedValue({ items: sources.map((namespace, i) => ({
-    pluginId: `item-${i}`, ghostId: 'cindy-simulator', installState: 'not-installed',
+    pluginId: `item-${i}`, ghostId: 'aibert-simulator', installState: 'not-installed',
     ...(namespace === undefined ? {} : { namespace }),
   })) });
   invoke.mockImplementation(async (_device: string, _channel: string, [request]: [{ op: string }]) =>

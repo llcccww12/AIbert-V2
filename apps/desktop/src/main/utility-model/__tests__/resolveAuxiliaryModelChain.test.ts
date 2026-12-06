@@ -104,7 +104,7 @@ describe('getEffectiveAuxiliaryModelChain', () => {
 
   it('uses the product-facing Cindy AI label for XD catalog refs', () => {
     expect(formatAuxiliaryModelRefLabel('cat:xd:codex:deepseek/deepseek-v4-flash'))
-      .toBe('deepseek/deepseek-v4-flash · Cindy AI');
+      .toBe('deepseek/deepseek-v4-flash · AIbert AI');
   });
 
   it('changes when the effective source or ordered refs change', () => {

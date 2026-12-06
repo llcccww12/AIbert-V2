@@ -314,8 +314,9 @@ describe('icon-only button tooltip coverage', () => {
     expect(source).toContain("import { Tip } from '@/components/ui/tooltip';");
     expect(source).toContain('<Tip text={moreLabel} side="right">');
     expect(source).toContain("text={t('sidebar.user.downloadMobile')}");
+    expect(source).toContain('<Tip text={flameLabel} side="right">');
     expect(source).toMatch(
-      /text=\{\s*isFlameReopen\s*\? t\('sidebar\.user\.reopenUpdateBanner'\)\s*: t\('sidebar\.user\.viewReleaseNotes'\)\s*\}/,
+      /flameLabel = isFlameReopen\s*\? t\('sidebar\.user\.reopenUpdateBanner'\)\s*: t\(checkAppUpdateFromSidebar \? 'titleBar\.menuItems\.checkForUpdates' : 'sidebar\.user\.viewReleaseNotes'\)/,
     );
   });
 

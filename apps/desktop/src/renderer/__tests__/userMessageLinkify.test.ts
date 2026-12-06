@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 // GitLab MR URL fixture(边界/截断逻辑对 gitlab.com 适用)
 const GITLAB_MR_URL = `https://gitlab.com/acme/app/-/merge_requests/42`;
@@ -10,6 +10,10 @@ function urls(text: string): string[] {
     .filter((match) => match.kind === 'url')
     .map((match) => match.text);
 }
+
+// This suite exercises the retained Cindy edition, including xdt-maker links.
+vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
+afterAll(() => vi.unstubAllEnvs());
 
 describe('userMessageLinkify', () => {
   it('strips prose punctuation from plain-text URL matches', () => {

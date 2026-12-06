@@ -375,14 +375,14 @@ describe('额度类终态错误', () => {
     expect(personal).not.toContain('工作目录');
     const official = terminalErrorText({ message: SPEND_CAP }, { surface: 'official' });
     expect(official).toContain('官方 bot');
-    expect(official).toContain('在 Cindy 里打开这个任务');
+    expect(official).toContain('在 AIbert 里打开这个任务');
     expect(official).not.toContain('/model');
     expect(official).not.toContain('/new');
   });
 
   it.each([false, undefined])('个人渠道未支持 /model (%s) 时只指向 Cindy 当前任务', (supportsModelCommand) => {
     const text = terminalErrorText({ message: SPEND_CAP }, { surface: 'personal', supportsModelCommand });
-    expect(text).toContain('在 Cindy 里打开这个任务');
+    expect(text).toContain('在 AIbert 里打开这个任务');
     expect(text).toContain('更换供应商或模型');
     expect(text).toContain('回到这里重发这条消息');
     expect(text).not.toContain('/model');
@@ -493,7 +493,7 @@ describe('控制文案跟随界面语言', () => {
       'Source: official bot',
       'Task: Fix login (12345678)',
       'Ask a workspace admin to adjust the spending cap, or switch to another provider.',
-      'Open this task in Cindy, switch the provider or model, then come back and resend this message.',
+      'Open this task in AIbert, switch the provider or model, then come back and resend this message.',
     ]);
     expect(text.startsWith(quotaFailureNoticePrefix())).toBe(true);
   });

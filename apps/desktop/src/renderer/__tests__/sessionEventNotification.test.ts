@@ -197,7 +197,7 @@ describe('shared session event notifications', () => {
   it.each(['done', 'needs-reply', 'error'] as const)('leaves %s desktop arbitration to main while honoring the global desktop toggle', (kind) => {
     gates.feishu = true;
     gates.desktop = true;
-    sendSessionEventNotification('session-2', 'Cindy', kind);
+    sendSessionEventNotification('session-2', 'AIbert', kind);
     expect(showSessionEvent).toHaveBeenLastCalledWith(
       expect.objectContaining({
         channels: { desktop: true, feishu: true, mobile: true },
@@ -205,7 +205,7 @@ describe('shared session event notifications', () => {
     );
 
     gates.desktop = false;
-    sendSessionEventNotification('session-2', 'Cindy', kind);
+    sendSessionEventNotification('session-2', 'AIbert', kind);
     expect(showSessionEvent).toHaveBeenLastCalledWith(
       expect.objectContaining({
         channels: { desktop: false, feishu: true, mobile: true },
@@ -273,7 +273,7 @@ describe('shared session event notifications', () => {
     expect(showSessionEvent).toHaveBeenCalledWith(expect.objectContaining({ kind: 'done', channels: { desktop: false, feishu: false, mobile: true } }));
   });
 
-  it('does not send external notifications while the user is already looking at Cindy', () => {
+  it('does not send external notifications while the user is already looking at AIbert', () => {
     vi.mocked(document.hasFocus).mockReturnValue(true);
 
     sendSessionEventNotification('session-3', 'Dash', 'error');

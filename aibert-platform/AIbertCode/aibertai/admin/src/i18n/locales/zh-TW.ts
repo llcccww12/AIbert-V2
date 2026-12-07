@@ -464,6 +464,7 @@ export const zhTW = {
       imageRecognition: "圖片辨識",
       supportsVision: "圖片辨識",
       supportsReasoning: "推理能力",
+      reasoningEfforts: "支援的推理強度",
       streaming: "串流輸出",
       streamingAuto: "自動 · 優先串流",
       streamingOff: "關閉 · 完整回覆後顯示",

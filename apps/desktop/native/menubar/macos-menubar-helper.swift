@@ -191,6 +191,7 @@ struct MBView: Decodable, Equatable {
   let sources: [MBCell]
   let details: [String: MBDetail]
   let taskSummary: String
+  let enterpriseToday: String?
   let tasks: [MBTask]
   let usage: MBUsage
   let manage: [MBManageRow]
@@ -2519,8 +2520,12 @@ struct TaskOverview: View {
       .padding(.horizontal, 20)
 
       if store.taskTab == .usage {
-        Caption(title: store.s("tasks"), detail: view.taskSummary) {
-          TaskTotal(tasks: view.tasks, tokenUnit: store.s("tokenUnit"), showsTokens: store.narrowWidth >= 350, replayToken: store.fillToken)
+        Caption(title: store.s(view.enterpriseToday == nil ? "tasks" : "tabUsage"), detail: view.taskSummary) {
+          if let enterpriseToday = view.enterpriseToday {
+            Text(enterpriseToday).fontWeight(.semibold)
+          } else {
+            TaskTotal(tasks: view.tasks, tokenUnit: store.s("tokenUnit"), showsTokens: store.narrowWidth >= 350, replayToken: store.fillToken)
+          }
         }
         .padding(.horizontal, 20)
         TaskList(store: store, tasks: view.tasks, controller: controller)

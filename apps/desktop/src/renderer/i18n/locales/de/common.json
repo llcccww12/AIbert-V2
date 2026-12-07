@@ -1548,6 +1548,7 @@
       "from": "Geteilt von {{name}}"
     },
     "balance": {
+      "points": "{{amount}} Pkt.",
       "name": "AIbert-Guthaben",
       "quotaName": "AIbert-Kontingent",
       "short": "AIbert"
@@ -3739,6 +3740,12 @@
       }
     },
     "providers": {
+      "enterprise": {
+        "title": "AIbert · Unternehmen",
+        "description": "Von Ihrer Organisation verwaltete Modelle",
+        "available": "Verfügbare Punkte",
+        "resets": "Nächste Rücksetzung"
+      },
       "llamacpp": {
         "ownedElsewhere": "Der Modelldienst läuft in einer anderen AIbert-Instanz. Lade dort Modelle herunter oder ändere den Kontext, oder beende zuerst den dortigen Dienst.",
         "primaryPick": "Erste Wahl · zuerst ausprobieren",

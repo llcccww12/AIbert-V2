@@ -2443,6 +2443,8 @@ interface ElectronAPI {
   authBeginAddAccount: () => Promise<DesktopLoginActionResult>;
   authCancelAddAccount: () => Promise<void>;
   authEnterLocal: () => Promise<AuthStateChangePayload>;
+  refreshAlbertModels: (force?: boolean) => Promise<number>;
+  getAlbertPoints: (force?: boolean) => Promise<import('../shared/albertPoints').AlbertPoints | null>;
   getAlbertAccountProfile: () => Promise<import('../shared/albertAccountProfile').AlbertAccountProfile | null>;
   openAlbertPluginMarketAdmin: () => Promise<void>;
   signInToAlbert: () => Promise<{

@@ -55,7 +55,13 @@ type AdvancedConfig struct {
 	MaxOutputTokens     int64      `json:"max_output_tokens"`
 	SupportsVision      bool       `json:"supports_vision"`
 	SupportsReasoning   bool       `json:"supports_reasoning"`
+	ReasoningEfforts    []string   `json:"reasoning_efforts,omitempty"`
 	StreamMode          StreamMode `json:"stream_mode,omitempty"`
+}
+
+func (c AdvancedConfig) empty() bool {
+	return c.ContextWindowTokens == 0 && c.MaxOutputTokens == 0 && !c.SupportsVision &&
+		!c.SupportsReasoning && len(c.ReasoningEfforts) == 0 && c.StreamMode == ""
 }
 
 type ImageConfig struct {
@@ -258,6 +264,7 @@ type AgentModel struct {
 	MaxOutputTokens     int64              `json:"max_output_tokens"`
 	SupportsVision      bool               `json:"supports_vision"`
 	SupportsReasoning   bool               `json:"supports_reasoning"`
+	ReasoningEfforts    []string           `json:"reasoning_efforts,omitempty"`
 	StreamMode          StreamMode         `json:"stream_mode,omitempty"`
 	CreditMultiplier    float64            `json:"credit_multiplier"`
 	Tags                []resource.Object  `json:"tags"`

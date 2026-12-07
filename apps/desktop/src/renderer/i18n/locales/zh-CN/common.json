@@ -1535,6 +1535,7 @@
       "from": "来自 {{name}} 的分享"
     },
     "balance": {
+      "points": "{{amount}} 积分",
       "name": "AIbert 余额",
       "quotaName": "AIbert 本期配额",
       "short": "AIbert"
@@ -3698,6 +3699,12 @@
       }
     },
     "providers": {
+      "enterprise": {
+        "title": "AIbert · 企业",
+        "description": "由企业后台管理的模型",
+        "available": "可用积分",
+        "resets": "下次重置"
+      },
       "llamacpp": {
         "ownedElsewhere": "模型服务正在另一个 AIbert 实例中运行。请在那里下载模型或修改上下文，或先在该实例停止服务。",
         "primaryPick": "主推 · 先试这个",

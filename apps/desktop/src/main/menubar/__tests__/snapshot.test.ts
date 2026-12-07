@@ -73,6 +73,21 @@ describe('buildMenubarView', () => {
     expect(view.statusTextByMode).toMatchObject({ task: '$2.00', today: '¥2.00' });
   });
 
+  // Unit: enterprise account amounts are credits, independent of the local task
+  // currency. A negative balance with small positive daily spend exercises both projections.
+  it('shows enterprise points in the panel and widget without converting local usage', () => {
+    const view = buildMenubarView(input([{
+      kind: 'balance', id: 'enterprise', logoSvg: MENUBAR_CINDY_LOGO, currency: 'points',
+      available: -0.48, fullAmount: 10000, observedAtMs: NOW, burnPerDay: null,
+      quota: { resetsAtMs: NOW + DAY, todaySpend: 12.5 },
+    }]));
+    expect(view.sources[0]).toMatchObject({ value: '-0.48 pts', fill: 0, resetsAtMs: NOW + DAY });
+    expect(view.enterpriseToday).toBe('12.5 pts');
+    expect(view.statusTextByMode.today).toBe('12.5 pts');
+    expect(view.taskMoneySymbol).toBe('$');
+    expect(buildUsageWidgetSnapshot(view, NOW, key => rawMainString(key, 'en'))?.sources[0]?.value).toBe('-0.48 pts');
+  });
+
   // #10110, unit: two accounts on one peer must have distinct labels in both panel and
   // widget. Provider-only fixtures could not catch identical device labels or a task
   // action falsely promising to pick the displayed pool account.

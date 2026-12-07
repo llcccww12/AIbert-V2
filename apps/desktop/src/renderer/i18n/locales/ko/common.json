@@ -1535,6 +1535,7 @@
       "from": "{{name}}님의 공유"
     },
     "balance": {
+      "points": "{{amount}} 포인트",
       "name": "AIbert 잔액",
       "quotaName": "AIbert 이번 기간 할당량",
       "short": "AIbert"
@@ -3698,6 +3699,12 @@
       }
     },
     "providers": {
+      "enterprise": {
+        "title": "AIbert · 기업",
+        "description": "조직에서 관리하는 모델",
+        "available": "사용 가능 포인트",
+        "resets": "다음 초기화"
+      },
       "llamacpp": {
         "ownedElsewhere": "다른 AIbert 인스턴스에서 모델 서비스가 실행 중입니다. 해당 인스턴스에서 모델을 다운로드하거나 컨텍스트를 변경하거나, 먼저 서비스를 중지하세요.",
         "primaryPick": "우선 선택 · 먼저 사용",

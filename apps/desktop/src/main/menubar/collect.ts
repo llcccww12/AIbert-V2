@@ -63,7 +63,7 @@ export interface MenubarBalanceReading {
   fullAmount: number | null;
   burnPerDay: number | null;
   observedAtMs: number | null;
-  currency: 'USD' | 'CNY';
+  currency: MenubarBalanceInput['currency'];
   /** Set for a period quota (organization or gateway key) rather than a wallet. */
   quota: MenubarQuotaPeriod | null;
   pools?: MenubarWalletPools | null;

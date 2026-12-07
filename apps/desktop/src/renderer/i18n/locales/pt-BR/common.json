@@ -1569,6 +1569,7 @@
       "from": "Compartilhado por {{name}}"
     },
     "balance": {
+      "points": "{{amount}} pts",
       "name": "Saldo do AIbert",
       "quotaName": "Cota do AIbert",
       "short": "AIbert"
@@ -3788,6 +3789,12 @@
       }
     },
     "providers": {
+      "enterprise": {
+        "title": "AIbert · Empresa",
+        "description": "Modelos gerenciados pela organização",
+        "available": "Pontos disponíveis",
+        "resets": "Próxima renovação"
+      },
       "llamacpp": {
         "ownedElsewhere": "O serviço de modelos está em execução em outra instância do AIbert. Baixe modelos ou altere o contexto nela, ou pare o serviço dela primeiro.",
         "primaryPick": "Opção principal · tente esta primeiro",

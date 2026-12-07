@@ -130,8 +130,8 @@ function Card({ view, now, hidden }: { view: MenubarView; now: number; hidden: b
           selectTab(key); setExpanded(false); if (key !== 'tabUnread') lastTab = key;
         }}>{s[key]}{count > 0 && <small>{count}</small>}</button>;
       })}</nav>
-      {tab === 'tabUsage' && <div className="section-caption task-summary"><small>{view.taskSummary}</small>
-        <b className="metric">{money(view, view.tasks.reduce((total, row) => total + row.value, 0), view.taskMoneySymbol)}</b></div>}
+      {tab === 'tabUsage' && <div className="section-caption task-summary"><small>{view.enterpriseToday ? s.tabUsage : view.taskSummary}</small>
+        <b className="metric">{view.enterpriseToday ?? money(view, view.tasks.reduce((total, row) => total + row.value, 0), view.taskMoneySymbol)}</b></div>}
       <section className="rows">{(expanded ? rows : rows.slice(0, limit)).map(row =>
         <button key={row.sessionId} className="task-row" onClick={() => window.quotaTray.openSession(row.sessionId)}>
           <span className="task-icon" data-running={row.pulse}><Logo svg={row.logoSvg}/></span>

@@ -44,7 +44,7 @@ func validateImageModel(item *Model) error {
 	if !slices.Contains([]Provider{ProviderOpenAIImages, ProviderOpenAIResponses, ProviderVolcengine, ProviderXAI, ProviderAgnes}, item.Provider) {
 		return errors.New("生图模型 provider 无效")
 	}
-	if item.AdvancedConfig != (AdvancedConfig{}) {
+	if !item.AdvancedConfig.empty() {
 		return errors.New("生图模型不能设置文本 Token 配置")
 	}
 	if item.CreditMultiplier != 0 && item.CreditMultiplier != 1 {

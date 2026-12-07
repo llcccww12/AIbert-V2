@@ -6834,6 +6834,10 @@ components:
           type: boolean
           default: false
           description: 模型是否支持推理能力；旧模型省略时视为 false。
+        reasoning_efforts:
+          type: array
+          items: {type: string, enum: [low, medium, high, xhigh, max]}
+          description: 已验证支持的 Pi 推理档位，须启用推理能力。
         stream_mode:
           type: string
           enum: [auto, 'off']

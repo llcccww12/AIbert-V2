@@ -3,12 +3,12 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { type AddressInfo } from 'node:net';
 import { app, shell } from 'electron';
-import type { CustomProviderConfig } from '@aibert/model-providers';
+import type { CustomProviderConfig, PiReasoningEffort, ProviderRuntimeModelConfig } from '@aibert/model-providers';
 import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { throwIpcError } from './utils/ipcValidate';
 import type { AlbertAccountProfile } from '../shared/albertAccountProfile';
 import { createIpcError } from '../shared/ipc-errors';
-import { parseAlbertServerUrl } from '../shared/albertServerUrl';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID, parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { userDataPath } from './userDataPath';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile';
 import { activeOwnerScopeKey, getActiveAppSession, isAlbertLocalOwnerId, isAppSessionBoundaryPending, LOCAL_DATA_OWNER_ID } from './appSessionState';
@@ -539,14 +539,6 @@ export async function connectAlbertModel(openBrowser?: (url: string) => Promise<
   const binding = { ...identity, machineId };
   return {
     dataOwnerId,
-    prepareModel: async () => {
-      const catalog = await request<{
-        models: Array<{ id: string; display_name: string; kind: string; protocol: string }>;
-      }>(origin, '/api/v1/models?page=1&page_size=100', { headers });
-      const model = catalog.models.find((entry) => uuid.test(entry.id) && entry.kind === 'text' &&
-        (entry.protocol === 'openai_chat_completions' || entry.protocol === 'openai_responses'));
-      return model ? provisionAlbertModel(origin, headers, model) : null;
-    },
     rememberAuthorization: () => {
       const session = getActiveAppSession();
       if (session.mode !== 'local' || session.dataOwnerId !== dataOwnerId || isAppSessionBoundaryPending()) {
@@ -574,36 +566,99 @@ export async function connectAlbertModel(openBrowser?: (url: string) => Promise<
   };
 }
 
-async function provisionAlbertModel(
+interface AlbertCatalogModel {
+  id: string;
+  display_name: string;
+  kind: string;
+  ownership_type?: string;
+  protocol: string;
+  context_window_tokens?: number;
+  max_output_tokens?: number;
+  supports_vision?: boolean;
+  supports_reasoning?: boolean;
+  reasoning_efforts?: PiReasoningEffort[];
+}
+
+const albertEfforts: readonly PiReasoningEffort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+
+async function prepareAlbertModels(
   origin: string,
   headers: Record<string, string>,
-  model: { id: string; display_name: string; protocol: string },
+  reuseKey: boolean,
+  assertCurrent: () => void,
 ) {
-  const modelName = model.display_name === 'Cindy local fixture'
-    ? `${BRAND_NAME} local fixture`
-    : model.display_name || BRAND_NAME;
-
-  const key = await request<{ id: string; api_key: string }>(origin, '/api/v1/api-keys', {
-    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: `${BRAND_NAME} Desktop`, scopes: ['model:invoke'] }),
-  });
-  if (!uuid.test(key?.id) || typeof key.api_key !== 'string' || !key.api_key) {
+  const models = new Map<string, ProviderRuntimeModelConfig>();
+  const pageSize = 100;
+  for (let page = 1; ; page++) {
+    assertCurrent();
+    const catalog = await request<{ models: AlbertCatalogModel[]; total_count?: number }>(
+      origin, `/api/v1/models?page=${page}&page_size=${pageSize}`, { headers },
+    );
+    if (!Array.isArray(catalog.models) || catalog.models.length > pageSize) {
+      throw new Error('Invalid enterprise model catalog');
+    }
+    for (const row of catalog.models) {
+      if (row.kind !== 'text' || (row.ownership_type && row.ownership_type !== 'system') || !uuid.test(row.id) ||
+          (row.protocol !== 'openai_chat_completions' && row.protocol !== 'openai_responses' && row.protocol !== 'anthropic')) continue;
+      const anthropic = row.protocol === 'anthropic';
+      const name = row.display_name === 'Cindy local fixture'
+        ? `${BRAND_NAME} local fixture`
+        : row.display_name?.trim() || BRAND_NAME;
+      const reasoning = row.supports_reasoning === true;
+      const levels = reasoning && Array.isArray(row.reasoning_efforts)
+        ? albertEfforts.filter(level => row.reasoning_efforts?.includes(level))
+        : [];
+      models.set(row.id, {
+        id: row.id, name, nameExplicit: true,
+        piApi: anthropic ? 'anthropic-messages' : row.protocol === 'openai_responses' ? 'openai-responses' : 'openai-completions',
+        ...(anthropic ? { route: { baseUrl: origin, wireProtocol: 'anthropic-messages' as const } } : {}),
+        ...(row.context_window_tokens && Number.isSafeInteger(row.context_window_tokens) && row.context_window_tokens > 0
+          ? { contextWindow: row.context_window_tokens } : {}),
+        ...(row.max_output_tokens && Number.isSafeInteger(row.max_output_tokens) && row.max_output_tokens > 0
+          ? { maxOutputTokens: row.max_output_tokens } : {}),
+        supportsImageInput: row.supports_vision === true,
+        reasoning,
+        ...(levels.length ? { reasoningEfforts: levels } : reasoning
+          ? { reasoningEfforts: ['low'], thinkingToggle: true } : {}),
+      });
+    }
+    if (catalog.models.length < pageSize || (catalog.total_count !== undefined && page * pageSize >= catalog.total_count)) break;
+    if (page >= 1000) throw new Error('Enterprise model catalog did not finish');
+  }
+  assertCurrent();
+  const config: CustomProviderConfig = {
+    id: ALBERT_SERVER_MODEL_PROVIDER_ID,
+    name: BRAND_NAME,
+    runtimes: { pi: { baseUrl: origin + '/v1', wireProtocol: 'openai-chat', models: [...models.values()] } },
+  };
+  const needsKey = models.size > 0 && !reuseKey;
+  const key = needsKey
+    ? await request<{ id: string; api_key: string }>(origin, '/api/v1/api-keys', {
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: `${BRAND_NAME} Desktop`, scopes: ['model:invoke'] }),
+      })
+    : null;
+  if (needsKey && (!key || !uuid.test(key.id) || typeof key.api_key !== 'string' || !key.api_key)) {
     throw new Error(`Missing ${BRAND_NAME} model key`);
   }
-  const config: CustomProviderConfig = {
-    id: 'aibertai-dev',
-    name: BRAND_NAME,
-    runtimes: {
-      pi: {
-        baseUrl: origin + '/v1',
-        wireProtocol: model.protocol === 'openai_responses' ? 'openai-responses' : 'openai-chat',
-        models: [{ id: model.id, name: modelName, nameExplicit: true }],
-      },
-    },
-  };
   return {
     config,
-    keys: { pi: key.api_key },
-    revoke: () => request<void>(origin, '/api/v1/api-keys/' + key.id, { method: 'DELETE', headers }),
+    keys: key ? { pi: key.api_key } : {},
+    revoke: async () => {
+      if (key) await request<void>(origin, '/api/v1/api-keys/' + key.id, { method: 'DELETE', headers });
+    },
   };
+}
+
+export async function prepareAlbertModelsForAccount(reuseKey: boolean) {
+  const scope = getAlbertAccountScope();
+  const assertCurrent = () => {
+    if (!scope || scope !== getAlbertAccountScope() || isAppSessionBoundaryPending()) {
+      throw new Error('Enterprise account changed');
+    }
+  };
+  const grant = await getAlbertAuthorization();
+  assertCurrent();
+  if (!grant) throw new Error('Enterprise authorization unavailable');
+  return prepareAlbertModels(grant.origin, { Authorization: `Bearer ${grant.accessToken}` }, reuseKey, assertCurrent);
 }

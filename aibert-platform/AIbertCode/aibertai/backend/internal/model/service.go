@@ -311,6 +311,7 @@ func (s *Service) AgentModels(ctx context.Context, userID string) ([]AgentModel,
 			MaxOutputTokens:     item.AdvancedConfig.MaxOutputTokens,
 			SupportsVision:      item.AdvancedConfig.SupportsVision,
 			SupportsReasoning:   item.AdvancedConfig.SupportsReasoning,
+			ReasoningEfforts:    item.AdvancedConfig.ReasoningEfforts,
 			CreditMultiplier:    item.CreditMultiplier,
 			Tags:                item.Tags,
 			UpdatedAt:           item.UpdatedAt,
@@ -412,6 +413,16 @@ func modelFromInput(input SaveInput) (Model, error) {
 		return Model{}, errors.New("model_id、display_name 和 base_url 不能为空")
 	}
 	if kind == KindText {
+		var efforts []string
+		for _, level := range item.AdvancedConfig.ReasoningEfforts {
+			if !item.AdvancedConfig.SupportsReasoning || !slices.Contains([]string{"low", "medium", "high", "xhigh", "max"}, level) {
+				return Model{}, errors.New("推理强度配置无效")
+			}
+			if !slices.Contains(efforts, level) {
+				efforts = append(efforts, level)
+			}
+		}
+		item.AdvancedConfig.ReasoningEfforts = efforts
 		if mode := item.AdvancedConfig.StreamMode; mode != "" && mode != StreamAuto && mode != StreamOff {
 			return Model{}, errors.New("stream_mode 必须为 auto 或 off")
 		}

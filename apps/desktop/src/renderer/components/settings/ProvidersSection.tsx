@@ -75,6 +75,7 @@ import { useXdAssetPrimaryAction } from '@/hooks/useXdAssetPrimaryAction';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { Tip } from '@/components/ui/tooltip';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
@@ -203,6 +204,8 @@ import { LocalProviderImportButton } from './LocalProviderImportButton';
 import { providerGroupDeviceCount } from '../../../shared/providerGroup';
 import { applyProviderOrder } from '../../../shared/providerOrder';
 import type { AgentKind, CustomProviderConfig, ProviderView } from '@aibert/model-providers';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../shared/albertServerUrl';
+import type { AlbertPoints } from '../../../shared/albertPoints';
 import { isCustomRoutedProvider, isOrganizationManagedProvider, storedCustomProviderId } from '@aibert/model-providers';
 
 // 「智能路由」那一页点开才加载(与它还是单独一个设置页时一样)：它带着关系图、路由编辑和选模型面板一大串代码，
@@ -370,6 +373,7 @@ function RemoteProviderAccessRow({
 
 /** 供应商行图标(内置品牌 mark / 首字母 monogram)。 */
 function providerIcon(p: ProviderView, size: number): ReactNode {
+  if (p.id === ALBERT_SERVER_MODEL_PROVIDER_ID) return <ProductMark size={size} />;
   return (
     <CustomProviderIcon svg={p.customIcon} size={size}>
       {isProviderLogoKind(p.logoKind) || hasProviderLogo(p.id, p.routing) ? (
@@ -415,6 +419,48 @@ function PillButton({
     <Button data-settings-search-action="Open the labeled provider setup or account action" variant="secondary" size="md" onClick={onClick} disabled={disabled}>
       {label}
     </Button>
+  );
+}
+
+function ProviderAssetRow({ children, compact, testId }: {
+  children: ReactNode;
+  compact: boolean;
+  testId?: string;
+}) {
+  return (
+    <div
+      data-testid={testId}
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t px-5 py-4',
+        compact ? 'min-h-[88px]' : 'min-h-[112px]',
+      )}
+      style={{ borderColor: 'var(--settings-theme-card-border)' }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ProviderBalanceSummary({ label, value, unavailable, actions }: {
+  label: string;
+  value: string | null;
+  unavailable?: string;
+  actions: ReactNode;
+}) {
+  return (
+    <>
+      <div className="min-w-[120px]">
+        <p className="text-12 leading-tight text-[var(--text-secondary)]">{label}</p>
+        {value === null ? (
+          <p className="mt-1.5 text-13 text-[var(--text-tertiary)]" role="status">{unavailable}</p>
+        ) : (
+          <p className="mt-1.5 text-20 font-medium leading-[1.3] tracking-[-0.02em] tabular-nums text-[var(--text-primary)]">
+            {value}
+          </p>
+        )}
+      </div>
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">{actions}</div>
+    </>
   );
 }
 
@@ -740,7 +786,7 @@ function DetailHeader({
   const management = useProviderManagement(provider);
   // Model execution can be remote while account management still belongs to this computer.
   const borrowing = useProviderBorrow(provider).borrowed !== null;
-  const canRename = !!provider && provider.id !== 'xd' && !isOrganizationManagedProvider(provider);
+  const canRename = !!provider && provider.id !== 'xd' && provider.id !== ALBERT_SERVER_MODEL_PROVIDER_ID && !isOrganizationManagedProvider(provider);
   const resolvedDelete =
     deleteAction ??
     (provider && supportsBuiltinConnectionManagement(provider)
@@ -2106,14 +2152,7 @@ function XdGatewayHeader({
 
   const assetModule =
     assetState.kind === 'hidden' ? undefined : (
-      <div
-        data-testid="cindy-ai-asset-module"
-        className={cn(
-          'flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t px-5 py-4',
-          billingAccessible ? 'min-h-[88px]' : 'min-h-[112px]',
-        )}
-        style={{ borderColor: 'var(--settings-theme-card-border)' }}
-      >
+      <ProviderAssetRow testId="cindy-ai-asset-module" compact={billingAccessible}>
         {assetState.kind === 'fault' ? (
           <>
             {/* 「本该有、这次拿不到」——讲清发生了什么 + 下一步,并就地给恢复入口。 */}
@@ -2189,25 +2228,10 @@ function XdGatewayHeader({
             <PillButton label={t('settings.providers.xd.asset.refresh')} onClick={refreshAccount} />
           </>
         ) : (
-          <>
-            <div className="min-w-[120px]">
-              <p className="text-12 leading-tight" style={{ color: 'var(--text-secondary)' }}>
-                {t('billing.balance.title')}
-              </p>
-              {/* 与计费页余额卡完全同口径:20px / 500 / tabular-nums / tracking-tight。 */}
-              <p
-                className="mt-1.5 text-20 font-medium leading-[1.3] tracking-[-0.02em] tabular-nums"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                {formatBillingAmount(
-                  assetState.available,
-                  BILLING_CURRENCY,
-                  i18n.resolvedLanguage ?? i18n.language,
-                )}
-              </p>
-            </div>
-            {/* 一屏一颗 Black Pill。查看用量始终是次动作；右侧按套餐状态切换。 */}
-            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
+          <ProviderBalanceSummary
+            label={t('billing.balance.title')}
+            value={formatBillingAmount(assetState.available, BILLING_CURRENCY, i18n.resolvedLanguage ?? i18n.language)}
+            actions={<>
               <PillButton
                 label={t('settings.providers.xd.asset.refresh')}
                 onClick={refreshAccount}
@@ -2232,10 +2256,10 @@ function XdGatewayHeader({
                   onClick={() => goToBilling('topup')}
                 />
               ) : null}
-            </div>
-          </>
+            </>}
+          />
         )}
-      </div>
+      </ProviderAssetRow>
     );
 
   return (
@@ -2324,8 +2348,77 @@ function LocalRuntimeHeader({
 }
 
 // ---------------------------------------------------------------------------
-// 自定义供应商详情头 —— 编辑 / 删除;OAuth 形态另有授权/登出。
+// 企业和自定义供应商详情头。
 // ---------------------------------------------------------------------------
+
+function AlbertEnterpriseHeader({ children, provider }: {
+  children?: ReactNode;
+  provider: ProviderView;
+}) {
+  const { t, i18n } = useTranslation();
+  const [points, setPoints] = useState<AlbertPoints | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    void window.electronAPI.getAlbertPoints(refreshVersion > 0).then(
+      value => { if (current) setPoints(value); },
+      () => { if (current) setPoints(null); },
+    ).finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [refreshVersion]);
+  const format = (value: number | null | undefined) => value == null ? '—'
+    : t('menubar.balance.points', { amount: value.toLocaleString(i18n.language, { maximumFractionDigits: 6 }) });
+  const reset = points?.resetsAtMs == null ? '—'
+    : new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(points.resetsAtMs);
+  return (
+    <DetailHeader
+      icon={providerIcon(provider, 18)}
+      title={t('settings.providers.enterprise.title')}
+      subtitle={t('settings.providers.enterprise.description')}
+      status={{ kind: provider.connected ? 'connected' : 'neutral' }}
+      provider={provider}
+      assetModule={
+        <ProviderAssetRow compact testId="enterprise-points-summary">
+          <ProviderBalanceSummary
+            label={t('settings.providers.enterprise.available')}
+            value={points ? format(points.available) : null}
+            unavailable={t(loading ? 'settings.providers.xd.asset.loading' : 'settings.providers.xd.asset.unavailable')}
+            actions={<>
+              <PillButton
+                label={t('settings.providers.xd.asset.refresh')}
+                disabled={loading}
+                onClick={() => setRefreshVersion(version => version + 1)}
+              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button type="button" variant="secondary" size="md" disabled={!points}>
+                    {t('settings.providers.xd.asset.viewUsage')}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" aria-label={t('settings.providers.xd.asset.viewUsage')}>
+                  <dl className="space-y-3 text-13">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <dt className="text-[var(--text-secondary)]">{t('menubar.fact.todaySpent')}</dt>
+                      <dd className="font-medium tabular-nums">{format(points?.today)}</dd>
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <dt className="text-[var(--text-secondary)]">{t('settings.providers.enterprise.resets')}</dt>
+                      <dd className="font-medium tabular-nums">{reset}</dd>
+                    </div>
+                  </dl>
+                </PopoverContent>
+              </Popover>
+            </>}
+          />
+        </ProviderAssetRow>
+      }
+    >
+      {children}
+    </DetailHeader>
+  );
+}
 
 function CustomProviderHeader({
   children,
@@ -2502,7 +2595,8 @@ function ListRow({
       : providerHasModels(provider) ? buildUnionRows(provider).length : null,
     [provider, borrowedCatalog],
   );
-  const title = providerDisplayName(provider, t);
+  const title = provider.id === ALBERT_SERVER_MODEL_PROVIDER_ID
+    ? t('settings.providers.enterprise.title') : providerDisplayName(provider, t);
   return (
     <div
       // Listed-source identity shared with the model picker rail (`local:<providerId>`).
@@ -2538,7 +2632,7 @@ function ListRow({
       <Tip text={title} side="right" contentClassName="max-w-[360px] break-words">
         <ProviderListEntry data-settings-search-action="Select the provider whose details are displayed"
           title={title} icon={providerIcon(provider, 14)} selected={selected} onSelect={onSelect}
-          onDoubleClick={provider.id === 'xd' ? undefined : () => void management.rename()}
+          onDoubleClick={provider.id === 'xd' || provider.id === ALBERT_SERVER_MODEL_PROVIDER_ID ? undefined : () => void management.rename()}
           muted={provider.suspended}
           annotation={<>
           {reconnectRequired ? (
@@ -2566,7 +2660,7 @@ function ListRow({
             </span>
           ) : (
             // Keep the account suffix visible in the narrow rail; the detail lists the count.
-            provider.id !== 'xd' && modelCount !== null && (
+            provider.id !== 'xd' && provider.id !== ALBERT_SERVER_MODEL_PROVIDER_ID && modelCount !== null && (
               <span
                 className="shrink-0 text-11 tabular-nums"
                 style={{ color: 'var(--text-tertiary)' }}
@@ -3661,8 +3755,29 @@ export function ProvidersSection({ routing = false, onRoutingChange }: {
     [refetch, t],
   );
 
-  // 详情头部按供应商类型分派(鉴权逻辑与重构前一致)。
+  const refreshEnterprise = useCallback(async () => {
+    if (!beginProviderRefresh(ALBERT_SERVER_MODEL_PROVIDER_ID)) return;
+    try {
+      await window.electronAPI.refreshAlbertModels();
+      await refetch();
+    } catch {
+      toast.error(t('settings.providers.models.refreshFailed'));
+    } finally {
+      finishProviderRefresh(ALBERT_SERVER_MODEL_PROVIDER_ID);
+    }
+  }, [beginProviderRefresh, finishProviderRefresh, refetch, t]);
+  const enterpriseAccountId = albertProfile?.id;
+  useEffect(() => {
+    if (enterpriseAccountId && window.electronAPI.refreshAlbertModels) {
+      void window.electronAPI.refreshAlbertModels(false).catch(() => undefined);
+    }
+  }, [enterpriseAccountId, dataOwnerId, ownerGeneration]);
+
+  // 详情头部按供应商类型分派。
   const renderDetailHeader = (p: ProviderView, children: ReactNode): ReactNode => {
+    if (p.id === ALBERT_SERVER_MODEL_PROVIDER_ID)
+      return <AlbertEnterpriseHeader key={`${dataOwnerId}:${ownerGeneration}`} provider={p}>{children}</AlbertEnterpriseHeader>;
+
     if (isOrganizationManagedProvider(p)) return <ManagedProviderHeader key={p.id} provider={p} children={children} />;
     if (p.id === 'xd')
       return <XdGatewayHeader children={children} provider={p} onChanged={refetch} />;
@@ -4418,7 +4533,8 @@ export function ProvidersSection({ routing = false, onRoutingChange }: {
                               }
                             : effectiveSelected.source === 'user' && effectiveSelected.id !== MANAGED_LLAMACPP_PROVIDER_ID
                               ? {
-                                  onRefresh: () => void handleRefreshModels(effectiveSelected),
+                                  onRefresh: () => void (effectiveSelected.id === ALBERT_SERVER_MODEL_PROVIDER_ID
+                                    ? refreshEnterprise() : handleRefreshModels(effectiveSelected)),
                                   refreshing: refreshingProviderId === effectiveSelected.id,
                                   refreshDisabled: refreshingProviderId !== null,
                                 }

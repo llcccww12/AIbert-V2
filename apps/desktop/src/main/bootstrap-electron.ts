@@ -353,11 +353,15 @@ import { readXCompanionAssignment } from './hook-control/ipc.js';
 import type { BotControlState } from '@aibert/mcps';
 import { setTelegramRemoteSource } from './device-link/telegramRemoteControl';
 import * as authManager from './authManager';
-import { connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, isAlbertWorkspaceAuthorized, restoreAlbertSignIn, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
+import { getAlbertAccountScope, prepareAlbertModelsForAccount, connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, isAlbertWorkspaceAuthorized, restoreAlbertSignIn, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
 import { startAlbertDevicePresence } from './albertDevicePresence';
 import { setAlbertTaskReportingAuthorization } from './albertTaskReporter';
 import { submitAlbertFeedback } from './albertFeedback';
 import { upsertCustomProviderFromMain } from './maker-ipc/providerHandlers';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../shared/albertServerUrl.js';
+import { getCustomProvider } from './maker-host/custom-provider-store.js';
+import { readCustomProviderKeyForMutation } from './secrets/providerSecretStore.js';
+import { readAlbertPoints } from './albertPoints.js';
 import { createAuthCredentialRecovery } from './authCredentialRecovery';
 import {
   evaluateRelaunchBusyActivity,
@@ -7267,6 +7271,9 @@ const registerIpcHandlers = () => {
         if (s.isAuthenticated) markStartupMilestone('auth-initialized');
         if (s.canEnterApp || !pendingCompletion) companyReporting?.refresh();
         if (reconcileAlbertTelemetry) queueMicrotask(reconcileAlbertTelemetry);
+        if (usesAlbertSignIn && s.canEnterApp && isAlbertWorkspaceAuthorized()) {
+          void syncAlbertModels(false).catch(() => undefined);
+        }
       };
       markAuthMilestone(state);
       void (pendingCompletion as Promise<authManager.AuthState> | null)?.then(markAuthMilestone, () => undefined);
@@ -7443,6 +7450,96 @@ const registerIpcHandlers = () => {
     return submitAlbertFeedback(feedback);
   });
 
+  let albertModelSync: { scope: string; pending: Promise<number> } | undefined;
+  let lastAlbertModelSync: { scope: string; count: number; at: number } | undefined;
+  const syncAlbertModels = async (force = true): Promise<number> => {
+    const scope = getAlbertAccountScope();
+    const owner = getActiveAppSession().dataOwnerId;
+    if (!scope || !owner || !isAlbertWorkspaceAuthorized() || isAppSessionBoundaryPending()) {
+      throwIpcError('PRECONDITION_FAILED', 'Enterprise sign-in is unavailable');
+    }
+    if (albertModelSync?.scope === scope) return albertModelSync.pending;
+    if (!force && lastAlbertModelSync?.scope === scope && Date.now() - lastAlbertModelSync.at < 60_000) {
+      return lastAlbertModelSync.count;
+    }
+    const assertCurrent = () => {
+      if (scope !== getAlbertAccountScope() || !isAlbertWorkspaceAuthorized() || isAppSessionBoundaryPending()) {
+        throwIpcError('PRECONDITION_FAILED', 'Enterprise account changed');
+      }
+    };
+    const pending = (async () => {
+      const storage = await localDbEnsureReady(owner);
+      if (!storage.ready) throw new Error('Could not open the local profile');
+      const db = await ensureLifecycleDbClient(owner);
+      if (db.mode === 'failed' || db.mode === 'skipped') throw new Error('Could not open the local profile');
+      assertCurrent();
+      const existing = await getCustomProvider(ALBERT_SERVER_MODEL_PROVIDER_ID);
+      assertCurrent();
+      if (existing && existing.runtimes.pi?.baseUrl !== getAlbertServerUrl() + '/v1') {
+        throw new Error('Enterprise model credential is bound to another endpoint');
+      }
+      const credential = readCustomProviderKeyForMutation(ALBERT_SERVER_MODEL_PROVIDER_ID, 'pi');
+      if (typeof credential === 'symbol') throw new Error('Enterprise model credential is unreadable');
+      const model = await prepareAlbertModelsForAccount(typeof credential === 'string');
+      let saving = false;
+      let savedKey = false;
+      try {
+        assertCurrent();
+        const runtime = model.config.runtimes.pi!;
+        const prior = existing?.runtimes.pi;
+        const matches = existing?.name === model.config.name && prior?.baseUrl === runtime.baseUrl &&
+          prior?.wireProtocol === runtime.wireProtocol &&
+          JSON.stringify(prior.models.map(row => [
+            row.id, row.name, row.piApi, row.route?.baseUrl, row.route?.wireProtocol, row.contextWindow, row.maxOutputTokens, row.supportsImageInput,
+            row.reasoning === true, row.reasoningEfforts, row.thinkingToggle === true,
+          ])) === JSON.stringify(runtime.models.map(row => [
+            row.id, row.name, row.piApi, row.route?.baseUrl, row.route?.wireProtocol, row.contextWindow, row.maxOutputTokens, row.supportsImageInput,
+            row.reasoning === true, row.reasoningEfforts, row.thinkingToggle === true,
+          ]));
+        if (!matches || model.keys.pi) {
+          const saved = await upsertCustomProviderFromMain(model.config, model.keys, () => {
+            assertCurrent();
+            saving = true;
+          });
+          if (!saved.ok) throw new Error('Could not save enterprise models');
+          savedKey = true;
+        }
+        assertCurrent();
+        lastAlbertModelSync = { scope, count: runtime.models.length, at: Date.now() };
+        return runtime.models.length;
+      } catch (error) {
+        if (!savedKey && (!saving || scope === getAlbertAccountScope())) {
+          void model.revoke().catch(() => undefined);
+        }
+        throw error;
+      }
+    })();
+    const attempt = { scope, pending };
+    albertModelSync = attempt;
+    try {
+      return await pending;
+    } finally {
+      if (albertModelSync === attempt) albertModelSync = undefined;
+    }
+  };
+  ipcMain.handle('albert:refresh-models', async (event, force: unknown) => {
+    assertTrustedAppRendererEvent(event);
+    if (!canUseAlbertLogin()) throwIpcError('PRECONDITION_FAILED', 'Enterprise sign-in is unavailable');
+    if (typeof force !== 'boolean') throwIpcError('INVALID_PARAMS', 'Invalid enterprise refresh option');
+    try {
+      return await syncAlbertModels(force);
+    } catch {
+      throwIpcError('INTERNAL', 'Could not synchronize enterprise models');
+    }
+  });
+  ipcMain.handle('albert:points', async (event, force: unknown) => {
+    assertTrustedAppRendererEvent(event);
+    if (!canUseAlbertLogin() || (force !== undefined && typeof force !== 'boolean')) return null;
+    const points = await readAlbertPoints(force === true).catch(() => null);
+    if (points && force) getQuotaOverviewService().refresh(false);
+    return points;
+  });
+
   let albertLoginPending = false;
   let albertLogoutPending = false;
   ipcMain.handle('auth:albert-sign-in', async (event) => {
@@ -7473,26 +7570,9 @@ const registerIpcHandlers = () => {
       }
 
       const localOwner = activeOwnerScopeKey();
-      let model: Awaited<ReturnType<typeof connection.prepareModel>> = null;
       try {
-        model = await connection.prepareModel();
-        if (model) {
-          if (localOwner !== activeOwnerScopeKey() || !isAlbertWorkspaceAuthorized()) {
-            throw new Error(`Account changed during ${BRAND_NAME} model setup`);
-          }
-          const owner = connection.dataOwnerId;
-          const storage = await localDbEnsureReady(owner);
-          if (!storage.ready) throw new Error('Could not open the local profile');
-          const db = await ensureLifecycleDbClient(owner);
-          if (db.mode === 'failed' || db.mode === 'skipped') throw new Error('Could not open the local profile');
-          if (localOwner !== activeOwnerScopeKey() || !isAlbertWorkspaceAuthorized()) {
-            throw new Error(`Account changed during ${BRAND_NAME} model setup`);
-          }
-          const saved = await upsertCustomProviderFromMain(model.config, model.keys);
-          if (!saved.ok) throw new Error(`Could not save the ${BRAND_NAME} model connection`);
-        }
+        await syncAlbertModels();
       } catch {
-        if (model) void model.revoke().catch(() => undefined);
         authBoundaryLog.warn(`${BRAND_NAME} model setup failed after sign-in`);
       }
       if (localOwner !== activeOwnerScopeKey() || !isAlbertWorkspaceAuthorized()) {

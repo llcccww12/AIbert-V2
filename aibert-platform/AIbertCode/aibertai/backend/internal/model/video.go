@@ -227,7 +227,7 @@ func userVideoPricing(kind Kind, provider Provider, modelID string, config *Vide
 }
 
 func validateVideoModel(item *Model) error {
-	if item.Protocol != ProtocolVideo || item.AdvancedConfig != (AdvancedConfig{}) ||
+	if item.Protocol != ProtocolVideo || !item.AdvancedConfig.empty() ||
 		item.ImageConfig != nil || item.ImagePricing != nil || item.VideoConfig == nil || item.VideoPricing == nil ||
 		(item.CreditMultiplier != 0 && item.CreditMultiplier != 1) {
 		return errors.New("视频模型协议或配置无效")

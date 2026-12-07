@@ -187,6 +187,19 @@ func TestAgentBilling(t *testing.T) {
 		t.Fatalf("其他用户也只能看到自己的消费: %v", out)
 	}
 
+	// Ledger entries use database time. Anchor the billing read to an entry's date
+	// so the daily aggregate also works when the fixture's period clock differs.
+	clock := s.now
+	date, err := time.Parse(time.RFC3339Nano, charge.String("occurred_at"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.now = func() time.Time { return date }
+	if out := call("account?include_today=1&user_id="+other, user, http.StatusOK); amountText(out.String("today_consumption")) != amountText("3.5") {
+		t.Fatalf("今日净积分应隔离成员并排除非消费记录: %v", out)
+	}
+	s.now = clock
+
 	if _, err := s.pool.Exec(ctx, `UPDATE credit_accounts SET balance=-0.48 WHERE id=$1`, a.String("id")); err != nil {
 		t.Fatal(err)
 	}

@@ -118,7 +118,7 @@ export interface MenubarBalanceInput {
   burnPerDay: number | null;
   observedAtMs: number | null;
   /** Billing currency, which can differ from the usage ledger currency. */
-  currency: 'USD' | 'CNY';
+  currency: 'USD' | 'CNY' | 'points';
   /** Set for a period quota (organization or gateway key) rather than a wallet. */
   quota: MenubarQuotaPeriod | null;
   /** What is left in each wallet pool; null when the server did not report them. */
@@ -138,7 +138,7 @@ export interface MenubarWalletPools {
 /** A gateway budget that refills each period, unlike a wallet that only grows by top-ups. */
 export interface MenubarQuotaPeriod {
   resetsAtMs: number | null;
-  /** Spent today (UTC day) across every client; null when the gateway did not say. */
+  /** Spent in the provider's billing day across every client; null when unavailable. */
   todaySpend: number | null;
   /** Undefined preserves the legacy gateway's daily display. */
   dailyLimitEnabled?: boolean;
@@ -406,12 +406,16 @@ class Builder {
     return `${symbol}${value.toFixed(2)}`;
   }
 
-  private balanceMoney(value: number, currency: 'USD' | 'CNY'): string {
+  private balanceMoney(value: number, currency: MenubarBalanceInput['currency']): string {
+    if (currency === 'points') {
+      return this.t('balance.points', { amount: value.toLocaleString(this.input.locale, { maximumFractionDigits: 6 }) });
+    }
     return this.money(value, currency === 'CNY' ? '¥' : '$');
   }
 
   /** Full amount to the cent, for the detail facts where the tube's rounding would hide spend. */
-  private exactMoney(value: number, currency: 'USD' | 'CNY'): string {
+  private exactMoney(value: number, currency: MenubarBalanceInput['currency']): string {
+    if (currency === 'points') return this.balanceMoney(value, currency);
     const amount = value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return `${currency === 'CNY' ? '¥' : '$'}${amount}`;
   }
@@ -1301,10 +1305,15 @@ class Builder {
     const scope = this.input.usage.scopes[this.input.settings.scope];
     const today = scope.daily[scope.daily.length - 1];
     const running = this.input.tasks.filter((task) => task.running);
+    const enterpriseToday = this.input.sources.find(
+      (source): source is MenubarBalanceInput => source.kind === 'balance' && source.currency === 'points',
+    )?.quota?.todaySpend;
     return {
       icon: null,
       lowest: tightest ? `${Math.round(this.remaining(tightest) ?? 0)}%` : hasSubscriptions ? '0%' : null,
-      today: today ? this.money(today.money.reduce((sum, value) => sum + value, 0)) : null,
+      today: enterpriseToday == null
+        ? today ? this.money(today.money.reduce((sum, value) => sum + value, 0)) : null
+        : this.balanceMoney(enterpriseToday, 'points'),
       task: running.length ? this.money(running.reduce((sum, task) => sum + task.valueToday, 0), this.taskMoneySymbol()) : null,
     };
   }
@@ -1312,7 +1321,12 @@ class Builder {
   build(): MenubarView {
     const headline = this.headline();
     const tasks = this.tasks();
+    const enterprise = this.input.sources.find(
+      (source): source is MenubarBalanceInput => source.kind === 'balance' && source.currency === 'points',
+    );
+    const todayPoints = enterprise?.quota?.todaySpend;
     return {
+      ...(todayPoints == null ? {} : { enterpriseToday: this.balanceMoney(todayPoints, 'points') }),
       locale: this.input.locale,
       moneySymbol: this.input.moneySymbol,
       taskMoneySymbol: this.taskMoneySymbol(),

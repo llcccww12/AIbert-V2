@@ -1319,6 +1319,7 @@ export const zhCN = {
       seedanceArkAddressInvalid: "请输入火山方舟原生地址，例如 https://ark.cn-beijing.volces.com/api/v3。",
       supportsVision: "图片识别",
       supportsReasoning: "推理能力",
+      reasoningEfforts: "支持的推理强度",
       streaming: "流式输出",
       streamingAuto: "自动 · 优先流式",
       streamingOff: "关闭 · 完整回复后显示",

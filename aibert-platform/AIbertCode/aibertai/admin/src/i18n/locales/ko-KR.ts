@@ -456,6 +456,7 @@ export const koKR = {
       imageRecognition: "이미지 인식",
       supportsVision: "이미지 인식",
       supportsReasoning: "추론 기능",
+      reasoningEfforts: "지원하는 추론 강도",
       streaming: "스트리밍 출력",
       streamingAuto: "자동 · 스트리밍 우선",
       streamingOff: "끔 · 전체 응답 후 표시",

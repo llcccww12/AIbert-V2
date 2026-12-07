@@ -35,6 +35,8 @@ import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
 import { providerWeeklyQuotaSource } from '../../shared/providerQuotaSource.js';
 import { isSubscriptionProvider } from '../../shared/subscriptionAccounts.js';
 import { getAgentIslandService } from '../agent-island/service.js';
+import { getAlbertAccountScope, hasAlbertAuthorization } from '../albertLogin.js';
+import { readAlbertPoints } from '../albertPoints.js';
 import { getAppCapabilities, requireAppCapability } from '../appCapabilities.js';
 import { getActiveAppSession, isAppSessionBoundaryPending, onAppSessionInvalidated } from '../appSessionState.js';
 import * as authManager from '../authManager.js';
@@ -755,6 +757,19 @@ export class QuotaOverviewService {
   }
 
   private async readBalance(force: boolean, nowMs: number): Promise<MenubarBalanceReading | null> {
+    if (hasAlbertAuthorization()) {
+      const scope = getAlbertAccountScope();
+      const points = await readAlbertPoints(force);
+      if (!points || scope !== getAlbertAccountScope()) return null;
+      return {
+        available: points.available,
+        fullAmount: points.quota,
+        burnPerDay: null,
+        observedAtMs: points.fetchedAtMs,
+        currency: 'points',
+        quota: { resetsAtMs: points.resetsAtMs, todaySpend: points.today },
+      };
+    }
     const accountKey = this.balanceAccountKey();
     if (!accountKey) {
       this.balance = null;

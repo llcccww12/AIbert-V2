@@ -5717,7 +5717,7 @@ describe('Teammate task delivery and group lane messages', () => {
 
     const main = await listBotDelegationHistory('session-1');
     expect(main).toMatchObject({ ok: true, delegations: [
-      { id: 'done', title: 'Title child-done', status: 'timed-out', targetBotName: 'Cindy',
+      { id: 'done', title: 'Title child-done', status: 'timed-out', targetBotName: 'AIbert',
         artifacts: [{ path: 'report.md', absolutePath: '/work/report.md', status: 'added' }] },
       { id: 'running', status: 'waiting', pendingInteraction: null },
     ] });

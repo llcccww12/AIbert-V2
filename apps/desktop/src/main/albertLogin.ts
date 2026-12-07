@@ -641,9 +641,10 @@ async function prepareAlbertModels(
   if (needsKey && (!key || !uuid.test(key.id) || typeof key.api_key !== 'string' || !key.api_key)) {
     throw new Error(`Missing ${BRAND_NAME} model key`);
   }
+  const keys: Record<string, string> = key ? { pi: key.api_key } : {};
   return {
     config,
-    keys: key ? { pi: key.api_key } : {},
+    keys,
     revoke: async () => {
       if (key) await request<void>(origin, '/api/v1/api-keys/' + key.id, { method: 'DELETE', headers });
     },

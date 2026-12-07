@@ -101,7 +101,7 @@ fn install_registered(installation: &Installation, staged: std::path::PathBuf) -
     // installation id so Cindy and AIbertDev (or two side-by-side installs)
     // cannot reject each other's registration with
     // ERROR_DUPLICATE_SERVICE_NAME.
-    let display_name = wide(&format!("Cindy Remote Desktop ({})", installation.id));
+    let display_name = wide(&format!("AIbert Remote Desktop ({})", installation.id));
     let command = wide(&format!("\"{}\" --service", staged.display()));
     let raw = unsafe {
         CreateServiceW(

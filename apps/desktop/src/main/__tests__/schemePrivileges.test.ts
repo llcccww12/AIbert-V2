@@ -49,7 +49,7 @@ const { modelSchemePrivilege } = await import('../modelProtocol');
 const { remoteMediaSchemePrivilege } = await import(
   '../device-link/remoteMediaProtocol'
 );
-const { cindyMediaSchemePrivilege } = await import(
+const { cindyMediaSchemePrivilege, aibertMediaSchemePrivilege } = await import(
   '../local-media/aibertMediaProtocol'
 );
 
@@ -61,6 +61,7 @@ const ALL = [
   { entry: modelSchemePrivilege, scheme: 'xdt-model' },
   { entry: remoteMediaSchemePrivilege, scheme: 'cindy-remote-media' },
   { entry: cindyMediaSchemePrivilege, scheme: 'cindy-media' },
+  { entry: aibertMediaSchemePrivilege, scheme: 'aibert-media' },
 ];
 
 describe('scheme privilege constants', () => {
@@ -100,7 +101,7 @@ describe('registerSchemesAsPrivileged is called exactly once (static scan)', () 
   // merely mention the API name don't count as call sites.
   const CALL = 'protocol.registerSchemesAsPrivileged(';
 
-  it('single call site lives in bootstrap-electron.ts with all six schemes', () => {
+  it('single call site lives in bootstrap-electron.ts with the media schemes', () => {
     const callSites: string[] = [];
     for (const file of collectTsFiles(MAIN_DIR)) {
       const src = readFileSync(file, 'utf8');
@@ -116,7 +117,9 @@ describe('registerSchemesAsPrivileged is called exactly once (static scan)', () 
 
     const bootstrapSrc = readFileSync(callSites[0], 'utf8');
     const callStart = bootstrapSrc.indexOf(CALL);
-    const callBlock = bootstrapSrc.slice(callStart, callStart + 400);
+    const callEnd = bootstrapSrc.indexOf(']);', callStart);
+    expect(callEnd).toBeGreaterThan(callStart);
+    const callBlock = bootstrapSrc.slice(callStart, callEnd);
     for (const name of [
       'imageSchemePrivilege',
       'videoSchemePrivilege',
@@ -125,6 +128,7 @@ describe('registerSchemesAsPrivileged is called exactly once (static scan)', () 
       'modelSchemePrivilege',
       'remoteMediaSchemePrivilege',
       'cindyMediaSchemePrivilege',
+      'aibertMediaSchemePrivilege',
     ]) {
       expect(callBlock).toContain(name);
     }

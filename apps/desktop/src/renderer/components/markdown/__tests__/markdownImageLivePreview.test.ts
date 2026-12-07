@@ -286,6 +286,18 @@ describe('findImageTargets — HTML forms', () => {
 });
 
 describe('resolveImageSrcToUrl', () => {
+  // Unit, media-storage-and-protocols: the document editor must route the alias
+  // to the remote blob store instead of interpreting it as a relative path.
+  it('routes an AIbert attachment as remote media, without widening SSH access', () => {
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+    expect(resolveImageSrcToUrl(url, '/repo/docs')).toBe(url);
+    const device = { kind: 'device' as const, deviceId: 'dev' };
+    expect(resolveImageSrcToUrl(url, '/repo/docs', device)).toBe(
+      resolveImageSrcToUrl(url.replace('aibert-media:', 'cindy-media:'), '/repo/docs', device),
+    );
+    expect(resolveImageSrcToUrl(url + '?extra=1', '/repo/docs')).toBeNull();
+    expect(resolveImageSrcToUrl(url, '/repo/docs', { kind: 'ssh', remoteHostId: 'host', workdir: '/repo' })).toBeNull();
+  });
   it('passes remote / data / privileged URLs through untouched', () => {
     expect(resolveImageSrcToUrl('https://x.com/a.png', '/base')).toBe(
       'https://x.com/a.png',

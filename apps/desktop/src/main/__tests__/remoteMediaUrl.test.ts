@@ -33,6 +33,17 @@ import {
 const DEV: RemoteMediaOrigin = { kind: 'device', deviceId: 'dev-XYZ' };
 const SSH: RemoteMediaOrigin = { kind: 'ssh', remoteHostId: 'host-1', workdir: '/home/u/proj' };
 
+// Unit, protocol-compatibility: wrapping a new alias must emit the same
+// locator an older Host accepts. Existing round trips cover only old schemes.
+it('routes an AIbert blob to an older device with the existing locator', () => {
+  const legacy = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  const alias = legacy.replace('cindy-media:', 'aibert-media:');
+  const remote = rewriteToRemoteMediaOrigin(alias, DEV);
+  expect(remote).toBe(buildRemoteMediaUrl(DEV, legacy));
+  expect(parseRemoteMediaUrl(remote)).toEqual({ origin: DEV, origUrl: legacy });
+  expect(rewriteToRemoteMediaOrigin(alias, SSH)).toBe(alias);
+});
+
 describe('base64url 往返', () => {
   it('ASCII / CJK / 特殊字符均无损', () => {
     for (const s of ['hello', 'xdt-image://abc/汉字 文件.png', 'a/b?c=1&d=2', '🎬视频']) {

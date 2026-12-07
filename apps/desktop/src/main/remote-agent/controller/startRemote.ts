@@ -40,7 +40,7 @@ import {
   createAcpMcpResultBackfiller,
   LOCAL_AGENT_CLIENT,
 } from '@aibert/maker-core';
-import { isAntigravityProviderId } from '@aibert/maker-shared/branding';
+import { BRAND_NAME, isAntigravityProviderId } from '@aibert/maker-shared/branding';
 import { withTransientRemoteRetry } from '@aibert/maker-shared/device-link-contract';
 
 import { PROVIDER_SHARE_CREDENTIAL_SESSION_APPROVAL } from '../../../shared/providerShareCredentialConsent';
@@ -1231,10 +1231,10 @@ async function prepareAndStartRemoteAgentSession(
       }
       // 不认识插件引擎的旧版本会把打开请求判成无效；先说清楚要更新，绝不改用那台的内置引擎。
       if (pluginEngine && caps.pluginEngines !== true) {
-        throw new Error('[REMOTE_AGENT_PEER_TOO_OLD] Update Cindy on the computer that has this plugin engine to use it from another computer.');
+        throw new Error(`[REMOTE_AGENT_PEER_TOO_OLD] Update ${BRAND_NAME} on the computer that has this plugin engine to use it from another computer.`);
       }
       if (client && caps.localApplication !== true) {
-        throw new Error('[REMOTE_AGENT_PEER_TOO_OLD] Update Cindy on the computer providing this supplier to use it from an external application.');
+        throw new Error(`[REMOTE_AGENT_PEER_TOO_OLD] Update ${BRAND_NAME} on the computer providing this supplier to use it from an external application.`);
       }
       if (!reconnect && deps.groupSwitch?.requireToken && !caps.directGuestStandby) {
         throw new Error('[REMOTE_AGENT_PEER_TOO_OLD] The owner does not support confirmed standby task handoff.');

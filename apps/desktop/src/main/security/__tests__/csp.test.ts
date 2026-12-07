@@ -72,12 +72,12 @@ describe('buildContentSecurityPolicy — shared invariants', () => {
 
     it(`[${label}] allow-lists custom media protocols in img-src / media-src`, () => {
       const d = parsePolicy(buildContentSecurityPolicy(ctx));
-      for (const scheme of ['xdt-image:', 'xdt-file:', 'xdt-video:', 'xdt-model:', 'cindy-remote-media:', 'cindy-media:']) {
+      for (const scheme of ['xdt-image:', 'xdt-file:', 'xdt-video:', 'xdt-model:', 'cindy-remote-media:', 'cindy-media:', 'aibert-media:']) {
         expect(d['img-src']).toContain(scheme);
       }
       // Local MP4 answers resolve to xdt-file, not the generated-video store.
       // Missing this source blocks playback before the file handler sees a request.
-      for (const scheme of ['xdt-file:', 'xdt-audio:', 'xdt-video:', 'cindy-remote-media:', 'cindy-media:']) {
+      for (const scheme of ['xdt-file:', 'xdt-audio:', 'xdt-video:', 'cindy-remote-media:', 'cindy-media:', 'aibert-media:']) {
         expect(d['media-src']).toContain(scheme);
       }
       for (const directive of ['script-src', 'connect-src', 'frame-src']) {

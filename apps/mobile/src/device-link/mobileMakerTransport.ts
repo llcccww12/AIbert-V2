@@ -1,3 +1,4 @@
+import { toCompatibleMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
 import type { ComposerSlashCommand } from '@aibert/maker-shared/composer-palette';
 import { pendingGhostCardFormDelivery } from '@aibert/maker-shared/ghost-card-form';
@@ -1132,11 +1133,12 @@ export function createMobileMakerTransport({
   };
   const files = createDeviceFileOperations(fileOp);
   const fetchMedia = (
-    url: string,
+    sourceUrl: string,
     opts?: MobileRemoteMediaFetchOptions,
     fallback?: () => Promise<MobileRemoteMediaFetchResult>,
     stream = opts?.stream ?? true,
   ) => {
+    const url = toCompatibleMediaBlobUrl(sourceUrl);
     const fetch = async (prepareOnly: boolean, metadataOnly = false) => {
       if (!fileIsCurrent() || opts?.signal?.aborted) throw new Error('FILE_PEER_CANCELLED');
       await opts?.beforeFetch?.();

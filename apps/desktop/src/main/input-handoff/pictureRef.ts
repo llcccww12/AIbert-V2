@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +36,7 @@ const notFound = (): HandoffPictureRead => ({
 const missingHere = (file: string): HandoffPictureRead => ({
   ok: false,
   errorCode: 'IMAGE_NOT_FOUND',
-  message: `There is no file at ${file} on the computer running Cindy. If the screenshot was saved where the agent runs (a remote agent), save it into the task folder or pass a cindy-media:// URL instead.`,
+  message: `There is no file at ${file} on the computer running ${BRAND_NAME}. If the screenshot was saved where the agent runs (a remote agent), save it into the task folder or pass a cindy-media:// URL instead.`,
 });
 
 const notAnImage = (): HandoffPictureRead => ({ ok: false, errorCode: 'NOT_AN_IMAGE', message: 'Pass a PNG, JPEG or WebP screenshot.' });

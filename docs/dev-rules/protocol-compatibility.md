@@ -56,8 +56,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
 
 - 客户端不包含内建插件种子，不在安装包中预置插件，启动期也没有播种
   （provisioning）逻辑。
-- 插件运行时保留，用户通过 SkillHub 或手动安装 `.cindy` 包；没有任何插件时启动和
-  开发不应因此失败。
+- 保留插件运行时，支持 SkillHub 安装和本地导入 `.aibert`（兼容 `.cindy`）。无插件也可启动和开发。
 - 不要重新引入预装／播种机制或私有种子 submodule；需要推荐插件时走 SkillHub 的
   分发与用户主动安装流程。
 - 开发或个人构建仍可在本地 `apps/desktop/resources/builtin-ghosts` 放种子测试未发布的插件

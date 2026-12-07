@@ -7,6 +7,7 @@
  * 它只从伙伴进入, 不作为普通项目出现在选择里。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { BrowserWindow } from 'electron';
 
 import { getActiveDataOwnerPushStamp, isAppSessionBoundaryPending } from '../appSessionState.js';
@@ -42,7 +43,7 @@ export async function registerImProjectDirectory(
   if (!lexical.ok) return lexical;
   const client = tryGetDbClient();
   if (!client || isAppSessionBoundaryPending()) {
-    return { ok: false, errorCode: 'HOST_NOT_READY', message: 'Cindy project storage is not ready.' };
+    return { ok: false, errorCode: 'HOST_NOT_READY', message: `${BRAND_NAME} project storage is not ready.` };
   }
   const owner = getActiveDataOwnerPushStamp();
   try {
@@ -55,7 +56,7 @@ export async function registerImProjectDirectory(
     }
   }
   if (tryGetDbClient() !== client || isAppSessionBoundaryPending()) {
-    return { ok: false, errorCode: 'PRECONDITION_FAILED', message: 'The active Cindy account changed.' };
+    return { ok: false, errorCode: 'PRECONDITION_FAILED', message: `The active ${BRAND_NAME} account changed.` };
   }
   if (!(await upsertRecentWorkdir(lexical.workingDir, Date.now(), process.platform, client))) {
     return { ok: false, errorCode: 'INTERNAL', message: 'Could not register the project directory.' };

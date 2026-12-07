@@ -13,6 +13,7 @@
  *   - fs 操作经 deps 注入(默认动态 import expo-file-system/legacy),node 可单测,
  *     模式与 mobileImagePreprocess / mobileAttachmentUpload 一致。
  */
+import { toCompatibleMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
@@ -98,7 +99,7 @@ function thumbDir(): string | null {
 }
 
 function contentHash(ref: string): string | undefined {
-  return /^cindy-media:\/\/blobs\/([a-f0-9]{64})\.[a-z0-9]+$/.exec(ref)?.[1]
+  return /^cindy-media:\/\/blobs\/([a-f0-9]{64})\.[a-z0-9]+$/.exec(toCompatibleMediaBlobUrl(ref))?.[1]
     ?? parseAttachmentOssRef(ref)?.sha256 ?? parsePeerAttachmentRef(ref)?.sha256;
 }
 

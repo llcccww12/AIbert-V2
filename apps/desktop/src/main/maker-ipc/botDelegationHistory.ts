@@ -5,6 +5,7 @@
  * the "opened by this teammate" mark of old children readable. A row that was still running
  * at upgrade keeps its stored status; its child is an ordinary task now.
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
 import { getDbClient } from '../localDb/client/current.js';
@@ -109,7 +110,7 @@ export async function listBotDelegationHistory(callerSessionId: string): Promise
       id: row.id,
       requestingBotId: row.requestingBotId,
       targetBotId: row.targetBotId,
-      targetBotName: row.targetBotId ? (names.get(row.targetBotId) ?? row.targetBotId) : 'Cindy',
+      targetBotName: row.targetBotId ? (names.get(row.targetBotId) ?? row.targetBotId) : BRAND_NAME,
       parentSessionId: row.parentSessionId,
       childSessionId: row.childSessionId,
       title: row.childSessionId ? (titles.get(row.childSessionId) ?? firstLine(row)) : firstLine(row),

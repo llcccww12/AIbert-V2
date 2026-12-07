@@ -16,6 +16,7 @@
  */
 
 import { protocol, type CustomScheme } from 'electron';
+import { AIBERT_MEDIA_SCHEME, isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 
 import * as blobStore from './blobStore.desktop';
 import * as ledger from './ledger';
@@ -39,41 +40,51 @@ export const cindyMediaSchemePrivilege: CustomScheme = {
   },
 };
 
+export const aibertMediaSchemePrivilege: CustomScheme = {
+  ...cindyMediaSchemePrivilege,
+  scheme: AIBERT_MEDIA_SCHEME,
+};
+
 export function registerCindyMediaProtocolHandler(): void {
-  protocol.handle(SCHEME, async (request) => {
-    try {
-      if (blobStore.parseClientWallpaperUrl(request.url)?.ext === '.mp4') {
-        return await buildRangedFileResponse({
-          ...(await blobStore.openClientWallpaperVideo(request.url)),
-          rangeHeader: request.headers.get('range'),
-          cacheControl: 'public, max-age=31536000, immutable',
-          signal: request.signal,
-        });
-      }
-      const { buffer, mimeType } = blobStore.parseClientWallpaperUrl(request.url)
-        ? await blobStore.readClientWallpaperFile(request.url)
-        : await blobStore.readFile(request.url);
-      // 惰性刷 lastAccess(cache LRU 依据);解析成功才有合法 hash。
-      const parsed = blobStore.parseBlobUrl(request.url);
-      if (parsed) void ledger.touchBlob(parsed.hash);
-      // 内容寻址:同地址内容永不变化,可长缓存(immutable 免重复 IO)。
-      return buildRangedMediaResponse({
-        buffer,
-        mimeType,
+  protocol.handle(SCHEME, serveMedia);
+  protocol.handle(AIBERT_MEDIA_SCHEME, (request) =>
+    isAibertMediaBlobUrl(request.url) ? serveMedia(request) : new Response(null, { status: 403 }),
+  );
+}
+
+async function serveMedia(request: Request): Promise<Response> {
+  try {
+    if (blobStore.parseClientWallpaperUrl(request.url)?.ext === '.mp4') {
+      return await buildRangedFileResponse({
+        ...(await blobStore.openClientWallpaperVideo(request.url)),
         rangeHeader: request.headers.get('range'),
         cacheControl: 'public, max-age=31536000, immutable',
+        signal: request.signal,
       });
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException)?.code;
-      const msg = (err as Error)?.message ?? '';
-      if (msg.includes('cindy-media:')) {
-        return new Response(null, { status: 403 });
-      }
-      if (code === 'ENOENT') {
-        return new Response(null, { status: 404 });
-      }
-      log.error('[cindy-media] handler error:', err);
-      return new Response(null, { status: 500 });
     }
-  });
+    const { buffer, mimeType } = blobStore.parseClientWallpaperUrl(request.url)
+      ? await blobStore.readClientWallpaperFile(request.url)
+      : await blobStore.readFile(request.url);
+    // 惰性刷 lastAccess(cache LRU 依据);解析成功才有合法 hash。
+    const parsed = blobStore.parseBlobUrl(request.url);
+    if (parsed) void ledger.touchBlob(parsed.hash);
+    // 内容寻址:同地址内容永不变化,可长缓存(immutable 免重复 IO)。
+    return buildRangedMediaResponse({
+      buffer,
+      mimeType,
+      rangeHeader: request.headers.get('range'),
+      cacheControl: 'public, max-age=31536000, immutable',
+    });
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    const msg = (err as Error)?.message ?? '';
+    if (msg.includes('cindy-media:')) {
+      return new Response(null, { status: 403 });
+    }
+    if (code === 'ENOENT') {
+      return new Response(null, { status: 404 });
+    }
+    log.error('[cindy-media] handler error:', err);
+    return new Response(null, { status: 500 });
+  }
 }

@@ -1106,6 +1106,16 @@ describe('messageMarkdown', () => {
     expect(isMobileMarkdownImageDirectUrl('xdt-image://cache/a.png')).toBe(false);
   });
 
+  // Unit, media-storage-and-protocols: new managed images enter the same Host
+  // fetch path. Legacy image fixtures alone would not detect stripped aliases.
+  it('renders an AIbert blob as a managed image', () => {
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+    expect(parseMobileMarkdownInlines(`![生成图](${url})`)).toEqual([
+      { type: 'image', alt: '生成图', url },
+    ]);
+    expect(isMobileMarkdownImageDirectUrl(url)).toBe(false);
+  });
+
   it('parses cindy-media blob markdown images as non-direct images (媒体总仓新地址)', () => {
     // 媒体总仓迁移后生成图的 Markdown 形态是 ![](cindy-media://blobs/<指纹>.<ext>);
     // 与 xdt-image 同口径:解析为 image inline、scheme 归一小写、非直连走 resolver。

@@ -81,6 +81,28 @@ it.each(['127.0.0.1', '::1'])(
   },
 );
 
+// Unit, brand display: the existing status tests discard the response body.
+// A malformed callback must render the current product name in the error page.
+it('renders the AIbert brand when a callback fails validation', async () => {
+  const port = 12345;
+  const deliver = vi.fn(async () => {});
+  resources.push(await listenForOauthCallback(offer(port, '127.0.0.1'), deliver, () => {}));
+  const result = await new Promise<{ status: number; body: string }>((resolve, reject) => {
+    http.get({
+      host: '127.0.0.1', port: sockets.port('127.0.0.1'), agent: false,
+      path: '/callback', headers: { Host: `127.0.0.1:${port}`, 'Accept-Language': 'en' },
+    }, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk: string) => { body += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode!, body }));
+    }).once('error', reject);
+  });
+  expect(result.status).toBe(400);
+  expect(result.body).toContain('Please return to AIbert');
+  expect(deliver).not.toHaveBeenCalled();
+});
+
 it('shares consumption while delivery through the other family is still pending', async () => {
   const port = 12345;
   let finish!: () => void;

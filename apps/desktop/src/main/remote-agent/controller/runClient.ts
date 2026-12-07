@@ -9,6 +9,7 @@
  * id 去重，歧义交付不会重复投递)；open / call 不自动重放，结果不明时由调用方决定。对方长时间
  * 不可达时拉取器结束任务并报告原因。
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 
@@ -624,7 +625,7 @@ export function remoteAgentLinkError(error: { code?: string; message?: string } 
       : 'remote agent request failed';
   if (code === 'CHANNEL_NOT_ALLOWED') {
     return Object.assign(
-      new Error("[REMOTE_AGENT_PEER_TOO_OLD] Cindy on the other computer is too old to run agents for this computer."),
+      new Error(`[REMOTE_AGENT_PEER_TOO_OLD] ${BRAND_NAME} on the other computer is too old to run agents for this computer.`),
       { code: 'REMOTE_AGENT_PEER_TOO_OLD' },
     );
   }

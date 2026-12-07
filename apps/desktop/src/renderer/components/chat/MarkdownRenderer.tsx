@@ -1,3 +1,4 @@
+import { isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import { DownloadImageMenuItem } from '@/components/chat/DownloadImageMenuItem';
 import { parseSettingsNavigationUrl } from '@aibert/maker-shared/settings-navigation';
 import { describeExternalLink, externalLinkLabel } from '@aibert/maker-shared/external-link';
@@ -375,6 +376,7 @@ const trustedUrlTransform: UrlTransform = (url, key) => {
     url.startsWith('xdt-image://') ||
     url.startsWith('xdt-video://') ||
     url.startsWith('cindy-media://') ||
+    isAibertMediaBlobUrl(url) ||
     url.startsWith('xdt-file://') ||
     url.startsWith('xdt-audio://') ||
     // device-link 入方向远程媒体:远程会话里的媒体 URL 被改写成此 scheme,经 OSS 中转取字节。

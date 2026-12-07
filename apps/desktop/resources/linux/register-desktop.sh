@@ -2,7 +2,7 @@
 # Explicit opt-in desktop integration, separate from the update transaction.
 set -euo pipefail
 umask 077
-fail() { printf 'Cindy: %s\n' "$*" >&2; exit 1; }
+fail() { printf 'Desktop registration: %s\n' "$*" >&2; exit 1; }
 [[ $(uname -s) == Linux && $EUID -ne 0 && $# -eq 1 ]] || fail 'Run as your desktop user: register-desktop.sh PREFIX'
 for tool in realpath sha256sum desktop-file-validate update-desktop-database xdg-mime flock; do
   command -v "$tool" >/dev/null || fail "Missing dependency: $tool"
@@ -38,10 +38,12 @@ exec_path=${exec_path//\$/\\\\$}
 exec_path=${exec_path//\`/\\\\\`}
 icon=$prefix/current/resources/icon.png
 display_name='Cindy (User)'
+cli_name=cindy
 mime_types=(x-scheme-handler/cindy x-scheme-handler/xdt-maker)
 if [[ -f "$prefix/current/resources/icon-albert.png" ]]; then
   icon=$prefix/current/resources/icon-albert.png
   display_name='AIbert (User)'
+  cli_name=aibert
   mime_types=(x-scheme-handler/aibert)
 fi
 icon=${icon//\\/\\\\}
@@ -54,4 +56,4 @@ mv -T -- "$temp" "$dest"
 update-desktop-database "$apps_dir"
 xdg-mime default "$id" "${mime_types[@]}"
 printf 'Menu entry and login links registered: %s\n' "$dest"
-printf 'CLI: use %s/launch (add a cindy symlink to your PATH if desired).\n' "$prefix"
+printf 'CLI: use %s/launch (add an optional %s symlink on your PATH).\n' "$prefix" "$cli_name"

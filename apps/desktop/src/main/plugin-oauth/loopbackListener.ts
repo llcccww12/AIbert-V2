@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import http from 'node:http';
 import {
   parsePluginOauthCallback,
@@ -51,7 +52,7 @@ export async function listenForOauthCallback(
           body:
             status === 200
               ? copy.body
-              : errors.errors['invalid-callback'].replace('{brand}', 'Cindy'),
+              : errors.errors['invalid-callback'].replace('{brand}', BRAND_NAME),
           pageKind: 'ghost-oauth',
         }),
       );

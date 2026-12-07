@@ -1,3 +1,4 @@
+import { MOBILE_BRAND_NAME } from '@/config/branding';
 import { randomUUID } from 'expo-crypto';
 import { joinPayload, type DeviceCertificate, type JoinRequest } from '@aibert/agent-net-protocol';
 import { RelayJoinError, relayPairingVerifyCode, type RelayJoinLink } from '@aibert/device-link';
@@ -94,7 +95,7 @@ export async function joinMobileAgentNetNetwork(input: {
     deviceId: input.deviceId, legacySigning: true, udp: false }, guard);
   try {
     const plain = { requestId: randomUUID(), joinCode: link.agentNetCode, networkId, deviceId: input.deviceId,
-      name: input.name.trim().slice(0, 64) || 'Cindy', signingKey: engine.identity.signingKey, transportKey: engine.identity.transportKey };
+      name: input.name.trim().slice(0, 64) || MOBILE_BRAND_NAME, signingKey: engine.identity.signingKey, transportKey: engine.identity.transportKey };
     const payload = joinPayload(plain);
     const request: JoinRequest = { ...plain, signature: await engine.sign(payload),
       pairingProof: toBase64Url(mobileRelayAuthCrypto.hmacSha256(utf8(link.pairSecret), utf8(payload))) };

@@ -11,6 +11,8 @@
  *
  * 附件来源(控制端本机):xdt-image:// 缓存 URL / 绝对 fs 路径 / 内存 base64。
  */
+
+import { isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -221,7 +223,7 @@ async function uploadAttachment(src: AttachmentSource): Promise<string> {
   // 2a') cindy-media:// 媒体总仓 blob(统一地址,规则 25):图片沿用
   //      视觉上下文语义压缩后上传;视频/音频/模型等其余类型流式原样上传。
   //      blob 是内容寻址缓存副本,不存在 xdt-image 分支的「显式文件」歧义。
-  if (ref.startsWith('cindy-media://')) {
+  if (ref.startsWith('cindy-media://') || isAibertMediaBlobUrl(ref)) {
     const resolved = cindyMediaBlobStore.resolveSafe(ref);
     const effectiveMime = mimeType ?? resolved.mimeType;
     let compressed: Awaited<ReturnType<typeof compressOutboundImage>> = null;

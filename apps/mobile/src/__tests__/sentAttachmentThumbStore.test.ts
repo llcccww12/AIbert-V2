@@ -136,10 +136,13 @@ describe('sentAttachmentThumbStore', () => {
       uri: copies[0].to, size: 1000, mimeType: 'image/png',
     });
     expect(getSentAttachmentThumbUri(`cindy-media://blobs/${sha256}.png`)).toBe(copies[0].to);
+    // Unit, mobile-development: an alias must find the restored offline
+    // attachment by its fingerprint, including when the Host is unreachable.
+    expect(getSentAttachmentThumbUri(`aibert-media://blobs/${sha256}.png`)).toBe(copies[0].to);
     expect(getSentAttachmentThumbUri(`cindy-media://blobs/${'b'.repeat(64)}.png`)).toBeNull();
     expect(applySentAttachmentThumbOverlay({ kind: 'image', uri: ref, previewable: false }).uri).toBe(copies[0].to);
     const fetchRemoteMedia = vi.fn(async () => { throw new Error('NOT_CONNECTED'); });
-    await expect(resolveMobileRemoteMedia({ kind: 'image', url: `cindy-media://blobs/${sha256}.png` }, {
+    await expect(resolveMobileRemoteMedia({ kind: 'image', url: `aibert-media://blobs/${sha256}.png` }, {
       fetchRemoteMedia, presignGet: vi.fn(),
     })).resolves.toMatchObject({ url: copies[0].to, mimeType: 'image/png', ossKey: '' });
     expect(fetchRemoteMedia).not.toHaveBeenCalled();

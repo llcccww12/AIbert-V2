@@ -174,7 +174,9 @@ it('bounds unacknowledged requests and does not replace the latest valid pending
 it('rejects invalid JSON and local references without persisting, including UTF-8 overflow', async () => {
   const f = await fixture(); await f.initialize();
   let id = 2;
-  for (const value of [[], 1, { draft: '汉'.repeat(22000) }, { type: 'resource_link', uri: 'LiBrArY:test' }]) {
+  for (const value of [[], 1, { draft: '汉'.repeat(22000) }, { type: 'resource_link', uri: 'LiBrArY:test' },
+    // A managed attachment is private view state regardless of its scheme.
+    { type: 'resource_link', uri: `aibert-media://blobs/${'a'.repeat(64)}.png` }]) {
     await f.set(id, value);
     expect((await f.reply(f.doc.viewId, id++)).error?.code).toBe(-32602);
   }

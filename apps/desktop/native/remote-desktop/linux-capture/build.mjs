@@ -75,7 +75,7 @@ fs.renameSync(binary + '.tmp', binary);
 
 // GNOME (Mutter) capture is a separate binary so a missing PipeWire library
 // can never stop the Wayland/X11 helper above from loading.
-const gnome = path.join(output, 'cindy-linux-gnome-capture');
+const gnome = path.join(output, 'aibert-linux-gnome-capture');
 fs.rmSync(gnome, { force: true });
 const gnomeFlags = optional('gio-2.0', 'libpipewire-0.3', 'xcursor', 'libpng');
 if (gnomeFlags) {

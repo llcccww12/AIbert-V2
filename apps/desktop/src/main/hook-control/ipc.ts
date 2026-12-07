@@ -181,7 +181,7 @@ function hookControlAvailable(): boolean {
 
 function requireHookControl(): void {
   if (!hookControlAvailable()) {
-    throwIpcError('PERMISSION_DENIED', 'Cindy IM bots require a Cindy account.');
+    throwIpcError('PERMISSION_DENIED', `${BRAND_NAME} IM bots require a ${BRAND_NAME} account.`);
   }
 }
 
@@ -220,7 +220,7 @@ export function getHostHookPreferencesContext() {
   // All official bots share one set of project settings (sharedProjectPrefs.ts).
   const targets = [HOOK_CHAT_WORKSPACE_ALIAS, ...Object.keys(store.get().workspaces)].map((workspace) => ({
     channel: SHARED_PREFS_CHANNEL as typeof SHARED_PREFS_CHANNEL, teamId: null, workspace,
-    label: workspace === HOOK_CHAT_WORKSPACE_ALIAS ? 'Cindy' : workspace,
+    label: workspace === HOOK_CHAT_WORKSPACE_ALIAS ? BRAND_NAME : workspace,
   }));
   return { store, fingerprint,
     targets,
@@ -948,7 +948,7 @@ function ensureInstances(): { store: SlackHookStore; manager: HookControlManager
               ok: false as const,
               error: {
                 code: 'PERMISSION_DENIED',
-                message: 'Slack Hook requires a Cindy account.',
+                message: `Slack Hook requires a ${BRAND_NAME} account.`,
               },
             }),
     });

@@ -20,7 +20,9 @@ export default {
     verification: { about: 'SSO extra verification remains available' },
   },
   async ready(page) {
-    await page.getByTestId('cloud-login-target').waitFor();
+    const target = page.getByTestId('cloud-login-target');
+    await target.waitFor();
+    assert.match(await target.innerText(), /云端 AIbert$/);
   },
   async check(page, ui) {
     if (['default', 'sso'].includes(ui.case)) {

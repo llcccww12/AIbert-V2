@@ -26,7 +26,7 @@ function snapshot(value) {
     const descriptors = Object.getOwnPropertyDescriptors(item);
     if (Reflect.ownKeys(item).some(k => typeof k !== 'string') ||
         Object.values(descriptors).some(d => !('value' in d))) invalid();
-    if (item.type === 'resource_link' && typeof item.uri === 'string' && /^(cindy-media:|library:|handoff:)/i.test(item.uri)) invalid();
+    if (item.type === 'resource_link' && typeof item.uri === 'string' && /^(cindy-media:|aibert-media:|library:|handoff:)/i.test(item.uri)) invalid();
     if (array && (Object.keys(item).length !== item.length || Object.keys(item).some((k, i) => k !== String(i)))) invalid();
     seen.add(item);
     for (const [k, d] of Object.entries(descriptors)) {

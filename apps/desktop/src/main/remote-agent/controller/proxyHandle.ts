@@ -9,6 +9,7 @@
  * 连接池让出名额后(controller/connectionPool.ts)句柄照常是活的：缓存的状态照常读；要对方 Agent 干活的
  * 调用先连回同一个会话；只改设置的调用(换模型、权限档、计划模式、目录等)只记在本机，连回来时带上。
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fsp from 'node:fs/promises';
 import { markSessionSendTerminal, readSessionSendTerminalStatus, MAIN_OWNED_SEND_CONTEXT, TurnDispatchRejectedError } from '@aibert/maker-core';
 
@@ -491,7 +492,7 @@ export function createRemoteAgentHandle(deps: RemoteHandleDeps): RemoteAgentHand
     if (!imessageSendContext && origins.some(origin => origin?.kind === 'im' && origin.channel === 'imessage')) {
       throw new RemoteAgentRemoteError({
         code: 'REMOTE_AGENT_PEER_TOO_OLD',
-        message: '[REMOTE_AGENT_PEER_TOO_OLD] Update Cindy on the computer providing this supplier to preserve iMessage permissions.',
+        message: `[REMOTE_AGENT_PEER_TOO_OLD] Update ${BRAND_NAME} on the computer providing this supplier to preserve iMessage permissions.`,
       });
     }
     const callId = deps.newId();

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { mountPage, forbid } from '../../ui-page/harness';
 import { CloudLoginWindowLayout } from '../../../src/renderer/features/cloud-settings/CloudLoginWindowRoot';
 import type { CloudInstanceLoginView } from '../../../src/shared/cloudInstanceLogin';
@@ -34,7 +35,7 @@ mountPage({
     return {
       platform: ctx.data.platform ?? 'darwin',
       cloudLoginWindow: {
-        getState: async () => ({ generation: 1, target: { deviceId, name: '云端 Cindy', nameSequence: 1 } }),
+        getState: async () => ({ generation: 1, target: { deviceId, name: `云端 ${BRAND_NAME}`, nameSequence: 1 } }),
         rendererReady: async () => undefined,
         presentationReady: async () => undefined,
         onChanged: () => () => {},

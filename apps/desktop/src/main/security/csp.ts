@@ -53,6 +53,7 @@ const CUSTOM_IMG_SCHEMES = [
   'xdt-model:',
   'cindy-remote-media:',
   'cindy-media:',
+  'aibert-media:',
 ];
 const CUSTOM_MEDIA_SCHEMES = [
   // Task-file video uses the same guarded local-file handler as image previews.
@@ -62,6 +63,7 @@ const CUSTOM_MEDIA_SCHEMES = [
   'xdt-image:',
   'cindy-remote-media:',
   'cindy-media:',
+  'aibert-media:',
 ];
 
 /** Inputs that shape the emitted policy. All origins are already normalized. */
@@ -145,7 +147,7 @@ export function buildContentSecurityPolicy(ctx: CspContext): string {
   // the texture failure (`.catch(() => null)`), and every textured GLB renders
   // as an untextured white model. blob: URLs can only reference objects the
   // renderer itself created, so this grants no new network egress.
-  const connectSrc = ["'self'", 'blob:', 'xdt-model:', 'cindy-media:'];
+  const connectSrc = ["'self'", 'blob:', 'xdt-model:', 'cindy-media:', 'aibert-media:'];
   if (isDev) {
     // Dev is not the attack surface (remote-debugging-port is already open in
     // dev); be permissive so HMR / dev tooling never breaks.

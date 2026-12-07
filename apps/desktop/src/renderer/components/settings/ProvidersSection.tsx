@@ -2393,7 +2393,13 @@ function AlbertEnterpriseHeader({ children, provider }: {
               />
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button type="button" variant="secondary" size="md" disabled={!points}>
+                  <Button
+                    data-settings-search-action="Open read-only enterprise points usage details"
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    disabled={!points}
+                  >
                     {t('settings.providers.xd.asset.viewUsage')}
                   </Button>
                 </PopoverTrigger>

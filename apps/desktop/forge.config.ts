@@ -1975,6 +1975,8 @@ if (isWin) {
   makers.unshift(
     new MakerNSIS({
       getAppBuilderConfig: async () => ({
+        // Packaging only. The private update feed is published separately.
+        publish: null,
         directories: {
           buildResources: path.join(__dirname, 'resources'),
         },

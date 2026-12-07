@@ -55,8 +55,6 @@ jobs:
         run: node apps/desktop/scripts/check-windows-installer.mjs
 
       - name: Build Windows x64 setup and update package
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm --filter desktop release:package -- --platform win32 --arch x64 --region global --version 0.1.29 --allow-unsigned
 
       - name: Upload verified build outputs

@@ -22,7 +22,7 @@ function LocationProbe() {
   return <div data-testid="loc">{location.pathname + location.search}</div>;
 }
 
-function renderCard(authMode: 'signed-out' | 'local' | 'cloud') {
+function renderCard(authMode: React.ComponentProps<typeof HomeZeroModelAction>['authMode']) {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <Routes>
@@ -67,6 +67,17 @@ describe('HomeZeroModelAction', () => {
     fireEvent.click(screen.getByTestId('home-zero-model-cta'));
     expect(signInMock).not.toHaveBeenCalled();
     expect(screen.getByTestId('loc').textContent).toBe('/settings?tab=providers&connect=xd');
+  });
+
+  // Unit regression: a signed-in private account with zero usable models must
+  // open provider settings. The signed-out and cloud cases cannot catch a new login attempt here.
+  it('opens model settings for a signed-in private account without prompting for login', () => {
+    renderCard('private');
+    expect(screen.queryByText('onboarding.homeZeroModel.title')).toBeNull();
+    const action = screen.getByRole('button', { name: 'newChat.modelSelector.source.connect' });
+    fireEvent.click(action);
+    expect(screen.getByTestId('loc').textContent).toBe('/settings?tab=providers');
+    expect(signInMock).not.toHaveBeenCalled();
   });
 
   it('own API link opens the provider wizard', () => {

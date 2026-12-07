@@ -861,7 +861,7 @@ export function NewMakerDraftRoute() {
 
 function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: string }) {
   const { t, i18n } = useTranslation();
-  const { dataOwnerId, dataOwnerGeneration } = useAuth();
+  const { dataOwnerId, dataOwnerGeneration, albertProfile } = useAuth();
   const savedDraft = useNewMakerDraft();
   const [alternateModel, setAlternateModel, forgetRemoteAlternateDraftModel] = useAlternateDraftModel(
     NEW_MAKER_DRAFT_KEY, dataOwnerGeneration, !savedDraft.deviceLinkDeviceId && !savedDraft.remoteHostId,
@@ -8924,7 +8924,7 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
                 {/* 零可用模型 → states.html B:单行动卡,不铺供应商清单。 */}
                 {showProviderOnboardingCard && (
                   <HomeZeroModelAction
-                    authMode={providerOnboarding.authMode}
+                    authMode={albertProfile ? 'private' : providerOnboarding.authMode}
                     narrow={isDraftNarrow}
                   />
                 )}

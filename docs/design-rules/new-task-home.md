@@ -9,6 +9,7 @@
 The new-task home does not display the inherited-subscription or promotional-credit
 notice cards. With a usable model, the composer is followed by suggestion rows;
 the existing zero-model action remains available when no model can be used.
+For a signed-in private AIbert account, that action opens model provider settings.
 Subscription details belong in provider settings, and credit balances and expiry
 details remain in billing settings.
 

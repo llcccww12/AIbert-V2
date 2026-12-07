@@ -368,6 +368,8 @@ describe('authentication does not wait for optional plugin provisioning', () => 
   // Verify the real startup IPC keeps the desktop signed out when an old local
   // profile exists without working Albert authorization. The cloud path also
   // checks that optional owner work never delays the response.
+  // An authorized restoration starts enterprise catalog sync in the background.
+  // A rejected catalog read must still return the verified session.
   it.each([
     { name: 'cloud', albert: false, restored: false, canEnter: true },
     { name: 'verified Albert', albert: true, restored: true, canEnter: true },
@@ -386,6 +388,10 @@ describe('authentication does not wait for optional plugin provisioning', () => 
       canUseAlbertLogin: () => albert,
       assertTrustedAppRendererEvent: vi.fn(),
       restoreAlbertSignIn: vi.fn(async () => restored),
+      isAlbertWorkspaceAuthorized: () => restored,
+      syncAlbertModels: vi.fn(async () => {
+        throw new Error('Enterprise model catalog unavailable');
+      }),
       reconcileAlbertTelemetry: undefined,
       authRefreshOverride: null,
       ipcMain: {
@@ -409,6 +415,8 @@ describe('authentication does not wait for optional plugin provisioning', () => 
       await expect(initialize()).resolves.toBe(expected);
       expect(deps.companyReporting.refresh).toHaveBeenCalledTimes(1);
       expect(deps.authManager.initialize).toHaveBeenCalledTimes(canEnter ? 1 : 0);
+      expect(deps.syncAlbertModels).toHaveBeenCalledTimes(albert && restored ? 1 : 0);
+      if (albert && restored) expect(deps.syncAlbertModels).toHaveBeenCalledWith(false);
       if (canEnter) expect(run.task).toHaveBeenCalledTimes(1);
       expect(deps.noteAuthColdStartState).toHaveBeenCalledWith(expected, null);
     } finally {

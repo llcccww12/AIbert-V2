@@ -1709,7 +1709,7 @@ restart the helper. The same helper keeps the controlled-desktop overlay out
 of the picture (see [Controlled-desktop notice](#controlled-desktop-notice-2026-11-26)).
 
 **GNOME Wayland** (Ubuntu's default session). When `XDG_CURRENT_DESKTOP` names
-GNOME and `cindy-linux-gnome-capture --check` succeeds, AIbert uses Mutter's own
+GNOME and `aibert-linux-gnome-capture --check` succeeds, AIbert uses Mutter's own
 D-Bus APIs instead of the portal picker, so unattended connections do not wait
 for a local dialog. Monitors come from `org.gnome.Mutter.DisplayConfig`
 (`gnome:<connector>` IDs, logical sizes). Video records one monitor through

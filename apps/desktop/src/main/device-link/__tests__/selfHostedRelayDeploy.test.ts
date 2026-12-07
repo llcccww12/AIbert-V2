@@ -183,7 +183,10 @@ describe('deployRelayToServer', () => {
     expect(result.error).toBeNull(); expect(order).toEqual(['persist', 'bootstrap', 'verify']);
     expect(JSON.parse(uploaded!.toString())).toEqual(bootstrap);
     expect(uploaded!.toString()).not.toContain('PRIVATE KEY');
-    expect(mocks.commands.find((c) => c.label === 'relay-deploy-agent-net-configure')?.command).toContain('cindy-agent-net.service');
+    const agentNetCommand = mocks.commands.find((c) => c.label === 'relay-deploy-agent-net-configure')?.command;
+    // Display name is visible in systemctl; service identity must still match old installs.
+    expect(agentNetCommand).toContain('Description=AIbert private Agent-Net');
+    expect(agentNetCommand).toContain('cindy-agent-net.service');
     expect(mocks.commands.find((c) => c.label === 'relay-deploy-agent-net-configure')?.command).toContain('https://auth.example.test');
     expect(verifyAgentNet).toHaveBeenCalledWith('https://203.0.113.10');
     verifyAgentNet.mockRejectedValueOnce(new Error('unit-test-untrusted-directory'));

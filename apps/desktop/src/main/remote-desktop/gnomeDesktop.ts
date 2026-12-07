@@ -14,7 +14,7 @@ import { isWaylandDesktop } from './waylandCapture';
  * connection, exactly as for Hyprland's native capture.
  */
 const exec = promisify(execFile);
-const binaryName = 'cindy-linux-gnome-capture';
+const binaryName = 'aibert-linux-gnome-capture';
 export const GNOME_DISPLAY = /^gnome:[A-Za-z0-9_.-]{1,80}$/;
 
 export interface GnomeMonitor {

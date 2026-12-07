@@ -11,6 +11,7 @@
  *
  * 只接受本机应用窗口的命令,不经设备互联代理。凭证、私钥、加入码、加入链接不写日志。
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import { app, ipcMain } from 'electron';
@@ -300,7 +301,7 @@ function ownerInitArgs(relayId: string, secrets: RelaySecrets, name: string) {
     relayId,
     ownerUserId: authManager.getCurrentUserId() ?? '',
     ownerDeviceId,
-    ownerDeviceName: normalizeAgentNetReportedName(deviceName(), 'Cindy'),
+    ownerDeviceName: normalizeAgentNetReportedName(deviceName(), BRAND_NAME),
     ownerCredentialHash: hashSecret(secrets.credential),
     ownerPublicKey,
     ownerCert: issueRelayDeviceCert(crypto, secrets.seed, {
@@ -355,7 +356,7 @@ async function prepareHostData(dataDir: string, config: RelayConfig): Promise<st
   }
   const relayId = randomUUID();
   const secrets = createOwnerSecrets(relayId);
-  await initializeRelay({ dataDir, ...ownerInitArgs(relayId, secrets, normalizeAgentNetReportedName(deviceName(), 'Cindy')) });
+  await initializeRelay({ dataDir, ...ownerInitArgs(relayId, secrets, normalizeAgentNetReportedName(deviceName(), BRAND_NAME)) });
   assertOwner();
   writeRelayConfig({ ...readRelayConfig(), host: { ...config.host, relayId } });
   return relayId;
@@ -390,7 +391,7 @@ async function startHost(config: RelayConfig): Promise<void> {
     if (useAgentNet) {
       let agentNet: Awaited<ReturnType<typeof startAgentNetRelay>> | null = null;
       try {
-        const bootstrap = ensureOwnerAgentNetBootstrap(readRelayConfig().host.relayId!, normalizeAgentNetReportedName(deviceName(), 'Cindy'));
+        const bootstrap = ensureOwnerAgentNetBootstrap(readRelayConfig().host.relayId!, normalizeAgentNetReportedName(deviceName(), BRAND_NAME));
         agentNet = await startAgentNetRelay({ bootstrap, dataDir: relayDataPath('agent-net', 'host'),
           notify: await createNotificationBridge(readHostNotificationBridgeConfig(), { fetch: outboundFetch }),
           host: '127.0.0.1', port: 0, udpHost: config.host.listenAll ? '0.0.0.0' : '127.0.0.1', udpPort: config.host.port,
@@ -1009,7 +1010,7 @@ function startJoin(source: JoinSource): CommandResult {
       }
       const identity = createRelayJoinIdentity(crypto, link, info.relayId, deviceId, presetKey);
       const agentIdentity = link.agentNetCode ? memberAgentNetIdentity(info.relayId, identity.seed, deviceId) : null;
-      const v2Request = agentIdentity ? createJoinRequest(agentIdentity, 'private:' + info.relayId, link.agentNetCode!, normalizeAgentNetReportedName(deviceName(), 'Cindy'), link.pairSecret) : null;
+      const v2Request = agentIdentity ? createJoinRequest(agentIdentity, 'private:' + info.relayId, link.agentNetCode!, normalizeAgentNetReportedName(deviceName(), BRAND_NAME), link.pairSecret) : null;
       const v2Poll = v2Request ? await submitJoin(link.baseUrl, v2Request, { ownerPinnedHttp: true, fetch: outboundFetch }) : null;
       assertOwner(); if (abort.signal.aborted) return;
       const request = await submitRelayPairRequest(
@@ -1017,7 +1018,7 @@ function startJoin(source: JoinSource): CommandResult {
         link,
         {
           deviceId,
-          deviceName: normalizeAgentNetReportedName(deviceName(), 'Cindy'),
+          deviceName: normalizeAgentNetReportedName(deviceName(), BRAND_NAME),
           platform: process.platform,
           appVersion: app.getVersion(),
           accountUserId: accountUserId ?? '',
@@ -1102,12 +1103,12 @@ async function joinAsTenant(link: RelayJoinLink, relayName: string, abort: Abort
   if (!link.tenantCode) throw new AccountJoinError('SHARE_UNSUPPORTED');
   const networkId = randomUUID();
   const seed = createRelaySigningKey(crypto).seed;
-  const name = relayName.trim().slice(0, 64) || 'Cindy';
+  const name = relayName.trim().slice(0, 64) || BRAND_NAME;
   let adopted = false;
   try {
     const request = createAgentNetTenantRequest(networkId, seed, {
       name,
-      accountName: (authManager.getCurrentMembershipDisplayName() ?? normalizeAgentNetReportedName(deviceName(), 'Cindy')).trim().slice(0, 64) || 'Cindy',
+      accountName: (authManager.getCurrentMembershipDisplayName() ?? normalizeAgentNetReportedName(deviceName(), BRAND_NAME)).trim().slice(0, 64) || BRAND_NAME,
       inviteCode: link.tenantCode,
       pairingSecret: link.pairSecret,
     });
@@ -1161,10 +1162,10 @@ async function joinAgentNetOnly(input: {
   if (!link.relayId || !link.agentNetCode) throw new RelayJoinError('INCOMPATIBLE', 'not an agent-net link');
   const relayId = link.relayId;
   const deviceId = authManager.getDeviceId();
-  const name = input.name.trim().slice(0, 64) || 'Cindy';
+  const name = input.name.trim().slice(0, 64) || BRAND_NAME;
   const seed = input.presetKey?.seed ?? createRelaySigningKey(crypto).seed;
   const identity = memberAgentNetIdentity(relayId, seed, deviceId);
-  const request = createJoinRequest(identity, 'private:' + relayId, link.agentNetCode, normalizeAgentNetReportedName(deviceName(), 'Cindy'), link.pairSecret);
+  const request = createJoinRequest(identity, 'private:' + relayId, link.agentNetCode, normalizeAgentNetReportedName(deviceName(), BRAND_NAME), link.pairSecret);
   const submitted = await submitJoin(link.baseUrl, request, agentNetTransport).catch(agentNetSubmitError);
   assertOwner();
   if (abort.signal.aborted) return;
@@ -1244,7 +1245,7 @@ function currentOffer(): Omit<RelayAccountOffer, 'ownerDeviceId' | 'updatedAt'> 
   if (origin === 'join') {
     const shared = readRelayConfig().active?.shared;
     return shared ? {
-      ownerDeviceName: normalizeAgentNetReportedName(deviceName(), 'Cindy'), relayId: relay.relayId, name: relay.name, baseUrl: relay.baseUrl,
+      ownerDeviceName: normalizeAgentNetReportedName(deviceName(), BRAND_NAME), relayId: relay.relayId, name: relay.name, baseUrl: relay.baseUrl,
       ownerPublicKey: relay.ownerPublicKey, kind: 'shared', sharedBy: shared.ownerName,
     } : null;
   }
@@ -1252,7 +1253,7 @@ function currentOffer(): Omit<RelayAccountOffer, 'ownerDeviceId' | 'updatedAt'> 
   const baseUrl = origin === 'host' ? (host ? hostJoinBaseUrl(readRelayConfig()) : null) : relay.baseUrl;
   if (!baseUrl) return null;
   return {
-    ownerDeviceName: normalizeAgentNetReportedName(deviceName(), 'Cindy'),
+    ownerDeviceName: normalizeAgentNetReportedName(deviceName(), BRAND_NAME),
     relayId: relay.relayId,
     name: relay.name,
     baseUrl,
@@ -1400,7 +1401,7 @@ async function requestAccountInvite(
   try {
     await edit((board) => {
       board.requests[deviceId] = {
-        requestId, deviceId, deviceName: normalizeAgentNetReportedName(deviceName(), 'Cindy'), platform: process.platform,
+        requestId, deviceId, deviceName: normalizeAgentNetReportedName(deviceName(), BRAND_NAME), platform: process.platform,
         relayId: offer.relayId, ownerDeviceId: offer.ownerDeviceId, publicKey: key.publicKey, createdAt: Date.now(),
       };
       delete board.invites[deviceId];

@@ -1,6 +1,6 @@
 import { ACCOUNT_RELAY_RENEW_MS } from '@aibert/agent-net-relay';
 import { connectAlbertAccountRelay, selectedAlbertAccountRelay } from './albertAccountRelayRouting.js';
-import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { getCurrentUserId, getDeviceId } from './sharingIdentity.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -356,7 +356,7 @@ export function createAgentNetTenantRequest(networkUuid: string, seed: string, i
   } });
   const bootstrap = ensureOwnerAgentNetBootstrap(networkUuid, input.name);
   return signTenantJoinRequest({ requestId: randomUUID(), inviteCode: input.inviteCode, bootstrap,
-    accountName: input.accountName, deviceName: normalizeAgentNetReportedName(deviceName(), 'Cindy') }, input.pairingSecret);
+    accountName: input.accountName, deviceName: normalizeAgentNetReportedName(deviceName(), BRAND_NAME) }, input.pairingSecret);
 }
 export function isAgentNetActive(): boolean {
   if (isAppSessionBoundaryPending()) return false;

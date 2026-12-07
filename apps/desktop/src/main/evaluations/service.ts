@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
 import sharp from 'sharp';
@@ -153,7 +154,7 @@ export async function callEvaluate(request: AIbertEvaluateToolRequest, context: 
       assertCurrent();
       signal.throwIfAborted();
       const refreshed = resolveGatewayConnection('xd');
-      if (refreshed.apiKey === connection.apiKey) return evaluationFailure('CONNECTION_UNAVAILABLE', `Cindy AI 凭证已被拒绝，请重新连接：${rejectedMessage}`);
+      if (refreshed.apiKey === connection.apiKey) return evaluationFailure('CONNECTION_UNAVAILABLE', `${BRAND_NAME} AI 凭证已被拒绝，请重新连接：${rejectedMessage}`);
       if (!listEvaluationModels(api).some(item => item.id === model)) return evaluationFailure('MODEL_NOT_AUTHORIZED', '模型不可用或已停用');
       connection = refreshed;
       response = await dispatch();

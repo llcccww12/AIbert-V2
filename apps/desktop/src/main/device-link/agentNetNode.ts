@@ -8,6 +8,7 @@
  * Scope: the official network of the signed-in account, between devices of that account. Cross-account sharing and
  * self-hosted relays stay on their existing Device Link paths on this launcher.
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { createHash, createPrivateKey, randomBytes } from 'node:crypto';
 import { AgentNetWorkerSocket, type AgentNetAppSocket, type SessionConfig, type SessionHandle } from '@aibert/agent-net';
 import { identityFromSeed, publicBytes, verifyCertificate, type DeviceCertificate, type Identity } from '@aibert/agent-net-relay';
@@ -165,7 +166,7 @@ export function createAgentNetNode(ports: AgentNetNodePorts) {
       const ready = rejoin ? null : toClient(base, slot, stored);
       if (ready && ready.certificate.expiresAt - Date.now() > RENEWAL_MARGIN_MS) return ready;
       const keys = identity(slot, stored);
-      const request = createEnrollmentRequest(keys, normalizeAgentNetReportedName(ports.deviceName(), 'Cindy'));
+      const request = createEnrollmentRequest(keys, normalizeAgentNetReportedName(ports.deviceName(), BRAND_NAME));
       let response: unknown;
       try { response = await ports.enroll(base, rejoin ? { ...request, rejoin: true } : request); }
       catch (error) { assertCurrent(); if (ready) return ready; throw error; }

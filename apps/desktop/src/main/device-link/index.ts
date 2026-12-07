@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { getAuthState as getSharingAuthState, getDeviceId as getSharingDeviceId, privateSharingIdentity } from './sharingIdentity.js';
 import { trackMobileNotification, mobileNotificationDismissalBatch, acknowledgeMobileNotificationDismissals, onMobileNotificationDismissalsChanged } from './notificationDismissalHost.js';
 import { RemoteControlConsent, REMOTE_CONTROL_CONSENT_CHANNEL, consentDeviceName } from './remoteControlConsent.js';
@@ -1107,7 +1107,7 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
     const settings = readDeviceLinkSettings();
     return {
       capabilities: [SHARED_TASK_CAPABILITY, PROVIDER_SHARE_RELAY_CAPABILITY, PROVIDER_SHARE_AVAILABILITY_CAPABILITY],
-      deviceName: normalizeAgentNetReportedName(deviceName(), 'Cindy'),
+      deviceName: normalizeAgentNetReportedName(deviceName(), BRAND_NAME),
       platform: process.platform,
       app: 'cindy',
       appVersion: app.getVersion(),

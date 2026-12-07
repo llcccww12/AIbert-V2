@@ -6,7 +6,8 @@
 ## 启用条件
 
 - 入口是端点清单的可选字段 `cloudInstanceApiBaseUrl`。只接受 `https:`，不能带用户名密码、query 或 fragment。
-  国内正式清单（`config/endpoint.json`）已填写，Global 清单不填；发布见[端点清单说明](../config/README.md)。
+  本仓私有版的 CN 和 Global 清单模板默认都不配置此服务。仅当部署需要为用户提供远程云工作设备时才填写。
+  企业客户端登录时选择的服务器是账号和业务 API 的地址，参见[平台部署说明](../aibert-platform/README.md#服务器部署)。
 - 总开关是 `cloudInstancesEnabled()`（`main/cloud-settings-client/enabled.ts`）：本应用就是云实例，或任一区域的清单
   配了该字段。未启用时不注册云实例 IPC、不给窗口云桥、不建登录窗口、不监听、不发请求。
 - 启用不影响启动：启动过程不访问 CIS，未登录或处于本地模式时也不访问。主窗口可用且已登录后才查询准入；

@@ -53,7 +53,7 @@ describe('代输入 screenshot read', () => {
 
     const missing = await readHandoffPicture(path.join(task, 'elsewhere', 'shot.webp'), task, authorize as never);
     expect(missing).toMatchObject({ ok: false, errorCode: 'IMAGE_NOT_FOUND' });
-    expect(!missing.ok && missing.message).toContain('on the computer running Cindy');
+    expect(!missing.ok && missing.message).toContain('on the computer running AIbert');
   });
 
   // PR #12772 review (greptile, r4691724318): a folder Cindy may not read is not a missing file.
@@ -68,7 +68,7 @@ describe('代输入 screenshot read', () => {
     try {
       const denied = await readHandoffPicture(path.join(locked, 'shot.png'), task, authorize as never);
       expect(denied).toMatchObject({ ok: false, errorCode: 'IMAGE_NOT_FOUND' });
-      expect(!denied.ok && denied.message).not.toContain('on the computer running Cindy');
+      expect(!denied.ok && denied.message).not.toContain('on the computer running AIbert');
     } finally {
       chmodSync(locked, 0o700);
     }

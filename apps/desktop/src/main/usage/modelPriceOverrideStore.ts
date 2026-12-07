@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { inspectSettingsJson, isSettingsRecord } from '../maker-host/inspect-settings-json.js';
 import { validateOptionalSettingsFields } from '../maker-host/settings-inspection.js';
 import path from 'node:path';
@@ -511,7 +512,7 @@ export function setModelPriceOverride(
   displayedProvider?: Provider,
 ): void {
   if (target.providerId === 'xd') {
-    throw new Error('Cindy AI Gateway pricing cannot be overridden');
+    throw new Error(`${BRAND_NAME} AI Gateway pricing cannot be overridden`);
   }
   const reference = currentConnectionReference(target, registry, displayedProvider);
   const baseReference = comparable(reference);

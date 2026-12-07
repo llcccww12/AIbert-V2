@@ -51,6 +51,9 @@ jobs:
       - name: Test the private sign-in onboarding path
         run: pnpm --filter desktop exec vitest run src/renderer/features/cc-agent/__tests__/HomeZeroModelAction.test.tsx --maxWorkers=2
 
+      - name: Compile and verify installer and uninstaller hooks
+        run: node apps/desktop/scripts/check-windows-installer.mjs
+
       - name: Build Windows x64 setup and update package
         env:
           GITHUB_TOKEN: ${{ github.token }}

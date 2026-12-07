@@ -1,5 +1,7 @@
 import { isCindyServiceUrl } from './aibertServiceUrl';
 
+export const ALBERT_SERVER_MODEL_PROVIDER_ID = 'aibertai-dev';
+
 /** Root URL of an AIbert deployment. Plain HTTP is limited to local networks. */
 export function parseAlbertServerUrl(input: unknown): string | null {
   if (typeof input !== 'string') return null;

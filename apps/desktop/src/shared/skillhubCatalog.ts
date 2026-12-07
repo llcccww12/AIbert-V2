@@ -12,6 +12,12 @@ export function skillhubCatalogKey(slug: string, scope?: SkillhubCatalogScope): 
   return `${scope ?? 'native'}:${slug}`;
 }
 
+const albertSkillId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+
+export function isAlbertSkillId(value: unknown): value is string {
+  return typeof value === 'string' && albertSkillId.test(value);
+}
+
 /** Keeps follow-up reads on the generic catalog that produced the list item. */
 export function withSkillhubCatalogScope(
   path: string,

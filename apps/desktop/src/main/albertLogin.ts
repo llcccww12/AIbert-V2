@@ -8,7 +8,7 @@ import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { throwIpcError } from './utils/ipcValidate';
 import type { AlbertAccountProfile } from '../shared/albertAccountProfile';
 import { createIpcError } from '../shared/ipc-errors';
-import { parseAlbertServerUrl } from '../shared/albertServerUrl';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID, parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { userDataPath } from './userDataPath';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile';
 import { activeOwnerScopeKey, getActiveAppSession, isAlbertLocalOwnerId, isAppSessionBoundaryPending, LOCAL_DATA_OWNER_ID } from './appSessionState';
@@ -591,7 +591,7 @@ async function provisionAlbertModel(
     throw new Error(`Missing ${BRAND_NAME} model key`);
   }
   const config: CustomProviderConfig = {
-    id: 'aibertai-dev',
+    id: ALBERT_SERVER_MODEL_PROVIDER_ID,
     name: BRAND_NAME,
     runtimes: {
       pi: {

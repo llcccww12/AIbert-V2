@@ -29,13 +29,14 @@ import {
   joinSkillInstallPath,
   normalizeInstallPathKey,
 } from '../lib/installTargetPaths';
-import type { SkillhubCatalogScope } from '../../../../shared/skillhubCatalog';
+import { isAlbertSkillId, type SkillhubCatalogScope } from '../../../../shared/skillhubCatalog';
 import type { DownloadProgress } from '../../../../shared/downloadProgress';
 import { useSkillhubTarget } from '../SkillhubTargetContext';
 
 /** Minimal skill identity for the picker (market Clone or local import). */
 export interface InstallTargetSkill {
   name: string;
+  displayName?: string;
   /** Shown in import / custom subtitle. */
   versionLabel?: string;
   /** Market Clone passes latestVersion; used when versionLabel is absent. */
@@ -81,9 +82,11 @@ async function runMarketInstall(params: {
   installPath?: string;
   force?: boolean;
   catalogScope?: SkillhubCatalogScope;
+  version?: string;
 }): Promise<InstallTargetActionResult> {
   return window.electronAPI.skillhub.install({
     name: params.name,
+    version: params.version,
     installPath: params.installPath,
     force: params.force,
     catalogScope: params.catalogScope,
@@ -181,6 +184,10 @@ export function InstallTargetPicker({
 
   if (!open || !skill) return null;
 
+  const displayName = skill.displayName?.trim() || skill.name;
+  const isPrivateCatalogId = isAlbertSkillId(skill.name);
+  const version = String(skill.latestVersion ?? '') || undefined;
+
   const getInstalledVersion = (targetPath: string): string | null => {
     return installedPaths.get(normalizeInstallPathKey(targetPath, { windows: windowsPaths })) ?? null;
   };
@@ -215,15 +222,15 @@ export function InstallTargetPicker({
         const project = installPath ? target.projects.find((entry) => joinSkillInstallPath(entry.projectRoot, skill.name) === installPath)?.target : undefined;
         if ((installPath && !project) || !target.writable) return { success: false, errorCode: 'UNAVAILABLE' };
         const result = await target.mutate('install', undefined, { name: skill.name,
-          catalogScope: skill.catalogScope, latestVersion: String(skill.latestVersion ?? '') }, project);
+          catalogScope: skill.catalogScope, latestVersion: version ?? '' }, project);
         if (!target.current()) return { success: false, errorCode: 'CANCELLED' };
         return result.phase === 'succeeded' ? { success: true } : { success: false, errorCode: result.phase === 'cancelled' ? 'CANCELLED' : 'UNAVAILABLE' };
-      } : runMarketInstall);
+      } : (params) => runMarketInstall({ ...params, version }));
       const res = await execute({ name: skill.name, installPath, catalogScope: skill.catalogScope });
       if (res.success) {
         toast.success(
           t(successToastKey, {
-            name: skill.name,
+            name: displayName,
             suffix: res.absolutePath ? ` → ${res.absolutePath}` : '',
           }),
         );
@@ -236,7 +243,7 @@ export function InstallTargetPicker({
           title: t('skillhub.installPicker.conflictDialog.title'),
           description: t('skillhub.installPicker.conflictDialog.description', {
             path: targetLabel,
-            name: skill.name,
+            name: displayName,
           }),
           confirmText: t('skillhub.installPicker.conflictDialog.confirm'),
           cancelText: t('skillhub.installPicker.conflictDialog.cancel'),
@@ -246,7 +253,7 @@ export function InstallTargetPicker({
         if (forced.success) {
           toast.success(
             t(successToastKey, {
-              name: skill.name,
+              name: displayName,
               suffix: forced.absolutePath ? ` → ${forced.absolutePath}` : '',
             }),
           );
@@ -332,7 +339,7 @@ export function InstallTargetPicker({
             </Dialog.Title>
             <Dialog.Description className="text-[var(--cmd-palette-item-meta)] [overflow-wrap:anywhere]" style={{ fontSize: 'var(--text-12)' }}>
               {t(subtitleKey, {
-                name: skill.name,
+                name: displayName,
                 version: versionForSubtitle,
                 description: skill.description ?? '',
               })}
@@ -386,7 +393,7 @@ export function InstallTargetPicker({
                 {t('skillhub.installPicker.global')}{target ? ` · ${target.name}` : ''}
               </span>
               <span className="truncate text-[var(--cmd-palette-item-meta)]" style={{ fontSize: 'var(--text-11)' }}>
-                ~/.agents/skills/{skill.name}
+                ~/.agents/skills/{isPrivateCatalogId ? '' : skill.name}
               </span>
             </div>
             {globalInstalledVersion ? (
@@ -468,7 +475,7 @@ export function InstallTargetPicker({
                         {p.displayName}
                       </span>
                       <span className="truncate text-[var(--cmd-palette-item-meta)]" style={{ fontSize: 'var(--text-11)' }}>
-                        {target ? target.name : installPath}
+                        {target ? target.name : isPrivateCatalogId ? joinSkillInstallPath(p.projectRoot, '') : installPath}
                       </span>
                     </div>
                     {isRowInstalled ? (
@@ -489,7 +496,7 @@ export function InstallTargetPicker({
         </div>
           {installing && installProgress && (
             <div className="px-4 pb-3">
-              <DownloadMeter label={skill.name} progress={installProgress} />
+              <DownloadMeter label={displayName} progress={installProgress} />
             </div>
           )}
           <div className="flex justify-end px-4 pb-4">

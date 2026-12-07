@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { InstallTargetPicker } from '../InstallTargetPicker';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: { name?: string; version?: string }) =>
+  key === 'skillhub.installPicker.subtitle' ? `${values?.name} · v${values?.version}` : key }) }));
 const projectMocks = vi.hoisted(() => ({ projects: [] as Array<{ projectRoot: string; displayName: string }> }));
 vi.mock('../../hooks/useProjectsForPicker', () => ({ useProjectsForPicker: () => ({ projects: projectMocks.projects, loading: false }) }));
 vi.mock('@/components/ui/confirm-dialog-provider', () => ({ useConfirmDialog: () => ({ confirm: vi.fn() }) }));
@@ -78,6 +79,26 @@ it('classifies a POSIX double-slash project install by its registry key', async 
   expect(globalRow.disabled).toBe(false);
   expect(within(projectRow).getByText('v1.2.3')).not.toBeNull();
   expect(within(globalRow).queryByText('v1.2.3')).toBeNull();
+});
+
+// Unit regression for the enterprise-market picker screenshot: generic-slug
+// cases do not cover a UUID and separate label or the selected catalog revision.
+it('shows the enterprise skill label and installs the selected catalog revision', async () => {
+  const name = '6c8aa579-b2ac-4564-ab79-4a2f63286a7b';
+  const install = vi.fn().mockResolvedValue({ success: true, absolutePath: '/home/me/.agents/skills/' + name });
+  window.electronAPI = {
+    skillhub: { install, registry: { getByName: vi.fn().mockResolvedValue({ success: false }) } },
+  } as never;
+  const installed = vi.fn();
+  render(<InstallTargetPicker open skill={{ name, displayName: 'Internal communications', latestVersion: '1' }}
+    onClose={vi.fn()} onInstallComplete={installed} />);
+
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.getByText('Internal communications · v1')).toBeTruthy();
+  expect(dialog.queryByText(name, { exact: false })).toBeNull();
+  await userEvent.click(dialog.getByRole('button', { name: /skillhub.installPicker.global/ }));
+  await waitFor(() => expect(installed).toHaveBeenCalledWith({ name, absolutePath: '/home/me/.agents/skills/' + name }));
+  expect(install).toHaveBeenCalledWith(expect.objectContaining({ name, version: '1' }));
 });
 
 it('focuses Cancel, contains Tab, closes on Escape and restores the opener', async () => {

@@ -1,3 +1,4 @@
+import { isAlbertSkillId } from '../../shared/skillhubCatalog';
 import { BRAND_NAME, brandProductCopy } from '@aibert/maker-shared/branding';
 import { getAlbertApiSession } from '../albertApiClient.js';
 import { getResolvedMainLocale } from '../i18n.desktop.js';
@@ -43,12 +44,7 @@ function localizedCopy(translations: Record<string, string> | undefined, locale:
 
 const catalog = '/api/v1/skills';
 const legacy = '/api/skills-hub';
-const skillID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const options = { redactErrorDetails: true, logLabel: catalog };
-
-export function isAlbertSkillId(id: unknown): id is string {
-  return typeof id === 'string' && skillID.test(id);
-}
 
 function display(skill: CatalogSkill): HubSkillInfoForDesktop {
   const locale = getResolvedMainLocale();

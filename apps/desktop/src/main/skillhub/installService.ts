@@ -80,7 +80,7 @@ import {
   listIgnoredAutoSyncSkills,
   isKnownAutoSyncCandidateSkill,
 } from './autoSyncPreferences';
-import { withSkillhubCatalogScope, type SkillhubCatalogScope } from '../../shared/skillhubCatalog';
+import { isAlbertSkillId, withSkillhubCatalogScope, type SkillhubCatalogScope } from '../../shared/skillhubCatalog';
 import type { DownloadProgress } from '../../shared/downloadProgress';
 
 import { createLogger } from '../logger';
@@ -525,7 +525,7 @@ function safeJoin(dest: string, relPath: string): string | null {
 export async function install(p: InstallParams, onProgress: ProgressCb, remoteGuard?: { current(): boolean; beforeCommit(): Promise<boolean> }): Promise<InstallResult> {
   const privateAccount = ALBERT_DESKTOP_BRAND ? await import('../albertLogin.js') : undefined;
   const privateCatalog = ALBERT_DESKTOP_BRAND ? await import('./albertCatalog.js') : undefined;
-  if (privateCatalog && !privateCatalog.isAlbertSkillId(p.name)) {
+  if (privateCatalog && !isAlbertSkillId(p.name)) {
     return { success: false, errorCode: 'NOT_FOUND', message: '此技能不在服务器目录中' };
   }
   const accountScope = privateAccount?.hasAlbertAuthorization() ? privateAccount.getAlbertAccountScope() : null;

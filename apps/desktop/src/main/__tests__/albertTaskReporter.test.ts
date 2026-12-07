@@ -3,6 +3,7 @@ import { createAlbertTaskReporter } from '../albertTaskReporter.js';
 
 const sessionId = '00000000-0000-4000-8000-000000000001';
 const key = 'instance:1';
+const modelId = '00000000-0000-4000-8000-000000000003';
 const grant = { origin: 'https://private.example.test', machineId: '00000000-0000-4000-8000-000000000002', accessToken: 'fake' };
 
 function fixture(saved?: unknown) {
@@ -65,11 +66,15 @@ describe('AIbert task reporting', () => {
       error: { code: 'cursor_mismatch', references: { acked_turn: 5 } },
     }, { status: 409 })).mockResolvedValueOnce(ack(5));
     reporter.setAuthorization(grant);
-    reporter.observe({ kind: 'start', sessionId, key });
+    // Unit: the exact enterprise model must survive cursor recovery for admin
+    // attribution. Earlier lifecycle coverage only exercised unlabelled turns.
+    reporter.observe({ kind: 'start', sessionId, key, modelId });
     reporter.observe({ kind: 'end', sessionId, key, outcome: 'error' });
     await vi.waitFor(() => expect(reporter.fetch).toHaveBeenCalledTimes(3));
     expect(String(reporter.fetch.mock.calls[1]?.[0])).toMatch(/after_turn=4$/);
     expect(String(reporter.fetch.mock.calls[2]?.[0])).toMatch(/after_turn=5$/);
+    expect(body(reporter.fetch.mock.calls[0]?.[1]).model_id).toBe(modelId);
+    expect(body(reporter.fetch.mock.calls[1]?.[1]).turns[0].model_id).toBe(modelId);
     expect(reporter.fetch.mock.calls[2]?.[1]?.body).toBe(reporter.fetch.mock.calls[1]?.[1]?.body);
     reporter.reset();
   });
@@ -86,6 +91,7 @@ describe('AIbert task reporting', () => {
     expect(url).toBe(`${grant.origin}/api/v1/sessions/${sessionId}/turns?after_turn=0`);
     const [turn] = body(request).turns;
     expect(turn.stop_reason).toBe('interrupted');
+    expect(turn).not.toHaveProperty('model_id');
     expect(turn.started_at).toBe(turn.ended_at);
     reporter.reset();
   });

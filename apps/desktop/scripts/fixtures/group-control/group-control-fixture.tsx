@@ -70,6 +70,7 @@ interface GroupData {
   projectCompanionReplies?: boolean;
   materialRole?: 'owner' | 'member';
   projectWorkspace?: boolean;
+  emptyProjectBoard?: boolean;
   /** Server read state: unread thread entries and the in-chat 话题 hint. */
   threadUnread?: boolean;
   /** The Thread panel answers reads and keeps the reader's follow switch. */
@@ -410,7 +411,7 @@ void mountPage({
   host: (ctx) => {
     const data = ctx.data as unknown as GroupData;
     const sample = projectSpaceSample(ctx.locale);
-    const tasks: ProjectTask[] = [
+    const tasks: ProjectTask[] = data.emptyProjectBoard ? [] : [
       { id: 'one', title: sample.doing, description: sample.description, assigneeId: 'me',
         status: 'doing', dueDate: '2026-12-15', revision: 1, updatedAt: '2026-12-03T00:00:00Z' },
       { id: 'two', title: sample.todo, description: '', assigneeId: null, status: 'todo', dueDate: '',

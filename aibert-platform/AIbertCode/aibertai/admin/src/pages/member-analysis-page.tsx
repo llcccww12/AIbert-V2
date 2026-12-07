@@ -272,11 +272,10 @@ function MemberUsageDetails({ userID }: { userID: string }) {
       >
         <StatisticsCardHeader icon={DocumentValidationIcon} title={t(`${key}.createdResources`)} />
         <CardContent className="min-w-0 overflow-x-auto rounded-xl border border-border/60 bg-card p-0">
-          <div className="grid min-w-[480px] grid-cols-4 divide-x divide-border/60 rtl:divide-x-reverse">
+          <div className="grid min-w-[360px] grid-cols-3 divide-x divide-border/60 rtl:divide-x-reverse">
             {(
               [
                 "models",
-                "knowledge_bases",
                 "skills",
                 "connectors",
               ] as const
@@ -284,15 +283,11 @@ function MemberUsageDetails({ userID }: { userID: string }) {
               <div
                 key={resource}
                 role="group"
-                aria-label={t(
-                  `${key}.resourceKinds.${resource === "knowledge_bases" ? "knowledgeBases" : resource}`
-                )}
+                aria-label={t(`${key}.resourceKinds.${resource}`)}
                 className="min-w-0 space-y-2 px-5 py-4 text-start"
               >
                 <p className="text-xs text-muted-foreground">
-                  {t(
-                    `${key}.resourceKinds.${resource === "knowledge_bases" ? "knowledgeBases" : resource}`
-                  )}
+                  {t(`${key}.resourceKinds.${resource}`)}
                 </p>
                 <p
                   className="break-words text-2xl font-medium tabular-nums tracking-tight"

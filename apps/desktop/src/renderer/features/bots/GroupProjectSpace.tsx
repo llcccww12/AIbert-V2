@@ -388,7 +388,7 @@ function ProjectBoard({ group, navigationRef }: { group: BotGroupDetail; navigat
             void load(undefined, next);
           }}
           options={PROJECT_TASK_ASSIGNEE_FILTERS.map(value => ({ value, label: t(projectSpaceKey(value)) }))} />
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <ProjectSpaceRefresh disabled={!!pending} loading={items !== null && pending === 'tasks'}
             onClick={() => void load(undefined, filter)} />
           {canManage && <Button variant="cta" size="md" disabled={!!pending} onClick={() => setEditing({ fields: newTask })}>
@@ -396,20 +396,16 @@ function ProjectBoard({ group, navigationRef }: { group: BotGroupDetail; navigat
           </Button>}
         </div>
       </div>
-      {items && <div className="grid items-start gap-3 md:grid-cols-3">
+      {items && <div className="grid gap-3 md:grid-cols-3">
         {statusOptions.map(({ value, label }) => {
           const tasks = filtered.filter(task => task.status === value);
-          return <section key={value} className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] p-2.5" aria-label={label}>
-            <h3 className="flex items-center gap-2 px-1 pb-1 text-13 font-medium">{label}
+          return <section key={value} className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] p-3" aria-label={label}>
+            <h3 className="flex min-h-6 items-center justify-between gap-2 text-13 font-medium">{label}
               <Badge size="xs" className="tabular-nums">{count.format(tasks.length)}</Badge>
             </h3>
-            {tasks.length === 0 ? <div className="px-1 pb-1 text-12 text-[var(--text-tertiary)]">
-              <p>{t(projectSpaceKey('emptyTasks'))}</p>
-              {canManage && value === 'todo' && filter === 'all' && <Button variant="secondary" tone="quiet" size="sm" compact
-                className="-ml-2 mt-1" disabled={!!pending} onClick={() => setEditing({ fields: newTask })}>
-                <Plus size={14} aria-hidden />{t(projectSpaceKey('addTask'))}
-              </Button>}
-            </div> : tasks.map(task => <SettingsCard key={task.id} role="article">
+            {tasks.length === 0 ? <p className="flex min-h-10 items-center justify-center text-12 text-[var(--text-secondary)]">
+              {t(projectSpaceKey('emptyTasks'))}
+            </p> : tasks.map(task => <SettingsCard key={task.id} role="article">
               <div className="flex min-w-0 items-start gap-1 p-2">
                 <h4 className="min-w-0 flex-1" aria-label={task.title}>
                   <button type="button" aria-label={task.title} className="block min-h-7 w-full rounded-lg px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"

@@ -281,6 +281,17 @@ try {
             ),
             has_next: false,
           }
+        } else if (p === "/api/admin/v1/statistics/history/summary") {
+          body = {
+            sessions: 0,
+            members: 0,
+            turns: 0,
+            failed_turns: 0,
+            failed_sessions: 0,
+            tokens: 0,
+            credits: "0",
+            window_from: overview.days[0].date,
+          }
         } else if (
           p === "/api/admin/v1/statistics/history" ||
           p === "/api/admin/v1/statistics/conversations" ||
@@ -437,11 +448,8 @@ try {
     })
     for (const [label, value] of [
       ["大模型", "3"],
-      ["知识库", "—"],
       ["技能", "8"],
-      ["专家", "2"],
       ["连接器", "4"],
-      ["规则", "5"],
     ]) {
       assert.equal(
         await resources
@@ -450,6 +458,9 @@ try {
           .innerText(),
         value
       )
+    }
+    for (const name of ["知识库", "专家", "规则"]) {
+      assert.equal(await resources.getByRole("group", { name, exact: true }).count(), 0)
     }
     const heatmap = root.getByRole("region", {
       name: /^近一年共 [\d,]+ 条消息$/,
@@ -821,7 +832,7 @@ try {
     assert.equal(await unknownSegment.getAttribute("data-count"), "8")
     assert.equal(
       await unknownSegment.getAttribute("aria-label"),
-      "未知模型 · 8 条消息 · 100%"
+      "未上报模型 · 8 条消息 · 100%"
     )
     assert.equal(await distributionBar.locator("[data-count]").count(), 1)
     modelMode = "empty"
@@ -845,6 +856,15 @@ try {
       "93"
     )
     assert.deepEqual(overviewRequests, Array(6).fill(modelOverviewPath))
+    if (width === 1440) {
+      await page.getByRole("button", { name: "数据分析", exact: true }).waitFor()
+      assert.equal(await page.getByRole("link", { name: "AI 行为", exact: true }).count(), 0)
+      assert.equal(await page.getByRole("button", { name: "高级资源", exact: true }).count(), 0)
+      await page.getByRole("button", { name: "资源管理", exact: true }).click()
+      await page.getByRole("link", { name: "企业技能", exact: true }).waitFor()
+      assert.equal(await page.getByRole("link", { name: "知识库", exact: true }).count(), 0)
+      await page.getByRole("link", { name: "插件市场", exact: true }).waitFor()
+    }
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth

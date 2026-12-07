@@ -2386,7 +2386,8 @@ const config: ForgeConfig = {
       // Dev keeps all watcher targets in one process. Build them serially at
       // startup so the initial graph does not multiply the same high baseline;
       // packaged builds retain Forge's normal concurrency.
-      concurrent: isDev ? false : true,
+      // Limit simultaneous Vite bundles on the Windows release runner.
+      concurrent: !isDev && process.platform === 'win32' ? 3 : !isDev,
       build: [
         {
           entry: 'src/main/index.ts',

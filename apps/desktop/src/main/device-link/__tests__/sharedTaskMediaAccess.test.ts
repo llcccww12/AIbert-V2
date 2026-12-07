@@ -5,11 +5,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const deps = vi.hoisted(() => ({ read: vi.fn(), session: vi.fn(), realpath: vi.fn(), stat: vi.fn(), query: vi.fn() }));
 vi.mock('../../localDb/client/current.js', () => ({ getDbClient: () => ({ query: deps.query }) }));
 vi.mock('node:fs/promises', () => ({ realpath: deps.realpath, stat: deps.stat }));
-vi.mock('../../local-media/blobStore.desktop.js', () => ({ parseBlobUrl: (url: string) => url === 'cindy-media://blobs/hash.png' ? { hash: 'hash' } : null }));
+vi.mock('../../local-media/blobStore.desktop.js', async () => {
+  const { createBlobStore } = await import('../../local-media/blobStore.js');
+  return { parseBlobUrl: createBlobStore({ getUserDataDir: () => '/unused' }).parseBlobUrl };
+});
 vi.mock('../../local-media/ledger.js', () => ({ sessionCanRead: deps.read }));
 vi.mock('../../localDb/ipc/sessions.js', () => ({ getSessionFsSnapshot: deps.session }));
 import { assertSharedTaskMedia } from '../sharedTaskMediaAccess.js';
 import type { SharedTaskPeerCapture } from '../sharedTaskDispatch.js';
+const blobHash = 'a'.repeat(64);
 let current = true;
 // Markdown destinations use forward separators; native path assertions do not.
 const markdownPath = (file: string) => file.split(path.sep).join('/');
@@ -308,16 +312,19 @@ describe('shared task media access', () => {
     deps.query.mockResolvedValue([]);
     await expect(assertSharedTaskMedia(url, capture)).rejects.toThrow('PERMISSION_DENIED');
   });
-  it('requires task provenance even for a known managed blob', async () => {
+  // Unit, media-storage-and-protocols: a valid alias must resolve through the
+  // real parser to the same ledger check, including rejection without access.
+  it.each(['cindy-media', 'aibert-media'])('requires task provenance for %s blobs', async (scheme) => {
+    const url = `${scheme}://blobs/${blobHash}.png`;
     deps.read.mockResolvedValue(false);
-    await expect(assertSharedTaskMedia('cindy-media://blobs/hash.png', capture)).rejects.toThrow('PERMISSION_DENIED');
+    await expect(assertSharedTaskMedia(url, capture)).rejects.toThrow('PERMISSION_DENIED');
     deps.read.mockResolvedValue(true);
-    await assertSharedTaskMedia('cindy-media://blobs/hash.png', capture);
-    expect(deps.read).toHaveBeenLastCalledWith('hash', 'task');
+    await assertSharedTaskMedia(url, capture);
+    expect(deps.read).toHaveBeenLastCalledWith(blobHash, 'task');
   });
   it('rechecks membership after asynchronous ledger reads', async () => {
     deps.read.mockImplementation(async () => { current = false; return true; });
-    await expect(assertSharedTaskMedia('cindy-media://blobs/hash.png', capture)).rejects.toThrow('PERMISSION_DENIED');
+    await expect(assertSharedTaskMedia(`cindy-media://blobs/${blobHash}.png`, capture)).rejects.toThrow('PERMISSION_DENIED');
   });
   it('permits task workdir media but rejects siblings and symlink escapes', async () => {
     const url = (file: string) => 'xdt-file://local?path=' + encodeURIComponent(path.resolve(file));

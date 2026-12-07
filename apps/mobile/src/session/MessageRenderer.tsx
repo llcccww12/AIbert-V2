@@ -1,3 +1,4 @@
+import { isAibertMediaBlobUrl, toCompatibleMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import { useWallpaper, wallpaperRaisedFill } from '@/theme/wallpaper';
 import { usePreviewChromeFrame } from "./usePreviewChromeFrame";
 import { parseSettingsNavigationUrl } from '@aibert/maker-shared/settings-navigation';
@@ -7750,7 +7751,7 @@ function PluginResultCard({ callId, sessionId, excludedUrls, actions }: {
           onResolveRemoteMedia={actions.onResolveRemoteMedia} variant={kind === 'image' ? 'attachment' : 'card'} />
           );
       }
-      if (block.primitive === 'file' && typeof url === 'string' && /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.glb$/.test(url)) {
+      if (block.primitive === 'file' && typeof url === 'string' && /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.glb$/.test(toCompatibleMediaBlobUrl(url))) {
         const name = url.split('/').pop()!;
         return (
             <FileChip key={block.id} name={name} path={url} layout={layout}
@@ -10925,7 +10926,7 @@ export function MarkdownBody(props: Parameters<typeof MarkdownBodyBase>[0]) {
   }, [resolveRemoteMedia]);
   const resolveImageUrl = (raw: string): string | null => {
     if (nativeProps.publicMediaOnly && !/^https?:\/\//i.test(raw)) return null;
-    return /^(?:https?|cindy-media):\/\//.test(raw) ? raw
+    return (/^(?:https?|cindy-media):\/\//.test(raw) || isAibertMediaBlobUrl(raw)) ? raw
       : mobileMarkdownManagedImagePreviewUrl(raw, origin?.workdir, nativeProps.markdownImageCacheKey, origin?.remoteHostId, origin?.sessionId);
   };
   const parts = useMemo(() => (props.renderRichAnswers ? splitRichAnswer(props.text) : []), [props.text, props.renderRichAnswers]);
@@ -10958,7 +10959,7 @@ function RichAnswerMedia({ node, body }: { node: RichNode; body: Parameters<type
   if (node.kind === 'video' && youtubeVideo(raw)) return (
       <VideoSitePreview src={raw} title={richString(node, 'alt', 'YouTube')} />
     );
-  const direct = /^(?:https?|xdt-audio|xdt-video|cindy-media):\/\//.test(raw);
+  const direct = /^(?:https?|xdt-audio|xdt-video|cindy-media):\/\//.test(raw) || isAibertMediaBlobUrl(raw);
   const resolveUrl = node.kind === 'video' ? mobileMarkdownImageUrlForWorkdir : mobileMarkdownManagedImagePreviewUrl;
   const url = direct ? raw : resolveUrl(raw, origin?.workdir, body.markdownImageCacheKey, origin?.remoteHostId, origin?.sessionId);
   // Images outside workdir retain explicit-open. Managed videos prepare a paused preview.

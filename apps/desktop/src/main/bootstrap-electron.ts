@@ -427,6 +427,7 @@ import { videoSchemePrivilege, registerVideoProtocolHandler } from './videoProto
 import { modelSchemePrivilege, registerModelProtocolHandler } from './modelProtocol';
 import {
   cindyMediaSchemePrivilege,
+  aibertMediaSchemePrivilege,
   registerCindyMediaProtocolHandler,
 } from './local-media/aibertMediaProtocol';
 import * as cindyMediaBlobStore from './local-media/blobStore.desktop';
@@ -3379,6 +3380,7 @@ protocol.registerSchemesAsPrivileged([
   remoteMediaSchemePrivilege,
   cindyGhostSchemePrivilege,
   cindyMediaSchemePrivilege,
+  aibertMediaSchemePrivilege,
   mcpAppSchemePrivilege,
 ]);
 

@@ -23,6 +23,8 @@
  * 保守取 30min,只收敛短时间窗内的重复上传,不追求跨天复用。视频/音频**不**缓存:
  * 其对象被查看器关闭即删,而播放器侧没有自动 skipCache 重试路径,悬空 key 会卡住播放。
  */
+
+import { toCompatibleMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import path from 'node:path';
 import { open, realpath, stat } from 'node:fs/promises';
 import { constants } from 'node:fs';
@@ -319,8 +321,8 @@ export async function resolveAuthorizedMedia(arg: unknown, maximumBytes?: number
     arg && typeof arg === 'object'
       ? (arg as { url?: unknown; skipCache?: unknown; thumbnail?: unknown })
       : {};
-  const url = record.url;
-  if (typeof url !== 'string' || !url) throw new Error('media:fetch 缺少 url');
+  if (typeof record.url !== 'string' || !record.url) throw new Error('media:fetch 缺少 url');
+  const url = toCompatibleMediaBlobUrl(record.url);
   const sharedTask = getDeviceLinkInvokeContext()?.sharedTask;
   let sharedRoot: string | { file: string } | undefined;
   if (sharedTask) {
@@ -456,7 +458,7 @@ async function fetchLocalMediaForOwner(arg: unknown, assertCurrent: () => void):
       : {};
   const { absPath, mimeType, uploadExtHint, maxBytes, sourceVersion } = await resolveAuthorizedMedia(arg);
   assertCurrent();
-  const url = record.url as string;
+  const url = toCompatibleMediaBlobUrl(record.url as string);
   const sharedTask = getDeviceLinkInvokeContext()?.sharedTask;
   const mediaScope = sharedTask?.author.sharedTaskId ?? sharedTaskMediaId();
   const transportScope = agentNetMediaCacheScope();

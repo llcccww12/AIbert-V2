@@ -4,7 +4,6 @@ import path from 'node:path';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import crypto from 'node:crypto';
-import { ALBERT_BRAND_NAME } from '@aibert/maker-shared/branding';
 import { guardPrivateServiceBundle } from './forge-guard-private-services';
 
 const TIPTAP_AND_PROSEMIRROR_PACKAGES = [
@@ -343,10 +342,7 @@ export default defineConfig(({ command }) => {
   const brandedConfig = albert ? {
     ...rendererConfig,
     define: { __ALBERT_DESKTOP_BRAND__: 'true', __AIBERT_DESKTOP_IDENTITY__: JSON.stringify(aibertIdentity) },
-    plugins: [...rendererConfig.plugins, guardPrivateServiceBundle(), {
-      name: 'albert-desktop-title',
-      transformIndexHtml: (html: string) => html.replace('<title>Cindy</title>', `<title>${ALBERT_BRAND_NAME}</title>`),
-    }],
+    plugins: [...rendererConfig.plugins, guardPrivateServiceBundle()],
   } : rendererConfig;
   if (command !== 'build') return brandedConfig;
   // 仅 fixtures 生产排除条件(implementation-plan v6.17 允许范围):renderer 现状

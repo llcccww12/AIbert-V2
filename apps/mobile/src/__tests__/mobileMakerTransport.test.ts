@@ -950,7 +950,10 @@ describe("mobile maker transport", () => {
       cap: 2000,
       query: "session",
     });
-    await maker.fetchRemoteMedia("xdt-image://local/a.png");
+    // Unit, protocol-compatibility: a Host that knows only the old scheme
+    // still receives its original fetch locator for the new blob alias.
+    const fetchBlobUrl = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+    await maker.fetchRemoteMedia(fetchBlobUrl);
     await maker.transcribeVoice({
       ossKey: "voice-key",
       mimeType: "audio/mp4",
@@ -1023,7 +1026,7 @@ describe("mobile maker transport", () => {
       ],
       [
         "device-link:media:fetch",
-        [{ url: "xdt-image://local/a.png", prepareOnly: true, metadataOnly: true }],
+        [{ url: `cindy-media://blobs/${'a'.repeat(64)}.png`, prepareOnly: true, metadataOnly: true }],
       ],
       [
         "device-link:voice:transcribe",

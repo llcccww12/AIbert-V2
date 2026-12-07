@@ -18,6 +18,7 @@ import { createAIbertGhostsMcpServer, type AIbertGhostsMcpDeps } from 'aibert-to
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { GHOST_MCP_SERVER_NAME } from '../../../shared/ghost';
 import { startRemoteAgentSession } from '../controller/startRemote';
 import { createRemoteAgentHost } from '../host/runHost';
 import { hostedStartOptions } from '../host/service';
@@ -126,7 +127,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
       'check_for_update_on_startup=false',
       '[analytics]', 'enabled=false',
       // Match hosted guest isolation: provider-side native plugins must not leak into the task.
-      // Task-side Cindy plugins remain available through their real MCP gateway below.
+      // Task-side AIbert plugins remain available through their real MCP gateway below.
       '[features]', 'plugins=false', 'remote_plugin=false',
       '[features.code_mode]', 'enabled=true',
       '[model_providers.fixture]', 'name="Fixture"',
@@ -223,7 +224,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
           },
           rgPath: RG, codexPath: () => CODEX,
           prepareMcp: async () => ({ servers: new Map([
-            ['cindy', { url: endpoint.replace('/v1', '/mcp'), headers: {} }],
+            [GHOST_MCP_SERVER_NAME, { url: endpoint.replace('/v1', '/mcp'), headers: {} }],
           ]), dispose() {} }),
           collectProjectFiles: async () => [], collectAncestorMarkers,
           isGitRepo: async () => true, newId: randomUUID,

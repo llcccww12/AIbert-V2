@@ -33,6 +33,13 @@ describe('extractToolResultMedia', () => {
     expect(extractToolResultMedia('{ broken json')).toEqual([]);
   });
 
+  // Unit, media-storage-and-protocols: a new blob URL in a result must
+  // surface as a playable attachment, like the existing xdt URL fixtures.
+  it('extracts media from an AIbert blob', () => {
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.mp4`;
+    expect(extractToolResultMedia(JSON.stringify({ xdt_video_url: url }))).toEqual([{ kind: 'video', url }]);
+  });
+
   it('extracts image-only result (xdt_image_urls)', () => {
     const r = JSON.stringify({
       ok: true,

@@ -7,6 +7,7 @@
  * case, security boundary (UNC / SSH workdir), concurrency limit, and memory
  * budget is directly unit-testable in Node Vitest.
  */
+import { isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import {
   classifyChatPathLinkTarget,
   isUncPathOutsideWorkdir,
@@ -164,7 +165,7 @@ export function resolveMarkdownDocumentImageTarget(
     };
   }
 
-  if (trimmed.startsWith('xdt-image://') || trimmed.startsWith('cindy-media://')) {
+  if (trimmed.startsWith('xdt-image://') || trimmed.startsWith('cindy-media://') || isAibertMediaBlobUrl(trimmed)) {
     if (options.ssh) {
       return { kind: 'unresolvable', fetchUrl: null, fileName: 'image.png', mimeType: 'image/png' };
     }

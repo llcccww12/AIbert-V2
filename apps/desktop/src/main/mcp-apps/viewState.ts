@@ -32,7 +32,7 @@ export function viewStateSnapshot(state: unknown): ViewStateSnapshot {
     if (Reflect.ownKeys(value).some(key => typeof key !== 'string')) invalid();
     const data = value as Record<string, unknown>;
     if (Object.values(descriptors).some(d => !('value' in d))) invalid();
-    if (data.type === 'resource_link' && typeof data.uri === 'string' && /^(cindy-media:|library:|handoff:)/i.test(data.uri))
+    if (data.type === 'resource_link' && typeof data.uri === 'string' && /^(cindy-media:|aibert-media:|library:|handoff:)/i.test(data.uri))
       throw viewStateError('CINDY_VIEW_STATE_LOCAL_REFERENCE');
     if (array && (Object.keys(value).length !== value.length ||
         Object.keys(value).some((key, index) => key !== String(index)))) invalid();

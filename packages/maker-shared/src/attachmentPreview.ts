@@ -5,6 +5,20 @@ import {
   remoteFilePreviewKind,
 } from "./filePreview.js";
 
+export const AIBERT_MEDIA_SCHEME = "aibert-media";
+
+// Alias only the account blob namespace. Files, queries and UI wallpaper
+// addresses must still pass their own Host-side checks.
+export function isAibertMediaBlobUrl(url: string): boolean {
+  const match = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+$/.exec(url);
+  return match?.[0] === url;
+}
+
+/** Use the existing blob identity when addressing stores, caches or older peers. */
+export function toCompatibleMediaBlobUrl(url: string): string {
+  return isAibertMediaBlobUrl(url) ? "cindy-media" + url.slice(AIBERT_MEDIA_SCHEME.length) : url;
+}
+
 /** Presentation only. A source is an opaque reference resolved by its existing host. */
 export type PreviewKind =
   | "image"

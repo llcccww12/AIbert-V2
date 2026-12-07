@@ -19,6 +19,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants as fsConstants, type Stats } from 'node:fs';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import { toCompatibleMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
+
 /** Client-owned wallpaper bytes never share deletion ownership with account-ledger blobs. */
 export type BlobScope = 'blobs' | 'client-wallpaper';
 
@@ -521,7 +523,9 @@ export function createBlobStore(ports: BlobStorePaths) {
 
   /** 解析 `cindy-media://blobs/<hash>.<ext>`;形状不合即 null(不抛)。 */
   function parseBlobUrl(url: string): { hash: string; ext: string } | null {
-    if (typeof url !== 'string' || !url.startsWith(`${SCHEME}://`)) return null;
+    if (typeof url !== 'string') return null;
+    url = toCompatibleMediaBlobUrl(url);
+    if (!url.startsWith(`${SCHEME}://`)) return null;
     let parsed: URL;
     try {
       parsed = new URL(url);

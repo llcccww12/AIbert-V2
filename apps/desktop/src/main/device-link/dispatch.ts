@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   parseSessionDeletionStatusRequest, SESSION_DELETE_STATUS_CHANNEL,
   TASK_ACTIVITY_CAPABILITY, TASK_ACTIVITY_SNAPSHOT, type ForegroundHostTaskActivity,
@@ -6104,7 +6105,7 @@ async function executeRemoteInvoke(src: string, payload: InvokePayload | undefin
       ok: false,
       error: {
         code: 'VOICE_CREDENTIAL_SYNC_REMOVED',
-        message: '手机语音输入已改用 Cindy 官方语音服务,请升级手机版。',
+        message: `手机语音输入已改用 ${BRAND_NAME} 官方语音服务,请升级手机版。`,
       },
     };
   }

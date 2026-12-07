@@ -166,7 +166,7 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         const toolNames = (parsed.tools ?? []).map((tool) => tool.name);
         // 只有带 aibert_exec 工具的主请求按脚本回；标题生成等辅助请求回一句话。
-        if (!toolNames.some((name) => name.startsWith('mcp__cindy_exec__'))) {
+        if (!toolNames.some((name) => name.startsWith('mcp__aibert_exec__'))) {
           res.end(text('ok'));
           return;
         }
@@ -311,10 +311,10 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
     const projectPath = path.join(root, 'project-bypassPermissions');
     steps = [
       { name: 'mcp__aibert_exec__Bash', input: { command: 'pwd; ls', description: 'Show location' } },
-      { name: 'mcp__cindy_exec__Write', input: { file_path: path.join(projectPath, 'made.txt'), content: 'one\n' } },
+      { name: 'mcp__aibert_exec__Write', input: { file_path: path.join(projectPath, 'made.txt'), content: 'one\n' } },
       // The model sees the hosted workspace; a relative path stays within that
       // authorized root. The controller's absolute path is outside that scope.
-      { name: 'mcp__cindy_exec__Read', input: { file_path: 'hello.txt' } },
+      { name: 'mcp__aibert_exec__Read', input: { file_path: 'hello.txt' } },
       { name: 'mcp__aibert_exec__Edit', input: { file_path: path.join(projectPath, 'made.txt'), old_string: 'one', new_string: 'two' } },
     ];
     requests.length = 0;
@@ -327,8 +327,8 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
       expect(first.toolNames).not.toContain(builtin);
     }
     expect(first.toolNames).toEqual(expect.arrayContaining([
-      'mcp__aibert_exec__Bash', 'mcp__cindy_exec__Read', 'mcp__cindy_exec__Write', 'mcp__aibert_exec__Edit',
-      'mcp__cindy_exec__NotebookEdit', 'mcp__cindy_exec__BashOutput', 'mcp__cindy_exec__KillShell',
+      'mcp__aibert_exec__Bash', 'mcp__aibert_exec__Read', 'mcp__aibert_exec__Write', 'mcp__aibert_exec__Edit',
+      'mcp__aibert_exec__NotebookEdit', 'mcp__aibert_exec__BashOutput', 'mcp__aibert_exec__KillShell',
     ]));
     // 系统提示说明了项目的真实位置；项目说明来自同步的影子目录。
     expect(first.system).not.toContain(project);
@@ -360,7 +360,7 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
   it.skipIf(process.platform === 'win32')('asks on this computer for commands that change things, but not for reads and read-only commands', { timeout: 120_000 }, async () => {
     const projectPath = path.join(root, 'project-default');
     steps = [
-      { name: 'mcp__cindy_exec__Read', input: { file_path: 'hello.txt' } },
+      { name: 'mcp__aibert_exec__Read', input: { file_path: 'hello.txt' } },
       { name: 'mcp__aibert_exec__Bash', input: { command: 'ls', description: 'List files' } },
       { name: 'mcp__aibert_exec__Bash', input: { command: 'touch approved.txt', description: 'Create file' } },
       { name: 'mcp__aibert_exec__Bash', input: { command: 'touch denied.txt', description: 'Create file' } },
@@ -387,8 +387,8 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
   it('keeps a credential confirmation alive past the MCP first-response timeout', { timeout: 120_000 }, async () => {
     const projectPath = path.join(root, 'project-bypassPermissions');
     steps = [
-      { name: 'mcp__cindy_exec__Read', input: { file_path: path.join(projectPath, '.env') } },
-      { name: 'mcp__cindy_exec__Read', input: { file_path: path.join(projectPath, '.env.production') } },
+      { name: 'mcp__aibert_exec__Read', input: { file_path: path.join(projectPath, '.env') } },
+      { name: 'mcp__aibert_exec__Read', input: { file_path: path.join(projectPath, '.env.production') } },
     ];
     requests.length = 0;
     let waited = false;
@@ -419,7 +419,7 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
         return { name: 'mcp__aibert_exec__Bash', input: { command: 'echo bg-started; sleep 0.3; echo bg-done', run_in_background: true } };
       }
       if (lastUser.includes('What was the codeword') && results.length === afterStart + 1) {
-        return { name: 'mcp__cindy_exec__BashOutput', input: { bash_id: backgroundId } };
+        return { name: 'mcp__aibert_exec__BashOutput', input: { bash_id: backgroundId } };
       }
       return null;
     };
@@ -652,7 +652,7 @@ describe.skipIf(!available || process.platform === 'win32')('shared account hand
       req.on('end', async () => {
         if (req.url?.includes('count_tokens')) { res.writeHead(200, { 'content-type': 'application/json' }).end('{"input_tokens":100}'); return; }
         const parsed = JSON.parse(body || '{}') as { tools?: Array<{ name: string }>; messages?: Array<{ role: string; content: unknown }> };
-        if (!parsed.tools?.some(tool => tool.name.startsWith('mcp__cindy_exec__'))) {
+        if (!parsed.tools?.some(tool => tool.name.startsWith('mcp__aibert_exec__'))) {
           res.writeHead(200, { 'content-type': 'text/event-stream' }).end(text('ok')); return;
         }
         const nativeId = String(req.headers['x-claude-code-session-id'] ?? '');
@@ -682,7 +682,7 @@ describe.skipIf(!available || process.platform === 'win32')('shared account hand
         const transferred = body.match(/CONTEXT_[0-9a-f-]{36}/)?.[0];
         const hasPlan = body.includes('Remaining step two:') && body.includes('Do not repeat step one.');
         const answer = transferred && hasPlan
-          ? results.length === 0 ? toolUse(0, 'mcp__cindy_exec__Write', { file_path: remaining, content: transferred }) : text('Remaining step completed.')
+          ? results.length === 0 ? toolUse(0, 'mcp__aibert_exec__Write', { file_path: remaining, content: transferred }) : text('Remaining step completed.')
           : text('MISSING_HANDOFF_CONTEXT');
         res.writeHead(200, { 'content-type': 'text/event-stream' }).end(answer);
       });

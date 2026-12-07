@@ -64,16 +64,18 @@ async function sharedNetwork() {
   return { relay, owner, root, link, networkId, pairSecret };
 }
 
-const join = (link: RelayJoinLink, onWaiting = vi.fn()) => joinMobileAgentNetNetwork({
+const join = (link: RelayJoinLink, onWaiting = vi.fn(), name = 'Guest phone') => joinMobileAgentNetNetwork({
   owner: getMobileAuthOwner(), link, deviceId: 'guest-phone', seed: createRelaySigningKey(mobileRelayAuthCrypto).seed,
-  name: 'Guest phone', signal: new AbortController().signal, onWaiting,
+  name, signal: new AbortController().signal, onWaiting,
 });
 
 it('joins this account’s V2-only network with only an owner-signed certificate and shows the shared pairing code', async () => {
   const { owner, root, link, networkId, pairSecret } = await sharedNetwork();
   expect(buildRelayJoinLink({ ...link, app: 'cindy' })).toContain('r=' + link.relayId);
   const onWaiting = vi.fn();
-  const joining = join(link, onWaiting);
+  // Integration: an empty device name must sign and present the current
+  // product name in the same owner-approval request.
+  const joining = join(link, onWaiting, '   ');
   // The owner computer sees the request and approves it as this account's member.
   let requests: Array<{ requestId: string; pairingProof: string }> = [];
   await vi.waitFor(async () => {
@@ -81,6 +83,7 @@ it('joins this account’s V2-only network with only an owner-signed certificate
     expect(requests).toHaveLength(1);
   }, { timeout: 5_000 });
   const request = requests[0] as Parameters<typeof approveJoin>[1];
+  expect(request.name).toBe('AIbert');
   expect(onWaiting).toHaveBeenCalledWith(relayPairingVerifyCode(mobileRelayAuthCrypto, request.pairingProof));
   await owner.request('POST', '/join-requests/' + request.requestId + '/approve', { certificate: approveJoin(root, request, pairSecret, 'guest-account') });
   const membership = await joining;

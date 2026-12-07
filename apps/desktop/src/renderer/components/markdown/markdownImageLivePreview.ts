@@ -41,6 +41,7 @@
  * survive into the rendered widget.
  */
 
+import { isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import {
   Facet,
   RangeSetBuilder,
@@ -382,6 +383,9 @@ export function resolveImageSrcToUrl(
   remoteOrigin: RemoteMediaOrigin | null = null,
 ): string | null {
   if (!src) return null;
+  if (/^aibert-media:/i.test(src)) {
+    return isAibertMediaBlobUrl(src) ? applyRemoteOriginToLocalMediaUrl(src, remoteOrigin) : null;
+  }
   if (
     src.startsWith('data:') ||
     src.startsWith('http://') ||

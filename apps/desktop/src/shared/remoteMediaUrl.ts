@@ -34,6 +34,7 @@
  *    (Buffer)双环境通用。
  */
 
+import { isAibertMediaBlobUrl, toCompatibleMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 /** 远程媒体统一 scheme。 */
 export const REMOTE_MEDIA_SCHEME = 'cindy-remote-media';
 /** 固定 host 哨兵(避免把 deviceId 放 host 被小写化)。 */
@@ -129,7 +130,7 @@ export function decodeRemoteMediaOriginToken(token: string): RemoteMediaOrigin |
 export function isRewritableMediaUrl(url: unknown): url is string {
   return (
     typeof url === 'string' &&
-    LOCAL_MEDIA_SCHEMES.some((scheme) => url.startsWith(scheme))
+    (isAibertMediaBlobUrl(url) || LOCAL_MEDIA_SCHEMES.some((scheme) => url.startsWith(scheme)))
   );
 }
 
@@ -175,7 +176,7 @@ export function isSshRewritableMediaUrl(url: unknown, workdir: string): url is s
 /** 组装远程媒体 URL(origin 任意来源)。 */
 export function buildRemoteMediaUrl(origin: RemoteMediaOrigin, origUrl: string): string {
   const token = encodeRemoteMediaOriginToken(origin);
-  return `${REMOTE_MEDIA_SCHEME}://${REMOTE_MEDIA_HOST}/${toBase64Url(token)}/${toBase64Url(origUrl)}`;
+  return `${REMOTE_MEDIA_SCHEME}://${REMOTE_MEDIA_HOST}/${toBase64Url(token)}/${toBase64Url(toCompatibleMediaBlobUrl(origUrl))}`;
 }
 
 /** 该 URL 是否已是远程媒体 URL(避免二次改写)。 */
@@ -203,7 +204,7 @@ export function parseRemoteMediaUrl(
   if (segs.length !== 2 || !segs[0] || !segs[1]) return null;
   try {
     const origin = decodeRemoteMediaOriginToken(fromBase64Url(segs[0]));
-    const origUrl = fromBase64Url(segs[1]);
+    const origUrl = toCompatibleMediaBlobUrl(fromBase64Url(segs[1]));
     if (!origin || !origUrl) return null;
     return { origin, origUrl };
   } catch {

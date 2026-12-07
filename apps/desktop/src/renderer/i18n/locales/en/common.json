@@ -1548,6 +1548,7 @@
       "from": "Shared by {{name}}"
     },
     "balance": {
+      "points": "{{amount}} pts",
       "name": "AIbert balance",
       "quotaName": "AIbert quota",
       "short": "AIbert"
@@ -3739,6 +3740,12 @@
       }
     },
     "providers": {
+      "enterprise": {
+        "title": "AIbert · Enterprise",
+        "description": "Models managed by your organization",
+        "available": "Available points",
+        "resets": "Next reset"
+      },
       "llamacpp": {
         "ownedElsewhere": "The model service is running in another AIbert instance. Download models or change context there, or stop its service first.",
         "primaryPick": "Primary pick · try this first",

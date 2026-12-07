@@ -465,6 +465,7 @@ export const jaJP = {
       imageRecognition: "画像認識",
       supportsVision: "画像認識",
       supportsReasoning: "推論機能",
+      reasoningEfforts: "対応する推論強度",
       streaming: "ストリーミング出力",
       streamingAuto: "自動 · ストリーミング優先",
       streamingOff: "オフ · 応答完了後に表示",

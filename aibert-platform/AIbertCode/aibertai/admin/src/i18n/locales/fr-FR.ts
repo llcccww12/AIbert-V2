@@ -482,6 +482,7 @@ export const frFR = {
       imageRecognition: "Reconnaissance d’images",
       supportsVision: "Reconnaissance d’images",
       supportsReasoning: "Capacité de raisonnement",
+      reasoningEfforts: "Niveaux de raisonnement pris en charge",
       streaming: "Sortie en continu",
       streamingAuto: "Auto · Privilégier le flux",
       streamingOff: "Désactivé · Afficher la réponse complète",

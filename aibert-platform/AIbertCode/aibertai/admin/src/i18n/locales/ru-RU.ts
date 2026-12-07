@@ -475,6 +475,7 @@ export const ruRU = {
       imageRecognition: "Распознавание изображений",
       supportsVision: "Распознавание изображений",
       supportsReasoning: "Способность к рассуждению",
+      reasoningEfforts: "Поддерживаемые уровни рассуждения",
       streaming: "Потоковый вывод",
       streamingAuto: "Авто · Предпочитать потоковый вывод",
       streamingOff: "Выкл. · Показывать ответ целиком",

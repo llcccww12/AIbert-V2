@@ -5,6 +5,8 @@ import { setScenario } from './state';
 void mountPage({
   route: '/settings?tab=providers',
   host: {
+    refreshAlbertModels: async () => 1,
+    getAlbertPoints: async () => ({ available: 9977, quota: 10000, today: 23, resetsAtMs: 1797177600000, fetchedAtMs: 1796601600000 }),
     maker: {
       scanLocalCli: async () => ({ detections: [] }),
       requestProviderModelsAutoRefresh: async () => ({ ok: true }),

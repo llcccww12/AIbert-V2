@@ -233,6 +233,7 @@ type ModelBase = {
   maxOutputTokensK: number
   supportsVision: boolean
   supportsReasoning: boolean
+  reasoningEfforts: string[]
   streamMode: "auto" | "off"
   baseUrl: string
   proxyId: string
@@ -274,6 +275,7 @@ type ApiModel = {
     max_output_tokens: number
     supports_vision: boolean
     supports_reasoning?: boolean
+    reasoning_efforts?: string[]
     stream_mode?: "auto" | "off"
   }
   credit_multiplier: number
@@ -304,6 +306,7 @@ function fromApiModel(model: ApiModel): Model {
     maxOutputTokensK: (model.advanced_config?.max_output_tokens ?? 0) / 1000,
     supportsVision: model.advanced_config?.supports_vision ?? false,
     supportsReasoning: model.advanced_config?.supports_reasoning ?? false,
+    reasoningEfforts: model.advanced_config?.reasoning_efforts ?? [],
     streamMode: model.advanced_config?.stream_mode === "off" ? "off" : "auto",
     baseUrl: model.base_url,
     proxyId: model.proxy_id ?? "",
@@ -486,6 +489,7 @@ export function ModelsPage() {
   }))
   const [supportsVision, setSupportsVision] = useState(true)
   const [supportsReasoning, setSupportsReasoning] = useState(true)
+  const [reasoningEfforts, setReasoningEfforts] = useState<string[]>([])
   const [streamMode, setStreamMode] = useState<"auto" | "off">("auto")
   const [tagsOpen, setTagsOpen] = useState(false)
   const [tagIds, setTagIds] = useState<string[]>([])
@@ -929,6 +933,7 @@ export function ModelsPage() {
                 max_output_tokens: Math.round(model.maxOutputTokensK * 1000),
                 supports_vision: model.supportsVision,
                 supports_reasoning: model.supportsReasoning,
+                reasoning_efforts: model.supportsReasoning ? model.reasoningEfforts : [],
                 stream_mode: model.streamMode,
               },
               credit_multiplier: model.multiplier,
@@ -1054,6 +1059,7 @@ export function ModelsPage() {
     setImageRates({ ...DEFAULT_IMAGE_RATES })
     setSupportsVision(true)
     setSupportsReasoning(true)
+    setReasoningEfforts([])
     setStreamMode("auto")
     setTagsOpen(false)
     setTagIds([])
@@ -1115,6 +1121,7 @@ export function ModelsPage() {
     })
     setSupportsVision(model.supportsVision)
     setSupportsReasoning(model.supportsReasoning)
+    setReasoningEfforts(model.reasoningEfforts)
     setStreamMode(model.streamMode)
     setTagIds(model.tagIds)
     setAuthorization(model.authorization)
@@ -1298,6 +1305,7 @@ export function ModelsPage() {
                 max_output_tokens: Math.round(maxOutputTokensK * 1000),
                 supports_vision: supportsVision,
                 supports_reasoning: supportsReasoning,
+                reasoning_efforts: supportsReasoning ? reasoningEfforts : [],
                 stream_mode: streamMode,
               },
               credit_multiplier: multiplier,
@@ -1896,6 +1904,22 @@ export function ModelsPage() {
                                   />
                                 </ItemActions>
                               </Item>
+                              {supportsReasoning && (
+                                <fieldset className="col-span-2 flex min-w-0 flex-wrap items-center gap-3 rounded-md border px-2 py-2">
+                                  <legend className="px-1 text-sm">{t("pages.models.reasoningEfforts")}</legend>
+                                  {["low", "medium", "high", "xhigh", "max"].map((level) => (
+                                    <label key={level} className="inline-flex items-center gap-1.5 text-sm">
+                                      <Checkbox
+                                        checked={reasoningEfforts.includes(level)}
+                                        onCheckedChange={(selected) => {
+                                          setReasoningEfforts((values) => selected ? [...values, level] : values.filter((value) => value !== level))
+                                        }}
+                                      />
+                                      {level}
+                                    </label>
+                                  ))}
+                                </fieldset>
+                              )}
                               <Item
                                 variant="outline"
                                 size="sm"

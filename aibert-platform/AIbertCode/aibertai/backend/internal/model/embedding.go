@@ -18,7 +18,7 @@ func validateEmbeddingModel(item *Model) error {
 	if item.Protocol != ProtocolEmbedding || item.Provider != ProviderPassthrough {
 		return errors.New("向量模型仅支持 passthrough + openai_embeddings")
 	}
-	if item.AdvancedConfig != (AdvancedConfig{}) || item.ImageConfig != nil || item.ImagePricing != nil ||
+	if !item.AdvancedConfig.empty() || item.ImageConfig != nil || item.ImagePricing != nil ||
 		item.VideoConfig != nil || item.VideoPricing != nil {
 		return errors.New("向量模型不能设置文本、生图或视频配置")
 	}

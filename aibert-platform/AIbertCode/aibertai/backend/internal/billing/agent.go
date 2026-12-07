@@ -1,6 +1,7 @@
 package billing
 
 import (
+	"encoding/json"
 	"net/http"
 
 	"aibertai.local/backend/internal/billing/sqlc"
@@ -19,7 +20,29 @@ func (s *Service) RegisterAgent(r chi.Router) {
 			resource.Fail(r.Context(), w, err)
 			return
 		}
-		resource.JSON(r.Context(), w, 200, a)
+		if r.URL.Query().Get("include_today") != "1" {
+			resource.JSON(r.Context(), w, 200, a)
+			return
+		}
+		start, end := (Policy{Cycle: "daily"}).period(s.now())
+		raw, err := sqlc.New(s.pool).SummarizeEntriesByUser(r.Context(), sqlc.SummarizeEntriesByUserParams{
+			UserID: u.ID, FromTime: &start, UntilTime: &end,
+		})
+		if err != nil {
+			resource.Fail(r.Context(), w, err)
+			return
+		}
+		var today struct {
+			NetConsumption string `json:"net_consumption"`
+		}
+		if err := json.Unmarshal(raw, &today); err != nil {
+			resource.Fail(r.Context(), w, err)
+			return
+		}
+		resource.JSON(r.Context(), w, 200, struct {
+			Account
+			TodayConsumption string `json:"today_consumption"`
+		}{a, today.NetConsumption})
 	})
 	r.Get("/billing/entries", s.agentEntries)
 }

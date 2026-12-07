@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"aibertai.local/backend/internal/rootgroup"
@@ -93,12 +94,13 @@ func TestReasoningCapability(t *testing.T) {
 	service := NewService(repository)
 	input := validInput()
 	input.AdvancedConfig.SupportsReasoning = true
+	input.AdvancedConfig.ReasoningEfforts = []string{"low", "high", "low"}
 	saved, err := service.Create(t.Context(), "admin-1", input)
 	if err != nil || !saved.AdvancedConfig.SupportsReasoning {
 		t.Fatalf("创建模型未保存推理能力: %+v, %v", saved.AdvancedConfig, err)
 	}
 	models, err := service.AgentModels(t.Context(), "user-1")
-	if err != nil || len(models) != 1 || !models[0].SupportsReasoning {
+	if err != nil || len(models) != 1 || !models[0].SupportsReasoning || strings.Join(models[0].ReasoningEfforts, ",") != "low,high" {
 		t.Fatalf("模型目录未返回推理能力: %+v, %v", models, err)
 	}
 	encoded, err := json.Marshal(saved.AdvancedConfig)

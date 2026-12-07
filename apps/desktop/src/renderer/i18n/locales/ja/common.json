@@ -1535,6 +1535,7 @@
       "from": "{{name}} からの共有"
     },
     "balance": {
+      "points": "{{amount}} pt",
       "name": "AIbert 残高",
       "quotaName": "AIbert の今期クォータ",
       "short": "AIbert"
@@ -3698,6 +3699,12 @@
       }
     },
     "providers": {
+      "enterprise": {
+        "title": "AIbert · 法人",
+        "description": "組織が管理するモデル",
+        "available": "利用可能なポイント",
+        "resets": "次回リセット"
+      },
       "llamacpp": {
         "ownedElsewhere": "モデルサービスは別の AIbert インスタンスで実行中です。モデルのダウンロードやコンテキストの変更はそちらで行うか、先にそのサービスを停止してください。",
         "primaryPick": "第一候補 · まず試す",

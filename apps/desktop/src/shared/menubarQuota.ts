@@ -232,6 +232,7 @@ export interface MenubarView {
   sources: MenubarSourceCell[];
   details: Record<string, MenubarDetail>;
   taskSummary: string;
+  enterpriseToday?: string;
   tasks: MenubarTask[];
   usage: MenubarUsage;
   manage: MenubarManageRow[];

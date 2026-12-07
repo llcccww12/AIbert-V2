@@ -2675,6 +2675,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('auth:accounts:begin-add'),
   authCancelAddAccount: (): Promise<void> => ipcRenderer.invoke('auth:accounts:cancel-add'),
   authEnterLocal: () => ipcRenderer.invoke('auth:enter-local'),
+  refreshAlbertModels: (force = true): Promise<number> => ipcRenderer.invoke('albert:refresh-models', force),
+  getAlbertPoints: (force = false): Promise<import('../shared/albertPoints').AlbertPoints | null> =>
+    ipcRenderer.invoke('albert:points', force),
   getAlbertAccountProfile: () => ipcRenderer.invoke('auth:albert-profile'),
   openAlbertPluginMarketAdmin: (): Promise<void> => ipcRenderer.invoke('albert:open-plugin-market-admin'),
   signInToAlbert: () => ipcRenderer.invoke('auth:albert-sign-in'),

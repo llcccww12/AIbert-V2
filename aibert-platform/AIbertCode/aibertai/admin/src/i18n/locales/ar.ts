@@ -450,6 +450,7 @@ export const ar = {
       imageRecognition: "التعرّف على الصور",
       supportsVision: "التعرّف على الصور",
       supportsReasoning: "القدرة على الاستدلال",
+      reasoningEfforts: "مستويات الاستدلال المدعومة",
       streaming: "الإخراج المتدفق",
       streamingAuto: "تلقائي · تفضيل التدفق",
       streamingOff: "إيقاف · عرض الرد الكامل",

@@ -473,6 +473,7 @@ export const es419 = {
       imageRecognition: "Reconocimiento de imágenes",
       supportsVision: "Reconocimiento de imágenes",
       supportsReasoning: "Capacidad de razonamiento",
+      reasoningEfforts: "Niveles de razonamiento compatibles",
       streaming: "Salida en streaming",
       streamingAuto: "Automático · Preferir streaming",
       streamingOff: "Desactivado · Mostrar respuesta completa",

@@ -2027,6 +2027,13 @@ paths:
     get:
       summary: 查询当前用户积分状态
       description: 使用 Bearer access token 确定用户，返回当前周期额度、余额及可用积分（等于余额）；冻结字段为兼容旧客户端保留，迁移后为零；周期到期后按最新额度创建新账户。余额和可用积分可能为负数，不应截断为零。
+      parameters:
+      - name: include_today
+        in: query
+        schema:
+          type: string
+          enum: ['1']
+        description: 请求同时返回北京时间今日已结算的净积分消耗。
       responses:
         '200':
           description: 请求成功
@@ -4174,6 +4181,9 @@ components:
           description: 兼容字段，迁移后为零。
         available:
           $ref: '#/components/schemas/CreditAmount'
+        today_consumption:
+          $ref: '#/components/schemas/CreditAmount'
+          description: 北京时间今日的扣费减退款。仅 include_today=1 时返回。
         quota:
           $ref: '#/components/schemas/CreditAmount'
       required:
@@ -4369,6 +4379,10 @@ components:
             supports_reasoning:
               type: boolean
               default: false
+            reasoning_efforts:
+              type: array
+              items: {type: string, enum: [low, medium, high, xhigh, max]}
+              description: 已验证支持的 Pi 推理档位，须启用推理能力。
             stream_mode:
               type: string
               enum: [auto, 'off']
@@ -4994,6 +5008,10 @@ components:
         supports_reasoning:
           type: boolean
           description: 模型是否支持推理能力。
+        reasoning_efforts:
+          type: array
+          items: {type: string, enum: [low, medium, high, xhigh, max]}
+          description: 已验证支持的 Pi 推理档位，须启用推理能力。
         stream_mode:
           type: string
           enum: [auto, 'off']

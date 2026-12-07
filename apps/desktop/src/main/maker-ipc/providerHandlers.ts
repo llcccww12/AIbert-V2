@@ -744,8 +744,11 @@ export function createCustomProviderFromMain(
 export async function upsertCustomProviderFromMain(
   config: CustomProviderConfig,
   keys: Record<string, string>,
+  assertCurrent: () => void,
 ): Promise<CustomProviderUpdateResult> {
-  if (!await customProviderExists(config.id)) return createCustomProviderFromMain(config, keys);
+  const exists = await customProviderExists(config.id);
+  assertCurrent();
+  if (!exists) return createCustomProviderFromMain(config, keys);
   if (!mainProcessProviderUpdate) throw new Error('provider handlers are not registered');
   return mainProcessProviderUpdate(config, keys);
 }

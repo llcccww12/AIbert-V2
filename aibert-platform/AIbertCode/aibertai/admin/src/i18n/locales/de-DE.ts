@@ -478,6 +478,7 @@ export const deDE = {
       imageRecognition: "Bilderkennung",
       supportsVision: "Bilderkennung",
       supportsReasoning: "Schlussfolgerungsfähigkeit",
+      reasoningEfforts: "Unterstützte Denkstufen",
       streaming: "Streaming-Ausgabe",
       streamingAuto: "Automatisch · Streaming bevorzugen",
       streamingOff: "Aus · Vollständige Antwort anzeigen",

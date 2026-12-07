@@ -1535,6 +1535,7 @@
       "from": "{{name}} 所分享"
     },
     "balance": {
+      "points": "{{amount}} 點",
       "name": "AIbert 餘資",
       "quotaName": "AIbert 本期限額",
       "short": "AIbert"
@@ -3698,6 +3699,12 @@
       }
     },
     "providers": {
+      "enterprise": {
+        "title": "AIbert · 企業",
+        "description": "企業所治之模型",
+        "available": "可用點數",
+        "resets": "下次重置"
+      },
       "llamacpp": {
         "ownedElsewhere": "模型服務方行於他一 AIbert 執行個體中。請於彼處取下模型或改上下文，或先止該執行個體之服務。",
         "primaryPick": "首薦 · 先試此",

@@ -33,7 +33,7 @@ vi.mock('../utils/atomicWriteFile', () => ({
 
 import {
   authorizeInBrowser, clearAlbertAuthorization, connectAlbertModel, getAlbertAuthorization,
-  getAlbertAccountProfile, hasAlbertAuthorization, isAlbertWorkspaceAuthorized, restoreAlbertSignIn, revokeAlbertAuthorization,
+  getAlbertAccountProfile, hasAlbertAuthorization, isAlbertWorkspaceAuthorized, prepareAlbertModelsForAccount, restoreAlbertSignIn, revokeAlbertAuthorization,
 } from '../albertLogin';
 
 const servers: ReturnType<typeof createServer>[] = [];
@@ -75,6 +75,10 @@ it.each(['different server', 'different account'])('allows an edited address and
   let tenant: string;
   let tokenRequests = 0;
   let codeVerifier = '';
+  let modelKeyRequests = 0;
+  const modelId = '00000000-0000-4000-8000-000000000001';
+  const responsesId = '00000000-0000-4000-8000-000000000002';
+
   const account = {
     id: change === 'different account' ? '52d47510-3929-4a94-a66b-bd794cf5dd0f' : scope.legacyBinding.accountId,
     name: 'Fixture Account', email: 'fixture@example.test',
@@ -92,6 +96,23 @@ it.each(['different server', 'different account'])('allows an edited address and
     if (request.url === '/api/v1/me') {
       expect(request.headers.authorization).toBe('Bearer test-access');
       response.end(JSON.stringify(account));
+      return;
+    }
+    if (request.url?.startsWith('/api/v1/models?')) {
+      expect(request.headers.authorization).toBe('Bearer test-access');
+      const textModel = { id: modelId, display_name: 'Company Chat', kind: 'text', protocol: 'openai_chat_completions' };
+      response.end(JSON.stringify(request.url.includes('page=1&')
+        ? { models: Array.from({ length: 100 }, () => textModel), total_count: 102 }
+        : { models: [
+            { id: responsesId, display_name: 'Company Reasoning', kind: 'text', protocol: 'openai_responses',
+              supports_reasoning: true, reasoning_efforts: ['low', 'high'], context_window_tokens: 128000 },
+            { id: account.id, display_name: 'Image', kind: 'image', protocol: 'image_generation' },
+          ], total_count: 102 }));
+      return;
+    }
+    if (request.url === '/api/v1/api-keys' && request.method === 'POST') {
+      modelKeyRequests++;
+      response.end(JSON.stringify({ id: account.id, api_key: 'fixture-model-key' }));
       return;
     }
     if (request.url === '/oauth/token' && request.method === 'POST') {
@@ -145,6 +166,18 @@ it.each(['different server', 'different account'])('allows an edited address and
   expect(result.rememberAuthorization()).toMatchObject(account);
   expect(isAlbertWorkspaceAuthorized()).toBe(true);
   await expect(getAlbertAccountProfile()).resolves.toMatchObject(account);
+  // Login integration: previous coverage stopped after authorizing. A full page
+  // and one more row exercise deduplication, the member's second protocol, and key reuse.
+  const models = await prepareAlbertModelsForAccount(false);
+  expect(models.config.runtimes.pi?.models).toMatchObject([
+    { id: modelId, piApi: 'openai-completions' },
+    { id: responsesId, piApi: 'openai-responses', contextWindow: 128000, reasoningEfforts: ['low', 'high'] },
+  ]);
+  expect(models.config.runtimes.pi?.models).toHaveLength(2);
+  expect(models.keys).toEqual({ pi: 'fixture-model-key' });
+  await expect(prepareAlbertModelsForAccount(true)).resolves.toMatchObject({ keys: {} });
+  expect(modelKeyRequests).toBe(1);
+
   expect(scope.secrets.get('local-v1')).toBe(oldGrant);
   scope.owner = 'local-v1';
   expect(isAlbertWorkspaceAuthorized()).toBe(false);

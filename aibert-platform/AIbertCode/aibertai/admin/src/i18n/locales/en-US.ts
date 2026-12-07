@@ -1397,6 +1397,7 @@ export const enUS = {
       seedanceArkAddressInvalid: "Enter a native Ark URL, such as https://ark.cn-beijing.volces.com/api/v3.",
       supportsVision: "Image recognition",
       supportsReasoning: "Reasoning capability",
+      reasoningEfforts: "Supported reasoning levels",
       streaming: "Streaming output",
       streamingAuto: "Auto · Prefer streaming",
       streamingOff: "Off · Show complete replies",

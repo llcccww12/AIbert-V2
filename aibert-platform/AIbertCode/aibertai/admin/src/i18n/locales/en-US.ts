@@ -953,6 +953,7 @@ export const enUS = {
         title: "Sessions",
         loadFailed: "Failed to load session analysis. Try again.",
         unknownModel: "Unknown model",
+        unreportedModel: "Model not reported",
         description:
           "Analyze messages in sessions, model usage, outcomes, and duration.",
         preview: "Sample data",

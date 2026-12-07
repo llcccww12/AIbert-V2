@@ -893,6 +893,7 @@ export const zhCN = {
         title: "会话",
         loadFailed: "会话分析加载失败，请重试。",
         unknownModel: "未知模型",
+        unreportedModel: "未上报模型",
         description: "分析会话中的消息、模型使用、执行结果与耗时。",
         preview: "示例数据",
         selectModel: "筛选模型",

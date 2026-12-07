@@ -37,12 +37,10 @@ export function ModelMessageDistributionCard({
     maximumFractionDigits: 1,
   })
   const ranked = (distribution?.models ?? [])
-    .map((model) => ({
-      id: model.id ?? "unknown",
-      name: model.name ?? t(`${key}.unknownModel`),
-      detail: model.name ?? t(`${key}.unknownModel`),
-      messages: model.messages,
-    }))
+    .map((model) => {
+      const name = model.name ?? t(`${key}.${model.id === null ? "unreportedModel" : "unknownModel"}`)
+      return { id: model.id ?? "unknown", name, detail: name, messages: model.messages }
+    })
     .sort((a, b) => b.messages - a.messages || a.id.localeCompare(b.id))
   const grouped =
     ranked.length <= 6

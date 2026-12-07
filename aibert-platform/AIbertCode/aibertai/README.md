@@ -71,7 +71,7 @@ bash deploy/stack.sh up
 
 - 统一入口的 `/readyz` 返回 HTTP 200，`/.well-known/oauth-authorization-server` 返回正确的 `issuer`。
 - 登录管理后台后配置并启用文本模型，授权给桌面账号或所在分组。用桌面端登录，检查「设置 → 模型」并发送一条测试消息。
-- `/api/agent-net/info` 通过统一入口返回同机共享中转信息。中转端口仅在后端的容器网络命名空间内监听。
+- `/api/agent-net/info` 通过客户端使用的地址返回 HTTP 200（远程部署使用 HTTPS）。若 `/readyz` 正常而该路由返回 404，检查 Compose 覆盖文件是否清空了 `AIBERTAI_SHARED_RELAY_URL` 或禁用了 `sharing-relay`。后端应通过 `http://127.0.0.1:18483` 联系同一容器网络命名空间内的中转，中转的公开地址应与 `PUBLIC_URL` 一致。
 - 在「AI 资源」中打开「插件市场」「企业技能」或「MCP 连接器」。技能上传后为目标成员或分组授权，成员可从客户端企业技能目录下载安装到本机。停用后停止展示和下载，已保存到本机的文件由用户管理。连接器可以设置成员授权、凭证和可用工具，停用或撤权会阻止后续网关请求。
 - 将已审核的插件通过 [发布脚本](../../../scripts/aibert-dev/README.md#agent-运行时和插件市场)导入 `deploy/data/plugin-market`。管理台可上架、下架。部署方发布客户端安装包时使用 `deploy/data/releases/desktop`。
 迁移已有平台前，备份并恢复 PostgreSQL、RustFS、运行时状态目录和部署私密配置。迁移时尽量保留统一域名和端口，以延续原设备身份。更换登录地址时，桌面端会按新地址重新注册设备。首次初始化数据库只能得到一个空团队。若曾使用手工部署的 5173 静态代理，切换到此入口前先为新实例选择独立监听端口，避免和正在运行的服务冲突。保持已有服务运行时，也可优先将代理换成仓库内的 `admin/scripts/serve-admin.mjs`。

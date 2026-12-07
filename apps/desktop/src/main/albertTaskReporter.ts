@@ -3,10 +3,12 @@ import { app } from 'electron';
 import { eq } from 'drizzle-orm';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import type { Session } from '@aibert/maker-core';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../shared/albertServerUrl.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending, onAppSessionInvalidated } from './appSessionState.js';
 import { tryGetDbClient } from './localDb/client/current.js';
 import { sessions } from './localDb/schema.js';
 import type { PreparedSessionEvent } from './maker-ipc/sessionEventPreparation.js';
+import { getSessionProvider } from './maker-host/session-provider-store.js';
 import { userDataPath } from './userDataPath.js';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile.js';
 
@@ -19,13 +21,14 @@ export interface AlbertTaskReportingGrant {
 const outcomes = ['complete', 'interrupted', 'error', 'max_turns', 'output_limit', 'unknown'] as const;
 type Outcome = typeof outcomes[number];
 type TaskEvent = { sessionId: string; key: string } & (
-  { kind: 'start' } | { kind: 'idle' } | { kind: 'end'; outcome: Outcome }
+  { kind: 'start'; modelId?: string } | { kind: 'idle' } | { kind: 'end'; outcome: Outcome }
 );
 interface Job {
   sessionId: string;
   key: string;
   startedAt: number;
   version: string;
+  modelId?: string;
   sessionStartedAt?: number;
   index?: number;
   end?: { at: number; outcome: Outcome };
@@ -71,10 +74,14 @@ function recoverJobs(snapshot: unknown, device: Device): Job[] {
         (job.end && (!validTime(job.end.at) || job.end.at < job.startedAt || !outcomes.includes(job.end.outcome)))) return [];
     // The prior process cannot supply a reliable crash time. Do not bill the
     // interval spent offline as active task time.
-    const { sessionId, key, startedAt, version, sessionStartedAt, index, end } = job;
-    return [{ sessionId, key, startedAt, version, sessionStartedAt, index,
+    const { sessionId, key, startedAt, version, modelId, sessionStartedAt, index, end } = job;
+    return [{ sessionId, key, startedAt, version, modelId: validModelId(modelId), sessionStartedAt, index,
       end: end ? { at: end.at, outcome: end.outcome } : { at: startedAt, outcome: 'interrupted' as const } }];
   });
+}
+
+function validModelId(value: unknown): string | undefined {
+  return typeof value === 'string' && uuid.test(value) ? value : undefined;
 }
 
 class ReportError extends Error {
@@ -169,6 +176,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
       }
       const ack = await send(target, signal, 'PUT', taskId, {
         activity: 'running', state_seq: job.startedAt, session_type: 'conversation',
+        model_id: job.modelId,
         started_at: new Date(job.sessionStartedAt).toISOString(),
         client: { type: 'desktop', machine_id: target.machineId, version: job.version },
       });
@@ -182,6 +190,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
     const body = {
       facts_version: 1, snapshots: [{ snapshot_id: emptySnapshot, items: [] }],
       turns: [{ turn_index: job.index, input_seq: job.index,
+        model_id: job.modelId,
         started_at: new Date(job.startedAt).toISOString(), ended_at: new Date(end.at).toISOString(),
         stop_reason: end.outcome, resources_snapshot_id: emptySnapshot, input: { kind: 'message' } }],
     };
@@ -255,7 +264,8 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
       latestStarted.delete(event.sessionId);
       latestStarted.set(event.sessionId, { key: event.key, at: startedAt });
       if (latestStarted.size > maxJobs) latestStarted.delete(latestStarted.keys().next().value!);
-      jobs.push({ sessionId: event.sessionId, key: event.key, startedAt, version: deps.version() });
+      jobs.push({ sessionId: event.sessionId, key: event.key, startedAt,
+        version: deps.version(), modelId: validModelId(event.modelId) });
       changed();
     } else if (current?.key === event.key) {
       if (event.kind === 'end') finish(current, event.outcome);
@@ -318,7 +328,9 @@ export function reportAlbertTaskEvent(session: Session, prepared: PreparedSessio
     reason?: string; raw?: { status?: string } } | undefined;
   const target = { sessionId: session.id, key };
   if (event.type === 'status' && data?.isRunning === true && !data.manualCompact) {
-    reporter.observe({ ...target, kind: 'start' });
+    const modelId = getSessionProvider(session.id) === ALBERT_SERVER_MODEL_PROVIDER_ID
+      ? session.model : undefined;
+    reporter.observe({ ...target, kind: 'start', modelId });
   } else if (prepared.shouldMarkTurnTerminalIdleAfterBroadcast) {
     const status = data?.status ?? data?.raw?.status;
     const cancelled = status === 'cancelled' || status === 'interrupted' || data?.reason === 'aborted';

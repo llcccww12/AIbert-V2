@@ -57,7 +57,6 @@ export function AppSidebar({
             ["memberAnalysis", CONSOLE_ROUTES.memberAnalysis],
             ["taskAnalysis", CONSOLE_ROUTES.taskAnalysis],
             ["clientAnalysis", CONSOLE_ROUTES.clientAnalysis],
-            ["resourceAnalysis", CONSOLE_ROUTES.resourceAnalysis],
           ] as const
         ).map(([name, url]) => ({
           title: t(`pages.sessionReporting.${name}.title`),
@@ -90,10 +89,6 @@ export function AppSidebar({
           url: CONSOLE_ROUTES.models,
         },
         {
-          title: t("pages.knowledgeBases.title"),
-          url: CONSOLE_ROUTES.kb,
-        },
-        {
           title: t("pages.pluginMarket.title"),
           url: CONSOLE_ROUTES.pluginMarket,
         },
@@ -104,17 +99,6 @@ export function AppSidebar({
         {
           title: t("pages.resourceDocs.title"),
           url: CONSOLE_ROUTES.resourceDocs,
-        },
-      ],
-    },
-    {
-      title: t("sections.advancedResources"),
-      url: CONSOLE_ROUTES.resourceImports,
-      icon: <HugeiconsIcon icon={Settings05Icon} strokeWidth={2} />,
-      items: [
-        {
-          title: t("pages.resourceImports.title"),
-          url: CONSOLE_ROUTES.resourceImports,
         },
       ],
     },

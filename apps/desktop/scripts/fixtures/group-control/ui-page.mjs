@@ -180,6 +180,10 @@ export default {
         { botId: 'g', actorId: 'g', actorKind: 'human', name: 'Ada' },
       ] },
     },
+    'project-space-empty': {
+      about: 'An empty board has three aligned lanes and one new-task action.',
+      data: { ...base, projectWorkspace: true, materialRole: 'owner', emptyProjectBoard: true },
+    },
     'project-space-owner': {
       about: 'The owner can manage tasks, upload project files, and choose a date range for meeting notes.',
       data: { ...base, projectWorkspace: true, materialRole: 'owner' },
@@ -286,6 +290,19 @@ export default {
       const owner = definition.data.materialRole === 'owner';
       await page.getByRole('button', { name: await label('title') }).click();
       const dialog = page.getByRole('dialog', { name: await label('title') });
+      if (definition.data.emptyProjectBoard) {
+        // UI regression for the empty-board report. Populated boards never showed the duplicate create action.
+        const emptyStates = dialog.getByText(await label('emptyTasks'), { exact: true });
+        await emptyStates.first().waitFor();
+        assert.equal(await emptyStates.count(), 3);
+        assert.equal(await dialog.getByRole('button', { name: await label('addTask') }).count(), 1);
+        const lanes = await dialog.getByRole('region').evaluateAll(nodes =>
+          nodes.map(node => { const { top, height } = node.getBoundingClientRect(); return { top, height }; }));
+        assert.equal(lanes.length, 3);
+        assert.ok(lanes.every(lane => lane.top === lanes[0].top && lane.height === lanes[0].height));
+        await ui.capture('task-board-empty');
+        return;
+      }
       await dialog.getByRole('heading', { name: sample.doing }).waitFor();
       const activeTask = dialog.getByRole('region', { name: await label('doing') });
       await activeTask.getByText(await ui.t('bots.groupChat.server.settings.you'), { exact: true }).waitFor();

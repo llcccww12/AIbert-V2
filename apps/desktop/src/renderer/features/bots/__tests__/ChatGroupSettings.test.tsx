@@ -769,7 +769,7 @@ it.each(['tasks', 'notes'] as const)('keeps project space open when escaping the
   const project = within(screen.getByRole('dialog', { name: 'bots.groupChat.workspace.title' }));
   if (tab === 'notes') fireEvent.click(project.getByRole('tab', { name: 'bots.groupChat.workspace.notes' }));
   const addName = tab === 'tasks' ? 'bots.groupChat.workspace.addTask' : 'bots.groupChat.meetingNotes.add';
-  fireEvent.click((await project.findAllByRole('button', { name: addName }))[0]!);
+  fireEvent.click(await project.findByRole('button', { name: addName }));
   const titleName = tab === 'tasks' ? 'bots.groupChat.workspace.taskTitle' : 'bots.memory.titleLabel';
   const title = project.getByRole('textbox', { name: titleName });
   fireEvent.change(title, { target: { value: 'Unsaved draft' } });

@@ -13217,7 +13217,7 @@
           "leaveHint": "Saldrás de este grupo junto con tus amigos. Ya no recibirás mensajes nuevos ni tendrás acceso a su historial.",
           "soleOwnerHint": "Eres el único miembro que queda. Archiva este grupo para conservar su historial y restaurarlo más adelante.",
           "archive": "Archivar grupo",
-          "archiveHint": "Archivar pausa los mensajes nuevos y la actividad de los compañeros para todos. Abre «Chats grupales archivados» en la barra lateral para consultar el historial o desarchivar el grupo.",
+          "archiveHint": "Archivar pausa los mensajes nuevos y la actividad de los amigos para todos. Abre «Chats grupales archivados» en la barra lateral para consultar el historial o desarchivar el grupo.",
           "confirm": "Continuar",
           "lastOwner": "Transfiere la propiedad a otro miembro antes de salir o quitar al propietario actual.",
           "conflict": "Alguien actualizó este grupo. Actualiza y vuelve a intentarlo.",

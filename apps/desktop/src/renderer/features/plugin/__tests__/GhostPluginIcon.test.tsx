@@ -70,7 +70,7 @@ describe('GhostPluginIcon', () => {
     const { container, rerender } = render(
       <GhostPluginIcon
         iconDataUrl="https://oss.example/old-icon?signature=old"
-        iconId="cindy-github"
+        iconId="aibert-github"
         iconName="Cindy GitHub"
         onIconLoadError={onIconLoadError}
       />,
@@ -83,7 +83,7 @@ describe('GhostPluginIcon', () => {
     rerender(
       <GhostPluginIcon
         iconDataUrl="https://oss.example/new-icon?signature=new"
-        iconId="cindy-github"
+        iconId="aibert-github"
         iconName="Cindy GitHub"
         onIconLoadError={onIconLoadError}
       />,

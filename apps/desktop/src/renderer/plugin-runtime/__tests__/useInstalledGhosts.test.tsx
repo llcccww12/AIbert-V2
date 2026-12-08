@@ -234,11 +234,11 @@ describe('useInstalledGhosts(窗口级共享缓存)', () => {
     expect(changedCbs.length).toBeGreaterThan(0);
     act(() => {
       changedCbs.forEach((cb) =>
-        cb({ ghosts: [ghost('cindy-art'), ghost('cindy-mermaid')] }),
+        cb({ ghosts: [ghost('cindy-art'), ghost('aibert-mermaid')] }),
       );
     });
-    expect(screen.getByTestId('a').textContent).toBe('cindy-art,cindy-mermaid');
-    expect(screen.getByTestId('b').textContent).toBe('cindy-art,cindy-mermaid');
+    expect(screen.getByTestId('a').textContent).toBe('cindy-art,aibert-mermaid');
+    expect(screen.getByTestId('b').textContent).toBe('cindy-art,aibert-mermaid');
     expect(listSync).toHaveBeenCalledTimes(1);
   });
 

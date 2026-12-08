@@ -187,7 +187,7 @@ describe('mobile composer document', () => {
   });
 
   it('edits sent runtime slash aliases by their label and resends the wire name', () => {
-    const wire = '/cindy-plugin-cindy-github:pr';
+    const wire = '/cindy-plugin-aibert-github:pr';
     const sent = composerDocumentFromSerializedMessage(`${wire} 跟进`, {
       slashCommandRanges: [{ start: 0, end: wire.length }],
     });

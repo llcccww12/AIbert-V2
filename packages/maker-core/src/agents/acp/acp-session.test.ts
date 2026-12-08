@@ -1985,7 +1985,7 @@ describe('AcpAgent (the acp engine)', () => {
 
   it('tells a new plugin-engine conversation which plugins and Skills it can use, once', async () => {
     const agent = createFakeAgent({ agentCapabilities: { mcpCapabilities: { http: true } } });
-    const roster = vi.fn(() => '<ghost-roster>\n{"id":"cindy-github"}\n</ghost-roster>');
+    const roster = vi.fn(() => '<ghost-roster>\n{"id":"aibert-github"}\n</ghost-roster>');
     const skills = vi.fn(async () => skillList);
     const handle = await briefingEngine(agent, roster, skills).startSession({
       workingDir: '/repo', model: '', providerId: 'acp-plugin:agy:agy', pluginEngineBriefing: 'You are a Worker.',
@@ -2385,7 +2385,7 @@ describe('AcpAgent (the acp engine)', () => {
     ];
     const rendered = renderPluginEngineCapabilityBriefing(
       {
-        pluginRoster: '<ghost-roster>\n{"id":"cindy-github","recall":"发 PR 时输入 /pr 或调用/learn时触发"}\n</ghost-roster>',
+        pluginRoster: '<ghost-roster>\n{"id":"aibert-github","recall":"发 PR 时输入 /pr 或调用/learn时触发"}\n</ghost-roster>',
         skills,
       },
       ['aibert'],
@@ -2444,7 +2444,7 @@ describe('AcpAgent (the acp engine)', () => {
     });
     const handle = await briefingEngine(
       agent,
-      vi.fn(() => '<ghost-roster>{"id":"cindy-github","recall":"Run /release-check or /learn"}</ghost-roster>'),
+      vi.fn(() => '<ghost-roster>{"id":"aibert-github","recall":"Run /release-check or /learn"}</ghost-roster>'),
       vi.fn(async () => skills),
     ).startSession({
       workingDir: '/repo',
@@ -2504,12 +2504,12 @@ describe('AcpAgent (the acp engine)', () => {
     const agent = createFakeAgent({ agentCapabilities: { mcpCapabilities: { http: true } } });
     const skills = [
       { name: 'aaa-scanned', description: hugeDescription, path: '/home/.agents/skills/aaa-scanned/SKILL.md' },
-      { name: 'pr-duplicate', description: 'Scanned copy', path: '/cindy/plugins/cindy-github/skills/pr/SKILL.md' },
-      { name: 'pr', description: prDescription, path: '/cindy/plugins/cindy-github/skills/pr/SKILL.md', managed: true },
+      { name: 'pr-duplicate', description: 'Scanned copy', path: '/cindy/plugins/aibert-github/skills/pr/SKILL.md' },
+      { name: 'pr', description: prDescription, path: '/cindy/plugins/aibert-github/skills/pr/SKILL.md', managed: true },
     ];
     const handle = await briefingEngine(
       agent,
-      vi.fn(() => '<ghost-roster>{"id":"cindy-github"}</ghost-roster>'),
+      vi.fn(() => '<ghost-roster>{"id":"aibert-github"}</ghost-roster>'),
       vi.fn(async () => skills),
     ).startSession({ workingDir: '/repo', model: '', providerId: 'acp-plugin:agy:agy' });
 
@@ -2633,7 +2633,7 @@ describe('AcpAgent (the acp engine)', () => {
       toolCallId: 'call-pr',
       name: 'mcp__aibert__ghost_call',
       title: 'Open pull request',
-      rawInput: { args: { pr: '12880', repo: 'makecindy/cindy' }, ghost_id: 'cindy-github', namespace: null, tool: 'pr_card' },
+      rawInput: { args: { pr: '12880', repo: 'makecindy/cindy' }, ghost_id: 'aibert-github', namespace: null, tool: 'pr_card' },
     });
     agent.update({
       sessionUpdate: 'tool_call',
@@ -2652,13 +2652,13 @@ describe('AcpAgent (the acp engine)', () => {
       sessionUpdate: 'tool_call',
       toolCallId: 'call-native',
       title: 'mcp__aibert__ghost_info',
-      rawInput: { ghost_id: 'cindy-github' },
+      rawInput: { ghost_id: 'aibert-github' },
     });
 
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_call',
-      input: { tool: 'pr_card', namespace: null, ghost_id: 'cindy-github', args: { repo: 'makecindy/cindy', pr: '12880' }, toolSummary: 'Show PR card' },
+      input: { tool: 'pr_card', namespace: null, ghost_id: 'aibert-github', args: { repo: 'makecindy/cindy', pr: '12880' }, toolSummary: 'Show PR card' },
       fullText: prCardJson,
       isError: false,
     });
@@ -2679,7 +2679,7 @@ describe('AcpAgent (the acp engine)', () => {
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_info',
-      input: { ghost_id: 'cindy-github' },
+      input: { ghost_id: 'aibert-github' },
       fullText: '{"from":"host"}',
       isError: false,
     });
@@ -2760,12 +2760,12 @@ describe('AcpAgent (the acp engine)', () => {
       sessionUpdate: 'tool_call',
       toolCallId: 'call-native-repeat',
       title: 'mcp__aibert__ghost_info',
-      rawInput: { ghost_id: 'cindy-github' },
+      rawInput: { ghost_id: 'aibert-github' },
     });
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_info',
-      input: { ghost_id: 'cindy-github' },
+      input: { ghost_id: 'aibert-github' },
       fullText: '{"from":"host-v2"}',
       isError: false,
     });
@@ -2776,12 +2776,12 @@ describe('AcpAgent (the acp engine)', () => {
       sessionUpdate: 'tool_call',
       toolCallId: 'call-cancelled',
       title: 'mcp__aibert__ghost_info',
-      rawInput: { ghost_id: 'cindy-github' },
+      rawInput: { ghost_id: 'aibert-github' },
     });
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_info',
-      input: { ghost_id: 'cindy-github' },
+      input: { ghost_id: 'aibert-github' },
       fullText: '{"from":"interrupted-call"}',
       isError: false,
     });
@@ -2830,14 +2830,14 @@ describe('AcpAgent (the acp engine)', () => {
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_call',
-      input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '42' }, toolSummary: 'PR' },
+      input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args: { pr: '42' }, toolSummary: 'PR' },
       fullText: cardText,
       isError: false,
     });
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_call',
-      input: { ghost_id: 'cindy-github', namespace: null, tool: 'status_watch', args: {} },
+      input: { ghost_id: 'aibert-github', namespace: null, tool: 'status_watch', args: {} },
       fullText: '{"ok":false,"errorCode":"AUTH"}',
       isError: true,
     });
@@ -2854,7 +2854,7 @@ describe('AcpAgent (the acp engine)', () => {
       data: {
         toolUseId: 'tu-1',
         toolName: 'mcp__aibert__ghost_call',
-        input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '42' } },
+        input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args: { pr: '42' } },
         acpInputPatch: true,
       },
     });
@@ -2867,7 +2867,7 @@ describe('AcpAgent (the acp engine)', () => {
       data: {
         toolUseId: 'tu-2',
         toolName: 'mcp__aibert__ghost_call',
-        input: { ghost_id: 'cindy-github', namespace: null, tool: 'status_watch', args: {} },
+        input: { ghost_id: 'aibert-github', namespace: null, tool: 'status_watch', args: {} },
       },
     });
     const errFilled = mapEvent({ type: 'tool_result_full', data: { toolUseId: 'tu-2', fullText: '', isError: false } });
@@ -2884,7 +2884,7 @@ describe('AcpAgent (the acp engine)', () => {
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_call',
-      input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
+      input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       fullText: '{"ok":true,"xdt_card_id":"stale-card"}',
       isError: false,
     });
@@ -2893,7 +2893,7 @@ describe('AcpAgent (the acp engine)', () => {
       data: {
         toolUseId: 'tu-3',
         toolName: 'mcp__aibert__ghost_call',
-        input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
+        input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       },
     });
     const untouched = mapEvent({ type: 'tool_result_full', data: { toolUseId: 'tu-3', fullText: 'already here', isError: false } });
@@ -2901,7 +2901,7 @@ describe('AcpAgent (the acp engine)', () => {
     bucket.record({
       serverName: 'aibert',
       toolName: 'ghost_call',
-      input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
+      input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       fullText: '{"ok":true,"xdt_card_id":"fresh-card"}',
       isError: false,
     });
@@ -2910,7 +2910,7 @@ describe('AcpAgent (the acp engine)', () => {
       data: {
         toolUseId: 'tu-4',
         toolName: 'mcp__aibert__ghost_call',
-        input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
+        input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       },
     });
     const freshFilled = mapEvent({ type: 'tool_result_full', data: { toolUseId: 'tu-4', fullText: '', isError: false } });
@@ -5190,7 +5190,7 @@ describe('AcpSession durable briefing recovery across compaction and cold resume
       isEnabled: () => true,
       getStore: vi.fn(async () => ({ getIndex: async () => memoryBody })),
     } as unknown as NonNullable<AcpAgentDeps['makerMemory']>;
-    const roster = vi.fn(() => '<ghost-roster>\n{"id":"cindy-github","recall":"发 PR 用 /pr 与 pr_card"}\n</ghost-roster>');
+    const roster = vi.fn(() => '<ghost-roster>\n{"id":"aibert-github","recall":"发 PR 用 /pr 与 pr_card"}\n</ghost-roster>');
     const skills = vi.fn(async () => [
       { name: 'pr', description: 'Carry a GitHub pull request from start to merge.', path: '/skills/pr/SKILL.md' },
     ]);
@@ -5300,7 +5300,7 @@ describe('AcpSession durable briefing recovery across compaction and cold resume
 
   it('recovers durable briefing across cold resume only when compacted, leaving uncompacted resumes untouched', async () => {
     const wm = makeWatermarkStore();
-    const roster = vi.fn(() => '<ghost-roster>\n{"id":"cindy-github"}\n</ghost-roster>');
+    const roster = vi.fn(() => '<ghost-roster>\n{"id":"aibert-github"}\n</ghost-roster>');
     const skills = vi.fn(async () => [{ name: 'pr', description: 'PR workflow', path: '/skills/pr/SKILL.md' }]);
     const makeEngine = (agent: FakeAgent) => new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },

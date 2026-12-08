@@ -2190,7 +2190,7 @@ function getCindyGhostsMcpDeps(
       const visible = classifyGhostVisibility(target.id, workingDir, ghostVisibilityDeps,
         target.kind === 'plugin' ? target.namespace : undefined);
       if (!visible.ok) return visibilityFailure(visible, getGhostManager().list(), target.id, target.namespace);
-      if (target.id === 'cindy-github' && connectGhostGithubAccount) {
+      if (target.id === 'aibert-github' && visible.ghost.namespace === null && connectGhostGithubAccount) {
         const result = await connectGhostGithubAccount({ sessionId, signal,
           ...(target.reauthorize ? { reauthorize: true } : {}),
           assertCurrent: () => {

@@ -431,7 +431,7 @@ describe('desktop MCP approval policy', () => {
       expect(getDesktopMcpToolApprovalPolicy({ serverName })).toBe('auto-approve');
     }
 
-    // gitlab_lizi 已于 2026-07-14 退役(迁入内置意识 cindy-gitlab):
+    // gitlab_lizi 已于 2026-07-14 退役(迁入内置意识 aibert-gitlab):
     // `<平台>_lizi` 显式白名单清空后,该名字回落到默认 prompt,不再自动放行。
     expect(getDesktopMcpToolApprovalPolicy({ serverName: 'gitlab_lizi' })).toBe('prompt');
     expect(getDesktopMcpToolApprovalPolicy({ serverName: 'aibert_ssh' })).toBe('prompt');

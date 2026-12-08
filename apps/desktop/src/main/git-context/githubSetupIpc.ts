@@ -25,11 +25,11 @@ import type { GithubConnectionState } from '../../shared/githubSetup.js';
 export const GITHUB_SETUP_OPEN_CHANNEL = 'git-context:github-setup:open';
 
 const cindyGithubRootInstance = () => pluginInstallStoragePart(
-  pluginNewInstallRelId(createPluginLogicalIdentity(null, 'cindy-github')),
+  pluginNewInstallRelId(createPluginLogicalIdentity(null, 'aibert-github')),
 );
 
 function readGithubPluginToken(): string | null {
-  return readGhostSecret(cindyGithubRootInstance(), 'github_pat') ?? readGhostSecret('cindy-github', 'github_pat');
+  return readGhostSecret(cindyGithubRootInstance(), 'github_pat') ?? readGhostSecret('aibert-github', 'github_pat');
 }
 
 /** Host-only credential for actions the user invokes with their local GitHub sign-in. */
@@ -132,7 +132,7 @@ export function registerGithubSetupIpc(invalidateStatuses: () => void): void {
     },
     fetch: outboundFetch,
   });
-  const unsubscribes = ['cindy-github', cindyGithubRootInstance()].map(id => getGhostSetupChangeBus().subscribe(id, (event) => {
+  const unsubscribes = ['aibert-github', cindyGithubRootInstance()].map(id => getGhostSetupChangeBus().subscribe(id, (event) => {
     if (event.source === 'secret') changed();
   }));
   const githubApp = async (action: 'status' | 'connect' | 'disconnect' | 'install') => {

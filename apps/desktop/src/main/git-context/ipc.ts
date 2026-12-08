@@ -377,7 +377,7 @@ export function registerGitContextIpc(deps?: { readGitlabPluginToken?: (host: st
       githubTransport.invalidate();
     }),
   );
-  const gitlabId = 'cindy-gitlab';
+  const gitlabId = 'aibert-gitlab';
   const namespacedId = pluginInstallStoragePart(pluginNewInstallRelId(createPluginLogicalIdentity(null, gitlabId)));
   for (const id of new Set([gitlabId, namespacedId])) {
     gitlabSetupSubscriptions.push(getGhostSetupChangeBus().subscribe(id, event => {

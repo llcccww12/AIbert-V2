@@ -17,7 +17,7 @@ function stubApi() {
   const api = {
     ghosts: {
       getRemoteCard: vi.fn(async (_device: string, _session: string, callId: string) => ({
-        card: { ghostId: 'cindy-github', html: `<p>${callId}</p>`, height: 120, revision: `rev-${callId}`, externalLinks: false },
+        card: { ghostId: 'aibert-github', html: `<p>${callId}</p>`, height: 120, revision: `rev-${callId}`, externalLinks: false },
       })),
       dispatchCardAction: vi.fn(async () => ({ ok: true })),
     },
@@ -113,7 +113,7 @@ describe('remote plugin cards', () => {
       payload: { collectionId: 'plugin-results', resourceRefs: [{ collectionId: 'plugin-results', kind: 'card', id: JSON.stringify(['session', callId]) }] } });
     notice();
     notice();
-    resolve({ card: { ghostId: 'cindy-github', html: '<p>old</p>', height: 120, revision: 'old', externalLinks: false } } as never);
+    resolve({ card: { ghostId: 'aibert-github', html: '<p>old</p>', height: 120, revision: 'old', externalLinks: false } } as never);
     await flush();
     expect(api.ghosts.getRemoteCard).toHaveBeenCalledTimes(2);
     expect(getGhostCardEntry('call')).toMatchObject({ html: '<p>call</p>', remote: { revision: 'rev-call' } });

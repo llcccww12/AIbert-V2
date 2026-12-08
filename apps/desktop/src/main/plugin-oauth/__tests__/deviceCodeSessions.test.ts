@@ -6,7 +6,7 @@ import { PLUGIN_OAUTH_DEVICE_CODE_CHANNEL } from '../../../shared/pluginOauthDev
 
 const target = {
   deviceId: 'device-a',
-  ghostId: 'cindy-github',
+  ghostId: 'aibert-github',
   requestId: 'card-a',
   actionId: 'connect',
 };
@@ -92,7 +92,7 @@ it('returns only the display projection and supports repeated copy and exact reo
 });
 
 it('keeps long enterprise instance ids bound to the device-code display lease', async () => {
-  const instance = { ...target, ghostId: '_ns__' + 'a'.repeat(128) + '__cindy-github' };
+  const instance = { ...target, ghostId: '_ns__' + 'a'.repeat(128) + '__aibert-github' };
   const context = setup(instance);
   expect(await context.read()).toMatchObject({ phase: 'ready' });
   await context.registry.handle(scope, { ...instance, operation: 'copy' });

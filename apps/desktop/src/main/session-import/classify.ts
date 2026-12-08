@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
 import { normalizeWorkingDirForGrouping } from '../../shared/workingDir.js';
 import type { HiddenCategory } from './types.js';
@@ -75,14 +76,17 @@ function isInside(child: string, parent: string, platform: NodeJS.Platform): boo
   return c === p || c.startsWith(`${p}/`);
 }
 
-/** 工作目录在任何 Cindy 数据目录（正式版、测试版、隔离档案）下。 */
+/** 工作目录在 AIbert 数据目录（正式版、测试版、隔离档案）下。 */
 export function isCindyAppDataPath(cwd: string, env: ClassifyEnv): boolean {
   if (env.dialogueRoots.some((root) => isInside(cwd, root, env.platform))) return true;
   if (!env.appDataDir) return false;
   if (!isInside(cwd, env.appDataDir, env.platform)) return false;
   const rel = key(cwd, env.platform).slice(key(env.appDataDir, env.platform).replace(/\/+$/, '').length + 1);
   const top = rel.split('/')[0] ?? '';
-  return top.startsWith('cindy') || top.startsWith('xdt');
+  return Object.values(BRAND_IDENTITY.userDataDirNameByRegion).some((dir) => {
+    const name = key(dir, env.platform);
+    return top === name || top === `${name}-dev2` || top.startsWith(`${name}-dev2-`);
+  });
 }
 
 export function isTempPath(cwd: string, env: ClassifyEnv): boolean {

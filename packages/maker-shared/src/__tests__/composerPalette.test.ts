@@ -224,23 +224,23 @@ describe('shared composer palette model', () => {
   });
 
   it('projects Claude Code managed Skill namespaces to the human slash label', () => {
-    const wire = '/cindy-plugin-cindy-github:pr 跟进';
-    const range = [{ start: 0, end: '/cindy-plugin-cindy-github:pr'.length }];
+    const wire = '/cindy-plugin-aibert-github:pr 跟进';
+    const range = [{ start: 0, end: '/cindy-plugin-aibert-github:pr'.length }];
     expect(projectSlashCommandsInText(wire, range)).toBe('/pr 跟进');
     expect(slashCommandDisplayLabel('/cindy:learn')).toBe('/learn');
-    expect(slashCommandDisplayLabel('/cindy-plugin-cindy-github:')).toBe('/cindy-plugin-cindy-github:');
+    expect(slashCommandDisplayLabel('/cindy-plugin-aibert-github:')).toBe('/cindy-plugin-aibert-github:');
     expect(restoreSlashCommandRuntimeAlias(wire, '/pr 再看看', range)).toBe(
-      '/cindy-plugin-cindy-github:pr 再看看',
+      '/cindy-plugin-aibert-github:pr 再看看',
     );
-    const plugin = { name: 'pr', runtimeCommandName: 'cindy-plugin-cindy-github:pr' };
-    expect(slashCommandRuntimePrefixLength('/cindy-plugin-cindy-github:pr', plugin)).toBe(
-      'cindy-plugin-cindy-github:'.length,
+    const plugin = { name: 'pr', runtimeCommandName: 'cindy-plugin-aibert-github:pr' };
+    expect(slashCommandRuntimePrefixLength('/cindy-plugin-aibert-github:pr', plugin)).toBe(
+      'cindy-plugin-aibert-github:'.length,
     );
     // Same-named Skills are listed by their namespaced name; keep it visible.
     expect(
-      slashCommandRuntimePrefixLength('/cindy-plugin-cindy-github:pr', {
-        name: 'cindy-plugin-cindy-github:pr',
-        runtimeCommandName: 'cindy-plugin-cindy-github:pr',
+      slashCommandRuntimePrefixLength('/cindy-plugin-aibert-github:pr', {
+        name: 'cindy-plugin-aibert-github:pr',
+        runtimeCommandName: 'cindy-plugin-aibert-github:pr',
       }),
     ).toBe(0);
   });

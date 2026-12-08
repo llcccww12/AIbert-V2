@@ -37,11 +37,15 @@ func TestPublishReviewedArchive(t *testing.T) {
 		t.Fatal(err)
 	}
 	router.Mount("/api/admin/v1", admin)
-	request := func(content []byte, digest, endpoint, role, requestOrigin string, status int) *httptest.ResponseRecorder {
+	request := func(content []byte, digest, endpoint, role, requestOrigin string, status int, filenameOverride ...string) *httptest.ResponseRecorder {
 		t.Helper()
 		var body bytes.Buffer
 		fields := multipart.NewWriter(&body)
-		file, err := fields.CreateFormFile("package", "reviewed.aibert")
+		filename := "reviewed.aibert"
+		if len(filenameOverride) > 0 {
+			filename = filenameOverride[0]
+		}
+		file, err := fields.CreateFormFile("package", filename)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -101,6 +105,7 @@ func TestPublishReviewedArchive(t *testing.T) {
 	request(content, digest, "", "member", origin, http.StatusForbidden)
 	request(content, digest, "", "admin", "https://other.example", http.StatusForbidden)
 	request([]byte("not an archive"), "", "/preview", "admin", origin, http.StatusBadRequest)
+	request(content, "", "/preview", "admin", origin, http.StatusBadRequest, "reviewed.cindy")
 	preview := request(content, "", "/preview", "admin", origin, http.StatusOK)
 	var reviewed struct {
 		GhostID, Name, Author, Description, Version, ReleaseNotes, SHA256 string

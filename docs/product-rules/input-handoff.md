@@ -218,7 +218,7 @@ Windows 暂不支持 askpass。
 ### 5.1 GitHub 已有连接时，先把可用路径交还给 Agent
 
 本地任务通过 HTTPS 访问 `github.com` 遇到认证提示时，askpass 在弹卡前检查当前任务可见的
-`cindy-github`。只有实例唯一、已批准并启用、当前目录未停用、官方信任与 setup 状态合格，且宿主用
+`aibert-github`。只有实例唯一、已批准并启用、当前目录未停用、官方信任与 setup 状态合格，且宿主用
 该实例已有的凭据成功检查 GitHub 连接，才返回 `CINDY_AUTH_ALTERNATIVE_AVAILABLE`，本次 Git
 命令失败退出，Agent 得到明确的 `ghost_info` 路径后重新选择插件支持的操作；不弹凭据卡。
 

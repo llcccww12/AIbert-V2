@@ -119,7 +119,7 @@ describe('PluginMarketApi 默认 fetcher 的日志隐私', () => {
     // 2026-08-06 review：plugin 的 path 带用户装的插件 ID,4xx/5xx 日志不得外泄它。
     serverApi.serverApiFetch.mockReset();
     serverApi.serverApiFetch.mockRejectedValueOnce(new Error('nope'));
-    await expect(new PluginMarketApi().detail('cindy-github')).rejects.toBeTruthy();
+    await expect(new PluginMarketApi().detail('aibert-github')).rejects.toBeTruthy();
     const opts = serverApi.serverApiFetch.mock.calls[0]?.[1] ?? {};
     expect(opts.redactErrorDetails).toBe(true);
     expect(opts.logLabel).toBe('/api/plugins');

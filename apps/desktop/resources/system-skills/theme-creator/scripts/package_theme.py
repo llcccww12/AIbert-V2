@@ -78,7 +78,7 @@ def main() -> int:
     parser.add_argument("output", type=Path, help="New .aibert output file; existing files are never overwritten.")
     args = parser.parse_args()
     try:
-        if args.output.suffix.lower() not in {".aibert", ".cindy"}:
+        if args.output.suffix.lower() != ".aibert":
             raise ValueError("Output must have the .aibert suffix.")
         content = build_package(args.root)
         with args.output.open("xb") as target:

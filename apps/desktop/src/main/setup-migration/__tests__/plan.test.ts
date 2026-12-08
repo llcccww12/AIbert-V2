@@ -12,10 +12,10 @@ describe('buildSetupPlan', () => {
             plugin({ ghostId: 'gmail', setupReady: true }),
             plugin({ ghostId: 'gone' }),
             plugin({ ghostId: 'local-tool', pluginId: null, source: 'manual' }),
-            plugin({ ghostId: 'cindy-github', pluginId: null, source: 'builtin', enabled: true }),
+            plugin({ ghostId: 'aibert-github', pluginId: null, source: 'builtin', enabled: true }),
           ],
         }),
-        ghosts: [{ ghostId: 'cindy-github', namespace: null, instanceKey: '_root__aibert-github', enabled: true, builtin: true }],
+        ghosts: [{ ghostId: 'aibert-github', namespace: null, instanceKey: '_root__aibert-github', enabled: true, builtin: true }],
         catalog: new Map([
           ['plg_gmail', { pluginId: 'plg_gmail', releaseId: 'r2', version: '2.0.0', consent: installFacts('gmail') }],
         ]),
@@ -25,7 +25,7 @@ describe('buildSetupPlan', () => {
       ['gmail', 'ready', null],
       ['gone', 'unavailable', 'not-in-catalog'],
       ['local-tool', 'unavailable', 'local-only'],
-      ['cindy-github', 'present', null],
+      ['aibert-github', 'present', null],
     ]);
     const gmail = plan.plugins[0];
     expect(gmail.consent?.ghostId).toBe('gmail');

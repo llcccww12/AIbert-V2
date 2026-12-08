@@ -292,7 +292,7 @@ describe('plugin runner local plugin-engine (ACP) admission', () => {
       broadcastSessionCreated: vi.fn(),
     });
     const request = {
-      ghostId: 'cindy-github',
+      ghostId: 'aibert-github',
       ghostVersion: '1.5.37',
       sourceSessionId: 'acp-task',
       mode: 'continue' as const,
@@ -311,7 +311,7 @@ describe('plugin runner local plugin-engine (ACP) admission', () => {
     });
     expect(f.admitBuiltinSession).not.toHaveBeenCalled();
     expect(f.send).toHaveBeenCalledExactlyOnceWith({
-      sourcePlugin: { pluginId: 'cindy-github', name: 'GitHub' },
+      sourcePlugin: { pluginId: 'aibert-github', name: 'GitHub' },
       targetSessionId: 'acp-task',
       message: f.request.prompt,
       persistedContent: f.request.persistedContent,
@@ -330,7 +330,7 @@ describe('plugin runner local plugin-engine (ACP) admission', () => {
     });
     expect(f.admitBuiltinSession).not.toHaveBeenCalled();
     expect(f.send).toHaveBeenCalledExactlyOnceWith({
-      sourcePlugin: { pluginId: 'cindy-github', name: 'GitHub' },
+      sourcePlugin: { pluginId: 'aibert-github', name: 'GitHub' },
       dispatcherSessionId: 'acp-task',
       message: f.request.prompt,
       persistedContent: f.request.persistedContent,

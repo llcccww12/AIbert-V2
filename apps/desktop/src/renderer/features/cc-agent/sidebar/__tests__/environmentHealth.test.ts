@@ -283,7 +283,7 @@ describe('buildEnvironmentHealthAlerts', () => {
           failureKind: 'precheck',
           preRunBlocked: true,
           firedAt: 500,
-          missingPlugin: { ghostId: 'cindy-github', name: 'GitHub', installed: false },
+          missingPlugin: { ghostId: 'aibert-github', name: 'GitHub', installed: false },
         },
       ],
     });

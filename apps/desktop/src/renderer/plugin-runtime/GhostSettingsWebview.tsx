@@ -266,7 +266,7 @@ function SettingsWebviewBody({
       const prepareResponsiveLayout = webview
         .executeJavaScript(RESPONSIVE_STYLE_SCRIPT)
         .then(() => {
-          if (!hostAccount || manifest.id !== 'cindy-github') return;
+          if (!hostAccount || manifest.id !== 'aibert-github') return;
           // Compatibility with the official 1.2.7 settings page: the host owns
           // account status and disclosure; keep the plugin's write-only PAT form.
           return webview.executeJavaScript(`(() => {

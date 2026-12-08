@@ -88,7 +88,7 @@ it.each(['darwin', 'win32', 'linux'].flatMap(platform => [false, true].map(alrea
   }
   render(<MemoryRouter><ChatInviteHost /></MemoryRouter>);
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
-  expect(previewInvite).toHaveBeenCalledExactlyOnceWith({ link: `cindy://chat-invite/${token}` });
+  expect(previewInvite).toHaveBeenCalledExactlyOnceWith({ link: `aibert://chat-invite/${token}` });
   expect(acceptInvite).not.toHaveBeenCalled();
   expect(takePendingDeepLink()).toBeNull();
   // Malformed events must not be forwarded by preload.

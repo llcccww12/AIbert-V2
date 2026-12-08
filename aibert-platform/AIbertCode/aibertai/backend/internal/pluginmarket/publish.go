@@ -66,7 +66,7 @@ func (m *market) adminPackage(w http.ResponseWriter, r *http.Request, publish bo
 		marketError(w, r, http.StatusRequestEntityTooLarge, "PLUGIN_PACKAGE_TOO_LARGE")
 		return
 	}
-	if extension := strings.ToLower(path.Ext(header.Filename)); extension != ".aibert" && extension != ".cindy" {
+	if !strings.EqualFold(path.Ext(header.Filename), ".aibert") {
 		marketError(w, r, http.StatusBadRequest, "PLUGIN_PACKAGE_INVALID")
 		return
 	}

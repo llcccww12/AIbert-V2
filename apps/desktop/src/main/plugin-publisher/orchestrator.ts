@@ -1,4 +1,4 @@
-import { isProductPackagePath } from '../../shared/fileTypes';
+import { AIBERT_PACKAGE_EXT, isProductPackagePath } from '../../shared/fileTypes';
 /**
  * Member-upload transfer table + orchestration.
  *
@@ -336,7 +336,7 @@ export class PluginPublisherOrchestrator {
     let pendingConfirmationHeld = false;
     try {
       if (!isPathSafeForPublish(record.filePath)) {
-        this.fail(record, 'INVALID_PARAMS', '只能发布 .cindy 插件包');
+        this.fail(record, 'INVALID_PARAMS', `只能发布 ${AIBERT_PACKAGE_EXT} 插件包`);
         return;
       }
       const identity = await this.deps.identity();

@@ -1,3 +1,4 @@
+import { AIBERT_PACKAGE_EXT, isProductPackagePath } from '../../../shared/fileTypes.js';
 import { createHash } from 'node:crypto';
 import { createGhostProductionCallbacks } from './ghostProductionCallbacksFixture.js';
 import { describe, expect, it, vi } from 'vitest';
@@ -217,6 +218,7 @@ function harness(
     },
   );
   const callbacks = productionCallbacks({
+    AIBERT_PACKAGE_EXT, isProductPackagePath,
     manager,
     assertTrustedAppRendererEvent: vi.fn(),
     captureGhostMutationOwner: () => ({ ...session }),
@@ -333,6 +335,12 @@ describe('local file recovery and source gates through production IPC callbacks'
   // Unit, plugin uninstall recovery. The update IPC can encounter a retained
   // package before the manager's install path. One startup-pending instance
   // must surface the same error and leave the existing runtime undisturbed.
+  // Unit regression: invoke the real inspection callback with an old-suffix path.
+  it('rejects a .cindy file before inspecting the local archive', async () => {
+    await expect(harness().callbacks['ghosts:inspect']({}, '/local.cindy'))
+      .rejects.toMatchObject({ code: 'INVALID_PARAMS' });
+  });
+
   it('blocks a file update while the selected instance is awaiting startup cleanup', async () => {
     const target = harness({ approval: 'invalid' });
     target.manager.startupUninstallRejection.mockReturnValue({
@@ -340,7 +348,7 @@ describe('local file recovery and source gates through production IPC callbacks'
       reason: 'Fixture awaiting startup cleanup',
     });
     await expect(
-      target.callbacks['ghosts:update']({}, '/local.cindy', target.updateOptions),
+      target.callbacks['ghosts:update']({}, '/local.aibert', target.updateOptions),
     ).rejects.toMatchObject({ code: 'GHOST_REINSTALL_STARTUP_CLEANUP_PENDING' });
     expect(target.manager.startupUninstallRejection).toHaveBeenCalledWith(installedGhostPhysicalRelId(target.ghost));
     expect(target.runtime.stop).not.toHaveBeenCalled();
@@ -352,10 +360,10 @@ describe('local file recovery and source gates through production IPC callbacks'
     async (approval) => {
       const target = harness({ approval });
       await expect(
-        target.callbacks['ghosts:update']({}, '/local.cindy', target.updateOptions),
+        target.callbacks['ghosts:update']({}, '/local.aibert', target.updateOptions),
       ).resolves.toMatchObject({ ghost: { approval: { state: 'approved' } } });
       expect(target.manager.update).toHaveBeenCalledWith(
-        '/local.cindy',
+        '/local.aibert',
         expect.objectContaining({ sourceStateArchiveId: '_ns__cindy-archive-test__filo-local' }),
       );
       // The operation lease, plus the short owner recheck taken after the browser bridge drains.
@@ -365,10 +373,10 @@ describe('local file recovery and source gates through production IPC callbacks'
   it('treats missing approved receipt as source replacement, not inherited approval', async () => {
     const target = harness({ missingReceipt: true });
     await expect(
-      target.callbacks['ghosts:update']({}, '/local.cindy', target.updateOptions),
+      target.callbacks['ghosts:update']({}, '/local.aibert', target.updateOptions),
     ).resolves.toBeTruthy();
     expect(target.manager.update).toHaveBeenCalledWith(
-      '/local.cindy',
+      '/local.aibert',
       expect.objectContaining({ sourceStateArchiveId: '_ns__cindy-archive-test__filo-local' }),
     );
   });
@@ -377,7 +385,7 @@ describe('local file recovery and source gates through production IPC callbacks'
     async (approval) => {
       const target = harness({ approval, broker: true });
       await expect(
-        target.callbacks['ghosts:update']({}, '/local.cindy', target.updateOptions),
+        target.callbacks['ghosts:update']({}, '/local.aibert', target.updateOptions),
       ).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
       expect(target.manager.update).not.toHaveBeenCalled();
       expect(target.runtime.stop).not.toHaveBeenCalled();
@@ -386,7 +394,7 @@ describe('local file recovery and source gates through production IPC callbacks'
   it('rejects a root Broker package even with an exact same-source legacy receipt', async () => {
     const target = harness({ broker: true });
     await expect(
-      target.callbacks['ghosts:inspect']({}, '/local.cindy', target.target),
+      target.callbacks['ghosts:inspect']({}, '/local.aibert', target.target),
     ).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
   });
   it('inspects a verified update signed by the previously pinned publisher', async () => {
@@ -394,7 +402,7 @@ describe('local file recovery and source gates through production IPC callbacks'
     target.receipts.get('filo-local')!.trust = signed;
     target.replacePackage({ trust: signed, packageSha256: 'b'.repeat(64) });
     await expect(
-      target.callbacks['ghosts:inspect']({}, '/local.cindy', target.target),
+      target.callbacks['ghosts:inspect']({}, '/local.aibert', target.target),
     ).resolves.toMatchObject({ packageSha256: 'b'.repeat(64) });
   });
   it.each([undefined, 'target'])(
@@ -403,21 +411,21 @@ describe('local file recovery and source gates through production IPC callbacks'
       const target = harness({ broker: true });
       target.replacePackage({ packageSha256: 'b'.repeat(64) });
       await expect(
-        target.callbacks['ghosts:inspect']({}, '/local.cindy', context ? target.target : undefined),
+        target.callbacks['ghosts:inspect']({}, '/local.aibert', context ? target.target : undefined),
       ).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
     },
   );
   it('does not silently replace a mismatched inspect receiver', async () => {
     const target = harness();
     await expect(
-      target.callbacks['ghosts:inspect']({}, '/local.cindy', {
+      target.callbacks['ghosts:inspect']({}, '/local.aibert', {
         ...target.target,
         expectedInstalledApproval: 'approved:' + replacementRevision,
       }),
     ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
   });
   it('keeps old one-argument inspect working for an ordinary package', async () => {
-    await expect(harness().callbacks['ghosts:inspect']({}, '/local.cindy')).resolves.toMatchObject({
+    await expect(harness().callbacks['ghosts:inspect']({}, '/local.aibert')).resolves.toMatchObject({
       packageSha256,
     });
   });
@@ -475,7 +483,7 @@ describe('local file recovery and source gates through production IPC callbacks'
 
   it.each(['fsBusy', 'networkBusy'] as const)('rejects source replacement before stopping the runtime while %s is in flight', async (busy) => {
     const target = harness({ approval: 'invalid', [busy]: true });
-    await expect(target.callbacks['ghosts:update']({}, '/local.cindy', target.updateOptions))
+    await expect(target.callbacks['ghosts:update']({}, '/local.aibert', target.updateOptions))
       .rejects.toThrow('waiting for active work');
     expect(target.runtime.stop).not.toHaveBeenCalled();
     expect(target.manager.update).not.toHaveBeenCalled();
@@ -493,7 +501,7 @@ describe('local file recovery and source gates through production IPC callbacks'
   it('does not update an enterprise instance from a local file', async () => {
     const target = harness({ namespace: 'xd', approval: 'invalid' });
     target.addSameNameRoot();
-    await expect(target.callbacks['ghosts:update']({}, '/local.cindy', target.updateOptions))
+    await expect(target.callbacks['ghosts:update']({}, '/local.aibert', target.updateOptions))
       .rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
     expect(target.manager.update).not.toHaveBeenCalled();
     expect(target.runtime.stop).not.toHaveBeenCalled();
@@ -506,7 +514,7 @@ describe('local file recovery and source gates through production IPC callbacks'
     { expectedInstalledInstanceId: 'filo-local' },
   ])('rejects unbound inspect options %j', async (options) => {
     await expect(
-      harness({ broker: true }).callbacks['ghosts:inspect']({}, '/local.cindy', options),
+      harness({ broker: true }).callbacks['ghosts:inspect']({}, '/local.aibert', options),
     ).rejects.toMatchObject({ code: 'INVALID_PARAMS' });
   });
 
@@ -519,7 +527,7 @@ describe('local file recovery and source gates through production IPC callbacks'
       return result;
     });
     await expect(
-      target.callbacks['ghosts:inspect']({}, '/local.cindy', target.target),
+      target.callbacks['ghosts:inspect']({}, '/local.aibert', target.target),
     ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
   });
 

@@ -565,9 +565,9 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
     // oauth-broker 的 slack provider;老账号由 slackAccountsMigration 无感搬入)。
     // lizi_jira / lizi_confluence 已于 2026-07-14 退役(迁入内置意识 xd-atlassian,
     // 授权走 XDT server broker;历史附件的 xdt-image 冻结读取见 imageCacheStore)。
-    // lizi_github 已于 2026-07-14 退役(迁入内置意识 cindy-github;老 PAT 由
+    // lizi_github 已于 2026-07-14 退役(迁入内置意识 aibert-github;老 PAT 由
     // githubAccountsMigration 无感搬进意识保险库)。
-    // lizi_gitlab 已于 2026-07-14 退役(迁入内置意识 cindy-gitlab;老 PAT +
+    // lizi_gitlab 已于 2026-07-14 退役(迁入内置意识 aibert-gitlab;老 PAT +
     // 实例地址由 gitlabAccountsMigration 无感搬进意识多连接声明)。
     feishuBot: {
       // 轮次内直通工具的作用域: 逐轮租约(im/shared/channelToolScope.ts), 不来自模型参数;

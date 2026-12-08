@@ -67,7 +67,7 @@ beforeEach(() => {
 afterEach(() => mocks.disposers.splice(0).forEach(dispose => dispose()));
 
 describe('GitHub setup IPC boundary', () => {
-  it.each(['cindy-github', '_root__cindy-github'])(
+  it.each(['aibert-github', '_root__aibert-github'])(
     'verifies the PAT and refreshes connected windows for %s', async (instanceId) => {
       const invalidate = vi.fn();
       vi.mocked(readGhostSecret).mockImplementation((id) => id === instanceId ? 'synthetic-pat' : null);
@@ -90,7 +90,7 @@ describe('GitHub setup IPC boundary', () => {
     expect(await readGithubConnection()).toMatchObject({ status: 'connected', source: 'token' });
   });
   it('does not verify or subscribe to a same-name enterprise credential', async () => {
-    const instanceId = '_ns__acme__cindy-github';
+    const instanceId = '_ns__acme__aibert-github';
     vi.mocked(readGhostSecret).mockImplementation((id) => id === instanceId ? 'synthetic-enterprise-pat' : null);
     registerGithubSetupIpc(vi.fn());
     const connection = mocks.handlers.get('git-context:github-setup:connection')!;
@@ -194,11 +194,11 @@ it('opens the GitHub sign-in in the focused window, then the main window', () =>
 // plugin's own secret, never the GitHub plugin's. Minimal input: a token only under the GitHub plugin (unit).
 it('reads only the requested plugin\'s fallback token when one is given', async () => {
   vi.mocked(readGhostSecret).mockImplementation(((id: string, key: string) =>
-    id === 'cindy-github' && key === 'github_pat' ? 'ghp_github_plugin' : null) as never);
+    id === 'aibert-github' && key === 'github_pat' ? 'ghp_github_plugin' : null) as never);
   expect(await readGithubConnection({ instanceId: 'other-plugin', key: 'token' })).toEqual({ status: 'missing' });
   expect(outboundFetch).not.toHaveBeenCalled();
   expect(readGhostSecret).toHaveBeenCalledWith('other-plugin', 'token');
-  expect(readGhostSecret).not.toHaveBeenCalledWith('cindy-github', 'github_pat');
+  expect(readGhostSecret).not.toHaveBeenCalledWith('aibert-github', 'github_pat');
 });
 
 // Unit / trusted local IPC. A legacy gh login cannot stand in for an App grant;

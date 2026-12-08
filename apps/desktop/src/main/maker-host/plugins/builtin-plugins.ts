@@ -47,9 +47,9 @@ const BUILTIN_META: BuiltinPluginMeta[] = [
   // xd-pages(登录邮箱派生凭证 + 目录过户上传),不再是 MCP 插件。
   // mivo 已于 2026-07-13 退役:13 工具整体迁入内置意识 xd-mivo(exchange
   // 二段式凭证 + 双路媒体落地),不再是 MCP 插件。
-  // github 已于 2026-07-14 退役:GitHub 能力整体迁入内置意识 cindy-github
+  // github 已于 2026-07-14 退役:GitHub 能力整体迁入内置意识 aibert-github
   // (老 PAT 由 githubAccountsMigration 无感搬账),不再是 MCP 插件。
-  // gitlab 已于 2026-07-14 退役:GitLab 能力整体迁入内置意识 cindy-gitlab
+  // gitlab 已于 2026-07-14 退役:GitLab 能力整体迁入内置意识 aibert-gitlab
   // (老 PAT + 实例地址由 gitlabAccountsMigration 无感搬账),不再是 MCP 插件。
   // slack 插件 2026-07-19 回归(aibert_slack): Slack 能力并轨 hook 通道 ——
   // slack-hook-server 以 bind v2 托管的 user token 调 Slack 官方 MCP,

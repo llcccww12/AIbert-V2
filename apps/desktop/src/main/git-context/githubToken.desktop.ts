@@ -12,13 +12,13 @@ import { createPluginLogicalIdentity, pluginInstallStoragePart, pluginNewInstall
 export async function readGithubTokenDetailed(): Promise<GhCliTokenReadResult> {
   const scope = activeOwnerScopeKey();
   const instance = pluginInstallStoragePart(
-    pluginNewInstallRelId(createPluginLogicalIdentity(null, 'cindy-github')),
+    pluginNewInstallRelId(createPluginLogicalIdentity(null, 'aibert-github')),
   );
   // A temporary App refresh failure falls through cleanly so callers batching GitHub
   // with other forges (PR/MR status) are not failed as a whole.
   const pluginToken =
     readGhostSecret(instance, 'github_pat') ??
-    readGhostSecret('cindy-github', 'github_pat') ??
+    readGhostSecret('aibert-github', 'github_pat') ??
     (await readGithubAppToken().catch(() => null));
   if (scope !== activeOwnerScopeKey()) return { ok: false, reason: 'gh-not-logged-in' };
   if (pluginToken && pluginToken.trim().length > 0) {

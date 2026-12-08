@@ -599,17 +599,17 @@ describe('GhostSummonCard(chip 形态)', () => {
 
   it('shows the installed GitHub identity for a legacy bare semantic call', () => {
     installedGhostsMock.mockReturnValue([
-      { manifest: { id: 'cindy-github', name: 'GitHub' }, dir: '/tmp/github', iconDataUrl: ROOT_ICON },
+      { manifest: { id: 'aibert-github', name: 'GitHub' }, dir: '/tmp/github', iconDataUrl: ROOT_ICON },
     ] as InstalledGhost[]);
     const messages = [
       { clientId: 'm1', role: 'user', content: 'help' },
       { clientId: 'call', role: 'tool_use', toolName: 'mcp__aibert__ghost_call',
-        toolInput: { ghost_id: 'cindy-github', tool: 'list_tools' } },
+        toolInput: { ghost_id: 'aibert-github', tool: 'list_tools' } },
     ] as ChatMessage[];
     const calls = collectGhostCallsByUserTurn(messages);
     const { container } = render(
       <GhostFulfillmentContext.Provider value={calls}>
-        <GhostSummonCard directive={{ kind: 'semantic', ghostIds: ['cindy-github'] }} messageClientId="m1" />
+        <GhostSummonCard directive={{ kind: 'semantic', ghostIds: ['aibert-github'] }} messageClientId="m1" />
       </GhostFulfillmentContext.Provider>,
     );
     expect(screen.getByText('GitHub')).toBeTruthy();

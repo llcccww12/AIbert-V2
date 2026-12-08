@@ -98,8 +98,8 @@ describe('concurrentInstanceScan stale PID proof & log deduplication', () => {
     expect(logged).toHaveLength(1);
 
     // Observing a real Cindy runtime revokes the stale proof immediately and allows a future reuse to log again.
-    const liveCindy = () => ({ startedAtMs: 5_000_000, command: '/Applications/Cindy.app/Contents/MacOS/Cindy' });
-    expect(await findConcurrentLiveInstancePids(makeDeps({ raw, readProcessIdentity: liveCindy }), userDataDir)).toEqual([4242]);
+    const liveAIbert = () => ({ startedAtMs: 5_000_000, command: '/Applications/AIbertDev.app/Contents/MacOS/AIbertDev' });
+    expect(await findConcurrentLiveInstancePids(makeDeps({ raw, readProcessIdentity: liveAIbert }), userDataDir)).toEqual([4242]);
     expect(hasFreshStaleProcessProof(proofKey)).toBe(false);
     expect(await findConcurrentLiveInstancePids(makeDeps({ raw, readProcessIdentity: nonCindy }), userDataDir)).toEqual([]);
     expect(logged).toHaveLength(2);
@@ -125,9 +125,9 @@ describe('concurrentInstanceScan stale PID proof & log deduplication', () => {
     expect(hasFreshStaleProcessProof(proofKey)).toBe(true);
     expect(logged).toHaveLength(1);
 
-    const liveCindy = () => ({ startedAtMs: 5_000_000, command: '/Applications/Cindy.app/Contents/MacOS/Cindy' });
+    const liveAIbert = () => ({ startedAtMs: 5_000_000, command: '/Applications/AIbertDev.app/Contents/MacOS/AIbertDev' });
     expect(await findConcurrentLiveInstancePids(
-      makeDeps({ lockTarget, lockMtimeMs, readProcessIdentity: liveCindy }),
+      makeDeps({ lockTarget, lockMtimeMs, readProcessIdentity: liveAIbert }),
       userDataDir,
     )).toEqual([4242]);
     expect(hasFreshStaleProcessProof(proofKey)).toBe(false);
@@ -188,9 +188,9 @@ describe('concurrentInstanceScan stale registry record cleanup', () => {
     expect(unlinked).toEqual([]);
 
     // PID 其实被新的 Cindy 运行时复用：是活实例,不删。
-    const liveCindy = () => ({ startedAtMs: 5_000_000, command: '/Applications/Cindy.app/Contents/MacOS/Cindy' });
+    const liveAIbert = () => ({ startedAtMs: 5_000_000, command: '/Applications/AIbertDev.app/Contents/MacOS/AIbertDev' });
     expect(await findConcurrentLiveInstancePids(
-      makeDeps({ raw, readProcessIdentity: liveCindy, unlink }),
+      makeDeps({ raw, readProcessIdentity: liveAIbert, unlink }),
       userDataDir,
     )).toEqual([4242]);
     expect(unlinked).toEqual([]);

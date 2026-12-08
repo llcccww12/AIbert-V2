@@ -13,14 +13,11 @@
 export const CINDY_MIME_TYPE = 'application/x-aibert-package';
 export const SHARE_MIME_TYPE = 'application/x-xd-cshare';
 
-/** 意识安装包扩展名(拖入 / 双击装入判定,统一小写比较)。 */
-export const CINDY_FILE_EXT = '.aibert';
 /** 会话分享文件扩展名(现行 .cshare + 旧 .xdtshare,内容格式相同)。 */
 export const SHARE_FILE_EXTS = ['.cshare', '.xdtshare'] as const;
 
-/** AIbert packages retain the existing ZIP format and accept the legacy suffix on input. */
+/** Extension for AIbert plugin and theme packages. */
 export const AIBERT_PACKAGE_EXT = '.aibert';
 export function isProductPackagePath(filePath: string): boolean {
-  const name = filePath.toLowerCase();
-  return name.endsWith(AIBERT_PACKAGE_EXT) || name.endsWith(CINDY_FILE_EXT);
+  return filePath.toLowerCase().endsWith(AIBERT_PACKAGE_EXT);
 }

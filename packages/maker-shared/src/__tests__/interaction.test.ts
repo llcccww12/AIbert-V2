@@ -346,9 +346,9 @@ describe('interaction shared model', () => {
       kind: 'permission',
       requestId: 'p-plugin',
       toolName: 'mcp:cindy:ghost_call',
-      input: { ghost_id: 'cindy-github', tool: 'call_tool', args: { name: 'get_user', args: { username: 'octo' } } },
+      input: { ghost_id: 'aibert-github', tool: 'call_tool', args: { name: 'get_user', args: { username: 'octo' } } },
     });
-    expect(plugin).toMatchObject({ title: '允许使用插件「cindy-github」？', code: 'get_user {"username":"octo"}', autoReviewReason: null });
+    expect(plugin).toMatchObject({ title: '允许使用插件「aibert-github」？', code: 'get_user {"username":"octo"}', autoReviewReason: null });
 
     expect(buildPermissionReviewPresentation({
       kind: 'permission',
@@ -381,7 +381,7 @@ describe('interaction shared model', () => {
       name: 'browser', args: JSON.stringify({ action: 'recipe', recipeId: 'post-reply' }),
     }).preview).toBe('recipe {"recipeId":"post-reply"}');
     expect(describePermissionAction('mcp:cindy:ghost_call', {
-      ghost_id: 'cindy-github', tool: 'call_tool', args: JSON.stringify({ name: 'get_user', args: JSON.stringify({ username: 'octo' }) }),
+      ghost_id: 'aibert-github', tool: 'call_tool', args: JSON.stringify({ name: 'get_user', args: JSON.stringify({ username: 'octo' }) }),
     }).preview).toBe('get_user {"username":"octo"}');
     expect(describePermissionAction('file_change', { changes: [
       { path: '/repo/a.ts', kind: { type: 'update', move_path: '/repo/b.ts' }, diff: '@@ -1 +1 @@' },

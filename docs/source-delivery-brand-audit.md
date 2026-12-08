@@ -34,14 +34,13 @@ JSON 报告列出旧名命中的文件与行号。扫描覆盖桌面和手机语
 
 | 保留标识 | 保留依据 | 实现入口 |
 | --- | --- | --- |
-| `.cindy`、`application/x-xd-cindy` | 旧插件包的导入和系统文件关联。新包使用 `.aibert`。 | [文件格式](../apps/desktop/src/shared/fileTypes.ts) |
 | `minCindyVersion`、现有插件 manifest 的 `cindy` 能力字段、插件消息的 `cindy.*` 与 `cindy/…` | 已发布插件和跨设备插件宿主的版本协商、授权和消息格式。 | [插件协议](../packages/plugin-protocol/src/manifest.ts) · [兼容规则](dev-rules/plugin-security-and-authoring.md) |
-| `cindy-ui`、`window.cindy`、`cindy-github`、`cindy-gitlab`、`cindy-notion` 等已发布插件依赖 ID | 已装插件和 Agent 包仍按这些 ID 调用组件、能力及已批准的依赖。 | [插件兼容规则](dev-rules/plugin-security-and-authoring.md) · [随包 Agent](../apps/desktop/resources/bot-packages/) |
+| `cindy-ui`、`window.cindy` 与原发行渠道的插件信任记录 | 既有插件运行时接口和批准记录仍保留各自的身份。新企业包使用 `aibert-github`、`aibert-gitlab`、`aibert-notion`、`aibert-mermaid`。 | [插件兼容规则](dev-rules/plugin-security-and-authoring.md) · [私有部署联调](../scripts/aibert-dev/README.md#四个企业插件的包与身份) |
 | `cindy://`、`cindy-media://`、`cindy-ghost://` | 本地数据及旧任务中已保存的地址。继续解析这些标识可以保留已有附件、头像、插件内容和会话链接。 | [桌面](../apps/desktop/src/main) · [共享协议](../packages/maker-shared/src) |
 | 历史邀请链接的 `app=cindy` 等应用标记 | 旧链接继续使用原有深链接路由，邀请页面统一显示 AIbert。 | [任务邀请](../packages/device-link-sharing/src/publicTaskPage.ts) · [供应商邀请](../packages/device-link-sharing/src/publicProviderPage.ts) |
 | `.cindy/`、`.cindy-worktrees/`、`.cindy-memory-migration-v1.json` | 定位旧安装留下的项目设置、工作树和记忆迁移回执。伙伴项目的新设置和记忆使用 `.aibert/`。 | [项目迁移](../apps/desktop/src/main/utils/legacyXdmakerMigration.ts) · [工作树路径](../packages/maker-shared/src/worktreePaths.ts) |
 | `cindy-host`、`cindy-host-login` | 存量自动化和运维脚本的旧命令入口。交付文档使用 `aibert-host`、`aibert-host-login`。 | [Host 命令入口](../apps/host/package.json) |
-| `CINDY_HOST_*`、`cindy-<owner>.db`、`cindy-host-runtime-<owner>.lock.db`、凭据存储的 `Cindy` 应用名 | 读取旧配置和已有账户数据库，与仍在运行的 Host 使用相同的互斥锁，定位旧版写入的系统凭据。新配置优先读取 `AIBERT_HOST_*`，新建数据库使用 `aibert-<owner>.db`。 | [运行环境](../apps/host/src/operator-env.mjs) · [数据目录](../apps/host/src/profile-path.mjs) · [运行锁](../apps/host/src/runtime-lock.ts) · [凭据存储](../apps/host/src/credentials/) |
+| `CINDY_HOST_*`、`cindy-<owner>.db`、`cindy-host-runtime-<owner>.lock.db` | 读取旧配置及账户数据库，与仍在运行的 Host 使用相同的互斥锁。新配置优先读取 `AIBERT_HOST_*`，新建数据库使用 `aibert-<owner>.db`。桌面与 Host 按当前 AIbert profile 身份访问系统凭据。 | [运行环境](../apps/host/src/operator-env.mjs) · [数据目录](../apps/host/src/profile-path.mjs) · [运行锁](../apps/host/src/runtime-lock.ts) · [凭据存储](../apps/host/src/credentials/) |
 | `EXPO_PUBLIC_CINDY_*` 已有的登录、诊断配置别名，及移动发布自动化使用的旧环境变量 | 兼容存量打包机的输入和发布流程。登录、Google、微信及诊断配置可以使用 `EXPO_PUBLIC_AIBERT_*`。 | [移动配置示例](../apps/mobile/.env.example) · [配置读取](../apps/mobile/src/config/env.ts) |
 | `CINDY_XAI_ACCESS_TOKEN` | 旧部署的环境变量别名。模型目录工具优先读取 `AIBERT_XAI_ACCESS_TOKEN`，目录基准通过 `--catalog FILE` 显式提供。 | [模型目录工具](../tools/model-catalog/sync-xai.mts) |
 | `x-cindy-*` 请求头、`cindy-host` 状态响应值、`cindySkillHubApiBaseUrl` 等既有字段 | 客户端、运行网关和 Host 使用的接口约定。私有地址由部署方填写。 | [跨端兼容规则](dev-rules/protocol-compatibility.md) · [端点格式](../packages/maker-shared/src/clientEndpointSchema.ts) |

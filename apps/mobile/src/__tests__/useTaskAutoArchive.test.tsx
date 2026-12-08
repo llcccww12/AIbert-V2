@@ -115,7 +115,7 @@ describe('auto-archive when leaving the phone task page', () => {
       { origin: { kind: 'scheduler', scheduleId: 'daily' } },
       { autoResume: true },
       { parentToolUseId: 'toolu_01abc' },
-      { sourcePlugin: { pluginId: 'cindy-github' } },
+      { sourcePlugin: { pluginId: 'aibert-github' } },
     ].entries()) {
       await render([...before, row(`internal-${i}`, meta)]);
       expect(taskAutoArchive.getState('s')).toBe('pending');

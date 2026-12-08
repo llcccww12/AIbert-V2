@@ -119,7 +119,8 @@ describe('PID reuse evidence', () => {
     }, 'win32')).toBe(true);
   });
 
-  it.each(['C:\\Programs\\Cindy\\Cindy.exe', 'C:\\tools\\electron.exe', 'C:\\nodejs\\node.exe'])
+  it.each(['C:\\Programs\\AIbert\\AIbert.exe', 'C:\\Programs\\AIbertDev\\AIbertDev.exe',
+    'C:\\tools\\electron.exe', 'C:\\nodejs\\node.exe'])
     ('keeps a possible replacement runtime protective even with a newer birth: %s', (executablePath) => {
       expect(isReusedDesktopInstancePid({ startedAtMs: 1 }, {
         startedAtMs: 100_000, executablePath,

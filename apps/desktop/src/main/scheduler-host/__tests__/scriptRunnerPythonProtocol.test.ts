@@ -116,15 +116,10 @@ function stubBroker(): ScriptCapabilityBroker {
 }
 
 describe.skipIf(!PYTHON)('script automation Python client', () => {
-  it('uses the Cindy protocol with a current host and keeps the legacy protocol with an older host', () => {
+  it('handshakes with the AIbert host protocol', () => {
     cpSync(path.join(PYTHON_CLIENT_DIR, 'protocol.py'), path.join(tmp, 'protocol.py'));
-    const {
-      CINDY_SCRIPT_PROTOCOL: _cindyProtocol,
-      XDT_MAKER_SCRIPT_PROTOCOL: _legacyProtocol,
-      ...baseEnv
-    } = process.env;
     const startFrame = `${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'start',
       context: {},
     })}\n`;
@@ -150,7 +145,7 @@ describe.skipIf(!PYTHON)('script automation Python client', () => {
         ],
         {
           cwd: tmp,
-          env: { ...baseEnv, ...env, PYTHONUTF8: '1' },
+          env: { ...process.env, ...env, PYTHONUTF8: '1' },
           stdio: ['ignore', 'pipe', 'pipe'],
           encoding: 'utf8',
           windowsHide: true,
@@ -158,7 +153,7 @@ describe.skipIf(!PYTHON)('script automation Python client', () => {
         },
       );
       const diagnostics = {
-        host: env.CINDY_SCRIPT_PROTOCOL ? 'current' : 'legacy',
+        host: 'aibert',
         executable: PYTHON!.executable,
         elapsedMs: Math.round(performance.now() - startedAt),
         status: probe.status,
@@ -181,12 +176,8 @@ describe.skipIf(!PYTHON)('script automation Python client', () => {
       return JSON.parse(probe.stdout.trim()) as Record<string, unknown>;
     };
 
-    expect(runClient({
-      CINDY_SCRIPT_PROTOCOL: '1',
-      XDT_MAKER_SCRIPT_PROTOCOL: '1',
-    })).toEqual({ protocol: 'aibert-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
-    expect(runClient({ XDT_MAKER_SCRIPT_PROTOCOL: '1' }))
-      .toEqual({ protocol: 'xdt-maker-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
+    expect(runClient({ AIBERT_SCRIPT_PROTOCOL: '1' }))
+      .toEqual({ protocol: 'aibert-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
   });
 
   it('demo.py completes a full run: granted capability succeeds, denied one degrades', async () => {

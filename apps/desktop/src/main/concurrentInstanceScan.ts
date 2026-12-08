@@ -6,6 +6,7 @@
 import path from 'node:path';
 
 import { createLogger } from './logger.js';
+import { hasDesktopRuntimeName } from './desktopProcessIdentity.js';
 import { readProcessIdentities, type ProcessIdentitySnapshot } from './processIdentity.js';
 
 /** The members of ownerNamespaceMigration's MigrationDeps that the scan reads. */
@@ -61,7 +62,7 @@ export function isMissing(error: unknown): boolean {
   return (error as NodeJS.ErrnoException).code === 'ENOENT';
 }
 
-function looksLikeCindyRuntime(command: string, rootDir?: string): boolean {
+function looksLikeDesktopRuntime(command: string, rootDir?: string): boolean {
   const normalizedCommand = command.replaceAll('\\', '/').toLowerCase();
   const normalizedRoot = rootDir?.replaceAll('\\', '/').toLowerCase();
   if (normalizedRoot && normalizedCommand.includes(normalizedRoot)) return true;
@@ -76,12 +77,7 @@ function looksLikeCindyRuntime(command: string, rootDir?: string): boolean {
     return true;
   }
 
-  return (
-    normalizedCommand.includes('/cindy.app/') ||
-    normalizedCommand.includes('/electron.app/') ||
-    /(^|[\s/])cindy(?:\.exe)?(?:\s|$)/.test(normalizedCommand) ||
-    /(^|[\s/])electron(?:\.exe)?(?:\s|$)/.test(normalizedCommand)
-  );
+  return hasDesktopRuntimeName(normalizedCommand);
 }
 
 export function readProcessIdentitySafely(
@@ -232,7 +228,7 @@ export function recordedPidMayStillBeLive(
     return true;
   }
   if (identity.startedAtMs <= recordedAtMs + PID_REUSE_TOLERANCE_MS) return true;
-  return looksLikeCindyRuntime(identity.command, rootDir);
+  return looksLikeDesktopRuntime(identity.command, rootDir);
 }
 
 /**

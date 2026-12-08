@@ -179,13 +179,13 @@ describe('GitLab through the GitLab plugin', () => {
   });
 
   it('round-trips a whole project, a single MR and a single issue, and leaves other combinations alone', () => {
-    const project = { plugin: 'cindy-gitlab', host: 'git.example.com', project: 'group/app', events: ['merge_request.merged'] };
+    const project = { plugin: 'aibert-gitlab', host: 'git.example.com', project: 'group/app', events: ['merge_request.merged'] };
     expect(gitlabPluginScopeFromSource([gitlabPluginSource(project)])).toEqual(project);
-    const mr = { plugin: 'cindy-gitlab', host: 'git.example.com', project: 'group/app', mr: 7, events: gitlabPluginMrChangeEvents('review') };
+    const mr = { plugin: 'aibert-gitlab', host: 'git.example.com', project: 'group/app', mr: 7, events: gitlabPluginMrChangeEvents('review') };
     const savedMr = gitlabPluginSource(mr);
     expect(gitlabPluginScopeFromSource([savedMr])).toEqual(mr);
     expect(gitlabPluginMrChangeFromEvents(savedMr.events)).toBe('review');
-    const issue = { plugin: 'local:cindy-gitlab', project: 'group/app', issue: 3, events: gitlabPluginIssueChangeEvents('comment') };
+    const issue = { plugin: 'local:aibert-gitlab', project: 'group/app', issue: 3, events: gitlabPluginIssueChangeEvents('comment') };
     const saved = gitlabPluginSource(issue);
     expect(saved.filters).toEqual([
       { field: 'project', operator: 'equals', value: 'group/app' },
@@ -196,12 +196,12 @@ describe('GitLab through the GitLab plugin', () => {
     expect(gitlabPluginIssueChangeFromEvents(saved.events)).toBe('comment');
     expect(gitlabPluginScopeFromSource([{ plugin: 'other-gitlab', filters: saved.filters }])).toBeNull();
     expect(gitlabPluginScopeFromSource([{ ...saved, filters: [...saved.filters, { field: 'fromSelf', operator: 'equals', value: 'false' }] }])).toBeNull();
-    expect(gitlabPluginScopeFromSource([{ plugin: 'cindy-gitlab', filters: [{ field: 'project', operator: 'contains', value: 'app' }] }])).toBeNull();
-    expect(gitlabPluginScopeFromSource([{ plugin: 'cindy-gitlab', filters: [
+    expect(gitlabPluginScopeFromSource([{ plugin: 'aibert-gitlab', filters: [{ field: 'project', operator: 'contains', value: 'app' }] }])).toBeNull();
+    expect(gitlabPluginScopeFromSource([{ plugin: 'aibert-gitlab', filters: [
       { field: 'project', operator: 'equals', value: 'group/app' }, { field: 'iid', operator: 'equals', value: '7' },
       { field: 'kind', operator: 'equals', value: 'pipeline' },
     ] }])).toBeNull();
-    expect(isGitlabPluginId('public/cindy-gitlab')).toBe(true);
+    expect(isGitlabPluginId('public/aibert-gitlab')).toBe(true);
     expect(isGitlabPluginId('_ns__local__aibert-gitlab')).toBe(true);
     expect(isGitlabPluginId('cindy-gitlab-fork')).toBe(false);
   });

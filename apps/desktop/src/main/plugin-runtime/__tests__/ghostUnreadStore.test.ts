@@ -16,7 +16,7 @@ describe('ghostUnreadStore · normalizeGhostUnreadEntries', () => {
   it('丢掉非法 id 与非法时刻,保留合法条目并按最新在前排序', () => {
     expect(
       normalizeGhostUnreadEntries({
-        'cindy-github': { summary: '2 条新 PR', at: 200 },
+        'aibert-github': { summary: '2 条新 PR', at: 200 },
         'bad id': { summary: 'x', at: 300 },
         'xd-mivo': { at: 100 },
         'no-time': { summary: 'x' },
@@ -24,7 +24,7 @@ describe('ghostUnreadStore · normalizeGhostUnreadEntries', () => {
         'nan-time': { at: Number.NaN },
       }),
     ).toEqual([
-      { ghostId: 'cindy-github', summary: '2 条新 PR', at: 200 },
+      { ghostId: 'aibert-github', summary: '2 条新 PR', at: 200 },
       { ghostId: 'xd-mivo', at: 100 },
     ]);
   });

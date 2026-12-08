@@ -4,7 +4,7 @@
  */
 export const builtinAuthorizationTargets: Readonly<Record<string, (url: URL) => boolean>> =
   Object.freeze({
-    'cindy-github': (url) =>
+    'aibert-github': (url) =>
       url.origin === 'https://github.com' &&
       url.pathname === '/login/device' &&
       !url.search &&

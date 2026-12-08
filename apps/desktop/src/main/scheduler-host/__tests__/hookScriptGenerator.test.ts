@@ -128,10 +128,10 @@ describe('hookScriptSlug / parseGeneratedScriptPath / buildHookCommand', () => {
   // 落库前换成插件技能的私有投影入口:名字跨版本不变,始终指向当前快照。
   it('stabilizeHookCommand 把插件技能的快照路径换成跨版本不变的投影入口', () => {
     const state = path.join(tmpdir(), 'owners', 'o1', 'ghost-install-state');
-    const snapshot = path.join(state, 'skill-snapshots', 'cindy-github', 'rev-1', 'skills', 'pr');
+    const snapshot = path.join(state, 'skill-snapshots', 'aibert-github', 'rev-1', 'skills', 'pr');
     const projection = path.join(state, 'agent-skills', 'skills', 'cindy-github--pr');
     const other = path.join(state, 'agent-skills', 'skills', 'x-manager--x-ops');
-    const claudeLink = path.join(tmpdir(), 'cindy-claude-skills-Q1', 'cindy-plugin-cindy-github', 'skills', 'pr');
+    const claudeLink = path.join(tmpdir(), 'cindy-claude-skills-Q1', 'cindy-plugin-aibert-github', 'skills', 'pr');
     const realpath = (p: string) => {
       if (p === claudeLink || p === projection) return snapshot;
       if (p === other) return path.join(state, 'skill-snapshots', 'x-manager', 'rev-9', 'skills', 'x-ops');
@@ -151,7 +151,7 @@ describe('hookScriptSlug / parseGeneratedScriptPath / buildHookCommand', () => {
       stabilizeManagedSkillLinks(`node "${path.join(snapshot, 'scripts', 'gate.mjs')}" x`, realpath, () => false, readdir),
     ).toBe(`node ${shellQuote(gate)} x`);
     // 没有投影入口指向它(插件已停用等):保留原路径,不猜测。
-    const stale = path.join(state, 'skill-snapshots', 'cindy-github', 'rev-0', 'skills', 'pr', 'scripts', 'gate.mjs');
+    const stale = path.join(state, 'skill-snapshots', 'aibert-github', 'rev-0', 'skills', 'pr', 'scripts', 'gate.mjs');
     expect(stabilizeManagedSkillLinks(`node "${stale}" x`, realpath, () => false, readdir)).toBe(`node "${stale}" x`);
 
     // 不带空格的 shell 运算符不并入路径。

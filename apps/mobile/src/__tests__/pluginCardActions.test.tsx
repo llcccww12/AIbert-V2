@@ -164,7 +164,7 @@ describe("rich plugin card hints", () => {
     unmount = () => act(() => root.unmount());
     await act(async () => root.render(createElement(PluginCardActions, {
       deviceId: 'device', sessionId: 's', callId: 'c', text: 'PR summary\nSettings\nModel',
-      data: { pluginId: 'cindy-github', revision: '1', items: [
+      data: { pluginId: 'aibert-github', revision: '1', items: [
         { id: 'prui:settings', label: 'Settings', disabled: false },
         { id: 'prset:follow', label: 'Auto follow', disabled: false, toggle: { on: false, title: 'Auto follow' } },
         { id: 'prset:modelTask', label: 'Follow task', disabled: false },
@@ -188,7 +188,7 @@ describe("rich plugin card hints", () => {
   it('answers a PR follow model request on the card that opened it', async () => {
     vi.useFakeTimers();
     const initial = { agentKind: 'codex', model: 'old-model', providerId: 'account', effort: 'high', fastMode: true };
-    const request = { requestId: 'pick', ghostId: 'cindy-github', ghostName: 'GitHub', initial, expiresAt: Date.now() + 90_000 };
+    const request = { requestId: 'pick', ghostId: 'aibert-github', ghostName: 'GitHub', initial, expiresAt: Date.now() + 90_000 };
     h.invoke.mockImplementation(async (_device, _channel, [action]) => {
       if (action.actionId === 'open-interaction') return { result: { pageId: 'pr-page' } };
       if (action.actionId === 'poll') return { result: { confirms: [], modelPickers: [request] } };
@@ -198,7 +198,7 @@ describe("rich plugin card hints", () => {
     const container = document.createElement('div'), root = createRoot(container);
     unmount = () => act(() => root.unmount());
     await act(async () => root.render(createElement(PluginCardActions, {
-      deviceId: 'device', sessionId: 's', callId: 'c', data: { pluginId: 'cindy-github', revision: '1',
+      deviceId: 'device', sessionId: 's', callId: 'c', data: { pluginId: 'aibert-github', revision: '1',
         items: [{ id: 'prset:modelPick', label: 'Change model', disabled: false }] },
     })));
     await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Change model"]')!.click());
@@ -227,7 +227,7 @@ describe("rich plugin card hints", () => {
     });
     const container = document.createElement('div'), root = createRoot(container);
     unmount = () => act(() => root.unmount());
-    const data = { pluginId: 'cindy-github', revision: '1', items: [
+    const data = { pluginId: 'aibert-github', revision: '1', items: [
       { id: 'pr:publish', label: 'Publish PR', disabled: false, primary: true },
       { id: 'pr:draft', label: 'Draft', disabled: false },
     ] };
@@ -265,7 +265,7 @@ describe("rich plugin card hints", () => {
     });
     const container = document.createElement('div'), root = createRoot(container);
     unmount = () => act(() => root.unmount());
-    const data = { pluginId: 'cindy-github', revision: '1', items: [
+    const data = { pluginId: 'aibert-github', revision: '1', items: [
       { id: 'prui:settings', label: 'Hide PR settings', disabled: false },
       { id: 'prset:archive', label: 'Archive', disabled: false, toggle: { on: true, title: 'Archive after merge' } },
       { id: 'prset:modelTask', label: 'Follow task', disabled: false },
@@ -296,7 +296,7 @@ describe("rich plugin card hints", () => {
     expect(container.textContent).not.toContain('Follow-up model');
   });
 
-  // Bug (2026-11-29): cindy-github 1.5.44–1.5.55 emitted prModelRow inline between header and footer
+  // Bug (2026-11-29): aibert-github 1.5.44–1.5.55 emitted prModelRow inline between header and footer
   // when settings were closed, leaking its heading above the branch line and spilling verbose
   // aria-label pills into the footer. Keep collapsed PR cards compact (hiding legacy inline model
   // rows until settings are opened) and format the settings-panel model picker concisely with or
@@ -310,9 +310,9 @@ describe("rich plugin card hints", () => {
     });
     const container = document.createElement('div'), root = createRoot(container);
     unmount = () => act(() => root.unmount());
-    // Older cindy-github (1.5.44–1.5.55) sending an inline follow-up model row while settings are closed.
+    // Older aibert-github (1.5.44–1.5.55) sending an inline follow-up model row while settings are closed.
     const legacyAsk = {
-      pluginId: 'cindy-github',
+      pluginId: 'aibert-github',
       revision: '1',
       items: [
         { id: 'prui:settings', label: 'PR 设置', disabled: false },
@@ -363,7 +363,7 @@ describe("rich plugin card hints", () => {
 
     // Opening PR settings shows clean segmented choices and two-tier model picker (older desktop without displayParts).
     const openSettingsBase = {
-      pluginId: 'cindy-github',
+      pluginId: 'aibert-github',
       revision: '3',
       items: [
         { id: 'prui:settings', label: '收起 PR 设置', disabled: false },
@@ -424,7 +424,7 @@ describe("rich plugin card hints", () => {
       deviceId: 'device', sessionId: 's', callId: 'c',
       text: '#559 feat: scope settings\nxindong/xdt · 已发布\nPR 设置',
       data: {
-        pluginId: 'cindy-github',
+        pluginId: 'aibert-github',
         revision: '1',
         prSettings: { title: 'PR 设置', lines: ['生效范围', '仅对 #559 生效，优先于 xindong/xdt',
           '这会影响所有任务。', '在自动化中管理现有调度。'] },
@@ -479,7 +479,7 @@ describe("rich plugin card hints", () => {
     unmount = () => { act(() => root.unmount()); disable(); offRequest(); };
     const card = (taskArchive?: { auto: boolean }) => act(async () => root.render(createElement(PluginCardActions, {
       deviceId: 'device', sessionId: 's-archive', callId: 'c', text: '#9 Fix login',
-      data: { pluginId: 'cindy-github', revision: '1', items: [], ...(taskArchive ? { taskArchive } : {}) } })));
+      data: { pluginId: 'aibert-github', revision: '1', items: [], ...(taskArchive ? { taskArchive } : {}) } })));
     await card({ auto: true });
     expect(container.textContent).toContain('plugins.taskArchive.pending');
     await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="plugins.taskArchive.now"]')!.click());
@@ -506,10 +506,10 @@ describe("rich plugin card hints", () => {
     const remount = createRoot(container);
     unmount = () => { act(() => remount.unmount()); disable(); offRequest(); };
     await act(async () => remount.render(createElement(PluginCardActions, { deviceId: 'device', sessionId: 's-archive', callId: 'c', text: '#9 Fix login',
-      data: { pluginId: 'cindy-github', revision: '1', items: [] } })));
+      data: { pluginId: 'aibert-github', revision: '1', items: [] } })));
     expect(taskAutoArchive.getState('s-archive')).toBe('inactive');
     await act(async () => remount.render(createElement(PluginCardActions, { deviceId: 'device', sessionId: 's-archive', callId: 'c', text: '#9 Fix login',
-      data: { pluginId: 'cindy-github', revision: '2', items: [], taskArchive: { auto: true } } })));
+      data: { pluginId: 'aibert-github', revision: '2', items: [], taskArchive: { auto: true } } })));
     expect(container.textContent).toContain('plugins.taskArchive.pending');
   });
 
@@ -522,7 +522,7 @@ describe("rich plugin card hints", () => {
     unmount = () => { act(() => root.unmount()); disable(); taskAutoArchive.setArmed('s-seen', 'c', false); };
     const card = () => act(async () => root.render(createElement(PluginCardActions, {
       deviceId: 'device', sessionId: 's-seen', callId: 'c', text: '#9 Fix login',
-      data: { pluginId: 'cindy-github', revision: '1', items: [], taskArchive: { auto: true } } })));
+      data: { pluginId: 'aibert-github', revision: '1', items: [], taskArchive: { auto: true } } })));
     h.noticeFrame = { y: 1200, height: 24 };
     await card();
     expect(container.textContent).toContain('plugins.taskArchive.pending');
@@ -537,7 +537,7 @@ describe("rich plugin card hints", () => {
     unmount = () => { act(() => again.unmount()); disable(); taskAutoArchive.setArmed('s-seen', 'c', false); };
     await act(async () => again.render(createElement(PluginCardActions, {
       deviceId: 'device', sessionId: 's-seen', callId: 'c', text: '#9 Fix login',
-      data: { pluginId: 'cindy-github', revision: '1', items: [], taskArchive: { auto: true } } })));
+      data: { pluginId: 'aibert-github', revision: '1', items: [], taskArchive: { auto: true } } })));
     expect(taskAutoArchive.takeSeen('s-seen')).toBe(true);
   });
 

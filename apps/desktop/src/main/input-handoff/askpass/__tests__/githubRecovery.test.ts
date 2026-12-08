@@ -11,9 +11,9 @@ const request: AuthRecoveryRequest = {
 };
 function harness() {
   const ghost = {
-    manifest: { schemaVersion: 3, id: 'cindy-github', name: 'GitHub', version: '1.0.0', kind: 'chip', entry: 'index.js',
+    manifest: { schemaVersion: 3, id: 'aibert-github', name: 'GitHub', version: '1.0.0', kind: 'chip', entry: 'index.js',
       tools: [{ name: 'list_tools' }, { name: 'call_tool' }] },
-    dir: '/tmp/cindy-github', namespace: null, enabled: true,
+    dir: '/tmp/aibert-github', namespace: null, enabled: true,
     trust: { level: 'cindy-official', publisherSigned: true, publisherVerified: true, reviewed: true },
     approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
   } as InstalledGhost;
@@ -36,7 +36,7 @@ function harness() {
 describe('GitHub authentication recovery', () => {
   it('lists connected instances without choosing a same-name installation', async () => {
     const h = harness();
-    h.state.plugins.push({ ...h.ghost, namespace: 'local', dir: '/tmp/_ns/local/cindy-github' });
+    h.state.plugins.push({ ...h.ghost, namespace: 'local', dir: '/tmp/_ns/local/aibert-github' });
     const result = await h.recover(request);
     expect(result).toContain('Available plugin instances:');
     expect(result).toContain('"namespace":null');
@@ -47,7 +47,7 @@ describe('GitHub authentication recovery', () => {
     const h = harness();
     const result = await h.recover(request);
     expect(result).toContain('CINDY_AUTH_ALTERNATIVE_AVAILABLE');
-    expect(result).toContain('ghost_info({"ghost_id":"cindy-github","namespace":null})');
+    expect(result).toContain('ghost_info({"ghost_id":"aibert-github","namespace":null})');
     expect(result).toContain('CINDY_INPUT_HANDOFF_PREFER_TERMINAL=1');
     expect(result).not.toContain('/project');
     expect(result).not.toContain('owner:1');

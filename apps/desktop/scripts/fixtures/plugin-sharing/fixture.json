@@ -1,7 +1,7 @@
 {
   "manifest": {
     "schemaVersion": 2,
-    "id": "cindy-mermaid",
+    "id": "aibert-mermaid",
     "name": "Mermaid",
     "description": "Cindy 内置的 Mermaid 绘图插件：把 Agent 编写的流程图、时序图、架构图等 Mermaid 源码做确定性规范化与常见语法修复，返回可直接渲染的 Mermaid Markdown。",
     "whenToUse": "需要用 Mermaid 绘制或修改流程图、时序图、架构图、状态图、类图、甘特图、ER 图等图表，或需要整理 Mermaid 源码时找我。",
@@ -19,7 +19,7 @@
     "slots": [
       "tool"
     ],
-    "command": "cindy-mermaid",
+    "command": "aibert-mermaid",
     "tools": [
       {
         "name": "prepare_mermaid",

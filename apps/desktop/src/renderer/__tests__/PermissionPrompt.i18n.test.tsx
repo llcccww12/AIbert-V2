@@ -97,14 +97,14 @@ describe('PermissionPrompt i18n', () => {
         permission={{
           requestId: 'permission-ask',
           toolName: 'mcp:aibert:ghost_call',
-          input: { ghost_id: 'cindy-github', tool: 'call_tool', args: { name: 'add_repo_collaborator', args: { username: 'octo' } } },
+          input: { ghost_id: 'aibert-github', tool: 'call_tool', args: { name: 'add_repo_collaborator', args: { username: 'octo' } } },
           autoReviewReason: '这会给 octo 开通仓库权限，你只让我查看协作者。',
         }}
         onRespond={vi.fn()}
       />,
     );
 
-    expect(screen.getByText('允许使用插件「cindy-github」？')).toBeTruthy();
+    expect(screen.getByText('允许使用插件「aibert-github」？')).toBeTruthy();
     expect(screen.getByText('自动审批需要你决定：这会给 octo 开通仓库权限，你只让我查看协作者。')).toBeTruthy();
     expect(screen.getByText('add_repo_collaborator {"username":"octo"}')).toBeTruthy();
   });

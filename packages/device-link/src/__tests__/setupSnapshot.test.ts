@@ -59,7 +59,7 @@ describe('setup snapshot protocol', () => {
       ...base,
       plugins: [
         {
-          ghostId: 'cindy-github',
+          ghostId: 'aibert-github',
           name: 'GitHub',
           version: '1.2.0',
           namespace: null,
@@ -80,7 +80,7 @@ describe('setup snapshot protocol', () => {
       unavailable: ['skills', 'secrets', 'skills'],
     });
     expect(parsed.plugins[0].hasUserSecrets).toBe(true);
-    expect(parsed.plugins.map((p) => p.ghostId)).toEqual(['cindy-github', 'local-ok']);
+    expect(parsed.plugins.map((p) => p.ghostId)).toEqual(['aibert-github', 'local-ok']);
     expect(parsed.plugins[0]).toMatchObject({ enabled: false, setupReady: true, namespace: null });
     expect(parsed.plugins[1]).toMatchObject({ namespace: 'xd', pluginId: null, setupReady: null });
     expect(parsed.skills).toEqual([

@@ -863,19 +863,19 @@ describe('serverApiFetch', () => {
       .mockResolvedValueOnce({
         ok: false,
         status: 404,
-        json: async () => ({ error: { code: 'X', message: 'plugin cindy-github not found' } }),
+        json: async () => ({ error: { code: 'X', message: 'plugin aibert-github not found' } }),
       })
-      .mockRejectedValueOnce(new Error('boom cindy-github'));
+      .mockRejectedValueOnce(new Error('boom aibert-github'));
 
     await expect(
-      serverApiFetch('/api/plugins/cindy-github/releases/rel-9/download', {
+      serverApiFetch('/api/plugins/aibert-github/releases/rel-9/download', {
         baseUrl: 'https://plugins.example.com',
         redactErrorDetails: true,
         logLabel: '/api/plugins',
       }),
     ).rejects.toBeTruthy();
     await expect(
-      serverApiFetch('/api/plugins/cindy-github', {
+      serverApiFetch('/api/plugins/aibert-github', {
         baseUrl: 'https://plugins.example.com',
         redactErrorDetails: true,
         logLabel: '/api/plugins',
@@ -886,7 +886,7 @@ describe('serverApiFetch', () => {
       error: mocks.logger.error.mock.calls,
       warn: mocks.logger.warn.mock.calls,
     });
-    expect(logged).not.toContain('cindy-github'); // 插件身份不进日志
+    expect(logged).not.toContain('aibert-github'); // 插件身份不进日志
     expect(logged).not.toContain('rel-9');
     expect(mocks.logger.warn).toHaveBeenCalledWith(
       'serverApiFetch.redacted_not_ok',

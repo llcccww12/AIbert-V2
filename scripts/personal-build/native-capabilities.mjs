@@ -49,17 +49,17 @@ function resolveNativeToolchain() {
 /** Finder associations must be sealed before signing, just like the Forge package. */
 export function personalOpenTypes(region = 'global') {
   if (!['global', 'cn'].includes(region)) throw Error('Invalid personal app region');
-  const prefix = region === 'cn' ? 'com.xd.cindycn' : 'com.xd.cindy';
+  const prefix = region === 'cn' ? 'com.aibert.desktop.cn' : 'com.aibert.desktop';
   return {
-    CFBundleURLTypes: [{CFBundleURLName:'Cindy Deep Link', CFBundleURLSchemes:['cindy','xdt-maker']}],
+    CFBundleURLTypes: [{CFBundleURLName:'AIbert Deep Link', CFBundleURLSchemes:['aibert']}],
     CFBundleDocumentTypes: [
       {CFBundleTypeName:'Folder', CFBundleTypeRole:'Editor', LSHandlerRank:'Alternate', LSItemContentTypes:['public.folder']},
-      {CFBundleTypeName:'Cindy Cartridge', CFBundleTypeRole:'Viewer', LSHandlerRank:'Alternate',
-        LSItemContentTypes:[`${prefix}.cindy`], CFBundleTypeExtensions:['cindy']},
+      {CFBundleTypeName:'AIbert Plugin', CFBundleTypeRole:'Viewer', LSHandlerRank:'Alternate',
+        LSItemContentTypes:[`${prefix}.aibert`], CFBundleTypeExtensions:['aibert']},
     ],
-    UTImportedTypeDeclarations: [{UTTypeIdentifier:`${prefix}.cindy`, UTTypeDescription:'Cindy Cartridge',
-      UTTypeConformsTo:['public.data'], UTTypeTagSpecification:{'public.filename-extension':['cindy'],
-        'public.mime-type':['application/x-xd-cindy']}}],
+    UTImportedTypeDeclarations: [{UTTypeIdentifier:`${prefix}.aibert`, UTTypeDescription:'AIbert Plugin',
+      UTTypeConformsTo:['public.data'], UTTypeTagSpecification:{'public.filename-extension':['aibert'],
+        'public.mime-type':['application/x-aibert-package']}}],
   };
 }
 /**
@@ -113,15 +113,15 @@ export function prepareNativeCapabilities(root, {name = 'personal', region = 'gl
   else detachRuntime(app);
   const bundleId = personalBundleId(name, region);
   run('/usr/libexec/PlistBuddy',['-c',`Set :CFBundleIdentifier ${bundleId}`,path.join(app,'Contents/Info.plist')]);
-  run('/usr/libexec/PlistBuddy',['-c','Set :CFBundleName Cindy Personal',path.join(app,'Contents/Info.plist')]);
+  run('/usr/libexec/PlistBuddy',['-c','Set :CFBundleName AIbert Personal',path.join(app,'Contents/Info.plist')]);
   // macOS prefers DisplayName over Name. Keep executable/helper and credential
   // identities intact; branding must be sealed before signing the app.
-  run('/usr/libexec/PlistBuddy',['-c','Set :CFBundleDisplayName Cindy',path.join(app,'Contents/Info.plist')]);
-  run('/usr/libexec/PlistBuddy',['-c','Set :CFBundleIconFile cindy.icns',path.join(app,'Contents/Info.plist')]);
+  run('/usr/libexec/PlistBuddy',['-c','Set :CFBundleDisplayName AIbert',path.join(app,'Contents/Info.plist')]);
+  run('/usr/libexec/PlistBuddy',['-c','Set :CFBundleIconFile icon-albert.icns',path.join(app,'Contents/Info.plist')]);
   // Import structured fields without replacing Electron's existing plist or signing a live app.
   execFileSync('python3', ['-c', 'import json,plistlib,sys; p=sys.argv[1]; d=plistlib.load(open(p,"rb")); d.update(json.load(sys.stdin)); plistlib.dump(d,open(p,"wb"))',
     path.join(app,'Contents/Info.plist')], {input:JSON.stringify({...personalOpenTypes(region), ...personalUsageDescriptions(root)})});
-  fs.copyFileSync(path.join(desktop,'resources/icon.icns'),path.join(app,'Contents/Resources/cindy.icns'));
+  fs.copyFileSync(path.join(desktop,'resources/icon-albert.icns'),path.join(app,'Contents/Resources/icon-albert.icns'));
   // Give the personal runtime its own Mach-O LC_UUID before signing so macOS
   // Local Network privacy does not confuse it with stock Electron.app or other Electron apps.
   const electronVersion = fs.readFileSync(path.join(root,'node_modules/electron/dist/version'),'utf8').trim();
@@ -156,7 +156,7 @@ export function prepareNativeCapabilities(root, {name = 'personal', region = 'gl
   const collect = p => { for (const e of fs.readdirSync(p,{withFileTypes:true})) { const f=path.join(p,e.name); if(e.isDirectory())collect(f); else if(e.isFile())files[path.relative(root,f)]=digest(f); } };
   collect(resources);
   if (!runtimeApp) { if (signingIdentity) collect(path.join(app,'Contents/Resources/tools/remote-desktop')); collect(extension); collect(packagedResources);
-  for(const f of [path.join(app,'Contents/Info.plist'),path.join(app,'Contents/Resources/cindy.icns'),path.join(app,'Contents/Resources/cindy-live-activity-silent.caf')])files[path.relative(root,f)]=digest(f);
+  for(const f of [path.join(app,'Contents/Info.plist'),path.join(app,'Contents/Resources/icon-albert.icns'),path.join(app,'Contents/Resources/cindy-live-activity-silent.caf')])files[path.relative(root,f)]=digest(f);
   }
   const report=save({state:'built',capabilities:{desktopInput:!!signingIdentity},bundleId,sdk,developerDir:env.DEVELOPER_DIR || null,files});
   console.log('PERSONAL_NATIVE_CAPABILITY=live-activity:built'); return report;
@@ -221,7 +221,7 @@ export function prepareStableNativeCapabilities(root, options = {}) {
   const store = path.join(env.PERSONAL_STATE_DIR,'runtimes',personalBundleId(options.name || 'personal', options.region || 'global'));
   execFileSync('git',['lfs','pull','--include=apps/desktop/native/agent-island/**','--exclude='],{cwd:root,stdio:'inherit'});
   const names = execFileSync('git',['ls-files','-z','--','apps/desktop/native/agent-island'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
-  names.push('apps/desktop/resources/icon.icns',
+  names.push('apps/desktop/resources/icon-albert.icns',
     'apps/desktop/native/remote-desktop/macos-input.swift',
     'apps/desktop/native/remote-desktop/macos-input-Info.plist',
     'packages/remote-credentials-native/Sources/DesktopNativeCaller/DesktopNativeCaller.swift');

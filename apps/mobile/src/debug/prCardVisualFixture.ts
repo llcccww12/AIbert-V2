@@ -19,7 +19,7 @@ const BLOCKS: Record<keyof typeof UI_MOCK_PR_CARD_IDS, unknown[]> = {
       "primitive": "plugin-card-actions",
       "fallbackMarkdown": "",
       "data": {
-        "pluginId": "cindy-github",
+        "pluginId": "aibert-github",
         "revision": "1",
         "mail": null,
         "legacyMail": false,
@@ -57,7 +57,7 @@ const BLOCKS: Record<keyof typeof UI_MOCK_PR_CARD_IDS, unknown[]> = {
       "primitive": "plugin-card-actions",
       "fallbackMarkdown": "",
       "data": {
-        "pluginId": "cindy-github",
+        "pluginId": "aibert-github",
         "revision": "1",
         "mail": null,
         "legacyMail": false,
@@ -97,7 +97,7 @@ const BLOCKS: Record<keyof typeof UI_MOCK_PR_CARD_IDS, unknown[]> = {
       "primitive": "plugin-card-actions",
       "fallbackMarkdown": "",
       "data": {
-        "pluginId": "cindy-github",
+        "pluginId": "aibert-github",
         "revision": "1",
         "mail": null,
         "legacyMail": false,
@@ -167,7 +167,7 @@ const BLOCKS: Record<keyof typeof UI_MOCK_PR_CARD_IDS, unknown[]> = {
       "primitive": "plugin-card-actions",
       "fallbackMarkdown": "",
       "data": {
-        "pluginId": "cindy-github",
+        "pluginId": "aibert-github",
         "revision": "1",
         "mail": null,
         "legacyMail": false,

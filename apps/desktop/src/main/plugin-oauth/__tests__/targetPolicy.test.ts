@@ -34,7 +34,7 @@ it('rejects a generic CLI target when no trusted declaration exists', () => {
   ).toThrow();
 });
 it('binds the existing GitHub device adapter to its exact provider endpoint', () => {
-  const github = { ...manifest, id: 'cindy-github', network: undefined };
+  const github = { ...manifest, id: 'aibert-github', network: undefined };
   expect(() =>
     bindDeviceAuthorizationTarget(github, 'https://github.com/login/device'),
   ).not.toThrow();

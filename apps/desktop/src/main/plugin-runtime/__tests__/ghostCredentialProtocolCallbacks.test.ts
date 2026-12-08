@@ -40,7 +40,7 @@ function deferred<Value>() {
 }
 
 function harness(route: Route, opts: { omitGuard?: boolean; githubProbe?: boolean; gitlabProbe?: boolean; storagePart?: string } = {}) {
-  const manifestId = opts.githubProbe ? 'cindy-github' : opts.gitlabProbe ? 'cindy-gitlab' : 'helper';
+  const manifestId = opts.githubProbe ? 'aibert-github' : opts.gitlabProbe ? 'aibert-gitlab' : 'helper';
   const ghostId = opts.storagePart ?? manifestId;
   const inject = { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.example.com'] };
   let installed: InstalledGhost = {
@@ -117,6 +117,37 @@ function harness(route: Route, opts: { omitGuard?: boolean; githubProbe?: boolea
 }
 
 describe('Credential protocol wiring through actual index callbacks', () => {
+  // Unit regression: the enterprise GitHub login must bind the approved archive
+  // and market origin before exposing the host's device authorization flow.
+  it.each(['reviewed', 'other-bytes', 'other-market', 'unconfirmed'] as const)(
+    'checks market provenance before enabling GitHub device login: %s', (scenario) => {
+      const sha256 = 'c26bed602043164cd9ec8035dc736ff47735be42fea242eef570385cb5f61963';
+      const root = 'https://enterprise.example';
+      const { canConnectEnterpriseGithub } = createGhostProductionCallbacks<{
+        canConnectEnterpriseGithub(ghost: InstalledGhost): boolean;
+      }>({
+        functions: ['canConnectEnterpriseGithub'],
+        variables: ['ENTERPRISE_GITHUB_PACKAGE_SHA256'],
+      })({
+        canUseGithubHostCredentials,
+        getPluginMarketBaseUrl: () => root,
+        getPluginMarketLedger: () => ({ installationForPlugin: () => ({
+          source: 'market', installed: true, sha256, serverRoot: scenario === 'other-market' ? 'https://elsewhere.example' : root,
+        }) }),
+        getGhostManager: () => ({ readApprovedInstallReceipt: () => ({
+          packageSha256: scenario === 'other-bytes' ? '0'.repeat(64) : sha256,
+        }) }),
+      });
+      const ghost = {
+        namespace: null,
+        namespaceState: scenario === 'unconfirmed' ? 'unconfirmed' : 'confirmed',
+        approval: { state: 'approved', revision: 'approved-receipt' },
+        dir: '/plugins/_ns/_root/aibert-github',
+        manifest: { id: 'aibert-github', network: { secrets: [{ source: 'gh-cli' }] } },
+      } as InstalledGhost;
+      expect(canConnectEnterpriseGithub(ghost)).toBe(scenario === 'reviewed');
+    },
+  );
   it.each(routes.flatMap((route) => (['replacement', 'invalid'] as const).map((change) => ({ route, change }))))(
     'blocks $route.pathname after $change while the old body is pending', async ({ route, change }) => {
       const target = harness(route);

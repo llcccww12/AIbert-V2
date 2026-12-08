@@ -174,11 +174,9 @@ export function gitlabIssueChangeFromEvents(events: readonly string[] | undefine
  * 条件写成插件事件字段（host / project / iid / kind）的 equals 条件；这里负责两边互转。
  */
 
-/** Recognize the current GitLab plugin ID and keep existing Cindy installations readable. */
+/** Recognize the AIbert GitLab plugin ID in an installation key. */
 export function isGitlabPluginId(id: string): boolean {
-  return ['aibert-gitlab', 'cindy-gitlab'].some(name =>
-    id === name || id.endsWith(`/${name}`) || id.endsWith(`:${name}`) || id.endsWith(`__${name}`),
-  );
+  return id === 'aibert-gitlab' || /(?:[/:]|__)aibert-gitlab$/.test(id);
 }
 
 /** group/project 或项目链接（可带 /-/ 后的页面路径）；链接给出实例地址。 */

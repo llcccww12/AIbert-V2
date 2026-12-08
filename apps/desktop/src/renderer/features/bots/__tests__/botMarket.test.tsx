@@ -16,7 +16,7 @@ const enCopy: BotMarketCopy = { name: 'Engineering Delivery Teammate', descripti
   skills: [{ name: 'Delivery Check', description: 'Checks whether a delivery can be reviewed.' }],
   knowledge: [{ title: 'Method Reference', summary: 'Delivery evidence should say what changed and why.' }], remembers: ['Test environment URL', 'Walkthrough time'],
   routines: [{ name: 'PR/MR Status Follow-up', summary: 'Follows only the PR/MR you name.', cron: '0 13 * * 1-5' }],
-  tools: [{ id: 'cindy-gitlab', purpose: 'See MR checks and reviews' }], itemNames: { 'routine-pr-follow': 'PR/MR Status Follow-up', 'skill-delivery': 'Delivery Check' } };
+  tools: [{ id: 'aibert-gitlab', purpose: 'See MR checks and reviews' }], itemNames: { 'routine-pr-follow': 'PR/MR Status Follow-up', 'skill-delivery': 'Delivery Check' } };
 const entry: BotMarketEntry = { packageId: 'engineer-bot', packageVersion: '0.5.0', packageHash: 'a'.repeat(64),
   name: '工程交付伙伴', description: '跟进代码交付', avatar: 'data:image/jpeg;base64,fixture', bubble: '帮你跟进交付进展',
   welcome: '你好，我能帮你跟进交付。你现在想推进哪个项目？', itemNames: { 'routine-pr-follow': 'PR/MR 状态跟进', 'skill-delivery': '交付检查' },
@@ -24,7 +24,7 @@ const entry: BotMarketEntry = { packageId: 'engineer-bot', packageVersion: '0.5.
   skills: [{ name: '交付检查', description: '核对交付是否可评审。' }],
   knowledge: [{ title: '方法参考', summary: '交付证据应回答：改了什么、为什么。' }], remembers: ['测试环境地址', '走查时间'],
   routines: [{ name: 'PR/MR 状态跟进', summary: '只跟进用户指定的PR/MR。', cron: '0 13 * * 1-5' }],
-  tools: [{ id: 'cindy-gitlab', purpose: '查看 MR 的检查与评审' }], requiredInputs: [],
+  tools: [{ id: 'aibert-gitlab', purpose: '查看 MR 的检查与评审' }], requiredInputs: [],
   locales: {
     en: enCopy,
     'zh-TW': { name: '工程交付夥伴', description: '跟進受託的程式碼工作', bubble: '幫你跟進交付進展', welcome: '你好，我能幫你跟進交付。你現在想推進哪個專案？',
@@ -32,7 +32,7 @@ const entry: BotMarketEntry = { packageId: 'engineer-bot', packageVersion: '0.5.
       skills: [{ name: '交付檢查', description: '核對交付是否可審查。' }],
       knowledge: [{ title: '方法參考', summary: '交付證據應說明改了什麼、為什麼。' }], remembers: ['測試環境網址'],
       routines: [{ name: 'PR/MR 狀態跟進', summary: '只跟進你指定的 PR/MR。', cron: '0 13 * * 1-5' }],
-      tools: [{ id: 'cindy-gitlab', purpose: '查看 MR 的檢查與審查' }], itemNames: { 'routine-pr-follow': 'PR/MR 狀態跟進', 'skill-delivery': '交付檢查' } },
+      tools: [{ id: 'aibert-gitlab', purpose: '查看 MR 的檢查與審查' }], itemNames: { 'routine-pr-follow': 'PR/MR 狀態跟進', 'skill-delivery': '交付檢查' } },
     ja: { ...enCopy, name: '開発デリバリーの仲間', bubble: '納品の進み具合を追います',
       capabilities: [{ icon: 'code', label: 'コードの進み具合を追う' }, { icon: 'check', label: 'チェック結果を確認' }, { icon: 'folder', label: '納品の根拠を整理' }] },
     ko: { ...enCopy, name: '개발 전달 동료', bubble: '전달 진행을 따라갑니다' },
@@ -67,7 +67,7 @@ it('lists identity with the action in the header row and opens the designed deta
   expect(bubble.querySelector('img')).toBeNull();
   expect(bubble.querySelector('svg[aria-hidden]')).toBeTruthy();
   expect(screen.queryByText('查看原作')).toBeNull();
-  expect(screen.queryByText('cindy-gitlab')).toBeNull();
+  expect(screen.queryByText('aibert-gitlab')).toBeNull();
 });
 it('makes the whole list row open the detail without nesting buttons, while the invite action stays independent', async () => {
   const testApi = api();

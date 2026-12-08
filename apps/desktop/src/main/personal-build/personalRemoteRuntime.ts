@@ -72,7 +72,7 @@ export function configurePersonalRemote(): void {
     readGithubIdentity({
       readToken: async () =>
         (await getSharedGhCliTokenSource().readToken()) ??
-        readGhostSecret('cindy-github', 'github_pat'),
+        readGhostSecret('aibert-github', 'github_pat'),
       fetch: outboundFetch,
     });
   const git = async (args: string[], cwd: string, options?: PersonalRemoteGitOptions) => {

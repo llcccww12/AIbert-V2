@@ -172,7 +172,7 @@ describe('desktop controller card markup', () => {
   it('returns the stored card only to readers that ask for it, never for mail cards', async () => {
     let html = '<div style="color:red"><button data-ghost-action="pick" data-ghost-model-select="">Model</button></div>';
     const provider = createGhostCardRemoteProvider({
-      readCard: async () => ({ sessionId: 's', callId: 'c', ghostId: 'cindy-github', html, v: 1, height: 240 }),
+      readCard: async () => ({ sessionId: 's', callId: 'c', ghostId: 'aibert-github', html, v: 1, height: 240 }),
       authorize: async () => {}, captureScope: () => () => true,
       interactions: { externalLinks: () => true, dispatch: async () => true },
     });
@@ -189,7 +189,7 @@ describe('desktop controller card markup', () => {
     const html = '<button data-ghost-action="pick" data-ghost-model-select="">Model</button><button data-ghost-action="change">x</button>';
     const dispatch = vi.fn(async () => true);
     const provider = createGhostCardRemoteProvider({
-      readCard: async () => ({ sessionId: 's', callId: 'c', ghostId: 'cindy-github', html, v: 1, height: 80 }),
+      readCard: async () => ({ sessionId: 's', callId: 'c', ghostId: 'aibert-github', html, v: 1, height: 80 }),
       authorize: async () => {}, captureScope: () => () => true,
       interactions: { externalLinks: () => false, dispatch },
     });
@@ -197,7 +197,7 @@ describe('desktop controller card markup', () => {
     const route = { agentKind: 'cc', providerId: 'anthropic', model: 'm', effort: 'low', fastMode: false, agentDeviceId: 'controller' };
     const base = { client: desktop, collectionId: 'plugin-results', resourceRef: request.ref, actionId: 'pick', input: { revision, pageId: 'page', modelSelection: route } };
     await provider.invoke!({ controllerDeviceId: 'controller' }, base);
-    expect(dispatch).toHaveBeenCalledWith('c', 'pick', undefined, 'page', 'cindy-github', 'controller', undefined, undefined, undefined, route);
+    expect(dispatch).toHaveBeenCalledWith('c', 'pick', undefined, 'page', 'aibert-github', 'controller', undefined, undefined, undefined, route);
     await expect(provider.invoke!(context, { ...base, input: { ...base.input, modelSelection: { ...route, agentDeviceId: 'local' } } })).rejects.toThrow();
     await expect(provider.invoke!(context, { ...base, input: { ...base.input, formChange: true } })).rejects.toThrow();
     expect(dispatch).toHaveBeenCalledTimes(1);
@@ -564,7 +564,7 @@ describe('plugin-card-rich projection', () => {
     ].join('');
     const dispatch = vi.fn(async () => true);
     const provider = createGhostCardRemoteProvider({
-      readCard: async () => ({ sessionId: 's', callId: 'c', ghostId: 'cindy-github', html, v: 2, height: 220 }),
+      readCard: async () => ({ sessionId: 's', callId: 'c', ghostId: 'aibert-github', html, v: 2, height: 220 }),
       authorize: async () => {},
       captureScope: () => () => true,
       interactions: { externalLinks: () => true, dispatch },
@@ -591,7 +591,7 @@ describe('plugin-card-rich projection', () => {
       actionId: 'prset:modelTask',
       input: { revision: res.revision, pageId: 'page' },
     });
-    expect(dispatch).toHaveBeenCalledWith('c', 'prset:modelTask', undefined, 'page', 'cindy-github', context.controllerDeviceId, undefined);
+    expect(dispatch).toHaveBeenCalledWith('c', 'prset:modelTask', undefined, 'page', 'aibert-github', context.controllerDeviceId, undefined);
     // Clear action must not accept a modelSelection payload.
     await expect(provider.invoke!(context, {
       client: richClient,

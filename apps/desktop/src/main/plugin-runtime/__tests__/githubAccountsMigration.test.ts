@@ -1,6 +1,6 @@
 /**
  * githubAccountsMigration 单测:老 GitHub 集成(单账号 PAT safe-storage)
- * → cindy-github 意识保险库的一次性搬账(规则 14,内存假体零 Electron)。
+ * → aibert-github 意识保险库的一次性搬账(规则 14,内存假体零 Electron)。
  */
 import { describe, expect, it } from 'vitest';
 
@@ -46,7 +46,7 @@ function makeDeps(overrides?: Partial<GithubAccountsMigrationDeps>): GithubAccou
 }
 
 describe('migrateGithubAccounts', () => {
-  it('成功迁移:返回 1,PAT 落到 cindy-github/github_pat,老存储只读不动', () => {
+  it('成功迁移:返回 1,PAT 落到 aibert-github/github_pat,老存储只读不动', () => {
     const vault = memoryVault();
     // 老存储侧只有两个只读函数(deps 形态本身保证不了删除通道),这里额外
     // 断言 legacy 常量仍指向老文件名——防止后人误把迁移改成"搬完就删"。

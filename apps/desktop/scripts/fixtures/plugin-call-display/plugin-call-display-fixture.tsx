@@ -41,7 +41,7 @@ function HistoryHandoffSubject({ mode }: { mode: string }) {
       message(id, 'user', '查询 GitHub 任务。'),
       ...(mode === 'history-steer' ? [{ ...message(`${id}-steer`, 'user', '也查看尚未完成的任务。'), delivery: 'steer' as const }] : []),
       { ...message(`${id}-call`, 'tool_use'), toolName: 'mcp__aibert__ghost_call', toolUseId: `${id}-call`,
-        toolInput: { ghost_id: 'cindy-github', namespace: null, tool: 'list_issues' }, replyToClientId: mode === 'history-steer' ? `${id}-steer` : id },
+        toolInput: { ghost_id: 'aibert-github', namespace: null, tool: 'list_issues' }, replyToClientId: mode === 'history-steer' ? `${id}-steer` : id },
       { ...message(`${id}-result`, 'tool_result', '{"ok":true}'), toolUseId: `${id}-call` },
       { ...message(`${id}-final`, 'assistant', '查询已完成。'), turnCompleted: true, replyToClientId: mode === 'history-steer' ? `${id}-steer` : id },
     ];
@@ -114,7 +114,7 @@ function Subject({ mode }: { mode: string }) {
       toolName: 'mcp__aibert__ghost_call',
       toolUseId: 'call',
       toolInput: {
-        ghost_id: mode === 'default' || mode === 'interrupted' ? 'cindy-github' : 'xd-feishu',
+        ghost_id: mode === 'default' || mode === 'interrupted' ? 'aibert-github' : 'xd-feishu',
         namespace: mode === 'default' || mode === 'interrupted' ? null : 'xd',
         tool: mode === 'default' || mode === 'interrupted' ? 'list_issues' : 'read_document',
         args: { document: 'fixture-plan' },
@@ -122,7 +122,7 @@ function Subject({ mode }: { mode: string }) {
     }]),
     ...(multi ? [{
       ...message('github-call', 'tool_use'), toolName: 'mcp:aibert:ghost_call', toolUseId: 'github-call',
-      toolInput: { ghost_id: 'cindy-github', namespace: null, tool: 'list_issues', args: {} },
+      toolInput: { ghost_id: 'aibert-github', namespace: null, tool: 'list_issues', args: {} },
     }] : []),
     ...(stage >= 1
       ? [
@@ -208,8 +208,8 @@ void mountPage({
             iconDataUrl: feishuIcon,
           },
           {
-            manifest: { schemaVersion: 2, id: 'cindy-github', name: 'GitHub', version: '1.0.0', kind: 'chip', command: 'cindy-github', entry: 'main.js' },
-            namespace: null, dir: '/fixture/_root/cindy-github', enabled: true,
+            manifest: { schemaVersion: 2, id: 'aibert-github', name: 'GitHub', version: '1.0.0', kind: 'chip', command: 'aibert-github', entry: 'main.js' },
+            namespace: null, dir: '/fixture/_root/aibert-github', enabled: true,
             iconDataUrl: githubIcon,
           },
         ],

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChatInviteDialog } from './ChatInviteDialog';
+import { DEEP_LINK_URL_PREFIX } from '../../../shared/deepLinkSchemes';
 import { useLegalTermsGateBlocking } from '@/components/auth/legalTermsGateState';
 
 // An invitation is a navigation intent, not account data. Keep only its target
@@ -44,7 +45,7 @@ export function ChatInviteHost() {
   const legalTermsGateBlocking = useLegalTermsGateBlocking();
   if (legalTermsGateBlocking) return null;
   if (token === MALFORMED) return <ChatInviteDialog key={token} malformedLink onClose={() => dismiss(token)} />;
-  return token ? <ChatInviteDialog key={token} initialLink={`cindy://chat-invite/${token}`}
+  return token ? <ChatInviteDialog key={token} initialLink={`${DEEP_LINK_URL_PREFIX}chat-invite/${token}`}
     onClose={() => dismiss(token)}
     onJoined={(id, configureMask) => navigate(`/bots/groups/${encodeURIComponent(id)}${configureMask ? '?groupSettings=1&groupMask=1' : ''}`)} /> : null;
 }

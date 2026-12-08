@@ -175,7 +175,7 @@ describe('cindy-brain · ghostSecretsEndpoint(user 凭证只写通道,意识收�
         { key: 'github_pat', source: 'gh-cli' as const, available: true, managedSetup: true },
       ],
       vault,
-      ghostId: 'cindy-github',
+      ghostId: 'aibert-github',
     };
     const list = await handleGhostSecretsRequest({ ...base, method: 'GET', pathname: '/secrets' });
     expect(JSON.parse(list.body ?? '')).toEqual([

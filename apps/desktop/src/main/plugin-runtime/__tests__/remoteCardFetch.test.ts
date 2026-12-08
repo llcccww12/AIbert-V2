@@ -17,14 +17,14 @@ const mailData = { accountId: 'a', draftId: 'd', key: '12345678-1234-1234-1234-1
 
 describe('fetchRemoteGhostCard', () => {
   it('asks for the markup on the task card and sanitizes it again on this computer', async () => {
-    const invoke = vi.fn(reply({ pluginId: 'cindy-github', revision: 'r1',
+    const invoke = vi.fn(reply({ pluginId: 'aibert-github', revision: 'r1',
       card: { html: '<div onclick="steal()">PR<script>steal()</script><button data-ghost-action="merge">Merge</button></div>', height: 5000, externalLinks: true } }));
     const result = await fetchRemoteGhostCard(invoke, 'host', 'session', 'call');
     expect(invoke).toHaveBeenCalledWith('host', REMOTE_RESOURCE_GET_CHANNEL, [expect.objectContaining({
       client: expect.objectContaining({ primitives: expect.arrayContaining(['plugin-card-html', 'plugin-card-actions']) }),
       ref: { collectionId: 'plugin-results', kind: 'card', id: JSON.stringify(['session', 'call']) },
     })]);
-    expect(result.card).toMatchObject({ ghostId: 'cindy-github', revision: 'r1', externalLinks: true, height: 900 });
+    expect(result.card).toMatchObject({ ghostId: 'aibert-github', revision: 'r1', externalLinks: true, height: 900 });
     expect(result.card?.html).toContain('data-ghost-action="merge"');
     expect(result.card?.html).not.toMatch(/onclick|<script|steal\(\)<\/script>/i);
   });

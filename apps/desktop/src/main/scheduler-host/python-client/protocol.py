@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cindy Desktop Python client's synchronous aibert-script/1 JSONL transport."""
+"""AIbert Desktop Python client's synchronous aibert-script/1 JSONL transport."""
 
 from __future__ import annotations
 
@@ -10,8 +10,6 @@ import sys
 from typing import IO, Any
 
 PROTOCOL = "aibert-script/1"
-LEGACY_PROTOCOL = "xdt-maker-script/1"
-SUPPORTED_PROTOCOLS = {PROTOCOL, LEGACY_PROTOCOL}
 
 
 class RpcError(Exception):
@@ -34,7 +32,6 @@ class DuplexClient:
         self._ids = itertools.count(1)
         self.context: dict[str, Any] = {}
         self._started = False
-        self._write_protocol = PROTOCOL
         if writer is not None:
             # 测试 / 显式注入模式:不碰全局 fd。
             self._writer = writer
@@ -42,14 +39,8 @@ class DuplexClient:
         else:
             self._writer = sys.stdout
             self._owns_stdout = True
-            # Cindy script runner spawn 时带此标记 -> import 即接管,越早越好
-            # (后续 import 的三方库在 import 期的 print 也一并改道)。无标记时
-            # (老宿主 / 手工调试)推迟到首次协议交互前接管,避免"仅 import 本模块"
-            # 就产生全局 fd 副作用。
-            if (
-                os.environ.get("CINDY_SCRIPT_PROTOCOL") == "1"
-                or os.environ.get("XDT_MAKER_SCRIPT_PROTOCOL") == "1"
-            ):
+            # 捕获后续导入的库写往 stdout 的非协议输出。
+            if os.environ.get("AIBERT_SCRIPT_PROTOCOL") == "1":
                 self._hijack_stdout()
 
     def _hijack_stdout(self) -> None:
@@ -78,9 +69,7 @@ class DuplexClient:
                 frame = json.loads(line)
             except json.JSONDecodeError:
                 raise RpcError("BAD_FRAME", "host sent a non-JSON protocol frame") from None
-            # 新 host 的首帧仍使用旧名称，以便已部署的旧客户端可以启动；新客户端
-            # 接受两者，但自己的出站帧一律使用 Cindy 名称完成迁移。
-            if frame.get("protocol") not in SUPPORTED_PROTOCOLS:
+            if frame.get("protocol") != PROTOCOL:
                 raise RpcError("BAD_PROTOCOL", "unsupported script protocol version")
             return frame
 
@@ -91,18 +80,11 @@ class DuplexClient:
         frame = self._read_frame()
         if frame.get("type") != "start" or not isinstance(frame.get("context"), dict):
             raise RpcError("BAD_FRAME", "expected the host start frame")
-        # 当前 host 用 CINDY_SCRIPT_PROTOCOL 明示支持新名称；只有旧标记或手工
-        # 接入时跟随 start 帧，保证新版客户端复制到旧版 host 也仍可工作。
-        self._write_protocol = (
-            PROTOCOL
-            if os.environ.get("CINDY_SCRIPT_PROTOCOL") == "1"
-            else frame["protocol"]
-        )
         self.context = frame["context"]
         self._started = True
 
     def call(self, method: str, params: dict, timeout: int = 30) -> Any:
-        del timeout  # Whole-run and host-call timeouts are enforced by Cindy.
+        del timeout  # Whole-run and host-call timeouts are enforced by AIbert.
         self._ensure_started()
         request_id = f"py-{next(self._ids)}"
         self._write_frame({
@@ -130,6 +112,6 @@ class DuplexClient:
 
     def _write_frame(self, frame: dict[str, Any]) -> None:
         self._writer.write(
-            json.dumps({"protocol": self._write_protocol, **frame}, ensure_ascii=False) + "\n"
+            json.dumps({"protocol": PROTOCOL, **frame}, ensure_ascii=False) + "\n"
         )
         self._writer.flush()

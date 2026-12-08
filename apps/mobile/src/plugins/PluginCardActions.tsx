@@ -304,7 +304,7 @@ function CardControls({
   // follow-up model controls grouped instead of mixing them into the footer. Unknown/legacy
   // cards retain the generic layout.
   const hasLegacySettings = items.some(action => ['prset:rename', 'prset:follow', 'prset:archive'].includes(action.id) && !action.toggle);
-  const settingsAction = compact && !hasLegacySettings && projectedLines.length > 0 && ['cindy-github', 'cindy-gitlab', '_root__cindy-github', '_root__cindy-gitlab'].includes(pluginId ?? '')
+  const settingsAction = compact && !hasLegacySettings && projectedLines.length > 0 && ['aibert-github', 'aibert-gitlab', '_root__aibert-github', '_root__aibert-gitlab'].includes(pluginId ?? '')
     ? items.find(action => action.id === 'prui:settings') : undefined;
   const scopeTabs = settingsAction ? items.filter(action => action.id.startsWith('prset:scope:')) : [];
   const hasScopedSettings = scopeTabs.length > 0;
@@ -327,7 +327,7 @@ function CardControls({
   const remainingSettingsNotes = confirmationNote ? settingsNotes.slice(1) : settingsNotes;
   // Rich projection removes control text but retains panel headings and model descriptions in
   // document order (at the end of the settings panel, or between header and footer on older
-  // cindy-github 1.5.44–1.5.55 builds that emitted an inline model row before follow starts).
+  // aibert-github 1.5.44–1.5.55 builds that emitted an inline model row before follow starts).
   // Keep pre-publish / collapsed PR cards compact and show model controls only inside PR settings.
   const { lines, settingsHeading, modelHeading, modelHint } = extractPrCardLines(
     projectedLines,

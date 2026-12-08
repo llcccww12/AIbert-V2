@@ -1,3 +1,4 @@
+import { AIBERT_PACKAGE_EXT, isProductPackagePath } from '../../../shared/fileTypes.js';
 import { it, expect, onTestFinished, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -250,7 +251,7 @@ it.each(['restart-kv', 'restart-credential', 'reinstall', 'reinstall-blocked'] a
     return { ...desktop, manager };
   };
   const desktop = boot();
-  const packageFile = await writeTestCindyPackage(path.join(profile, 'fixture.cindy'), {
+  const packageFile = await writeTestCindyPackage(path.join(profile, 'fixture.aibert'), {
     schemaVersion: 2, id: 'fixture', kind: 'chip', name: 'Fixture', version: '1.0.0',
     entry: 'main.js', slots: ['tool'], tools: [{ name: 'noop', description: 'No-op' }],
   });
@@ -279,6 +280,7 @@ it.each(['restart-kv', 'restart-credential', 'reinstall', 'reinstall-blocked'] a
   });
   const prompt = vi.fn(async () => true);
   const { install } = createDesktopInstall({
+    AIBERT_PACKAGE_EXT, isProductPackagePath,
     manager: desktop.manager, installAndDock, obtainGhostInstallConsent,
     createWindowGhostInstallConsentPrompt: () => prompt,
     assertTrustedAppRendererEvent: noop, captureGhostMutationOwner: activeOwnerScopeKey,

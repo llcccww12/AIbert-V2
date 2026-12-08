@@ -7785,7 +7785,7 @@ const registerIpcHandlers = () => {
   // 授权走 oauth-broker;老账号由 slackAccountsMigration 无感搬入)。
 
   // GitHub / GitLab PAT IPC 已于 2026-07-14 退役(GitHub 能力迁入内置意识
-  // cindy-github,GitLab 能力迁入内置意识 cindy-gitlab)。
+  // aibert-github,GitLab 能力迁入内置意识 aibert-gitlab)。
 
   // Register local services after runtime discovery, even when no agent is installed.
   let makerIpcsRegistered = false;

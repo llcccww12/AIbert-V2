@@ -223,13 +223,13 @@ export function createLiziMcpProviders(
   // MCP 壳与 jira/confluence 后端一并删除;老账号(safe-storage 单账号)由
   // 主机启动时一次性搬账进意识保险库(atlassianAccountsMigration)。
 
-  // lizi_github 已于 2026-07-14 退役:GitHub 全部操作迁入内置意识 cindy-github
+  // lizi_github 已于 2026-07-14 退役:GitHub 全部操作迁入内置意识 aibert-github
   // (PAT 凭证存意识保险库,经 ghost_call 调用),MCP 壳与 github 后端一并删除;
   // 老 PAT(safe-storage 单账号)由主机启动时一次性搬账进意识保险库
   // (githubAccountsMigration)。
 
   // lizi_gitlab(gitlab_lizi)已于 2026-07-14 退役:GitLab 全部操作迁入内置意识
-  // cindy-gitlab(多连接声明 gitlab_conn,实例地址 + PAT 成对存主机保险库,经
+  // aibert-gitlab(多连接声明 gitlab_conn,实例地址 + PAT 成对存主机保险库,经
   // ghost_call 调用),MCP 壳与 gitlab 后端一并删除;老账号(safe-storage 单账号)
   // 由主机启动时一次性搬账进意识多连接清单(gitlabAccountsMigration)。
 

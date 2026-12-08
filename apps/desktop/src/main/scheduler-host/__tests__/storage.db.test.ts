@@ -1004,7 +1004,7 @@ describe('DrizzleScheduleStorage (in-memory)', () => {
   // "checks blocked" when a plugin uninstall removed the check script.
   // Unit: the desktop sidebar reads a bounded SQL projection, not the full hook record.
   it.each([
-    { missingPlugin: { ghostId: 'cindy-github', pluginId: 'p1', name: 'GitHub' } },
+    { missingPlugin: { ghostId: 'aibert-github', pluginId: 'p1', name: 'GitHub' } },
     { prCheckDiagnosis: { kind: 'dns', host: 'api.github.com', failures: 3, retryAt: 1_800_000, device: 'Build Mac' } },
   ])('projects the blocked check diagnosis into the sidebar index: %j', async (diagnosis) => {
     const harness = createStorageHarness();
@@ -1020,7 +1020,7 @@ describe('DrizzleScheduleStorage (in-memory)', () => {
         sessionId: 'sess-missing-plugin',
         status: 'failed',
         firedAt: 1,
-        errorMsg: 'pre-run hook failed: plugin "GitHub" (cindy-github) is not installed',
+        errorMsg: 'pre-run hook failed: plugin "GitHub" (aibert-github) is not installed',
         preRunHookResult: {
           status: 'failed', decision: 'block', exitCode: 1, durationMs: 1, stdout: '', stderr: 'MODULE_NOT_FOUND',
           stdoutTruncated: false, stderrTruncated: false, timedOut: false, aborted: false,

@@ -53,7 +53,7 @@ describe('FORGE_GUIDE · oauth 凭证章节', () => {
       expect(FORGE_GUIDE).toContain(marker);
     }
     expect(FORGE_GUIDE).not.toContain('三路资格');
-    expect(FORGE_GUIDE).not.toContain('仅官方 cindy-github 可用');
+    expect(FORGE_GUIDE).not.toContain('仅官方 aibert-github 可用');
     expect(FORGE_GUIDE).not.toContain('下载仅对第一方官方插件生效');
   });
 

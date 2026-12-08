@@ -377,6 +377,7 @@ import {
 } from '../../shared/pluginIdentity.js';
 import { LEGACY_SIMULATOR_ID, validSimulatorMigration } from '../../shared/simulatorIdentityMigration.js';
 import type { GhostInstallReceipt } from './ghostInstallReceipt.js';
+import { getPluginMarketBaseUrl } from '../plugin-market/endpoint.js';
 import { allocateArchiveInstanceKey, selectMarketPluginIdForInstance } from './pluginInstanceRegistry.js';
 import {
   createNamespaceMigrationHost,
@@ -787,6 +788,7 @@ import { readProviderOrder } from '../maker-host/provider-order-store.js';
 import { getGhostGithubReleaseRepository } from '@aibert/plugin-protocol';
 import { GITHUB_PLUGIN_RELEASE_PROGRESS_CHANNEL, type GithubPluginReleaseInstallResult } from '../../shared/githubPluginRelease.js';
 import { checkGithubPluginRelease, downloadGithubPluginRelease, findGithubPluginInstall, installCheckedGithubPluginRelease, parseGithubPluginReleaseSource } from './githubPluginRelease.js';
+import { AIBERT_PACKAGE_EXT, isProductPackagePath } from '../../shared/fileTypes.js';
 import { compareAppUpdateVersions } from '../updateVersionPolicy.js';
 import { guardedOutboundFetch, outboundFetch, createOutboundHttpAgent } from '../maker-host/outbound-fetch.desktop.js';
 import { setGhostToolApprovalResolver } from '../maker-host/mcp-tool-approval-policy.js';
@@ -1075,20 +1077,33 @@ export function acquireGhostMutationLeaseForMcp(expectedOwner: ActiveAppSession)
   return beginGhostMutation(expectedOwner);
 }
 
-/** Reuses the existing official gh-cli credential source; no plugin changes or token IPC. */
+// Hash of the reviewed GitHub artifact built by scripts/aibert-dev/rebrand-curated-plugins.py.
+const ENTERPRISE_GITHUB_PACKAGE_SHA256 = 'c26bed602043164cd9ec8035dc736ff47735be42fea242eef570385cb5f61963';
+
+function canConnectEnterpriseGithub(ghost: InstalledGhost): boolean {
+  if (ghost.manifest.id !== 'aibert-github' || ghost.namespace !== null ||
+      ghost.approval.state !== 'approved' || !canUseGithubHostCredentials(ghost)) return false;
+  const record = getPluginMarketLedger().installationForPlugin({ ghostId: ghost.manifest.id, namespace: null });
+  const serverRoot = getPluginMarketBaseUrl().replace(/\/+$/, '');
+  if (!serverRoot || record?.source !== 'market' || !record.installed ||
+      record.serverRoot !== serverRoot || record.sha256 !== ENTERPRISE_GITHUB_PACKAGE_SHA256) return false;
+  const receipt = getGhostManager().readApprovedInstallReceipt(installedGhostStoragePart(ghost), ghost.approval.revision);
+  return receipt?.packageSha256 === record.sha256;
+}
+
+/** Reuses the host's GitHub login for the verified enterprise installation. */
 export async function connectGhostGithubAccount(input: {
   sessionId: string; reauthorize?: boolean; signal?: AbortSignal; assertCurrent(): void;
 }): Promise<Record<string, unknown> | null> {
-  const ghost = findAvailableGhost('cindy-github');
-  if (!ghost || !isCindyOfficialTrustInfo(ghost.trust)
-    || !ghost.manifest.network?.secrets?.some(secret => secret.source === 'gh-cli')) return null;
+  const ghost = findAvailableGhost('aibert-github', null);
+  if (!ghost || !canConnectEnterpriseGithub(ghost)) return null;
   const owner = captureGhostMutationOwner();
   return connectGithubDevice({ ...input, ghost: { id: ghost.manifest.id, name: ghost.manifest.name },
     assertCurrent: () => {
       input.assertCurrent();
-      const current = findAvailableGhost('cindy-github');
+      const current = findAvailableGhost('aibert-github', null);
       if (!ghostOwnerScope.isStable?.(owner) || !current || current.dir !== ghost.dir
-        || !isCindyOfficialTrustInfo(current.trust) || JSON.stringify(current.approval) !== JSON.stringify(ghost.approval))
+        || !canConnectEnterpriseGithub(current) || JSON.stringify(current.approval) !== JSON.stringify(ghost.approval))
         throw new Error('AUTH_FAILED');
     } }, {
     available: githubDeviceLoginAvailable,
@@ -1453,12 +1468,12 @@ function findGhostForPhysicalStoragePart(id: string): InstalledGhost | null {
  * unapproved or look-alike plugin is never borrowed from.
  */
 export function resolveGitlabPluginToken(host: string): string | null {
-  const ghost = findGhostForPhysicalStoragePart(CINDY_GITLAB_GHOST_ID);
+  const ghost = findAvailableGhost(CINDY_GITLAB_GHOST_ID, null);
   if (ghost?.manifest.id !== CINDY_GITLAB_GHOST_ID || !ghost.enabled || ghost.approval?.state !== 'approved') {
     return null;
   }
   if (!ghost.manifest.network?.connections?.some((decl) => decl.key === CINDY_GITLAB_CONNECTION_KEY)) return null;
-  return getGhostConnectionManager().resolveTokenByHost(CINDY_GITLAB_GHOST_ID, CINDY_GITLAB_CONNECTION_KEY, host);
+  return getGhostConnectionManager().resolveTokenByHost(installedGhostStoragePart(ghost), CINDY_GITLAB_CONNECTION_KEY, host);
 }
 
 /** Runtime-authorized lookup for integrations outside this module. */
@@ -3822,8 +3837,8 @@ export function setPrPublishFallbackGoalActiveProvider(
 
 /**
  * Turn-end fallback for user turns that created a GitHub PR via `gh pr create`
- * without calling `cindy-github` `pr_card`. Runs asynchronously and fail-open,
- * reusing `cindy-github`'s own `pr_card(published: true)` settings/ownership/scheduler path.
+ * without calling `aibert-github` `pr_card`. Runs asynchronously and fail-open,
+ * reusing `aibert-github`'s own `pr_card(published: true)` settings/ownership/scheduler path.
  */
 function runGhostPrPublishFallback(sessionId: string, prs: readonly PrRef[]): void {
   const ownerStamp = getGhostOwnerPushStamp();
@@ -10426,7 +10441,7 @@ export function registerGhostIpc(): void {
     // 老 Slack 官方 MCP → cindy-slack 意识的搬账已随意识退役删除
     // (2026-07-19 Slack 能力并轨 hook 通道;存量意识凭证由
     // RETIRED_BUILTIN_GHOSTS 对账清理)。
-    // 老 GitHub 集成 → GitHub 意识(cindy-github)的一次性搬账(lizi_github 退役配套):
+    // 老 GitHub 集成 → GitHub 意识(aibert-github)的一次性搬账(lizi_github 退役配套):
     // PAT 直接迁入意识 user 凭证槽;仅迁 github.com 连接(意识白名单静态
     // 钉死 github.com,GHE token 迁了也只会 401);幂等语义同上。
     if (
@@ -10458,12 +10473,12 @@ export function registerGhostIpc(): void {
         }
       } catch (err) {
         legacyMigrationNeedsRetry = true;
-        log.warn('cindy-github 搬账意外失败(不阻断启动)', {
+        log.warn('aibert-github 搬账意外失败(不阻断启动)', {
           err: err instanceof Error ? err.message : String(err),
         });
       }
     }
-    // 老 GitLab 集成 → Cindy GitLab 意识(cindy-gitlab)的一次性搬账
+    // 老 GitLab 集成 → Cindy GitLab 意识(aibert-gitlab)的一次性搬账
     // (lizi_gitlab 退役配套):PAT + 实例地址迁入意识多连接声明
     // (gitlab_conn)并设为默认;仅迁 https 且不带端口的实例(意识出网
     // 仅 https、连接白名单只认裸域,迁了也打不通);幂等语义同上。
@@ -10503,7 +10518,7 @@ export function registerGhostIpc(): void {
         }
       } catch (err) {
         legacyMigrationNeedsRetry = true;
-        log.warn('cindy-gitlab 搬账意外失败(不阻断启动)', {
+        log.warn('aibert-gitlab 搬账意外失败(不阻断启动)', {
           err: err instanceof Error ? err.message : String(err),
         });
       }
@@ -11558,8 +11573,8 @@ export function registerGhostIpc(): void {
     // 与市场路径同款 owner 租约:入口处同步捕获 owner,异步 inspect 之后、真正动
     // 文件系统之前取租约并核对 owner 未变 —— manager 的内容根/状态根都是调用时
     // 现解析的,异步窗口里账号切换落定会让后半段写进新 owner 的命名空间。
-    if (typeof lizFilePath !== 'string' || lizFilePath.trim().length === 0) {
-      throwIpcError('INVALID_PARAMS', 'lizFilePath must be a non-empty string');
+    if (typeof lizFilePath !== 'string' || !isProductPackagePath(lizFilePath)) {
+      throwIpcError('INVALID_PARAMS', `Select an ${AIBERT_PACKAGE_EXT} plugin package`);
     }
     const installOpts = opts as
       | {
@@ -11692,8 +11707,8 @@ export function registerGhostIpc(): void {
     opts: unknown,
     releaseTarget?: { pluginId: string; version: string; repository: string },
   ) => {
-    if (typeof lizFilePath !== 'string' || lizFilePath.trim().length === 0) {
-      throwIpcError('INVALID_PARAMS', 'lizFilePath must be a non-empty string');
+    if (typeof lizFilePath !== 'string' || !isProductPackagePath(lizFilePath)) {
+      throwIpcError('INVALID_PARAMS', `Select an ${AIBERT_PACKAGE_EXT} plugin package`);
     }
     const updateOptions = opts as
       | {
@@ -11855,13 +11870,13 @@ export function registerGhostIpc(): void {
     });
   });
 
-  // 设置页「装入意识…」第一步:系统文件选择框(按 .cindy 过滤),只选不装。
+  // 设置页「装入意识…」第一步:系统文件选择框(按 .aibert 过滤),只选不装。
   // 后续 inspect → install 由 renderer 编排；取消选择返回 { canceled: true },不算错误。
   ipcMain.handle('ghosts:pick-file', async (event) => {
     assertTrustedAppRendererEvent(event);
     const win = BrowserWindow.fromWebContents(event.sender);
     const opts = {
-      filters: [{ name: `${BRAND_NAME} Ghost`, extensions: ['aibert', 'cindy'] }],
+      filters: [{ name: `${BRAND_NAME} Ghost`, extensions: [AIBERT_PACKAGE_EXT.slice(1)] }],
       properties: ['openFile' as const],
     };
     const picked = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
@@ -11880,8 +11895,8 @@ export function registerGhostIpc(): void {
   ipcMain.handle('ghosts:inspect', async (event, lizFilePath: unknown, opts: unknown) => {
     assertTrustedAppRendererEvent(event);
     const inspectionOwner = captureGhostMutationOwner();
-    if (typeof lizFilePath !== 'string' || lizFilePath.trim().length === 0) {
-      throwIpcError('INVALID_PARAMS', 'lizFilePath must be a non-empty string');
+    if (typeof lizFilePath !== 'string' || !isProductPackagePath(lizFilePath)) {
+      throwIpcError('INVALID_PARAMS', `Select an ${AIBERT_PACKAGE_EXT} plugin package`);
     }
     const result = await manager.inspect(lizFilePath);
     if ('rejection' in result) throwInstallError(result.rejection);

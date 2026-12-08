@@ -222,7 +222,7 @@ function PluginPublishDialog({ plugin, subjects, onClose, onPublished }: {
               id="market-plugin-package"
               ref={fileInput}
               type="file"
-              accept=".aibert,.cindy"
+              accept=".aibert"
               className="hidden"
               disabled={saving}
               onChange={(event) => {

@@ -44,7 +44,7 @@ function prCardCall(card: keyof typeof UI_MOCK_PR_CARD_IDS, args: Record<string,
   return {
     role: 'tool',
     name: 'mcp__aibert__ghost_call',
-    input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args },
+    input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args },
     result: JSON.stringify({ ok: true, xdt_card_id: UI_MOCK_PR_CARD_IDS[card], xdt_card_turn_end: true }),
   };
 }

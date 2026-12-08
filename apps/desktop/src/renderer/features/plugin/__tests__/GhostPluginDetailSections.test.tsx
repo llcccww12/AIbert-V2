@@ -780,9 +780,9 @@ describe('Ghost plugin detail sections', () => {
     render(
       <GhostPluginDetailView
         ghost={
-          { manifest: { id: 'cindy-github' }, enabled: true, trust: { level: 'unverified' } } as InstalledGhost
+          { manifest: { id: 'aibert-github' }, enabled: true, trust: { level: 'unverified' } } as InstalledGhost
         }
-        detail={{ ...detail, id: 'cindy-github', ghostId: 'cindy-github', hasSettingsUi: true }}
+        detail={{ ...detail, id: 'aibert-github', ghostId: 'aibert-github', hasSettingsUi: true }}
         panelStatus={null}
         onBack={vi.fn()}
         onToggle={vi.fn()}
@@ -841,10 +841,10 @@ describe('Ghost plugin detail sections', () => {
       });
       const ghost: InstalledGhost = {
         manifest: { schemaVersion: 3, minHostVersion: '0.1.0', kind: 'chip',
-          id: layout === 'local' ? 'github-helper' : 'cindy-github', name: 'GitHub', version: '1.0.0', entry: 'main.js', settingsHtml: 'settings.html',
+          id: layout === 'local' ? 'github-helper' : 'aibert-github', name: 'GitHub', version: '1.0.0', entry: 'main.js', settingsHtml: 'settings.html',
           network: { hosts: ['api.github.com'], secrets: [{ key: 'github_pat', label: 'GitHub', source: 'gh-cli',
             inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.github.com'] } }] } },
-        dir: path.join('plugins', ...(layout === 'root' ? ['_ns', '_root'] : layout === 'local' ? ['_ns', 'local'] : []), layout === 'local' ? 'github-helper' : 'cindy-github'),
+        dir: path.join('plugins', ...(layout === 'root' ? ['_ns', '_root'] : layout === 'local' ? ['_ns', 'local'] : []), layout === 'local' ? 'github-helper' : 'aibert-github'),
         namespace: layout === 'local' ? 'local' : null,
         enabled: true,
         approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },

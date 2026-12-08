@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { app } from 'electron';
 import { eq } from 'drizzle-orm';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
-import type { PiNativeProvidersResult, Session } from '@aibert/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../shared/albertServerUrl.js';
+import { albertLocalTaskId, albertResourceId, backendTaskId } from './albertTaskIdentity.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending, onAppSessionInvalidated } from './appSessionState.js';
 import { tryGetDbClient } from './localDb/client/current.js';
 import { sessions } from './localDb/schema.js';
@@ -50,39 +51,12 @@ interface ReporterDeps {
   store: { read(): unknown; write(snapshot: Device & { jobs: Job[] }): void };
 }
 
-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const localTaskId = /^[a-zA-Z0-9_-]{1,128}$/;
 const maxJobs = 128;
 const maxFailures = 6;
 const emptySnapshot = `sha256:${createHash('sha256').update('[]').digest('hex')}`;
 
 function validTime(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value < 8.64e15;
-}
-
-export function backendTaskId(localId: string, deviceId: string): string {
-  if (uuid.test(localId)) return localId;
-  const digest = createHash('sha256').update(`aibert-task\0${deviceId}\0${localId}`).digest();
-  digest[6] = (digest[6]! & 0x0f) | 0x80;
-  digest[8] = (digest[8]! & 0x3f) | 0x80;
-  const hex = digest.subarray(0, 16).toString('hex');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
-export function attributeAlbertPiSession(
-  result: PiNativeProvidersResult, sessionId: string, device: Device,
-): PiNativeProvidersResult {
-  if (!localTaskId.test(sessionId)) return result;
-  const taskId = backendTaskId(sessionId, device.machineId);
-  return { ...result, providers: result.providers.map(provider => {
-    if ((provider.sourceProviderId ?? provider.id) !== ALBERT_SERVER_MODEL_PROVIDER_ID) return provider;
-    return { ...provider, models: provider.models.map(model => {
-      const endpoint = (model.baseUrl ?? provider.baseUrl).replace(/\/$/, '');
-      if (endpoint !== device.origin && endpoint !== device.origin + '/v1') return model;
-      return { ...model, headers: { ...model.headers,
-        'X-MAI-Session-ID': taskId, 'X-MAI-Session-Attribution': 'optional' } };
-    }) };
-  }) };
 }
 
 function validTokenCount(value: unknown): value is number {
@@ -111,7 +85,7 @@ function recoverJobs(snapshot: unknown, device: Device): Job[] {
   const { origin, machineId, jobs } = snapshot as Partial<Device & { jobs: Job[] }>;
   if (origin !== device.origin || machineId !== device.machineId || !Array.isArray(jobs)) return [];
   return jobs.slice(0, maxJobs).flatMap((job) => {
-    if (!job || typeof job.sessionId !== 'string' || !localTaskId.test(job.sessionId) ||
+    if (!job || typeof job.sessionId !== 'string' || !albertLocalTaskId.test(job.sessionId) ||
         typeof job.key !== 'string' || job.key.length > 160 || !validTime(job.startedAt) ||
         typeof job.version !== 'string' || job.version.length > 128 ||
         (job.sessionStartedAt !== undefined && !validTime(job.sessionStartedAt)) ||
@@ -127,7 +101,7 @@ function recoverJobs(snapshot: unknown, device: Device): Job[] {
 }
 
 function validModelId(value: unknown): string | undefined {
-  return typeof value === 'string' && uuid.test(value) ? value : undefined;
+  return typeof value === 'string' && albertResourceId.test(value) ? value : undefined;
 }
 
 function makeReportedInput(text: string): ReportedInput {
@@ -312,7 +286,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
   function observe(event: TaskEvent): void {
     // Only work observed after this owner has a verified device grant may be
     // recorded. A later login cannot backfill another workspace's activity.
-    if (!readScope() || !device || !localTaskId.test(event.sessionId)) return;
+    if (!readScope() || !device || !albertLocalTaskId.test(event.sessionId)) return;
     const current = jobs.find((job) => job.sessionId === event.sessionId && !job.end);
     if (event.kind === 'start') {
       if (current?.key === event.key) {

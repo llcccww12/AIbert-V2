@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { attributeAlbertPiSession, createAlbertTaskReporter } from '../albertTaskReporter.js';
+import { attributeAlbertPiSession } from '../albertTaskIdentity.js';
+import { createAlbertTaskReporter } from '../albertTaskReporter.js';
 import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../shared/albertServerUrl.js';
 
 const sessionId = '00000000-0000-4000-8000-000000000001';

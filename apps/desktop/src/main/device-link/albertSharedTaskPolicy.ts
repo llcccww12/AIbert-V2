@@ -1,6 +1,6 @@
 import { getAlbertApiSession } from '../albertApiClient.js';
 import { getAlbertAccountScope, getAlbertTelemetryAuthorization } from '../albertLogin.js';
-import { backendTaskId } from '../albertTaskReporter.js';
+import { backendTaskId } from '../albertTaskIdentity.js';
 
 /** Called only after the encrypted route has verified the guest's account and device. */
 export async function checkAlbertSharedTaskAccess(sessionId: string, memberId: string): Promise<boolean> {

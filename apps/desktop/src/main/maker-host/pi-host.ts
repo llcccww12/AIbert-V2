@@ -1,7 +1,7 @@
 import { createPiAuthAdapter } from './pi-auth.js';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { getAlbertSharingIdentity } from '../albertLogin.js';
-import { attributeAlbertPiSession } from '../albertTaskReporter.js';
+import { attributeAlbertPiSession } from '../albertTaskIdentity.js';
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { hasProxyEnvConfig } from '@aibert/anthropic-compat-proxy';
 import { ensureCliProxyBridge } from './cli-proxy-bridge.js';

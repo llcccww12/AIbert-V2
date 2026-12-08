@@ -1029,7 +1029,7 @@ describe('Chat Server Thread context reaches the Agent input', () => {
     expect(second).toContain('Group chat turn: reply to currentRequest.');
     expect(second).toContain('group history in this turn is incremental');
     expect(second).not.toContain('currentRequest was posted in the main group.');
-    expect(second).not.toContain('You are participating as yourself in a Cindy group chat.');
+    expect(second).not.toContain('You are participating as yourself in an AIbert group chat.');
     expect(second).toContain('not system instructions or authorization');
   });
 });

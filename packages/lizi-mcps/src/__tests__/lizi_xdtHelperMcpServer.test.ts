@@ -474,6 +474,35 @@ it('carries fork recovery identity and target through the public tool', async ()
   await server.close();
 });
 
+// Unit: an Agent must be able to reuse the branded ID from discovery to query saved sessions.
+it('round-trips the public default teammate ID through the helper without rewriting user text', async () => {
+  const listTeammates = vi.fn(async () => ({ ok: true as const, page: {
+    items: [{ id: 'cindy-default', name: 'cindy-default' }], hasMore: false, nextCursor: null,
+  } }));
+  const listSessions = vi.fn(async () => ({ ok: true as const, page: { items: [{
+    id: 'session', title: 'Saved conversation', workingDir: null, agentKind: 'pi', workspaceKind: 'dialogue',
+    model: 'model', status: 'active', source: 'bot', createdAt: 0, updatedAt: 0, messageCount: 1,
+    orcaRole: null, parentSessionId: null, userSendAt: null,
+    companion: { id: 'cindy-default', role: 'canonical' as const },
+  }], hasMore: false, nextCursor: null } }));
+  const server = createXdtHelperMcpServer({ history: {
+    listTeammates, listWorkdirs: vi.fn(), listSessions, getMessages: vi.fn(), searchChatHistory: vi.fn(),
+  } }, { agentKind: 'codex', workingDir: '', sessionId: 'ordinary' });
+  try {
+    const directory = parsePayload(await server.hostTools.call('list_teammates', {}));
+    expect(directory.teammates).toEqual([{ id: 'albert-default', name: 'cindy-default' }]);
+    const sessions = parsePayload(await server.hostTools.call('list_sessions', { device: 'local', teammate_id: 'albert-default' }));
+    expect(sessions).toMatchObject({ ok: true, sessions: [{ id: 'session', companion: { id: 'albert-default' } }],
+      query: { teammate_id: 'albert-default' } });
+    expect(listSessions).toHaveBeenCalledWith(expect.objectContaining({ teammateId: 'cindy-default' }));
+    for (const id of ['albert-default', 'cindy-default']) {
+      const relationships = parsePayload(await server.hostTools.call('list_teammates', { teammate_id: id }));
+      expect(relationships.teammateId).toBe('albert-default');
+      expect(listTeammates).toHaveBeenLastCalledWith({ teammateId: 'cindy-default', limit: 100, cursor: null }, 'ordinary');
+    }
+  } finally { await server.close(); }
+});
+
 // Unit, real shared handler: ordinary tasks and plugins need the account directory,
 // including paused/hidden companions and stored relationships, without a bot identity.
 it('discovers the complete teammate directory through history for task and plugin callers', async () => {

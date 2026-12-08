@@ -6,7 +6,28 @@ export type BotTemplatePresetId = (typeof BOT_TEMPLATE_PRESET_IDS)[number];
 
 /** Stable ID for existing companion sessions and profiles. */
 export const DEFAULT_COMPANION_ID = 'cindy-default';
+export const PUBLIC_DEFAULT_COMPANION_ID = 'albert-default';
 export const ALBERT_COMPANION_AVATAR = 'cindy://avatar/preset/albert';
+
+// Tool JSON exposes the current brand while existing profiles keep their storage key.
+const companionIdFields = new Set(['id', 'teammate_id', 'teammateId', 'companionId', 'botId', 'targetBotId']);
+
+export function brandCompanionToolJson(text: string): string;
+export function brandCompanionToolJson(text: string | undefined): string | undefined;
+export function brandCompanionToolJson(text: string | undefined): string | undefined {
+  if (!text?.includes(DEFAULT_COMPANION_ID)) return text;
+  try {
+    let changed = false;
+    const branded = JSON.stringify(JSON.parse(text), (key, value: unknown) => {
+      if (value !== DEFAULT_COMPANION_ID || !companionIdFields.has(key)) return value;
+      changed = true;
+      return PUBLIC_DEFAULT_COMPANION_ID;
+    }, text.includes('\n') ? 2 : undefined);
+    return changed ? branded : text;
+  } catch {
+    return text;
+  }
+}
 
 /** Upgrade the presentation of the built-in companion's generated welcome. */
 export function brandDefaultCompanionOpening(

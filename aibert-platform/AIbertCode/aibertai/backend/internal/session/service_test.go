@@ -482,10 +482,13 @@ func TestTurnTextDatabase(t *testing.T) {
 				return out
 			}
 			start := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
-			send(http.MethodPut, "/sessions/"+sessionID, resource.Object{
+			registration := send(http.MethodPut, "/sessions/"+sessionID, resource.Object{
 				"state_seq": 1, "session_type": "conversation", "started_at": start,
 				"client": resource.Object{"type": "desktop", "machine_id": machineID, "version": "1"},
 			})
+			if registration["record_input_text"] != !tt.stats {
+				t.Fatalf("会话上报应返回当前正文采集许可: %v", registration)
+			}
 			digest := sha256.Sum256([]byte("[]"))
 			snapshotID := "sha256:" + hex.EncodeToString(digest[:])
 			input := resource.Object{"kind": "prompt"}

@@ -7,7 +7,7 @@ import { imChannelDisplayName, type ImMessageOrigin } from '../../../shared/imMe
  * 本机 IM 渠道的逐条来源说明（只进发给模型的正文）。
  *
  * 2026-10-05 用户确认：模型需要知道「这一条」来自哪个渠道、私聊还是哪个群、群里谁说的，
- * 才能把界面上的来源标签和它收到的内容对上。`<cindy_delivery_context>` 仍是与渠道无关的
+ * 才能把界面上的来源标签和它收到的内容对上。`<aibert_delivery_context>` 仍是与渠道无关的
  * 投递规则（见 inboundMessage.ts），渠道事实单独用这一行写，且措辞只描述本条消息，
  * 不暗示后续消息的目的地。
  *

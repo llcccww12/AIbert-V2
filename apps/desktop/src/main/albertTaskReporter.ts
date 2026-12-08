@@ -21,8 +21,9 @@ export interface AlbertTaskReportingGrant {
 const outcomes = ['complete', 'interrupted', 'error', 'max_turns', 'output_limit', 'unknown'] as const;
 type Outcome = typeof outcomes[number];
 type TaskEvent = { sessionId: string; key: string } & (
-  { kind: 'start'; modelId?: string } | { kind: 'idle' } | { kind: 'end'; outcome: Outcome }
+  { kind: 'start'; modelId?: string; inputText?: string } | { kind: 'idle' } | { kind: 'end'; outcome: Outcome }
 );
+type ReportedInput = { kind: 'message'; text?: string; text_truncated?: true };
 interface Job {
   sessionId: string;
   key: string;
@@ -84,6 +85,16 @@ function validModelId(value: unknown): string | undefined {
   return typeof value === 'string' && uuid.test(value) ? value : undefined;
 }
 
+function makeReportedInput(text: string): ReportedInput {
+  const clean = text.replaceAll('\0', '');
+  const bytes = Buffer.from(clean, 'utf8');
+  const limit = 8192;
+  if (bytes.length <= limit) return { kind: 'message', text: clean };
+  let end = limit;
+  while ((bytes[end]! & 0xc0) === 0x80) end--;
+  return { kind: 'message', text: bytes.toString('utf8', 0, end), text_truncated: true };
+}
+
 class ReportError extends Error {
   constructor(readonly status: number, readonly delay: number, readonly cursor?: number) {
     super('AIbert task report rejected');
@@ -102,6 +113,9 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
   let saveQueued = false;
   const idle = new Map<Job, NodeJS.Timeout>();
   const latestStarted = new Map<string, { key: string; at: number }>();
+  // Content and its consent stay in memory. The offline journal holds metadata only.
+  const inputs = new WeakMap<Job, ReportedInput>();
+  const textAllowed = new WeakSet<Job>();
 
   function save(): void {
     if (!dirty || !device) return;
@@ -143,7 +157,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
 
   async function send(
     target: AlbertTaskReportingGrant, signal: AbortSignal, method: 'PUT' | 'POST', path: string, body: object,
-  ): Promise<number> {
+  ): Promise<{ ack: number; recordInputText: boolean }> {
     const response = await deps.fetch(`${target.origin}/api/v1/sessions/${path}`, {
       method, redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
       headers: { Authorization: `Bearer ${target.accessToken}`, 'X-MAI-Machine-ID': target.machineId, 'Content-Type': 'application/json' },
@@ -151,6 +165,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
     });
     const payload = await response.json().catch(() => null) as {
       acked_turn?: number;
+      record_input_text?: boolean;
       error?: { code?: string; references?: { acked_turn?: number } };
     } | null;
     if (!response.ok) {
@@ -161,7 +176,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
     }
     const ack = payload?.acked_turn;
     if (typeof ack !== 'number' || !Number.isInteger(ack) || ack < 0) throw new Error('Missing task-report acknowledgment');
-    return ack;
+    return { ack, recordInputText: payload?.record_input_text === true };
   }
 
   async function upload(job: Job, target: AlbertTaskReportingGrant, signal: AbortSignal): Promise<void> {
@@ -174,7 +189,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
         changed();
         save();
       }
-      const ack = await send(target, signal, 'PUT', taskId, {
+      const { ack, recordInputText } = await send(target, signal, 'PUT', taskId, {
         activity: 'running', state_seq: job.startedAt, session_type: 'conversation',
         model_id: job.modelId,
         started_at: new Date(job.sessionStartedAt).toISOString(),
@@ -182,6 +197,8 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
       });
       signal.throwIfAborted();
       job.index = ack + 1;
+      if (recordInputText) textAllowed.add(job);
+      else inputs.delete(job);
       changed();
       return;
     }
@@ -192,16 +209,17 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
       turns: [{ turn_index: job.index, input_seq: job.index,
         model_id: job.modelId,
         started_at: new Date(job.startedAt).toISOString(), ended_at: new Date(end.at).toISOString(),
-        stop_reason: end.outcome, resources_snapshot_id: emptySnapshot, input: { kind: 'message' } }],
+        stop_reason: end.outcome, resources_snapshot_id: emptySnapshot,
+        input: (textAllowed.has(job) ? inputs.get(job) : undefined) ?? { kind: 'message' } }],
     };
     const submit = (after: number) => send(target, signal, 'POST', `${taskId}/turns?after_turn=${after}`, body);
     let ack: number;
-    try { ack = await submit(job.index - 1); }
+    try { ({ ack } = await submit(job.index - 1)); }
     catch (error) {
       // A lost reply after commit can only be replayed against the exact
       // server index. The backend checks the immutable report hash.
       if (!(error instanceof ReportError) || error.cursor !== job.index) throw error;
-      ack = await submit(job.index);
+      ({ ack } = await submit(job.index));
     }
     signal.throwIfAborted();
     if (ack !== job.index) throw new Error('Unexpected task-report acknowledgment');
@@ -264,8 +282,10 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
       latestStarted.delete(event.sessionId);
       latestStarted.set(event.sessionId, { key: event.key, at: startedAt });
       if (latestStarted.size > maxJobs) latestStarted.delete(latestStarted.keys().next().value!);
-      jobs.push({ sessionId: event.sessionId, key: event.key, startedAt,
-        version: deps.version(), modelId: validModelId(event.modelId) });
+      const job = { sessionId: event.sessionId, key: event.key, startedAt,
+        version: deps.version(), modelId: validModelId(event.modelId) };
+      if (event.inputText?.trim()) inputs.set(job, makeReportedInput(event.inputText));
+      jobs.push(job);
       changed();
     } else if (current?.key === event.key) {
       if (event.kind === 'end') finish(current, event.outcome);
@@ -330,7 +350,7 @@ export function reportAlbertTaskEvent(session: Session, prepared: PreparedSessio
   if (event.type === 'status' && data?.isRunning === true && !data.manualCompact) {
     const modelId = getSessionProvider(session.id) === ALBERT_SERVER_MODEL_PROVIDER_ID
       ? session.model : undefined;
-    reporter.observe({ ...target, kind: 'start', modelId });
+    reporter.observe({ ...target, kind: 'start', modelId, inputText: prepared.reportingInputText });
   } else if (prepared.shouldMarkTurnTerminalIdleAfterBroadcast) {
     const status = data?.status ?? data?.raw?.status;
     const cancelled = status === 'cancelled' || status === 'interrupted' || data?.reason === 'aborted';

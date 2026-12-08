@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { formatMcpAutoReviewBlockNotice, MCP_APPROVAL_AUTO_BLOCKED_CODE } from '@aibert/maker-shared/error-redaction';
 /**
  * CodexAgent — 路线 A 完整版 (Phase 1+2+3+4 全打通)。
@@ -5800,7 +5801,7 @@ assertRouteCurrent();
     const retireSingleSessionHost = async (throwOnShutdownFailure = accountSessionHost): Promise<void> => {
       if (!reviewMode && !usesCustomContextHost && !accountSessionHost && !sessionSqliteHome) return;
       const purpose = reviewMode ? 'Review' : accountSessionHost ? 'account' : 'custom context';
-      const reason = `Cindy ${purpose} host is single-session`;
+      const reason = `${BRAND_NAME} ${purpose} host is single-session`;
       await this.retireHostKey(currentHostKey, reason, {
         failIfActive: true,
         logPrefix: `codex ${purpose.toLowerCase()} host cleanup`,
@@ -6044,7 +6045,7 @@ assertRouteCurrent();
     if (reviewMode && !capabilityRoutingProtocolSupported) {
       releaseHostBindingLeaseIfNeeded();
       throw new Error(
-        `Cindy Review requires Codex app-server 0.145.0 or newer for plugin and Skill isolation (current: ${initResp.userAgent ?? 'unknown'})`,
+        `${BRAND_NAME} Review requires Codex app-server 0.145.0 or newer for plugin and Skill isolation (current: ${initResp.userAgent ?? 'unknown'})`,
       );
     }
     if (requiresCodexCapabilitySkillDiscovery(capabilityRoutingPolicy)) {
@@ -6291,7 +6292,7 @@ assertRouteCurrent();
     ) {
       releaseHostBindingLeaseIfNeeded();
       throw new Error(
-        `Cindy capability routing requires Codex app-server 0.145.0 or newer (current: ${initResp.userAgent ?? 'unknown'})`,
+        `${BRAND_NAME} capability routing requires Codex app-server 0.145.0 or newer (current: ${initResp.userAgent ?? 'unknown'})`,
       );
     }
     // Only the official OpenAI OAuth route uses Codex Guardian. Third-party,
@@ -6352,7 +6353,7 @@ assertRouteCurrent();
     if (reviewMode && !readonlyReferenceDirsSupported) {
       releaseHostBindingLeaseIfNeeded();
       throw new Error(
-        `Cindy Review requires Codex permission profiles from app-server 0.144.6 or newer (current: ${initResp.userAgent ?? 'unknown'})`,
+        `${BRAND_NAME} Review requires Codex permission profiles from app-server 0.144.6 or newer (current: ${initResp.userAgent ?? 'unknown'})`,
       );
     }
     if (mutableExtraDirs.length > 0 && !readonlyReferenceDirsSupported) {
@@ -9346,7 +9347,7 @@ assertRouteCurrent();
             // or start a follow-up turn. The action remains denied either way.
             log.warn('Codex approval feedback was not acknowledged', { turnId, itemId: opts.itemId });
             if (!closed && isCurrentHost() && currentTurnId === turnId) {
-              emitAutoReviewRuntimeNotice(`Cindy could not confirm delivery of the permission feedback to Codex. ${denialReason}`);
+              emitAutoReviewRuntimeNotice(`${BRAND_NAME} could not confirm delivery of the permission feedback to Codex. ${denialReason}`);
             }
           }
         }
@@ -10734,7 +10735,7 @@ assertRouteCurrent();
         const url = params.mode === 'url' ? mcpElicitationUrl(params.url) : undefined;
         if (!form && !url) {
           eventQueue.push({ type: 'error', data: {
-            message: `Cindy cannot display this MCP request from ${params.serverName} (${params.mode}). Ask the server to use an ordinary non-secret text, boolean or single-choice form, or an HTTP(S) link. Unsupported schema constraints (including pattern/format) cannot be accepted.`,
+            message: `${BRAND_NAME} cannot display this MCP request from ${params.serverName} (${params.mode}). Ask the server to use an ordinary non-secret text, boolean or single-choice form, or an HTTP(S) link. Unsupported schema constraints (including pattern/format) cannot be accepted.`,
             isTerminal: false,
           }, source: 'codex' });
           return cancelledElicitation();

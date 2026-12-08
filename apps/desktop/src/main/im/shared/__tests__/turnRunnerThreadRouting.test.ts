@@ -490,7 +490,7 @@ describe('turnRunner thread = session 路由(slack threadScoped)', () => {
     expect(harnesses.get('desktop-sess-1')!.send).toHaveBeenCalledTimes(1);
     expect(harnesses.get('desktop-sess-1')!.send).toHaveBeenCalledWith(
       expect.objectContaining({
-        content: expect.stringContaining('<cindy_delivery_context>'),
+        content: expect.stringContaining('<aibert_delivery_context>'),
       }),
       expect.anything(),
     );

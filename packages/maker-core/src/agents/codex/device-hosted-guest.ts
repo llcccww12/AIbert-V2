@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 /**
  * 受邀者(供应商分享的另一个账号)在本机运行的 Codex 托管会话。
  *
@@ -148,7 +149,7 @@ export async function assertNoCodexUserInstructions(codexHome: string | null | u
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') continue;
-      throw new Error(`Cindy could not check personal Codex instructions on this computer: ${code ?? 'read failed'}`);
+      throw new Error(`${BRAND_NAME} could not check personal Codex instructions on this computer: ${code ?? 'read failed'}`);
     }
     if (content.trim().length > 0) {
       throw new Error(

@@ -155,8 +155,9 @@ export function prepareSessionEvent(
     return;
   }
   event = localizeRuntimeRecoveryEvent(event, t);
-  if (event.turnScope !== 'background'
-    && deps.agentInputCoordinatorHolder?.isActiveInputOwnerAuthored?.(session.id, event.sessionTurnGeneration)) {
+  const ownerAuthoredInput = event.turnScope !== 'background'
+    && deps.agentInputCoordinatorHolder?.isActiveInputOwnerAuthored?.(session.id, event.sessionTurnGeneration);
+  if (ownerAuthoredInput) {
     revealScheduledOutput(event.turnOrigin);
   }
   const taskCoordination = event.turnScope !== 'background'
@@ -178,6 +179,8 @@ export function prepareSessionEvent(
   const activeInputId = event.turnScope === 'background' ? null
     : deps.agentInputCoordinatorHolder?.getActiveInputClientId(session.id, event.sessionTurnGeneration);
   const provenance = deps.agentInputCoordinatorHolder?.getAcceptedInputProvenance(session.id);
+  const reportingInputText = event.type === 'status' && ownerAuthoredInput && activeInputId && provenance?.clientId === activeInputId
+    ? provenance.authoredText : undefined;
   // Capture ownership before onTurnEvent releases the accepted receipt. Automatic
   // retries keep the original group execution; human steering owns its own input.
   const groupLaneInputClientId = activeInputId && provenance?.clientId === activeInputId && provenance.autoResume
@@ -479,6 +482,7 @@ export function prepareSessionEvent(
     botTaskResultInputIds,
     pluginTargetInputIds,
     activeInputId,
+    reportingInputText,
     groupLaneInputClientId,
     broadcastEvent,
     eventAgentMeta,

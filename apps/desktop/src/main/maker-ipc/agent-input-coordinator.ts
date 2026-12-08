@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { ClaimedOversizedInput } from './contextOverflowRollover.js';
 import { ACCEPTED_ATTACHMENT_REPLAY } from './attachmentReplay.js';
 import { parseOutputLimitDetails, type OutputLimitDetails } from '@aibert/maker-shared';
@@ -4127,7 +4128,7 @@ export class AgentInputCoordinator {
     }
     if (providerRestart) {
       continueText += '\n\n[Host recovery] The provider process stopped or restarted during the previous turn.'
-        + (automatic ? ' Cindy is automatically continuing the interrupted task in the original conversation.'
+        + (automatic ? ` ${BRAND_NAME} is automatically continuing the interrupted task in the original conversation.`
           : ' Continue the interrupted task in the original conversation.')
         + ' Some tools may already have executed on the task computer without their results reaching you.'
         + ' Check the current files, processes and external state before continuing; do not repeat side effects.';

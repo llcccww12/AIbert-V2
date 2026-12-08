@@ -24,7 +24,6 @@ jobs:
       - name: Checkout release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: a8457a11992defc1deeac3d6a96276edb73bb702
           fetch-depth: 0
           lfs: true
           persist-credentials: false
@@ -50,15 +49,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Compile and verify installer and uninstaller hooks
-        run: |
-          $fixtureIcon = 'apps/desktop/resources/icon.ico'
-          Copy-Item 'apps/desktop/resources/icon-albert.ico' $fixtureIcon
-          try {
-            node apps/desktop/scripts/check-windows-installer.mjs
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } finally {
-            Remove-Item -LiteralPath $fixtureIcon
-          }
+        run: node apps/desktop/scripts/check-windows-installer.mjs
 
       - name: Build Windows x64 setup and update package
         run: pnpm --filter desktop release:package -- --platform win32 --arch x64 --region global --version 0.1.35 --allow-unsigned

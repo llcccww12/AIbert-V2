@@ -1,0 +1,70 @@
+name: AIbert Windows package 0.1.34
+
+on:
+  push:
+    branches:
+      - codex/windows-package-0.1.34
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aibert-windows-package-0134
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    env:
+      VITE_ALBERT_BRAND: '1'
+      NODE_OPTIONS: '--max-old-space-size=11264'
+      XDT_SKIP_AGENT_BIN_INSTALL: '1'
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          lfs: true
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+        with:
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22.23.3'
+          cache: pnpm
+
+      - name: Verify native toolchain
+        run: |
+          rustup show
+          Get-Command cargo
+          git lfs version
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test the private sign-in onboarding path
+        run: pnpm --filter desktop exec vitest run src/renderer/features/cc-agent/__tests__/HomeZeroModelAction.test.tsx --maxWorkers=2
+
+      - name: Test enterprise updates and cold-start readiness
+        run: pnpm --filter desktop exec vitest run src/main/__tests__/manifestService.test.ts src/main/__tests__/albertTaskReporter.test.ts src/main/agent-binaries/__tests__/pi-kernel-manager.test.ts src/main/maker-host/__tests__/accountProviderReadinessArm.test.ts --maxWorkers=2
+
+      - name: Compile and verify installer and uninstaller hooks
+        run: node apps/desktop/scripts/check-windows-installer.mjs
+
+      - name: Build Windows x64 setup and update package
+        run: pnpm --filter desktop release:package -- --platform win32 --arch x64 --region global --version 0.1.34 --allow-unsigned
+
+      - name: Upload verified build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aibert-0.1.34-win32-x64
+          path: apps/desktop/release/artifacts/aibert/global/0.1.34/win32-x64/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2

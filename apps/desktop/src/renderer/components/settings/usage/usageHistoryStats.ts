@@ -11,8 +11,21 @@
  */
 
 import type { UsageHistoryModel, UsageHistoryPayload } from '@/hooks/useUsageHistory';
+import type { ProviderView } from '@aibert/model-providers';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../../shared/albertServerUrl';
 
 export type UsageAgentKind = UsageHistoryModel['agentKind'];
+
+/** Enterprise usage records keep the server model ID. Resolve names only for display. */
+export function enterpriseUsageModelNames(providers: readonly ProviderView[]): ReadonlyMap<string, string> {
+  const models = providers.find(provider => provider.id === ALBERT_SERVER_MODEL_PROVIDER_ID)?.models.pi;
+  const names = new Map<string, string>();
+  for (const model of models ?? []) {
+    const name = model.name?.trim();
+    if (name) names.set(model.id, name);
+  }
+  return names;
+}
 
 export interface UsageDay {
   day: string;

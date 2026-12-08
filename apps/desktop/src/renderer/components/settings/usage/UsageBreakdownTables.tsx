@@ -13,9 +13,11 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
+import { useProviders } from '@/hooks/useProviders';
 import { formatCompactTokens, formatModelShort, formatTurnCostMoney } from '@/lib/usageFormat';
 import { usageRankOf } from '@/components/new-chat/usagePalette';
 import {
+  enterpriseUsageModelNames,
   type AgentTokenRow,
   type ModelTokenRow,
   type AuxiliaryTokenRow,
@@ -162,6 +164,8 @@ export function UsageModelTable({
   colorOrder: string[];
 }): React.JSX.Element {
   const { t } = useTranslation();
+  const { providers } = useProviders();
+  const enterpriseNames = enterpriseUsageModelNames(providers);
 
   return (
     <table className="w-full border-collapse">
@@ -187,13 +191,14 @@ export function UsageModelTable({
         {rows.map((row) => {
           const rank = usageRankOf(colorOrder, row.key);
           const color = usageHistoryModelColor(rank, colorOrder.length);
+          const enterpriseName = row.agentKind === 'pi' ? enterpriseNames.get(row.model) : undefined;
           return (
             <tr key={row.key}>
               <td className={cn(TD_CLASS, FIRST_COL_CLASS, 'text-left')}>
                 <span className="flex min-w-0 items-center gap-2">
                   <Swatch color={color} />
-                  <span className="truncate font-medium" title={row.model}>
-                    {formatModelShort(row.model)}
+                  <span className="truncate font-medium" title={enterpriseName ?? row.model}>
+                    {enterpriseName ?? formatModelShort(row.model)}
                   </span>
                   {/* 同一模型 id 可能跨 agent 撞名, 标签让两行区分得开 */}
                   <Badge tone="outline">

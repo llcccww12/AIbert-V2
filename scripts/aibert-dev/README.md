@@ -120,7 +120,7 @@ node scripts/aibert-dev/publish-desktop-release.mjs <build-info.json> [更新说
 ### Agent 运行时和插件市场
 
 隔离包在发布地址的 `runtimes/` 下读取 Claude Code、Codex 和 Pi 的清单。
-企业账号登录后，「关于」页和 Pi 管理命令的内核更新跟随当前登录服务器的
+有版本的 Windows 与 macOS AIbert 包登录企业账号后，「关于」页和 Pi 管理命令的内核更新跟随当前登录服务器的
 `/api/public/v1/desktop-releases/runtimes/`。「关于」页使用桌面端现有的校验与安装流程。运行时版本取各 Agent 的 `tools/*/latest.json`，Codex 使用 `codex-package` 的完整制品。发布时沿用上游校验记录，并在所有制品就绪后替换清单。旧制品仍保留，Pi 的恢复操作优先选择上一版已发布制品。
 
 ```bash

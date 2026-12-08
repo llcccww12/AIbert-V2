@@ -175,13 +175,18 @@ function getBuildUpdateBaseUrl(): string | null {
 }
 
 /** Update authority follows the active, verified enterprise sign-in. */
+export function getSignedInAibertUpdateBaseUrl(): string | null {
+  if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return null;
+  if (process.platform !== 'win32' && process.platform !== 'darwin') return null;
+  const origin = parseAlbertServerUrl(getSignedInUpdateServer?.());
+  return origin?.startsWith('https://') ? `${origin}/api/public/v1/desktop-releases` : null;
+}
+
 export function getAppUpdateBaseUrl(): string | null {
   if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return getBaseUrl();
   if (!getSignedInUpdateServer) return getBuildUpdateBaseUrl();
-  if (process.platform !== 'win32' && process.platform !== 'darwin') return null;
-  const origin = parseAlbertServerUrl(getSignedInUpdateServer());
-  if (origin?.startsWith('https://')) return `${origin}/api/public/v1/desktop-releases`;
-  return isIsolatedAgentRuntimeUpdate() ? getBuildUpdateBaseUrl() : null;
+  return getSignedInAibertUpdateBaseUrl() ??
+    (isIsolatedAgentRuntimeUpdate() ? getBuildUpdateBaseUrl() : null);
 }
 
 export function isIsolatedAgentRuntimeUpdate(): boolean {

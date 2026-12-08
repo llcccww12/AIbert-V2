@@ -9,7 +9,10 @@ import { atomicWriteFileSync } from '../../utils/atomicWriteFile.js';
 import { initialDownloadProgress } from '../../../shared/downloadProgress';
 
 vi.mock('electron', () => ({ net: { fetch: vi.fn() } }));
-const appUpdateBase = vi.hoisted(() => vi.fn<() => string | null>());
+const { appUpdateBase, isolatedBuild } = vi.hoisted(() => ({
+  appUpdateBase: vi.fn<() => string | null>(),
+  isolatedBuild: vi.fn<() => boolean>(),
+}));
 vi.mock('@aibert/maker-shared/brand-identity', () => {
   const identity = {};
   return { BRAND_IDENTITY: identity, AIBERT_BRAND_IDENTITY: identity };
@@ -18,7 +21,11 @@ vi.mock('../../manifestService.js', () => ({
   getAgentRuntimeBaseUrl: () => 'http://127.0.0.1:15183/api/public/v1/desktop-releases/runtimes',
   getAppUpdateBaseUrl: appUpdateBase,
   getPlatformKey: () => 'darwin-arm64',
-  isIsolatedAgentRuntimeUpdate: () => true,
+  getSignedInAibertUpdateBaseUrl: () => {
+    const base = appUpdateBase();
+    return base?.startsWith('https://') ? base : null;
+  },
+  isIsolatedAgentRuntimeUpdate: isolatedBuild,
 }));
 const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => fs.rm(root, { recursive: true, force: true }))); });
@@ -58,6 +65,8 @@ describe('Pi version selection', () => {
         'https://second.example.test/api/public/v1/desktop-releases',
         'http://127.0.0.1:15183/api/public/v1/desktop-releases',
       ]) {
+        // Global Windows/macOS packages follow a verified enterprise account as well.
+        isolatedBuild.mockReturnValue(base.startsWith('http://'));
         appUpdateBase.mockReturnValue(base);
         fetch.mockClear();
         await expect(current.check()).resolves.toMatchObject({
@@ -75,6 +84,7 @@ describe('Pi version selection', () => {
     } finally {
       fetch.mockReset();
       appUpdateBase.mockReset();
+      isolatedBuild.mockReset();
     }
   });
 

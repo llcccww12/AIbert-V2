@@ -12,7 +12,7 @@
 
 ## 私有部署
 
-- 桌面客户端在登录时选择私有服务器。独立 Host 使用 `aibert-host` 和 `aibert-host-login`，通过 `AIBERT_HOST_ENDPOINT_DIR` 指定部署方维护的端点目录。仓内区域清单默认关闭可选端点。详情见[客户端端点清单](../config/README.md)。
+- 桌面客户端在登录时选择私有服务器，安装包排除云实例登录窗口和它的 preload。独立 Host 使用 `aibert-host` 和 `aibert-host-login`，通过 `AIBERT_HOST_ENDPOINT_DIR` 指定部署方维护的端点目录。仓内区域清单默认关闭可选端点。详情见[客户端端点清单](../config/README.md)。
 - 移动端如需读取部署方维护的区域清单，构建时设置 `AIBERT_MOBILE_ENDPOINT_DIR`。依赖 CDN 的移动发布可设置 `AIBERT_MOBILE_REQUIRE_ENDPOINT_CDN=1`，在打包前校验主区域。
 - 桌面条款和隐私链接从 `VITE_AIBERT_TERMS_OF_SERVICE_URL`、`VITE_AIBERT_PRIVACY_POLICY_URL` 读取。移动端构建时对应 `EXPO_PUBLIC_AIBERT_TERMS_OF_SERVICE_URL`、`EXPO_PUBLIC_AIBERT_PRIVACY_POLICY_URL`。链接由部署方填写。
 - Android 若启用原生远程凭据目录，构建时按需提供 `AIBERT_NATIVE_CREDENTIAL_DIRECTORY_CN_URL` 和 `AIBERT_NATIVE_CREDENTIAL_DIRECTORY_GLOBAL_URL`，各自填写对应区域的 HTTPS 源。未配置的区域不连接凭据目录。

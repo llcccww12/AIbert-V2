@@ -19,6 +19,8 @@ import (
 type contentBlock struct {
 	Type           string         `json:"type"`
 	Text           string         `json:"text,omitempty"`
+	MediaID        string         `json:"mediaId,omitempty"`
+	Caption        string         `json:"caption,omitempty"`
 	Namespace      string         `json:"namespace,omitempty"`
 	SchemaRevision int            `json:"schemaRevision,omitempty"`
 	Fallback       string         `json:"fallback,omitempty"`
@@ -195,9 +197,17 @@ func quoteBlock(ctx context.Context, q *sqlc.Queries, groupID string, b contentB
 		return contentBlock{}, err
 	}
 	var words []string
+	var attachmentName *string
+	attachmentCount := 0
 	for _, part := range original.Content {
-		if part.Type == "text" {
+		switch part.Type {
+		case "text":
 			words = append(words, strings.Fields(part.Text)...)
+		case "media":
+			if attachmentCount == 0 {
+				attachmentName = &part.Caption
+			}
+			attachmentCount++
 		}
 	}
 	excerpt := []rune(strings.Join(words, " "))
@@ -214,7 +224,7 @@ func quoteBlock(ctx context.Context, q *sqlc.Queries, groupID string, b contentB
 	}
 	return contentBlock{Type: "card", Namespace: "cindy.quote", SchemaRevision: 1, Fallback: "> " + string(name) + ": " + string(excerpt),
 		Data: map[string]any{"messageId": original.ID, "authorName": string(name), "authorKind": kind, "excerpt": string(excerpt),
-			"attachmentCount": 0, "attachmentName": nil, "seq": original.Sequence}}, nil
+			"attachmentCount": attachmentCount, "attachmentName": attachmentName, "seq": original.Sequence}}, nil
 }
 
 func (s *service) sendMessage(r *http.Request, user identity.User) (any, error) {
@@ -230,20 +240,24 @@ func (s *service) sendMessage(r *http.Request, user identity.User) (any, error) 
 	if err := decode(r, &body); err != nil {
 		return nil, err
 	}
-	if !operationPattern.MatchString(body.OperationId) || len(body.Content) == 0 || len(body.Content) > 16 || len(body.Mentions) > 100 {
+	if !operationPattern.MatchString(body.OperationId) || len(body.Content) == 0 || len(body.Content) > maxMessageAttachments+2 || len(body.Mentions) > 100 {
 		return nil, invalid
 	}
 	n := 0
+	var attachments []string
 	for _, b := range body.Content {
 		switch {
 		case b.Type == "text":
 			n += utf8.RuneCountInString(b.Text)
 		case b.Type == "card" && b.Namespace == "cindy.quote":
+		case b.Type == "media" && s.storage != nil && uuidPattern.MatchString(b.MediaID):
+			attachments = append(attachments, strings.ToLower(b.MediaID))
 		default:
 			return nil, invalid
 		}
 	}
-	if n < 1 || n > 8000 {
+	if len(attachments) > maxMessageAttachments || len(body.Content)-len(attachments) > 16 ||
+		(n < 1 && len(attachments) == 0) || n > 8000 {
 		return nil, invalid
 	}
 	for _, mention := range body.Mentions {
@@ -284,16 +298,33 @@ func (s *service) sendMessage(r *http.Request, user identity.User) (any, error) 
 			return nil, invalid
 		}
 	}
-	for i, b := range body.Content {
-		if b.Type == "text" {
-			body.Content[i] = contentBlock{Type: "text", Text: b.Text}
-			continue
-		}
-		value, err := quoteBlock(ctx, q, g.ID, b)
+	names := make(map[string]string, len(attachments))
+	if len(attachments) > 0 {
+		rows, err := q.GetPendingAttachments(ctx, sqlc.GetPendingAttachmentsParams{GroupID: g.ID, UploadedBy: user.ID, Ids: attachments})
 		if err != nil {
 			return nil, err
 		}
-		body.Content[i] = value
+		if len(rows) != len(attachments) {
+			return nil, invalidAttachment
+		}
+		for _, row := range rows {
+			names[row.ID] = row.Name
+		}
+	}
+	for i, b := range body.Content {
+		switch b.Type {
+		case "text":
+			body.Content[i] = contentBlock{Type: "text", Text: b.Text}
+		case "media":
+			mediaID := strings.ToLower(b.MediaID)
+			body.Content[i] = contentBlock{Type: "media", MediaID: mediaID, Caption: names[mediaID]}
+		default:
+			value, err := quoteBlock(ctx, q, g.ID, b)
+			if err != nil {
+				return nil, err
+			}
+			body.Content[i] = value
+		}
 	}
 	raw, err := json.Marshal(body.Content)
 	if err != nil {
@@ -306,6 +337,13 @@ func (s *service) sendMessage(r *http.Request, user identity.User) (any, error) 
 	})
 	if err != nil {
 		return nil, err
+	}
+	if len(attachments) > 0 {
+		if err := q.BindAttachments(ctx, sqlc.BindAttachmentsParams{
+			GroupID: g.ID, UploadedBy: user.ID, Ids: attachments, BoundMessageID: id,
+		}); err != nil {
+			return nil, err
+		}
 	}
 	if len(body.Mentions) > 0 {
 		if err := q.QueueMentionedExecutions(ctx, sqlc.QueueMentionedExecutionsParams{

@@ -3,10 +3,12 @@
 云实例是运行在容器里的 AIbert，归一个账号所有，由云实例服务（下称 CIS，不在本仓）分配、休眠、唤醒和升级。
 本仓包含三部分：控制端界面、实例里的运行时、镜像配方（[`deploy/linux-desktop`](../deploy/linux-desktop/README.md)）。
 
+AIbert 私有版通过浏览器连接部署方服务器完成账户登录。私有版客户端关闭云实例服务端点，安装包不包含云实例登录窗口。
+
 ## 启用条件
 
 - 入口是端点清单的可选字段 `cloudInstanceApiBaseUrl`。只接受 `https:`，不能带用户名密码、query 或 fragment。
-  本仓私有版的 CN 和 Global 清单模板默认都不配置此服务。仅当部署需要为用户提供远程云工作设备时才填写。
+  本仓私有版的 CN 和 Global 清单模板默认留空。仅为用户提供远程云工作设备的独立控制端才配置此字段，见[端点清单说明](../config/README.md)。
   企业客户端登录时选择的服务器是账号和业务 API 的地址，参见[平台部署说明](../aibert-platform/README.md#服务器部署)。
 - 总开关是 `cloudInstancesEnabled()`（`main/cloud-settings-client/enabled.ts`）：本应用就是云实例，或任一区域的清单
   配了该字段。未启用时不注册云实例 IPC、不给窗口云桥、不建登录窗口、不监听、不发请求。
@@ -24,7 +26,7 @@
   它只决定是否显示，每次操作由 CIS 重新校验准入和归属。
 - **运维**：云实例是「设置 → 远程连接 → 我的设备」里的一台设备（`AdmittedCloudDeviceDirectory`）。可领取、休眠、唤醒、
   立即更新和改维护策略。结果未知的请求只回读，不重发；打开设置或读取状态不会唤醒实例。
-- **登录**：实例待登录时打开独立非模态窗口（`main/cloud-settings-client/login-window.ts`），复用本机登录界面，
+- **登录**：已配置云实例服务的独立控制端为待登录的实例打开非模态窗口（`main/cloud-settings-client/login-window.ts`），复用控制端登录界面，
   只持有不透明句柄。凭证写回在 CIS 与实例之间完成，本机登录态不复制到云端。换账号、关窗或改选实例取消旧尝试。
 - **设置页**：`/cloud-settings?deviceId=<id>`。展示组件与本机设置页共用（`*View` 或 `settingsTarget`），取值、候选项、
   默认值和写入全部来自目标实例；不调用本机配置 IPC，没有远端合同的设置不画假控件，由「更多设置」打开云端桌面。

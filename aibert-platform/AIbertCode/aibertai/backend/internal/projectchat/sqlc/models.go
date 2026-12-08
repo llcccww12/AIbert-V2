@@ -8,6 +8,18 @@ import (
 	"time"
 )
 
+type ProjectChatAttachment struct {
+	ID          string
+	GroupID     string
+	UploadedBy  string
+	OperationID string
+	Name        string
+	MimeType    string
+	SizeBytes   int64
+	Sha256      string
+	MessageID   *string
+}
+
 type ProjectChatExecution struct {
 	ID                string
 	GroupID           string
@@ -40,6 +52,8 @@ type ProjectChatGroup struct {
 	Head         int64
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
+	CreatedBy    string
+	DissolvedAt  *time.Time
 }
 
 type ProjectChatMessage struct {

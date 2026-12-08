@@ -22,6 +22,13 @@ Desktop `chatServer.ownedBots` 返回账号所有可加入的伙伴；`botId` �
 旧客户端只读兼容投影。保留原历史权限，停止现有执行与分工、失效邀请均由服务端事务负责；
 Desktop 收到终态后还会中止本机未完成的规划，沿原 lease 链停止执行；本机终止规划无需追加取消规划写入。
 
+企业私有后台在迁移 `000062_project_chat_lifecycle` 后使用同一个解散合同，同时以
+`projectOwnershipTransfer: 1` 开放 Desktop 的 `POST /conversations/:id/transfer`。
+企业转让附带最新群快照的 `expectedRevision`，群锁内复核发起人、目标成员和版本。
+建群回执仍按最初的建群账号和操作 ID 查询。原群主降为普通成员，之前的邀请链接失效。
+部署企业后台时按序执行迁移并成套替换后台实例。存有转让或解散结果时保留该迁移，
+避免回滚旧结构时重开已解散群或丢失建群回执。
+
 `POST /conversations/:id/list-state` 带 operationId、hidden 与本人列表 expectedRevision（初始0）。
 它只移除本人账号跨设备列表，不退出、不删历史、不停止其他人的执行。已退出者通过
 `GET /conversation-list-state` 获取状态，无需先读已无权限的群快照。启动及重连先取个人状态，

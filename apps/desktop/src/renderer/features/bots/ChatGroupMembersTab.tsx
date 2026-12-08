@@ -61,7 +61,8 @@ function MemberRow({ member, group, owner, manager, busy, actions }: {
   const manageable = manager && !assistant && !member.isSelf && !!member.actorId && (owner || member.role !== 'owner');
   // Ownership goes to a person, including yourself when your teammate holds it.
   const roleEditable = manageable && !group.projectChatTextOnly;
-  const transferable = owner && !group.projectChatTextOnly && !!member.actorId && member.actorKind === 'human' && member.role !== 'owner';
+  const transferable = owner && (!group.projectChatTextOnly || (group.supportsProjectOwnershipTransfer && !group.archived))
+    && !!member.actorId && member.actorKind === 'human' && member.role !== 'owner';
   const removable = manageable || (mine && !!member.actorId);
   const menuable = !group.dissolvedAt && (removable || transferable);
   const orgInfo = !bot

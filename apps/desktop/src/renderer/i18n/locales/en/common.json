@@ -8787,6 +8787,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "Enterprise",
+          "enterpriseInternational": "Enterprise International",
           "personal": "Personal",
           "official": "Official",
           "community": "Community"
@@ -12520,6 +12521,7 @@
         "preview": "{{name}}: {{text}}",
         "previewYou": "You: {{text}}",
         "sharedReplyYou": "You shared a thread reply",
+        "archivedGroups": "Archived group chats",
         "sharedReply": "{{name}} shared a thread reply",
         "waiting": "Waiting for your go-ahead",
         "planProposed": "{{name}}: plan ready, waiting for you to start",
@@ -13109,6 +13111,8 @@
           "transfer": "Transfer ownership",
           "transferTitle": "Transfer ownership to {{name}}?",
           "transferHint": "They will become the owner and you will become an admin.",
+          "projectTransferHint": "They become the group owner and you remain a regular member. The group invite links you issued will expire.",
+          "projectTransferMembers": "Choose a human member and transfer ownership from their menu.",
           "removeTitle": "Remove {{name}} from this group?",
           "removeHint": "They will lose access to messages. Their companions will also leave.",
           "removeOwn": "Remove from group",
@@ -13120,7 +13124,7 @@
           "leaveHint": "You and your companions will leave this group. You will no longer receive new messages or have access to its history.",
           "soleOwnerHint": "You’re the only member left. Archive this group to keep its history and restore it later.",
           "archive": "Archive Group",
-          "archiveHint": "Archiving disables this group for all members, stopping new messages and buddy runs. History is kept. Search for the group to view its history or unarchive it.",
+          "archiveHint": "Archiving pauses new messages and buddy runs for everyone. Open Archived group chats in the sidebar to read history or unarchive the group.",
           "confirm": "Continue",
           "lastOwner": "Transfer ownership to another member before leaving or removing the current owner.",
           "conflict": "Someone updated this group. Refresh and try again.",

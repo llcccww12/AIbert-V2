@@ -515,3 +515,30 @@ describe('chat private media', () => {
   });
 
 });
+
+// Unit: enterprise media has no signed URL. Existing signed-URL tests cannot
+// catch falling back to that transport or reusing cached bytes after denial.
+it('uploads through the project route and checks access before reading its bytes', async () => {
+  const bytes = Buffer.from('png');
+  const projectTransfer = {
+    upload: vi.fn(async () => 'project-media'),
+    download: vi.fn(async () => new Response(new Uint8Array(bytes))),
+  };
+  const { api, calls } = fakeApi(() => ({ name: attachment.name, type: attachment.mimeType, size: bytes.length }));
+  f.ingest.mockResolvedValue({ mimeType: 'image/png', url: 'cindy-media://project' });
+  const media = createChatMedia(api, () => true, 'https://enterprise.example.test', undefined, { projectTransfer });
+  const file = { ...attachment, readBytes: async () => bytes };
+  expect(await media.upload('room', 'message', [file], 'actor')).toEqual([
+    { type: 'media', mediaId: 'project-media', caption: file.name },
+  ]);
+  expect(projectTransfer.upload).toHaveBeenCalledExactlyOnceWith('room', expect.stringMatching(/^media:[a-f0-9]{64}$/),
+    { name: file.name, size: file.size, type: file.mimeType }, bytes, 'actor');
+  expect(calls).toEqual([]);
+  expect(await media.download('room', 'project-media')).toMatchObject({ name: file.name, url: 'cindy-media://project' });
+  expect(projectTransfer.download).toHaveBeenCalledExactlyOnceWith('room', 'project-media');
+
+  const denied = createChatMedia(fakeApi(() => { throw rejection(404, 'MEDIA_NOT_FOUND'); }).api,
+    () => true, 'https://enterprise.example.test', undefined, { projectTransfer });
+  await expect(denied.download('room', 'project-media')).rejects.toMatchObject({ status: 404 });
+  expect(projectTransfer.download).toHaveBeenCalledTimes(1);
+});

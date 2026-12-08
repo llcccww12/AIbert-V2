@@ -76,21 +76,29 @@ function openSourceMenu() {
   fireEvent.keyDown(screen.getByRole('combobox', { name: /^settings\.ghosts\.page\.filtersAria/ }), { key: 'ArrowDown' });
 }
 
-// Unit: test the actual market selector before a mixed publisher directory can
-// leave the enterprise filter split into two legacy provenance labels.
-it('offers one company catalog filter with the full catalog count in AIbert', async () => {
+// Unit: both AIbert categories filter the same server page without changing
+// publishing provenance or asking the server to recognize a new scope.
+it('offers separate daily and international enterprise catalogs in AIbert', async () => {
   edition.private = true;
   try {
-    const loadPage = vi.fn(async (_input: PluginMarketQuery) => ({ ...page(0, 2), counts: {
+    const loadPage = vi.fn(async (_input: PluginMarketQuery) => ({ ...page(0, 2), items: [
+      item(0), { ...item(1), ghostId: 'cindy-notion' },
+    ], counts: {
       all: 2, public: 2, official: 1, community: 1, organization: 0, personal: 0, custom: 0,
     } }));
     const { view } = fixture(loadPage);
-    render(view('', true, 'public'));
+    const browser = render(view('', true, 'public'));
     await screen.findByText('Tool 0');
-    expect(screen.getByRole('combobox', { name: /filtersAria.*publisherKind\.enterprise 2$/ })).toBeTruthy();
+    expect(screen.queryByText('Tool 1')).toBeNull();
+    expect(screen.getByRole('combobox', { name: /filtersAria.*publisherKind\.enterprise 1$/ })).toBeTruthy();
     openSourceMenu();
     expect(await screen.findByRole('option', { name: 'settings.ghosts.market.publisherKind.enterprise' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'settings.ghosts.market.publisherKind.enterpriseInternational' })).toBeTruthy();
     expect(screen.queryByRole('option', { name: /publisherKind.(official|community)/ })).toBeNull();
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
+    browser.rerender(view('', true, 'enterpriseInternational'));
+    await screen.findByText('Tool 1');
+    expect(screen.queryByText('Tool 0')).toBeNull();
     expect(loadPage.mock.calls.some(([input]) => input.scope === 'public')).toBe(true);
   } finally { edition.private = false; }
 });

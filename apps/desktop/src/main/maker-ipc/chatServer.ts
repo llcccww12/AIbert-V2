@@ -445,7 +445,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   let supportsGroupProject = false;
   let supportsProjectMaterials = false;
   let supportsProjectWorkspace = false;
+  let supportsProjectAttachments = false;
+  const projectRequestLifetime = new AbortController();
   let supportsProjectInvitations = false;
+  let supportsProjectOwnershipTransfer = false;
   let supportsProjectCompanionReplies = false;
   /** The group's repository may be on another git host (GitLab, CNB, ...), not only GitHub. */
   let supportsGroupProjectGit = false;
@@ -468,6 +471,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   const groupCapabilities = () => ({
     supportsListRemoval, supportsDissolve, supportsMemberAvatar, supportsMessageReaders, supportsNotificationSettings,
     supportsMemberInvites, supportsMemberMentionAll, supportsMentionAudiences, independentReplies, supportsPersonalMentionHistory,
+    supportsProjectOwnershipTransfer,
     groupAssistant: assistantActorId !== null,
   });
   /** Where a group's work happens on this computer (`groupProjectFolder.ts`, bot-group-chat.md §7.5). */
@@ -777,7 +781,38 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       throw error;
     });
   }
-  const media = createChatMedia(api, current, config.baseUrl, deps.log, { allowLoopback: !app.isPackaged && process.env.XDT_ISOLATED === '1' && config.baseUrl === 'http://127.0.0.1:3018' });
+  async function projectMediaRequest(route: string, request: RequestInit = {}) {
+    const token = await privateToken();
+    if (!token) throw new Error('AUTH_REQUIRED');
+    return net.fetch(`${config.baseUrl}/v1/conversations/${route}`, {
+      ...request, credentials: 'omit', redirect: 'error',
+      headers: { ...request.headers, Authorization: `Bearer ${token}` },
+      signal: AbortSignal.any([projectRequestLifetime.signal, AbortSignal.timeout(60_000)]),
+    });
+  }
+
+  const media = createChatMedia(api, current, config.baseUrl, deps.log, {
+    allowLoopback: !app.isPackaged && process.env.XDT_ISOLATED === '1' && config.baseUrl === 'http://127.0.0.1:3018',
+    projectTransfer: config.privateOrigin ? {
+      async upload(roomId, operationId, metadata, bytes, actorId) {
+        if (!supportsProjectAttachments || actorId !== selfId) throw new Error('INVALID_ATTACHMENT');
+        const response = await projectMediaRequest(`${id.parse(roomId)}/media`, {
+          method: 'POST', body: new Uint8Array(bytes),
+          headers: { 'Content-Type': 'application/octet-stream', 'X-Project-Filename': encodeURIComponent(metadata.name), 'X-Chat-Operation': operationId },
+        });
+        if (!current()) throw new Error('OWNER_CHANGED');
+        const value = await response.json().catch(() => undefined);
+        if (!response.ok) {
+          const retryAt = response.status === 429 || response.status === 503 ? retryAfterDeadline(response) : undefined;
+          const code = response.status === 413 ? 'ATTACHMENT_TOO_LARGE'
+            : response.status === 429 ? 'MEDIA_UPLOAD_FAILED' : value?.error?.code ?? 'MEDIA_UPLOAD_FAILED';
+          throw new ChatResponseError(code, response.status, retryAt);
+        }
+        return id.parse(value?.id);
+      },
+      download: (roomId, mediaId) => projectMediaRequest(`${id.parse(roomId)}/media/${id.parse(mediaId)}/content`),
+    } : undefined,
+  });
   const threads = createThreadProjection<Message>({
     threadPage: (roomId, rootId, limit, before) => history()?.page<Message>(roomId,
       new URLSearchParams({ threadRootId: rootId, limit: String(limit), ...(before ? { before } : {}) }))
@@ -1139,8 +1174,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       singleSpeaker = me.capabilities?.groupSingleSpeaker === 1;
       supportsGroupProject = (me.capabilities as { groupProject?: number } | undefined)?.groupProject === 1;
       supportsProjectMaterials = me.capabilities?.projectMaterials === 1;
+      supportsProjectAttachments = Boolean(config.privateOrigin && me.capabilities?.projectAttachments === 1);
       supportsProjectWorkspace = Boolean(config.privateOrigin && me.capabilities?.projectWorkspace === 1);
       supportsProjectInvitations = Boolean(config.privateOrigin && me.capabilities?.projectInvitations === 1);
+      supportsProjectOwnershipTransfer = Boolean(config.privateOrigin && me.capabilities?.projectOwnershipTransfer === 1);
       supportsProjectCompanionReplies = Boolean(config.privateOrigin && me.capabilities?.projectCompanionReplies === 1);
       supportsGroupProjectGit = supportsGroupProject && (me.capabilities as { groupProjectGit?: number } | undefined)?.groupProjectGit === 1;
       supportsTeammateMentions = (me.capabilities as { groupTeammateMentions?: number } | undefined)?.groupTeammateMentions === 1;
@@ -2512,8 +2549,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
         archived: s.room.archived, lastMessageAt: projected.lastMessage?.createdAt ?? 0 }),
       projectDir: folder.dir, ...(folder.dir && folder.auto ? { projectDirAuto: true } : {}),
       ...(!direct && supportsProjectMaterials ? { supportsProjectMaterials: true } : {}),
+      ...(!direct && supportsProjectAttachments ? { supportsProjectAttachments: true } : {}),
       ...(!direct && supportsProjectWorkspace ? { supportsProjectWorkspace: true } : {}),
       ...(!direct && supportsProjectInvitations ? { supportsProjectInvitations: true } : {}),
+      ...(!direct && supportsProjectOwnershipTransfer ? { supportsProjectOwnershipTransfer: true } : {}),
       ...(!direct && supportsProjectCompanionReplies ? { supportsProjectCompanionReplies: true } : {}),
       ...(!direct && config.privateOrigin ? { projectChatTextOnly: true } : {}),
       ...(!direct && supportsGroupProject ? { supportsGroupProject: true, project: readGroupRepository(s.room.project), ...(supportsGroupProjectGit ? { supportsGroupProjectGit: true } : {}) } : {}),
@@ -2835,11 +2874,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   }
   const postedThreads = new Map<string, ThreadPost>();
   const commitThreadPost = (post: ThreadPost) => { post.prepared?.commit(); post.prepared = undefined; };
-  const projectSpaceLifetime = new AbortController();
   const draftProjectMaterial = deps.draftProjectMaterial;
   const chatServer: ChatServerApi = {
     projectMaterials: createProjectMaterialsApi(api, () => supportsProjectMaterials, current,
-      draftProjectMaterial && ((prompt, signal) => draftProjectMaterial(prompt, AbortSignal.any([signal, projectSpaceLifetime.signal]))),
+      draftProjectMaterial && ((prompt, signal) => draftProjectMaterial(prompt, AbortSignal.any([signal, projectRequestLifetime.signal]))),
       () => supportsProjectWorkspace),
     mask: input => result(async () => {
       await register('foreground');
@@ -2978,6 +3016,9 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       }
       if (action.type === 'member' && action.action === 'addEmployee' && !supportsProjectInvitations) {
         throw new Error('UNSUPPORTED_CAPABILITY');
+      }
+      if (config.privateOrigin && action.type === 'transfer' && !supportsProjectOwnershipTransfer) {
+        throw new Error('LIFECYCLE_UNAVAILABLE');
       }
       await groupManagement.manage(target, action);
       // Read receipts and notifications already published via writeReadState, or did not advance.
@@ -3217,7 +3258,6 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     const i = z.object({ conversationKind: z.literal('direct').optional(), groupId: id, text: z.string().max(8000), clientId: z.string().min(8).max(160),
       mentions: z.object({ all: z.boolean(), allBots: z.boolean().optional(), botIds: z.array(z.string()) }), division: z.boolean().optional(), attachments: z.array(z.unknown()).optional(),
       quote: z.object({ messageId: id }).strict().optional() }).parse(input);
-    if (config.privateOrigin && i.attachments?.length) throw new Error('INVALID_ATTACHMENT');
     if (config.privateOrigin && i.division) throw new Error('INVALID_INPUT');
     const journalKey = JSON.stringify([i.groupId, i.clientId, origin?.controllerDeviceId ?? null]);
     const signature = createHash('sha256').update(JSON.stringify({ ...i, attachments: undefined })).digest('hex');
@@ -3230,6 +3270,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       if (personalList.hidden(i.groupId)) throw new Error('CONVERSATION_NOT_FOUND');
     }
     const direct = i.conversationKind === 'direct';
+    if (config.privateOrigin && i.attachments?.length) {
+      await ensureRegistered();
+      if (direct || !supportsProjectAttachments) throw new Error('INVALID_ATTACHMENT');
+    }
     if (direct && i.division) throw new Error('INVALID_INPUT');
     if (!i.text.trim() && !i.attachments?.length) throw new Error('INVALID_INPUT');
     // A single-speaker server cannot release a held request (no cancel-planning): a newer message
@@ -3371,7 +3415,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   const sendReceipts = new Map<string, Awaited<ReturnType<BotGroupChatService['sendMessage']>>>();
   const projectWorkspace = createProjectWorkspaceApi({
     request: api, privateOrigin: config.privateOrigin, privateBaseUrl: config.baseUrl,
-    token: privateToken, current, available: () => supportsProjectWorkspace, scopeSignal: projectSpaceLifetime.signal,
+    token: privateToken, current, available: () => supportsProjectWorkspace, scopeSignal: projectRequestLifetime.signal,
   });
   return {
     chatServer,
@@ -3543,7 +3587,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       unsubscribeProfiles();
       unsubscribeProjects();
       disposed = true;
-      projectSpaceLifetime.abort();
+      projectRequestLifetime.abort();
       for (const finish of createWaits) finish();
       incompleteDetails.clear();
       threads.dispose(); threadIndexCache.dispose(); threadIndexRevisions.clear(); mentionThreadMessages.clear(); backfilledThreadMessages.clear(); threadBackfillState.clear();

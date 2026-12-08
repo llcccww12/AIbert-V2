@@ -300,7 +300,7 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
           : Object.fromEntries(Object.entries(current).filter(([id]) => id !== actorId)));
       });
     },
-    transfer: member => void confirmed({ type: 'transfer', actorId: member.actorId! }, t(key('transferTitle'), { name: member.name }), t(key('transferHint'))),
+    transfer: member => void confirmed({ type: 'transfer', actorId: member.actorId! }, t(key('transferTitle'), { name: member.name }), t(key(group.projectChatTextOnly ? 'projectTransferHint' : 'transferHint'))),
     remove: member => void removeMember(member),
   };
 
@@ -358,6 +358,9 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
       </SettingsSection>}
       <SettingsSection caption={owner && group.supportsDissolve !== true ? t('bots.groupChat.lifecycle.unavailable') : undefined}>
         <SettingsCard>
+          {owner && group.supportsProjectOwnershipTransfer && !group.archived && <SettingsRow title={t(key('transfer'))}
+            hint={t(key('projectTransferMembers'))} chevron disabled={busy}
+            onClick={() => { go(null); setTab('members'); }} />}
           <SettingsRow title={t(key(group.archived ? 'unarchive' : 'archive'))} hint={t(key(group.archived ? 'unarchiveRowHint' : 'archiveRowHint'))} disabled={busy}
             onClick={() => void confirmed({ type: 'archive', archived: !group.archived, expectedRevision: group.revision! }, t(key(group.archived ? 'unarchive' : 'archive')),
               t(key(group.archived ? 'unarchiveHint' : 'archiveHint')), false, t(key(group.archived ? 'unarchive' : 'archive')))} />

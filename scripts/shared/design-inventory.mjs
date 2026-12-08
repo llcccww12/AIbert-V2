@@ -939,7 +939,7 @@ export function catalogSurfaces() {
       platform: 'desktop',
       title: '云实例登录窗口',
       productionEntry:
-        '`?cloudLoginWindow=1` → renderer/cloud-login-entry.tsx（不走 router.tsx；只在配置了云实例服务的客户端创建）',
+        '`?cloudLoginWindow=1` → renderer/cloud-login-entry.tsx（只在配置了云实例服务的独立控制端创建，私有版不打包）',
       reachableComponents: ['CloudLoginWindowRoot', 'CloudInstanceLoginFlow', 'LoginPageView', 'LoginBrandStage'],
       styleRoots: [
         'apps/desktop/src/renderer/cloud-login-entry.tsx',

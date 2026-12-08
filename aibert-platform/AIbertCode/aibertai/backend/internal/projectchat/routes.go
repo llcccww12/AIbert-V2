@@ -24,10 +24,12 @@ type service struct {
 	queries         *sqlc.Queries
 	validCredential func(context.Context, identity.AccessCredential) (bool, error)
 	signals         *signals
+	storage         attachmentStorage
+	uploads         chan struct{}
 }
 
-func Register(router chi.Router, pool *pgxpool.Pool, authorize func(http.Handler) http.Handler, validCredential func(context.Context, identity.AccessCredential) (bool, error)) {
-	s := &service{db: pool, queries: sqlc.New(pool), validCredential: validCredential, signals: newSignals()}
+func Register(router chi.Router, pool *pgxpool.Pool, authorize func(http.Handler) http.Handler, validCredential func(context.Context, identity.AccessCredential) (bool, error), storage attachmentStorage) {
+	s := &service{db: pool, queries: sqlc.New(pool), validCredential: validCredential, signals: newSignals(), storage: storage, uploads: make(chan struct{}, 4)}
 	router.Group(func(r chi.Router) {
 		r.Use(authorize)
 		r.Get("/ws", s.socket)
@@ -50,6 +52,8 @@ func Register(router chi.Router, pool *pgxpool.Pool, authorize func(http.Handler
 			r.Get("/members", respond(s.members))
 			r.Get("/invite-candidates", respond(s.inviteCandidates))
 			r.Post("/members", respond(s.changeMember))
+			r.Post("/transfer", respond(s.transferOwnership))
+			r.Post("/dissolve", respond(s.dissolveGroup))
 			r.Post("/bot-access", respond(s.setBotAccess))
 			r.Get("/executions", respond(s.executions(false)))
 			r.Get("/execution-failures", respond(s.executions(true)))
@@ -59,6 +63,11 @@ func Register(router chi.Router, pool *pgxpool.Pool, authorize func(http.Handler
 			r.Get("/messages", respond(s.messages))
 			r.Post("/messages", respond(s.sendMessage))
 			r.Get("/messages/{message}", respond(s.message))
+			if storage != nil {
+				r.Post("/media", s.uploadAttachment)
+				r.Get("/media/{media}", respond(s.attachmentMetadata))
+				r.Get("/media/{media}/content", s.downloadAttachment)
+			}
 			r.Post("/read", respond(s.markRead))
 			r.Post("/invite-links", respond(s.createInvite))
 			r.Post("/invite-links/revoke", respond(s.revokeInvite))
@@ -79,6 +88,7 @@ var (
 	forbidden = apiError{http.StatusForbidden, "ROLE_REQUIRED"}
 	conflict  = apiError{http.StatusConflict, "REVISION_CONFLICT"}
 	archived  = apiError{http.StatusConflict, "CONVERSATION_ARCHIVED"}
+	dissolved = apiError{http.StatusConflict, "CONVERSATION_DISSOLVED"}
 	badInvite = apiError{http.StatusNotFound, "INVITATION_NOT_FOUND"}
 )
 
@@ -92,15 +102,19 @@ func respond(action func(*http.Request, identity.User) (any, error)) http.Handle
 		r.Body = http.MaxBytesReader(w, r.Body, 128*1024)
 		value, err := action(r, user)
 		if err != nil {
-			var e apiError
-			if !errors.As(err, &e) {
-				e = apiError{http.StatusInternalServerError, "REQUEST_FAILED"}
-			}
-			reply(w, e.status, map[string]any{"error": map[string]string{"code": e.code}})
+			replyError(w, err)
 			return
 		}
 		reply(w, http.StatusOK, value)
 	}
+}
+
+func replyError(w http.ResponseWriter, err error) {
+	var e apiError
+	if !errors.As(err, &e) {
+		e = apiError{http.StatusInternalServerError, "REQUEST_FAILED"}
+	}
+	reply(w, e.status, map[string]any{"error": map[string]string{"code": e.code}})
 }
 
 func reply(w http.ResponseWriter, status int, value any) {

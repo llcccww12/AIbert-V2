@@ -8745,6 +8745,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "기업",
+          "enterpriseInternational": "기업 국제",
           "personal": "개인",
           "official": "공식",
           "community": "커뮤니티"
@@ -12470,6 +12471,7 @@
         "preview": "{{name}}: {{text}}",
         "previewYou": "나: {{text}}",
         "sharedReplyYou": "스레드 답글을 공유했습니다",
+        "archivedGroups": "보관된 그룹 채팅",
         "sharedReply": "{{name}} 님이 스레드 답글을 공유했습니다",
         "waiting": "확인 대기 중",
         "planProposed": "{{name}}: 계획이 준비됐어요. 시작을 기다리는 중",
@@ -13059,6 +13061,8 @@
           "transfer": "소유권 이전",
           "transferTitle": "{{name}}에게 소유권을 이전할까요?",
           "transferHint": "상대가 소유자가 되고 본인은 관리자가 됩니다.",
+          "projectTransferHint": "상대가 그룹의 소유자가 되고, 본인은 일반 멤버로 남습니다. 이전에 발급한 초대 링크는 무효가 됩니다.",
+          "projectTransferMembers": "사람인 멤버를 선택하고 해당 메뉴에서 소유권을 이전하세요.",
           "removeTitle": "{{name}}을(를) 그룹에서 내보낼까요?",
           "removeHint": "메시지를 읽거나 보낼 수 없게 됩니다. 해당 멤버의 동반자도 나갑니다.",
           "removeOwn": "그룹에서 내보내기",
@@ -13070,7 +13074,7 @@
           "leaveHint": "나와 내 동반자가 이 그룹에서 나갑니다. 새 메시지를 받지 못하며 그룹 기록을 볼 수 없게 됩니다.",
           "soleOwnerHint": "그룹에 나만 남았어요. 그룹을 보관하면 기록을 유지하고 나중에 다시 사용할 수 있어요.",
           "archive": "그룹 보관",
-          "archiveHint": "그룹을 보관하면 모든 멤버의 새 메시지와 동반자 실행이 중지돼요. 기록은 유지돼요. 그룹을 검색해 기록을 보거나 보관을 해제할 수 있어요.",
+          "archiveHint": "보관하면 모든 멤버의 새 메시지와 버디 실행이 중지됩니다. 사이드바의 ‘보관된 그룹 채팅’에서 기록을 보거나 보관을 해제할 수 있습니다.",
           "confirm": "계속",
           "lastOwner": "나가거나 소유자를 내보내기 전에 다른 멤버에게 소유권을 이전하세요.",
           "conflict": "다른 멤버가 설정을 변경했습니다. 새로 고침 후 다시 시도하세요.",

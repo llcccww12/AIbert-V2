@@ -63,7 +63,7 @@ func chatDatabase(t *testing.T) *pgxpool.Pool {
 	}
 	for _, path := range migrations {
 		name := filepath.Base(path)
-		if name >= "000039_" && name != "000057_project_chat.up.sql" && name != "000060_project_chat_replies.up.sql" {
+		if name >= "000039_" && name != "000057_project_chat.up.sql" && name != "000060_project_chat_replies.up.sql" && name != "000062_project_chat_lifecycle.up.sql" {
 			continue
 		}
 		sql, err := os.ReadFile(path)
@@ -99,7 +99,7 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	identities := identity.NewService(pool, nil, "http://localhost")
 	router := chi.NewRouter()
 	const prefix = "/api/v1/project-chat/v1"
-	router.Route(prefix, func(r chi.Router) { Register(r, pool, identities.RequireAgent, identities.ValidCredential) })
+	router.Route(prefix, func(r chi.Router) { Register(r, pool, identities.RequireAgent, identities.ValidCredential, nil) })
 	server := httptest.NewServer(router)
 	t.Cleanup(server.Close)
 	call := func(user, method, path string, input any, want int) []byte {
@@ -156,9 +156,15 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	call("colleague", "GET", path+"/snapshot", nil, 404)
 	// A one-person group's snapshot must link its human owner to their account.
 	// Posting the invite alone misses the desktop check that enables the button.
-	var me struct{ Actor actor }
+	var me struct {
+		Actor        actor
+		Capabilities map[string]int
+	}
 	if err := json.Unmarshal(call("owner", "GET", "/me", nil, 200), &me); err != nil {
 		t.Fatal(err)
+	}
+	if me.Capabilities["projectAttachments"] != 0 {
+		t.Fatal("advertised attachments without storage")
 	}
 	var initial struct{ Members []member }
 	if err := json.Unmarshal(call("owner", "GET", path+"/snapshot", nil, 200), &initial); err != nil {

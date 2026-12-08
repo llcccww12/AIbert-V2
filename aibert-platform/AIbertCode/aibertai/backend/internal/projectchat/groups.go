@@ -22,21 +22,22 @@ type actor struct {
 	Name       string `json:"name"`
 }
 type room struct {
-	ID           string    `json:"id"`
-	OwnerID      string    `json:"-"`
-	Sequence     int64     `json:"-"`
-	Name         string    `json:"name"`
-	Topic        string    `json:"topic"`
-	Description  string    `json:"description"`
-	ResponseMode string    `json:"response_mode"`
-	SpeakingMode string    `json:"speaking_mode"`
-	Archived     bool      `json:"archived"`
-	Revision     int       `json:"revision"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
-	Head         string    `json:"head"`
-	Kind         string    `json:"kind"`
-	State        string    `json:"state"`
+	ID           string     `json:"id"`
+	OwnerID      string     `json:"-"`
+	Sequence     int64      `json:"-"`
+	Name         string     `json:"name"`
+	Topic        string     `json:"topic"`
+	Description  string     `json:"description"`
+	ResponseMode string     `json:"response_mode"`
+	SpeakingMode string     `json:"speaking_mode"`
+	Archived     bool       `json:"archived"`
+	DissolvedAt  *time.Time `json:"dissolved_at,omitempty"`
+	Revision     int        `json:"revision"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
+	Head         string     `json:"head"`
+	Kind         string     `json:"kind"`
+	State        string     `json:"state"`
 }
 type member struct {
 	ID             string  `json:"id"`
@@ -55,11 +56,16 @@ type member struct {
 
 func (s *service) me(r *http.Request, user identity.User) (any, error) {
 	principal, _ := identity.PrincipalFromContext(r.Context())
+	capabilities := map[string]int{
+		"projectMaterials": 1, "projectWorkspace": 1, "projectInvitations": 1, "independentReplies": 1,
+		"projectCompanionReplies": 1, "workAvailabilityVersion": 1,
+		"groupLifecycleVersion": 1, "projectOwnershipTransfer": 1,
+	}
+	if s.storage != nil {
+		capabilities["projectAttachments"] = 1
+	}
 	return map[string]any{"actor": actor{user.ID, "human", user.ID, user.Name},
-		"deviceId": principal.MachineID, "capabilities": map[string]int{
-			"projectMaterials": 1, "projectWorkspace": 1, "projectInvitations": 1, "independentReplies": 1,
-			"projectCompanionReplies": 1, "workAvailabilityVersion": 1,
-		}}, nil
+		"deviceId": principal.MachineID, "capabilities": capabilities}, nil
 }
 
 func (s *service) actors(r *http.Request, user identity.User) (any, error) {
@@ -118,7 +124,7 @@ func roomFromRow(row sqlc.ProjectChatGroup) room {
 	return room{
 		ID: row.ID, OwnerID: row.OwnerID, Sequence: row.Head, Head: strconv.FormatInt(row.Head, 10),
 		Name: row.Name, Topic: row.Topic, Description: row.Description, ResponseMode: row.ResponseMode,
-		SpeakingMode: row.SpeakingMode, Archived: row.Archived, Revision: int(row.Revision),
+		SpeakingMode: row.SpeakingMode, Archived: row.Archived, DissolvedAt: row.DissolvedAt, Revision: int(row.Revision),
 		CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt, Kind: "group", State: "joined",
 	}
 }
@@ -197,7 +203,7 @@ func (s *service) createGroup(r *http.Request, user identity.User) (any, error) 
 	q := s.queries.WithTx(tx)
 	id, err := q.CreateGroup(ctx, sqlc.CreateGroupParams{OwnerID: user.ID, OperationID: body.OperationId, Name: body.Name})
 	if errors.Is(err, pgx.ErrNoRows) {
-		id, err = q.FindGroupByOperation(ctx, sqlc.FindGroupByOperationParams{OwnerID: user.ID, OperationID: body.OperationId})
+		id, err = q.FindGroupByOperation(ctx, sqlc.FindGroupByOperationParams{CreatedBy: user.ID, OperationID: body.OperationId})
 		return map[string]string{"id": id}, err
 	}
 	if err != nil {
@@ -294,6 +300,9 @@ func (s *service) updateGroup(r *http.Request, user identity.User) (any, error) 
 	}
 	if g.OwnerID != user.ID {
 		return nil, forbidden
+	}
+	if g.DissolvedAt != nil {
+		return nil, dissolved
 	}
 	if body.ExpectedRevision != g.Revision {
 		return nil, conflict

@@ -28,12 +28,12 @@ WHERE m.user_id = $1 AND (sqlc.narg(after_id)::uuid IS NULL OR g.id > sqlc.narg(
 ORDER BY g.id LIMIT sqlc.arg(page_size);
 
 -- name: CreateGroup :one
-INSERT INTO project_chat_groups (owner_id, operation_id, name) VALUES ($1, $2, $3)
-ON CONFLICT (owner_id, operation_id) DO NOTHING
+INSERT INTO project_chat_groups (owner_id, created_by, operation_id, name) VALUES ($1, $1, $2, $3)
+ON CONFLICT (created_by, operation_id) DO NOTHING
 RETURNING id;
 
 -- name: FindGroupByOperation :one
-SELECT id FROM project_chat_groups WHERE owner_id = $1 AND operation_id = $2;
+SELECT id FROM project_chat_groups WHERE created_by = $1 AND operation_id = $2;
 
 -- name: AddGroupOwner :exec
 INSERT INTO project_chat_members (group_id, user_id, role) VALUES ($1, $2, 'owner');
@@ -166,7 +166,7 @@ SELECT g.id AS group_id, g.name, u.name AS inviter_name, i.expires_at
 FROM project_chat_invites i
 JOIN project_chat_groups g ON g.id = i.group_id
 JOIN users u ON u.id = i.issuer_id
-WHERE i.token = $1 AND NOT g.archived AND i.revoked_at IS NULL AND i.expires_at > now()
+WHERE i.token = $1 AND NOT g.archived AND g.owner_id = i.issuer_id AND i.revoked_at IS NULL AND i.expires_at > now()
   AND u.status = 'active' AND u.deleted_at IS NULL;
 
 -- name: HasGroupMember :one
@@ -255,3 +255,49 @@ FROM project_chat_executions e WHERE e.group_id = sqlc.arg(group_id)
 AND (NOT sqlc.arg(failures_only)::boolean OR e.status = 'failed' OR (e.status IN ('queued', 'running') AND e.deadline <= now()))
 AND (cardinality(sqlc.arg(source_ids)::uuid[]) = 0 OR e.source_message_id = ANY(sqlc.arg(source_ids)::uuid[]))
 ORDER BY e.context_seq DESC, e.id LIMIT 500;
+
+-- name: FindAttachmentUpload :one
+SELECT * FROM project_chat_attachments
+WHERE group_id = $1 AND uploaded_by = $2 AND operation_id = $3;
+
+-- name: InsertAttachment :exec
+INSERT INTO project_chat_attachments (id, group_id, uploaded_by, operation_id, name, mime_type, size_bytes, sha256)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+
+-- name: GetPendingAttachments :many
+SELECT id, name FROM project_chat_attachments
+WHERE group_id = $1 AND uploaded_by = $2 AND message_id IS NULL AND id = ANY(sqlc.arg(ids)::uuid[]);
+
+-- name: BindAttachments :exec
+UPDATE project_chat_attachments SET message_id = sqlc.arg(bound_message_id)::uuid
+WHERE group_id = $1 AND uploaded_by = $2 AND message_id IS NULL AND id = ANY(sqlc.arg(ids)::uuid[]);
+
+-- name: GetPublishedAttachment :one
+SELECT a.name, a.mime_type, a.size_bytes
+FROM project_chat_attachments a
+JOIN project_chat_members m ON m.group_id = a.group_id
+WHERE a.group_id = $1 AND a.id = $2 AND m.user_id = $3 AND a.message_id IS NOT NULL;
+
+-- name: FindOwnershipRecipient :one
+SELECT m.user_id FROM project_chat_members m
+JOIN users u ON u.id = m.user_id
+WHERE m.group_id = $1 AND m.user_id = $2 AND m.role = 'member'
+  AND u.status = 'active' AND u.deleted_at IS NULL
+FOR SHARE OF u;
+
+-- name: TransferMemberOwnership :exec
+UPDATE project_chat_members SET role = CASE WHEN user_id = sqlc.arg(recipient_id)::uuid THEN 'owner' ELSE 'member' END
+WHERE group_id = $1 AND (role = 'owner' OR user_id = sqlc.arg(recipient_id)::uuid);
+
+-- name: TransferGroupOwnership :exec
+UPDATE project_chat_groups SET owner_id = $2, revision = revision + 1, head = head + 1, updated_at = now()
+WHERE id = $1;
+
+-- name: DissolveGroup :one
+UPDATE project_chat_groups SET archived = true, dissolved_at = now(), revision = revision + 1,
+    head = head + 1, updated_at = now()
+WHERE id = $1
+RETURNING revision, dissolved_at;
+
+-- name: RevokeGroupInvites :exec
+UPDATE project_chat_invites SET revoked_at = now() WHERE group_id = $1 AND revoked_at IS NULL;

@@ -52,9 +52,6 @@ jobs:
           # diagnostic after the required fixed-helper pass: future bases may
           # already contain the fix, so baseline success is not a CI failure.
           baseline_helper="$baseline/bin/aibert-linux-desktop-input"
-          if [[ ! -x "$baseline_helper" ]]; then
-            baseline_helper="$baseline/bin/cindy-linux-desktop-input"
-          fi
           test -x "$baseline_helper"
           if python3 "$source/x11-test.py" "$baseline_helper"; then
             echo 'PR base also passes the delayed-consumption regression'

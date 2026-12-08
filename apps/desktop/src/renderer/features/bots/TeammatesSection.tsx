@@ -5,7 +5,7 @@ import { aggregateTeammateStatus } from '@aibert/maker-shared/teammate-status';
 import { localTeammateStatus, remoteTeammateStatus, groupTeammateStatus } from './teammateRosterStatus';
 import { BotGenerationLabel } from './BotGenerationLabel';
 import { botRosterLabel } from '../../../shared/botCreation';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type KeyboardEvent, type MouseEvent } from 'react';
 import {
   Check,
   LayoutGrid,
@@ -178,6 +178,9 @@ export function TeammatesSection() {
     writeTeammatesViewMode(dataOwnerId, mode);
   };
   const [showAllChats, setShowAllChats] = useState(false);
+  const [showArchivedGroups, setShowArchivedGroups] = useState(false);
+  const archiveListId = useId();
+  const archiveToggleRef = useRef<HTMLButtonElement>(null);
   const [hiddenRemoteState, setHiddenRemoteState] = useState<{ ownerId: string | null; keys: string[] }>(() => ({
     ownerId: dataOwnerId,
     keys: readHiddenRemoteBotKeys(dataOwnerId),
@@ -381,8 +384,8 @@ export function TeammatesSection() {
     ...roster.visible.filter(bot => !hasMultipleCindys || !cindyOptions.some(option => option.bot === bot)),
     ...visibleRemoteBots.filter(bot => !hasMultipleCindys || !cindyOptions.some(option => option.bot === bot)),
   ];
-  // 已归档的群不在段内列出,经侧栏总搜索找回(TeammateSearchResults)。
   const visibleGroups = groups.filter(group => !group.archived);
+  const archivedGroups = groups.filter(group => group.archived);
 
   useEffect(() => {
     const previous = previousSelectedGroupRef.current;
@@ -433,11 +436,10 @@ export function TeammatesSection() {
         return;
       }
 
-      // Archived groups disappear from the section and stay findable through the
-      // sidebar search. Keep focus inside the section when the row is removed.
+      // Move focus to the archive entry when the active row disappears.
       if (pending.archived) {
         pendingArchiveFocusRef.current = null;
-        const target = sidebarRef.current?.querySelector<HTMLButtonElement>('button');
+        const target = archiveToggleRef.current ?? sidebarRef.current?.querySelector<HTMLButtonElement>('button');
         target?.focus();
         return;
       }
@@ -1359,6 +1361,18 @@ export function TeammatesSection() {
       </div>
       </div>
       </SectionCollapse>
+      {!collapsed && archivedGroups.length > 0 && <div className="flex flex-col gap-0.5 pt-1 pr-0 pl-3">
+        <button ref={archiveToggleRef} type="button" aria-expanded={showArchivedGroups} aria-controls={archiveListId}
+          className="flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left text-12 text-[var(--sidebar-list-muted)] outline-none hover:bg-sidebar-item-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          onClick={() => setShowArchivedGroups(value => !value)}>
+          <Archive size={14} aria-hidden />
+          <span className="flex-1">{t('bots.groupChat.sidebar.archivedGroups')}</span>
+          {showArchivedGroups ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
+        </button>
+        <div id={archiveListId} hidden={!showArchivedGroups}>
+          {showArchivedGroups && archivedGroups.map(renderGroupRow)}
+        </div>
+      </div>}
       <BotDeleteDialog
         bot={deleteTarget}
         onOpenChange={(open) => {

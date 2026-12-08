@@ -386,6 +386,7 @@ export const useDeviceLinkSettings=()=>({enabled:true,linkStatus:"online",connec
     // The cloud instances link opens My devices (no separate group).
     assert.equal(await page.locator('#settings-search-target-remote-devices > button').getAttribute('aria-expanded'), 'true');
     const remove = card.getByRole('button', { name: await ui.t('settings.devices.delete'), exact: true });
+    await remove.waitFor();
     assert.equal(await remove.count(), 1);
     if (!allowed) {
       assert.equal(await manage.count(), 0);

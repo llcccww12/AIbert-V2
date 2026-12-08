@@ -416,7 +416,9 @@ type GroupAction = Exclude<z.infer<typeof groupActionInput>,
   { type: 'assistantDevice' | 'cancelAssistantDeviceWait' | 'avatar' | 'hide' | 'retryAttachment' }>;
 type GroupUpdate = z.infer<typeof groupUpdateInput>;
 type ManageCapabilities = Pick<GroupCapabilities, 'supportsDissolve' | 'supportsNotificationSettings' |
-  'supportsMemberInvites' | 'supportsMemberMentionAll' | 'supportsMentionAudiences' | 'groupAssistant'>;
+  'supportsMemberInvites' | 'supportsMemberMentionAll' | 'supportsMentionAudiences' | 'groupAssistant'> & {
+  supportsProjectOwnershipTransfer?: boolean;
+};
 
 function checkSettings(settings: Pick<GroupUpdate, 'allowMemberInvites' | 'allowMemberMentionAll' | 'allowMentionAllBots'>,
   capabilities: ManageCapabilities): void {
@@ -549,6 +551,7 @@ export function createChatGroupManagement(ports: {
       const actorId = ownCompanion?.id ?? (asManager ? manager(s) : undefined);
       await request(`${route}${suffix}`, patch ? 'PATCH' : 'POST', {
         operationId: randomUUID(), ...payload, ...(ownCompanion ? { action: 'leave' } : {}),
+        ...(type === 'transfer' && capabilities.supportsProjectOwnershipTransfer ? { expectedRevision: s.room.revision } : {}),
       }, actorId);
     },
   };

@@ -8745,6 +8745,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "企業",
+          "enterpriseInternational": "企業國際",
           "personal": "個人",
           "official": "官設",
           "community": "社群"
@@ -12470,6 +12471,7 @@
         "preview": "{{name}}：{{text}}",
         "previewYou": "君：{{text}}",
         "sharedReplyYou": "君貼回一則話題回覆",
+        "archivedGroups": "已存群聊",
         "sharedReply": "{{name}} 貼回一則話題回覆",
         "waiting": "候君確認",
         "planProposed": "{{name}}：籌畫已定，候君開始",
@@ -13046,6 +13048,8 @@
           "transfer": "讓群主",
           "transferTitle": "將群主轉讓予 {{name}}？",
           "transferHint": "彼為群主，君則為執事。",
+          "projectTransferHint": "彼繼為群主，君仍為常員。君前所發邀約之鏈皆失效。",
+          "projectTransferMembers": "擇真人之員，於其選單移交。",
           "removeTitle": "將 {{name}} 移出群議？",
           "removeHint": "此成員將不能再覽或遣訊；其同伴亦將退出。",
           "removeOwn": "移出群聊",
@@ -13057,7 +13061,7 @@
           "leaveHint": "君與君之同伴將退出此群議，不復收新訊，亦不能覽群中舊錄。",
           "soleOwnerHint": "曲終人散，群中唯餘君一人。可封存此群，存其舊錄，他日再復用之。",
           "archive": "封存群議",
-          "archiveHint": "封存則對全體成員停用本群，止新訊與同伴之行。舊錄仍存，其後可經尋覓得此群、覽其舊錄並罷封存。",
+          "archiveHint": "存之則群中止新訊與夥伴之作。可於側欄「已存群聊」覽舊錄或復用。",
           "confirm": "善",
           "lastOwner": "請先將群主轉讓他人，再退出或移除當前群主。",
           "conflict": "群議之設已更，請重整後再試。",

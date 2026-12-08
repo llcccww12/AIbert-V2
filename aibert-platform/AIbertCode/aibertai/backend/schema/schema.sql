@@ -2282,3 +2282,26 @@ JOIN project_chat_members owner ON owner.group_id = e.group_id AND owner.user_id
 JOIN users u ON u.id = a.owner_id AND u.status = 'active' AND u.deleted_at IS NULL
 JOIN users requester ON requester.id = e.requester_id AND requester.status = 'active' AND requester.deleted_at IS NULL
 WHERE e.requester_id = a.owner_id OR ga.guest_access = 'chat';
+
+CREATE TABLE project_chat_attachments (
+    id uuid PRIMARY KEY,
+    group_id uuid NOT NULL REFERENCES project_chat_groups (id) ON DELETE CASCADE,
+    uploaded_by uuid NOT NULL REFERENCES users (id),
+    operation_id text NOT NULL,
+    name text NOT NULL,
+    mime_type text NOT NULL,
+    size_bytes bigint NOT NULL CHECK (size_bytes BETWEEN 1 AND 26214400),
+    sha256 text NOT NULL,
+    message_id uuid,
+    UNIQUE (group_id, uploaded_by, operation_id),
+    FOREIGN KEY (group_id, message_id) REFERENCES project_chat_messages (group_id, id) ON DELETE CASCADE
+);
+
+ALTER TABLE project_chat_groups ADD COLUMN created_by uuid REFERENCES users (id);
+
+ALTER TABLE project_chat_groups
+    ALTER COLUMN created_by SET NOT NULL,
+    DROP CONSTRAINT project_chat_groups_owner_id_operation_id_key,
+    ADD UNIQUE (created_by, operation_id),
+    ADD COLUMN dissolved_at timestamptz,
+    ADD CONSTRAINT project_chat_groups_dissolved_is_archived CHECK (dissolved_at IS NULL OR archived);

@@ -1,6 +1,6 @@
 import type { PluginMarketCounts, PluginMarketItem, PluginMarketPage } from '../../../../shared/pluginMarket';
 import type { PluginGridCache } from '../PluginVirtualGrid';
-import { publicPublisherFilter, type PublicPublisherFilter } from './pluginMarketPresentation';
+import { pluginCatalogGroup, type PluginCatalogGroup } from './pluginMarketPresentation';
 
 export const PLUGIN_PAGE_SIZE = 10;
 export const PLUGIN_CATALOG_REFRESH_MS = 30_000;
@@ -24,9 +24,9 @@ export function pluginCatalogPageLimit(scope: string, query: string) {
   return (scope === 'public' || scope === 'all') && !query.trim() ? 100 : PLUGIN_PAGE_SIZE;
 }
 export function pluginPageSize(items: readonly PluginMarketItem[]) {
-  const size = { all: items.length, official: 0, community: 0 };
+  const size = { all: items.length, official: 0, community: 0, enterprise: 0, enterpriseInternational: 0 };
   for (const item of items) {
-    const publisher = publicPublisherFilter(item);
+    const publisher = pluginCatalogGroup(item);
     if (publisher) size[publisher]++;
   }
   return size;
@@ -47,7 +47,7 @@ export interface PluginBrowserCache {
   error: number | null;
   restartAt?: number;
   grid: PluginGridCache;
-  gridPublisher?: PublicPublisherFilter;
+  gridPublisher?: PluginCatalogGroup;
   groups: Map<number, string>;
   lastSource: Map<number, string | null>;
   refreshedAt: number;

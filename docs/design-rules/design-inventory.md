@@ -43,7 +43,7 @@
 | `desktop.shell.main-layout` | desktop | 主窗口壳（标题栏 / 左右栏 / 内容区） | main BrowserWindow → renderer/index.tsx → main-entry.tsx → App → MainLayout (`#/` 受保护壳) |
 | `desktop.skillhub.local` | desktop | SkillHub 本地技能 | hash `/skillhub/local` 及统一详情 `/skillhub/detail`（旧详情链接重定向） |
 | `desktop.skillhub.market` | desktop | SkillHub 市场 | hash `/skillhub/market`（SkillhubMarketListView） |
-| `desktop.window.cloud-login` | desktop | 云实例登录窗口 | `?cloudLoginWindow=1` → renderer/cloud-login-entry.tsx（不走 router.tsx；只在配置了云实例服务的客户端创建） |
+| `desktop.window.cloud-login` | desktop | 云实例登录窗口 | `?cloudLoginWindow=1` → renderer/cloud-login-entry.tsx（只在配置了云实例服务的独立控制端创建，私有版不打包） |
 | `desktop.window.computer-permission-guide` | desktop | 电脑使用权限引导 | `?view=computer-permission-guide` → ComputerPermissionGuideWindow；backdrop 同文件 |
 | `desktop.window.quota-tray` | desktop | Windows 托盘额度卡片 | `?quotaTray=1` → renderer/quota-tray-entry.tsx（不走 router.tsx） |
 | `desktop.window.recording-preview` | desktop | 录屏独立回放窗口 | `?recordingPreview=1` → renderer/recording-preview-entry.tsx（不走 router.tsx） |

@@ -53,6 +53,19 @@ export default {
         { ...profiles[2], lastMessageAt: Date.now() - 60000, name: '研究伙伴', avatar: 'cindy://avatar/preset/lizi', lastMessagePreview: '请选择接下来要研究的方向' },
       ], unread: { 'mate-2': 1 }, activities: [['chat-2', { sessionId: 'chat-2', phase: 'needs-interaction' }]], remoteBots: [], route: '/bots' },
     },
+    'archived-groups': {
+      about: 'The sidebar archive entry opens retained group history without searching for its name.',
+      data: { profiles: profiles.slice(0, 1), remoteBots: [], route: '/bots',
+        groups: ['设计评审', '上季度项目'].map((name, index) => ({
+          id: `lifecycle-${index}`, name, replyMode: 'mentioned', speakingMode: 'auto',
+          archived: index === 1, serverBacked: true,
+          members: ['cindy', 'dash'].map(preset => ({ botId: preset, name: preset,
+            avatar: `cindy://avatar/preset/${preset}`, avatarColor: 'violet', status: 'active' })),
+          lastMessage: { authorKind: 'user', authorName: 'Ada', preview: '会议纪要已整理', createdAt: Date.now() - 60_000 },
+          speakingBotIds: [], createdAt: 1, updatedAt: 1,
+        })),
+      },
+    },
     'group-avatar-hover': {
       about: 'Two-to-five-member artwork retains transparent gaps through hover, selection and compact mode',
       data: { profiles: [], remoteBots: [], route: '/bots', groups: [2, 3, 4, 5].map(count => ({
@@ -263,6 +276,16 @@ export default {
     },
   },
   async check(page, ui) {
+    if (ui.case === 'archived-groups') {
+      const entry = page.getByRole('button', { name: await ui.t('bots.groupChat.sidebar.archivedGroups') });
+      assert.equal(await entry.getAttribute('aria-expanded'), 'false');
+      await entry.click();
+      assert.equal(await entry.getAttribute('aria-expanded'), 'true');
+      await page.getByRole('button', { name: '上季度项目' }).waitFor();
+      await ui.capture('archived-groups-open');
+      return;
+    }
+
     if (ui.case === 'startup-read-pending') {
       assert.equal(await page.getByRole('status').innerText(), await ui.t('ccAgent.common.loading'));
       assert.equal(await page.getByRole('status').isVisible(), true);

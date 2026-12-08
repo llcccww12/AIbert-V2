@@ -174,8 +174,8 @@ export default {
         members: base.members.map(member => ({ ...member, guestAccess: 'none', accessRevision: 1 })) },
     },
     'project-chat-input': {
-      about: 'Private group text composer mentions people without offering buddies as reply targets.',
-      data: { ...base, projectChatTextOnly: true, members: [
+      about: 'Private group composer offers file attachments and keeps human-only mentions.',
+      data: { ...base, projectChatTextOnly: true, projectAttachments: true, members: [
         { botId: 'a', actorId: 'a', actorKind: 'bot', name: 'Aster' },
         { botId: 'g', actorId: 'g', actorKind: 'human', name: 'Ada' },
       ] },
@@ -261,6 +261,10 @@ export default {
     if (ui.case === 'project-chat-input') {
       const composer = page.locator('textarea');
       assert.equal(await composer.getAttribute('placeholder'), await ui.t('bots.groupChat.composer.projectPlaceholder'));
+      await page.getByRole('button', { name: await ui.t('bots.groupChat.composer.more') }).click();
+      await page.getByRole('menuitem', { name: await ui.t('extraDirs.addFiles') }).waitFor();
+      await ui.capture('attachment-menu');
+      await page.keyboard.press('Escape');
       await composer.fill('@');
       const choices = page.getByRole('listbox', { name: await ui.t('bots.groupChat.mention.label') });
       await choices.getByRole('option', { name: 'Ada' }).waitFor();

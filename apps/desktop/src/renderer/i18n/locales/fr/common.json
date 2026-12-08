@@ -8860,6 +8860,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "Entreprise",
+          "enterpriseInternational": "Entreprise internationale",
           "personal": "Personnel",
           "official": "Officiel",
           "community": "Communauté"
@@ -12618,6 +12619,7 @@
         "preview": "{{name}} : {{text}}",
         "previewYou": "Vous : {{text}}",
         "sharedReplyYou": "Vous avez partagé une réponse de fil",
+        "archivedGroups": "Discussions de groupe archivées",
         "sharedReply": "{{name}} a partagé une réponse de fil",
         "waiting": "En attente de votre feu vert",
         "planProposed": "{{name}} : plan prêt, en attente de votre lancement",
@@ -13202,6 +13204,8 @@
           "transfer": "Transférer la propriété",
           "transferTitle": "Transférer la propriété à {{name}} ?",
           "transferHint": "Cette personne deviendra propriétaire et vous deviendrez administrateur.",
+          "projectTransferHint": "Cette personne devient propriétaire du groupe et vous restez membre. Les liens d’invitation que vous avez créés ne seront plus valides.",
+          "projectTransferMembers": "Choisissez une personne du groupe et transférez la propriété depuis son menu.",
           "removeTitle": "Retirer {{name}} de ce groupe ?",
           "removeHint": "Cette personne perdra l'accès aux messages. Ses amis quitteront également le groupe.",
           "removeOwn": "Retirer du groupe",
@@ -13213,7 +13217,7 @@
           "leaveHint": "Vos amis et vous quitterez ce groupe. Vous ne recevrez plus de nouveaux messages et n'aurez plus accès à son historique.",
           "soleOwnerHint": "Vous êtes le dernier membre. Archivez ce groupe pour conserver son historique et le restaurer plus tard.",
           "archive": "Archiver le groupe",
-          "archiveHint": "L'archivage désactive ce groupe pour tous les membres, ce qui bloque les nouveaux messages et les exécutions des amis. L'historique est conservé. Recherchez le groupe pour consulter son historique ou le désarchiver.",
+          "archiveHint": "L’archivage suspend les nouveaux messages et l’activité des compagnons pour tout le groupe. Ouvrez « Discussions de groupe archivées » dans la barre latérale pour consulter l’historique ou désarchiver le groupe.",
           "confirm": "Continuer",
           "lastOwner": "Transférez la propriété à un autre membre avant de quitter le groupe ou de retirer le propriétaire actuel.",
           "conflict": "Quelqu'un a modifié ce groupe. Actualisez et réessayez.",

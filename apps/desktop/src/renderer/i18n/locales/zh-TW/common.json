@@ -8745,6 +8745,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "企業",
+          "enterpriseInternational": "企業國際",
           "personal": "個人",
           "official": "官方",
           "community": "社群"
@@ -12470,6 +12471,7 @@
         "preview": "{{name}}：{{text}}",
         "previewYou": "你：{{text}}",
         "sharedReplyYou": "你貼回了一則話題回覆",
+        "archivedGroups": "已封存的群組聊天",
         "sharedReply": "{{name}} 貼回了一則話題回覆",
         "waiting": "在等你確認",
         "planProposed": "{{name}}：安排好了，等你開始",
@@ -13059,6 +13061,8 @@
           "transfer": "轉讓群主",
           "transferTitle": "將群主轉讓給 {{name}}？",
           "transferHint": "對方成為群主，你將成為管理員。",
+          "projectTransferHint": "對方成為群主，你保留一般成員身分。你先前發出的群組邀請連結會失效。",
+          "projectTransferMembers": "選擇一位真人成員，從該成員的選單轉讓。",
           "removeTitle": "將 {{name}} 移出群組？",
           "removeHint": "該成員將無法繼續查看或傳送訊息；其夥伴也會退出。",
           "removeOwn": "移出群聊",
@@ -13070,7 +13074,7 @@
           "leaveHint": "你和你的夥伴將退出此群聊，不再接收新訊息，也無法查看群歷史。",
           "soleOwnerHint": "群組裡只剩你。可以封存群組，保留歷史記錄，以後再恢復使用。",
           "archive": "封存群組",
-          "archiveHint": "封存會對所有成員停用本群組，停止新訊息與夥伴執行。歷史記錄保留，之後可透過搜尋找到本群組、查看歷史並取消封存。",
+          "archiveHint": "封存會暫停群組的新訊息和夥伴執行。之後可在側邊欄的「已封存的群組聊天」查看記錄或取消封存。",
           "confirm": "繼續",
           "lastOwner": "請先將群主轉讓給其他成員，再退出或移除目前的群主。",
           "conflict": "群組設定已更新，請重新整理後再試。",

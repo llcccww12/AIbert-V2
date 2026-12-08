@@ -5454,7 +5454,7 @@ const registerIpcHandlers = () => {
     });
     registerHostSettingsIpc(broadcastDatabaseSizeWarningChanged);
   }
-  if (cloudInstancesEnabled()) registerCloudSettingsClientIpc({
+  if (cloudInstancesEnabled()) registerCloudSettingsClientIpc(ALBERT_DESKTOP_BRAND ? undefined : {
     title: () => t('cloudSettings.onboarding.initialize'),
     isOpenSender: (sender) => isResourceUsageOpenSender({
       sender, mainWindow: mainWindowRef,

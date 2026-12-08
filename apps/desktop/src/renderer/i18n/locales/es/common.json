@@ -8860,6 +8860,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "Empresa",
+          "enterpriseInternational": "Empresa internacional",
           "personal": "Personal",
           "official": "Oficial",
           "community": "Comunidad"
@@ -12618,6 +12619,7 @@
         "preview": "{{name}}: {{text}}",
         "previewYou": "Tú: {{text}}",
         "sharedReplyYou": "Compartiste una respuesta de un hilo",
+        "archivedGroups": "Chats grupales archivados",
         "sharedReply": "{{name}} compartió una respuesta de un hilo",
         "waiting": "Esperando tu aprobación",
         "planProposed": "{{name}}: plan listo, esperando a que lo inicies",
@@ -13202,6 +13204,8 @@
           "transfer": "Transferir propiedad",
           "transferTitle": "¿Transferir la propiedad a {{name}}?",
           "transferHint": "Pasará a ser el propietario y tú serás administrador.",
+          "projectTransferHint": "Esa persona pasará a ser la propietaria del grupo y tú seguirás como miembro. Tus enlaces de invitación dejarán de funcionar.",
+          "projectTransferMembers": "Elige a una persona del grupo y transfiere la propiedad desde su menú.",
           "removeTitle": "¿Quitar a {{name}} de este grupo?",
           "removeHint": "Perderá el acceso a los mensajes. Sus amigos también saldrán del grupo.",
           "removeOwn": "Quitar del grupo",
@@ -13213,7 +13217,7 @@
           "leaveHint": "Saldrás de este grupo junto con tus amigos. Ya no recibirás mensajes nuevos ni tendrás acceso a su historial.",
           "soleOwnerHint": "Eres el único miembro que queda. Archiva este grupo para conservar su historial y restaurarlo más adelante.",
           "archive": "Archivar grupo",
-          "archiveHint": "Al archivar este grupo, se deshabilita para todos los miembros y se detienen los mensajes nuevos y las ejecuciones de los amigos. El historial se conserva. Busca el grupo para ver su historial o desarchivarlo.",
+          "archiveHint": "Archivar pausa los mensajes nuevos y la actividad de los compañeros para todos. Abre «Chats grupales archivados» en la barra lateral para consultar el historial o desarchivar el grupo.",
           "confirm": "Continuar",
           "lastOwner": "Transfiere la propiedad a otro miembro antes de salir o quitar al propietario actual.",
           "conflict": "Alguien actualizó este grupo. Actualiza y vuelve a intentarlo.",

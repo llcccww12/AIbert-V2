@@ -5,7 +5,7 @@ import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/bran
 import type { PiKernelSource } from '../../shared/piKernel.js';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 import { withSecurityBoundaryLock } from '../device-link/crossProcessLock.js';
-import { getAgentRuntimeBaseUrl, getPlatformKey, isIsolatedAgentRuntimeUpdate } from '../manifestService.js';
+import { getAgentRuntimeBaseUrl, getAppUpdateBaseUrl, getPlatformKey, getSignedInAibertUpdateBaseUrl, isIsolatedAgentRuntimeUpdate } from '../manifestService.js';
 import { probeBinaryVersion, isBinaryVersionNotOlder } from './binary-version-probe.js';
 import { installPiBinaryRelease, parsePiRelease, piBinaryUpdateDefaults, piBinaryUpdateError, type PiBinaryRelease } from './pi-self-update.js';
 import { PiKernelError, resolveSelectedPiBinary, VERSION } from './pi-kernel-selection.js';
@@ -35,8 +35,9 @@ export function parseOfficialPiRelease(value: unknown, base: string, platform = 
 }
 
 async function lookupRelease(source: PiKernelSource, signal: AbortSignal): Promise<Release> {
-  const isolated = BRAND_IDENTITY === AIBERT_BRAND_IDENTITY && isIsolatedAgentRuntimeUpdate();
-  if (source === 'upstream' && !isolated) {
+  const usePrivateFeed = BRAND_IDENTITY === AIBERT_BRAND_IDENTITY &&
+    (getSignedInAibertUpdateBaseUrl() !== null || isIsolatedAgentRuntimeUpdate());
+  if (source === 'upstream' && !usePrivateFeed) {
     const data = await piBinaryUpdateDefaults.fetchRelease(signal);
     let release: PiBinaryRelease;
     try { release = parsePiRelease(data, process.platform, process.arch); }
@@ -47,17 +48,19 @@ async function lookupRelease(source: PiKernelSource, signal: AbortSignal): Promi
       releaseUrl: `https://github.com/earendil-works/pi/releases/tag/v${release.version}` };
   }
   // Explicit recovery always uses release, never the user's app beta/canary channel.
-  const base = getAgentRuntimeBaseUrl();
+  const appUpdateBase = usePrivateFeed ? getAppUpdateBaseUrl() : null;
+  const base = usePrivateFeed ? appUpdateBase && `${appUpdateBase}/runtimes` : getAgentRuntimeBaseUrl();
   if (!base) throw new Error('Runtime release feed is not configured');
   const response = await net.fetch(`${base}/manifest-${getPlatformKey()}.json?t=${Date.now()}`,
-    isolated ? { signal, redirect: 'error' } : { signal });
+    usePrivateFeed ? { signal, redirect: 'error' } : { signal });
   if (!response.ok) throw new Error('Official Pi release unavailable');
   const data: unknown = await response.json();
+  if (usePrivateFeed && getAppUpdateBaseUrl() !== appUpdateBase) throw new Error('Pi update source changed');
   try {
-    const previous = isolated && source === 'official'
+    const previous = usePrivateFeed && source === 'official'
       ? (data as { piPrevious?: unknown } | null)?.piPrevious : undefined;
     const release = parseOfficialPiRelease(previous ? { pi: previous } : data, base);
-    if (!isolated) return release;
+    if (!usePrivateFeed) return release;
     if (!Number.isSafeInteger(release.size) || !release.size) throw new Error('Missing Pi archive size');
     return { ...release, redirect: 'error', releaseUrl: `https://github.com/earendil-works/pi/releases/tag/v${release.version}` };
   }

@@ -1504,6 +1504,34 @@ describe('AIbert application update isolation', () => {
     }
   });
 
+  // Unit: the manual handler is registered before sign-in. An update that
+  // finishes downloading after a server switch must never stage a patch.
+  it('checks the feed after sign-in and discards a download when the enterprise server changes', async () => {
+    getAppUpdateBaseUrl.mockReturnValue(null);
+    const service = await freshUpdateService('win32');
+    service.initUpdateService();
+    try {
+      getAppUpdateBaseUrl.mockReturnValue(AIBERT_FEED);
+      const manifest = updateManifest('0.0.65', 'releases/win32-x64/0.0.65/aibert-0.0.65-hotfix.zip');
+      manifest.app.hotfix.sha256 = 'a'.repeat(64);
+      fetchManifest.mockResolvedValue(manifest);
+      download.mockImplementation(async ({ targetPath }) => {
+        fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+        fs.writeFileSync(targetPath, 'test update');
+        getAppUpdateBaseUrl.mockReturnValue('https://new.aibert.test/releases');
+        return { path: targetPath, size: 11 };
+      });
+      await expect(ipcHandlers.get('update-check-now')!()).resolves.toEqual({ result: 'idle' });
+      expect(download).toHaveBeenCalledWith(expect.objectContaining({ url: `${AIBERT_FEED}/${manifest.app.hotfix.file}` }));
+      const updatesDir = path.join(TEST_USER_DATA, 'aibert-updates');
+      expect(fs.existsSync(path.join(updatesDir, 'patch-info.json'))).toBe(false);
+      expect(fs.existsSync(path.join(updatesDir, 'aibert-0.0.65-hotfix.zip'))).toBe(false);
+      expect(spawnProcess).not.toHaveBeenCalled();
+    } finally {
+      service.stopUpdateService();
+    }
+  });
+
   it.each(['app/win32-x64/cindy-0.0.65-hotfix.zip', '../aibert-0.0.65-hotfix.zip'])(
     'does not stage a foreign or out-of-scope archive %s', async (file) => {
       const service = await freshUpdateService('win32');

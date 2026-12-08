@@ -50,7 +50,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { CustomProviderIcon } from '@/components/icons/CustomProviderIcon';
-import { isProviderConnectionIcon, isProviderConnectionImage } from '@aibert/model-providers/branding';
+import { isProviderConnectionIcon, isProviderConnectionImage, isProviderLogoKind } from '@aibert/model-providers/branding';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../shared/albertServerUrl';
 import { ProviderLogoMark } from '@/components/icons/ProviderLogoMark';
 import {
   litWholeMarks,
@@ -1149,7 +1150,9 @@ export function UnifiedModelList({
           ? 'openai'
           : explicitIcon === 'cindy'
             ? 'cindy'
-            : brand?.logoKind;
+            : provider.id === ALBERT_SERVER_MODEL_PROVIDER_ID && isProviderLogoKind(rep.icon)
+              ? rep.icon
+              : brand?.logoKind;
     const paymentRequired = isRowPaymentRequired(row);
     const capabilityOn = capability && capabilityRowOn(row);
     const capabilityOff = capability && !capabilityOn && !paymentRequired;

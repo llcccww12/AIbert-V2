@@ -9,6 +9,8 @@ import type { ProviderShareReceived } from '@aibert/device-link';
 import type { ProviderView, UnifiedModelEntry } from '@aibert/model-providers';
 import { useTranslation } from 'react-i18next';
 import { cindyAiAccountName } from '../../../src/shared/aibertAiPresentation';
+import { buildUserProvider } from '@aibert/model-providers';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../src/shared/albertServerUrl';
 
 // 与 unifiedModelPanelRendering.test.tsx 同一套供应商夹具:归一化行 gpt-5.6 在 codex 上
 // 是 root 条目、在 cc 上是 `chatgpt/` bridge 壳;Opus 5 在 anthropic 上只有 cc。
@@ -86,6 +88,19 @@ const customProviders = [{
     { id: `example/${'long-model-identifier-'.repeat(8)}compat`, name: 'Same display name' },
   ].map(model => ({ ...model, contextWindow: 200000, efforts: ['high'], defaultEffort: 'high' })) },
 }] as ProviderView[];
+
+const enterpriseModelId = '00000000-0000-4000-8000-000000000001';
+const enterpriseProvider: ProviderView = {
+  ...buildUserProvider({
+    id: ALBERT_SERVER_MODEL_PROVIDER_ID,
+    name: 'Albert',
+    runtimes: { pi: {
+      baseUrl: 'https://enterprise.example.test/v1', wireProtocol: 'openai-chat',
+      models: [{ id: enterpriseModelId, name: 'DeepSeek-V4-Flash', icon: 'deepseek', upstreamModelId: 'deepseek-v4-flash' }],
+    } },
+  }),
+  connected: true,
+};
 
 // Cindy AI 一家里有十几家厂商的模型：这份清单是 2026-11-30 从一台正在运行的 Cindy 读到的可用模型(id 与显示名)，
 // 用来看列表顶上按厂商分的那一层(PickerSubTabs)在真实数量下的样子。
@@ -202,10 +217,11 @@ function Fixture({ scenario }: { scenario: string }) {
     ? { membershipKind: 'personal', orgSlug: null, orgName: null }
     : { membershipKind: 'org', orgSlug: scenario === 'cindy-xd' ? 'xd' : 'example', orgName: 'Example International Game Studio' }, t);
   const custom = scenario.startsWith('custom-ids');
+  const enterprise = scenario.startsWith('enterprise-model');
   const uploadedIcon = ctx.data.customIcon;
   const sourceProviders = typeof uploadedIcon === 'string'
     ? [{ ...providers[0]!, customIcon: uploadedIcon }, providers[1]!]
-    : custom ? customProviders : gateway ? [...providers, {
+    : enterprise ? [enterpriseProvider] : custom ? customProviders : gateway ? [...providers, {
     ...providers[1], id: 'xd', name: accountName, auth: { method: 'managed' },
     logoKind: scenario === 'cindy-xd' ? 'xd' : 'cindy',
     models: { codex: scenario === 'cindy-brands'
@@ -221,12 +237,16 @@ function Fixture({ scenario }: { scenario: string }) {
             vendorKey: 'codex' as const,
             unifiedPanel: scenario !== 'custom-ids-legacy',
             onProviderChange: () => {},
+          } : enterprise ? {
+            vendorKey: 'pi' as const,
+            unifiedPanel: scenario !== 'enterprise-model-legacy',
+            onProviderChange: () => {},
           } : {})}
           providersOverride={sourceProviders}
           providersOverrideState={{ status: 'ready', refresh: () => {} }}
-          modelId="claude-opus-5"
+          modelId={enterprise ? enterpriseModelId : 'claude-opus-5'}
           effort="medium"
-          currentProviderId={custom ? 'custom-identity' : 'anthropic'}
+          currentProviderId={enterprise ? enterpriseProvider.id : custom ? 'custom-identity' : 'anthropic'}
           onModelChange={() => {}}
           onEffortChange={() => {}}
           onFastModeChange={() => {}}

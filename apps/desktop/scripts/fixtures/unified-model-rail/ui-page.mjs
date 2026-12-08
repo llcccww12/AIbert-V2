@@ -10,6 +10,8 @@ export default {
   cases: {
     'uploaded-icon': { about: 'Uploaded SVG palette follows the selected source background and the idle theme', data: { customIcon } },
     default: { about: '「全部」视图:联合列表 + 侧栏 rail 全格' },
+    'enterprise-model': { about: 'An enterprise model displays its existing manufacturer mark and model name' },
+    'enterprise-model-legacy': { about: 'The single-engine enterprise model list hides the gateway UUID too' },
     'custom-ids': { about: '#10253: custom models with near-identical names and long IDs differing only at the end' },
     'custom-ids-legacy': { about: '#10253: the same custom IDs in the single-engine provider list' },
     recent: { about: '「最近」视图:三态 Fast 载体(`ultrafast`/`true`)的条目后缀原样保留' },
@@ -99,6 +101,14 @@ export default {
       await page.evaluate(() => window.setFixtureShareVisible(true));
       await favorite.waitFor();
       await ui.capture('favorite-restored');
+      return;
+    }
+    if (ui.case.startsWith('enterprise-model')) {
+      const row = page.getByRole('option').filter({ hasText: 'DeepSeek-V4-Flash' });
+      await row.waitFor();
+      assert.equal(await row.getByText('00000000-0000-4000-8000-000000000001').count(), 0);
+      assert.equal(await row.locator('svg[viewBox="0 0 24 24"] path[fill="currentColor"]').count(), 1);
+      await ui.capture('enterprise-model');
       return;
     }
     if (ui.case.startsWith('custom-ids')) {

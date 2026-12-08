@@ -224,6 +224,7 @@ let readyVersion: string | undefined;
 /** Version of the patch currently being downloaded (downloading / superseding only). */
 let downloadingVersion: string | undefined;
 let readyFilePath: string | undefined;
+let readyAppUpdateSource: string | undefined;
 /** 当前 staged 补丁对应的渠道代际。延迟清理用它区分「同路径上的新旧包」。 */
 let readyChannelEpoch: number | undefined;
 /** 当前 staged 补丁是换装原生架构的包时为 'arm64'（见 appUpdateRelation）。 */
@@ -865,6 +866,7 @@ function checkExistingPatch(): {
   // Patch present, awaiting relaunch.
   readyVersion = patchInfo.version;
   readyFilePath = patchFilePath;
+  readyAppUpdateSource = patchInfo.appUpdateSource;
   readyChannelEpoch = updateChannelEpoch;
   readyTargetArch = patchInfo.targetArch;
   return { action: 'relaunch', version: patchInfo.version, targetArch: patchInfo.targetArch };
@@ -1017,6 +1019,7 @@ function discardStagedPatchFiles(): void {
   }
   readyVersion = undefined;
   readyFilePath = undefined;
+  readyAppUpdateSource = undefined;
   readyChannelEpoch = undefined;
   readyTargetArch = undefined;
   linuxStagedDebSha256 = null;
@@ -1033,6 +1036,12 @@ function discardStagedPatchFiles(): void {
   ) {
     setStatus('idle');
   }
+}
+
+function discardForeignReadyPatch(): boolean {
+  if (!isAibertUpdate || !readyFilePath || readyAppUpdateSource === getAppUpdateBaseUrl()) return false;
+  discardStagedPatchFiles();
+  return true;
 }
 
 function flushDeferredStagedPatchClear(): void {
@@ -1263,8 +1272,10 @@ export { isVersionlessAppVersion } from '../shared/updateChannelCapability';
 
 async function doCheckForUpdate(manifestOverride?: Manifest | null): Promise<CheckForUpdateResult> {
   if (isPersonalBuildRuntime()) return 'idle';
+  discardForeignReadyPatch();
   const aibertSource = isAibertUpdate ? getAppUpdateBaseUrl() : undefined;
   if (aibertSource === null) return 'idle';
+  const sourceChanged = () => isAibertUpdate && aibertSource !== getAppUpdateBaseUrl();
   log.info('checkForUpdate() called, currentStatus=%s', currentStatus);
   // 先跟共享设置对一次有效渠道:共库另一实例改过开关时,本进程内存代际还停在旧值。
   if (syncObservedUpdateChannel()) {
@@ -1299,6 +1310,11 @@ async function doCheckForUpdate(manifestOverride?: Manifest | null): Promise<Che
   }
 
   const manifest = manifestOverride ?? await fetchAppUpdateManifest();
+  if (sourceChanged()) {
+    discardForeignReadyPatch();
+    setStatus('idle');
+    return 'idle';
+  }
   if (!manifest) {
     log.info('Manifest fetch failed');
     if (!wasReady) currentStatus = 'idle';
@@ -1490,6 +1506,13 @@ async function doCheckForUpdate(manifestOverride?: Manifest | null): Promise<Che
       },
     });
 
+    if (sourceChanged()) {
+      try { fs.unlinkSync(destPath); } catch { /* ignore */ }
+      discardForeignReadyPatch();
+      setStatus('idle');
+      return 'idle';
+    }
+
     // Success path. Force the bar to 100 (in case the last raw event was
     // throttled away just before the rename).
     normalizer.flush();
@@ -1541,6 +1564,7 @@ async function doCheckForUpdate(manifestOverride?: Manifest | null): Promise<Che
     }
     readyVersion = latestVersion;
     readyFilePath = result.path;
+    readyAppUpdateSource = aibertSource;
     readyChannelEpoch = updateChannelEpoch;
     readyTargetArch = targetArch;
     // 信任锚:manifest 里的 installer 摘要与大小,进本进程内存,不落用户可写盘。
@@ -1549,6 +1573,11 @@ async function doCheckForUpdate(manifestOverride?: Manifest | null): Promise<Che
     setStatus('ready', { version: latestVersion });
     return 'ready';
   } catch (err) {
+    if (sourceChanged()) {
+      discardForeignReadyPatch();
+      setStatus('idle');
+      return 'idle';
+    }
     if (err instanceof DownloadError) {
       log.warn(
         'download failed: code=%s message=%s',
@@ -2102,7 +2131,7 @@ interface RelaunchOptions {
 }
 
 async function executeRelaunch(theme: 'light' | 'dark', options?: RelaunchOptions): Promise<void> {
-  if (isPersonalBuildRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) return;
+  if (isPersonalBuildRuntime() || discardForeignReadyPatch() || (isAibertUpdate && !getAppUpdateBaseUrl())) return;
   try {
     await executeRelaunchUnguarded(theme, options);
   } catch (err) {
@@ -2186,6 +2215,7 @@ async function executeRelaunchUnguarded(
     discardStagedPatchFiles();
     return;
   }
+  const authorizedSource = readyAppUpdateSource;
 
   // The Windows updater is an x64 MSVC binary. Prefer its verified app-local
   // Runtime and keep a machine-wide installation as the legacy/damaged-package
@@ -2244,6 +2274,13 @@ async function executeRelaunchUnguarded(
       + 'update relaunch aborted rather than leaving them running unsupervised',
     );
     handleApplyFailure('subagent_reclaim_unconfirmed');
+    return;
+  }
+
+  if (isAibertUpdate && (authorizedSource !== getAppUpdateBaseUrl() || authorizedSource !== readyAppUpdateSource)) {
+    isRelaunching = false;
+    autoRelaunchInProgress = false;
+    discardForeignReadyPatch();
     return;
   }
 
@@ -2338,6 +2375,7 @@ export async function checkAppUpdateForAgent(): Promise<{
   targetVersion?: string;
   reason?: string;
 }> {
+  discardForeignReadyPatch();
   const currentVersion = app.getVersion();
   const unsupported = agentUpdateUnsupportedReason();
   if (unsupported) return { status: 'unsupported', currentVersion, reason: unsupported };
@@ -2454,6 +2492,7 @@ export async function applyConfirmedAppUpdateForAgent(options: {
   };
   const unsupported = agentUpdateUnsupportedReason();
   if (unsupported) return { status: 'failed', reason: unsupported, errorCode: 'unsupported' };
+  discardForeignReadyPatch();
   if (isRelaunching || autoRelaunchInProgress) return relaunchInProgress;
   if (currentStatus !== 'ready') {
     const result = await checkForUpdate();
@@ -2751,7 +2790,8 @@ export function initUpdateService(): void {
   });
 
   ipcMain.handle('update-check-now', async (): Promise<{ result: CheckForUpdateResult | 'downloading' }> => {
-    if (!appUpdatesEnabled && !isDev() && !isVersionlessAppVersion(app.getVersion())) {
+    discardForeignReadyPatch();
+    if (isAibertUpdate && !getAppUpdateBaseUrl() && !isDev() && !isVersionlessAppVersion(app.getVersion())) {
       return { result: 'manifest_failed' };
     }
     // Short-circuit when a check / download is already in flight or finished:
@@ -2771,7 +2811,9 @@ export function initUpdateService(): void {
     log.info('update-check-startup called');
     startupUpdateCheckInProgress = true;
     try {
-      if (isDev() || isPersonalBuildRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) {
+      const sourceAtStart = isAibertUpdate ? getAppUpdateBaseUrl() : undefined;
+      discardForeignReadyPatch();
+      if (isDev() || isPersonalBuildRuntime() || sourceAtStart === null) {
         return { hasUpdate: false, action: 'none' as const };
       }
 
@@ -2789,6 +2831,10 @@ export function initUpdateService(): void {
       // 启动态用短超时，避免 external CDN 慢时阻塞启动关键路径（#26）。
       // 后台 30-min 轮询仍走默认 30s 超时。
       const manifest = await fetchAppUpdateManifest(STARTUP_MANIFEST_TIMEOUT_MS);
+
+      if (isAibertUpdate && sourceAtStart !== getAppUpdateBaseUrl()) {
+        return { hasUpdate: false, action: 'none' as const };
+      }
 
       if (!manifest) {
         // Network unavailable — fall back to local patch.
@@ -2921,8 +2967,8 @@ export function initUpdateService(): void {
     }
   });
 
-  if (isDev() || isPersonalBuildRuntime() || !appUpdatesEnabled) {
-    log.info(appUpdatesEnabled ? 'Dev mode — skipping background polling' : 'AIbert update feed unavailable — skipping background polling');
+  if (isDev() || isPersonalBuildRuntime() || (isAibertUpdate && process.platform !== 'darwin' && process.platform !== 'win32')) {
+    log.info('Background app update polling unavailable for this runtime');
     return;
   }
 

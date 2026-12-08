@@ -14,6 +14,7 @@ import { COMPOSER_MENU_ROW, menuRowAttrs } from '@/components/ui/menu-row';
 import { providerDisplayName } from '@/lib/providerDisplayName';
 import { isCustomRoutedProvider, modelSupplierLabel } from '@aibert/model-providers';
 import type { Effort } from '@/lib/userPreferences.types';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../shared/albertServerUrl';
 
 import { PriceFreeBadge, PriceTierMarks, type UnifiedRowPriceDisplay } from './priceTierMarks';
 
@@ -149,7 +150,8 @@ export function UnifiedModelRow({
   const description = localizedModelDescription({ id: entry.modelId, group: entry.group }, t);
   const provider = providers.find((item) => item.id === entry.providerId);
   const wireModelId = config.wireModelId ?? entry.modelId;
-  const showModelId = isCustomRoutedProvider(provider) && wireModelId !== displayName;
+  const showModelId = entry.providerId !== ALBERT_SERVER_MODEL_PROVIDER_ID &&
+    isCustomRoutedProvider(provider) && wireModelId !== displayName;
   // Read the effective engine's exact wire entry, never the recommended sibling's source.
   const source = entry.capabilities[config.agent]?.discoveredSource;
   const supplier = modelSupplierLabel(source);

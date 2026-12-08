@@ -695,6 +695,10 @@ export interface Provider {
  * 并随用户配置持久化，避免已知长上下文模型被错误降级。
  */
 export interface ProviderRuntimeModelConfig extends ModelMetadata {
+  /** Enterprise catalog display ID. The resource UUID in id remains the gateway key. */
+  upstreamModelId?: string;
+  /** Display mark supplied by the managed catalog for this resource. */
+  icon?: string;
   opaqueModelId?: true;
   /**
    * Set only when a manual Settings refresh found this ID in the runtime's own catalog.

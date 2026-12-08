@@ -7,6 +7,7 @@ import type { CustomProviderConfig, PiReasoningEffort, ProviderRuntimeModelConfi
 import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { throwIpcError } from './utils/ipcValidate';
 import type { AlbertAccountProfile } from '../shared/albertAccountProfile';
+import { modelBrand } from '../shared/modelBrand';
 import { createIpcError } from '../shared/ipc-errors';
 import { ALBERT_SERVER_MODEL_PROVIDER_ID, parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { userDataPath } from './userDataPath';
@@ -569,6 +570,7 @@ export async function connectAlbertModel(openBrowser?: (url: string) => Promise<
 interface AlbertCatalogModel {
   id: string;
   display_name: string;
+  model?: string;
   kind: string;
   ownership_type?: string;
   protocol: string;
@@ -604,12 +606,19 @@ async function prepareAlbertModels(
       const name = row.display_name === 'Cindy local fixture'
         ? `${BRAND_NAME} local fixture`
         : row.display_name?.trim() || BRAND_NAME;
+      const resourceSuffix = `@${row.id}`;
+      const upstreamModelId = typeof row.model === 'string' && row.model.endsWith(resourceSuffix)
+        ? row.model.slice(0, -resourceSuffix.length).trim()
+        : undefined;
+      const icon = modelBrand({ id: upstreamModelId || name })?.logoKind;
       const reasoning = row.supports_reasoning === true;
       const levels = reasoning && Array.isArray(row.reasoning_efforts)
         ? albertEfforts.filter(level => row.reasoning_efforts?.includes(level))
         : [];
       models.set(row.id, {
         id: row.id, name, nameExplicit: true,
+        ...(upstreamModelId ? { upstreamModelId } : {}),
+        ...(icon ? { icon } : {}),
         piApi: anthropic ? 'anthropic-messages' : row.protocol === 'openai_responses' ? 'openai-responses' : 'openai-completions',
         ...(anthropic ? { route: { baseUrl: origin, wireProtocol: 'anthropic-messages' as const } } : {}),
         ...(row.context_window_tokens && Number.isSafeInteger(row.context_window_tokens) && row.context_window_tokens > 0

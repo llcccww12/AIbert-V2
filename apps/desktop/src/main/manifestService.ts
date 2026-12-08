@@ -11,8 +11,8 @@
  *   strictly after init. The base URL is therefore read lazily inside
  *   functions — NEVER capture it in module-level constants (module
  *   evaluation happens before initClientEndpoints and would throw).
- * - AIbert application packages use a build-configured feed. Isolated builds
- *   read runtime releases from a dedicated directory in the same feed.
+ * - AIbert application packages use the signed-in enterprise server. Isolated
+ *   builds can use a dedicated local feed for runtime releases.
  * - In dev mode (app.isPackaged === false), fetching is skipped entirely.
  */
 
@@ -21,6 +21,7 @@ import * as canaryFlagStore from './canaryFlagStore';
 
 import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import { isCindyServiceUrl } from '../shared/aibertServiceUrl.js';
+import { parseAlbertServerUrl } from '../shared/albertServerUrl.js';
 import { resolveUpdateChannel, type UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 import { supportsBetaUpdateChannel } from '../shared/updateChannelCapability';
@@ -145,9 +146,13 @@ export function getBaseUrl(): string {
   return getClientEndpoint('cdnBaseUrl');
 }
 
-/** App packages use their own feed. */
-export function getAppUpdateBaseUrl(): string | null {
-  if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return getBaseUrl();
+let getSignedInUpdateServer: (() => string | null) | undefined;
+
+export function configureAibertAppUpdateServer(readServer: (() => string | null) | undefined): void {
+  getSignedInUpdateServer = readServer;
+}
+
+function getBuildUpdateBaseUrl(): string | null {
   if (typeof __AIBERT_APP_UPDATE_BASE_URL__ === 'undefined') return null;
   const isolated = typeof __AIBERT_DESKTOP_ISOLATED_RELEASE__ !== 'undefined'
     && __AIBERT_DESKTOP_ISOLATED_RELEASE__;
@@ -169,6 +174,21 @@ export function getAppUpdateBaseUrl(): string | null {
   }
 }
 
+/** Update authority follows the active, verified enterprise sign-in. */
+export function getSignedInAibertUpdateBaseUrl(): string | null {
+  if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return null;
+  if (process.platform !== 'win32' && process.platform !== 'darwin') return null;
+  const origin = parseAlbertServerUrl(getSignedInUpdateServer?.());
+  return origin?.startsWith('https://') ? `${origin}/api/public/v1/desktop-releases` : null;
+}
+
+export function getAppUpdateBaseUrl(): string | null {
+  if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return getBaseUrl();
+  if (!getSignedInUpdateServer) return getBuildUpdateBaseUrl();
+  return getSignedInAibertUpdateBaseUrl() ??
+    (isIsolatedAgentRuntimeUpdate() ? getBuildUpdateBaseUrl() : null);
+}
+
 export function isIsolatedAgentRuntimeUpdate(): boolean {
   return BRAND_IDENTITY === AIBERT_BRAND_IDENTITY &&
     typeof __AIBERT_DESKTOP_ISOLATED_RELEASE__ !== 'undefined' && __AIBERT_DESKTOP_ISOLATED_RELEASE__;
@@ -177,7 +197,7 @@ export function isIsolatedAgentRuntimeUpdate(): boolean {
 export function getAgentRuntimeBaseUrl(): string {
   if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return getBaseUrl();
   if (!isIsolatedAgentRuntimeUpdate()) return '';
-  const base = getAppUpdateBaseUrl();
+  const base = getBuildUpdateBaseUrl();
   return base ? `${base}/runtimes` : '';
 }
 
@@ -258,10 +278,12 @@ export async function fetchAppUpdateManifest(
   const manifest = base
     ? await requestManifest(getPlatformKey(), false, timeoutMs, signal, base)
     : await fetchManifest(timeoutMs, signal);
+  if (base !== undefined && base !== getAppUpdateBaseUrl()) return null;
   if (process.platform !== 'darwin' || process.arch !== 'x64' || !isRunningUnderArm64Translation()) {
     return manifest;
   }
   const native = await requestManifest('darwin-arm64', false, timeoutMs, signal, base);
+  if (base !== undefined && base !== getAppUpdateBaseUrl()) return null;
   // 两次读取之间切了渠道：已取到的 x64 清单也属旧渠道，整次作废，不能回退去装旧渠道包。
   if (epochAtStart !== manifestEpoch || currentUpdateChannel() !== channel) {
     log.info('manifest channel changed during app update lookup — discarding both responses');

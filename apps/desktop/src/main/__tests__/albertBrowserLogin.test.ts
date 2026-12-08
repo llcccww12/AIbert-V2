@@ -100,7 +100,10 @@ it.each(['different server', 'different account'])('allows an edited address and
     }
     if (request.url?.startsWith('/api/v1/models?')) {
       expect(request.headers.authorization).toBe('Bearer test-access');
-      const textModel = { id: modelId, display_name: 'Company Chat', kind: 'text', protocol: 'openai_chat_completions' };
+      const textModel = {
+        id: modelId, model: `deepseek-v4-flash@stable@${modelId}`, display_name: 'Company Chat',
+        kind: 'text', protocol: 'openai_chat_completions',
+      };
       response.end(JSON.stringify(request.url.includes('page=1&')
         ? { models: Array.from({ length: 100 }, () => textModel), total_count: 102 }
         : { models: [
@@ -170,10 +173,12 @@ it.each(['different server', 'different account'])('allows an edited address and
   // and one more row exercise deduplication, the member's second protocol, and key reuse.
   const models = await prepareAlbertModelsForAccount(false);
   expect(models.config.runtimes.pi?.models).toMatchObject([
-    { id: modelId, piApi: 'openai-completions' },
+    // The configured alias is independent of the upstream identity and the gateway route.
+    { id: modelId, upstreamModelId: 'deepseek-v4-flash@stable', icon: 'deepseek', name: 'Company Chat', piApi: 'openai-completions' },
     { id: responsesId, piApi: 'openai-responses', contextWindow: 128000, reasoningEfforts: ['low', 'high'] },
   ]);
   expect(models.config.runtimes.pi?.models).toHaveLength(2);
+  expect(models.config.runtimes.pi?.models[1]).not.toHaveProperty('upstreamModelId');
   expect(models.keys).toEqual({ pi: 'fixture-model-key' });
   await expect(prepareAlbertModelsForAccount(true)).resolves.toMatchObject({ keys: {} });
   expect(modelKeyRequests).toBe(1);

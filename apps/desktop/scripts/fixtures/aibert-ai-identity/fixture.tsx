@@ -1,6 +1,7 @@
 import { mountPage, subscription, forbid } from '../../ui-page/harness';
 import { ProvidersSection } from '../../../src/renderer/components/settings/ProvidersSection';
 import { setScenario } from './state';
+import type { ModelPriceOverrideTarget } from '../../../src/shared/modelPriceOverride';
 
 void mountPage({
   route: '/settings?tab=providers',
@@ -12,6 +13,11 @@ void mountPage({
       requestProviderModelsAutoRefresh: async () => ({ ok: true }),
       onProvidersChanged: subscription('providersChanged'),
       getModelContextLimit: async () => ({ limit: 272000, isCustomized: false }),
+      getModelImageInputOverride: async () => ({ value: null, mixed: false }),
+      getModelPriceOverride: async (target: ModelPriceOverrideTarget) => ({
+        target, editable: false, reference: null, effective: null, override: null,
+        conflict: false, allowedCurrencies: ['USD'], registryUpdatedAt: null,
+      }),
       getCapabilities: async () => ({ availableModels: [], effortLevels: [], permissionModes: [] }),
       setProviderOrder: forbid('setProviderOrder'),
     },

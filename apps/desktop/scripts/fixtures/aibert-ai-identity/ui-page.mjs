@@ -31,7 +31,13 @@ export default {
       await ui.capture('usage-details');
       await page.keyboard.press('Escape');
       await details.waitFor({ state: 'hidden' });
-      await page.getByText('Company Chat', { exact: true }).first().waitFor();
+      const advanced = await ui.t('settings.providers.models.advanced.openAria', { name: 'DeepSeek-V4-Flash' });
+      await page.getByRole('button', { name: advanced, exact: true }).click();
+      const modelDetails = page.getByRole('dialog', { name: 'DeepSeek-V4-Flash', exact: true });
+      await modelDetails.getByText('deepseek-v4-flash', { exact: true }).waitFor();
+      assert.equal(await modelDetails.getByText('00000000-0000-4000-8000-000000000001').count(), 0);
+      assert.equal(await modelDetails.locator('header svg[viewBox="0 0 24 24"] path[fill="currentColor"]').count(), 1);
+      await ui.capture('enterprise-model-details');
       return;
     }
     const suffix = ui.case === 'default' ? await ui.t('settings.providers.xd.personal')

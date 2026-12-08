@@ -59,7 +59,7 @@ const inFlight = new Map<string, Promise<RawReleaseNotes | null>>();
 // Sorted ascending list of every version that has a notice JSON on the CDN
 // for this platform. Empty indexes stay uncached so the first publication
 // becomes visible without restarting.
-let indexCache: string[] | null = null;
+let indexCache: { base: string; versions: string[] } | null = null;
 
 // ── Core ───────────────────────────────────────────────────────────────────
 
@@ -195,21 +195,21 @@ async function fetchCdnJson<T>(url: string, notFoundValue?: T): Promise<T | null
  * Returns null on 404 / network error / parse error (silent — caller decides UX).
  */
 export async function fetchReleaseNotes(version: string): Promise<RawReleaseNotes | null> {
-  const hit = cache.get(version);
-  if (hit) return hit;
-
-  const pending = inFlight.get(version);
-  if (pending) return pending;
-
   const base = getAppUpdateBaseUrl();
   if (!base) return null;
+  const key = `${base}/${version}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+
+  const pending = inFlight.get(key);
+  if (pending) return pending;
 
   const request = (async () => {
     const platform = getPlatformKey();
     // Cache-bust to dodge stale CDN edges
     const url = `${base}/notice/${platform}/${version}.json?t=${Date.now()}`;
     const json = await fetchCdnJson<RawReleaseNotes>(url);
-    if (!json) return null;
+    if (!json || getAppUpdateBaseUrl() !== base) return null;
     // A 200 payload with nothing renderable (e.g. a v2 document whose topics
     // are all malformed) is treated as a failed fetch and NOT cached — the
     // process-lifetime cache would otherwise keep serving the bad document
@@ -218,16 +218,16 @@ export async function fetchReleaseNotes(version: string): Promise<RawReleaseNote
       log.warn('Payload has no renderable content, treating as failure: version=%s', version);
       return null;
     }
-    cache.set(version, json);
+    cache.set(key, json);
     log.info('Fetched OK: version=%s, sections=%d', json.version, json.sections?.length ?? 0);
     return json;
   })();
-  inFlight.set(version, request);
+  inFlight.set(key, request);
 
   try {
     return await request;
   } finally {
-    if (inFlight.get(version) === request) inFlight.delete(version);
+    if (inFlight.get(key) === request) inFlight.delete(key);
   }
 }
 
@@ -245,22 +245,22 @@ export async function fetchReleaseNotes(version: string): Promise<RawReleaseNote
  * null. Only non-empty results are cached for the process lifetime.
  */
 export async function fetchReleaseNotesIndex(): Promise<string[] | null> {
-  if (indexCache) return indexCache;
-
   const base = getAppUpdateBaseUrl();
   if (!base) return null;
+  if (indexCache?.base === base) return indexCache.versions;
   const platform = getPlatformKey();
   const url = `${base}/notice/${platform}/index.json?t=${Date.now()}`;
   const versionless = BRAND_IDENTITY === AIBERT_BRAND_IDENTITY
     && isVersionlessAppVersion(app.getVersion());
   const json = await fetchCdnJson<unknown>(url, versionless ? [] : undefined);
+  if (getAppUpdateBaseUrl() !== base) return null;
   if (!Array.isArray(json)) {
     if (json !== null) log.warn('index.json is not an array; ignoring');
     return null;
   }
   const versions = json.filter((v): v is string => typeof v === 'string');
   if (versions.length > 0) {
-    indexCache = versions;
+    indexCache = { base, versions };
   } else if (json.length > 0) {
     log.warn('index.json contains no version strings; ignoring');
     return null;

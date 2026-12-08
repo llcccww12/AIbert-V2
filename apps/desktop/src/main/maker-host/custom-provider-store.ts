@@ -255,6 +255,13 @@ function validateRuntime(agent: string, rt: unknown): ValidationResult {
       Object.entries(mm.discoveredCost).some(([key, value]) =>
         !['input', 'output', 'cacheRead', 'cacheWrite'].includes(key) || typeof value !== 'number' || !Number.isFinite(value) || value < 0)
     )) return invalid(`runtime '${agent}' discoveredCost invalid`);
+    if (mm.upstreamModelId !== undefined &&
+        (typeof mm.upstreamModelId !== 'string' || !mm.upstreamModelId.trim())) {
+      return invalid(`runtime '${agent}' upstreamModelId invalid`);
+    }
+    if (mm.icon !== undefined && (typeof mm.icon !== 'string' || !mm.icon.trim())) {
+      return invalid(`runtime '${agent}' icon invalid`);
+    }
     if (mm.opaqueModelId !== undefined && mm.opaqueModelId !== true) return invalid(`runtime '${agent}' opaqueModelId invalid`);
     if (mm.listedUpstream !== undefined && mm.listedUpstream !== true) return invalid(`runtime '${agent}' listedUpstream invalid`);
     if (mm.missingUpstream !== undefined && mm.missingUpstream !== true) return invalid(`runtime '${agent}' missingUpstream invalid`);
@@ -601,6 +608,8 @@ function normalizeRuntime(
       id: m.id.trim(),
       name: m.name.trim(),
       ...pickModelMetadata({ ...m, name: m.name.trim() }),
+      ...(m.upstreamModelId ? { upstreamModelId: m.upstreamModelId.trim() } : {}),
+      ...(m.icon ? { icon: m.icon.trim() } : {}),
       ...(m.discoveredMetadata ? { discoveredMetadata: m.discoveredMetadata } : {}),
       ...(m.opaqueModelId === true ? { opaqueModelId: true as const } : {}),
       ...(m.listedUpstream === true ? { listedUpstream: true as const } : {}),
@@ -900,6 +909,9 @@ function parseRuntimes(raw: string): Partial<Record<AgentKind, CustomProviderRun
               id: String(m.id),
               name: String(m.name ?? ''),
               ...pickModelMetadata(m),
+              ...(typeof m.upstreamModelId === 'string' && m.upstreamModelId.trim()
+                ? { upstreamModelId: m.upstreamModelId.trim() } : {}),
+              ...(typeof m.icon === 'string' && m.icon.trim() ? { icon: m.icon.trim() } : {}),
               ...(typeof m.interfaceId === 'string' && m.interfaceId.trim() && m.interfaceId.length <= 256 ? { interfaceId: m.interfaceId } : {}),
               ...(isPiModelApi(m.api) ? { api: m.api } : {}),
               ...(agent === 'pi' && isPiModelApi(m.piApi) ? { piApi: m.piApi } : {}),

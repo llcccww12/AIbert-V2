@@ -213,7 +213,8 @@ import {
   withEffectiveModelContextWindows,
   type ProviderView,
 } from '@aibert/model-providers';
-import { isProviderLogoKind } from '@aibert/model-providers/branding';
+import { isProviderConnectionIcon, isProviderConnectionImage, isProviderLogoKind } from '@aibert/model-providers/branding';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../shared/albertServerUrl';
 import { compactEnglishEffortLabel } from '@aibert/maker-shared/agent-capabilities';
 import type { ModelAccessAccountTier } from '../../../shared/modelAccess';
 import { applyProviderOrder } from '../../../shared/providerOrder';
@@ -623,6 +624,13 @@ export function ModelIconMark({
     const markSize = dense ? 12.3 : 13;
     const Mark = kind === 'claude' ? AnthropicMark : kind === 'codex' ? OpenAIMark : ProductMark;
     return <Mark size={markSize} className={common} />;
+  }
+  if (providerId === ALBERT_SERVER_MODEL_PROVIDER_ID && isProviderLogoKind(icon) &&
+      !isProviderConnectionIcon(logoKind) && !isProviderConnectionImage(customIcon)) {
+    return (
+      <ProviderLogoMark providerId={providerId} logoKind={icon} size={dense ? 12.3 : 13}
+        className={cn(withMargin && 'mr-1.5', 'shrink-0', colorClass)} />
+    );
   }
   return (
     <ProviderMark
@@ -3488,7 +3496,8 @@ function ModelSelectorContentView({
     // 否则拍平后既看不到 Subscription，也无法判断该 (agent,provider,model) 是否已隐藏。
     const statusProvider = provider ?? (isSelected ? currentModelProvider : undefined);
     const displayName = localizedModelName(model.displayName, t);
-    const showModelId = isCustomRoutedProvider(statusProvider) && model.id !== displayName;
+    const showModelId = statusProvider?.id !== ALBERT_SERVER_MODEL_PROVIDER_ID &&
+      isCustomRoutedProvider(statusProvider) && model.id !== displayName;
     const isSubscriptionModel = statusProvider?.access?.kind === 'subscription';
     const selectedCatalogModel =
       statusProvider && currentAgentKind

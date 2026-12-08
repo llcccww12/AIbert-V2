@@ -37,6 +37,17 @@ describe('createAccountProviderReadinessArmBinding', () => {
     expect(newStart).toHaveBeenCalledOnce();
   });
 
+  it('recognizes startup only after the current owner publishes its readiness callbacks', () => {
+    const arm = createAccountProviderReadinessArmBinding();
+    // Enterprise model sync can open this owner's DB before onReady registers its callbacks.
+    expect(arm.isArmedFor('owner-a')).toBe(false);
+    arm.publish('owner-a', vi.fn());
+    expect(arm.isArmedFor('owner-a')).toBe(true);
+    expect(arm.isArmedFor('owner-b')).toBe(false);
+    arm.clear();
+    expect(arm.isArmedFor('owner-a')).toBe(false);
+  });
+
   it('resumes incomplete discovery only for the bound owner', async () => {
     const resume = vi.fn(async () => {});
     const arm = createAccountProviderReadinessArmBinding();

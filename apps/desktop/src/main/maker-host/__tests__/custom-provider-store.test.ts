@@ -912,6 +912,25 @@ describe('custom-provider-store CRUD (per-runtime)', () => {
     expect((await getCustomProvider(valid.id))?.runtimes).toEqual(stored?.runtimes);
   });
 
+  // Persist and project catalog display metadata without rewriting the route of new or legacy rows.
+  it('keeps enterprise display identity across a store reload', async () => {
+    mountDb();
+    const id = '00000000-0000-4000-8000-000000000001';
+    const legacyId = '00000000-0000-4000-8000-000000000002';
+    await createCustomProvider({
+      id: 'aibertai-dev',
+      name: 'Albert',
+      runtimes: { pi: { baseUrl: 'https://enterprise.example.test/v1', wireProtocol: 'openai-chat', models: [
+        { id, name: 'Company Chat', icon: 'deepseek', upstreamModelId: 'deepseek-v4-flash' },
+        { id: legacyId, name: 'Legacy Chat' },
+      ] } },
+    });
+    const restored = (await getCustomProvider('aibertai-dev'))!;
+    const projected = buildUserProvider(restored).models.pi!;
+    expect(projected[0]).toMatchObject({ id, icon: 'deepseek', userModelConfig: { upstreamModelId: 'deepseek-v4-flash' } });
+    expect(projected[1].userModelConfig).toEqual({ id: legacyId, name: 'Legacy Chat' });
+  });
+
   it('round-trips explicit true and false Pi image-input capabilities', async () => {
     mountDb();
     await createCustomProvider({

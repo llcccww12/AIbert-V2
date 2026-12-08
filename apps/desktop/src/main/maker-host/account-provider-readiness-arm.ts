@@ -1,6 +1,7 @@
 export interface AccountProviderReadinessArmBinding {
   publish(ownerId: string, start: () => void, resume?: () => Promise<void>): void;
   clear(): void;
+  isArmedFor(ownerId: string): boolean;
   startIfOwnerMatches(currentOwnerId: string | null): boolean;
   resumeIncompleteIfOwnerMatches(currentOwnerId: string | null): Promise<boolean>;
 }
@@ -21,6 +22,9 @@ export function createAccountProviderReadinessArmBinding(): AccountProviderReadi
     },
     clear() {
       bound = null;
+    },
+    isArmedFor(ownerId) {
+      return bound?.ownerId === ownerId;
     },
     startIfOwnerMatches(currentOwnerId) {
       if (!bound || !currentOwnerId || bound.ownerId !== currentOwnerId) return false;

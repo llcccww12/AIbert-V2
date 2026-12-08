@@ -20730,7 +20730,7 @@
       "descriptionWorkspace": "Esta carpeta está fuera del directorio de trabajo de esta sesión. Si lo permites, AIbert creará una sesión vacía para ella en la barra lateral (se reutilizará una sesión existente) sin leer ningún archivo de su interior.",
       "descriptionForgeSource": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento o generará su estructura inicial allí (escribe un artefacto .aibert o archivos de estructura inicial).",
       "descriptionForgeScaffold": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge creará allí los archivos fuente del complemento.",
-      "descriptionForgePack": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento allí y escribirá un artefacto .cindy.",
+      "descriptionForgePack": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento allí y escribirá un artefacto .aibert.",
       "descriptionForgeInstall": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará este complemento y lo instalará y habilitará en esta computadora.",
       "descriptionOutsideWorkdir": "La siguiente ruta está fuera del directorio de trabajo de esta sesión. Si lo permites, la herramienta actual podrá leer o escribir allí.",
       "descriptionOutsideRead": "La siguiente ruta está fuera del directorio de trabajo de esta sesión. Si lo permites, la herramienta actual podrá leer allí.",

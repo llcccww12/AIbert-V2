@@ -20730,7 +20730,7 @@
       "descriptionWorkspace": "Ce dossier se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, AIbert crée pour lui une session vide dans la barre latérale (une session existante est réutilisée) sans lire aucun des fichiers qu'il contient.",
       "descriptionForgeSource": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y empaquettera ou y générera la structure du plugin (il écrit un artefact .aibert ou des fichiers de squelette).",
       "descriptionForgeScaffold": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y créera les fichiers source du plugin.",
-      "descriptionForgePack": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y empaquettera le plugin et écrira un artefact .cindy.",
+      "descriptionForgePack": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y empaquettera le plugin et écrira un artefact .aibert.",
       "descriptionForgeInstall": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge empaquettera ce plugin, puis l'installera et l'activera sur cet ordinateur.",
       "descriptionOutsideWorkdir": "Le chemin ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, l'outil actuel pourra y lire et y écrire.",
       "descriptionOutsideRead": "Le chemin ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, l'outil actuel pourra y lire.",

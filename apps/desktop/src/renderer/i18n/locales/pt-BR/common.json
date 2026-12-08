@@ -20730,7 +20730,7 @@
       "descriptionWorkspace": "Esta pasta está fora do diretório de trabalho desta sessão. Se você permitir, o AIbert criará uma sessão vazia para ela na barra lateral (uma sessão existente será reutilizada), sem ler nenhum arquivo dentro dela.",
       "descriptionForgeSource": "O diretório abaixo está fora do diretório de trabalho desta sessão. Se você permitir, o Forge empacotará ou criará a estrutura do plugin nele (gravando um artefato .aibert ou arquivos de estrutura).",
       "descriptionForgeScaffold": "O diretório abaixo está fora do diretório de trabalho desta sessão. Se você permitir, o Forge criará nele os arquivos-fonte do plugin.",
-      "descriptionForgePack": "O diretório abaixo está fora do diretório de trabalho desta sessão. Se você permitir, o Forge empacotará o plugin nele e gravará um artefato .cindy.",
+      "descriptionForgePack": "O diretório abaixo está fora do diretório de trabalho desta sessão. Se você permitir, o Forge empacotará o plugin nele e gravará um artefato .aibert.",
       "descriptionForgeInstall": "O diretório abaixo está fora do diretório de trabalho desta sessão. Se você permitir, o Forge empacotará este plugin e o instalará e ativará neste computador.",
       "descriptionOutsideWorkdir": "O caminho abaixo está fora do diretório de trabalho desta sessão. Se você permitir, a ferramenta atual poderá ler ou gravar nele.",
       "descriptionOutsideRead": "O caminho abaixo está fora do diretório de trabalho desta sessão. Se você permitir, a ferramenta atual poderá ler nele.",

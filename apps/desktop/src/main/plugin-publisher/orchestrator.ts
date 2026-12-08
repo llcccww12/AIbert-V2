@@ -16,6 +16,7 @@ import {
   PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES,
   type PluginMemberUploadStatusResponse,
 } from '@aibert/plugin-protocol';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import {
   getActiveAppSession,
@@ -412,7 +413,7 @@ export class PluginPublisherOrchestrator {
           errorCode: signal.aborted ? null : 'CONFIRM_UNAVAILABLE',
           message: signal.aborted
             ? cancelMessage(record.uploadId !== null)
-            : '请在 Cindy 窗口内重试',
+            : `请在 ${BRAND_NAME} 窗口内重试`,
         });
         return;
       }
@@ -718,11 +719,11 @@ function isTerminalPublisherClientError(error: PluginPublisherApiError): boolean
 }
 
 function mapPublisherApiMessage(error: PluginPublisherApiError): string {
-  if (error.code === 'PLUGIN_NAMESPACE_CLIENT_REQUIRED') return '请更新 Cindy 后再发布此组织的插件';
+  if (error.code === 'PLUGIN_NAMESPACE_CLIENT_REQUIRED') return `请更新 ${BRAND_NAME} 后再发布此组织的插件`;
   if (error.code === 'PLUGIN_ORGANIZATION_CONTEXT_UNAVAILABLE') return '暂时无法确认企业身份，请稍后重试';
   if (error.code === 'PLUGIN_NAMESPACE_CONFIG_REQUIRED') return '企业插件发布暂不可用，请稍后重试';
   if (error.code === 'PUBLISH_GHOST_ID_INVALID') return '新插件 ID 必须以小写字母开头，请修改 ID 后重新发布';
-  if (error.code === 'PLUGIN_GHOST_ID_RESERVED') return 'cindy- 开头的 ID 为官方保留，请修改 ID 后重新发布';
+  if (error.code === 'PLUGIN_GHOST_ID_RESERVED') return '此插件 ID 为官方保留，请修改 ID 后重新发布';
   if (error.status === 403 && error.code === 'FORBIDDEN') {
     return '本企业未开启成员发布，请联系管理员';
   }

@@ -755,7 +755,7 @@ describe('PluginPublisherOrchestrator', () => {
     const failed = await waitFor(snapshots, (progress) => progress.stage === 'failed');
     expect(failed.errorCode).toBe(expected);
     if (code === 'PLUGIN_NAMESPACE_CLIENT_REQUIRED') {
-      expect(failed.message).toBe('请更新 Cindy 后再发布此组织的插件');
+      expect(failed.message).toBe('请更新 AIbert 后再发布此组织的插件');
     }
     if (code === 'PLUGIN_ORGANIZATION_CONTEXT_UNAVAILABLE') {
       expect(failed.message).toBe('暂时无法确认企业身份，请稍后重试');
@@ -767,7 +767,7 @@ describe('PluginPublisherOrchestrator', () => {
       expect(failed.message).toBe('新插件 ID 必须以小写字母开头，请修改 ID 后重新发布');
     }
     if (code === 'PLUGIN_GHOST_ID_RESERVED') {
-      expect(failed.message).toBe('cindy- 开头的 ID 为官方保留，请修改 ID 后重新发布');
+      expect(failed.message).toBe('此插件 ID 为官方保留，请修改 ID 后重新发布');
     }
     expect(commit).not.toHaveBeenCalled();
     expect(statusCall).not.toHaveBeenCalled();

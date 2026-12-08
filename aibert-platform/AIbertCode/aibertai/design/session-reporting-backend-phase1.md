@@ -521,7 +521,11 @@ ResolveSession(user_id, session_header, parent_header)
 - 系统模型：会话 ID进入现有 billing transaction，并沿 `billing_transactions.session_id -> model_calls.session_id` 入库。
 - 用户自建模型：修改直接写 `model_calls` 的路径，增加 `session_id`。
 - 会话调用归属不影响费用计算；费用以 billing transaction 和 credit ledger 为准。
-- 调用转发前删除 `X-MAI-Session-ID`、`X-MAI-Parent-Session-ID`、`X-MAI-Machine-ID` 和旧会话头。
+- Desktop 企业 Pi 使用与会话上报相同的 `X-MAI-Session-ID`，并附上
+  `X-MAI-Session-Attribution: optional`。已清除、属于其他用户或达到占位限额的会话无法归属时，
+  按当前认证用户继续结算，流水不绑定会话。未标记 optional 的请求沿用原校验行为。
+- 调用转发前删除 `X-MAI-Session-ID`、`X-MAI-Parent-Session-ID`、`X-MAI-Machine-ID` 和
+  `X-MAI-Session-Attribution`。旧 `X-Session-ID` 同时可能是上游协议字段，继续转发。
 
 ### 7.3 MCP
 

@@ -1,4 +1,8 @@
 import { createPiAuthAdapter } from './pi-auth.js';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { getAlbertSharingIdentity } from '../albertLogin.js';
+import { attributeAlbertPiSession } from '../albertTaskReporter.js';
+import { activeOwnerScopeKey } from '../appSessionState.js';
 import { hasProxyEnvConfig } from '@aibert/anthropic-compat-proxy';
 import { ensureCliProxyBridge } from './cli-proxy-bridge.js';
 import { resolveDesktopOutboundProxy } from './outbound-proxy-resolver.js';
@@ -421,7 +425,13 @@ export function buildPiAgent(opts: BuildPiAgentOpts): PiAgent | null {
       return extra;
     },
     registerPiProxySession,
-    resolvePiNativeProviders: (ctx) => resolvePiNativeProviders(ctx),
+    resolvePiNativeProviders: async (ctx) => {
+      const sessionId = !ctx.remoteHostId && ALBERT_DESKTOP_BRAND ? ctx.sessionId : undefined;
+      const owner = sessionId ? activeOwnerScopeKey() : null;
+      const result = await resolvePiNativeProviders(ctx);
+      const identity = owner && owner === activeOwnerScopeKey() ? getAlbertSharingIdentity() : null;
+      return sessionId && identity ? attributeAlbertPiSession(result, sessionId, identity) : result;
+    },
     // #12298: 子代理路由不列确知断开的订阅来源(连接态是桌面宿主的凭证事实,纯读)。
     isNativeProviderSourceConnected: subscriptionSourceConnected,
     resolvePiRuntimeModelDescriptor: opts.resolvePiRuntimeModelDescriptor,

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createAlbertTaskReporter } from '../albertTaskReporter.js';
+import { attributeAlbertPiSession, createAlbertTaskReporter } from '../albertTaskReporter.js';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../shared/albertServerUrl.js';
 
 const sessionId = '00000000-0000-4000-8000-000000000001';
 const key = 'instance:1';
@@ -86,13 +87,43 @@ describe('AIbert task reporting', () => {
     // Unit: the exact enterprise model must survive cursor recovery for admin
     // attribution. Earlier lifecycle coverage only exercised unlabelled turns.
     reporter.observe({ kind: 'start', sessionId, key, modelId });
-    reporter.observe({ kind: 'end', sessionId, key, outcome: 'error' });
+    reporter.observe({ kind: 'end', sessionId, key, outcome: 'error',
+      usage: { inputTokens: 5, outputTokens: 4, cacheReadTokens: 10, cacheCreationTokens: 2, costUsd: 1 } });
     await vi.waitFor(() => expect(reporter.fetch).toHaveBeenCalledTimes(3));
     expect(String(reporter.fetch.mock.calls[1]?.[0])).toMatch(/after_turn=4$/);
     expect(String(reporter.fetch.mock.calls[2]?.[0])).toMatch(/after_turn=5$/);
     expect(body(reporter.fetch.mock.calls[0]?.[1]).model_id).toBe(modelId);
     expect(body(reporter.fetch.mock.calls[1]?.[1]).turns[0].model_id).toBe(modelId);
+    expect(body(reporter.fetch.mock.calls[1]?.[1]).turns[0].usage).toEqual({
+      input_tokens: 17, output_tokens: 4, cache_read_input_tokens: 10, cache_creation_input_tokens: 2,
+    });
     expect(reporter.fetch.mock.calls[2]?.[1]?.body).toBe(reporter.fetch.mock.calls[1]?.[1]?.body);
+    reporter.reset();
+  });
+
+  it('uses the same session ID in enterprise inference and reporting, scoped to the enterprise endpoint', async () => {
+    const localId = 'local-task';
+    const provider = {
+      id: ALBERT_SERVER_MODEL_PROVIDER_ID, name: 'AIbert', baseUrl: grant.origin + '/v1',
+      models: [
+        { id: modelId },
+        { id: 'anthropic', baseUrl: grant.origin },
+        { id: 'external', baseUrl: 'https://external.example.test/v1' },
+      ],
+    };
+    const reporter = fixture();
+    reporter.fetch.mockResolvedValueOnce(ack(0));
+    reporter.setAuthorization(grant);
+    reporter.observe({ kind: 'start', sessionId: localId, key, modelId });
+    await vi.waitFor(() => expect(reporter.fetch).toHaveBeenCalledOnce());
+
+    const result = attributeAlbertPiSession({ providers: [provider], env: {} }, localId, grant);
+    const reportedId = String(reporter.fetch.mock.calls[0]?.[0]).split('/').at(-1);
+    const attribution = { 'X-MAI-Session-ID': reportedId, 'X-MAI-Session-Attribution': 'optional' };
+    expect(result.providers[0]?.models.map(model => model.headers)).toEqual([
+      attribution, attribution, undefined,
+    ]);
+    expect(provider.models[0]).not.toHaveProperty('headers');
     reporter.reset();
   });
 

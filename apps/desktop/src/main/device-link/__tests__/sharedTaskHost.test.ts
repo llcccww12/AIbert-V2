@@ -68,7 +68,7 @@ it('follows a copied guest link through the scoped host and stops on membership 
   await host.open('session');
   const peer = sharedTaskHostPeer('sharedTask', 'desktop');
   const link = buildSessionDeepLink('session', { deviceId: peer });
-  expect(reconcileSessionRefsForText(link + ' cindy://session/mine', undefined)).toEqual([{ sessionId: 'mine' }]);
+  expect(reconcileSessionRefsForText(link + ' aibert://session/mine', undefined)).toEqual([{ sessionId: 'mine' }]);
   let running = true;
   let answer = 'Tests are running';
   const earlierQuestion = 'Which platform needs the build?';

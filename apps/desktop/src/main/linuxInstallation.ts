@@ -30,7 +30,7 @@ export function recognizeLinuxUserInstallation(
     const prefix = path.dirname(path.dirname(release));
     const relative = path.relative(fs.realpathSync(home), prefix);
     if (!relative || relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return null;
-    if (path.basename(exe) !== 'Cindy' || path.basename(path.dirname(release)) !== 'releases') return null;
+    if (!['AIbert', 'Cindy'].includes(path.basename(exe)) || path.basename(path.dirname(release)) !== 'releases') return null;
     const markerPath = path.join(prefix, '.cindy-user-install');
     const marker = fs.lstatSync(markerPath);
     if (!marker.isFile() || marker.uid !== uid || fs.statSync(prefix).uid !== uid) return null;
@@ -57,7 +57,7 @@ export async function recognizeLinuxUserInstallationAsync(
     const prefix = path.dirname(path.dirname(release));
     const relative = path.relative(await fsp.realpath(home), prefix);
     if (!relative || relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return null;
-    if (path.basename(exe) !== 'Cindy' || path.basename(path.dirname(release)) !== 'releases') return null;
+    if (!['AIbert', 'Cindy'].includes(path.basename(exe)) || path.basename(path.dirname(release)) !== 'releases') return null;
     const markerPath = path.join(prefix, '.cindy-user-install');
     const marker = await fsp.lstat(markerPath);
     if (!marker.isFile() || marker.uid !== uid || (await fsp.stat(prefix)).uid !== uid) return null;
@@ -135,7 +135,7 @@ export function checkDebianManagedInstallation(
   }),
 ): DebianManagedInstallationCheck {
   try {
-    const managed = query(exePath).split('\n').some((line) => /^cindy(?::[a-z0-9]+)?: /.test(line)
+    const managed = query(exePath).split('\n').some((line) => /^(?:aibert|cindy)(?::[a-z0-9]+)?: /.test(line)
       && line.slice(line.indexOf(': ') + 2) === exePath);
     return managed ? { status: 'managed' } : { status: 'not-managed' };
   } catch (error) {

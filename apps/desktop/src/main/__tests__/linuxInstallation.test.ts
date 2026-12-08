@@ -118,9 +118,9 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
       const pkg = path.join(root, version);
       const appDir = path.join(pkg, 'usr', 'lib', 'cindy');
       fs.mkdirSync(path.join(appDir, 'resources'), { recursive: true });
-      fs.writeFileSync(path.join(appDir, 'Cindy'), '#!/bin/sh\nprintf "%s\\n" "fixture"\n', { mode: 0o755 });
+      fs.writeFileSync(path.join(appDir, 'AIbert'), '#!/bin/sh\nprintf "%s\\n" "fixture"\n', { mode: 0o755 });
       if (version === '1.0.4' || version === '1.0.5') {
-        fs.writeFileSync(path.join(appDir, 'Cindy'), [
+        fs.writeFileSync(path.join(appDir, 'AIbert'), [
           '#!/bin/sh', 'printf "%s\\n" "$$" "$@" > "$CINDY_TEST_LAUNCH_LOG"',
           // Like Electron without a usable Ozone backend: up briefly, then exit(1) with only stderr.
           'if [ -n "${CINDY_TEST_FAKE_EXIT:-}" ]; then echo "fake: ozone init failed" >&2; sleep 1.5; exit 1; fi',
@@ -165,7 +165,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
     fs.rmSync(path.join(prefix, 'launch'));
     expect(run('1.0.0').status).toBe(0);
     expect(execFileSync(path.join(prefix, 'launch'), { encoding: 'utf8' })).toBe('fixture\n');
-    const find = () => findLinuxUserInstallation(path.join(prefix, 'current', 'Cindy'), path.join(root, 'home'), process.getuid!());
+    const find = () => findLinuxUserInstallation(path.join(prefix, 'current', 'AIbert'), path.join(root, 'home'), process.getuid!());
     expect(find()).toEqual({ prefix, current: before, region: 'global' });
     expect(run('1.0.1', true, { digest: '0'.repeat(64) }).status).not.toBe(0);
     expect(run('1.0.1', true, { version: '9.9.9' }).status).not.toBe(0);
@@ -197,11 +197,11 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
     // Retrying after a failure immediately before the atomic rename works.
     expect(run('1.0.2', true).status).toBe(0);
     expect(fs.readlinkSync(path.join(prefix, 'previous'))).toBe(installed);
-    expect(fs.existsSync(path.join(prefix, before, 'Cindy'))).toBe(true);
+    expect(fs.existsSync(path.join(prefix, before, 'AIbert'))).toBe(true);
     expect(fs.readdirSync(path.join(prefix, 'releases')).some((name) => name.startsWith('.stage.'))).toBe(false);
     expect(find()?.current).toContain('1.0.2');
-    expect(findLinuxUserInstallation(path.join(prefix, before, 'Cindy'), path.join(root, 'home'), process.getuid!())).toBeNull();
-    expect(findLinuxUserInstallation(path.join(prefix, 'current', 'Cindy'), prefix, process.getuid!())).toBeNull();
+    expect(findLinuxUserInstallation(path.join(prefix, before, 'AIbert'), path.join(root, 'home'), process.getuid!())).toBeNull();
+    expect(findLinuxUserInstallation(path.join(prefix, 'current', 'AIbert'), prefix, process.getuid!())).toBeNull();
   });
   it.each([false, true])('retries hard-interrupted installs without modifying retained releases (apply=%s)', (apply) => {
     const prefix = path.join(root, 'home', `interrupted-${apply}`);
@@ -244,7 +244,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
     expect(run('1.0.1', false, { prefix }).status).toBe(0);
     expect(fs.readlinkSync(path.join(prefix, 'current'))).toBe(current);
     expect(execFileSync(path.join(prefix, 'launch'), { encoding: 'utf8' })).toBe('fixture\n');
-    expect(findLinuxUserInstallation(path.join(prefix, 'current', 'Cindy'), path.join(root, 'home'), process.getuid!())?.current).toBe(current);
+    expect(findLinuxUserInstallation(path.join(prefix, 'current', 'AIbert'), path.join(root, 'home'), process.getuid!())?.current).toBe(current);
   });
   it('reinstalls a retained version without reusing or deleting its directory', () => {
     const prefix = path.join(root, 'home', 'retained');
@@ -262,7 +262,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
     fs.symlinkSync('missing-release', dangling);
     expect(run('1.0.2', true, { prefix }).status).toBe(0);
     expect(fs.readlinkSync(dangling)).toBe('missing-release');
-    expect(fs.existsSync(path.join(prefix, 'current', 'Cindy'))).toBe(true);
+    expect(fs.existsSync(path.join(prefix, 'current', 'AIbert'))).toBe(true);
   });
   it.each([AIBERT_BRAND_IDENTITY])(
     'registers the $displayName desktop entry and its login links in an isolated profile',
@@ -313,7 +313,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
       const script = buildLinuxUpdateScript({
         pid: 2147483647, // Outside Linux's pid_max: no real process may be killed.
         debPath: pkg.file, sha256: valid ? pkg.digest : 'f'.repeat(64), sizeBytes: pkg.size,
-        exePath: path.join(prefix, before, 'Cindy'), lockFilePath, logPath,
+        exePath: path.join(prefix, before, 'AIbert'), lockFilePath, logPath,
         userInstallation: { prefix, current: before, region: 'global', version },
         relaunchArgs: ['--ozone-platform=wayland', '--password-store=gnome-libsecret'],
         timings: { lockHeartbeatSeconds: 1, verifyTimeoutSeconds: 3, verifyRetryAtSeconds: 2, verifyStableSeconds: 1 },
@@ -350,7 +350,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
     fs.rmSync(logPath, { force: true });
     const result = spawnSync('setsid', ['bash', '-c', buildLinuxUpdateScript({
       pid: 2147483647, debPath: pkg.file, sha256: pkg.digest, sizeBytes: pkg.size,
-      exePath: path.join(prefix, current, 'Cindy'), lockFilePath, logPath,
+      exePath: path.join(prefix, current, 'AIbert'), lockFilePath, logPath,
       userInstallation: { prefix, current, region: 'global', version: '1.0.4' },
       timings: { lockHeartbeatSeconds: 1, verifyTimeoutSeconds: 6, verifyRetryAtSeconds: 2, verifyStableSeconds: 3 },
     })], {

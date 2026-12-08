@@ -66,7 +66,7 @@ write_launcher() {
   # write cannot leave a truncated executable behind. Replacing it is safe:
   # the managed prefix owns this stable entry point.
   local quoted=${prefix//\'/\'\\\'\'}
-  printf '#!/bin/sh\nexec '\''%s/current/Cindy'\'' "$@"\n' "$quoted" > "$stage/launch"
+  printf '#!/bin/sh\nexec '\''%s/current/%s'\'' "$@"\n' "$quoted" "$executable" > "$stage/launch"
   chmod 755 "$stage/launch"
   mv -Tf -- "$stage/launch" "$prefix/launch"
 }
@@ -97,11 +97,11 @@ payload="$stage/payload/usr/lib/cindy"
 info="$payload/resources/linux-build-info"
 [[ -f $info && ! -L $info ]] || fail 'This package predates user-install support; use a newer release.'
 mapfile -t fields < "$info"
-[[ ${#fields[@]} -eq 5 && ${fields[0]} == cindy-linux-v1 ]] || fail 'Invalid build identity.'
+[[ ${#fields[@]} -eq 5 && (${fields[0]} == aibert-linux-v1 || ${fields[0]} == cindy-linux-v1) ]] || fail 'Invalid build identity.'
 version=${fields[1]} arch=${fields[2]} region=${fields[3]} executable=${fields[4]}
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$ ]] || fail 'Invalid build version.'
 [[ $region == global || $region == cn ]] || fail 'Only release builds can be installed.'
-[[ $executable == Cindy ]] || fail 'Unexpected executable identity.'
+[[ $executable == AIbert || $executable == Cindy ]] || fail 'Unexpected executable identity.'
 case "$(uname -m):$arch" in x86_64:x64|aarch64:arm64) ;; *) fail 'Package architecture does not match this machine.' ;; esac
 [[ -z $expected_version || $version == "$expected_version" ]] || fail 'Downloaded version does not match the update manifest.'
 [[ -z $expected_region || $region == "$expected_region" ]] || fail 'Downloaded build belongs to a different region.'

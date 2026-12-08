@@ -162,7 +162,7 @@ const api: any = new Proxy({}, { get: (_obj, key) => {
   if (key === 'setModel') return h.setModel;
   if (key === 'uploadChatFolder') return h.uploadChatFolder;
   if (key === 'cacheImageFromBuffer') return h.cacheImageFromBuffer;
-  if (key === 'getFilePath') return (file: File) => file.name === 'pack.cindy' ? '/test/pack.cindy' : '/controller/docs';
+  if (key === 'getFilePath') return (file: File) => file.name === 'pack.aibert' ? '/test/pack.aibert' : '/controller/docs';
   if (key === 'listAgentSkills') return h.listAgentSkills;
   if (key === 'listDesktopCommands') return async () => ({ success: true, commands: h.desktopCommands });
   if (key === 'listAgentCommands') return async () => ({ success: true, commands: [] });
@@ -379,7 +379,7 @@ it('keeps package, file, mention and task-link drops separate from card resource
   const view = renderComposer({ sessionId: 'composer-regression' });
   await waitFor(() => expect(h.editor).not.toBeNull());
   const target = h.editor!.view.dom.closest('[data-split-group-composer-drop-target]')!;
-  const file = new File(['test'], 'pack.cindy');
+  const file = new File(['test'], 'pack.aibert');
   const drop = (values: Record<string, string>, files: File[] = []) => fireEvent.drop(target, { dataTransfer: {
     types: [...Object.keys(values), ...(files.length ? ['Files'] : [])],
     items: files.map(() => ({ kind: 'file' })), files, getData: (type: string) => values[type] ?? '',
@@ -394,7 +394,7 @@ it('keeps package, file, mention and task-link drops separate from card resource
   expect(view.props.attachmentState.addFiles).toHaveBeenCalledWith([local]);
   drop({ 'application/x-xdmaker-composer-mention': JSON.stringify({ type: 'file', relPath: 'a.md', name: 'a.md' }) });
   await waitFor(() => expect(target.querySelector('[data-kind="file"]')?.getAttribute('data-path')).toBe('a.md'));
-  drop({ 'application/x-cindy-session-link': 'xdt-maker://session/ee59672a-5591-48a7-a44d-aa97e3808c64' });
+  drop({ 'application/x-cindy-session-link': 'aibert://session/ee59672a-5591-48a7-a44d-aa97e3808c64' });
   await waitFor(() => expect(target.querySelector('[data-kind="session"]')).not.toBeNull());
   expect(redeemDrag).toHaveBeenCalledTimes(1);
 });

@@ -39,6 +39,7 @@ try {
   await build({
     projectDir: root,
     prepackaged: payload,
+    publish: 'never',
     targets: Platform.WINDOWS.createTarget('nsis', Arch.x64),
     config: {
       appId: 'app.cindy.installer-test',
@@ -52,7 +53,7 @@ try {
         allowElevation: true,
         allowToChangeInstallationDirectory: false,
         include: path.join(resources, 'installer.nsh'),
-        uninstallerIcon: path.join(resources, 'icon.ico'),
+        uninstallerIcon: path.join(resources, 'icon-albert.ico'),
         artifactName: 'compile-only.exe',
       },
     },

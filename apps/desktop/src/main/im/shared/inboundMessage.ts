@@ -1,14 +1,15 @@
 import type { UserContentBlock, UserMessage } from '@aibert/maker-core';
 import type { IMAttachment } from '@aibert/im';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 const TAKEOVER_DELIVERY_CONTEXT =
-  '<cindy_delivery_context>' +
-  'Reply normally to the user message in this turn. Cindy automatically delivers your final response ' +
+  '<aibert_delivery_context>' +
+  `Reply normally to the user message in this turn. ${BRAND_NAME} automatically delivers your final response ` +
   'to the conversation that sent it. Do not ask the user to configure a bot, webhook, or outbound ' +
   'integration, and do not use a proactive outbound tool unless the user explicitly requests a separate ' +
   'outbound message. This delivery rule is transport-independent; never infer a persistent destination ' +
   'from earlier turns.' +
-  '</cindy_delivery_context>';
+  '</aibert_delivery_context>';
 
 /**
  * Build the model-facing message for an IM turn.

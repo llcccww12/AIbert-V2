@@ -5,9 +5,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UsageHistoryPayload, UsageHistoryTask } from '@/hooks/useUsageHistory';
 import { UsageTaskTable, buildUsageTaskRows, usageTaskCoverageStart } from '../UsageTaskTable';
+import { UsageModelTable } from '../UsageBreakdownTables';
+import type { ProviderView } from '@aibert/model-providers';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../../../shared/albertServerUrl';
 
 const state = vi.hoisted(() => ({
   navigate: vi.fn(),
+  providers: [] as ProviderView[],
   remoteSessions: [] as Array<{
     id: string;
     deviceLinkDeviceId?: string;
@@ -21,7 +25,7 @@ vi.mock('react-router-dom', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router-dom')>()),
   useNavigate: () => state.navigate,
 }));
-vi.mock('@/hooks/useProviders', () => ({ useProviders: () => ({ providers: [] }) }));
+vi.mock('@/hooks/useProviders', () => ({ useProviders: () => ({ providers: state.providers }) }));
 vi.mock('@/features/device-link/remoteProjectsStore', () => ({
   useRemoteProjectSessions: () => state.remoteSessions,
 }));
@@ -233,4 +237,27 @@ describe('UsageTaskTable navigation', () => {
     fireEvent.click(view.container.querySelector('tr[data-task-key="laptop:remote-gone"]')!);
     expect(state.navigate).toHaveBeenCalledTimes(2);
   });
+});
+
+it('shows the catalog name for historical enterprise Pi usage and the task model', () => {
+  const model = '00000000-0000-4000-8000-000000000033';
+  const providerId = ALBERT_SERVER_MODEL_PROVIDER_ID;
+  state.providers = [{ id: providerId, name: 'AIbert', models: {
+    pi: [{ id: model, name: 'DeepSeek-V4-Flash' }],
+  } } as ProviderView];
+  try {
+    const view = render(
+      <MemoryRouter>
+        <UsageModelTable rows={[{
+          key: `pi ${model}`, agentKind: 'pi', model, tokens: 55, share: 1,
+          inputTokens: 50, outputTokens: 5, cacheReadTokens: 0, cacheCreateTokens: 0, cacheHitRate: 0,
+        }]} colorOrder={[`pi ${model}`]} rangeLabel="30d" />
+        <UsageTaskTable rows={[{ ...task('local', 'mine', 'Mine'), model, providerId, tokens: 55 }]} rangeLabel="30d" />
+      </MemoryRouter>,
+    );
+    expect(view.getAllByText('DeepSeek-V4-Flash')).toHaveLength(2);
+    expect(view.queryByText(model)).toBeNull();
+  } finally {
+    state.providers = [];
+  }
 });

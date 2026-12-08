@@ -27,7 +27,8 @@ import { providerDisplayNameById } from '@/lib/providerDisplayName';
 import { resolveSessionRoute } from '@/lib/orcaSessionIdentity';
 import { useRemoteProjectSessions } from '@/features/device-link/remoteProjectsStore';
 import { formatUsagePercent } from './formatUsagePercent';
-import { isUsageDayInRange, type UsageHistoryRange } from './usageHistoryStats';
+import { enterpriseUsageModelNames, isUsageDayInRange, type UsageHistoryRange } from './usageHistoryStats';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../../shared/albertServerUrl';
 
 /** 展示条数 —— 与"最耗"的语义匹配, 不做成完整列表 (那是任务侧栏的事)。 */
 const TOP_TASKS = 8;
@@ -117,6 +118,7 @@ export function UsageTaskTable({
 }): React.JSX.Element {
   const { t } = useTranslation();
   const { providers } = useProviders();
+  const enterpriseNames = enterpriseUsageModelNames(providers);
   const navigate = useNavigate();
   const remoteSessions = useRemoteProjectSessions();
   const deviceNames = new Map((devices ?? []).map((device) => [device.deviceId, device.name]));
@@ -165,6 +167,8 @@ export function UsageTaskTable({
           const providerName = row.providerId
             ? providerDisplayNameById(row.providerId, providers, t)
             : null;
+          const enterpriseName = row.providerId === ALBERT_SERVER_MODEL_PROVIDER_ID
+            ? enterpriseNames.get(row.model) : undefined;
           const contextRatio = row.contextWindow > 0 ? row.contextTokens / row.contextWindow : null;
           const title = row.title || UNKNOWN_VALUE;
           return (
@@ -211,7 +215,7 @@ export function UsageTaskTable({
                 </span>
               </td>
               <td className={cn(TD_CLASS, 'text-[var(--text-tertiary)]')}>
-                {row.model ? formatModelShort(row.model) : UNKNOWN_VALUE}
+                {enterpriseName ?? (row.model ? formatModelShort(row.model) : UNKNOWN_VALUE)}
               </td>
               <td className={cn(TD_CLASS, 'text-[var(--text-tertiary)]')}>
                 {providerName ?? UNKNOWN_VALUE}

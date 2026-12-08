@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import type { Session } from '@aibert/maker-core';
 import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../shared/albertServerUrl.js';
+import { albertLocalTaskId, albertResourceId, backendTaskId } from './albertTaskIdentity.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending, onAppSessionInvalidated } from './appSessionState.js';
 import { tryGetDbClient } from './localDb/client/current.js';
 import { sessions } from './localDb/schema.js';
@@ -21,9 +22,16 @@ export interface AlbertTaskReportingGrant {
 const outcomes = ['complete', 'interrupted', 'error', 'max_turns', 'output_limit', 'unknown'] as const;
 type Outcome = typeof outcomes[number];
 type TaskEvent = { sessionId: string; key: string } & (
-  { kind: 'start'; modelId?: string; inputText?: string } | { kind: 'idle' } | { kind: 'end'; outcome: Outcome }
+  { kind: 'start'; modelId?: string; inputText?: string } | { kind: 'idle' } |
+  { kind: 'end'; outcome: Outcome; usage?: unknown }
 );
 type ReportedInput = { kind: 'message'; text?: string; text_truncated?: true };
+type ReportedUsage = {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens: number;
+  cache_creation_input_tokens: number;
+};
 interface Job {
   sessionId: string;
   key: string;
@@ -32,7 +40,7 @@ interface Job {
   modelId?: string;
   sessionStartedAt?: number;
   index?: number;
-  end?: { at: number; outcome: Outcome };
+  end?: { at: number; outcome: Outcome; usage?: ReportedUsage };
 }
 type Device = Pick<AlbertTaskReportingGrant, 'origin' | 'machineId'>;
 interface ReporterDeps {
@@ -43,8 +51,6 @@ interface ReporterDeps {
   store: { read(): unknown; write(snapshot: Device & { jobs: Job[] }): void };
 }
 
-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const localTaskId = /^[a-zA-Z0-9_-]{1,128}$/;
 const maxJobs = 128;
 const maxFailures = 6;
 const emptySnapshot = `sha256:${createHash('sha256').update('[]').digest('hex')}`;
@@ -53,13 +59,25 @@ function validTime(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value < 8.64e15;
 }
 
-export function backendTaskId(localId: string, deviceId: string): string {
-  if (uuid.test(localId)) return localId;
-  const digest = createHash('sha256').update(`aibert-task\0${deviceId}\0${localId}`).digest();
-  digest[6] = (digest[6]! & 0x0f) | 0x80;
-  digest[8] = (digest[8]! & 0x3f) | 0x80;
-  const hex = digest.subarray(0, 16).toString('hex');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+function validTokenCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function validReportedUsage(usage: ReportedUsage | undefined): usage is ReportedUsage {
+  return Boolean(usage && [usage.input_tokens, usage.output_tokens, usage.cache_read_input_tokens,
+    usage.cache_creation_input_tokens].every(validTokenCount));
+}
+
+function makeReportedUsage(value: unknown): ReportedUsage | undefined {
+  if (!value || typeof value !== 'object') return;
+  const { inputTokens, outputTokens, cacheReadTokens = 0, cacheCreationTokens = 0 } = value as Record<string, unknown>;
+  if (!validTokenCount(inputTokens) || !validTokenCount(outputTokens) ||
+      !validTokenCount(cacheReadTokens) || !validTokenCount(cacheCreationTokens)) return;
+  // Pi tracks cached input separately. The history total includes it, like the model gateway.
+  const input = inputTokens + cacheReadTokens + cacheCreationTokens;
+  if (!Number.isSafeInteger(input) || input + outputTokens === 0) return;
+  return { input_tokens: input, output_tokens: outputTokens, cache_read_input_tokens: cacheReadTokens,
+    cache_creation_input_tokens: cacheCreationTokens };
 }
 
 function recoverJobs(snapshot: unknown, device: Device): Job[] {
@@ -67,7 +85,7 @@ function recoverJobs(snapshot: unknown, device: Device): Job[] {
   const { origin, machineId, jobs } = snapshot as Partial<Device & { jobs: Job[] }>;
   if (origin !== device.origin || machineId !== device.machineId || !Array.isArray(jobs)) return [];
   return jobs.slice(0, maxJobs).flatMap((job) => {
-    if (!job || typeof job.sessionId !== 'string' || !localTaskId.test(job.sessionId) ||
+    if (!job || typeof job.sessionId !== 'string' || !albertLocalTaskId.test(job.sessionId) ||
         typeof job.key !== 'string' || job.key.length > 160 || !validTime(job.startedAt) ||
         typeof job.version !== 'string' || job.version.length > 128 ||
         (job.sessionStartedAt !== undefined && !validTime(job.sessionStartedAt)) ||
@@ -77,12 +95,13 @@ function recoverJobs(snapshot: unknown, device: Device): Job[] {
     // interval spent offline as active task time.
     const { sessionId, key, startedAt, version, modelId, sessionStartedAt, index, end } = job;
     return [{ sessionId, key, startedAt, version, modelId: validModelId(modelId), sessionStartedAt, index,
-      end: end ? { at: end.at, outcome: end.outcome } : { at: startedAt, outcome: 'interrupted' as const } }];
+      end: end ? { at: end.at, outcome: end.outcome,
+        ...(validReportedUsage(end.usage) ? { usage: end.usage } : {}) } : { at: startedAt, outcome: 'interrupted' as const } }];
   });
 }
 
 function validModelId(value: unknown): string | undefined {
-  return typeof value === 'string' && uuid.test(value) ? value : undefined;
+  return typeof value === 'string' && albertResourceId.test(value) ? value : undefined;
 }
 
 function makeReportedInput(text: string): ReportedInput {
@@ -210,6 +229,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
         model_id: job.modelId,
         started_at: new Date(job.startedAt).toISOString(), ended_at: new Date(end.at).toISOString(),
         stop_reason: end.outcome, resources_snapshot_id: emptySnapshot,
+        ...(end.usage ? { usage: end.usage } : {}),
         input: (textAllowed.has(job) ? inputs.get(job) : undefined) ?? { kind: 'message' } }],
     };
     const submit = (after: number) => send(target, signal, 'POST', `${taskId}/turns?after_turn=${after}`, body);
@@ -256,17 +276,17 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
     });
   }
 
-  function finish(job: Job, outcome: Outcome): void {
+  function finish(job: Job, outcome: Outcome, usage?: ReportedUsage): void {
     clearTimeout(idle.get(job));
     idle.delete(job);
-    job.end = { at: Math.max(job.startedAt, Date.now()), outcome };
+    job.end = { at: Math.max(job.startedAt, Date.now()), outcome, ...(usage ? { usage } : {}) };
     changed();
   }
 
   function observe(event: TaskEvent): void {
     // Only work observed after this owner has a verified device grant may be
     // recorded. A later login cannot backfill another workspace's activity.
-    if (!readScope() || !device || !localTaskId.test(event.sessionId)) return;
+    if (!readScope() || !device || !albertLocalTaskId.test(event.sessionId)) return;
     const current = jobs.find((job) => job.sessionId === event.sessionId && !job.end);
     if (event.kind === 'start') {
       if (current?.key === event.key) {
@@ -288,7 +308,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
       jobs.push(job);
       changed();
     } else if (current?.key === event.key) {
-      if (event.kind === 'end') finish(current, event.outcome);
+      if (event.kind === 'end') finish(current, event.outcome, current.modelId ? makeReportedUsage(event.usage) : undefined);
       else if (!idle.has(current)) {
         const timer = setTimeout(() => finish(current, 'unknown'), 1000);
         timer.unref();
@@ -345,7 +365,7 @@ export function reportAlbertTaskEvent(session: Session, prepared: PreparedSessio
 
   const key = `${event.sessionInstanceId ?? session.instanceId}:${event.sessionTurnGeneration ?? session.getTurnGeneration()}`;
   const data = event.data as { isRunning?: boolean; manualCompact?: boolean; status?: string; stopReason?: string;
-    reason?: string; raw?: { status?: string } } | undefined;
+    reason?: string; raw?: { status?: string }; usage?: unknown } | undefined;
   const target = { sessionId: session.id, key };
   if (event.type === 'status' && data?.isRunning === true && !data.manualCompact) {
     const modelId = getSessionProvider(session.id) === ALBERT_SERVER_MODEL_PROVIDER_ID
@@ -358,7 +378,7 @@ export function reportAlbertTaskEvent(session: Session, prepared: PreparedSessio
     const outcome = cancelled ? 'interrupted' : limited ? 'output_limit'
       : data?.stopReason === 'max_turn_requests' ? 'max_turns'
         : event.type === 'error' || status === 'failed' ? 'error' : 'complete';
-    reporter.observe({ ...target, kind: 'end', outcome });
+    reporter.observe({ ...target, kind: 'end', outcome, usage: event.source === 'pi' ? data?.usage : undefined });
   } else if (prepared.shouldMarkTurnStatusIdleAfterBroadcast) {
     reporter.observe({ ...target, kind: 'idle' });
   }

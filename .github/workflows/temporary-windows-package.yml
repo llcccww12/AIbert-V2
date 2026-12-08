@@ -50,7 +50,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Compile and verify installer and uninstaller hooks
-        run: node apps/desktop/scripts/check-windows-installer.mjs
+        run: |
+          $fixtureIcon = 'apps/desktop/resources/icon.ico'
+          Copy-Item 'apps/desktop/resources/icon-albert.ico' $fixtureIcon
+          try {
+            node apps/desktop/scripts/check-windows-installer.mjs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Remove-Item -LiteralPath $fixtureIcon
+          }
 
       - name: Build Windows x64 setup and update package
         run: pnpm --filter desktop release:package -- --platform win32 --arch x64 --region global --version 0.1.35 --allow-unsigned

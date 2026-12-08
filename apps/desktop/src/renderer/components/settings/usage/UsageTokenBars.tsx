@@ -20,10 +20,12 @@ import { useTranslation } from 'react-i18next';
 
 import { formatCompactTokens } from '@/lib/usageFormat';
 import type { UsageHistoryModelDay } from '@/hooks/useUsageHistory';
+import { useProviders } from '@/hooks/useProviders';
 import { usageModelKey } from '@/components/new-chat/usagePalette';
 
 import { usageHistoryModelColor } from './usageHistoryColors';
 import { UsageBarsTooltip, type UsageBarsTooltipData } from './UsageBarsTooltip';
+import { enterpriseUsageModelNames } from './usageHistoryStats';
 
 const WINDOW_DAYS = 30;
 const CHART_HEIGHT_PX = 96;
@@ -89,13 +91,18 @@ export function UsageTokenBars({
   /** 完整历史的模型 key（按 token 排序），决定分段与表格配色。 */
   colorOrder: string[];
 }): React.JSX.Element {
+  const { providers } = useProviders();
+  const enterpriseNames = useMemo(() => enterpriseUsageModelNames(providers), [providers]);
   const daily = useMemo(
     () => modelDaily.map((row) => ({ day: row.day, key: usageModelKey(row.agentKind, row.model), tokens: row.tokens })),
     [modelDaily],
   );
   const labels = useMemo(
-    () => new Map(modelDaily.map((row) => [usageModelKey(row.agentKind, row.model), row.model])),
-    [modelDaily],
+    () => new Map(modelDaily.map(row => [
+      usageModelKey(row.agentKind, row.model),
+      (row.agentKind === 'pi' ? enterpriseNames.get(row.model) : undefined) ?? row.model,
+    ])),
+    [modelDaily, enterpriseNames],
   );
   const labelOf = useCallback((key: string) => labels.get(key) ?? key, [labels]);
   return <UsageSeriesBars {...props} daily={daily} order={colorOrder} labelOf={labelOf} />;

@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version = '0.1.0'
   s.summary = 'AIbert task Live Activity for iPhone.'
   s.license = { :type => 'Apache-2.0' }
-  s.author = 'Cindy'
+  s.author = 'AIbert'
   s.homepage = 'https://github.com/llcccww12/AIbert-V2'
   s.source = { git: s.homepage }
   s.platforms = { :ios => '16.4' }

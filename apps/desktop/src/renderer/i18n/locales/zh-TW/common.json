@@ -19440,7 +19440,7 @@
         "script": "僅執行指令碼"
       },
       "script": {
-        "protocolSummary": "stdout 必須逐行輸出 cindy-script/1 的完整 JSON 物件（JSONL）；type 只能是 call 或 complete。普通日誌請寫入 stderr，並且指令碼必須最終輸出一個 complete 幀。",
+        "protocolSummary": "stdout 必須逐行輸出 aibert-script/1 的完整 JSON 物件（JSONL）；type 只能是 call 或 complete。普通日誌請寫入 stderr，並且指令碼必須最終輸出一個 complete 幀。",
         "protocolCapabilities": "如需呼叫已授權能力，指令碼還必須逐行讀取 stdin 中 host 傳送的 start 和 call_result JSONL 幀，並等待對應呼叫結果後再繼續或輸出 complete。",
         "protocolExample": "檢視不呼叫能力的最小 Python 示例",
         "command": "指令碼命令",
@@ -19520,7 +19520,7 @@
         "enable": "啟用",
         "tooltip": "任務觸發時先執行該指令碼：退出碼 0 放行本輪；退出碼 2 跳過本輪（不啟動 Agent、不消耗 token）；指令碼報錯或超時將阻止執行並記錄失敗結果。指令碼在任務工作目錄下執行，Windows 上請寫顯式直譯器（如 node check.mjs）。",
         "infoAria": "檢視前置檢查規則",
-        "protocol": "指令碼寫法：結束時退出碼 0 = 本輪執行任務，退出碼 2 = 本輪跳過（不消耗用量）；其他退出碼、報錯或超時會阻止執行。檢查完整成功後（包括正常無事可做），在 exit 0/2 前向 stdout 單獨輸出一行 CINDY_PRECHECK_OK，僅恢復先前的檢查警告，不恢復執行失敗；限流退避或檢查不完整時不要輸出。",
+        "protocol": "指令碼寫法：結束時退出碼 0 = 本輪執行任務，退出碼 2 = 本輪跳過（不消耗用量）；其他退出碼、報錯或超時會阻止執行。檢查完整成功後（包括正常無事可做），在 exit 0/2 前向 stdout 單獨輸出一行 AIBERT_PRECHECK_OK，僅恢復先前的檢查警告，不恢復執行失敗；限流退避或檢查不完整時不要輸出。",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "測試",
         "testing": "測試中…",

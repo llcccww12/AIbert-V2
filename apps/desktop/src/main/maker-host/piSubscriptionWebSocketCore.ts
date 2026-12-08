@@ -38,9 +38,9 @@ type Context = Parameters<NonNullable<ProxyOptions['resolveWebSocketUpstream']>>
 
 function authenticatedRoute({ url, headers }: Context): { sessionId: string; providerId: string; signal: AbortSignal } | null {
   if (url !== '/codex/responses' || isAppSessionBoundaryPending()) return null;
-  const sessionId = headers['x-cindy-pi-session-id'];
-  const token = headers['x-cindy-pi-session-token'];
-  const providerId = headers['x-cindy-pi-provider-id'];
+  const sessionId = headers['x-aibert-pi-session-id'];
+  const token = headers['x-aibert-pi-session-token'];
+  const providerId = headers['x-aibert-pi-provider-id'];
   if (!sessionId || !token || !isOpenAiSubscriptionProviderId(providerId)
     || !authenticatePiProxySession(sessionId, token)
     || getPiProxySessionProvider(sessionId, token) !== providerId) return null;
@@ -67,7 +67,7 @@ function createPiWebSocketRequestPreparer(
     const owner = activeOwnerScopeKey();
     const route = authenticatedRoute(ctx);
     if (!route) throw new Error('PI_WEBSOCKET_ROUTE_UNAVAILABLE');
-    const account = getPiProxySubscriptionAccount(route.sessionId, ctx.headers['x-cindy-pi-session-token'] ?? null);
+    const account = getPiProxySubscriptionAccount(route.sessionId, ctx.headers['x-aibert-pi-session-token'] ?? null);
     const auth = account ? await readAuth(route.providerId, account) : await readAuth(route.providerId);
     const current = authenticatedRoute(ctx);
     if (owner !== activeOwnerScopeKey() || !current || route.signal !== current.signal

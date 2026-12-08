@@ -101,10 +101,11 @@ describe('BRAND_IDENTITY invariants', () => {
     );
   });
 
-  it('身份翻转后 legacy 数组必须携带 xdt-maker 旧值(兼容锚,只增不减)', () => {
-    expect(UPSTREAM_BRAND_IDENTITY.legacySchemes).toContain('xdt-maker');
-    expect(UPSTREAM_BRAND_IDENTITY.legacyUserDataDirNames).toContain('xdt-maker');
-    expect(UPSTREAM_BRAND_IDENTITY.legacyDbFilePrefixes).toContain('xdt-maker');
+  it('单品牌身份不携带旧品牌 legacy 锚点', () => {
+    expect(UPSTREAM_BRAND_IDENTITY).toBe(AIBERT_BRAND_IDENTITY);
+    expect(UPSTREAM_BRAND_IDENTITY.legacySchemes).toEqual([]);
+    expect(UPSTREAM_BRAND_IDENTITY.legacyUserDataDirNames).toEqual([]);
+    expect(UPSTREAM_BRAND_IDENTITY.legacyDbFilePrefixes).toEqual([]);
   });
 
   it('档案与内嵌数组已冻结,消费方无法运行时篡改', () => {
@@ -171,25 +172,25 @@ describe('派生 helper', () => {
   });
 
   it('allDeepLinkSchemes 主 scheme 恒为首位且包含全部 legacy', () => {
-    expect(allDeepLinkSchemes(UPSTREAM_BRAND_IDENTITY)).toEqual(['cindy', 'xdt-maker']);
+    expect(allDeepLinkSchemes(UPSTREAM_BRAND_IDENTITY)).toEqual(['aibert']);
   });
 
   it('allUserDataDirNames 本区域目录名恒为首位 + 全部历史值,且不含另一区域', () => {
     expect(allUserDataDirNames()).toEqual(['AIbertGlobal']);
     expect(allUserDataDirNames('cn')).toEqual(['AIbert']);
-    expect(allUserDataDirNames('cn', UPSTREAM_BRAND_IDENTITY)).toEqual(['Cindy', 'xdt-maker']);
+    expect(allUserDataDirNames('cn', UPSTREAM_BRAND_IDENTITY)).toEqual(['AIbert']);
     // global 的匹配集不含 cn 的 AIbert / xdt-maker：orphan-reaper 按路径认领
     // 进程，跨区域匹配会误杀另一个安装的进程。
     expect(allUserDataDirNames('global')).toEqual(['AIbertGlobal']);
   });
 
   it('legacyBrandUserDataDirNames 只返回品牌翻转前的共享 mToc 来源', () => {
-    expect(legacyBrandUserDataDirNames(UPSTREAM_BRAND_IDENTITY)).toEqual(['xdt-maker']);
+    expect(legacyBrandUserDataDirNames(UPSTREAM_BRAND_IDENTITY)).toEqual([]);
   });
 
   it('dialogue cwd 迁移来源按区域保留旧品牌目录', () => {
     expect(legacyDialogueUserDataDirNames()).toEqual([]);
-    expect(legacyDialogueUserDataDirNames('cn', UPSTREAM_BRAND_IDENTITY)).toEqual(['xdt-maker']);
+    expect(legacyDialogueUserDataDirNames('cn', UPSTREAM_BRAND_IDENTITY)).toEqual([]);
     expect(legacyDialogueUserDataDirNames('global')).toEqual([]);
     expect(legacyDialogueUserDataDirNames('dev')).toEqual([]);
   });

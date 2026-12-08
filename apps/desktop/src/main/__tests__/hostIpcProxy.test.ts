@@ -57,7 +57,7 @@ function fakeHost(preconditionMessage?: () => string) {
       const once = host.manifestOnce.shift();
       if (once) { const answer = await once(init.signal); return reply(answer.status, answer.body); }
       if (!host.route) return reply(404, { error: 'not_found' });
-      if (init.headers['x-cindy-host-instance'] !== host.instanceId) return reply(409, { error: 'host_instance_changed' });
+      if (init.headers['x-aibert-host-instance'] !== host.instanceId) return reply(409, { error: 'host_instance_changed' });
       return reply(200, { protocol: 1, instanceId: host.instanceId,
         entries: [...host.offered].map(([channel, fingerprint]) => ({ channel, fingerprint })) });
     }
@@ -90,8 +90,8 @@ describe('host IPC proxy', () => {
     await expect(unpinned.invoke(ENTRY, ['parent'])).resolves.toEqual([{ id: 'child' }]);
     // Without a launcher pin the instance is learned before anything is forwarded.
     expect(host.counts.attachment).toBe(1);
-    expect(host.ipc[0]!.headers).toMatchObject({ authorization: 'Bearer tok', 'x-cindy-host-instance': 'host-a',
-      'x-cindy-ipc-contract': FINGERPRINT });
+    expect(host.ipc[0]!.headers).toMatchObject({ authorization: 'Bearer tok', 'x-aibert-host-instance': 'host-a',
+      'x-aibert-ipc-contract': FINGERPRINT });
     expect(host.ipc[0]!.body).toEqual({ args: ['parent'], owner: { dataOwnerId: 'owner-1', ownerGeneration: 1 } });
 
     host.replies.push(() => ({ status: 404, body: { ok: false, error: { code: 'NOT_FOUND', message: 'Source task is unavailable' } } }));
@@ -184,7 +184,7 @@ describe('host IPC proxy', () => {
     // The window's other channels recover once the pinned instance answers again.
     host.instanceId = 'host-a';
     await expect(client.invoke(ENTRY, ['parent'])).resolves.toEqual([{ id: 'child' }]);
-    expect(host.ipc.every((call) => call.headers['x-cindy-host-instance'] === 'host-a')).toBe(true);
+    expect(host.ipc.every((call) => call.headers['x-aibert-host-instance'] === 'host-a')).toBe(true);
   });
 
   it('does not keep a failed negotiation: a timeout fails one call and the next call negotiates again', async () => {

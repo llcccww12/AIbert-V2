@@ -2107,7 +2107,7 @@ export interface DeviceHostedGuestProvider {
 }
 
 /** 受邀者会话的 Claude Code 请求带上的路由令牌请求头(本机 proxy 据此只走分享的供应商)。 */
-export const DEVICE_HOSTED_GUEST_ROUTE_HEADER = 'x-cindy-guest-route';
+export const DEVICE_HOSTED_GUEST_ROUTE_HEADER = 'x-aibert-guest-route';
 
 /** Main-process capability: symbols cannot cross the renderer/device IPC boundary. */
 export const LOCAL_AGENT_CLIENT = Symbol('local-agent-client');

@@ -70,8 +70,8 @@ async function serve(t, deps) {
   });
 }
 
-const pinned = (extra = {}) => ({ authorization: `Bearer ${TOKEN}`, 'x-cindy-host-instance': 'host-a',
-  'x-cindy-ipc-contract': hostIpcFingerprint(ENTRY), ...extra });
+const pinned = (extra = {}) => ({ authorization: `Bearer ${TOKEN}`, 'x-aibert-host-instance': 'host-a',
+  'x-aibert-ipc-contract': hostIpcFingerprint(ENTRY), ...extra });
 
 test('admission runs in order and the handler only runs for an admitted call', { timeout: TEST_TIMEOUT_MS }, async t => {
   let calls = 0;
@@ -87,14 +87,14 @@ test('admission runs in order and the handler only runs for an admitted call', {
 
   const rejected = [
     // [label, request, status, code]
-    ['no credential', call({ 'x-cindy-host-instance': 'host-a' }), 401, 'unauthorized'],
+    ['no credential', call({ 'x-aibert-host-instance': 'host-a' }), 401, 'unauthorized'],
     // A browser session learns nothing about registered names, known or not.
     ['web caller, registered', call({ cookie }), 403, 'audience_denied'],
     ['web caller, unknown', call({ cookie }, undefined, 'maker:nope'), 403, 'audience_denied'],
     ['missing instance pin', call({ authorization: `Bearer ${TOKEN}` }), 428, 'host_instance_required'],
-    ['stale instance', call(pinned({ 'x-cindy-host-instance': 'host-old' })), 409, 'host_instance_changed'],
+    ['stale instance', call(pinned({ 'x-aibert-host-instance': 'host-old' })), 409, 'host_instance_changed'],
     ['unknown channel', call(pinned(), undefined, 'maker:nope'), 404, 'channel_unknown'],
-    ['stale contract', call(pinned({ 'x-cindy-ipc-contract': 'old' })), 409, 'contract_mismatch'],
+    ['stale contract', call(pinned({ 'x-aibert-ipc-contract': 'old' })), 409, 'contract_mismatch'],
     ['other account', call(pinned(), { args: ['parent'], owner: { ...OWNER, dataOwnerId: 'owner-2' } }), 409, 'owner_scope_changed'],
     ['older generation', call(pinned(), { args: ['parent'], owner: { ...OWNER, ownerGeneration: 2 } }), 409, 'owner_scope_changed'],
     ['no owner stamp', call(pinned(), { args: ['parent'] }), 400, 'INVALID_PARAMS'],
@@ -165,9 +165,9 @@ test('manifest needs the bearer and the pin, lists bound entries, and an old Hos
   const route = createHostIpcRoute({ instanceId: 'host-a', readOwnerStamp: () => OWNER, unsupported: OTHERS,
     bindings: { [CHANNEL]: () => [] } });
   const request = await serve(t, { ipcRoute: route });
-  assert.equal((await request('/control/ipc-manifest', { headers: { 'x-cindy-host-instance': 'host-a' } })).status, 401);
+  assert.equal((await request('/control/ipc-manifest', { headers: { 'x-aibert-host-instance': 'host-a' } })).status, 401);
   assert.equal((await request('/control/ipc-manifest', { headers: { authorization: `Bearer ${TOKEN}` } })).status, 428);
-  assert.equal((await request('/control/ipc-manifest', { headers: pinned({ 'x-cindy-host-instance': 'host-old' }) })).status, 409);
+  assert.equal((await request('/control/ipc-manifest', { headers: pinned({ 'x-aibert-host-instance': 'host-old' }) })).status, 409);
   const manifest = await request('/control/ipc-manifest', { headers: pinned() });
   assert.deepEqual(manifest.body, { protocol: 1, instanceId: 'host-a',
     entries: [{ channel: CHANNEL, fingerprint: hostIpcFingerprint(ENTRY) }] });

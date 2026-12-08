@@ -110,7 +110,7 @@ import { VoiceInputButton } from '@/voice-input/VoiceInputButton';
 const SCRIPT_PROTOCOL_PYTHON_EXAMPLE = `import json
 
 print(json.dumps({
-    "protocol": "cindy-script/1",
+    "protocol": "aibert-script/1",
     "type": "complete",
     "resultText": "done"
 }))`;

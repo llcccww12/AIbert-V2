@@ -23,7 +23,7 @@ export const mcpAppSchemePrivilege = {
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
 };
 const headEndMarker = `<!--cindy-mcp-app-theme-${randomUUID()}-->`;
-const frameHeader = 'X-Cindy-Mcp-App-Frame';
+const frameHeader = 'X-AIbert-Mcp-App-Frame';
 let fileReader: ((id: string, token: string, request: Request) => Promise<Response>) | undefined;
 export function setMcpAppFileReader(read: typeof fileReader): void { fileReader = read; }
 let callerCleanup: ((caller: string) => Promise<void>) | undefined;

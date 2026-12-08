@@ -11,7 +11,7 @@
 
 定时任务选择只跑脚本时，沿原 `scriptConfig.capabilities` 分别声明 `settings.read` 或 `usage.read`。
 这是定时脚本已有的能力白名单，不替代插件的 `agent.hostTools` 声明。
-脚本通过原 `cindy-script/1` JSONL 的 `call` 帧调用以下方法，参数与同名宿主工具一致：
+脚本通过原 `aibert-script/1` JSONL 的 `call` 帧调用以下方法，参数与同名宿主工具一致：
 
 | 能力声明 | 方法 | 允许的参数 |
 | --- | --- | --- |

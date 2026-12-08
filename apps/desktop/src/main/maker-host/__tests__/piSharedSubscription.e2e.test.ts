@@ -103,7 +103,7 @@ it.skipIf(!existsSync(binary)).each(['guest', 'owner', 'owner-child'])('replies 
     const key = `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ 'https://api.openai.com/auth': { chatgpt_account_id: 'fixture' } })}.`;
     await writeFile(path.join(directory, 'models.json'), JSON.stringify({ providers: { 'openai-codex': {
       baseUrl: proxy.url, apiKey: key,
-      headers: { 'x-cindy-pi-session-id': 'codec-runtime', 'x-cindy-pi-session-token': 'fixture-route-token', 'x-cindy-pi-provider-id': providerId },
+      headers: { 'x-aibert-pi-session-id': 'codec-runtime', 'x-aibert-pi-session-token': 'fixture-route-token', 'x-aibert-pi-provider-id': providerId },
       models: [{ id: wireModel, name: 'Fixture', api: 'openai-codex-responses', input: ['text'], reasoning: false, contextWindow: 200000, maxTokens: 4096 }],
     } } }));
     await writeFile(path.join(directory, 'settings.json'), JSON.stringify({ transport: 'sse', retry: { maxRetries: 0 } }));

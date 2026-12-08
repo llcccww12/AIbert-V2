@@ -16,8 +16,8 @@ import { registerPiProxySession, resetPiProxySessionsForTest } from '../pi-proxy
 import { bindHostedSessionProvider, clearAllSessionProviders, setSessionProvider } from '../session-provider-store.js';
 
 const context = (provider = 'openai', token = 'fixture-token') => ({ url: '/codex/responses', headers: {
-  'x-cindy-pi-session-id': 'fixture-session', 'x-cindy-pi-session-token': token,
-  'x-cindy-pi-provider-id': provider, authorization: 'Bearer child-placeholder',
+  'x-aibert-pi-session-id': 'fixture-session', 'x-aibert-pi-session-token': token,
+  'x-aibert-pi-provider-id': provider, authorization: 'Bearer child-placeholder',
   'chatgpt-account-id': 'child-placeholder', session_id: 'native-session',
   'sec-websocket-key': 'fixture-handshake', 'sec-websocket-version': '13',
   'openai-beta': 'responses_websockets=2026-02-06',

@@ -6939,7 +6939,7 @@ describe('Scheduler preRunHook results', () => {
           checkSucceeded: true,
           exitCode: 2,
           durationMs: 40,
-          stdout: 'CINDY_PRECHECK_OK\n',
+          stdout: 'AIBERT_PRECHECK_OK\n',
           stderr: '',
           stdoutTruncated: false,
           stderrTruncated: false,
@@ -7102,7 +7102,7 @@ describe('Scheduler preRunHook results', () => {
           checkSucceeded: true,
           exitCode: 2,
           durationMs: 20,
-          stdout: 'CINDY_PRECHECK_OK\n',
+          stdout: 'AIBERT_PRECHECK_OK\n',
           stderr: '',
           stdoutTruncated: false,
           stderrTruncated: false,
@@ -7148,7 +7148,7 @@ describe('Scheduler preRunHook results', () => {
             checkSucceeded: true,
             exitCode: 2,
             durationMs: 20,
-            stdout: 'CINDY_PRECHECK_OK\n',
+            stdout: 'AIBERT_PRECHECK_OK\n',
             stderr: '',
             stdoutTruncated: false,
             stderrTruncated: false,
@@ -9807,7 +9807,7 @@ describe('transient precheck failures stay quiet for 24h and escalate after', ()
     });
     expect(failedEvents.at(-1)).toMatchObject({ runId: r1.runId, silenced: true });
 
-    // T = 6h: backoff skip without CINDY_PRECHECK_OK does NOT recover the outage.
+    // T = 6h: backoff skip without AIBERT_PRECHECK_OK does NOT recover the outage.
     h.clock.setTo(t0 + 6 * 3600_000);
     nextStep = { kind: 'skip' };
     await h.scheduler.runNow(sch.id);
@@ -9847,7 +9847,7 @@ describe('transient precheck failures stay quiet for 24h and escalate after', ()
     expect(h.storage.runs.get(r4b.runId)?.preRunHookResult?.transientQuiet).toBeUndefined();
     expect(failedEvents.at(-1)?.silenced).toBeUndefined();
 
-    // T = 50h: healthy CINDY_PRECHECK_OK recovers the outage; T = 55h new rate-limit gets a fresh 24h window.
+    // T = 50h: healthy AIBERT_PRECHECK_OK recovers the outage; T = 55h new rate-limit gets a fresh 24h window.
     h.clock.setTo(t0 + 50 * 3600_000);
     nextStep = { kind: 'skip', checkSucceeded: true };
     await h.scheduler.runNow(sch.id);

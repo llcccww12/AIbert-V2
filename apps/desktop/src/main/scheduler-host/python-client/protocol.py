@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cindy Desktop Python client's synchronous cindy-script/1 JSONL transport."""
+"""Cindy Desktop Python client's synchronous aibert-script/1 JSONL transport."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import os
 import sys
 from typing import IO, Any
 
-PROTOCOL = "cindy-script/1"
+PROTOCOL = "aibert-script/1"
 LEGACY_PROTOCOL = "xdt-maker-script/1"
 SUPPORTED_PROTOCOLS = {PROTOCOL, LEGACY_PROTOCOL}
 

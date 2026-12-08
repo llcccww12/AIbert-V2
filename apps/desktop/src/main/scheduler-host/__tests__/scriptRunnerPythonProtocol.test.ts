@@ -1,7 +1,7 @@
 /**
  * 跨语言协议常驻验收:scheduler-host/python-client 的权威 Python 客户端
  * (protocol.py / maker_client.py / demo.py)对接真实 ScriptScheduleRunner,
- * 锁住 cindy-script/1 两端实现的兼容性(帧格式、UTF-8、stdout 纪律、
+ * 锁住 aibert-script/1 两端实现的兼容性(帧格式、UTF-8、stdout 纪律、
  * 能力降级)。协议或模板任何一端改动破坏兼容,这里先红。
  *
  * 机器上没有可用的 python 时整组 skip(不阻塞无 Python 的 CI 环境)。
@@ -91,7 +91,7 @@ function stubBroker(): ScriptCapabilityBroker {
   return {
     async call(request, granted: ReadonlySet<ScriptCapability>) {
       if (request.method === 'host.capabilities') {
-        return { protocol: 'cindy-script/1', granted: [...granted].sort(), methods: [] };
+        return { protocol: 'aibert-script/1', granted: [...granted].sort(), methods: [] };
       }
       const need: Record<string, ScriptCapability> = {
         'jira.get': 'jira.read',
@@ -184,7 +184,7 @@ describe.skipIf(!PYTHON)('script automation Python client', () => {
     expect(runClient({
       CINDY_SCRIPT_PROTOCOL: '1',
       XDT_MAKER_SCRIPT_PROTOCOL: '1',
-    })).toEqual({ protocol: 'cindy-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
+    })).toEqual({ protocol: 'aibert-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
     expect(runClient({ XDT_MAKER_SCRIPT_PROTOCOL: '1' }))
       .toEqual({ protocol: 'xdt-maker-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
   });

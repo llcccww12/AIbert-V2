@@ -19723,7 +19723,7 @@
         "script": "Somente script"
       },
       "script": {
-        "protocolSummary": "stdout deve emitir um objeto JSON cindy-script/1 completo por linha (JSONL); type deve ser call ou complete. Escreva os logs comuns em stderr e sempre finalize com um quadro complete.",
+        "protocolSummary": "stdout deve emitir um objeto JSON aibert-script/1 completo por linha (JSONL); type deve ser call ou complete. Escreva os logs comuns em stderr e sempre finalize com um quadro complete.",
         "protocolCapabilities": "Ao usar recursos concedidos, o script também deve ler os quadros JSONL start e call_result do host em stdin e aguardar o resultado de cada chamada antes de continuar ou emitir complete.",
         "protocolExample": "Ver exemplo mínimo em Python sem recursos",
         "command": "Comando do script",
@@ -19803,7 +19803,7 @@
         "enable": "Ativar",
         "tooltip": "Executa este script quando a tarefa é acionada: o código de saída 0 permite que a rodada prossiga; o código de saída 2 pula esta rodada (nenhum Agent é iniciado, nenhum token é usado); erros do script ou tempos limite bloqueiam a execução e registram uma falha. O script é executado no diretório de trabalho da tarefa; no Windows, use um interpretador explícito (ex.: node check.mjs).",
         "infoAria": "Ver regras de verificação prévia",
-        "protocol": "Como escrever: código de saída 0 = executar a tarefa nesta rodada, código de saída 2 = pular esta rodada (sem custo de uso); outros códigos de saída, erros ou tempos limite bloqueiam a execução. Após uma verificação completa e bem-sucedida, inclusive quando não há trabalho e a rodada é pulada normalmente, imprima CINDY_PRECHECK_OK em uma linha própria de stdout antes de sair com 0 ou 2. Isso limpa apenas os avisos anteriores de verificação prévia, não as falhas de execução. Não imprima durante a espera por limite de taxa ou verificações incompletas.",
+        "protocol": "Como escrever: código de saída 0 = executar a tarefa nesta rodada, código de saída 2 = pular esta rodada (sem custo de uso); outros códigos de saída, erros ou tempos limite bloqueiam a execução. Após uma verificação completa e bem-sucedida, inclusive quando não há trabalho e a rodada é pulada normalmente, imprima AIBERT_PRECHECK_OK em uma linha própria de stdout antes de sair com 0 ou 2. Isso limpa apenas os avisos anteriores de verificação prévia, não as falhas de execução. Não imprima durante a espera por limite de taxa ou verificações incompletas.",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "Testar",
         "testing": "Testando…",

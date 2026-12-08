@@ -93,7 +93,7 @@ export function startHostEventStream(input: {
       abort.signal.addEventListener('abort', () => { void reader?.cancel().catch(() => undefined); }, { once: true });
       await input.beforeEvents?.(abort.signal);
       if (abort.signal.aborted) return;
-      const versioned = response.headers.get('x-cindy-event-protocol') === '2';
+      const versioned = response.headers.get('x-aibert-event-protocol') === '2';
       ready = !versioned;
       let boundary = 0;
       let recovery: HostRecoveryReason | undefined;

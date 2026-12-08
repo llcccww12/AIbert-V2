@@ -23,7 +23,7 @@ import { skippedInvalidatedProjectFire } from './fireAdmissionCore';
 import type { SchedulerDrizzleDb } from './storage.desktop';
 import type { isManagedScheduledTarget, restoreScheduledTarget } from './restore-target.desktop';
 
-const PROTOCOL = 'cindy-script/1' as const;
+const PROTOCOL = 'aibert-script/1' as const;
 const LEGACY_PROTOCOL = 'xdt-maker-script/1' as const;
 type ScriptProtocol = typeof PROTOCOL | typeof LEGACY_PROTOCOL;
 
@@ -401,7 +401,7 @@ export class ScriptScheduleRunner {
     let cutoffReject: ((error: Error) => void) | null = null;
     // 首帧必须让只认识旧协议名的已部署脚本也能启动。客户端首次回帧后锁定
     // 它实际使用的协议，后续 call_result 再按同一版本返回。新客户端会接受旧
-    // start 帧、主动用 cindy-script/1 回帧，因此双方可无停机迁移。
+    // start 帧、主动用 aibert-script/1 回帧，因此双方可无停机迁移。
     let peerProtocol: ScriptProtocol | null = null;
 
     const writeFrame = (frame: Record<string, unknown>): void => {
@@ -496,7 +496,7 @@ export class ScriptScheduleRunner {
         const parsed = JSON.parse(line) as unknown;
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
           protocolError = new Error(
-            'script stdout must contain JSONL protocol frames only; each line must be a complete cindy-script/1 JSON object, and logs belong on stderr',
+            'script stdout must contain JSONL protocol frames only; each line must be a complete aibert-script/1 JSON object, and logs belong on stderr',
           );
           killTree();
           return;
@@ -528,7 +528,7 @@ export class ScriptScheduleRunner {
         }
       } catch {
         protocolError = new Error(
-          'script stdout must contain JSONL protocol frames only; each line must be valid JSON for a cindy-script/1 frame, and logs belong on stderr',
+          'script stdout must contain JSONL protocol frames only; each line must be valid JSON for a aibert-script/1 frame, and logs belong on stderr',
         );
         killTree();
         return;
@@ -743,7 +743,7 @@ export class ScriptScheduleRunner {
     const finished = completed as CompleteFrame | null;
     if (!finished) {
       throw new Error(
-        'script exited without a complete frame; it must finish with a cindy-script/1 "complete" frame',
+        'script exited without a complete frame; it must finish with a aibert-script/1 "complete" frame',
       );
     }
 

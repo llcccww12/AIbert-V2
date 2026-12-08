@@ -57,7 +57,7 @@ const payload: PreRunHookStdinPayload = {
 describe('executePreRunHook', () => {
   it.each([0, 1, 2])('only successful exits can attest healthy checks (exit %s)', async (exitCode) => {
     const result = await executePreRunHook({
-      command: `node -e "console.log('CINDY_PRECHECK_OK'); process.exit(${exitCode})"`,
+      command: `node -e "console.log('AIBERT_PRECHECK_OK'); process.exit(${exitCode})"`,
       stdinPayload: payload,
     });
     expect(result.checkSucceeded).toBe(exitCode === 1 ? undefined : true);

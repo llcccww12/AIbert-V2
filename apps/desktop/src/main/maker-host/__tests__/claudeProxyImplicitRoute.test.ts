@@ -210,9 +210,9 @@ describe('cc routingTransform — ①.5 隐式来源路由 (智谱 glm-5.3 裸 i
     const dispose = registerPiProxySession('pi-sess', 'pi-secret', () => 'zhipu-plan');
     try {
       const route = await transform({ model: 'foo[1m]' }, ctxWith({
-        'x-cindy-pi-session-id': 'pi-sess',
-        'x-cindy-pi-session-token': 'pi-secret',
-        'x-cindy-pi-provider-id': 'zhipu-plan',
+        'x-aibert-pi-session-id': 'pi-sess',
+        'x-aibert-pi-session-token': 'pi-secret',
+        'x-aibert-pi-provider-id': 'zhipu-plan',
       }));
       expect(route?.upstreamOverride).toBe(PI_MODEL_UPSTREAM);
     } finally {

@@ -3864,8 +3864,8 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       cacheWrite: 3.75,
     });
     expect(config.providers.aibert.headers).toEqual({
-      'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-      'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+      'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+      'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
     });
     expect(JSON.stringify(config)).not.toContain(captured.env.CINDY_PI_SESSION_TOKEN);
   });

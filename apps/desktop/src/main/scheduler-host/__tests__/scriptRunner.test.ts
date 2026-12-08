@@ -218,10 +218,10 @@ describe('ScriptScheduleRunner', () => {
       runId: 'run-owner', firedAt: 1, signal: new AbortController().signal,
     });
     await vi.waitFor(() => expect(spawnMock).toHaveBeenCalled());
-    child.stdout.write(JSON.stringify({ protocol: 'cindy-script/1', type: 'call', id: 'send',
+    child.stdout.write(JSON.stringify({ protocol: 'aibert-script/1', type: 'call', id: 'send',
       method: 'sessions.dispatch', params: { target_session_id: 'owner', message: 'update' } }) + '\n');
     await vi.waitFor(() => expect(limit).toHaveBeenCalledTimes(2));
-    child.stdout.write(JSON.stringify({ protocol: 'cindy-script/1', type: 'complete', resultText: 'not delivered' }) + '\n');
+    child.stdout.write(JSON.stringify({ protocol: 'aibert-script/1', type: 'complete', resultText: 'not delivered' }) + '\n');
     child.emit('close', 0);
     await result;
     expect(pause).toHaveBeenCalledTimes(status === 'deleted' ? 1 : 0);
@@ -341,7 +341,7 @@ describe('ScriptScheduleRunner', () => {
     expect(startFrame).toMatchObject({ protocol: 'xdt-maker-script/1', type: 'start' });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'cindy-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'jira.get',
@@ -351,10 +351,10 @@ describe('ScriptScheduleRunner', () => {
     const responseFrames = hostFrames
       .flatMap((chunk) => chunk.trim().split('\n'))
       .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(responseFrames.find((frame) => frame.type === 'call_result')?.protocol).toBe('cindy-script/1');
+    expect(responseFrames.find((frame) => frame.type === 'call_result')?.protocol).toBe('aibert-script/1');
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'cindy-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -369,7 +369,7 @@ describe('ScriptScheduleRunner', () => {
     const hostFrames: string[] = [];
     child.stdin.on('data', (chunk) => hostFrames.push(String(chunk)));
     const broker = {
-      call: vi.fn(async () => ({ protocol: 'cindy-script/1', granted: ['jira.read'], methods: [] })),
+      call: vi.fn(async () => ({ protocol: 'aibert-script/1', granted: ['jira.read'], methods: [] })),
     };
     const runner = new ScriptScheduleRunner({ broker, logger: {} });
     const resultPromise = runner.fire(schedule(), {

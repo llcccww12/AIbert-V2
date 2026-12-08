@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.summary        = 'On-device ONNX inference for the AIbert voice input speaker filter.'
   s.description    = 'Expo module that runs the speaker filter VAD and voiceprint models with ONNX Runtime.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
-  s.author         = 'Cindy'
+  s.author         = 'AIbert'
   s.homepage       = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms      = {
     :ios => '16.4'

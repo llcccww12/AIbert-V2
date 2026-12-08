@@ -122,17 +122,17 @@ export function useProportionalWidth(maxWidth?: number, opts: UseProportionalWid
       // layout pass on every BrowserWindow resize frame.
       const el = containerRef.current;
       if (el) {
-        el.style.setProperty('--cindy-message-width', `${widths.messageWidth}px`);
+        el.style.setProperty('--aibert-message-width', `${widths.messageWidth}px`);
         // Keep spacing between short table columns tied to their contents on large panes.
         el.style.setProperty(
-          '--cindy-markdown-table-width',
+          '--aibert-markdown-table-width',
           containerWidth >= SHORT_TABLE_FIT_PANE_WIDTH || widths.widerThanStandard
             ? 'fit-content' : '100%',
         );
-        el.style.setProperty('--cindy-input-width', `${nextInput}px`);
-        el.style.setProperty('--cindy-input-pad', `${widths.inputPad}px`);
+        el.style.setProperty('--aibert-input-width', `${nextInput}px`);
+        el.style.setProperty('--aibert-input-pad', `${widths.inputPad}px`);
         el.style.setProperty(
-          '--cindy-input-half-width',
+          '--aibert-input-half-width',
           `${Math.max(0, (nextInput - 16) * 0.5)}px`,
         );
       }
@@ -170,10 +170,10 @@ export function useProportionalWidth(maxWidth?: number, opts: UseProportionalWid
 
   return {
     containerRef,
-    messageWidth: 'var(--cindy-message-width)',
-    inputWidth: 'var(--cindy-input-width)',
-    inputPad: 'var(--cindy-input-pad)',
-    inputHalfWidth: 'var(--cindy-input-half-width)',
+    messageWidth: 'var(--aibert-message-width)',
+    inputWidth: 'var(--aibert-input-width)',
+    inputPad: 'var(--aibert-input-pad)',
+    inputHalfWidth: 'var(--aibert-input-half-width)',
     isCompact: responsiveState.isCompact,
     inputWidthBand: responsiveState.inputWidthBand,
     getMessageWidth,

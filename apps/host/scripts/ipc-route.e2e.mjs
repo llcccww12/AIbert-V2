@@ -106,12 +106,12 @@ try {
     .then(async response => ({ status: response.status, body: await response.json() }));
 
   // The production assembly offers exactly the registry the window was built with.
-  assert.deepEqual(await post(HOST_IPC_MANIFEST_PATH, { 'x-cindy-host-instance': endpoint.instanceId }), { status: 200, body: {
+  assert.deepEqual(await post(HOST_IPC_MANIFEST_PATH, { 'x-aibert-host-instance': endpoint.instanceId }), { status: 200, body: {
     protocol: HOST_IPC_PROTOCOL, instanceId: endpoint.instanceId,
     entries: HOST_IPC_ENTRIES.map(entry => ({ channel: entry.channel, fingerprint: hostIpcFingerprint(entry) })),
   } });
   assert.deepEqual(await post(HOST_IPC_MANIFEST_PATH), { status: 428, body: { error: 'host_instance_required' } });
-  assert.deepEqual(await post(HOST_IPC_MANIFEST_PATH, { 'x-cindy-host-instance': 'host-old' }),
+  assert.deepEqual(await post(HOST_IPC_MANIFEST_PATH, { 'x-aibert-host-instance': 'host-old' }),
     { status: 409, body: { error: 'host_instance_changed' } });
 
   // The window proxy over real HTTP: negotiates once, encodes the channel into
@@ -119,7 +119,7 @@ try {
   const sent = [];
   const logs = [];
   const recording = (url, init) => {
-    sent.push({ path: new URL(url).pathname, instance: init.headers['x-cindy-host-instance'] });
+    sent.push({ path: new URL(url).pathname, instance: init.headers['x-aibert-host-instance'] });
     return fetch(url, init);
   };
   const pinnedProxy = createHostIpcProxy({ baseUrl: endpoint.baseUrl, token, instanceId: endpoint.instanceId, fetch: recording,

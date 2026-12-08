@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.summary        = 'Foreground screenshot events for AIbert mobile.'
   s.description    = 'Expo module that forwards the iOS screenshot notification to AIbert mobile.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
-  s.author         = 'Cindy'
+  s.author         = 'AIbert'
   s.homepage       = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms      = {
     :ios => '16.4'

@@ -19528,7 +19528,7 @@
         "script": "Nur Skript"
       },
       "script": {
-        "protocolSummary": "stdout muss pro Zeile ein vollständiges cindy-script/1-JSON-Objekt ausgeben (JSONL); type muss call oder complete sein. Schreibe normale Logs nach stderr und schließe immer mit einem complete-Frame ab.",
+        "protocolSummary": "stdout muss pro Zeile ein vollständiges aibert-script/1-JSON-Objekt ausgeben (JSONL); type muss call oder complete sein. Schreibe normale Logs nach stderr und schließe immer mit einem complete-Frame ab.",
         "protocolCapabilities": "Wenn das Skript freigegebene Funktionen nutzt, muss es auch die start- und call_result-JSONL-Frames des Hosts aus stdin lesen und dann auf jedes Aufrufergebnis warten, bevor es fortfährt oder complete ausgibt.",
         "protocolExample": "Minimales Python-Beispiel ohne Funktionen ansehen",
         "command": "Skriptbefehl",
@@ -19608,7 +19608,7 @@
         "enable": "Aktivieren",
         "tooltip": "Führt dieses Skript aus, wenn die Aufgabe ausgelöst wird: Exit-Code 0 setzt den Durchlauf fort; Exit-Code 2 überspringt ihn (kein Agent wird gestartet, keine Token werden verbraucht); Skriptfehler oder Zeitüberschreitungen blockieren die Ausführung und werden als Fehler erfasst. Das Skript läuft im Arbeitsverzeichnis der Aufgabe; verwende unter Windows einen expliziten Interpreter (z. B. node check.mjs).",
         "infoAria": "Regeln für Vorabprüfungen anzeigen",
-        "protocol": "So schreibst du es: Exit-Code 0 = Aufgabe in diesem Durchlauf ausführen, Exit-Code 2 = diesen Durchlauf überspringen (keine Nutzungskosten); andere Exit-Codes, Fehler oder Zeitüberschreitungen blockieren die Ausführung. Gib nach einer vollständig erfolgreichen Prüfung, auch beim regulären Überspringen mangels Arbeit, CINDY_PRECHECK_OK in einer eigenen stdout-Zeile vor exit 0 oder 2 aus. Dies löscht nur frühere Warnungen der Vorabprüfung, keine Ausführungsfehler. Gib es nicht während einer Wartezeit wegen Ratenbegrenzung oder bei unvollständigen Prüfungen aus.",
+        "protocol": "So schreibst du es: Exit-Code 0 = Aufgabe in diesem Durchlauf ausführen, Exit-Code 2 = diesen Durchlauf überspringen (keine Nutzungskosten); andere Exit-Codes, Fehler oder Zeitüberschreitungen blockieren die Ausführung. Gib nach einer vollständig erfolgreichen Prüfung, auch beim regulären Überspringen mangels Arbeit, AIBERT_PRECHECK_OK in einer eigenen stdout-Zeile vor exit 0 oder 2 aus. Dies löscht nur frühere Warnungen der Vorabprüfung, keine Ausführungsfehler. Gib es nicht während einer Wartezeit wegen Ratenbegrenzung oder bei unvollständigen Prüfungen aus.",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "Testen",
         "testing": "Wird getestet…",

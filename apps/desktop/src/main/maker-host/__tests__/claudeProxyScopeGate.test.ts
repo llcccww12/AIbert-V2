@@ -448,9 +448,9 @@ describe('cc routingTransform — owner boundary 不得把占位 key fail-open �
       createModelRoutingTransform()(
         { model: 'grok-4.6' },
         ctxWith({
-          'x-cindy-pi-session-id': 'sess-pi',
-          'x-cindy-pi-session-token': 'session-secret',
-          'x-cindy-pi-provider-id': 'xai',
+          'x-aibert-pi-session-id': 'sess-pi',
+          'x-aibert-pi-session-token': 'session-secret',
+          'x-aibert-pi-provider-id': 'xai',
           'x-api-key': PLACEHOLDER,
         }),
       ),
@@ -584,9 +584,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
         headers: {
           'content-type': 'application/json',
           authorization: `Bearer ${placeholder}`,
-          'x-cindy-pi-session-id': 'sess-pi',
-          'x-cindy-pi-session-token': 'session-secret',
-          'x-cindy-pi-provider-id': 'anthropic',
+          'x-aibert-pi-session-id': 'sess-pi',
+          'x-aibert-pi-session-token': 'session-secret',
+          'x-aibert-pi-provider-id': 'anthropic',
         },
         body: JSON.stringify({ model: 'claude-opus-5', messages: [{ role: 'user', content: 'ping' }], max_tokens: 16 }),
         signal: AbortSignal.timeout(5_000),
@@ -610,9 +610,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = createModelRoutingTransform()(
       { model: 'claude-opus-5' },
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'session-secret',
-        'x-cindy-pi-provider-id': 'anthropic',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'session-secret',
+        'x-aibert-pi-provider-id': 'anthropic',
         'x-api-key': 'cindy-pi-provider-auth-placeholder',
       }),
     );
@@ -634,9 +634,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
       const decision = createModelRoutingTransform()(
         { model: 'claude-opus-5' },
         ctxWith({
-          'x-cindy-pi-session-id': 'sess-pi',
-          'x-cindy-pi-session-token': 'session-secret',
-          'x-cindy-pi-provider-id': 'anthropic',
+          'x-aibert-pi-session-id': 'sess-pi',
+          'x-aibert-pi-session-token': 'session-secret',
+          'x-aibert-pi-provider-id': 'anthropic',
           authorization: 'Bearer sk-ant-oat01',
         }),
       );
@@ -658,8 +658,8 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
       const decision = createModelRoutingTransform()(
         { model: 'gateway-model' },
         ctxWith({
-          'x-cindy-pi-session-id': 'sess-pi',
-          'x-cindy-pi-session-token': 'gateway-session-secret',
+          'x-aibert-pi-session-id': 'sess-pi',
+          'x-aibert-pi-session-token': 'gateway-session-secret',
           ...(url.includes('/v1beta/')
             ? { 'x-goog-api-key': 'cindy-pi-provider-auth-placeholder' }
             : {}),
@@ -670,9 +670,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
         headerOverride,
         headerDelete: [
           ...(url.includes('/v1beta/') ? ['x-goog-api-key'] : []),
-          'x-cindy-pi-session-id',
-          'x-cindy-pi-session-token',
-          'x-cindy-pi-provider-id',
+          'x-aibert-pi-session-id',
+          'x-aibert-pi-session-token',
+          'x-aibert-pi-provider-id',
         ],
       });
     },
@@ -685,8 +685,8 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = createModelRoutingTransform()(
       { model: 'google/gemini-3.6-flash' },
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'gateway-session-secret',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'gateway-session-secret',
         'x-goog-api-key': 'stale-gateway-key',
       }, '/v1beta/models/google/gemini-3.6-flash:streamGenerateContent'),
     );
@@ -694,9 +694,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     await expect(Promise.resolve(decision)).resolves.toEqual({
       headerDelete: [
         'x-goog-api-key',
-        'x-cindy-pi-session-id',
-        'x-cindy-pi-session-token',
-        'x-cindy-pi-provider-id',
+        'x-aibert-pi-session-id',
+        'x-aibert-pi-session-token',
+        'x-aibert-pi-provider-id',
       ],
     });
   });
@@ -713,17 +713,17 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = createModelRoutingTransform()(
       { model: 'moonshotai/kimi-k3' },
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'gateway-subagent-secret',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'gateway-subagent-secret',
       }, '/v1/chat/completions'),
     );
 
     await expect(Promise.resolve(decision)).resolves.toEqual({
       headerOverride: { authorization: 'Bearer sk-gw' },
       headerDelete: [
-        'x-cindy-pi-session-id',
-        'x-cindy-pi-session-token',
-        'x-cindy-pi-provider-id',
+        'x-aibert-pi-session-id',
+        'x-aibert-pi-session-token',
+        'x-aibert-pi-provider-id',
       ],
     });
   });
@@ -742,9 +742,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = createModelRoutingTransform()(
       { model: 'claude-fable-5' },
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'anthropic-subagent-secret',
-        'x-cindy-pi-provider-id': 'anthropic',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'anthropic-subagent-secret',
+        'x-aibert-pi-provider-id': 'anthropic',
         'x-api-key': 'cindy-pi-provider-auth-placeholder',
       }),
     );
@@ -761,9 +761,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = await createModelRoutingTransform()(
       undefined,
       ctxWith({
-          'x-cindy-pi-session-id': 'sess-pi',
-          'x-cindy-pi-session-token': 'session-secret',
-          'x-cindy-pi-provider-id': providerId,
+          'x-aibert-pi-session-id': 'sess-pi',
+          'x-aibert-pi-session-token': 'session-secret',
+          'x-aibert-pi-provider-id': providerId,
       }, url),
     );
 
@@ -783,9 +783,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const allowed = await createModelRoutingTransform()(
       undefined,
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'xai-subagent-secret',
-        'x-cindy-pi-provider-id': 'xai',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'xai-subagent-secret',
+        'x-aibert-pi-provider-id': 'xai',
       }, '/v1/responses'),
     );
     expect(allowed).toEqual({ localHandler: expect.any(Function) });
@@ -793,9 +793,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const rejected = await createModelRoutingTransform()(
       undefined,
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'xai-subagent-secret',
-        'x-cindy-pi-provider-id': 'openai',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'xai-subagent-secret',
+        'x-aibert-pi-provider-id': 'openai',
       }, '/codex/responses'),
     );
     const response = {
@@ -818,9 +818,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = await createModelRoutingTransform()(
       undefined,
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'session-secret',
-        'x-cindy-pi-provider-id': providerId,
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'session-secret',
+        'x-aibert-pi-provider-id': providerId,
       }, url),
     );
 
@@ -838,9 +838,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
       const decision = await createModelRoutingTransform()(
         undefined,
         ctxWith({
-          'x-cindy-pi-session-id': 'sess-pi',
-          'x-cindy-pi-session-token': 'session-secret',
-          'x-cindy-pi-provider-id': staleHeader,
+          'x-aibert-pi-session-id': 'sess-pi',
+          'x-aibert-pi-session-token': 'session-secret',
+          'x-aibert-pi-provider-id': staleHeader,
         }, url),
       );
       const response = {
@@ -863,9 +863,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = await createModelRoutingTransform()(
       undefined,
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'session-secret',
-        'x-cindy-pi-provider-id': 'openai',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'session-secret',
+        'x-aibert-pi-provider-id': 'openai',
       }, '/codex/responses'),
     );
     const response = {
@@ -887,9 +887,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = await createModelRoutingTransform()(
       undefined,
       ctxWith({
-          'x-cindy-pi-session-id': 'sess-pi',
-          'x-cindy-pi-session-token': 'session-secret',
-          'x-cindy-pi-provider-id': 'openai',
+          'x-aibert-pi-session-id': 'sess-pi',
+          'x-aibert-pi-session-token': 'session-secret',
+          'x-aibert-pi-provider-id': 'openai',
       }, '/codex/responses'),
     );
     const response = {
@@ -911,8 +911,8 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = await createModelRoutingTransform()(
       undefined,
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'session-secret',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'session-secret',
       }, '/codex/responses'),
     );
     const response = {
@@ -937,9 +937,9 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = createModelRoutingTransform()(
       { model: 'chatgpt/gpt-5.6-sol' },
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'session-secret',
-        'x-cindy-pi-provider-id': 'anthropic',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'session-secret',
+        'x-aibert-pi-provider-id': 'anthropic',
         'x-api-key': 'cindy-pi-provider-auth-placeholder',
       }),
     );
@@ -952,8 +952,8 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = await createModelRoutingTransform()(
       { model: 'claude-opus-5' },
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'wrong-secret',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'wrong-secret',
       }),
     );
     expect(decision).toEqual({ localHandler: expect.any(Function) });
@@ -975,8 +975,8 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
     const decision = await Promise.resolve(createModelRoutingTransform()(
       { model: 'grok-4.6' },
       ctxWith({
-        'x-cindy-pi-session-id': 'sess-pi',
-        'x-cindy-pi-session-token': 'session-secret',
+        'x-aibert-pi-session-id': 'sess-pi',
+        'x-aibert-pi-session-token': 'session-secret',
         'x-api-key': 'cindy-pi-provider-auth-placeholder',
       }),
     ));
@@ -992,16 +992,16 @@ describe('pi routingTransform — xdt session header selects the Pi provider rou
   it('never forwards an orphaned internal Pi token header', async () => {
     const decision = await Promise.resolve(createModelRoutingTransform()(
       { model: 'claude-opus-5' },
-      ctxWith({ 'x-cindy-pi-session-token': 'orphaned-secret' }),
+      ctxWith({ 'x-aibert-pi-session-token': 'orphaned-secret' }),
     ));
     expect(decision).toMatchObject({
       headerDelete: [
-        'x-cindy-pi-session-id',
-        'x-cindy-pi-session-token',
-        'x-cindy-pi-provider-id',
+        'x-aibert-pi-session-id',
+        'x-aibert-pi-session-token',
+        'x-aibert-pi-provider-id',
       ],
     });
-    expect(decision?.headerOverride).not.toHaveProperty('x-cindy-pi-session-token');
+    expect(decision?.headerOverride).not.toHaveProperty('x-aibert-pi-session-token');
   });
 });
 
@@ -1044,7 +1044,7 @@ it.each([
       token = next;
       const response = await fetch(`${proxy.url}${requestPath}`, { method: 'POST', headers: {
         'content-type': 'application/json', authorization: 'Bearer placeholder',
-        'x-cindy-pi-session-id': 'sess-pi', 'x-cindy-pi-session-token': 'session-secret', 'x-cindy-pi-provider-id': id,
+        'x-aibert-pi-session-id': 'sess-pi', 'x-aibert-pi-session-token': 'session-secret', 'x-aibert-pi-provider-id': id,
       }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
       expect(response.status).toBe(200); await response.text();
     }

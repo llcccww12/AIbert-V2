@@ -83,8 +83,8 @@ export const PACKAGED_APP_NAME = 'Cindy';
  * PACKAGED_APP_NAME 保留为正式版共同基线值,供未传 region 的 legacy 脚本使用。
  */
 export const PACKAGED_APP_NAME_BY_REGION = Object.freeze({
-  cn: 'Cindy',
-  global: 'Cindy',
+  cn: 'AIbert',
+  global: 'AIbert',
   dev: 'AIbertDev',
 });
 

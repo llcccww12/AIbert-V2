@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version = '1.0.0'
   s.summary = 'In-memory plugin OAuth loopback receiver'
   s.description = 'Receives one phone-controlled OAuth callback without token exchange or persistence.'
-  s.author = 'Cindy'
+  s.author = 'AIbert'
   s.license = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
   s.homepage = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms = { :ios => '16.4' }

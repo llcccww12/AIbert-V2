@@ -19440,7 +19440,7 @@
         "script": "唯行指令碼"
       },
       "script": {
-        "protocolSummary": "stdout 須逐行輸出 cindy-script/1 之完整 JSON 物件（JSONL）；type 唯 call 或 complete。常日誌請寫入 stderr，且指令碼終須輸出一 complete 幀。",
+        "protocolSummary": "stdout 須逐行輸出 aibert-script/1 之完整 JSON 物件（JSONL）；type 唯 call 或 complete。常日誌請寫入 stderr，且指令碼終須輸出一 complete 幀。",
         "protocolCapabilities": "若需呼已授之能，指令碼尚須逐行讀 stdin 中 host 所遣之 start 與 call_result JSONL 幀，候其呼叫結果至，方可續行或輸出 complete。",
         "protocolExample": "觀不呼能之最簡 Python 範例",
         "command": "指令碼之令",
@@ -19520,7 +19520,7 @@
         "enable": "啟",
         "tooltip": "差事觸發時先行此指令碼：退出碼 0 則本輪放行；退出碼 2 則本輪略過（不啟 Agent、不耗 token）；指令碼報錯或逾時，則阻其行並錄為未成。指令碼於差事之工作目錄下行；Windows 上請明書直譯器（如 node check.mjs）。",
         "infoAria": "觀預檢之規",
-        "protocol": "指令碼寫法：終時退出碼 0 = 本輪行差事，退出碼 2 = 本輪略過（不耗用量）；他碼、報錯或逾時則阻其行。檢查全然成功之後（含常態之無事可為），於 exit 0/2 之前，向 stdout 單出一行 CINDY_PRECHECK_OK；此僅消前此之檢查警示，不消行事之敗。限流退避或檢查未全時，勿輸出之。",
+        "protocol": "指令碼寫法：終時退出碼 0 = 本輪行差事，退出碼 2 = 本輪略過（不耗用量）；他碼、報錯或逾時則阻其行。檢查全然成功之後（含常態之無事可為），於 exit 0/2 之前，向 stdout 單出一行 AIBERT_PRECHECK_OK；此僅消前此之檢查警示，不消行事之敗。限流退避或檢查未全時，勿輸出之。",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "試",
         "testing": "方試…",

@@ -79,7 +79,7 @@ export function createHostClient(config: HostDelegationConfig): HostClient {
         headers: {
           'content-type': 'application/json',
           authorization: `Bearer ${config.token}`,
-          ...(config.instanceId ? { 'x-cindy-host-instance': config.instanceId } : {}),
+          ...(config.instanceId ? { 'x-aibert-host-instance': config.instanceId } : {}),
         },
         body: JSON.stringify(body ?? null),
       });
@@ -369,7 +369,7 @@ export function startHostEventBridge(input: HostEventBridgeInput): (() => void) 
     confirmations: true,
     open: (query, signal) => fetch(`${input.baseUrl}/events${query}`, {
       headers: { authorization: `Bearer ${input.token}`,
-        ...(input.instanceId ? { 'x-cindy-host-instance': input.instanceId } : {}) }, signal, redirect: 'error',
+        ...(input.instanceId ? { 'x-aibert-host-instance': input.instanceId } : {}) }, signal, redirect: 'error',
     }),
     onState: state => input.onConnectionState?.(state),
     beforeEvents: input.beforeEvents,

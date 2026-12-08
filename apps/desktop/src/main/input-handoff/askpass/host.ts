@@ -17,8 +17,8 @@ import { createSystemProcessProbe, verifyAskpassChain, verifyAskpassRecoveryChai
  */
 
 export const INPUT_HANDOFF_ROUTE_ENV = 'CINDY_INPUT_HANDOFF_ROUTE';
-const ROUTE_HEADER = 'x-cindy-route';
-const PID_HEADER = 'x-cindy-pid';
+const ROUTE_HEADER = 'x-aibert-route';
+const PID_HEADER = 'x-aibert-pid';
 const PROMPT_MAX_BYTES = 4096;
 
 export interface AuthRecoveryRequest {

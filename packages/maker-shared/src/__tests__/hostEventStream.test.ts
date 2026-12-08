@@ -16,7 +16,7 @@ function harness(confirmations = false) {
   const streams: ReadableStreamDefaultController<Uint8Array>[] = [];
   const open = vi.fn(async (_query: string, _signal: AbortSignal) => new Response(new ReadableStream<Uint8Array>({
     start(controller) { streams.push(controller); },
-  }), { headers: { 'x-cindy-event-protocol': '2' } }));
+  }), { headers: { 'x-aibert-event-protocol': '2' } }));
   const client = startHostEventStream({ confirmations, open, onEvent: e => events.push(e), onState: s => states.push(s) });
   stop = client.stop;
   const frame = (data: object) => streams.at(-1)!.enqueue(encode.encode(`data: ${JSON.stringify(data)}\n\n`));

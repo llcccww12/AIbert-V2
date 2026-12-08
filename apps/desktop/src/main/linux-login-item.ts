@@ -35,7 +35,7 @@ export interface LinuxLoginItemDependencies {
 }
 
 /** Marks entries Cindy wrote, so it never edits or deletes someone else's file. */
-const MARKER = 'X-Cindy-Login-Item=true';
+const MARKER = 'X-AIbert-Login-Item=true';
 /** Control characters cannot be represented in a desktop entry value. `%`
  * would need `%%`, which GLib does not unescape when it checks that the
  * program exists, so GNOME refuses the entry; register-desktop.sh rejects

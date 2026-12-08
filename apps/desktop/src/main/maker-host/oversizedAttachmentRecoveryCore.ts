@@ -167,7 +167,7 @@ function createRequestSizeController(
     route: (ctx, body) => {
       const modelId = typeof body === 'object' && body !== null && typeof (body as { model?: unknown }).model === 'string'
         ? (body as { model: string }).model : undefined;
-      const providerId = resolveProvider ? resolveProvider(ctx.headers, modelId ?? '') ?? undefined : ctx.headers['x-cindy-pi-provider-id'];
+      const providerId = resolveProvider ? resolveProvider(ctx.headers, modelId ?? '') ?? undefined : ctx.headers['x-aibert-pi-provider-id'];
       const sessionId = resolveSession(ctx.headers) ?? '';
       const prefix = `${sessionId}|${providerId ?? ''}|${ctx.url}|${modelId ?? ''}|`;
       const denied = new Set<string>();

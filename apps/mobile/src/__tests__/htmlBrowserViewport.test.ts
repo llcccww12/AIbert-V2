@@ -61,7 +61,7 @@ describe('page-local viewport contract', () => {
     const listener = vi.fn();
     window.addEventListener('cindyviewportchange', listener, { once: true });
     run();
-    expect(document.documentElement.style.getPropertyValue('--cindy-available-height')).toBe('658px');
+    expect(document.documentElement.style.getPropertyValue('--aibert-available-height')).toBe('658px');
     const value = (window as any).cindyViewport;
     expect(Object.isFrozen(value)).toBe(true);
     expect(Object.isFrozen(value.insets)).toBe(true);
@@ -73,7 +73,7 @@ describe('page-local viewport contract', () => {
     vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { scale: 0.5 }));
     run();
     expect((window as any).cindyViewport.availableHeight).toBe(1316);
-    expect(document.documentElement.style.getPropertyValue('--cindy-inset-top')).toBe('244px');
+    expect(document.documentElement.style.getPropertyValue('--aibert-inset-top')).toBe('244px');
   });
   it('replaces listeners on native updates and reads current zoom when the page resizes', () => {
     const viewport = Object.assign(new EventTarget(), { scale: 1 });

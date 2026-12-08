@@ -327,7 +327,7 @@ test('an expired browser pairing keeps the page and can reconnect after pairing 
           type: 'host_stream', phase, runtime: 'restarted', seq: 0, reason: 'initial',
         }) + '\n\n'));
       }
-    } }), { headers: { 'x-cindy-event-protocol': '2' } });
+    } }), { headers: { 'x-aibert-event-protocol': '2' } });
   });
   t.after(b.close);
   const states = [];

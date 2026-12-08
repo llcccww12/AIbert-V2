@@ -180,9 +180,9 @@ export function bootstrap(config: PageConfig) {
           revision,
         });
       });
-      revision = response.headers.get("x-cindy-revision") ?? undefined;
+      revision = response.headers.get("x-aibert-revision") ?? undefined;
       parts.push(await response.arrayBuffer());
-      const next = response.headers.get("x-cindy-next-offset");
+      const next = response.headers.get("x-aibert-next-offset");
       if (next && Number(next) <= (offset ?? 0))
         throw new Error("PLUGIN_RESPONSE_INVALID");
       offset = next ? Number(next) : undefined;
@@ -270,12 +270,12 @@ export function bootstrap(config: PageConfig) {
               headers: {
                 "content-type": message.result.mime,
                 ...(message.result.revision
-                  ? { "x-cindy-revision": message.result.revision }
+                  ? { "x-aibert-revision": message.result.revision }
                   : {}),
                 ...(message.result.nextOffset === undefined
                   ? {}
                   : {
-                      "x-cindy-next-offset": String(message.result.nextOffset),
+                      "x-aibert-next-offset": String(message.result.nextOffset),
                     }),
               },
             },

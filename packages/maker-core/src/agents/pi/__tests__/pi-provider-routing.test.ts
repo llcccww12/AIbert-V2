@@ -388,7 +388,7 @@ describe("Pi provider-aware model routing", () => {
       logger: noopLogger, resolvePiAgentHome: () => agentHome, registerPiProxySession: register,
       resolvePiNativeProviders: async () => ({ providers: [{ id: 'openai-codex', sourceProviderId: 'openai',
         name: 'OpenAI', baseUrl: 'http://127.0.0.1:9', api: 'openai-codex-responses' as const,
-        headers: { 'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID', 'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN' },
+        headers: { 'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID', 'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN' },
         models: [{ id: 'chatgpt/gpt-6-astra' }] }], env: {} }),
     });
     const handle = await agent.startSession({ sessionId: 'selected-profile', workingDir: cwd,
@@ -1021,9 +1021,9 @@ describe("Pi provider-aware model routing", () => {
             baseUrl: "http://127.0.0.1:9988",
             inheritModels: true,
             headers: {
-              "x-cindy-pi-session-id": "$CINDY_PI_SESSION_ID",
-              "x-cindy-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
-              "x-cindy-pi-provider-id": "anthropic",
+              "x-aibert-pi-session-id": "$CINDY_PI_SESSION_ID",
+              "x-aibert-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
+              "x-aibert-pi-provider-id": "anthropic",
             },
             models: [{ id: "claude-opus-5", wireId: "claude-opus-5" }],
           },
@@ -1035,9 +1035,9 @@ describe("Pi provider-aware model routing", () => {
             inheritModels: true,
             apiKeyEnvVar: "CINDY_PI_OPENAI_PROXY_KEY",
             headers: {
-              "x-cindy-pi-session-id": "$CINDY_PI_SESSION_ID",
-              "x-cindy-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
-              "x-cindy-pi-provider-id": "openai",
+              "x-aibert-pi-session-id": "$CINDY_PI_SESSION_ID",
+              "x-aibert-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
+              "x-aibert-pi-provider-id": "openai",
             },
             models: [
               {
@@ -1069,9 +1069,9 @@ describe("Pi provider-aware model routing", () => {
             baseUrl: "http://127.0.0.1:9988/v1",
             inheritModels: true,
             headers: {
-              "x-cindy-pi-session-id": "$CINDY_PI_SESSION_ID",
-              "x-cindy-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
-              "x-cindy-pi-provider-id": "xai",
+              "x-aibert-pi-session-id": "$CINDY_PI_SESSION_ID",
+              "x-aibert-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
+              "x-aibert-pi-provider-id": "xai",
             },
             models: [
               { id: "xai/grok-4.5", wireId: "grok-4.5" },
@@ -1713,8 +1713,8 @@ describe("Pi provider-aware model routing", () => {
             api: "anthropic-messages",
             apiKeyEnvVar: "CINDY_PI_XAI_PROXY_API_KEY",
             headers: {
-              "x-cindy-pi-session-id": "$CINDY_PI_SESSION_ID",
-              "x-cindy-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
+              "x-aibert-pi-session-id": "$CINDY_PI_SESSION_ID",
+              "x-aibert-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
             },
             modelIdAliases: {
               "grok-4.6": "xai/grok-4.6",
@@ -8536,8 +8536,8 @@ describe("Pi provider-aware model routing", () => {
             api: "anthropic-messages",
             apiKeyEnvVar: "CINDY_PI_XAI_PROXY_API_KEY",
             headers: {
-              "x-cindy-pi-session-id": "$CINDY_PI_SESSION_ID",
-              "x-cindy-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
+              "x-aibert-pi-session-id": "$CINDY_PI_SESSION_ID",
+              "x-aibert-pi-session-token": "$CINDY_PI_SESSION_TOKEN",
             },
             models: [{ id: "xai/grok-4.6" }],
             modelIdAliases: {
@@ -9366,9 +9366,9 @@ describe("Pi provider-aware model routing", () => {
       providers: ["openai", "account-b"].map(sourceProviderId => ({
         id: `native-${sourceProviderId}`, sourceProviderId, name: sourceProviderId,
         baseUrl: "http://127.0.0.1:9", api: "openai-codex-responses" as const,
-        headers: { "x-cindy-pi-provider-id": sourceProviderId,
-          "x-cindy-pi-session-id": "$CINDY_PI_SESSION_ID",
-          "x-cindy-pi-session-token": "$CINDY_PI_SESSION_TOKEN" },
+        headers: { "x-aibert-pi-provider-id": sourceProviderId,
+          "x-aibert-pi-session-id": "$CINDY_PI_SESSION_ID",
+          "x-aibert-pi-session-token": "$CINDY_PI_SESSION_TOKEN" },
         models: [{ id: model, wireId: "gpt-5.6-luna", contextWindow: 200000, reasoning: false }],
       })), env: {},
     }), [{ id: model, displayName: "Luna", contextWindow: 200000, efforts: [], defaultEffort: null }]);
@@ -9379,8 +9379,8 @@ describe("Pi provider-aware model routing", () => {
     const handle = await new PiAgent(deps).startSession({ sessionId: "native-accounts", workingDir: cwd,
       model, providerId: "openai", effort: "low" });
     const config = JSON.parse(readFileSync(path.join(captured.env.PI_CODING_AGENT_DIR!, "models.json"), "utf8"));
-    expect(config.providers["native-openai"].headers["x-cindy-pi-provider-id"]).toBe("openai");
-    expect(config.providers["native-account-b"].headers["x-cindy-pi-provider-id"]).toBe("account-b");
+    expect(config.providers["native-openai"].headers["x-aibert-pi-provider-id"]).toBe("openai");
+    expect(config.providers["native-account-b"].headers["x-aibert-pi-provider-id"]).toBe("account-b");
     expect(JSON.parse(captured.env.CINDY_PI_NATIVE_PROVIDER_ADAPTERS!)).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'native-openai', cachedCodex: true }),
       expect.objectContaining({ id: 'native-account-b', cachedCodex: true }),

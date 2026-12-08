@@ -36,10 +36,10 @@ test('platform socket pins Host and owner and never replays a lost operation', a
     socket.on('unexpected-response', (_request, response) => { response.resume(); socket.terminate(); resolve(response.statusCode); });
     socket.on('error', () => {});
   });
-  assert.equal(await refused({ authorization: `Bearer ${TOKEN}`, 'x-cindy-host-instance': 'old-host' }), 403);
-  assert.equal(await refused({ cookie: 'cindy_host_web=fixture', 'x-cindy-host-instance': 'fixture-host' }), 403);
-  assert.equal(await refused({ authorization: `Bearer ${TOKEN}`, 'x-cindy-host-instance': 'fixture-host', origin: 'http://127.0.0.1' }), 403);
-  const socket = new WebSocket(url, { headers: { authorization: `Bearer ${TOKEN}`, 'x-cindy-host-instance': 'fixture-host' } });
+  assert.equal(await refused({ authorization: `Bearer ${TOKEN}`, 'x-aibert-host-instance': 'old-host' }), 403);
+  assert.equal(await refused({ cookie: 'cindy_host_web=fixture', 'x-aibert-host-instance': 'fixture-host' }), 403);
+  assert.equal(await refused({ authorization: `Bearer ${TOKEN}`, 'x-aibert-host-instance': 'fixture-host', origin: 'http://127.0.0.1' }), 403);
+  const socket = new WebSocket(url, { headers: { authorization: `Bearer ${TOKEN}`, 'x-aibert-host-instance': 'fixture-host' } });
   let dispatched = 0, finish, received;
   let seen = new Promise(resolve => { received = resolve; });
   const rpc = createHostPlatformRpc(socket, { assertCurrent() {}, execute: async operation => {
@@ -205,13 +205,13 @@ test('a pinned client can inspect its Host but cannot write to or subscribe to a
   const request = await withServer(t, { instanceId: 'current',
     probe: () => ({ pid: 42, runtime: { state: 'ready' }, remote: { status: 'online' } }),
     input: { enqueue: () => { writes++; return {}; } } });
-  const headers = { authorization: `Bearer ${TOKEN}`, 'x-cindy-host-instance': 'current' };
+  const headers = { authorization: `Bearer ${TOKEN}`, 'x-aibert-host-instance': 'current' };
   const current = await request('/control/attachment', { method: 'POST', headers });
   assert.deepEqual(current.body, { protocol: 1, instanceId: 'current', pid: 42, ready: true, remoteReady: true, clientHandoffReady: false });
   assert.equal((await request('/control/attachment', { method: 'POST' })).status, 401);
   for (const pathname of ['/api/input/enqueue', '/events']) {
     const response = await request(pathname, { method: pathname === '/events' ? 'GET' : 'POST',
-      headers: { ...headers, 'x-cindy-host-instance': 'previous' }, body: '{}' });
+      headers: { ...headers, 'x-aibert-host-instance': 'previous' }, body: '{}' });
     assert.equal(response.status, 409);
     assert.equal(response.body.error, 'host_instance_changed');
   }
@@ -618,7 +618,7 @@ test('task plugin settings require the pinned desktop client and obey the profil
   });
   const invoke = (headers, settings) => request('/api/runtime-plugins',
     { method: 'POST', headers, body: JSON.stringify({ sessionId: 'task', value: settings }) });
-  const trusted = { authorization: `Bearer ${TOKEN}`, 'x-cindy-host-instance': 'live' };
+  const trusted = { authorization: `Bearer ${TOKEN}`, 'x-aibert-host-instance': 'live' };
   assert.equal((await invoke({ cookie })).status, 403);
   assert.equal((await invoke({ authorization: trusted.authorization })).status, 403);
   assert.equal((await invoke(trusted)).status, 200);

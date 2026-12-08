@@ -19723,7 +19723,7 @@
         "script": "Apenas script"
       },
       "script": {
-        "protocolSummary": "stdout tem de emitir um objeto JSON cindy-script/1 completo por linha (JSONL); type tem de ser call ou complete. Escreva os registos normais em stderr e termine sempre com uma frame complete.",
+        "protocolSummary": "stdout tem de emitir um objeto JSON aibert-script/1 completo por linha (JSONL); type tem de ser call ou complete. Escreva os registos normais em stderr e termine sempre com uma frame complete.",
         "protocolCapabilities": "Ao utilizar capacidades concedidas, o script também tem de ler as frames JSONL start e call_result do anfitrião a partir de stdin e, depois, aguardar cada resultado de chamada antes de continuar ou emitir complete.",
         "protocolExample": "Ver exemplo mínimo em Python sem capacidades",
         "command": "Comando do script",
@@ -19803,7 +19803,7 @@
         "enable": "Ativar",
         "tooltip": "Executa este script quando a tarefa é acionada: o código de saída 0 permite continuar a ronda; o código de saída 2 ignora esta ronda (sem iniciar um Agent nem utilizar tokens); erros do script ou tempos limite bloqueiam a execução e registam uma falha. O script é executado no diretório de trabalho da tarefa; no Windows, utilize um interpretador explícito (por exemplo, node check.mjs).",
         "infoAria": "Ver regras da verificação prévia",
-        "protocol": "Como escrever: código de saída 0 = executar a tarefa nesta ronda; código de saída 2 = ignorar esta ronda (sem custo de utilização); outros códigos de saída, erros ou tempos limite bloqueiam a execução. Após uma verificação completa e bem-sucedida, incluindo uma omissão normal por falta de trabalho, imprima CINDY_PRECHECK_OK numa linha própria de stdout antes de sair com 0 ou 2. Isto limpa apenas os avisos de verificações prévias anteriores, não as falhas de execução. Não o imprima durante a espera por limite de pedidos nem durante verificações incompletas.",
+        "protocol": "Como escrever: código de saída 0 = executar a tarefa nesta ronda; código de saída 2 = ignorar esta ronda (sem custo de utilização); outros códigos de saída, erros ou tempos limite bloqueiam a execução. Após uma verificação completa e bem-sucedida, incluindo uma omissão normal por falta de trabalho, imprima AIBERT_PRECHECK_OK numa linha própria de stdout antes de sair com 0 ou 2. Isto limpa apenas os avisos de verificações prévias anteriores, não as falhas de execução. Não o imprima durante a espera por limite de pedidos nem durante verificações incompletas.",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "Testar",
         "testing": "A testar…",

@@ -101,7 +101,7 @@ export default {
         const width = pane.getBoundingClientRect().width;
         const available = width - 40 - Math.min(60, Math.max(0, (width - 700) / 2));
         const expected = ratio === undefined ? Math.min(914, available) : Math.min(available, Math.max(660, available * ratio / 100));
-        return Math.abs(parseFloat(el.style.getPropertyValue('--cindy-message-width')) - expected) <= 1;
+        return Math.abs(parseFloat(el.style.getPropertyValue('--aibert-message-width')) - expected) <= 1;
       }, { index, ratio });
       const m = await measure(index);
       const available = m.pane - 40 - Math.min(60, Math.max(0, (m.pane - 700) / 2));

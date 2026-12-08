@@ -27,12 +27,11 @@ vi.hoisted(() => { vi.stubEnv('EXPO_PUBLIC_ALBERT_BRAND', '0'); });
 afterAll(() => vi.unstubAllEnvs());
 
 describe('deepLinkSchemes constants', () => {
-  it('primary scheme is cindy and legacy xdt-maker is still recognized', () => {
-    expect(DEEP_LINK_PRIMARY_SCHEME).toBe('cindy');
-    expect(DEEP_LINK_SCHEMES[0]).toBe('cindy');
-    expect(DEEP_LINK_SCHEMES).toContain('xdt-maker');
-    expect(DEEP_LINK_URL_PREFIX).toBe('cindy://');
-    expect(DEEP_LINK_URL_PREFIXES).toContain('xdt-maker://');
+  it('primary scheme is aibert', () => {
+    expect(DEEP_LINK_PRIMARY_SCHEME).toBe('aibert');
+    expect(DEEP_LINK_SCHEMES).toEqual(['aibert']);
+    expect(DEEP_LINK_URL_PREFIX).toBe('aibert://');
+    expect(DEEP_LINK_URL_PREFIXES).toEqual(['aibert://']);
   });
 
   it('regex scheme group matches every registered scheme', () => {
@@ -45,11 +44,12 @@ describe('deepLinkSchemes constants', () => {
 });
 
 describe('matchDeepLinkPrefix / isDeepLinkUrl', () => {
-  it('matches both primary and legacy prefixes', () => {
-    expect(matchDeepLinkPrefix('cindy://session/a')).toBe('cindy://');
-    expect(matchDeepLinkPrefix('xdt-maker://session/a')).toBe('xdt-maker://');
-    expect(isDeepLinkUrl('cindy://project/x')).toBe(true);
-    expect(isDeepLinkUrl('xdt-maker://project/x')).toBe(true);
+  it('matches primary prefix only', () => {
+    expect(matchDeepLinkPrefix('aibert://session/a')).toBe('aibert://');
+    expect(matchDeepLinkPrefix('cindy://session/a')).toBeNull();
+    expect(matchDeepLinkPrefix('xdt-maker://session/a')).toBeNull();
+    expect(isDeepLinkUrl('aibert://project/x')).toBe(true);
+    expect(isDeepLinkUrl('cindy://project/x')).toBe(false);
   });
 
   it('rejects other schemes, including in-process resource schemes', () => {
@@ -61,36 +61,37 @@ describe('matchDeepLinkPrefix / isDeepLinkUrl', () => {
 });
 
 describe('isDeepLinkProtocol', () => {
-  it('accepts WHATWG URL.protocol values for both schemes only', () => {
-    expect(isDeepLinkProtocol('cindy:')).toBe(true);
-    expect(isDeepLinkProtocol('xdt-maker:')).toBe(true);
+  it('accepts WHATWG URL.protocol values for the primary scheme only', () => {
+    expect(isDeepLinkProtocol('aibert:')).toBe(true);
+    expect(isDeepLinkProtocol('cindy:')).toBe(false);
+    expect(isDeepLinkProtocol('xdt-maker:')).toBe(false);
     expect(isDeepLinkProtocol('https:')).toBe(false);
-    expect(isDeepLinkProtocol('cindy')).toBe(false); // 必须带冒号
+    expect(isDeepLinkProtocol('aibert')).toBe(false); // 必须带冒号
   });
 });
 
 describe('textContainsDeepLink', () => {
-  it('detects either scheme anywhere in free text', () => {
-    expect(textContainsDeepLink('见 cindy://session/abc 这个任务')).toBe(true);
-    expect(textContainsDeepLink('老链接 xdt-maker://session/abc 仍可点')).toBe(true);
+  it('detects the primary scheme anywhere in free text', () => {
+    expect(textContainsDeepLink('见 aibert://session/abc 这个任务')).toBe(true);
+    expect(textContainsDeepLink('老链接 cindy://session/abc 不再识别')).toBe(false);
     expect(textContainsDeepLink('普通文本 https://example.com')).toBe(false);
   });
 });
 
 describe('stripDeepLinkPathPrefix / hasDeepLinkPathPrefix', () => {
-  it('slices by the actually matched prefix length (schemes differ in length)', () => {
-    expect(stripDeepLinkPathPrefix('cindy://session/abc?m=1', 'session/')).toBe('abc?m=1');
-    expect(stripDeepLinkPathPrefix('xdt-maker://session/abc?m=1', 'session/')).toBe('abc?m=1');
+  it('slices by the actually matched prefix length', () => {
+    expect(stripDeepLinkPathPrefix('aibert://session/abc?m=1', 'session/')).toBe('abc?m=1');
+    expect(stripDeepLinkPathPrefix('xdt-maker://session/abc?m=1', 'session/')).toBeNull();
   });
 
   it('returns null on path-type mismatch and empty string on empty rest', () => {
-    expect(stripDeepLinkPathPrefix('cindy://project/x', 'session/')).toBeNull();
+    expect(stripDeepLinkPathPrefix('aibert://project/x', 'session/')).toBeNull();
     expect(stripDeepLinkPathPrefix('https://x/session/a', 'session/')).toBeNull();
-    expect(stripDeepLinkPathPrefix('cindy://session/', 'session/')).toBe('');
-    expect(hasDeepLinkPathPrefix('xdt-maker://session-card/a?wake=created', 'session-card/')).toBe(
+    expect(stripDeepLinkPathPrefix('aibert://session/', 'session/')).toBe('');
+    expect(hasDeepLinkPathPrefix('aibert://session-card/a?wake=created', 'session-card/')).toBe(
       true,
     );
-    expect(hasDeepLinkPathPrefix('cindy://session/a', 'session-card/')).toBe(false);
+    expect(hasDeepLinkPathPrefix('aibert://session/a', 'session-card/')).toBe(false);
   });
 });
 
@@ -112,6 +113,6 @@ describe('isDeepLinkProviderConnectId', () => {
 
 describe('buildDeepLink', () => {
   it('always generates with the primary scheme', () => {
-    expect(buildDeepLink('session/abc')).toBe('cindy://session/abc');
+    expect(buildDeepLink('session/abc')).toBe('aibert://session/abc');
   });
 });

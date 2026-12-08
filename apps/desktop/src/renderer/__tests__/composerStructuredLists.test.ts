@@ -1765,8 +1765,8 @@ describe('composer structured list serialization', () => {
   });
 
   it('serializes browser-tab and desktop-window chips as structured non-file references', () => {
-    const tabHref = 'cindy://browser-tab/tab-1?url=https%3A%2F%2Fexample.com%2Fdocs';
-    const windowHref = 'cindy://desktop-window/11/22?app=Code.exe';
+    const tabHref = 'aibert://browser-tab/tab-1?url=https%3A%2F%2Fexample.com%2Fdocs';
+    const windowHref = 'aibert://desktop-window/11/22?app=Code.exe';
     const editor = makeEditor({
       type: 'doc',
       content: [
@@ -1814,7 +1814,7 @@ describe('composer structured list serialization', () => {
   });
 
   it('serializes Plugin business resources as opaque structured references', () => {
-    const href = 'cindy://plugin-resource/issues/search_issues/ISSUE-1';
+    const href = 'aibert://plugin-resource/issues/search_issues/ISSUE-1';
     const editor = makeEditor({
       type: 'doc',
       content: [{
@@ -1881,7 +1881,7 @@ describe('composer structured list serialization', () => {
 
   // 近况里点一条待办插进来的 chip：发出去要带稳定 Todo ID，不能被当成文件提及。
   it('serializes a teammate Todo chip as a structured reference carrying its id', () => {
-    const href = 'cindy://bot-todo/bot-1/todo-7';
+    const href = 'aibert://bot-todo/bot-1/todo-7';
     const editor = makeEditor({
       type: 'doc',
       content: [{

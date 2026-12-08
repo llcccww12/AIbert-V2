@@ -89,7 +89,7 @@ describe('hydrateQueuedAgentReferences message visibility', () => {
   }
 
   function queued(capturedText = 'Composer-captured fallback'): AgentInputQueuedMessage {
-    const href = 'cindy://session/source-session?message=target-message';
+    const href = 'aibert://session/source-session?message=target-message';
     const text = `inspect ${href}`;
     const reference = {
       kind: 'message' as const,
@@ -169,7 +169,7 @@ describe('hydrateQueuedAgentReferences message visibility', () => {
       INSERT INTO bot_runtime_snapshots (bot_id, session_id, status, prepared_at)
       VALUES ('bot-b', 'bot-b-main', 'applied', 100);
     `);
-    const href = 'cindy://bot/bot-b';
+    const href = 'aibert://bot/bot-b';
     const text = `@${href}`;
     const reference = {
       kind: 'bot' as const,

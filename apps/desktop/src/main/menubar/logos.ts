@@ -21,6 +21,7 @@ import {
   CODEX_PROMPT_GLYPHS,
   OPENAI_MARK_PATH,
 } from '../../shared/brandMarkPaths.js';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../shared/albertServerUrl.js';
 import type { MenubarFamily, MenubarHarness } from './snapshot.js';
 
 /** Sentinel the helper resolves to the built-in Cindy mark, so the long path crosses once. */
@@ -62,6 +63,7 @@ export function logoForKind(kind: ProviderLogoKind | null, fallbackName: string)
 }
 
 export function providerLogo(providerId: string, name: string, routing?: ProviderLogoRouting): string {
+  if (providerId === ALBERT_SERVER_MODEL_PROVIDER_ID) return MENUBAR_CINDY_LOGO;
   return logoForKind(resolveProviderLogoKind(providerId, routing), name);
 }
 

@@ -12,8 +12,8 @@ import {
 
 describe('classifyGlobalDropPath', () => {
   it('routes .cindy to cindy', () => {
-    expect(classifyGlobalDropPath('C:\\a\\b\\pack.cindy')).toBe('cindy');
-    expect(classifyGlobalDropPath('/tmp/Pack.CINDY')).toBe('cindy');
+    expect(classifyGlobalDropPath('C:\\a\\b\\pack.aibert')).toBe('cindy');
+    expect(classifyGlobalDropPath('/tmp/Pack.AIBERT')).toBe('cindy');
   });
 
   it('routes .cshare and legacy .xdtshare', () => {

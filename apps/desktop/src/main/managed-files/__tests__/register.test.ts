@@ -59,7 +59,7 @@ afterEach(() => { vi.restoreAllMocks(); fs.rmSync(root, { recursive: true, force
 async function file(contents: Record<string, unknown>) {
   const zip = new JSZip();
   for (const [name, value] of Object.entries(contents)) zip.file(name, JSON.stringify(value));
-  const source = path.join(root, 'sample.cindy');
+  const source = path.join(root, 'sample.aibert');
   fs.writeFileSync(source, await zip.generateAsync({ type: 'nodebuffer' }));
   return source;
 }
@@ -119,9 +119,9 @@ describe('Cindy file IPC', () => {
 
   it('checks the trusted sender before reading paths and validates runtime payloads', async () => {
     state.guard.mockImplementationOnce(() => { throw new Error('Untrusted sender'); });
-    await expect(invoke('/tmp/a.cindy')).rejects.toThrow('Untrusted sender');
+    await expect(invoke('/tmp/a.aibert')).rejects.toThrow('Untrusted sender');
     expect(state.guard).toHaveBeenCalledWith(event);
-    for (const value of [null, {}, 'relative.cindy', '/tmp/not-a-package.txt', '/tmp/a\0.cindy']) {
+    for (const value of [null, {}, 'relative.aibert', '/tmp/not-a-package.txt', '/tmp/a\0.aibert']) {
       expect(await invoke(value)).toEqual({ type: 'invalid' });
     }
     expect(fs.existsSync(state.home)).toBe(false);

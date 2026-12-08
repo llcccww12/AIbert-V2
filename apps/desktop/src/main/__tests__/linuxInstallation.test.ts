@@ -264,7 +264,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
     expect(fs.readlinkSync(dangling)).toBe('missing-release');
     expect(fs.existsSync(path.join(prefix, 'current', 'Cindy'))).toBe(true);
   });
-  it.each([UPSTREAM_BRAND_IDENTITY, AIBERT_BRAND_IDENTITY])(
+  it.each([AIBERT_BRAND_IDENTITY])(
     'registers the $displayName desktop entry and its login links in an isolated profile',
     (identity) => {
       const prefix = path.join(root, 'home', `${identity.displayName}'s link space $literal`);

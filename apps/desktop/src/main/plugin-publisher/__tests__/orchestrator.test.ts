@@ -26,7 +26,7 @@ afterEach(async () => {
 async function packagePath(): Promise<string> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-publisher-orch-'));
   tempDirs.push(dir);
-  const filePath = path.join(dir, 'demo.cindy');
+  const filePath = path.join(dir, 'demo.aibert');
   await fs.writeFile(filePath, Buffer.from('not-a-real-zip-but-sized'));
   return filePath;
 }

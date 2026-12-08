@@ -251,7 +251,7 @@ function renderComposer(extra: Partial<ComponentProps<typeof ChatInput>> = {}, t
 // cleared the draft. The fake port models the current IPC limit without reading sessions.
 it('warns before enqueue and keeps the draft editable until its task references fit', async () => {
   const sessionId = 'synthetic-reference-composer';
-  const links = Array.from({ length: 9 }, (_, index) => `cindy://session/synthetic-${index}`);
+  const links = Array.from({ length: 9 }, (_, index) => `aibert://session/synthetic-${index}`);
   h.localProviders = [sshProvider('openai', [sshModel('gpt-6.2-sol')], 'codex')];
   const error = vi.spyOn(toast, 'error').mockImplementation(() => '');
   localEnqueue.mockReset().mockImplementation(async (id: string, item: AgentInputQueuedMessage): Promise<AgentInputProjection> => {
@@ -336,7 +336,7 @@ it.each(['new task', 'queue edit'])('keeps the %s draft open when its reference 
     ...(editing ? { sessionId: 'synthetic-queue-editor', queueEditingClientId: 'queued-message', onQueueEditSubmit: submit } : { onSend: submit }),
   });
   await waitFor(() => expect(h.editor).not.toBeNull());
-  const links = Array.from({ length: 9 }, (_, index) => `cindy://session/synthetic-${index}`);
+  const links = Array.from({ length: 9 }, (_, index) => `aibert://session/synthetic-${index}`);
   const buttonName = editing ? 'newChat.pendingQueue.editSaveAria' : 'newChat.sendButton.send';
   await act(async () => { h.editor!.commands.setContent(`<p>${links.join(' ')}</p>`); });
   const draft = h.editor!.getJSON();
@@ -426,7 +426,7 @@ it.each([
 ])('offers distinct buddy/task choices in $entry with session $sessionId', async ({ entry, sessionId }) => {
   h.localProviders = [sshProvider('roster-provider', [sshModel('roster-model')], 'claude-code')];
   h.scan.mockResolvedValue({ success: true, items: [{ type: 'session', name: 'SyntheticRosa',
-    relPath: 'cindy://sessions/rosa-task', _nameLower: 'syntheticrosa', _relPathLower: 'cindy://sessions/rosa-task' }], truncated: false });
+    relPath: 'aibert://sessions/rosa-task', _nameLower: 'syntheticrosa', _relPathLower: 'aibert://sessions/rosa-task' }], truncated: false });
   supplyRangeGeometry();
   const onSend = vi.fn<ComponentProps<typeof ChatInput>['onSend']>().mockResolvedValue(true);
   renderComposer({ sessionId, runtimeAgentKind: 'claude-code', vendorKey: 'cc',

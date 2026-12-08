@@ -141,7 +141,12 @@ async function checkCrowdedRow(page, ui) {
   await page.waitForFunction(crowdedRowIssues, true, { timeout: 2000 }).catch(() => {});
   const issues = await page.evaluate(crowdedRowIssues, false);
   if (issues.length) throw new Error('Crowded source row is uneven: ' + issues.join('; '));
+  // The enterprise balance used to resolve the product sentinel to the upstream silhouette.
+  await page.locator('.source .logo[style*="icon-albert"]').waitFor();
   await ui.capture('crowded', { locator: page.locator('.sources') });
+  await page.getByRole('button', { name: await ui.t('menubar.ui.settings'), exact: true }).click();
+  await page.locator('.manage-source .logo[style*="icon-albert"]').waitFor();
+  await ui.capture('enterprise-quota-manage');
 }
 
 /**

@@ -4,15 +4,15 @@ import { findCindyFileInArgv } from '../argv';
 
 describe('findCindyFileInArgv · 双击 .cindy 的启动参数识别', () => {
   it('冷启动形态:exe 后跟文件路径', () => {
-    expect(findCindyFileInArgv(['app.exe', 'C:\\Users\\a\\Desktop\\hello.cindy'])).toBe(
-      'C:\\Users\\a\\Desktop\\hello.cindy',
+    expect(findCindyFileInArgv(['app.exe', 'C:\\Users\\a\\Desktop\\hello.aibert'])).toBe(
+      'C:\\Users\\a\\Desktop\\hello.aibert',
     );
   });
 
   it('packaged 常见形态:中间夹着 --flag,取末尾文件参数;大小写后缀都认', () => {
     expect(
-      findCindyFileInArgv(['app.exe', '--allow-file-access', 'D:\\carts\\Tool.CINDY']),
-    ).toBe('D:\\carts\\Tool.CINDY');
+      findCindyFileInArgv(['app.exe', '--allow-file-access', 'D:\\carts\\Tool.AIBERT']),
+    ).toBe('D:\\carts\\Tool.AIBERT');
   });
 
   it('argv[0](exe 自身)不参与匹配 —— 防止 exe 恰好叫 *.cindy 的荒诞误判', () => {
@@ -26,6 +26,6 @@ describe('findCindyFileInArgv · 双击 .cindy 的启动参数识别', () => {
   });
 
   it('多个候选取最后一个(OS 追加语义,最后者为本次双击目标)', () => {
-    expect(findCindyFileInArgv(['app.exe', 'a.cindy', 'b.cindy'])).toBe('b.cindy');
+    expect(findCindyFileInArgv(['app.exe', 'a.aibert', 'b.aibert'])).toBe('b.aibert');
   });
 });

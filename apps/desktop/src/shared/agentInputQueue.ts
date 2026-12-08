@@ -897,7 +897,7 @@ export function updateQueuedMessageContent(
 export const MAX_SESSION_REFERENCES = 8;
 
 const SESSION_REF_LINK_RE =
-  /(?:cindy|xdt-maker):\/\/session\/([A-Za-z0-9%~_-]+)(?:\?([A-Za-z0-9%&=~._-]*))?/g;
+  /aibert:\/\/session\/([A-Za-z0-9%~_-]+)(?:\?([A-Za-z0-9%&=~._-]*))?/g;
 
 /** Rebuild structured references from visible text while retaining device hints. */
 export function reconcileSessionRefsForText(

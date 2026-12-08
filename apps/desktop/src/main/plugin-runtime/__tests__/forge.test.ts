@@ -1194,7 +1194,7 @@ describe('packGhostDir', () => {
       '.git/HEAD': 'ref',
       '.DS_Store': 'junk',
       'node_modules/x/package.json': '{}',
-      'old.cindy': 'stale zip',
+      'old.aibert': 'stale zip',
     });
     const r = await packGhostDir(dir);
     expect(r.ok).toBe(true);

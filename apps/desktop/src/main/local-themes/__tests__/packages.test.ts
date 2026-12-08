@@ -45,7 +45,7 @@ describe('theme imports from a Cindy task', () => {
   it('imports relative task files, returns usable family IDs and confirms the current renderer refresh', async () => {
     await packageFile();
     const access = guards();
-    const result = await importThemePackageFromTask({ filePath: 'mist.cindy', workingDir: root }, access);
+    const result = await importThemePackageFromTask({ filePath: 'mist.aibert', workingDir: root }, access);
     expect(result).toMatchObject({ ok: true, scope: 'local', status: 'installed', refreshed: true, names: ['Mist'],
       current: { theme: 'system', themeFamily: 'cindy' },
       themes: [expect.objectContaining({ id: 'mist-light-local', themeFamily: 'mist-local' }), expect.objectContaining({ id: 'mist-dark-local', themeFamily: 'mist-local' })] });
@@ -57,7 +57,7 @@ describe('theme imports from a Cindy task', () => {
   it('does not treat plugin packages as themes or refresh after rejected imports', async () => {
     const zip = new JSZip();
     zip.file('ghost.json', JSON.stringify({ id: 'plugin' }));
-    const source = path.join(root, 'plugin.cindy');
+    const source = path.join(root, 'plugin.aibert');
     fs.writeFileSync(source, await zip.generateAsync({ type: 'nodebuffer' }));
     expect(await importThemePackageFromTask({ filePath: source, workingDir: root }, guards()))
       .toMatchObject({ ok: false, errorCode: 'NOT_THEME_PACKAGE' });
@@ -68,7 +68,7 @@ describe('theme imports from a Cindy task', () => {
   it('reports an installed theme separately when the renderer cannot confirm refresh', async () => {
     await packageFile();
     task.refresh.mockRejectedValueOnce(new Error('Window unavailable'));
-    expect(await importThemePackageFromTask({ filePath: 'mist.cindy', workingDir: root }, guards()))
+    expect(await importThemePackageFromTask({ filePath: 'mist.aibert', workingDir: root }, guards()))
       .toMatchObject({ ok: true, status: 'installed', refreshed: false });
     expect(loadLocalThemesSync().themes).toHaveLength(2);
   });
@@ -79,7 +79,7 @@ describe('theme imports from a Cindy task', () => {
     fs.mkdirSync(workdir);
     const denied = guards();
     denied.authorizePath.mockResolvedValueOnce({ allowed: false, reason: 'denied' } as never);
-    expect(await importThemePackageFromTask({ filePath: path.join(root, 'mist.cindy'), workingDir: workdir }, denied))
+    expect(await importThemePackageFromTask({ filePath: path.join(root, 'mist.aibert'), workingDir: workdir }, denied))
       .toMatchObject({ ok: false, errorCode: 'PERMISSION_DENIED' });
     expect(fs.existsSync(getLocalThemesDir())).toBe(false);
     const access = guards();
@@ -88,7 +88,7 @@ describe('theme imports from a Cindy task', () => {
       if (fs.existsSync(packages) && fs.readdirSync(packages).some(name => name.startsWith('.staging-')))
         throw new Error('Task revoked');
     };
-    await expect(importThemePackageFromTask({ filePath: 'mist.cindy', workingDir: root }, access)).rejects.toThrow('Task revoked');
+    await expect(importThemePackageFromTask({ filePath: 'mist.aibert', workingDir: root }, access)).rejects.toThrow('Task revoked');
     expect(loadLocalThemesSync().themes).toEqual([]);
     expect(task.refresh).not.toHaveBeenCalled();
   });
@@ -101,7 +101,7 @@ async function packageFile(themes: unknown[] = [light, dark], assets: Record<str
   zip.file('wrapped/cindy.json', JSON.stringify({ formatVersion: 1, type: 'theme', themes: names, ...options }));
   themes.forEach((theme, i) => zip.file(`wrapped/${names[i]}`, JSON.stringify(theme)));
   for (const [name, bytes] of Object.entries(assets)) zip.file(`wrapped/${name}`, bytes);
-  const file = path.join(root, 'mist.cindy');
+  const file = path.join(root, 'mist.aibert');
   fs.writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
   const inspected = await inspectCindyFile(file);
   if (inspected.type !== 'theme') throw new Error('Expected theme package');

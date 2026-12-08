@@ -48,7 +48,20 @@ const spawnProcess = vi.fn(() => ({
 type TestLinuxInstallation = { prefix: string; current: string; region: 'global' | 'cn' };
 vi.mock('@aibert/maker-shared/brand-identity', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@aibert/maker-shared/brand-identity')>();
-  const identity = () => aibertIdentity() ? actual.AIBERT_BRAND_IDENTITY : actual.UPSTREAM_BRAND_IDENTITY;
+  const legacyTestIdentity = Object.freeze({
+    ...actual.AIBERT_BRAND_IDENTITY,
+    displayName: 'Cindy',
+    executableName: 'Cindy',
+    executableNameByRegion: Object.freeze({ cn: 'Cindy', global: 'Cindy', dev: 'CindyDev' }),
+    appIdByRegion: Object.freeze({ cn: 'com.xd.cindycn', global: 'com.xd.cindy', dev: 'com.xd.cindydev' }),
+    primaryScheme: 'cindy',
+    userDataDirName: 'Cindy',
+    userDataDirNameByRegion: Object.freeze({ cn: 'Cindy', global: 'CindyGlobal', dev: 'CindyDev' }),
+    cdnPrefix: 'cindy',
+    updaterName: 'cindy-updater',
+    dbFilePrefix: 'cindy',
+  });
+  const identity = () => aibertIdentity() ? actual.AIBERT_BRAND_IDENTITY : legacyTestIdentity;
   return {
     ...actual,
     get BRAND_IDENTITY() { return identity(); },

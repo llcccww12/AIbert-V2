@@ -958,7 +958,7 @@ function extraResourcesForTarget(targetPlatform: string): string[] {
     'resources/THIRD-PARTY-RESTRICTED.txt',
   ];
   if (ALBERT_PACKAGE) base.push('resources/icon-albert.png');
-  else base.push('resources/icon.png', 'resources/teammate-portrait-gallery.png');
+  else base.push('resources/icon.png');
 
   const windowsUpdaterRuntimeResource = windowsUpdaterRuntimeExtraResourceForTarget(targetPlatform);
   if (windowsUpdaterRuntimeResource) {

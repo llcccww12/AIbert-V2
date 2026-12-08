@@ -1,4 +1,3 @@
-import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { validateBotAvatarBuffer } from './botAvatarBytes.js';
 export { decodeBotAvatarImage, validateBotAvatarBuffer } from './botAvatarBytes.js';
 import path from 'node:path';
@@ -29,28 +28,12 @@ export async function storeTeammateAvatarImage(
   return written;
 }
 
-/** The same bundled gallery used by the picker; no model or renderer is needed. */
+/** Reads the bundled AIbert portraits from either the development or packaged resources. */
 export async function readDefaultTeammatePortrait(index: number): Promise<{ buffer: Buffer; mimeType: string }> {
   const { default: sharp } = await import('sharp');
   const root = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'resources');
-  if (ALBERT_DESKTOP_BRAND) {
-    const portraits = ['albert.webp', 'dash.webp', 'lizi.webp'] as const;
-    const portrait = portraits[Math.abs(Math.trunc(index)) % portraits.length];
-    const buffer = await sharp(path.join(root, 'albert-companions', portrait)).resize(256, 256).png().toBuffer();
-    return { buffer, mimeType: validateBotAvatarBuffer(buffer) };
-  }
-  const image = sharp(path.join(root, 'teammate-portrait-gallery.png'));
-  const { width, height } = await image.metadata();
-  if (!width || !height || width < 5 || height < 5) throw new Error('Invalid buddy portrait gallery');
-  const cell = Math.abs(Math.trunc(index)) % 25;
-  const column = cell % 5;
-  const row = Math.floor(cell / 5);
-  const left = Math.floor(column * width / 5);
-  const top = Math.floor(row * height / 5);
-  const buffer = await image.extract({
-    left, top,
-    width: Math.floor((column + 1) * width / 5) - left,
-    height: Math.floor((row + 1) * height / 5) - top,
-  }).resize(256, 256).png().toBuffer();
+  const portraits = ['albert.webp', 'dash.webp', 'lizi.webp'] as const;
+  const portrait = portraits[Math.abs(Math.trunc(index)) % portraits.length];
+  const buffer = await sharp(path.join(root, 'albert-companions', portrait)).resize(256, 256).png().toBuffer();
   return { buffer, mimeType: validateBotAvatarBuffer(buffer) };
 }

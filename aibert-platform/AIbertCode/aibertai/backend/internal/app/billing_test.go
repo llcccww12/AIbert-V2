@@ -68,7 +68,7 @@ func TestBillingIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	var cookie *http.Cookie
-	call := func(method, path string, body any, token, key string) (int, resource.Object, http.Header) {
+	call := func(method, path string, body any, token, key string, extra ...http.Header) (int, resource.Object, http.Header) {
 		t.Helper()
 		raw, _ := json.Marshal(body)
 		r := httptest.NewRequest(method, path, bytes.NewReader(raw))
@@ -84,6 +84,13 @@ func TestBillingIntegration(t *testing.T) {
 		}
 		if key != "" {
 			r.Header.Set("Idempotency-Key", key)
+		}
+		for _, headers := range extra {
+			for name, values := range headers {
+				for _, value := range values {
+					r.Header.Add(name, value)
+				}
+			}
 		}
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, r)
@@ -223,7 +230,11 @@ func TestBillingIntegration(t *testing.T) {
 	}
 	agentModel := resource.Object(catalog[0].(map[string]any))
 	body := resource.Object{"model": agentModel.String("model"), "messages": []resource.Object{{"role": "user", "content": "测试"}}}
-	code, out, headers := call("POST", "/v1/chat/completions", body, key, "http-call-1")
+	// Model invocation can arrive before the desktop's separate session report.
+	// The real gateway and billing database must preserve the exact session ID.
+	taskID := resource.ID()
+	sessionHeaders := http.Header{"X-Mai-Session-Id": {taskID}, "X-Mai-Session-Attribution": {"optional"}}
+	code, out, headers := call("POST", "/v1/chat/completions", body, key, "http-call-1", sessionHeaders)
 	if code != 200 {
 		t.Fatalf("模型调用: %d %v", code, out)
 	}
@@ -237,12 +248,15 @@ func TestBillingIntegration(t *testing.T) {
 	if detail.String("status") != "settled" || detail.String("amount") != "1.480000" {
 		t.Fatalf("结算错误: %v", detail)
 	}
-	var recordedModel string
-	if err := pool.QueryRow(ctx, `SELECT model_id FROM model_calls WHERE id=$1`, transaction).Scan(&recordedModel); err != nil || recordedModel != model.String("id") {
-		t.Fatalf("模型调用记录未使用主键 UUID: %s, %v", recordedModel, err)
+	var recordedModel, recordedSession, chargedSession, owner string
+	if err := pool.QueryRow(ctx, `SELECT m.model_id, m.session_id, b.session_id, s.owner_user_id
+FROM model_calls m JOIN billing_transactions b ON b.id=m.id JOIN sessions s ON s.id=m.session_id
+WHERE m.id=$1`, transaction).Scan(&recordedModel, &recordedSession, &chargedSession, &owner); err != nil ||
+		recordedModel != model.String("id") || recordedSession != taskID || chargedSession != taskID || owner != user {
+		t.Fatalf("模型调用或结算未关联所属用户的会话: %s, %s, %s, %s, %v", recordedModel, recordedSession, chargedSession, owner, err)
 	}
 	body["model"] = model.String("id")
-	if code, _, _ := call("POST", "/v1/chat/completions", body, key, "http-call-1"); code != 409 || requests.Load() != 1 {
+	if code, _, _ := call("POST", "/v1/chat/completions", body, key, "http-call-1", sessionHeaders); code != 409 || requests.Load() != 1 {
 		t.Fatalf("重复执行: %d %d", code, requests.Load())
 	}
 	must("POST", "/api/admin/v1/billing/transactions/"+transaction+"/refund", resource.Object{"reason": "验证退款"}, "")

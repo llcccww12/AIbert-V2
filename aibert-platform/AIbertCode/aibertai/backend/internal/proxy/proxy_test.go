@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"aibertai.local/backend/internal/resource"
 	sessionreporting "aibertai.local/backend/internal/session"
 	"github.com/go-chi/chi/v5"
 )
@@ -124,6 +125,73 @@ func TestProxyIgnoresSessionWhenReportingDisabled(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("未收到模型用量")
+	}
+}
+
+type attributionSessionResolver func(context.Context, string, string, string, string) error
+
+func (f attributionSessionResolver) EnsureSession(ctx context.Context, user, session, parent, group string) error {
+	return f(ctx, user, session, parent, group)
+}
+
+// The desktop may retain a local task after its enterprise usage record is removed.
+// Verify the actual proxy settles it without an association, and keeps legacy strict behavior.
+func TestProxyDesktopSessionAttribution(t *testing.T) {
+	const sessionID = "11111111-1111-4111-8111-111111111111"
+	removed := &resource.Error{Status: http.StatusGone, Code: "session_not_registered"}
+	otherOwner := &resource.Error{Status: http.StatusConflict, Code: "session_owned_by_other"}
+	for _, test := range []struct {
+		name, preference, wantSession string
+		err                           error
+		wantStatus                    int
+	}{
+		{"owned", "optional", sessionID, nil, http.StatusOK},
+		{"removed", "optional", "", removed, http.StatusOK},
+		{"another owner", "optional", "", otherOwner, http.StatusOK},
+		{"legacy strict", "", "", removed, http.StatusGone},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Header.Get("X-MAI-Session-ID") != "" || r.Header.Get("X-MAI-Session-Attribution") != "" {
+					t.Error("internal attribution headers reached the model upstream")
+				}
+				_, _ = io.WriteString(w, `{"id":"chat_usage","usage":{"prompt_tokens":11,"completion_tokens":7}}`)
+			}))
+			t.Cleanup(upstream.Close)
+			billing := estimateBilling{calls: make(chan Call, 1)}
+			gateway := NewProxy(ResolverFunc(func(context.Context, string, string) (Target, error) {
+				target := testTarget(upstream.URL)
+				target.SessionID = ""
+				return target, nil
+			}), discardLogger()).WithBilling(billing).WithSessionResolver(
+				attributionSessionResolver(func(_ context.Context, user, session, _, _ string) error {
+					if user != "user-1" || session != sessionID {
+						t.Errorf("owner or session passed to authorization was wrong: %q %q", user, session)
+					}
+					return test.err
+				}))
+			req := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(`{"model":"gpt-5"}`))
+			req.Header.Set("Authorization", "Bearer runtime-secret")
+			req.Header.Set("X-MAI-Session-ID", sessionID)
+			if test.preference != "" {
+				req.Header.Set("X-MAI-Session-Attribution", test.preference)
+			}
+			response := httptest.NewRecorder()
+			gateway.ServeHTTP(response, req)
+			if response.Code != test.wantStatus {
+				t.Fatalf("status = %d, want %d: %s", response.Code, test.wantStatus, response.Body.String())
+			}
+			if test.wantStatus == http.StatusOK {
+				select {
+				case call := <-billing.calls:
+					if call.SessionID != test.wantSession || call.InputTokens != 11 || call.OutputTokens != 7 {
+						t.Fatalf("settled attribution = %#v, want session %q and usage 11 + 7", call, test.wantSession)
+					}
+				case <-time.After(time.Second):
+					t.Fatal("no model settlement received")
+				}
+			}
+		})
 	}
 }
 

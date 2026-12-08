@@ -63,6 +63,7 @@ const (
 	legacySessionHeader  = "X-Session-ID"
 	parentSessionHeader  = "X-MAI-Parent-Session-ID"
 	machineSessionHeader = "X-MAI-Machine-ID"
+	attributionHeader    = "X-MAI-Session-Attribution"
 )
 
 type ResolverFunc func(context.Context, string, string) (Target, error)
@@ -239,16 +240,19 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	logging.Bind(r.Context(), slog.String("phase", "ensure_session"))
 	sessionID, parentID := requestSession(r)
+	optionalAttribution := r.Header.Get(attributionHeader) == "optional" && strings.TrimSpace(r.Header.Get(maiSessionHeader)) != ""
 	if sessionID != "" {
 		if p.sessions != nil {
 			if err := p.sessions.EnsureSession(r.Context(), target.UserID, sessionID, parentID, ""); err != nil {
-				if errors.Is(err, sessionreporting.ErrReportingDisabled) {
+				if errors.Is(err, sessionreporting.ErrReportingDisabled) || (optionalAttribution && sessionAttributionUnavailable(err)) {
 					sessionID = ""
 				} else {
 					resource.Fail(r.Context(), w, err)
 					return
 				}
 			}
+		} else if optionalAttribution {
+			sessionID = ""
 		}
 		target.SessionID = sessionID
 	}
@@ -347,7 +351,7 @@ func (p *Proxy) rewrite(r *httputil.ProxyRequest) {
 	r.Out.Header.Del("Authorization")
 	r.Out.Header.Del("X-Api-Key")
 	r.Out.Header.Del("Idempotency-Key")
-	for _, header := range []string{maiSessionHeader, parentSessionHeader, machineSessionHeader} {
+	for _, header := range []string{maiSessionHeader, parentSessionHeader, machineSessionHeader, attributionHeader} {
 		r.Out.Header.Del(header)
 	}
 	if ctx.target.APIKey != "" {
@@ -412,6 +416,21 @@ func requestSession(req *http.Request) (string, string) {
 		sessionID = strings.TrimSpace(req.Header.Get(legacySessionHeader))
 	}
 	return strings.ToLower(sessionID), strings.ToLower(strings.TrimSpace(req.Header.Get(parentSessionHeader)))
+}
+
+// A desktop task can outlive its administrative record. Billing still uses
+// the authenticated caller, with no link when the session cannot be claimed.
+func sessionAttributionUnavailable(err error) bool {
+	var failure *resource.Error
+	if !errors.As(err, &failure) {
+		return false
+	}
+	switch failure.Code {
+	case "session_not_registered", "session_owned_by_other", "rate_limited":
+		return true
+	default:
+		return false
+	}
 }
 
 // Credential 保持 X-Api-Key 优先于 Bearer 的模型调用凭据提取规则。

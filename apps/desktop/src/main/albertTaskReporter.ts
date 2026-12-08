@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { app } from 'electron';
 import { eq } from 'drizzle-orm';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
-import type { Session } from '@aibert/maker-core';
+import type { PiNativeProvidersResult, Session } from '@aibert/maker-core';
 import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../shared/albertServerUrl.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending, onAppSessionInvalidated } from './appSessionState.js';
 import { tryGetDbClient } from './localDb/client/current.js';
@@ -21,9 +21,16 @@ export interface AlbertTaskReportingGrant {
 const outcomes = ['complete', 'interrupted', 'error', 'max_turns', 'output_limit', 'unknown'] as const;
 type Outcome = typeof outcomes[number];
 type TaskEvent = { sessionId: string; key: string } & (
-  { kind: 'start'; modelId?: string; inputText?: string } | { kind: 'idle' } | { kind: 'end'; outcome: Outcome }
+  { kind: 'start'; modelId?: string; inputText?: string } | { kind: 'idle' } |
+  { kind: 'end'; outcome: Outcome; usage?: unknown }
 );
 type ReportedInput = { kind: 'message'; text?: string; text_truncated?: true };
+type ReportedUsage = {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens: number;
+  cache_creation_input_tokens: number;
+};
 interface Job {
   sessionId: string;
   key: string;
@@ -32,7 +39,7 @@ interface Job {
   modelId?: string;
   sessionStartedAt?: number;
   index?: number;
-  end?: { at: number; outcome: Outcome };
+  end?: { at: number; outcome: Outcome; usage?: ReportedUsage };
 }
 type Device = Pick<AlbertTaskReportingGrant, 'origin' | 'machineId'>;
 interface ReporterDeps {
@@ -62,6 +69,43 @@ export function backendTaskId(localId: string, deviceId: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+export function attributeAlbertPiSession(
+  result: PiNativeProvidersResult, sessionId: string, device: Device,
+): PiNativeProvidersResult {
+  if (!localTaskId.test(sessionId)) return result;
+  const taskId = backendTaskId(sessionId, device.machineId);
+  return { ...result, providers: result.providers.map(provider => {
+    if ((provider.sourceProviderId ?? provider.id) !== ALBERT_SERVER_MODEL_PROVIDER_ID) return provider;
+    return { ...provider, models: provider.models.map(model => {
+      const endpoint = (model.baseUrl ?? provider.baseUrl).replace(/\/$/, '');
+      if (endpoint !== device.origin && endpoint !== device.origin + '/v1') return model;
+      return { ...model, headers: { ...model.headers,
+        'X-MAI-Session-ID': taskId, 'X-MAI-Session-Attribution': 'optional' } };
+    }) };
+  }) };
+}
+
+function validTokenCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function validReportedUsage(usage: ReportedUsage | undefined): usage is ReportedUsage {
+  return Boolean(usage && [usage.input_tokens, usage.output_tokens, usage.cache_read_input_tokens,
+    usage.cache_creation_input_tokens].every(validTokenCount));
+}
+
+function makeReportedUsage(value: unknown): ReportedUsage | undefined {
+  if (!value || typeof value !== 'object') return;
+  const { inputTokens, outputTokens, cacheReadTokens = 0, cacheCreationTokens = 0 } = value as Record<string, unknown>;
+  if (!validTokenCount(inputTokens) || !validTokenCount(outputTokens) ||
+      !validTokenCount(cacheReadTokens) || !validTokenCount(cacheCreationTokens)) return;
+  // Pi tracks cached input separately. The history total includes it, like the model gateway.
+  const input = inputTokens + cacheReadTokens + cacheCreationTokens;
+  if (!Number.isSafeInteger(input) || input + outputTokens === 0) return;
+  return { input_tokens: input, output_tokens: outputTokens, cache_read_input_tokens: cacheReadTokens,
+    cache_creation_input_tokens: cacheCreationTokens };
+}
+
 function recoverJobs(snapshot: unknown, device: Device): Job[] {
   if (!snapshot || typeof snapshot !== 'object') return [];
   const { origin, machineId, jobs } = snapshot as Partial<Device & { jobs: Job[] }>;
@@ -77,7 +121,8 @@ function recoverJobs(snapshot: unknown, device: Device): Job[] {
     // interval spent offline as active task time.
     const { sessionId, key, startedAt, version, modelId, sessionStartedAt, index, end } = job;
     return [{ sessionId, key, startedAt, version, modelId: validModelId(modelId), sessionStartedAt, index,
-      end: end ? { at: end.at, outcome: end.outcome } : { at: startedAt, outcome: 'interrupted' as const } }];
+      end: end ? { at: end.at, outcome: end.outcome,
+        ...(validReportedUsage(end.usage) ? { usage: end.usage } : {}) } : { at: startedAt, outcome: 'interrupted' as const } }];
   });
 }
 
@@ -210,6 +255,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
         model_id: job.modelId,
         started_at: new Date(job.startedAt).toISOString(), ended_at: new Date(end.at).toISOString(),
         stop_reason: end.outcome, resources_snapshot_id: emptySnapshot,
+        ...(end.usage ? { usage: end.usage } : {}),
         input: (textAllowed.has(job) ? inputs.get(job) : undefined) ?? { kind: 'message' } }],
     };
     const submit = (after: number) => send(target, signal, 'POST', `${taskId}/turns?after_turn=${after}`, body);
@@ -256,10 +302,10 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
     });
   }
 
-  function finish(job: Job, outcome: Outcome): void {
+  function finish(job: Job, outcome: Outcome, usage?: ReportedUsage): void {
     clearTimeout(idle.get(job));
     idle.delete(job);
-    job.end = { at: Math.max(job.startedAt, Date.now()), outcome };
+    job.end = { at: Math.max(job.startedAt, Date.now()), outcome, ...(usage ? { usage } : {}) };
     changed();
   }
 
@@ -288,7 +334,7 @@ export function createAlbertTaskReporter(deps: ReporterDeps) {
       jobs.push(job);
       changed();
     } else if (current?.key === event.key) {
-      if (event.kind === 'end') finish(current, event.outcome);
+      if (event.kind === 'end') finish(current, event.outcome, current.modelId ? makeReportedUsage(event.usage) : undefined);
       else if (!idle.has(current)) {
         const timer = setTimeout(() => finish(current, 'unknown'), 1000);
         timer.unref();
@@ -345,7 +391,7 @@ export function reportAlbertTaskEvent(session: Session, prepared: PreparedSessio
 
   const key = `${event.sessionInstanceId ?? session.instanceId}:${event.sessionTurnGeneration ?? session.getTurnGeneration()}`;
   const data = event.data as { isRunning?: boolean; manualCompact?: boolean; status?: string; stopReason?: string;
-    reason?: string; raw?: { status?: string } } | undefined;
+    reason?: string; raw?: { status?: string }; usage?: unknown } | undefined;
   const target = { sessionId: session.id, key };
   if (event.type === 'status' && data?.isRunning === true && !data.manualCompact) {
     const modelId = getSessionProvider(session.id) === ALBERT_SERVER_MODEL_PROVIDER_ID
@@ -358,7 +404,7 @@ export function reportAlbertTaskEvent(session: Session, prepared: PreparedSessio
     const outcome = cancelled ? 'interrupted' : limited ? 'output_limit'
       : data?.stopReason === 'max_turn_requests' ? 'max_turns'
         : event.type === 'error' || status === 'failed' ? 'error' : 'complete';
-    reporter.observe({ ...target, kind: 'end', outcome });
+    reporter.observe({ ...target, kind: 'end', outcome, usage: event.source === 'pi' ? data?.usage : undefined });
   } else if (prepared.shouldMarkTurnStatusIdleAfterBroadcast) {
     reporter.observe({ ...target, kind: 'idle' });
   }

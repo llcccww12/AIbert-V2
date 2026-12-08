@@ -2,11 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-const state = vi.hoisted(() => ({ packaged: false, albert: false }));
-vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
-  get ALBERT_DESKTOP_BRAND() { return state.albert; },
-}));
+const state = vi.hoisted(() => ({ packaged: false }));
 vi.mock('electron', () => ({ app: {
   getAppPath: () => path.resolve(__dirname, '../../../../..'),
   get isPackaged() { return state.packaged; },
@@ -64,41 +60,29 @@ describe('Bot avatar selection', () => {
   });
 });
 
-describe('bundled teammate portrait fallback', () => {
-  it('provides twenty-five distinct real portraits and wraps without reviving a retired role', async () => {
+describe('bundled AIbert portraits', () => {
+  it('provides three distinct default portraits and cycles through them', async () => {
     const sharp = (await import('sharp')).default;
     const hashes = new Set<string>();
-    for (let index = 0; index < 25; index++) {
+    for (let index = 0; index < 3; index++) {
       const image = await readDefaultTeammatePortrait(index);
       expect(image.mimeType).toBe('image/png');
       expect(await sharp(image.buffer).metadata()).toMatchObject({ width: 256, height: 256 });
       hashes.add(createHash('sha256').update(image.buffer).digest('hex'));
     }
-    expect(hashes.size).toBe(25);
-    expect(await readDefaultTeammatePortrait(25)).toEqual(await readDefaultTeammatePortrait(0));
+    expect(hashes.size).toBe(3);
+    expect(await readDefaultTeammatePortrait(3)).toEqual(await readDefaultTeammatePortrait(0));
   });
 
-  it('uses the packaged AIbert artwork for the default portraits', async () => {
-    state.albert = true;
-    try {
-      const portraits = await Promise.all([0, 1, 2, 3].map(readDefaultTeammatePortrait));
-      const hashes = portraits.map(({ buffer }) => createHash('sha256').update(buffer).digest('hex'));
-      expect(new Set(hashes).size).toBe(3);
-      expect(hashes[3]).toBe(hashes[0]);
-    } finally {
-      state.albert = false;
-    }
-  });
-
-  it('uses the packaged gallery with exactly the same pixels as development', async () => {
-    const expected = await readDefaultTeammatePortrait(3);
+  it('uses the same portrait in packaged and development builds', async () => {
+    const expected = await readDefaultTeammatePortrait(2);
     const original = Object.getOwnPropertyDescriptor(process, 'resourcesPath');
     Object.defineProperty(process, 'resourcesPath', {
       configurable: true, value: path.resolve(__dirname, '../../../../../resources'),
     });
     state.packaged = true;
     try {
-      expect(await readDefaultTeammatePortrait(3)).toEqual(expected);
+      expect(await readDefaultTeammatePortrait(2)).toEqual(expected);
     } finally {
       state.packaged = false;
       if (original) Object.defineProperty(process, 'resourcesPath', original);

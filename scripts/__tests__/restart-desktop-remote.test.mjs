@@ -444,13 +444,13 @@ test("userData conflict detection matches exact sandbox dirs only", () => {
 test("shared production userData path is region-aware", () => {
 	assert.equal(path.basename(productionUserDataDir()), "AIbertGlobal");
 	assert.equal(path.basename(productionUserDataDir("global")), "AIbertGlobal");
-	assert.equal(path.basename(productionUserDataDir("cn")), "Cindy");
+	assert.equal(path.basename(productionUserDataDir("cn")), "AIbert");
 	assert.equal(path.basename(productionUserDataDir("dev")), "AIbertDev");
 });
 
 test("default isolated userData path is region-aware", () => {
 	assert.equal(path.basename(defaultIsolatedUserDataDir("", "global")), "AIbertGlobal-dev2");
-	assert.equal(path.basename(defaultIsolatedUserDataDir("", "cn")), "Cindy-dev2");
+	assert.equal(path.basename(defaultIsolatedUserDataDir("", "cn")), "AIbert-dev2");
 	assert.equal(path.basename(defaultIsolatedUserDataDir("review", "dev")), "AIbertDev-dev2-review");
 });
 
@@ -517,7 +517,7 @@ test("isOfficialProductionUserDataDir matches every official region profile", ()
 	assert.equal(isOfficialProductionUserDataDir(productionUserDataDir("global")), true);
 	assert.equal(isOfficialProductionUserDataDir(productionUserDataDir("dev")), true);
 	assert.equal(isOfficialProductionUserDataDir(defaultIsolatedUserDataDir("", "cn")), false);
-	assert.ok(officialProductionUserDataDirs().some((dir) => path.basename(dir) === "Cindy"));
+	assert.ok(officialProductionUserDataDirs().some((dir) => path.basename(dir) === "AIbert"));
 	assert.ok(officialProductionUserDataDirs().some((dir) => path.basename(dir) === "AIbertGlobal"));
 });
 

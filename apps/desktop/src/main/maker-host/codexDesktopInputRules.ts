@@ -10,7 +10,7 @@ const verbs = new Set(['call', 'mcp', 'run_steps', 'end_session', ...COMPUTER_TO
 verbs.delete('status');
 verbs.delete('check_permissions');
 const aliases = [...new Set([...verbs].flatMap(verb => [verb, verb.replaceAll('_', '-')]))];
-const rule = '# Managed by Cindy.\n' + ['cua-driver', 'cua-driver.exe'].map(program =>
+const rule = '# Managed by AIbert.\n' + ['cua-driver', 'cua-driver.exe'].map(program =>
   `prefix_rule(pattern=[${JSON.stringify(program)}, ${JSON.stringify(aliases)}], decision="forbidden", justification="SHELL_DESKTOP_INPUT_NOT_ALLOWED: Use aibert_computer for desktop operations.")\n`
 ).join('');
 
@@ -56,7 +56,7 @@ export async function prepareCodexDesktopInputRules(runtimeHome: string, appHome
     if (!(await fs.lstat(file)).isFile()) throw new Error('Unexpected Codex desktop input rule file');
     const current = await fs.readFile(file, 'utf8');
     if (current === rule) return;
-    if (!current.startsWith('# Managed by Cindy.\n')) throw new Error('Codex desktop input rule filename is already in use');
+    if (!current.startsWith('# Managed by AIbert.\n') && !current.startsWith('# Managed by Cindy.\n')) throw new Error('Codex desktop input rule filename is already in use');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }

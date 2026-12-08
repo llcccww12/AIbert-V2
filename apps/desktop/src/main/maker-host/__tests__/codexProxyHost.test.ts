@@ -492,7 +492,7 @@ describe('codex gateway config', () => {
     const provider = (id: string) => Object.fromEntries(args.filter(v => v.startsWith(`model_providers.${id}.`))
       .map(v => { const [key, ...value] = v.slice(`model_providers.${id}.`.length).split('='); return [key, value.join('=')]; }));
     const gateway = provider('aibert_gateway');
-    expect(provider('aibert_summary')).toEqual({ ...gateway, name: '"Cindy Summary"' });
+    expect(provider('aibert_summary')).toEqual({ ...gateway, name: '"AIbert Summary"' });
     expect(provider('aibert_codex').name).toBe('"OpenAI"');
   });
 
@@ -3010,7 +3010,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
       error: {
         type: 'server_error',
         code: 'cindy_codex_parent_route_unavailable',
-        message: 'Cindy could not resolve the parent Provider route for this spawned Codex agent.',
+        message: 'AIbert could not resolve the parent Provider route for this spawned Codex agent.',
       },
     });
     expect(mockState.capturedRegistry?.get('thread-collab-orphan')).toBeUndefined();

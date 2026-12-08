@@ -355,11 +355,11 @@ describe('toolNotFoundMessage(纯函数直测)', () => {
     expect(toolNotFoundMessage('records', 'list_tools', manifest, 'app')).not.toContain('只供插件页面调用');
   });
   it('分派型插件:回填 agent 想调的名字并给出 call_tool 形态', () => {
-    const msg = toolNotFoundMessage('cindy-github', 'create_pull_request', { tools: [
+    const msg = toolNotFoundMessage('aibert-github', 'create_pull_request', { tools: [
       { name: 'list_tools', description: '' },
       { name: 'call_tool', description: '' },
     ] });
-    expect(msg).toContain('cindy-github');
+    expect(msg).toContain('aibert-github');
     expect(msg).toContain('create_pull_request');
     expect(msg).toContain('tool:"call_tool"');
     expect(msg).toContain('name:"create_pull_request"');

@@ -133,7 +133,7 @@ it.each([
   expect(account.id).not.toBe(brand);
   expect(account.inheritModels).toBe(false);
   expect(account.api).toBe(api);
-  expect(account.headers).toMatchObject({ 'x-cindy-pi-provider-id': id });
+  expect(account.headers).toMatchObject({ 'x-aibert-pi-provider-id': id });
   expect(account.models.length).toBeGreaterThan(0);
 });
 
@@ -146,7 +146,7 @@ it('forwards remote Grok through the selected account without exporting its toke
     const result = await buildXaiPiNativeProvider(undefined, false, true, 'xai-second');
     expect(result.providers[0]).toMatchObject({
       sourceProviderId: 'xai-second',
-      headers: { 'x-cindy-pi-provider-id': 'xai-second' },
+      headers: { 'x-aibert-pi-provider-id': 'xai-second' },
       hostProxyForward: { remotePort: PI_XAI_COMPAT_FORWARD_PORT },
     });
     expect(result.providers[0]?.id).not.toBe('xai');
@@ -165,7 +165,7 @@ it('materializes a separate native ChatGPT provider for each independent account
   expect(account.id).not.toBe(builtin.id);
   expect(account.inheritModels).toBe(false);
   expect(account.api).toBe('openai-codex-responses');
-  expect(account.headers).toMatchObject({ 'x-cindy-pi-provider-id': 'openai-second' });
+  expect(account.headers).toMatchObject({ 'x-aibert-pi-provider-id': 'openai-second' });
   expect(account.apiKeyEnvVar).not.toBe(builtin.apiKeyEnvVar);
   const placeholderAccount = (envKey: string) => JSON.parse(Buffer.from(result.env[envKey]!.split('.')[1], 'base64url').toString())['https://api.openai.com/auth'].chatgpt_account_id;
   expect(placeholderAccount(account.apiKeyEnvVar!)).not.toBe(placeholderAccount(builtin.apiKeyEnvVar!));
@@ -357,7 +357,7 @@ it.each(['absent', 'compatible', 'other-api'] as const)(
       const provider = result.providers.find(p => p.sourceProviderId === providerId)!;
       expect(provider).toMatchObject({
         id: `openai-codex-${providerId}`, api: 'openai-codex-responses', inheritModels: false,
-        headers: { 'x-cindy-pi-provider-id': providerId },
+        headers: { 'x-aibert-pi-provider-id': providerId },
       });
       const model = provider.models.find(m => m.id === `chatgpt/${id}`)!;
       expect(model).toMatchObject({
@@ -1432,9 +1432,9 @@ describe('buildPiNativeProvidersFromConfigs', () => {
       api: 'openai-responses',
       apiKeyEnvVar: 'CINDY_PI_XAI_PROXY_API_KEY',
       headers: {
-        'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-        'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
-        'x-cindy-pi-provider-id': 'xai',
+        'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+        'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+        'x-aibert-pi-provider-id': 'xai',
       },
       modelIdAliases: { 'grok-4.6': 'xai/grok-4.6' },
     });
@@ -1467,9 +1467,9 @@ describe('buildPiNativeProvidersFromConfigs', () => {
       baseUrl: `http://127.0.0.1:${PI_XAI_COMPAT_FORWARD_PORT}/v1`,
       api: 'openai-responses',
       headers: {
-        'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-        'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
-        'x-cindy-pi-provider-id': 'xai',
+        'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+        'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+        'x-aibert-pi-provider-id': 'xai',
       },
       hostProxyForward: {
         localUrl: 'http://127.0.0.1:18765',
@@ -1688,9 +1688,9 @@ describe('buildPiNativeProvidersFromConfigs', () => {
     expect(proxyJwt).not.toContain('Bearer');
     for (const provider of providers) {
       expect(provider.headers).toMatchObject({
-        'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-        'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
-        'x-cindy-pi-provider-id': provider.sourceProviderId,
+        'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+        'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+        'x-aibert-pi-provider-id': provider.sourceProviderId,
       });
     }
   });
@@ -2927,7 +2927,7 @@ describe('buildPiNativeProvidersFromConfigs', () => {
     expect(providers).toHaveLength(1);
     expect(providers[0]).toMatchObject({ api, baseUrl: 'http://127.0.0.1:9999',
       cacheIdentityBaseUrl: 'https://openrouter.ai/api/v1',
-      headers: { 'x-cindy-pi-provider-id': 'openrouter-test', 'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN' },
+      headers: { 'x-aibert-pi-provider-id': 'openrouter-test', 'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN' },
       models: [{ id: 'google/gemini-test', baseUrl: 'http://127.0.0.1:9999', cacheIdentityBaseUrl: 'https://openrouter.ai/api/v1' }],
     });
     expect(env).toEqual({});

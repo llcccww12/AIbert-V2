@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import { hostRuntimeLayout, resolveSourceElectronBinary } from '../runtime-layout.mjs';
 import { KEYCHAIN_IDENTITY_MARKER_FILE, resolveDevKeychainDecision } from '../../../desktop/src/main/devKeychainName.js';
 import { createKeychainMarkerIo } from '../../../desktop/src/main/devKeychainMarkerIo.js';
@@ -25,7 +26,7 @@ export function createNativeCredentialCodec(options) {
     }),
   });
   if (identity.kind === 'abort') throw new Error('CREDENTIAL_IDENTITY_UNAVAILABLE');
-  const appName = identity.kind === 'rename' ? identity.appName : 'Cindy';
+  const appName = identity.kind === 'rename' ? identity.appName : BRAND_IDENTITY.executableName;
   const run = options.run ?? spawnSync;
   const layout = hostRuntimeLayout();
   const script = layout.credentialScript;

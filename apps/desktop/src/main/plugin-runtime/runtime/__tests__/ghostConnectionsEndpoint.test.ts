@@ -31,7 +31,7 @@ function makeVault(): GhostConnectionsVault {
   };
 }
 
-const G = 'cindy-gitlab';
+const G = 'aibert-gitlab';
 const DECLS = new Map([['gitlab', { label: 'GitLab 实例', maxConnections: 2 }]]);
 
 describe('connection install target guard', () => {

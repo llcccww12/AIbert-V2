@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.summary        = 'Realtime PCM microphone capture for AIbert mobile voice input.'
   s.description    = 'Expo module that streams iOS microphone audio as PCM16 chunks for AIbert mobile realtime dictation.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
-  s.author         = 'Cindy'
+  s.author         = 'AIbert'
   s.homepage       = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms      = {
     :ios => '16.4'

@@ -63,9 +63,9 @@ describe('useProportionalWidth resize hot path', () => {
     const view = render(<Harness />);
     const container = view.getByTestId('container');
     const initialRenderCount = renders;
-    expect(container.style.getPropertyValue('--cindy-message-width')).toBe('900px');
-    expect(container.style.getPropertyValue('--cindy-input-width')).toBe('920px');
-    expect(container.style.getPropertyValue('--cindy-input-half-width')).toBe('452px');
+    expect(container.style.getPropertyValue('--aibert-message-width')).toBe('900px');
+    expect(container.style.getPropertyValue('--aibert-input-width')).toBe('920px');
+    expect(container.style.getPropertyValue('--aibert-input-half-width')).toBe('452px');
     expect(latestBand).toBe(3);
     expect(latestCompact).toBe(false);
 
@@ -79,8 +79,8 @@ describe('useProportionalWidth resize hot path', () => {
           {} as ResizeObserver,
         );
       });
-      expect(container.style.getPropertyValue('--cindy-message-width')).toBe('914px');
-      expect(container.style.getPropertyValue('--cindy-input-width')).toBe('934px');
+      expect(container.style.getPropertyValue('--aibert-message-width')).toBe('914px');
+      expect(container.style.getPropertyValue('--aibert-input-width')).toBe('934px');
       expect(renders).toBe(initialRenderCount);
     }
 
@@ -91,8 +91,8 @@ describe('useProportionalWidth resize hot path', () => {
         {} as ResizeObserver,
       );
     });
-    expect(container.style.getPropertyValue('--cindy-message-width')).toBe('800px');
-    expect(container.style.getPropertyValue('--cindy-input-width')).toBe('820px');
+    expect(container.style.getPropertyValue('--aibert-message-width')).toBe('800px');
+    expect(container.style.getPropertyValue('--aibert-input-width')).toBe('820px');
     expect(renders).toBe(initialRenderCount);
 
     measuredWidth = 650;
@@ -102,9 +102,9 @@ describe('useProportionalWidth resize hot path', () => {
         {} as ResizeObserver,
       );
     });
-    expect(container.style.getPropertyValue('--cindy-message-width')).toBe('610px');
-    expect(container.style.getPropertyValue('--cindy-input-width')).toBe('630px');
-    expect(container.style.getPropertyValue('--cindy-input-pad')).toBe('10px');
+    expect(container.style.getPropertyValue('--aibert-message-width')).toBe('610px');
+    expect(container.style.getPropertyValue('--aibert-input-width')).toBe('630px');
+    expect(container.style.getPropertyValue('--aibert-input-pad')).toBe('10px');
     expect(latestBand).toBe(2);
     expect(latestCompact).toBe(true);
     expect(renders).toBeGreaterThan(initialRenderCount);
@@ -117,7 +117,7 @@ describe('useProportionalWidth resize hot path', () => {
         {} as ResizeObserver,
       );
     });
-    expect(container.style.getPropertyValue('--cindy-input-width')).toBe('620px');
+    expect(container.style.getPropertyValue('--aibert-input-width')).toBe('620px');
     expect(renders).toBe(renderCountAfterBreakpoint);
   });
 
@@ -132,7 +132,7 @@ describe('useProportionalWidth resize hot path', () => {
       return <div ref={width.containerRef} data-testid="container" />;
     }
     const container = render(<Harness />).getByTestId('container');
-    const message = () => container.style.getPropertyValue('--cindy-message-width');
+    const message = () => container.style.getPropertyValue('--aibert-message-width');
     expect(message()).toBe('1125px');
 
     act(() => controls.preview(100));
@@ -179,7 +179,7 @@ describe('useProportionalWidth resize hot path', () => {
       {} as ResizeObserver,
     ));
     expect(message()).toBe('240px');
-    expect(container.style.getPropertyValue('--cindy-input-width')).toBe('260px');
-    expect(container.style.getPropertyValue('--cindy-markdown-table-width')).toBe('100%');
+    expect(container.style.getPropertyValue('--aibert-input-width')).toBe('260px');
+    expect(container.style.getPropertyValue('--aibert-markdown-table-width')).toBe('100%');
   });
 });

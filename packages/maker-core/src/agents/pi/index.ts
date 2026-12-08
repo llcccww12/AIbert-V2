@@ -1185,7 +1185,7 @@ function piManagedCommandFailureReceipt(strings: PiExtensionUiStrings, error: un
       ? details.hostStage === 'unsupported'
         // A host that cannot install a new Pi core says so; there is nothing to retry.
         ? 'Updating the Pi core is not available here yet; package install, update and remove still work.'
-        : `Cindy Host Pi update failed (${details.hostStage ?? 'unknown stage'}). ${hostRecovery}`
+        : `AIbert Host Pi update failed (${details.hostStage ?? 'unknown stage'}). ${hostRecovery}`
       : details.packagesUpdated
         ? 'Pi core update failed. Retry pi update --self; do not repeat the completed package phase.'
         : 'Pi native command failed. Inspect the current state before retrying.');
@@ -2524,8 +2524,8 @@ export class PiAgent extends BaseAgent {
           ? {}
           : {
               headers: {
-                'x-cindy-pi-session-id': `$${PI_SESSION_ID_ENV}`,
-                'x-cindy-pi-session-token': `$${PI_SESSION_TOKEN_ENV}`,
+                'x-aibert-pi-session-id': `$${PI_SESSION_ID_ENV}`,
+                'x-aibert-pi-session-token': `$${PI_SESSION_TOKEN_ENV}`,
               },
             }),
         models,
@@ -3079,8 +3079,8 @@ export class PiAgent extends BaseAgent {
         || opts.remoteHostId
         || !opts.sessionId
         || !this.deps.registerPiProxySession
-        || provider.headers?.['x-cindy-pi-session-id'] !== `$${PI_SESSION_ID_ENV}`
-        || provider.headers?.['x-cindy-pi-session-token'] !== `$${PI_SESSION_TOKEN_ENV}`
+        || provider.headers?.['x-aibert-pi-session-id'] !== `$${PI_SESSION_ID_ENV}`
+        || provider.headers?.['x-aibert-pi-session-token'] !== `$${PI_SESSION_TOKEN_ENV}`
       ) return undefined;
       const existing = subagentProxyTokens.get(sourceProviderId);
       if (existing) return existing.token;

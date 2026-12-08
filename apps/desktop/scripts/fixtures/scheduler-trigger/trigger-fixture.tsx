@@ -17,7 +17,7 @@ const longPrompt = Array.from({ length: 40 }, (_, index) =>
 
 // The official GitLab plugin (event names from its manifest), installed only in the gitlab-plugin-* cases.
 const gitlabPlugin = ctx.case.startsWith('gitlab-plugin') ? [{
-  plugin: 'cindy-gitlab', name: 'GitLab', state: 'listening',
+  plugin: 'aibert-gitlab', name: 'GitLab', state: 'listening',
   events: [['merge_request.opened', 'MR 新建'], ['merge_request.updated', 'MR 有新提交或更新'], ['merge_request.comment', 'MR 新评论'],
     ['merge_request.approved', 'MR 被批准'], ['merge_request.pipeline', 'MR 流水线出结果'], ['merge_request.merged', 'MR 已合并'],
     ['issue.opened', 'Issue 新建'], ['issue.comment', 'Issue 新评论'], ['issue.closed', 'Issue 已关闭']]

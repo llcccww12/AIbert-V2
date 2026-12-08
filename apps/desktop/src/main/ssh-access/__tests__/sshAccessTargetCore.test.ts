@@ -158,7 +158,7 @@ describe('SSH access target: effective setting', () => {
     expect(await target.readLocal()).toMatchObject({ cloudGuest: true, defaultSetting: true, setting: true, enabled: true,
       endpoint: { user: 'ubuntu', port: 22, addresses: [{ kind: 'public', host: '203.0.113.7' }, { kind: 'lan', host: '10.0.0.5' }] } });
     await enroll(target, 'laptop', KEY_A);
-    expect(await readText(cloudFile())).toBe(`${CLOUD_GUEST_FILE_MARKER}\n# >>> Cindy SSH access profileA >>>\n${KEY_A} cindy-device:laptop\n# <<< Cindy SSH access profileA <<<\n`);
+    expect(await readText(cloudFile())).toBe(`${CLOUD_GUEST_FILE_MARKER}\n# >>> AIbert SSH access profileA >>>\n${KEY_A} cindy-device:laptop\n# <<< AIbert SSH access profileA <<<\n`);
     await target.setEnabled(false);
     expect(await readText(cloudFile())).toBe(`${CLOUD_GUEST_FILE_MARKER}\n`);
     await target.setEnabled(null);
@@ -265,7 +265,7 @@ describe('SSH access target: cloud guest boot', () => {
     await target.activate();
     const state = await target.readLocal();
     expect(state.manualKeys).toEqual([expect.objectContaining({ label: 'imported', active: true })]);
-    expect(await readText(cloudFile())).toBe(`${CLOUD_GUEST_FILE_MARKER}\n# >>> Cindy SSH access profileA >>>\n${KEY_C} cindy-manual:imported\n# <<< Cindy SSH access profileA <<<\n`);
+    expect(await readText(cloudFile())).toBe(`${CLOUD_GUEST_FILE_MARKER}\n# >>> AIbert SSH access profileA >>>\n${KEY_C} cindy-manual:imported\n# <<< AIbert SSH access profileA <<<\n`);
     expect(await readText(`${cloudFile()}.held`)).toBeNull();
   });
 

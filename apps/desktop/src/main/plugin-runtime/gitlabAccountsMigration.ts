@@ -1,5 +1,5 @@
 /**
- * gitlabAccountsMigration.ts — 老 GitLab 集成账号 → Cindy GitLab 意识(id: cindy-gitlab;一次性搬账)。
+ * gitlabAccountsMigration.ts — 老 GitLab 集成账号 → Cindy GitLab 意识(id: aibert-gitlab;一次性搬账)。
  * ---------------------------------------------------------------------------
  * lizi_gitlab MCP 退役(2026-07-14)前置:老「第三方平台」里连接过的 GitLab
  * 账号(单账号形态:safe-storage 下 gitlab_token.enc + gitlab_connection.json),
@@ -28,8 +28,8 @@
 import { normalizeGhostConnectionHost } from './ghostConnections.js';
 import type { LegacyMigrationRead } from './legacyMigrationRead.js';
 
-/** cindy-gitlab 意识与其多连接声明 key(与 ghost.json network.connections 一致,搬账目的地)。 */
-export const CINDY_GITLAB_GHOST_ID = 'cindy-gitlab';
+/** aibert-gitlab 意识与其多连接声明 key(与 ghost.json network.connections 一致,搬账目的地)。 */
+export const CINDY_GITLAB_GHOST_ID = 'aibert-gitlab';
 export const CINDY_GITLAB_CONNECTION_KEY = 'gitlab_conn';
 
 /**
@@ -94,25 +94,25 @@ function legacyBaseUrlToHost(
   const trimmed = baseUrl.trim();
   // 老集成允许 http 自建实例;意识 cindy.fetch 仅 https,迁了也打不通。
   if (!/^https:\/\//i.test(trimmed)) {
-    log?.info('cindy-gitlab 搬账跳过:老连接不是 https 实例(意识出网仅 https)');
+    log?.info('aibert-gitlab 搬账跳过:老连接不是 https 实例(意识出网仅 https)');
     return null;
   }
   let url: URL;
   try {
     url = new URL(trimmed);
   } catch {
-    log?.info('cindy-gitlab 搬账跳过:老连接 baseUrl 无法解析');
+    log?.info('aibert-gitlab 搬账跳过:老连接 baseUrl 无法解析');
     return null;
   }
   // 白名单按裸域精确匹配,不吃端口——带端口的自建实例迁了也命中不了。
   if (url.port !== '') {
-    log?.info('cindy-gitlab 搬账跳过:老连接带端口(连接白名单只认裸域)');
+    log?.info('aibert-gitlab 搬账跳过:老连接带端口(连接白名单只认裸域)');
     return null;
   }
   // URL.hostname 已小写化并剥掉协议 / 尾斜杠;再过连接地址同一套合法性校验。
   const host = normalizeGhostConnectionHost(url.hostname);
   if (host === null) {
-    log?.info('cindy-gitlab 搬账跳过:老连接 host 过不了连接地址合法性校验');
+    log?.info('aibert-gitlab 搬账跳过:老连接 host 过不了连接地址合法性校验');
     return null;
   }
   return host;
@@ -120,7 +120,7 @@ function legacyBaseUrlToHost(
 
 /**
  * 执行一次搬账。返回迁移的连接数(老集成是单账号形态,只会是 0 或 1)。
- * 在内置意识对账完成后、确认 cindy-gitlab 已装入时调用(见 index.ts 启动序列)。
+ * 在内置意识对账完成后、确认 aibert-gitlab 已装入时调用(见 index.ts 启动序列)。
  */
 export function migrateGitlabAccountsWithResult(
   deps: GitlabAccountsMigrationDeps,
@@ -132,7 +132,7 @@ export function migrateGitlabAccountsWithResult(
   // 的截断场景),这里是重试链的唯一出口——只探存在性不解密,纪律不破。
   if (manager.list(CINDY_GITLAB_GHOST_ID, CINDY_GITLAB_CONNECTION_KEY).length > 0) {
     if (deps.legacyTokenExists()) {
-      log?.info('cindy-gitlab 搬账跳过:意识侧已有连接清单(老 token 文件仍在,按防覆盖纪律不迁)');
+      log?.info('aibert-gitlab 搬账跳过:意识侧已有连接清单(老 token 文件仍在,按防覆盖纪律不迁)');
     }
     return { migrated: 0, retryPending: false };
   }
@@ -149,7 +149,7 @@ export function migrateGitlabAccountsWithResult(
       ? connection.value.baseUrl
       : '';
   if (!baseUrl) {
-    log?.info('cindy-gitlab 搬账跳过:老连接信息缺失(半身位残留,保守不迁)', {
+    log?.info('aibert-gitlab 搬账跳过:老连接信息缺失(半身位残留,保守不迁)', {
       hasConnection: connection.status === 'available',
     });
     return { migrated: 0, retryPending: false };
@@ -170,7 +170,7 @@ export function migrateGitlabAccountsWithResult(
     max: UPSERT_MAX,
   });
   if (!result.ok) {
-    log?.warn('cindy-gitlab 搬账:连接写入失败,放弃本轮(下次启动重试)', {
+    log?.warn('aibert-gitlab 搬账:连接写入失败,放弃本轮(下次启动重试)', {
       error: result.error,
     });
     return { migrated: 0, retryPending: true };
@@ -179,9 +179,9 @@ export function migrateGitlabAccountsWithResult(
   // 幂等),失败也不回退迁移结果(连接已可用,默认位下次启动无从修——但
   // 单连接场景默认位必然就是它,记日志即可)。
   if (!manager.setDefault(CINDY_GITLAB_GHOST_ID, CINDY_GITLAB_CONNECTION_KEY, result.connection.id)) {
-    log?.warn('cindy-gitlab 搬账:设默认连接失败(单连接场景不影响使用)');
+    log?.warn('aibert-gitlab 搬账:设默认连接失败(单连接场景不影响使用)');
   }
-  log?.info('cindy-gitlab 搬账完成:老 GitLab 集成账号已迁入意识', { host });
+  log?.info('aibert-gitlab 搬账完成:老 GitLab 集成账号已迁入意识', { host });
   return { migrated: 1, retryPending: false };
 }
 

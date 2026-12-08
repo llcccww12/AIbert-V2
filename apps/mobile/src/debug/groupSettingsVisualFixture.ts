@@ -33,7 +33,7 @@ export function groupSettingsVisualFixture(channel: string, raw: unknown): unkno
         content: kind === 'tools' ? '已经查到天气信息。' : '想看哪个城市的天气？', createdAt: NOW + index,
         process: { groupId: id, executionId: `qa-${kind}`, sessionId: `qa-process-${kind}`, clientId: 'qa-source', durationMs: 250137 },
       })) : [{ id: 'qa-1', sequence: 1, kind: 'message', authorKind: 'user', authorBotId: 'qa-wang', authorName: '王悦', isSelf: false,
-        content: '@Cindy 群设置这版看一下手机上的效果。', createdAt: NOW }],
+        content: '@AIbert 群设置这版看一下手机上的效果。', createdAt: NOW }],
     } }],
   };
   if (channel !== 'maker:remote-resources:invoke') return undefined;

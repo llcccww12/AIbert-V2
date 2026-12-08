@@ -1,13 +1,13 @@
 /**
- * prPublishFallback.ts — Turn-end fallback for missed `cindy-github` `pr_card(published: true)`.
+ * prPublishFallback.ts — Turn-end fallback for missed `aibert-github` `pr_card(published: true)`.
  *
  * When a long desktop user turn runs `gh pr create` via a shell tool and succeeds
  * (emitting a new GitHub PR URL), but the model finishes the turn without calling
- * `cindy-github`'s `pr_card`, saved post-publication preferences (`auto_follow`)
+ * `aibert-github`'s `pr_card`, saved post-publication preferences (`auto_follow`)
  * would silently never run.
  *
  * This module observes tool events within a user turn and, on normal completion,
- * invokes `cindy-github` / `pr_card({ repo, pr, published: true })` ONLY for PRs
+ * invokes `aibert-github` / `pr_card({ repo, pr, published: true })` ONLY for PRs
  * confirmed created by `gh pr create` in that same turn and not already handled by
  * `pr_card`. Ordinary PR links in chat or `gh pr view` / `gh pr list` never trigger it.
  *
@@ -19,7 +19,7 @@ import { randomUUID } from 'node:crypto';
 import { extractPrRefs, type PrRef } from '../git-context/prRefExtractor.js';
 import type { MinimalAgentEvent } from './subscriptionGateway.js';
 
-export const CINDY_GITHUB_GHOST_ID = 'cindy-github';
+export const CINDY_GITHUB_GHOST_ID = 'aibert-github';
 export const CINDY_GITHUB_PR_CARD_TOOL = 'pr_card';
 
 const SHELL_TOOL_NAMES = new Set([
@@ -471,7 +471,7 @@ function parseRepoPrKey(repo: string | null, pr: string | null): string | null {
 
 /**
  * Per-session, per-turn tracker that records GitHub PRs created via `gh pr create`
- * and suppresses fallback whenever `cindy-github` `pr_card` already handled them.
+ * and suppresses fallback whenever `aibert-github` `pr_card` already handled them.
  *
  * Authoritative `tool_result_full` outcomes always take precedence over summary
  * `tool_result` events regardless of arrival order (e.g. Codex emitting
@@ -758,7 +758,7 @@ export interface PrPublishFallbackDeps {
 }
 
 /**
- * Invoke `cindy-github` `pr_card(published: true)` for PRs newly created via `gh pr create`
+ * Invoke `aibert-github` `pr_card(published: true)` for PRs newly created via `gh pr create`
  * when the turn ended without calling `pr_card`. Always fail-open and owner-fenced.
  */
 export async function runPublishedPrCardFallback(
@@ -771,7 +771,7 @@ export async function runPublishedPrCardFallback(
     if (!deps.isCurrent()) return;
     const snapshot = await deps.getSessionSnapshot(sessionId);
     if (!deps.isCurrent()) return;
-    // Local desktop tasks only; remote SSH sessions do not bind local cindy-github schedules.
+    // Local desktop tasks only; remote SSH sessions do not bind local aibert-github schedules.
     if (!snapshot || snapshot.remoteHostId !== null) return;
 
     const target = await deps.resolveGithubTarget(snapshot.workingDir);
@@ -803,7 +803,7 @@ export async function runPublishedPrCardFallback(
           res.ok && res.result && typeof res.result === 'object'
             ? (res.result as { follow_state?: unknown }).follow_state
             : undefined;
-        deps.log?.info('pr publish turn-end fallback invoked cindy-github pr_card', {
+        deps.log?.info('pr publish turn-end fallback invoked aibert-github pr_card', {
           sessionId,
           repo,
           prNumber: pr.prNumber,

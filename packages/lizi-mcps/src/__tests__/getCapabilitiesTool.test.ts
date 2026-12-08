@@ -96,7 +96,7 @@ describe('capabilities data source', () => {
       expect(detail).toContain('osascript');
       const page = detail.match(/get_settings_link\(page="([^"]+)"\)/)?.[1];
       const link = parsePayload(await server.hostTools.call('get_settings_link', { page }));
-      expect(link.markdown).toContain('cindy://settings-link/computer-use?device=computer-a');
+      expect(link.markdown).toContain('aibert://settings-link/computer-use?device=computer-a');
       expect(call).not.toHaveBeenCalled();
     } finally { await server.close(); }
   });

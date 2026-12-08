@@ -32,15 +32,15 @@ const OWNER = 'owner-a';
 const SESSION_TARGET = JSON.stringify(['session', 's1']);
 const github = (enabled: boolean, approval: 'approved' | 'invalid' = 'approved') =>
   ({
-    manifest: { id: 'cindy-github', name: 'GitHub', version: '1.0.0' },
+    manifest: { id: 'aibert-github', name: 'GitHub', version: '1.0.0' },
     enabled,
     approval: { state: approval, revision: 'r' },
-    dir: '/plugins/cindy-github',
+    dir: '/plugins/aibert-github',
     namespace: null,
   }) as unknown as InstalledGhost;
 const marketItem = (pluginId: string, installState = 'not-installed') => ({
   pluginId,
-  ghostId: 'cindy-github',
+  ghostId: 'aibert-github',
   installState,
 });
 let marketItems: unknown[] = [];
@@ -109,7 +109,7 @@ beforeEach(() => {
       detail: async (pluginId: string) => ({
         ...(marketItems as { pluginId: string }[]).find((item) => item.pluginId === pluginId),
         releaseId: 'release-1',
-        manifest: { id: 'cindy-github' },
+        manifest: { id: 'aibert-github' },
       }),
       install,
     },
@@ -126,13 +126,13 @@ afterEach(() => {
 
 describe('plugin Skill setup state', () => {
   it('offers install, then enable, and nothing once the plugin is usable here', () => {
-    expect(installedGhostStoragePart(github(true))).toBe('cindy-github');
+    expect(installedGhostStoragePart(github(true))).toBe('aibert-github');
     expect(pluginSkillSetupStates([], null).map((x) => [x.skillName, x.state])).toEqual([
       ['pr', 'install'],
     ]);
     expect(pluginSkillSetupStates([github(false)], null)[0].state).toBe('enable');
     expect(pluginSkillSetupStates([github(true)], null)).toEqual([]);
-    disabledInWorkdir = ['cindy-github'];
+    disabledInWorkdir = ['aibert-github'];
     expect(pluginSkillSetupStates([github(true)], '/repo')[0].state).toBe('enable');
   });
 
@@ -161,9 +161,9 @@ describe('usePluginSkillSetup', () => {
     await act(async () => {});
     view.rerender(<MemoryRouter><Harness workingDir="/b" /></MemoryRouter>);
     await act(async () => {});
-    await act(async () => pending.get('/a')!({ disabled: ['cindy-github'], workdirKey: '/a' }));
+    await act(async () => pending.get('/a')!({ disabled: ['aibert-github'], workdirKey: '/a' }));
     expect(latest.setup).toBeUndefined();
-    await act(async () => pending.get('/b')!({ disabled: ['cindy-github'], workdirKey: '/b' }));
+    await act(async () => pending.get('/b')!({ disabled: ['aibert-github'], workdirKey: '/b' }));
     expect(latest.setup?.entries[0].replacesInstalled).toBe(true);
     expect(sync).not.toHaveBeenCalled();
     // Selection still checks the current policy and keeps the existing draft.
@@ -188,7 +188,7 @@ describe('usePluginSkillSetup', () => {
     await waitFor(() => expect(text(getDraft('s1')?.text)).toBe('/pr |fix the login bug'));
     expect(install).toHaveBeenCalledExactlyOnceWith('market-github', {
       expectedReleaseId: 'release-1',
-      expectedManifest: { id: 'cindy-github' },
+      expectedManifest: { id: 'aibert-github' },
       allowSourceReplacement: false,
     });
     expect(latest.path).toBe('/cc-agent/s1');
@@ -197,7 +197,7 @@ describe('usePluginSkillSetup', () => {
 
   it('turns a disabled plugin on right here, also in this project', async () => {
     installed.ghosts = [github(false)];
-    disabledInWorkdir = ['cindy-github'];
+    disabledInWorkdir = ['aibert-github'];
     const setWorkdirDisabled = vi.fn(async () => {
       disabledInWorkdir = [];
       return { disabled: [] };
@@ -212,8 +212,8 @@ describe('usePluginSkillSetup', () => {
     expect(latest.setup?.entries[0].replacesInstalled).toBe(true);
     act(() => latest.setup!.onSelect('pr'));
     await waitFor(() => expect(text(getDraft('s1')?.text)).toBe('/pr '));
-    expect(setEnabled).toHaveBeenCalledExactlyOnceWith('cindy-github', true, 'approved:r');
-    expect(setWorkdirDisabled).toHaveBeenCalledExactlyOnceWith('/repo', 'cindy-github', false);
+    expect(setEnabled).toHaveBeenCalledExactlyOnceWith('aibert-github', true, 'approved:r');
+    expect(setWorkdirDisabled).toHaveBeenCalledExactlyOnceWith('/repo', 'aibert-github', false);
     expect(latest.path).toBe('/cc-agent/s1');
   });
 
@@ -224,7 +224,7 @@ describe('usePluginSkillSetup', () => {
     const first = renderAt('/cc-agent/s1');
     await waitFor(() => expect(latest.setup?.entries[0].meta).toBe('commandPalette.pluginSkillSetup.enable'));
     act(() => latest.setup!.onSelect('pr'));
-    await waitFor(() => expect(latest.path).toMatch(/^\/plugins\?ghost=cindy-github&recommendation=/));
+    await waitFor(() => expect(latest.path).toMatch(/^\/plugins\?ghost=aibert-github&recommendation=/));
     expect(setEnabled).not.toHaveBeenCalled();
     const pending = getPendingPluginSuggestion()!;
     expect(pending).toMatchObject({ ownerId: OWNER, targetKey: SESSION_TARGET, returnTo: '/cc-agent/s1', skillName: 'pr' });
@@ -232,7 +232,7 @@ describe('usePluginSkillSetup', () => {
 
     // GhostPluginPage marks it ready after a successful install, then navigates back.
     installed.ghosts = [github(true)];
-    expect(readyPendingPluginSuggestion(pending.nonce, OWNER, 'cindy-github')).toBe(pending.nonce);
+    expect(readyPendingPluginSuggestion(pending.nonce, OWNER, 'aibert-github')).toBe(pending.nonce);
     // Another task's composer on the same screen leaves the request alone.
     await act(async () => renderAt(
       { pathname: '/cc-agent/s1', state: { pluginSuggestionNonce: pending.nonce } },

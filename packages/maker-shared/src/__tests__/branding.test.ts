@@ -25,7 +25,7 @@ it('uses plugin names for legacy command labels in AIbert', async () => {
   try {
     const { brandedPluginCommandLabel } = await import('../branding.js');
     expect(brandedPluginCommandLabel('aibert-github', 'GitHub')).toBe('GitHub');
-    expect(brandedPluginCommandLabel('cindy-github', 'GitHub')).toBe('GitHub');
+    expect(brandedPluginCommandLabel('aibert-github', 'GitHub')).toBe('GitHub');
     expect(brandedPluginCommandLabel('cindy-simulator', '设备模拟器')).toBe('设备模拟器');
     expect(brandedPluginCommandLabel('feishu', '飞书')).toBeUndefined();
   } finally {

@@ -74,7 +74,7 @@ try {
   const file = path.join(profile, 'automation.mjs');
   await fs.writeFile(file, `
 import readline from 'node:readline';
-const protocol = 'cindy-script/1';
+const protocol = 'aibert-script/1';
 const send = value => process.stdout.write(JSON.stringify({ protocol, ...value }) + '\\n');
 if (process.env.CINDY_HOST_OWNER_TOKEN || process.env.GNOME_KEYRING_CONTROL) process.exit(3);
 send({ type: 'call', id: 'blocked', method: 'jira.get', params: { issue_key: 'TEST-1' } });

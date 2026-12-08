@@ -92,7 +92,7 @@ export function createBotRemoteSettingsHost(deps: BotSettingsHostDeps) {
         return { ok: true, value };
       }
       const handler = deps.ops[op];
-      if (!handler) return failure('UNSUPPORTED_CAPABILITY', 'Update Cindy on the buddy’s computer');
+      if (!handler) return failure('UNSUPPORTED_CAPABILITY', 'Update AIbert on the buddy’s computer');
       if (botId && !(await deps.botVisible(botId))) {
         assertCurrent();
         return failure('NOT_FOUND', 'Buddy unavailable');

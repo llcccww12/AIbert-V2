@@ -82,7 +82,7 @@ it('offers separate daily and international enterprise catalogs in AIbert', asyn
   edition.private = true;
   try {
     const loadPage = vi.fn(async (_input: PluginMarketQuery) => ({ ...page(0, 2), items: [
-      item(0), { ...item(1), ghostId: 'cindy-notion' },
+      item(0), { ...item(1), ghostId: 'aibert-notion' },
     ], counts: {
       all: 2, public: 2, official: 1, community: 1, organization: 0, personal: 0, custom: 0,
     } }));

@@ -930,7 +930,7 @@ describe('public plugin links are navigation only', () => {
     expect(parseDeepLink(`cindy://plugin/${id}${suffix}`)).toBeNull();
   });
   it('does not accept ghost names as server resource IDs', () => {
-    expect(parseDeepLink('cindy://plugin/cindy-github')).toBeNull();
+    expect(parseDeepLink('cindy://plugin/aibert-github')).toBeNull();
   });
 });
 
@@ -955,9 +955,9 @@ describe('fixed local plugin share navigation', () => {
 
 // Unit: a device-qualified URL must never degrade to the old local-only settings path.
 it('preserves settings device identity and refuses ambiguous settings links', () => {
-  expect(parseDeepLink('cindy://settings-link/general?device=computer-a&query=font')).toEqual({
+  expect(parseDeepLink('aibert://settings-link/general?device=computer-a&query=font')).toEqual({
     type: 'settings-navigation', target: { tab: 'general', deviceId: 'computer-a', query: 'font' },
   });
-  expect(parseDeepLink('cindy://settings-link/providers?device=a&device=b')).toBeNull();
-  expect(parseDeepLink('cindy://settings-link/providers?device=a&command=run')).toBeNull();
+  expect(parseDeepLink('aibert://settings-link/providers?device=a&device=b')).toBeNull();
+  expect(parseDeepLink('aibert://settings-link/providers?device=a&command=run')).toBeNull();
 });

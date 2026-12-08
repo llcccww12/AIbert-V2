@@ -221,7 +221,7 @@ describe('createHostClient', () => {
     vi.stubGlobal('fetch', fetchMock);
     await createHostClient({ baseUrl: 'http://127.0.0.1:3456', token: 'fixture', instanceId: 'original' }).request('/api/input/enqueue', {});
     const [, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(options.headers).toMatchObject({ 'x-cindy-host-instance': 'original' });
+    expect(options.headers).toMatchObject({ 'x-aibert-host-instance': 'original' });
     expect(options.redirect).toBe('error');
   });
   // Unit regression through the registered IPC boundary: the old contract

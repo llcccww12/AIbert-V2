@@ -148,47 +148,6 @@ export interface BrandIdentity {
  * 无感;cdnPrefix 共用因发布渠道靠不同 OSS bucket 区分;db 前缀因 userData
  * 已分目录无需再区分)。
  */
-export const UPSTREAM_BRAND_IDENTITY: BrandIdentity = Object.freeze({
-  displayName: 'Cindy',
-  executableName: 'Cindy',
-  executableNameByRegion: Object.freeze({
-    cn: 'Cindy',
-    // 2026-07-26 与 cn 同值(见字段 doc):global 包全部可见位置显示 Cindy,
-    // 放弃 cn/global 同机双装的文件层隔离;appId / userData 仍分区。
-    global: 'Cindy',
-    dev: 'CindyDev',
-  }),
-  appIdByRegion: Object.freeze({
-    cn: 'com.xd.cindycn',
-    global: 'com.xd.cindy',
-    dev: 'com.xd.cindydev',
-  }),
-  primaryScheme: 'cindy',
-  legacySchemes: Object.freeze(['xdt-maker']),
-  userDataDirName: 'Cindy',
-  userDataDirNameByRegion: Object.freeze({
-    cn: 'Cindy',
-    global: 'CindyGlobal',
-    dev: 'CindyDev',
-  }),
-  legacyUserDataDirNames: Object.freeze(['xdt-maker']),
-  legacyUserDataDirNamesByRegion: Object.freeze({
-    cn: Object.freeze(['xdt-maker']),
-    global: Object.freeze([]),
-    dev: Object.freeze([]),
-  }),
-  legacyDialogueUserDataDirNamesByRegion: Object.freeze({
-    cn: Object.freeze(['xdt-maker']),
-    // xdt-maker 是旧 CN 渠道的数据来源；Global 不导入或改写 CN 的历史 cwd。
-    global: Object.freeze([]),
-    dev: Object.freeze([]),
-  }),
-  cdnPrefix: 'cindy',
-  updaterName: 'cindy-updater',
-  dbFilePrefix: 'cindy',
-  legacyDbFilePrefixes: Object.freeze(['xdt-maker']),
-});
-
 const NO_LEGACY_NAMES: readonly string[] = Object.freeze([]);
 const NO_LEGACY_DIRECTORIES = Object.freeze({
   cn: NO_LEGACY_NAMES,
@@ -196,9 +155,7 @@ const NO_LEGACY_DIRECTORIES = Object.freeze({
   dev: NO_LEGACY_NAMES,
 });
 
-/** AIbert builds use separate system registration, storage and update artifacts. */
 export const AIBERT_BRAND_IDENTITY: BrandIdentity = Object.freeze({
-  ...UPSTREAM_BRAND_IDENTITY,
   displayName: ALBERT_BRAND_NAME,
   executableName: 'AIbert',
   executableNameByRegion: Object.freeze({ cn: 'AIbert', global: 'AIbert', dev: 'AIbertDev' }),
@@ -220,12 +177,10 @@ export const AIBERT_BRAND_IDENTITY: BrandIdentity = Object.freeze({
   legacyDbFilePrefixes: NO_LEGACY_NAMES,
 });
 
-// A Desktop bundle's explicit flag takes precedence over an inherited Expo environment.
-const aibertIdentitySelected = typeof __AIBERT_DESKTOP_IDENTITY__ !== 'undefined'
-  ? __AIBERT_DESKTOP_IDENTITY__
-  : typeof process === 'undefined' || process.env.EXPO_PUBLIC_ALBERT_BRAND !== '0';
+/** Single-brand alias retained for existing imports; always resolves to AIbert. */
+export const UPSTREAM_BRAND_IDENTITY: BrandIdentity = AIBERT_BRAND_IDENTITY;
 
-export const BRAND_IDENTITY = aibertIdentitySelected ? AIBERT_BRAND_IDENTITY : UPSTREAM_BRAND_IDENTITY;
+export const BRAND_IDENTITY: BrandIdentity = AIBERT_BRAND_IDENTITY;
 
 /** 按区域取 appId(AUMID / bundle id);默认 global。 */
 export function brandAppId(

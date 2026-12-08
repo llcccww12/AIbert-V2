@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { setImmediate } from 'node:timers/promises';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import { gitExec, GitExecError, type GitExecOpts } from './gitExec';
 import { GIT_LISTING_MAX_BUFFER } from './gitOutputLimits';
@@ -348,8 +349,8 @@ export async function captureWorktreeContent(
     await copyLiveIndex(indexPath, index);
     const originalIndexHash = createHash('sha256').update(await fs.readFile(index)).digest('hex');
     const identity = {
-      GIT_AUTHOR_NAME: 'Cindy', GIT_AUTHOR_EMAIL: 'worktree@localhost',
-      GIT_COMMITTER_NAME: 'Cindy', GIT_COMMITTER_EMAIL: 'worktree@localhost',
+      GIT_AUTHOR_NAME: BRAND_NAME, GIT_AUTHOR_EMAIL: 'worktree@localhost',
+      GIT_COMMITTER_NAME: BRAND_NAME, GIT_COMMITTER_EMAIL: 'worktree@localhost',
     };
     let indexTree: string;
     let unmergedEntries: UnmergedIndexEntry[] = [];

@@ -1,6 +1,6 @@
 /**
  * gitlabAccountsMigration 单测:老 GitLab 集成(单账号 PAT safe-storage)
- * → cindy-gitlab 意识多连接声明(gitlab_conn)的一次性搬账(规则 14,
+ * → aibert-gitlab 意识多连接声明(gitlab_conn)的一次性搬账(规则 14,
  * 内存假体零 Electron)。
  */
 import { describe, expect, it } from 'vitest';

@@ -130,7 +130,7 @@ describe.skipIf(!existsSync(binary))('actual Pi subscription incremental transpo
       const key = `fixture.${Buffer.from(JSON.stringify({ 'https://api.openai.com/auth': { chatgpt_account_id: 'child-placeholder' } })).toString('base64url')}.fixture`;
       await writeFile(join(directory, 'models.json'), JSON.stringify({ providers: { [scenario.provider]: {
         baseUrl: proxy.url, api: 'openai-codex-responses', apiKey: '$CINDY_FIXTURE_KEY',
-        headers: { 'x-cindy-pi-session-id': 'fixture-session', 'x-cindy-pi-session-token': 'fixture-token', 'x-cindy-pi-provider-id': scenario.source },
+        headers: { 'x-aibert-pi-session-id': 'fixture-session', 'x-aibert-pi-session-token': 'fixture-token', 'x-aibert-pi-provider-id': scenario.source },
         models: [{ id: model, name: 'Fixture', api: 'openai-codex-responses', contextWindow: 2_000_000, maxTokens: 4096, input: ['text', 'image'], reasoning: false,
           cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } }],
       } } }));

@@ -1221,7 +1221,7 @@ function unresolvedCollabSpawnRouteDecision(): RoutingDecision {
         error: {
           type: 'server_error',
           code: CODEX_COLLAB_ROUTE_UNAVAILABLE_CODE,
-          message: 'Cindy could not resolve the parent Provider route for this spawned Codex agent.',
+          message: 'AIbert could not resolve the parent Provider route for this spawned Codex agent.',
         },
       }));
     },

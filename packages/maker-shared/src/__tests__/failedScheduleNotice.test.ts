@@ -243,9 +243,9 @@ describe('historical schedule failure notice', () => {
   // A check blocked because its plugin was uninstalled used to show only the generic
   // "checks blocked" line; the stored diagnosis must reach the notice (mobile reads full runs).
   it.each([
-    [{ ghostId: 'cindy-github', pluginId: 'p1', name: 'GitHub' }, 'pluginMissing'],
-    [{ ghostId: 'cindy-github' }, 'pluginMissingUnnamed'],
-    [{ ghostId: 'cindy-github', name: 'GitHub', installed: true }, 'pluginDisabled'],
+    [{ ghostId: 'aibert-github', pluginId: 'p1', name: 'GitHub' }, 'pluginMissing'],
+    [{ ghostId: 'aibert-github' }, 'pluginMissingUnnamed'],
+    [{ ghostId: 'aibert-github', name: 'GitHub', installed: true }, 'pluginDisabled'],
     [{ name: 'no id' }, 'precheck'],
   ])('names the missing plugin of a blocked check: %j', (missingPlugin, key) => {
     const rows: RemoteScheduleRun[] = [{ id: 'blocked', scheduleId: 'a', sessionId: 's', status: 'failed', firedAt: 1,

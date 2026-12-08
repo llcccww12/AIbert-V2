@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { Session } from '@aibert/maker-core';
 import {
   canHostControlPiSubagentRun,
@@ -30,7 +31,7 @@ export function createPiSubagentControl(ports: PiSubagentControlPorts) {
     piSubagentRunRoot(path.join(ports.getUserDataDir(), 'pi-agent-home'), sessionId);
   const capture = () => ports.captureWriteAuthority?.() ?? (() => {});
   const foreignOwner = () => throwIpcError('PRECONDITION_FAILED',
-    'This Subagent run belongs to another running Cindy instance. Control it from that window.');
+    `This Subagent run belongs to another running ${BRAND_NAME} instance. Control it from that window.`);
 
   async function stopDetachedTask(sessionId: string, taskId: string): Promise<boolean> {
     const assertCurrent = capture();

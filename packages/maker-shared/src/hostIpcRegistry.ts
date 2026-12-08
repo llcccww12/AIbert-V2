@@ -76,8 +76,8 @@ export interface HostIpcEntry {
 export const HOST_IPC_PROTOCOL = 1;
 export const HOST_IPC_PATH_PREFIX = '/api/ipc/';
 export const HOST_IPC_MANIFEST_PATH = '/control/ipc-manifest';
-export const HOST_INSTANCE_HEADER = 'x-cindy-host-instance';
-export const HOST_IPC_CONTRACT_HEADER = 'x-cindy-ipc-contract';
+export const HOST_INSTANCE_HEADER = 'x-aibert-host-instance';
+export const HOST_IPC_CONTRACT_HEADER = 'x-aibert-ipc-contract';
 export const HOST_IPC_DEFAULT_TIMEOUT_MS = 30_000;
 export const HOST_IPC_MANIFEST_TIMEOUT_MS = 5_000;
 

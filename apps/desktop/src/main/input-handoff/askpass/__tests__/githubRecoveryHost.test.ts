@@ -43,12 +43,12 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.owner = 1; h.mode = 'cloud'; h.dataOwnerId = 'test-owner'; h.boundary = false;
   h.ghost = {
-    manifest: { schemaVersion: 3, id: 'cindy-github', name: 'GitHub', version: '1.0.0', kind: 'chip', entry: 'index.js',
+    manifest: { schemaVersion: 3, id: 'aibert-github', name: 'GitHub', version: '1.0.0', kind: 'chip', entry: 'index.js',
       tools: [{ name: 'list_tools' }, { name: 'call_tool' }], network: { hosts: ['api.github.com'], secrets: [{
         key: 'test_gh_connection', source: 'gh-cli', label: 'GitHub',
         inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.github.com'] },
       }] } },
-    dir: '/tmp/cindy-github', namespace: null, namespaceState: 'confirmed', enabled: true,
+    dir: '/tmp/aibert-github', namespace: null, namespaceState: 'confirmed', enabled: true,
     trust: { ...CINDY_OFFICIAL_GHOST_TRUST },
     approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
   } as InstalledGhost;
@@ -88,7 +88,7 @@ describe('GitHub recovery host wiring', () => {
     const result = await resolveGithubAuthRecovery(request);
     expect(result).toContain('CINDY_AUTH_ALTERNATIVE_AVAILABLE');
     expect(result).not.toContain('synthetic-pat');
-    expect(h.readSecret).toHaveBeenCalledWith('cindy-github', 'test_gh_connection');
+    expect(h.readSecret).toHaveBeenCalledWith('aibert-github', 'test_gh_connection');
     expect(h.fetch).toHaveBeenCalledWith('https://api.github.com/user', expect.objectContaining({
       headers: expect.objectContaining({ Authorization: 'Bearer synthetic-pat' }),
     }));

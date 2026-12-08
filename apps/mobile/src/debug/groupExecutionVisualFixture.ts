@@ -60,8 +60,8 @@ export function groupExecutionVisualFixture(channel: string, args: unknown[]): u
     revision: 'requester-attribution', display: { title: 'AIbert · 请求归属验收' }, actions: [], links: [], blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: '', data: {
       id: groupId, name: 'AIbert · 请求归属验收', serverBacked: true, replyMode: 'mentioned', speakingMode: 'auto',
       members: [{ ...members[0], name: 'AIbert', assistant: true }], plans: [], createdAt: NOW, updatedAt: NOW,
-      messages: [{ id: 'qa-request-ann', sequence: 1, kind: 'message', authorKind: 'user', isSelf: false, authorName: 'Ann', content: '@Cindy 请检查我的请求。', createdAt: NOW - 40_000 },
-        { id: 'qa-request-nana', sequence: 2, kind: 'message', authorKind: 'user', isSelf: true, authorName: 'nana', content: '@Cindy 我也有一项请求。', createdAt: NOW - 20_000 }],
+      messages: [{ id: 'qa-request-ann', sequence: 1, kind: 'message', authorKind: 'user', isSelf: false, authorName: 'Ann', content: '@AIbert 请检查我的请求。', createdAt: NOW - 40_000 },
+        { id: 'qa-request-nana', sequence: 2, kind: 'message', authorKind: 'user', isSelf: true, authorName: 'nana', content: '@AIbert 我也有一项请求。', createdAt: NOW - 20_000 }],
       round: { status: 'running', canContinue: false, speakers: [
         { botId: members[0].botId, sessionId: null, activity: 'reply', executionId: 'qa-ann', requesterName: 'Ann', isSelfRequested: false, timelineAt: NOW - 30_000, executionStatus: 'running' },
         { botId: members[0].botId, sessionId: null, activity: 'reply', executionId: 'qa-nana', requesterName: 'nana', isSelfRequested: true, timelineAt: NOW - 10_000, executionStatus: 'queued' },

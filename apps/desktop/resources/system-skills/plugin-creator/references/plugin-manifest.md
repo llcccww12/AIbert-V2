@@ -442,6 +442,6 @@ UI 保留。检查、字段绑定、保存状态和恢复都在主机
 
 ### GitHub Release updates for locally installed plugins
 
-With `settingsHtml` present, set `githubRelease` to the GitHub.com repository in owner/repository form. Publish a GitHub Release tagged `v<version>` with an attached `<plugin-id>-<version>.cindy` asset. The package manifest must retain the plugin ID and repository and declare the same version as the tag. A draft does not appear. A published pre-release is labeled in settings.
+With `settingsHtml` present, set `githubRelease` to the GitHub.com repository in owner/repository form. Publish a GitHub Release tagged `v<version>` with an attached `<plugin-id>-<version>.aibert` asset. The package manifest must retain the plugin ID and repository and declare the same version as the tag. A draft does not appear. A published pre-release is labeled in settings.
 
 Users first import a package declaring the source. They then check and install updates from the host section of the plugin settings. Private repositories require GitHub authorization with read access to repository contents. The host checks GitHub?s asset digest and uses the existing plugin update confirmation flow. Existing installed packages without this field continue to work.

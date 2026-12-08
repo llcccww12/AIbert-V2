@@ -141,10 +141,10 @@ export function bindPluginUiResource(caller: string, sessionId: string | null, i
         description: 'Tiptap document in the same format as read. Preserve non-text nodes and marks when editing text.' },
       offset: { type: 'integer', minimum: 0 },
     }, ['mode']));
-  if (capabilities.includes('appearance')) tools.push(tool('appearance', 'Read or patch Cindy appearance through its settings owner.', {
+  if (capabilities.includes('appearance')) tools.push(tool('appearance', 'Read or patch AIbert appearance through its settings owner.', {
     patch: { type: 'object' }, reset: { type: 'array', items: { type: 'string' } }, ifRevision: { type: 'string' },
   }));
-  if (capabilities.includes('visibility')) tools.push(tool('visibility', 'Read or change the owning Cindy window or its UI regions.', {
+  if (capabilities.includes('visibility')) tools.push(tool('visibility', 'Read or change the owning AIbert window or its UI regions.', {
     visible: { type: 'boolean' }, regions: { type: 'object', additionalProperties: { type: 'boolean' } },
   }));
   return {

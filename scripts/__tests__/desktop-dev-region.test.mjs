@@ -15,7 +15,7 @@ import {
 test("desktop shared userData follows the region identity", () => {
   assert.equal(desktopUserDataDirNameForRegion(), "AIbertGlobal");
   assert.equal(desktopUserDataDirNameForRegion("global"), "AIbertGlobal");
-  assert.equal(desktopUserDataDirNameForRegion("cn"), "Cindy");
+  assert.equal(desktopUserDataDirNameForRegion("cn"), "AIbert");
   assert.equal(desktopUserDataDirNameForRegion("dev"), "AIbertDev");
   assert.throws(
     () => desktopUserDataDirNameForRegion("us"),
@@ -35,7 +35,7 @@ test("desktop userData path follows platform appData rules and selected region",
       { XDG_CONFIG_HOME: "/tmp/config" },
       "/home/tester",
     ),
-    "/tmp/config/Cindy",
+    "/tmp/config/AIbert",
   );
   assert.equal(
     desktopUserDataDirForRegion(

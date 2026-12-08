@@ -284,14 +284,14 @@ describe('ghost_card · settled 配对', () => {
   });
   // A plugin card moved to the latest reply (pr_card to_latest) used to leave its old frame in place.
   it('hides a plugin card the Host marked superseded, and never lets it claim the call it moved to', () => {
-    const moved: GhostCardEntry = { ...readyEntry('cindy-github'), html: '<div data-cindy-superseded-by="new" hidden></div><div>octo/repo</div>' };
-    const cards = { old: moved, new: readyEntry('cindy-github') };
-    const settled = itemsOf([mkGhostCall('old', 'cindy-github', 'pr_card'), mkResult('r-old', 'tu-old', { xdt_card_id: 'old' })], snapshot(cards));
+    const moved: GhostCardEntry = { ...readyEntry('aibert-github'), html: '<div data-cindy-superseded-by="new" hidden></div><div>octo/repo</div>' };
+    const cards = { old: moved, new: readyEntry('aibert-github') };
+    const settled = itemsOf([mkGhostCall('old', 'aibert-github', 'pr_card'), mkResult('r-old', 'tu-old', { xdt_card_id: 'old' })], snapshot(cards));
     expect(settled.some(i => i.type === 'ghost_card' || i.type === 'tool_segment')).toBe(false);
     // The old card's update arrives first; the in-flight call without a tool ID still gets the new card.
-    const live = itemsOf([mkGhostCall('cur', 'cindy-github', 'pr_card')], snapshot(cards, [
-      { callId: 'old', ghostId: 'cindy-github', sessionId: 'session-a', toolUseId: null, receivedAt: 1 },
-      { callId: 'new', ghostId: 'cindy-github', sessionId: 'session-a', toolUseId: null, receivedAt: 2 },
+    const live = itemsOf([mkGhostCall('cur', 'aibert-github', 'pr_card')], snapshot(cards, [
+      { callId: 'old', ghostId: 'aibert-github', sessionId: 'session-a', toolUseId: null, receivedAt: 1 },
+      { callId: 'new', ghostId: 'aibert-github', sessionId: 'session-a', toolUseId: null, receivedAt: 2 },
     ]));
     expect(live.filter(i => i.type === 'ghost_card').map(i => i.callId)).toEqual(['new']);
   });
@@ -827,7 +827,7 @@ describe('ghost_card · 行合并(卡片是该次调用的唯一呈现)', () => 
 // decision the user had to make was buried mid-turn. A card that declares
 // data-ghost-placement="turn-end" moves after that card, live and settled; others stay put.
 describe('ghost_card · data-ghost-placement="turn-end"', () => {
-  const turnEnd = { ...readyEntry('cindy-github'), html: '<div data-ghost-placement="turn-end"><p>pr</p></div>' };
+  const turnEnd = { ...readyEntry('aibert-github'), html: '<div data-ghost-placement="turn-end"><p>pr</p></div>' };
   const changeSet: TurnChangeSetSummary = {
     id: 'changes-1', sessionId: 'session-a', anchorClientId: 'user-1', provider: 'codex',
     providerTurnId: 'turn-1', cwd: '/fixture', state: 'complete', workspaceState: 'applied',
@@ -841,7 +841,7 @@ describe('ghost_card · data-ghost-placement="turn-end"', () => {
       .items.map((item) => item.key);
 
   it('moves after the changed-files card, before the next turn', () => {
-    const rows = [user('user-1'), mkGhostCall('pr', 'cindy-github', 'pr_card'),
+    const rows = [user('user-1'), mkGhostCall('pr', 'aibert-github', 'pr_card'),
       mkResult('r-pr', 'tu-pr', { xdt_card_id: 'pr-card' }), mkGhostCall('art'),
       mkResult('r-art', 'tu-art', { xdt_card_id: 'art-card' }),
       { clientId: 'answer', role: 'assistant', content: 'Done' } as ChatMessage, user('user-2')];
@@ -852,9 +852,9 @@ describe('ghost_card · data-ghost-placement="turn-end"', () => {
 
   it('stays at the bottom of a running turn', () => {
     const live = snapshot({ 'pr-card': turnEnd }, [
-      { callId: 'pr-card', ghostId: 'cindy-github', sessionId: 'session-a', toolUseId: 'tu-pr', receivedAt: 1 },
+      { callId: 'pr-card', ghostId: 'aibert-github', sessionId: 'session-a', toolUseId: 'tu-pr', receivedAt: 1 },
     ]);
-    const rows = [user('user-1'), mkGhostCall('pr', 'cindy-github', 'pr_card'),
+    const rows = [user('user-1'), mkGhostCall('pr', 'aibert-github', 'pr_card'),
       { clientId: 'answer', role: 'assistant', content: 'Writing', isStreaming: true } as ChatMessage];
     expect(keys(rows, live).slice(-1)).toEqual(['ghostcard-pr']);
   });

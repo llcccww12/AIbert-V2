@@ -38,10 +38,10 @@ const SHARE_WEIGHT: Record<string, number> = { aibert: 3, aibert_orca: 3.5, aibe
 /** Tools kept directly declared first, in order, with an optional fixed summary. */
 const PREFERRED: Record<string, Array<[name: string, summary?: string]>> = {
   aibert: [
-    ['ghost_info', 'Inspect a Cindy plugin and its tools.'],
-    ['ghost_call', 'Call a Cindy plugin tool.'],
-    ['ghost_manual', 'Read a Cindy plugin manual.'],
-    ['ghost_list', 'List installed Cindy plugins.'],
+    ['ghost_info', 'Inspect an AIbert plugin and its tools.'],
+    ['ghost_call', 'Call an AIbert plugin tool.'],
+    ['ghost_manual', 'Read an AIbert plugin manual.'],
+    ['ghost_list', 'List installed AIbert plugins.'],
     ['connect_account', 'Show the sign-in button for a plugin or service account.'],
   ],
   aibert_orca: [
@@ -55,7 +55,7 @@ const PREFERRED: Record<string, Array<[name: string, summary?: string]>> = {
   ],
   orca_worker_bridge: [['send_to_lead', 'Report to the Lead.'], ['read_lead'], ['lead_status']],
   aibert_helper: [
-    ['list_tools', 'Find Cindy controls and capabilities; returns the next call.'],
+    ['list_tools', 'Find AIbert controls and capabilities; returns the next call.'],
     ['call_tool', 'Call a tool that list_tools returned.'],
     ['ask_user_question_async'],
     ['request_input_handoff'],

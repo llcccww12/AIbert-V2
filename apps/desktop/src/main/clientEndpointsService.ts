@@ -999,7 +999,7 @@ export async function initClientEndpoints(): Promise<boolean> {
   // A verified Make profile carries the original Dev's public service configuration.
   const versionSnapshot = getCindyVersionEndpointOverride();
   const source: EndpointSource = versionSnapshot
-    ? { kind: 'file', filePath: 'Cindy Make' }
+    ? { kind: 'file', filePath: 'AIbert Make' }
     : resolveEndpointSource({
         isPackaged: app.isPackaged,
         env: {

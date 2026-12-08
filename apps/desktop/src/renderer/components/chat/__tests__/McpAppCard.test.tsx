@@ -728,7 +728,7 @@ it('restores a page of historical cards at the settled message width before writ
       const first = session?.querySelector<HTMLElement>('dialog[aria-label="A"] > div:last-child');
       if (first) heightsDuringSecondRead.push(first.style.height);
     }
-    const width = session?.style.getPropertyValue('--cindy-message-width');
+    const width = session?.style.getPropertyValue('--aibert-message-width');
     return width ? parseFloat(width) - 2 : 906;
   });
   function Session() {

@@ -9,10 +9,10 @@ describe('settings navigation', () => {
     expect(settingsNavigationRoute(target)).not.toContain('device');
   });
   it.each([
-    'cindy://settings-link/slack?device=a', 'cindy://settings-link/general',
-    'cindy://settings-link/general?device=a&device=b', 'cindy://settings-link/general?device=a&command=run',
-    'cindy://settings-link/general/other?device=a', 'cindy://settings-link/general?device=a#run',
-    'cindy://settings-link/general?device=a&query=%0a', 'https://settings/general?device=a',
+    'aibert://settings-link/slack?device=a', 'aibert://settings-link/general',
+    'aibert://settings-link/general?device=a&device=b', 'aibert://settings-link/general?device=a&command=run',
+    'aibert://settings-link/general/other?device=a', 'aibert://settings-link/general?device=a#run',
+    'aibert://settings-link/general?device=a&query=%0a', 'https://settings/general?device=a',
   ])('rejects invalid or invented destination %s', url => expect(parseSettingsNavigationUrl(url)).toBeNull());
   it('opens the viewer only after the exact computer acknowledges navigation', async () => {
     const target = { tab: 'general' as const, deviceId: 'a' };

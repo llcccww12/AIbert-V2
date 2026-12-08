@@ -100,7 +100,7 @@ describe('MCP App local protocol isolation', () => {
     supplyMcpAppDocument(document, 'renderer:1', invoke);
     const frame = { url: 'cindy-mcp-app://untrusted-id/sandbox?scheme=dark' };
     const details = { url: 'cindy-mcp-app://untrusted-id/bridge', method: 'POST',
-      webContentsId: 1, frame, requestHeaders: { 'x-cindy-mcp-app-frame': 'forged' } };
+      webContentsId: 1, frame, requestHeaders: { 'x-aibert-mcp-app-frame': 'forged' } };
     for (const invalid of [null, { url: 'file:///host.html' },
       { url: 'cindy-mcp-app://untrusted-id-view/resource' }]) {
       const callback = vi.fn();
@@ -113,10 +113,10 @@ describe('MCP App local protocol isolation', () => {
     const callback = vi.fn();
     beforeHeaders(details as never, callback);
     const headers = callback.mock.calls[0][0].requestHeaders;
-    expect(headers['X-Cindy-Mcp-App-Frame']).not.toBe('forged');
-    expect(headers['x-cindy-mcp-app-frame']).toBeUndefined();
+    expect(headers['X-AIbert-Mcp-App-Frame']).not.toBe('forged');
+    expect(headers['x-aibert-mcp-app-frame']).toBeUndefined();
     const request = (key: string) => new Request(details.url, { method: 'POST',
-      headers: { 'X-Cindy-Mcp-App-Frame': key }, body: JSON.stringify({ op: 'message', message: {} }) });
+      headers: { 'X-AIbert-Mcp-App-Frame': key }, body: JSON.stringify({ op: 'message', message: {} }) });
     expect((await handler(request('forged'))).status).toBe(403);
     expect(invoke).not.toHaveBeenCalled();
     // #12124, unit: exercise the real /sandbox route before any load-time theme message.
@@ -126,7 +126,7 @@ describe('MCP App local protocol isolation', () => {
     for (const [query, scheme] of [['?scheme=dark', 'dark'], ['', 'light'], ['?scheme=light', 'light'], ['?scheme=unknown', 'light']]) {
       const response = await handler(new Request(sandboxUrl + query));
       const html = await response.text();
-      expect(html).not.toContain(headers['X-Cindy-Mcp-App-Frame']);
+      expect(html).not.toContain(headers['X-AIbert-Mcp-App-Frame']);
       const { window } = new JSDOM(html); // Scripts are disabled: this is the first-paint style.
       try {
         expect(window.getComputedStyle(window.document.documentElement).colorScheme).toBe(scheme);
@@ -134,20 +134,20 @@ describe('MCP App local protocol isolation', () => {
         window.close();
       }
     }
-    const response = await handler(request(headers['X-Cindy-Mcp-App-Frame']));
+    const response = await handler(request(headers['X-AIbert-Mcp-App-Frame']));
     expect(await response.json()).toEqual({ ok: true });
     expect(invoke).toHaveBeenCalledOnce();
     frame.url = 'https://navigated.example.org';
-    expect((await handler(request(headers['X-Cindy-Mcp-App-Frame']))).status).toBe(403);
+    expect((await handler(request(headers['X-AIbert-Mcp-App-Frame']))).status).toBe(403);
     expect(invoke).toHaveBeenCalledOnce();
     frame.url = 'cindy-mcp-app://untrusted-id/sandbox';
     const oversized = new Request(details.url, { method: 'POST',
-      headers: { 'X-Cindy-Mcp-App-Frame': headers['X-Cindy-Mcp-App-Frame'] },
+      headers: { 'X-AIbert-Mcp-App-Frame': headers['X-AIbert-Mcp-App-Frame'] },
       body: 'x'.repeat(4 * 1024 * 1024 + 1) });
     expect((await handler(oversized)).status).toBe(400);
     expect(invoke).toHaveBeenCalledOnce();
     state.owner = {};
-    expect((await handler(request(headers['X-Cindy-Mcp-App-Frame']))).status).toBe(404);
+    expect((await handler(request(headers['X-AIbert-Mcp-App-Frame']))).status).toBe(404);
     expect(invoke).toHaveBeenCalledOnce();
   });
   // PR #11917 (unit): after a real frame is bound, revocation can reach the

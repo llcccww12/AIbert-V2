@@ -16,8 +16,8 @@ const CTX = {
   method: 'POST',
   url: '/v1/responses',
   headers: {
-    'x-cindy-pi-session-id': 'session-1',
-    'x-cindy-pi-session-token': 'token-1',
+    'x-aibert-pi-session-id': 'session-1',
+    'x-aibert-pi-session-token': 'token-1',
   },
 };
 
@@ -75,8 +75,8 @@ describe('Pi Responses verbosity transform', () => {
     expect(transform({ model: 'codex/gpt-5.6-sol' }, {
       ...CTX,
       headers: {
-        'x-cindy-pi-session-id': 'session-1',
-        'x-cindy-pi-session-token': 'subagent-token',
+        'x-aibert-pi-session-id': 'session-1',
+        'x-aibert-pi-session-token': 'subagent-token',
       },
     })).toEqual({
       model: 'codex/gpt-5.6-sol',
@@ -121,8 +121,8 @@ describe('Pi Responses verbosity transform', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-cindy-pi-session-id': 'session-1',
-          'x-cindy-pi-session-token': 'token-1',
+          'x-aibert-pi-session-id': 'session-1',
+          'x-aibert-pi-session-token': 'token-1',
         },
         body: JSON.stringify({ model: 'codex/gpt-5.6-sol', input: [], stream: true }),
       });

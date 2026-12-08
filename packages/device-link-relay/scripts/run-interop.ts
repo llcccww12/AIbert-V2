@@ -38,7 +38,7 @@ const OWNER_USER = 'interop-account';
 async function call(base: string, method: string, pathname: string, init: { credential?: string; body?: unknown; pollToken?: string } = {}) {
   const headers: Record<string, string> = {};
   if (init.credential) headers.authorization = `CindyRelay ${init.credential}`;
-  if (init.pollToken) headers['x-cindy-relay-poll-token'] = init.pollToken;
+  if (init.pollToken) headers['x-aibert-relay-poll-token'] = init.pollToken;
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(`${base}${pathname}`, {
     method,

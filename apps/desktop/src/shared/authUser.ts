@@ -1,4 +1,5 @@
 import type { AuthMembership } from '@aibert/auth-client';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 const DEFAULT_MODEL = 'claude-sonnet-4-6';
 const DEFAULT_EFFORT = 'medium';
@@ -31,7 +32,7 @@ export interface User {
 
 /**
  * Main-process-only auth user. Keep the raw membership display name separate
- * from `User.name`, whose UI fallback may be an email address or "Cindy".
+ * from `User.name`, whose UI fallback may be an email address or `BRAND_NAME`.
  */
 export interface CurrentUser extends User {
   membershipDisplayName: string;
@@ -43,7 +44,7 @@ export function mapMembershipToAuthUser(membership: AuthMembership, passportId?:
     id: membership.id,
     tapdbChargeAlias: membership.tapdbChargeAlias,
     tapdbUsageAlias: membership.tapdbUsageAlias,
-    name: membership.displayName || membership.email || 'Cindy',
+    name: membership.displayName || membership.email || BRAND_NAME,
     membershipDisplayName: membership.displayName,
     // auth-server 自助头像(PATCH /api/me/profile);null = 未设置(UI 首字母兜底)。
     // 产品资料头像回落已随 /api/user/me 退役(2026-07)。

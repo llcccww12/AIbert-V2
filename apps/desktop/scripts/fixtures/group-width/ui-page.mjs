@@ -130,7 +130,7 @@ export default {
     await page.waitForFunction(() => {
       const main = document.querySelector('[data-testid="bot-group-timeline"]').closest('main');
       const expected = Math.min(914, main.getBoundingClientRect().width - (main.getBoundingClientRect().width < 700 ? 40 : 100));
-      return Math.abs(parseFloat(main.style.getPropertyValue('--cindy-message-width')) - expected) < 1;
+      return Math.abs(parseFloat(main.style.getPropertyValue('--aibert-message-width')) - expected) < 1;
     });
     await check();
     await ui.capture('resized');
@@ -201,7 +201,7 @@ async function checkSelfThreadShare(page, ui) {
   });
   await page.waitForFunction(() => {
     const main = document.querySelector('[data-testid="bot-group-timeline"]').closest('main');
-    return Math.abs(parseFloat(main.style.getPropertyValue('--cindy-message-width')) - 360) < 1;
+    return Math.abs(parseFloat(main.style.getPropertyValue('--aibert-message-width')) - 360) < 1;
   });
   await check();
   await row.scrollIntoViewIfNeeded();

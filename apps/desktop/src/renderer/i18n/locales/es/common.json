@@ -19723,7 +19723,7 @@
         "script": "Solo script"
       },
       "script": {
-        "protocolSummary": "stdout debe emitir un objeto JSON cindy-script/1 completo por línea (JSONL); type debe ser call o complete. Escribe los registros normales en stderr y termina siempre con una trama complete.",
+        "protocolSummary": "stdout debe emitir un objeto JSON aibert-script/1 completo por línea (JSONL); type debe ser call o complete. Escribe los registros normales en stderr y termina siempre con una trama complete.",
         "protocolCapabilities": "Al usar capacidades concedidas, el script también debe leer las tramas JSONL start y call_result del host desde stdin y esperar el resultado de cada llamada antes de continuar o emitir complete.",
         "protocolExample": "Ver ejemplo mínimo de Python sin capacidades",
         "command": "Comando del script",
@@ -19803,7 +19803,7 @@
         "enable": "Activar",
         "tooltip": "Ejecuta este script cuando se activa la tarea: el código de salida 0 permite continuar con la ronda; el código de salida 2 omite esta ronda (no se inicia ningún Agent ni se usan tokens); los errores o tiempos de espera agotados del script bloquean la ejecución y registran un fallo. El script se ejecuta en el directorio de trabajo de la tarea; en Windows, usa un intérprete explícito (p. ej., node check.mjs).",
         "infoAria": "Ver reglas de comprobación previa",
-        "protocol": "Cómo escribirlo: código de salida 0 = ejecutar la tarea en esta ronda; código de salida 2 = omitir esta ronda (sin costo de uso); otros códigos de salida, errores o tiempos de espera agotados bloquean la ejecución. Tras una comprobación completa y exitosa, incluida una omisión normal por falta de trabajo, imprime CINDY_PRECHECK_OK en su propia línea de stdout antes de salir con 0 o 2. Esto borra solo las advertencias previas de comprobación, no los fallos de ejecución. No lo imprimas durante una espera por límite de solicitudes ni durante comprobaciones incompletas.",
+        "protocol": "Cómo escribirlo: código de salida 0 = ejecutar la tarea en esta ronda; código de salida 2 = omitir esta ronda (sin costo de uso); otros códigos de salida, errores o tiempos de espera agotados bloquean la ejecución. Tras una comprobación completa y exitosa, incluida una omisión normal por falta de trabajo, imprime AIBERT_PRECHECK_OK en su propia línea de stdout antes de salir con 0 o 2. Esto borra solo las advertencias previas de comprobación, no los fallos de ejecución. No lo imprimas durante una espera por límite de solicitudes ni durante comprobaciones incompletas.",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "Probar",
         "testing": "Probando…",
@@ -20730,7 +20730,7 @@
       "descriptionWorkspace": "Esta carpeta está fuera del directorio de trabajo de esta sesión. Si lo permites, AIbert creará una sesión vacía para ella en la barra lateral (se reutilizará una sesión existente) sin leer ningún archivo de su interior.",
       "descriptionForgeSource": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento o generará su estructura inicial allí (escribe un artefacto .aibert o archivos de estructura inicial).",
       "descriptionForgeScaffold": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge creará allí los archivos fuente del complemento.",
-      "descriptionForgePack": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento allí y escribirá un artefacto .cindy.",
+      "descriptionForgePack": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento allí y escribirá un artefacto .aibert.",
       "descriptionForgeInstall": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará este complemento y lo instalará y habilitará en esta computadora.",
       "descriptionOutsideWorkdir": "La siguiente ruta está fuera del directorio de trabajo de esta sesión. Si lo permites, la herramienta actual podrá leer o escribir allí.",
       "descriptionOutsideRead": "La siguiente ruta está fuera del directorio de trabajo de esta sesión. Si lo permites, la herramienta actual podrá leer allí.",

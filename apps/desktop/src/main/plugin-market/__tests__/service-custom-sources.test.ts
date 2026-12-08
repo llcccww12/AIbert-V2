@@ -1609,28 +1609,28 @@ describe('PluginMarketService 自定义市场 detail/install', () => {
     expect(runtime.install).not.toHaveBeenCalled();
   });
 
-  it('custom market 即使自报 cindy-github 也不会获得 server-market 官方标记', async () => {
+  it('custom market 即使自报 aibert-github 也不会获得 server-market 官方标记', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-custom-github-'));
     roots.push(root);
-    const dir = writeLocalMarket(root, 'team-lib', [{ rel: 'plugins/github', id: 'cindy-github' }]);
+    const dir = writeLocalMarket(root, 'team-lib', [{ rel: 'plugins/github', id: 'aibert-github' }]);
     const h = harness([], [{ name: 'team-lib', dir }]);
     runtime.install.mockResolvedValue({
-      manifest: ghostManifest('cindy-github'),
-      dir: '/ghosts/cindy-github',
+      manifest: ghostManifest('aibert-github'),
+      dir: '/ghosts/aibert-github',
       enabled: true,
     });
-    const pluginId = customMarketPluginId('team-lib', 'cindy-github');
+    const pluginId = customMarketPluginId('team-lib', 'aibert-github');
     const detail = await h.service.detail(pluginId);
 
     await h.service.install(pluginId, {
-      expectedReleaseId: customMarketReleaseId("team-lib", "cindy-github", "1.0.0"),
+      expectedReleaseId: customMarketReleaseId("team-lib", "aibert-github", "1.0.0"),
       expectedManifest: detail.manifest,
     }, TEST_INSTALL_CONTEXT);
 
     expect(runtime.install.mock.calls[0]?.[1]).toMatchObject({
-      ghostId: 'cindy-github',
+      ghostId: 'aibert-github',
       version: '1.0.0',
-      manifestCap: ghostManifest('cindy-github'),
+      manifestCap: ghostManifest('aibert-github'),
     });
     expect(runtime.install.mock.calls[0]?.[1]).not.toHaveProperty('officialCindyGithub');
   });

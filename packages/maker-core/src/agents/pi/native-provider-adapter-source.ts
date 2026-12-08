@@ -7,7 +7,7 @@ export function nativeProviderAdapterAliases(
   hosted = false,
 ): Array<{ id: string; name: string; provider: string; keyEnv?: string; cachedCodex?: boolean; remoteProviderId?: string; models?: Array<{ id: string; grant: string }> }> {
   return nativeProviders.flatMap((provider) => {
-    const cachedCodex = !hosted && !guestModelIds && Boolean(provider.headers?.['x-cindy-pi-provider-id'])
+    const cachedCodex = !hosted && !guestModelIds && Boolean(provider.headers?.['x-aibert-pi-provider-id'])
       && (provider.api === 'openai-codex-responses' || provider.models?.some(model => model.api === 'openai-codex-responses'));
     const adapter = provider.adapterProvider ?? (hosted || guestModelIds || cachedCodex ? provider.id : undefined);
     const source = provider.sourceProviderId ?? provider.id;

@@ -162,7 +162,7 @@ export function GhostPluginIcon({
           }}
           className={cn(
             svg ? SVG_ICON_CLASSES[size] : 'size-full object-cover',
-            iconId === 'cindy-github' && 'plugin-icon--github',
+            iconId === 'aibert-github' && 'plugin-icon--github',
           )}
         />
       ) : antigravity ? (

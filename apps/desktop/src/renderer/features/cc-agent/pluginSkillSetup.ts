@@ -31,7 +31,7 @@ import {
  * Plugin Skills the `/` palette offers before their plugin is usable. Hardcoded like
  * the Gmail home-suggestion fallback: the palette cannot query the market offline,
  * and only first-party Skills that used to ship built-in belong here (`/pr` moved
- * from Cindy's bundle into the cindy-github plugin, which is not installed by default).
+ * from Cindy's bundle into the aibert-github plugin, which is not installed by default).
  */
 export type PluginSkillSetupState = 'install' | 'enable';
 
@@ -41,7 +41,7 @@ export const PLUGIN_SKILL_SETUPS: readonly {
   descriptionKeys: Record<PluginSkillSetupState, string>;
 }[] = [
   {
-    ghostId: 'cindy-github',
+    ghostId: 'aibert-github',
     skillName: 'pr',
     descriptionKeys: {
       install: 'commandPalette.pluginSkills.pr.install',

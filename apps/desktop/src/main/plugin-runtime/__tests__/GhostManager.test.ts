@@ -3814,16 +3814,16 @@ describe('GhostManager · install', () => {
     expect(recovered.list()[0]).toMatchObject({ approval: { state: 'approved' } });
   });
 
-  it('本地包仅自报 cindy-github 不会获得官方 trust；Host override 才能写官方 receipt', async () => {
-    const local = await makeCindy('github-local.cindy', goodManifest('cindy-github'));
+  it('本地包仅自报 aibert-github 不会获得官方 trust；Host override 才能写官方 receipt', async () => {
+    const local = await makeCindy('github-local.cindy', goodManifest('aibert-github'));
     const localResult = await manager.install(local);
     expect(localResult).toMatchObject({ ghost: { trust: { level: 'unverified' } } });
-    await fs.promises.rm(path.join(rootDir, '_ns', '_root', 'cindy-github'), { recursive: true, force: true });
+    await fs.promises.rm(path.join(rootDir, '_ns', '_root', 'aibert-github'), { recursive: true, force: true });
 
     const officialResult = await manager.install(local, { trustOverride: 'cindy-official' });
     expect(officialResult).toMatchObject({ ghost: { trust: { level: 'cindy-official' } } });
     const receipt = JSON.parse(
-      await fs.promises.readFile(path.join(rootDir, '_ns', '_root', 'cindy-github', '.cindy-trust.json'), 'utf8'),
+      await fs.promises.readFile(path.join(rootDir, '_ns', '_root', 'aibert-github', '.cindy-trust.json'), 'utf8'),
     ) as { level?: unknown };
     expect(receipt.level).toBe('cindy-official');
     expect(receipt).toMatchObject(CINDY_OFFICIAL_GHOST_TRUST);
@@ -3831,9 +3831,9 @@ describe('GhostManager · install', () => {
   });
 
   it('可变 trust 镜像损坏不会覆盖有效的官方 Host receipt', async () => {
-    const local = await makeCindy('github-incomplete-receipt.cindy', goodManifest('cindy-github'));
+    const local = await makeCindy('github-incomplete-receipt.cindy', goodManifest('aibert-github'));
     await manager.install(local, { trustOverride: 'cindy-official' });
-    const metadataPath = path.join(rootDir, '_ns', '_root', 'cindy-github', '.cindy-trust.json');
+    const metadataPath = path.join(rootDir, '_ns', '_root', 'aibert-github', '.cindy-trust.json');
     const metadata = JSON.parse(await fs.promises.readFile(metadataPath, 'utf8')) as Record<string, unknown>;
     delete metadata.publisherName;
     await fs.promises.writeFile(metadataPath, `${JSON.stringify(metadata)}\n`);

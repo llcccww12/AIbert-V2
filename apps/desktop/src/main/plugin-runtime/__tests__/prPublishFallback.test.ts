@@ -1,10 +1,10 @@
 /**
- * prPublishFallback.test.ts — Turn-end fallback for missed `cindy-github` `pr_card(published: true)`.
+ * prPublishFallback.test.ts — Turn-end fallback for missed `aibert-github` `pr_card(published: true)`.
  *
  * 测试价值
  * - 生产入口与可观察结果：调用 isGhPrCreateCommand、TurnPrPublishTracker 与 runPublishedPrCardFallback；
  *   验证正常完成且通过 `gh pr create` 创建了 GitHub PR 却漏调 `pr_card` 的轮次会补调
- *   `cindy-github` `pr_card(published: true)`（附带 session_context 与 cardService 登记/收口），
+ *   `aibert-github` `pr_card(published: true)`（附带 session_context 与 cardService 登记/收口），
  *   而普通 PR 链接、已调 `pr_card`、失败/中断轮次、远程会话、插件未就绪或切号后均不误触发。
  * - Bug／规则依据：真实长轮次任务创建 PR #12736 后跳过 `pr_card(published: true)` 导致自动跟进未启动。
  * - 现有覆盖缺口：相邻测试（assistantReplyHook.test.ts、prRefsStore.test.ts）只测回复重写与链接提取，
@@ -85,7 +85,7 @@ describe('TurnPrPublishTracker', () => {
     expect(tracker.finishTurn(true)).toEqual([]);
   });
 
-  it('suppresses fallback when cindy-github pr_card succeeded after gh pr create', () => {
+  it('suppresses fallback when aibert-github pr_card succeeded after gh pr create', () => {
     const tracker = new TurnPrPublishTracker();
     tracker.beginTurn();
     tracker.handleEvent({
@@ -102,7 +102,7 @@ describe('TurnPrPublishTracker', () => {
         toolUseId: 'ghost-1',
         toolName: 'mcp__aibert__ghost_call',
         input: {
-          ghost_id: 'cindy-github',
+          ghost_id: 'aibert-github',
           tool: 'pr_card',
           args: { repo: 'makecindy/cindy', pr: '12736', published: true },
         },
@@ -125,7 +125,7 @@ describe('TurnPrPublishTracker', () => {
         toolUseId: 'ask-card',
         toolName: 'mcp__aibert__ghost_call',
         input: {
-          ghost_id: 'cindy-github',
+          ghost_id: 'aibert-github',
           tool: 'pr_card',
           args: { repo: 'makecindy/cindy', head: 'fix/a', base: 'main' },
         },
@@ -201,7 +201,7 @@ describe('TurnPrPublishTracker', () => {
       data: {
         toolUseId: 'g-err',
         toolName: 'mcp:aibert:ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '101', published: true } },
+        input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '101', published: true } },
       },
     });
     tracker.handleEvent({
@@ -241,7 +241,7 @@ describe('TurnPrPublishTracker', () => {
         toolUseId: 'ghost-fail',
         toolName: 'mcp:aibert:ghost_call',
         input: {
-          ghost_id: 'cindy-github',
+          ghost_id: 'aibert-github',
           tool: 'pr_card',
           args: { repo: 'makecindy/cindy', pr: '202', published: true },
         },
@@ -327,7 +327,7 @@ describe('TurnPrPublishTracker', () => {
         data: {
           toolUseId: 'card-1',
           toolName: 'mcp:aibert:ghost_call',
-          input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: prCardArgs },
+          input: { ghost_id: 'aibert-github', namespace: null, tool: 'pr_card', args: prCardArgs },
         },
       });
       tracker.handleEvent({
@@ -367,7 +367,7 @@ describe('TurnPrPublishTracker', () => {
       tracker.handleEvent({ type: 'tool_result', data: { toolUseIds: ['c1'], summary: 'https://github.com/makecindy/cindy/pull/14054' } });
       tracker.handleEvent({
         type: 'tool_use',
-        data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
+        data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
       });
       tracker.handleEvent({ type: 'tool_result_full', data: { toolUseId: 'g1', fullText: baseUnhandledReceipt, isError: false } });
       tracker.handleEvent({ type: 'tool_use', data: { toolUseId: 'h1', ...handoffEvent } });
@@ -389,7 +389,7 @@ describe('TurnPrPublishTracker', () => {
       tracker.handleEvent({ type: 'tool_result', data: { toolUseIds: ['c1'], summary: 'https://github.com/makecindy/cindy/pull/14054' } });
       tracker.handleEvent({
         type: 'tool_use',
-        data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
+        data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
       });
       tracker.handleEvent({
         type: 'tool_result_full',
@@ -464,7 +464,7 @@ describe('TurnPrPublishTracker', () => {
       tracker.handleEvent({ type: 'tool_result', data: { toolUseIds: ['c1'], summary: 'https://github.com/makecindy/cindy/pull/14054' } });
       tracker.handleEvent({
         type: 'tool_use',
-        data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
+        data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
       });
       tracker.handleEvent({ type: 'tool_result_full', data: { toolUseId: 'g1', fullText: unhandledReceipt(14054), isError: false } });
       tracker.handleEvent({ type: 'tool_use', data: { toolUseId: 'h1', toolName: nonMatchingHandoff.toolName, input: nonMatchingHandoff.input } });
@@ -484,12 +484,12 @@ describe('TurnPrPublishTracker', () => {
     multiHandoff.handleEvent({ type: 'tool_result', data: { toolUseIds: ['c2'], summary: 'https://github.com/makecindy/cindy/pull/14055' } });
     multiHandoff.handleEvent({
       type: 'tool_use',
-      data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
+      data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: false } } },
     });
     multiHandoff.handleEvent({ type: 'tool_result_full', data: { toolUseId: 'g1', fullText: unhandledReceipt(14054), isError: false } });
     multiHandoff.handleEvent({
       type: 'tool_use',
-      data: { toolUseId: 'g2', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14055', published: false } } },
+      data: { toolUseId: 'g2', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14055', published: false } } },
     });
     multiHandoff.handleEvent({ type: 'tool_result_full', data: { toolUseId: 'g2', fullText: unhandledReceipt(14055), isError: false } });
     multiHandoff.handleEvent({
@@ -508,7 +508,7 @@ describe('TurnPrPublishTracker', () => {
     multiCard.handleEvent({ type: 'tool_result', data: { toolUseIds: ['c2'], summary: 'https://github.com/makecindy/cindy/pull/14055' } });
     multiCard.handleEvent({
       type: 'tool_use',
-      data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: true } } },
+      data: { toolUseId: 'g1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { repo: 'makecindy/cindy', pr: '14054', published: true } } },
     });
     multiCard.handleEvent({
       type: 'tool_result_full',
@@ -639,7 +639,7 @@ describe('TurnPrPublishTracker', () => {
         toolName: 'Render PR Card',
         mcpToolName: 'mcp:aibert:ghost_call',
         input: {
-          ghost_id: 'cindy-github',
+          ghost_id: 'aibert-github',
           tool: 'pr_card',
           args: { repo: 'makecindy/cindy', pr: '14001', published: true },
         },
@@ -744,8 +744,8 @@ describe('runPublishedPrCardFallback', () => {
 
   function makeDeps(overrides: Partial<PrPublishFallbackDeps> = {}) {
     const target: PrPublishFallbackTarget = {
-      instanceId: 'cindy-github',
-      logicalGhostId: 'cindy-github',
+      instanceId: 'aibert-github',
+      logicalGhostId: 'aibert-github',
       wantsSessionContext: true,
     };
     const snapshot: PrPublishFallbackSessionSnapshot = {
@@ -775,9 +775,9 @@ describe('runPublishedPrCardFallback', () => {
     const { deps, registerCardCall, finalizeCardCall, callPrCard } = makeDeps();
     await runPublishedPrCardFallback(deps, 'sess-1', [samplePr]);
 
-    expect(registerCardCall).toHaveBeenCalledWith('fallback-call-1', expect.objectContaining({ instanceId: 'cindy-github' }), 'sess-1');
+    expect(registerCardCall).toHaveBeenCalledWith('fallback-call-1', expect.objectContaining({ instanceId: 'aibert-github' }), 'sess-1');
     expect(callPrCard).toHaveBeenCalledWith({
-      instanceId: 'cindy-github',
+      instanceId: 'aibert-github',
       callId: 'fallback-call-1',
       sessionId: 'sess-1',
       args: {

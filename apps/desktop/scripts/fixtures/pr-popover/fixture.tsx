@@ -87,7 +87,7 @@ function update() {
   ingestCardPush({
     callId: 'pr-card',
     sessionId: 'pr-task',
-    ghostId: 'cindy-github',
+    ghostId: 'aibert-github',
     toolUseId: null,
     html: cardHtml(),
     height: 200,
@@ -147,7 +147,7 @@ mountPage({
     },
     ghosts: {
       listCardsBySession: async () => ({
-        cards: [{ callId: 'pr-card', ghostId: 'cindy-github', html: cardHtml(), height: 200 }],
+        cards: [{ callId: 'pr-card', ghostId: 'aibert-github', html: cardHtml(), height: 200 }],
       }),
       onCardUpdated: subscription('card-updated'),
       listSync: () => ({
@@ -157,12 +157,12 @@ mountPage({
             : [
                 {
                   manifest: {
-                    id: 'cindy-github',
+                    id: 'aibert-github',
                     name: 'GitHub',
                     card: { externalLinks: ['https://github.com'] },
                   },
-                  instanceKey: 'cindy-github',
-                  dir: '/fixture/cindy-github',
+                  instanceKey: 'aibert-github',
+                  dir: '/fixture/aibert-github',
                   enabled: true,
                   approval: { state: 'approved' },
                 },

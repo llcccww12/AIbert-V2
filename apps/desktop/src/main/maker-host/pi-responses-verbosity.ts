@@ -6,8 +6,8 @@ import type {
   RequestTransformCtx,
 } from '@aibert/anthropic-compat-proxy';
 
-const PI_SESSION_ID_HEADER = 'x-cindy-pi-session-id';
-const PI_SESSION_TOKEN_HEADER = 'x-cindy-pi-session-token';
+const PI_SESSION_ID_HEADER = 'x-aibert-pi-session-id';
+const PI_SESSION_TOKEN_HEADER = 'x-aibert-pi-session-token';
 const CODEX_GPT5_MODEL_RE = /^(?:openai-codex|codex)\/gpt-5(?:[.\-]|$)/;
 const RESPONSES_PATH_RE = /(?:^|\/)responses(?:\?|$)/;
 

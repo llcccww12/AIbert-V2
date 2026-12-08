@@ -29,9 +29,9 @@ export function botRoutineRhythm(cron: string, t: Translate, language: string): 
 
 // Bundled dependencies' published names; installed/catalog metadata takes priority.
 export const bundledPluginNames: Record<string, string> = {
-  'cindy-github': 'GitHub',
-  'cindy-gitlab': 'GitLab',
-  'cindy-notion': 'Notion',
+  'aibert-github': 'GitHub',
+  'aibert-gitlab': 'GitLab',
+  'aibert-notion': 'Notion',
   'google-sheets': 'Google Sheets',
   'google-gmail': 'Gmail',
   'outlook-mail': 'Outlook',

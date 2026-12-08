@@ -10,15 +10,15 @@ describe('ghostRecentUsageStore', () => {
   it('keeps valid ids newest-first while removing invalid and duplicate values', () => {
     expect(
       normalizeGhostRecentIds([
-        'cindy-github',
+        'aibert-github',
         '',
         'bad id',
         'xd-mivo',
         '_ns__acme__helper',
-        'cindy-github',
+        'aibert-github',
         42,
       ]),
-    ).toEqual(['cindy-github', 'xd-mivo', '_ns__acme__helper']);
+    ).toEqual(['aibert-github', 'xd-mivo', '_ns__acme__helper']);
   });
 
   it('bounds persisted history', () => {

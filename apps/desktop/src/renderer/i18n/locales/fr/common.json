@@ -19723,7 +19723,7 @@
         "script": "Script uniquement"
       },
       "script": {
-        "protocolSummary": "stdout doit émettre un objet JSON cindy-script/1 complet par ligne (JSONL) ; type doit valoir call ou complete. Écrivez les journaux ordinaires sur stderr et terminez toujours par une trame complete.",
+        "protocolSummary": "stdout doit émettre un objet JSON aibert-script/1 complet par ligne (JSONL) ; type doit valoir call ou complete. Écrivez les journaux ordinaires sur stderr et terminez toujours par une trame complete.",
         "protocolCapabilities": "Lorsqu'il utilise des capacités accordées, le script doit aussi lire sur stdin les trames JSONL start et call_result de l'hôte, puis attendre le résultat de chaque appel avant de continuer ou d'émettre complete.",
         "protocolExample": "Voir un exemple Python minimal sans capacités",
         "command": "Commande du script",
@@ -19803,7 +19803,7 @@
         "enable": "Activer",
         "tooltip": "Exécute ce script au déclenchement de la tâche : le code de sortie 0 laisse le cycle se poursuivre ; le code de sortie 2 ignore ce cycle (aucun Agent lancé, aucun jeton consommé) ; les erreurs ou dépassements de délai du script bloquent l'exécution et enregistrent un échec. Le script s'exécute dans le répertoire de travail de la tâche ; sous Windows, utilisez un interpréteur explicite (p. ex. node check.mjs).",
         "infoAria": "Voir les règles de la vérification préalable",
-        "protocol": "Comment l'écrire : code de sortie 0 = exécuter la tâche pour ce cycle, code de sortie 2 = ignorer ce cycle (aucun coût de consommation) ; les autres codes de sortie, les erreurs ou les dépassements de délai bloquent l'exécution. Après une vérification complète réussie, y compris un saut normal faute de travail, affichez CINDY_PRECHECK_OK sur sa propre ligne stdout avant exit 0 ou 2. Cela efface uniquement les avertissements de vérification préalable antérieurs, pas les échecs d'exécution. Ne l'affichez pas pendant un temps d'attente dû à une limite de débit ni lors de vérifications incomplètes.",
+        "protocol": "Comment l'écrire : code de sortie 0 = exécuter la tâche pour ce cycle, code de sortie 2 = ignorer ce cycle (aucun coût de consommation) ; les autres codes de sortie, les erreurs ou les dépassements de délai bloquent l'exécution. Après une vérification complète réussie, y compris un saut normal faute de travail, affichez AIBERT_PRECHECK_OK sur sa propre ligne stdout avant exit 0 ou 2. Cela efface uniquement les avertissements de vérification préalable antérieurs, pas les échecs d'exécution. Ne l'affichez pas pendant un temps d'attente dû à une limite de débit ni lors de vérifications incomplètes.",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "Tester",
         "testing": "Test en cours…",
@@ -20730,7 +20730,7 @@
       "descriptionWorkspace": "Ce dossier se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, AIbert crée pour lui une session vide dans la barre latérale (une session existante est réutilisée) sans lire aucun des fichiers qu'il contient.",
       "descriptionForgeSource": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y empaquettera ou y générera la structure du plugin (il écrit un artefact .aibert ou des fichiers de squelette).",
       "descriptionForgeScaffold": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y créera les fichiers source du plugin.",
-      "descriptionForgePack": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y empaquettera le plugin et écrira un artefact .cindy.",
+      "descriptionForgePack": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge y empaquettera le plugin et écrira un artefact .aibert.",
       "descriptionForgeInstall": "Le répertoire ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, Forge empaquettera ce plugin, puis l'installera et l'activera sur cet ordinateur.",
       "descriptionOutsideWorkdir": "Le chemin ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, l'outil actuel pourra y lire et y écrire.",
       "descriptionOutsideRead": "Le chemin ci-dessous se trouve en dehors du répertoire de travail de cette session. Si vous l'autorisez, l'outil actuel pourra y lire.",

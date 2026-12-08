@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { DownloadProgress } from '../../shared/downloadProgress.js';
 import { createIpcError } from '../../shared/ipc-errors.js';
+import { AIBERT_PACKAGE_EXT } from '../../shared/fileTypes.js';
 import { compareAppUpdateVersions, parseAppUpdateVersion } from '../updateVersionPolicy.js';
 import { type GithubPluginRelease, type GithubPluginReleaseCheck, type GithubPluginReleaseResult } from '../../shared/githubPluginRelease.js';
 
@@ -35,7 +36,7 @@ function readCandidates(raw: unknown, pluginId?: string): ReleasePackage[] {
   const version = release.tag_name.slice(1);
   if (release.tag_name !== `v${version}` || parseAppUpdateVersion(version) !== version) return [];
   const candidates: ReleasePackage[] = [];
-  const suffix = `-${version}.cindy`;
+  const suffix = `-${version}${AIBERT_PACKAGE_EXT}`;
   for (const asset of release.assets) {
     if (!asset || typeof asset.name !== 'string' || !asset.name.endsWith(suffix) || asset.state !== 'uploaded') continue;
     const id = asset.name.slice(0, -suffix.length);
@@ -167,7 +168,7 @@ export async function downloadGithubPluginRelease(
   // Use the public binary URL for anonymous downloads. The authenticated API
   // endpoint is still needed for private release assets.
   const assetUrl = !token && release.pluginId
-    ? `https://github.com/${repository}/releases/download/v${version}/${release.pluginId}-${version}.cindy`
+    ? `https://github.com/${repository}/releases/download/v${version}/${release.pluginId}-${version}${AIBERT_PACKAGE_EXT}`
     : `${releaseApi(repository)}/assets/${release.assetId}`;
   await download({
     ...callbacks,
@@ -213,9 +214,9 @@ export async function installCheckedGithubPluginRelease(input: {
   pending.add(updateKey);
   let dir: string | undefined;
   try {
-    dir = await mkdtemp(join(tempRoot, 'cindy-plugin-update-'));
+    dir = await mkdtemp(join(tempRoot, 'aibert-plugin-update-'));
     if (!isCurrentOwner()) throw createIpcError('PRECONDITION_FAILED', 'Plugin owner changed');
-    const file = join(dir, 'release.cindy');
+    const file = join(dir, `release${AIBERT_PACKAGE_EXT}`);
     const reporter = createDownloadProgressReporter({
       total: check.release.size, initialPhase: 'queued', emit: input.emit,
     });

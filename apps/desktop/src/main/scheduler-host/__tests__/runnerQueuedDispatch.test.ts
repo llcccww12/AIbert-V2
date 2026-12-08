@@ -5258,7 +5258,7 @@ describe('queued heartbeat for a Bot Session task (persisted Auto)', () => {
       timedOut: false,
       spawnError: undefined,
       durationMs: 5,
-      stdout: 'CINDY_PRECHECK_OK',
+      stdout: 'AIBERT_PRECHECK_OK',
       stderr: 'gate warning on stderr',
       stdoutTruncated: false,
       stderrTruncated: false,

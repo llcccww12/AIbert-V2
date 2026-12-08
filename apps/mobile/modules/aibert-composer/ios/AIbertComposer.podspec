@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.summary        = 'Native semantic composer for AIbert mobile.'
   s.description    = 'UIKit rich editing with semantic references and native selection.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
-  s.author         = 'Cindy'
+  s.author         = 'AIbert'
   s.homepage       = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms      = {
     :ios => '16.4'

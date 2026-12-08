@@ -397,7 +397,7 @@ export function slashCommandTextNode(commandName: string): ComposerTextNode {
   return { type: 'text', text: value, slashCommand: value };
 }
 
-/** A sent slash command shown by its human label while editing (`/pr` ← `/cindy-plugin-cindy-github:pr`). */
+/** A sent slash command shown by its human label while editing (`/pr` ← `/cindy-plugin-aibert-github:pr`). */
 export interface ComposerSlashRuntimeAlias {
   display: string;
   wire: string;

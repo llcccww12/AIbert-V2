@@ -94,7 +94,7 @@ const D_GHOST_CALL = [
   "邮件默认先创建并展示 AIbert 草稿卡，供用户核对收件人和内容，等确认后再发送。只有用户已明确确认这封邮件，或有效的用户/任务指令明确授权该范围内直接发送时，才可不再询问；‘帮我写/回一封邮件’、修改草稿、自动审批或完全访问模式本身不等于确认发送。",
   "即使明确授权直接发送，也必须通过同一草稿卡的公共发送流程，使用最新编辑内容，并保留 10 秒倒计时、撤销和立即发送；不能用底层直发、CLI 或其他旁路跳过。卡片发送点击即为确认，不重复询问；等待最终回执才报告已发送，撤销后不得自动重试。",
   "伙伴中需要授权时，Host 发出独立持久卡并立即返回 SETUP_REQUIRED；结束本轮，等 Host 授权成功后自动续接，不要轮询或重复调用。普通任务仍沿用原调用等待。",
-  "部分插件(如 cindy-github / cindy-gitlab)采用二级分派:ghost_info / ghost_list 只暴露 list_tools 与",
+  "部分插件(如 aibert-github / aibert-gitlab)采用二级分派:ghost_info / ghost_list 只暴露 list_tools 与",
   "call_tool 两个工具,具体操作(如 create_pull_request_review)不是顶层 tool,必须经 call_tool",
   '下发——ghost_call({ghost_id, tool:"call_tool", args:{name:"<操作名>", args:{...}}});',
   "把操作名当 tool 直接调会返回 TOOL_NOT_FOUND,此时按上述形态改写重试,不要判定插件无此能力。",

@@ -24,7 +24,7 @@ export type PluginCatalogGroup = PublicPublisherFilter | EnterpriseCatalogCatego
 export type PluginCatalogFilter = 'all' | 'public' | PluginCatalogGroup | 'organization' | 'custom';
 
 const internationalPluginIds = new Set([
-  'cindy-antigravity-acp', 'agy-acp', 'cindy-github', 'cindy-gitlab', 'cindy-notion',
+  'cindy-antigravity-acp', 'agy-acp', 'aibert-github', 'aibert-gitlab', 'aibert-notion',
   'cloudflare-dns', 'grok-acp', 'icloud-mail', 'kiro-acp', 'outlook-mail',
   'world-bank-open-data', 'x-manager', 'yahoo-mail',
   'google-calendar', 'google-drive', 'google-gmail', 'google-sheets',

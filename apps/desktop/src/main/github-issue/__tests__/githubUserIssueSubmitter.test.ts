@@ -9,7 +9,7 @@ import {
 
 function makeDeps(over: Partial<GithubUserIssueSubmitterDeps> = {}): GithubUserIssueSubmitterDeps {
   return {
-    resolveInstanceId: () => 'cindy-github',
+    resolveInstanceId: () => 'aibert-github',
     callGhostTool: vi.fn(async (request) => {
       const operation = request.args.name;
       if (operation === 'get_current_user') {
@@ -34,7 +34,7 @@ describe('resolveGithubIssueSubmissionChoices', () => {
       githubUser: { kind: 'github-user', login: 'octocat' },
     });
     expect(deps.callGhostTool).toHaveBeenCalledWith({
-      ghostId: 'cindy-github',
+      ghostId: 'aibert-github',
       tool: 'call_tool',
       args: { name: 'get_current_user', args: {} },
     });
@@ -48,8 +48,8 @@ describe('resolveGithubIssueSubmissionChoices', () => {
     expect(deps.callGhostTool).not.toHaveBeenCalled();
   });
 
-  it('当前 workdir 禁用 cindy-github 时走平台身份且不调用插件', async () => {
-    const deps = makeDeps({ resolveInstanceId: (workdir) => workdir === '/repo' ? null : 'cindy-github' });
+  it('当前 workdir 禁用 aibert-github 时走平台身份且不调用插件', async () => {
+    const deps = makeDeps({ resolveInstanceId: (workdir) => workdir === '/repo' ? null : 'aibert-github' });
     await expect(resolveGithubIssueSubmissionChoices(deps, '/repo')).resolves.toEqual({
       platform: PLATFORM_ISSUE_SUBMISSION_IDENTITY,
     });
@@ -169,7 +169,7 @@ describe('postGithubIssueAsUser', () => {
     });
     expect(deps.callGhostTool).toHaveBeenCalledTimes(2);
     expect(deps.callGhostTool).toHaveBeenNthCalledWith(2, {
-      ghostId: 'cindy-github',
+      ghostId: 'aibert-github',
       tool: 'call_tool',
       args: {
         name: 'create_issue',

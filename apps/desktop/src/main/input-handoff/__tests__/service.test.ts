@@ -299,7 +299,7 @@ describe('代输入 requests the agent makes', () => {
     const card = h.latest();
     expect(card).toMatchObject({
       phase: 'ready', picture: true, qr: 'scan', agentPicture: true, agentControlled: true, controls: [],
-      source: { app: 'Cindy', origin: 'https://passport.feishu.cn' },
+      source: { app: 'AIbert', origin: 'https://passport.feishu.cn' },
     });
     expect(h.notified).toHaveLength(1);
     expect(h.service.picture(started.requestId, card.revision)?.qr).toEqual({ text: 'https://passport.feishu.cn/qr/abc', url: 'https://passport.feishu.cn/qr/abc' });

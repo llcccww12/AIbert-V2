@@ -159,7 +159,7 @@ bootstrap_legacy_linux() (
   installed_info="$prefix/current/resources/linux-build-info"
   if [[ -f $installed_info ]]; then
     mapfile -t installed < "$installed_info"
-    [[ ${#installed[@]} -eq 5 && ${installed[0]} == cindy-linux-v1 && ${installed[3]} == "$region" ]] || fail 'Invalid installed build identity.'
+    [[ ${#installed[@]} -eq 5 && (${installed[0]} == aibert-linux-v1 || ${installed[0]} == cindy-linux-v1) && ${installed[3]} == "$region" ]] || fail 'Invalid installed build identity.'
     installed_version=${installed[1]}
     [[ $installed_version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Use in-app updates for a non-stable installation.'
     oldest=$(printf '%s\n%s\n' "$installed_version" "$version" | sort -V | head -n 1)
@@ -190,7 +190,7 @@ bootstrap_legacy_linux() (
     [[ -s $temp/${entry##*/} ]] || fail 'Missing installation helper or build identity.'
   done
   mapfile -t fields < "$temp/linux-build-info"
-  [[ ${#fields[@]} -eq 5 && ${fields[0]} == cindy-linux-v1 && ${fields[1]} == "$version" && ${fields[2]} == "$arch" && ${fields[3]} == "$region" && ${fields[4]} == Cindy ]] || fail 'Package version, architecture or region does not match the selected release.'
+  [[ ${#fields[@]} -eq 5 && (${fields[0]} == aibert-linux-v1 || ${fields[0]} == cindy-linux-v1) && ${fields[1]} == "$version" && ${fields[2]} == "$arch" && ${fields[3]} == "$region" && (${fields[4]} == AIbert || ${fields[4]} == Cindy) ]] || fail 'Package version, architecture or region does not match the selected release.'
   printf 'Installing to %s...\n' "$prefix"
   bash "$temp/install-user.sh" --install "$temp/package.deb" "$digest" "$prefix"
   if ! bash "$temp/register-desktop.sh" "$prefix"; then

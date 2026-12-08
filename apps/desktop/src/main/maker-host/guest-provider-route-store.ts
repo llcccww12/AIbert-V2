@@ -28,7 +28,7 @@ export function setGuestProviderModelCatalogReader(read: () => Catalog): void {
  * Claude Code 请求带上的路由令牌请求头。与 maker-core 的 DEVICE_HOSTED_GUEST_ROUTE_HEADER 同值
  * (单测守护)；proxy 在启动早期加载，不为一个常量引入 maker-core。
  */
-export const GUEST_ROUTE_HEADER = 'x-cindy-guest-route';
+export const GUEST_ROUTE_HEADER = 'x-aibert-guest-route';
 
 export interface GuestProviderRoute {
   /** 本机侧任务 id(远程 Agent host 的 hostSessionId)。 */

@@ -10,7 +10,7 @@
  *
  * (原第 3 组 stripVariableValues 用例已随 lizi_gitlab MCP 壳于 2026-07-14 退役
  * 删除——该函数属 MCP tools 层而非共享 client,GitLab 能力迁入内置意识
- * cindy-gitlab 后,CI/CD 变量脱敏在意识包内实现。)
+ * aibert-gitlab 后,CI/CD 变量脱敏在意识包内实现。)
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';

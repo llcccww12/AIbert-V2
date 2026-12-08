@@ -30,7 +30,7 @@ const WS_PATH = `${API_PREFIX}/ws`;
 const AGENT_NET_PATH = `${API_PREFIX}/agent-net`;
 const MAX_JSON_BODY_BYTES = 64 * 1024;
 const MAX_POLL_WAIT_MS = 25_000;
-const POLL_TOKEN_HEADER = 'x-cindy-relay-poll-token';
+const POLL_TOKEN_HEADER = 'x-aibert-relay-poll-token';
 
 export interface RelayServerOptions {
   /** 中转数据目录,须先用 `initializeRelay` 初始化。 */

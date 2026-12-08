@@ -619,8 +619,8 @@ test('local Telegram management validates, receives, resumes and removes the enc
   for (const [headers, expected] of [
     [{}, 401],
     [auth, 428],
-    [{ ...auth, 'x-cindy-host-instance': 'old-instance' }, 409],
-    [{ ...auth, 'x-cindy-host-instance': 'telegram-fixture', origin: 'http://127.0.0.1' }, 403],
+    [{ ...auth, 'x-aibert-host-instance': 'old-instance' }, 409],
+    [{ ...auth, 'x-aibert-host-instance': 'telegram-fixture', origin: 'http://127.0.0.1' }, 403],
   ]) {
     const response = await fetch(addr + '/control/telegram', {
       method: 'POST', headers, body: JSON.stringify({ action: 'connect', token: canary }),
@@ -1087,7 +1087,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
     await assert.rejects(runDiscordCommand(profile, ['official', 'connect'], Readable.from([]),
       { write() {} }, { isTTY: false }), /interactive terminal/);
     const browser = await fetch(addr + '/control/discord', {
-      method: 'POST', headers: { ...auth, 'x-cindy-host-instance': 'telegram-fixture', origin: 'http://127.0.0.1' },
+      method: 'POST', headers: { ...auth, 'x-aibert-host-instance': 'telegram-fixture', origin: 'http://127.0.0.1' },
       body: JSON.stringify({ action: 'official-connect' }),
     });
     assert.equal(browser.status, 403);
@@ -1226,7 +1226,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
     await assert.rejects(runFeishuCommand(profile, ['official', 'connect', orgApp.appId], Readable.from([]),
       { isTTY: false }), /interactive terminal/);
     const remote = await fetch(addr + '/control/feishu', {
-      method: 'POST', headers: { ...auth, 'x-cindy-host-instance': 'telegram-fixture', origin: 'http://127.0.0.1' },
+      method: 'POST', headers: { ...auth, 'x-aibert-host-instance': 'telegram-fixture', origin: 'http://127.0.0.1' },
       body: JSON.stringify({ action: 'official-connect', appId: orgApp.appId }),
     });
     assert.equal(remote.status, 403);

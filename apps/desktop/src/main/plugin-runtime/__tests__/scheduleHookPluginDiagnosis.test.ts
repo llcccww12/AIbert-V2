@@ -32,14 +32,14 @@ const blocked: PreRunHookResult = {
 describe('schedule check blocked by an unavailable plugin', () => {
   it.each([
     {
-      link: 'cindy-github--pr', installed: null, market: { pluginId: 'p1', name: 'GitHub' },
-      expected: { ghostId: 'cindy-github', pluginId: 'p1', name: 'GitHub' },
-      message: 'plugin "GitHub" (cindy-github) is not installed',
+      link: 'aibert-github--pr', installed: null, market: { pluginId: 'p1', name: 'GitHub' },
+      expected: { ghostId: 'aibert-github', pluginId: 'p1', name: 'GitHub' },
+      message: 'plugin "GitHub" (aibert-github) is not installed',
     },
     {
-      link: 'cindy-github--pr', installed: { name: 'GitHub', enabled: false }, market: null,
-      expected: { ghostId: 'cindy-github', name: 'GitHub', installed: true },
-      message: 'plugin "GitHub" (cindy-github) is not enabled',
+      link: 'aibert-github--pr', installed: { name: 'GitHub', enabled: false }, market: null,
+      expected: { ghostId: 'aibert-github', name: 'GitHub', installed: true },
+      message: 'plugin "GitHub" (aibert-github) is not enabled',
     },
   ])('names the plugin: $message', async ({ link, installed, market, expected, message }) => {
     const diagnose = (cmd: string) => diagnoseScheduleHookPlugin(cmd, {
@@ -61,10 +61,10 @@ describe('schedule check blocked by an unavailable plugin', () => {
       findInstalled: () => ({ name: 'GitHub', enabled: true }),
       lookupMarket: async () => { lookups += 1; return null; },
     };
-    expect(await diagnoseScheduleHookPlugin(command('cindy-github--pr'), deps)).toBeUndefined();
+    expect(await diagnoseScheduleHookPlugin(command('aibert-github--pr'), deps)).toBeUndefined();
     const aborted = { ...blocked, status: 'aborted' as const, aborted: true };
-    const diagnose = async () => { lookups += 1; return { ghostId: 'cindy-github' }; };
-    expect(await withPreRunHookDiagnosis(aborted, command('cindy-github--pr'), diagnose)).toBe(aborted);
+    const diagnose = async () => { lookups += 1; return { ghostId: 'aibert-github' }; };
+    expect(await withPreRunHookDiagnosis(aborted, command('aibert-github--pr'), diagnose)).toBe(aborted);
     expect(lookups).toBe(0);
   });
 

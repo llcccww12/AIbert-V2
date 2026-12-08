@@ -99,7 +99,7 @@ const CINDY_REGION = resolveAppRegion(
 // global 而 main 烘焙的 CURRENT_APP_ID 落回 cn——AUMID 漂移 = toast 静默丢失。
 process.env.VITE_AIBERT_AUTH_REGION = CINDY_REGION;
 const ALBERT_PACKAGE = process.env.VITE_ALBERT_BRAND !== '0';
-const PACKAGED_IDENTITY = ALBERT_PACKAGE ? AIBERT_BRAND_IDENTITY : UPSTREAM_BRAND_IDENTITY;
+const PACKAGED_IDENTITY = AIBERT_BRAND_IDENTITY;
 const CINDY_APP_ID = brandAppId(CINDY_REGION, PACKAGED_IDENTITY);
 const CINDY_UTI_PREFIX = brandBundleIdPrefix(CINDY_REGION, PACKAGED_IDENTITY);
 /**
@@ -958,7 +958,7 @@ function extraResourcesForTarget(targetPlatform: string): string[] {
     'resources/THIRD-PARTY-RESTRICTED.txt',
   ];
   if (ALBERT_PACKAGE) base.push('resources/icon-albert.png');
-  else base.push('resources/icon.png', 'resources/teammate-portrait-gallery.png');
+  else base.push('resources/icon.png');
 
   const windowsUpdaterRuntimeResource = windowsUpdaterRuntimeExtraResourceForTarget(targetPlatform);
   if (windowsUpdaterRuntimeResource) {
@@ -1975,6 +1975,8 @@ if (isWin) {
   makers.unshift(
     new MakerNSIS({
       getAppBuilderConfig: async () => ({
+        // Packaging only. The private update feed is published separately.
+        publish: null,
         directories: {
           buildResources: path.join(__dirname, 'resources'),
         },
@@ -2153,8 +2155,8 @@ const config: ForgeConfig = {
           CFBundleTypeName: `${PACKAGED_DISPLAY_NAME} Cartridge`,
           CFBundleTypeRole: 'Viewer',
           LSHandlerRank: 'Owner',
-          LSItemContentTypes: [`${CINDY_UTI_PREFIX}.cindy`],
-          CFBundleTypeExtensions: ['aibert', 'cindy'],
+          LSItemContentTypes: [`${CINDY_UTI_PREFIX}.aibert`],
+          CFBundleTypeExtensions: ['aibert'],
         },
       ],
       // 自有文件格式的 UTI + MIME 声明:LaunchServices 扫到 app 后即在系统层
@@ -2164,12 +2166,12 @@ const config: ForgeConfig = {
       // 打开行为;导入入口仍是拖入窗口 / 设置页按钮。
       UTExportedTypeDeclarations: [
         {
-          UTTypeIdentifier: `${CINDY_UTI_PREFIX}.cindy`,
+          UTTypeIdentifier: `${CINDY_UTI_PREFIX}.aibert`,
           UTTypeDescription: `${PACKAGED_DISPLAY_NAME} Cartridge`,
           UTTypeConformsTo: ['public.data'],
           UTTypeTagSpecification: {
-            'public.filename-extension': ['aibert', 'cindy'],
-            'public.mime-type': ['application/x-xd-cindy'],
+            'public.filename-extension': ['aibert'],
+            'public.mime-type': ['application/x-aibert-package'],
           },
         },
         {
@@ -2386,7 +2388,8 @@ const config: ForgeConfig = {
       // Dev keeps all watcher targets in one process. Build them serially at
       // startup so the initial graph does not multiply the same high baseline;
       // packaged builds retain Forge's normal concurrency.
-      concurrent: isDev ? false : true,
+      // Limit simultaneous Vite bundles on the Windows release runner.
+      concurrent: !isDev && process.platform === 'win32' ? 3 : !isDev,
       build: [
         {
           entry: 'src/main/index.ts',

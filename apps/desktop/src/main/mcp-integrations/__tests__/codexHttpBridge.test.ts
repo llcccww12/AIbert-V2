@@ -2042,24 +2042,24 @@ describe('codexHttpBridge', () => {
       // 1. Direct ghost_call carrying agy's injected toolSummary; lookup omits toolSummary as agy-mcp.js does.
       await clientA.callTool({
         name: 'ghost_call',
-        arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' }, toolSummary: 'Update PR card' },
+        arguments: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12880' }, toolSummary: 'Update PR card' },
       });
       // Session B must not observe Session A's receipt.
       expect(recorderB.take({
         serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
+        input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toBeNull();
       expect(recorderA.take({
         serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
+        input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toEqual({ fullText: cardPayload, isError: false });
       // Consumed once.
       expect(recorderA.take({
         serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
+        input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toBeNull();
 
       // 2. Budget-hidden tool invoked via AntigravityCatalogTransport's run_tool keeps outer run_tool identity.
@@ -2076,45 +2076,45 @@ describe('codexHttpBridge', () => {
       // 3. Tool-level error preserves isError: true.
       await clientA.callTool({
         name: 'ghost_call',
-        arguments: { ghost_id: 'cindy-github', tool: 'fail_card', args: {} },
+        arguments: { ghost_id: 'aibert-github', tool: 'fail_card', args: {} },
       });
       expect(recorderA.take({
         serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'fail_card', args: {} },
+        input: { ghost_id: 'aibert-github', tool: 'fail_card', args: {} },
       })).toEqual({ fullText: '{"ok":false,"errorCode":"DENIED"}', isError: true });
 
       // 4. clear() drops stale queued receipts while keeping recording active for later calls.
       await clientA.callTool({
         name: 'ghost_call',
-        arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12881' } },
+        arguments: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12881' } },
       });
       recorderA.clear();
       expect(recorderA.take({
         serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12881' } },
+        input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12881' } },
       })).toBeNull();
       await clientA.callTool({
         name: 'ghost_call',
-        arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12882' } },
+        arguments: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12882' } },
       });
       expect(recorderA.take({
         serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12882' } },
+        input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12882' } },
       })).toEqual({ fullText: cardPayload, isError: false });
 
       // 5. After dispose, new calls are no longer retained.
       recorderA.dispose();
       await clientA.callTool({
         name: 'ghost_call',
-        arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12883' } },
+        arguments: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12883' } },
       });
       expect(recorderA.take({
         serverName: GHOST_MCP_SERVER_NAME,
         toolName: 'ghost_call',
-        input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12883' } },
+        input: { ghost_id: 'aibert-github', tool: 'pr_card', args: { pr: '12883' } },
       })).toBeNull();
     } finally {
       recorderA.dispose();

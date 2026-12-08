@@ -1004,7 +1004,7 @@ describe('DrizzleScheduleStorage (in-memory)', () => {
   // "checks blocked" when a plugin uninstall removed the check script.
   // Unit: the desktop sidebar reads a bounded SQL projection, not the full hook record.
   it.each([
-    { missingPlugin: { ghostId: 'cindy-github', pluginId: 'p1', name: 'GitHub' } },
+    { missingPlugin: { ghostId: 'aibert-github', pluginId: 'p1', name: 'GitHub' } },
     { prCheckDiagnosis: { kind: 'dns', host: 'api.github.com', failures: 3, retryAt: 1_800_000, device: 'Build Mac' } },
   ])('projects the blocked check diagnosis into the sidebar index: %j', async (diagnosis) => {
     const harness = createStorageHarness();
@@ -1020,7 +1020,7 @@ describe('DrizzleScheduleStorage (in-memory)', () => {
         sessionId: 'sess-missing-plugin',
         status: 'failed',
         firedAt: 1,
-        errorMsg: 'pre-run hook failed: plugin "GitHub" (cindy-github) is not installed',
+        errorMsg: 'pre-run hook failed: plugin "GitHub" (aibert-github) is not installed',
         preRunHookResult: {
           status: 'failed', decision: 'block', exitCode: 1, durationMs: 1, stdout: '', stderr: 'MODULE_NOT_FOUND',
           stdoutTruncated: false, stderrTruncated: false, timedOut: false, aborted: false,
@@ -1314,7 +1314,7 @@ describe('DrizzleScheduleStorage (in-memory)', () => {
         status: 'failed', sessionId: 'legacy-check-session', errorMsg: 'agent failed' });
       await harness.storage.insertRun({ id: 'healthy', scheduleId: 'sch-1', firedAt: 3, status: 'skipped',
         preRunHookResult: { status: 'skipped', decision: 'skip', exitCode: 2, durationMs: 1,
-          stdout: 'CINDY_PRECHECK_OK', stderr: '', stdoutTruncated: false, stderrTruncated: false,
+          stdout: 'AIBERT_PRECHECK_OK', stderr: '', stdoutTruncated: false, stderrTruncated: false,
           timedOut: false, aborted: false, checkSucceeded: true } });
       const rows = await harness.storage.listSidebarIndexRuns();
       expect(rows.find((r) => r.runId === 'legacy-check')).toMatchObject({ failureRecovered: true, readAt: undefined });
@@ -2843,7 +2843,7 @@ it('deduplicates only identical unrecovered failures across persistent history',
     for (let i = 2; i < 65; i++) await h.storage.insertRun({ id: `skip-${i}`, scheduleId: 'sch-1', firedAt: i, status: 'skipped' });
     expect(await h.storage.hasUnrecoveredMatchingFailure(next)).toBe(true);
     await h.storage.insertRun({ id: 'healthy', scheduleId: 'sch-1', firedAt: 66, status: 'skipped', preRunHookResult: {
-      status: 'skipped', decision: 'skip', exitCode: 2, timedOut: false, aborted: false, checkSucceeded: true, durationMs: 1, stdout: 'CINDY_PRECHECK_OK', stderr: '', stdoutTruncated: false, stderrTruncated: false,
+      status: 'skipped', decision: 'skip', exitCode: 2, timedOut: false, aborted: false, checkSucceeded: true, durationMs: 1, stdout: 'AIBERT_PRECHECK_OK', stderr: '', stdoutTruncated: false, stderrTruncated: false,
     } });
     expect(await h.storage.hasUnrecoveredMatchingFailure(next)).toBe(false);
     await h.storage.insertRun({ ...failed, id: 'execution', firedAt: 67, errorMsg: 'model unavailable' });
@@ -2900,7 +2900,7 @@ it('deduplicates a persistent permission mismatch until the heartbeat succeeds',
     await h.storage.insert(baseSchedule());
     const gate = {
       status: 'passed', decision: 'run', exitCode: 0, timedOut: false, aborted: false, checkSucceeded: true,
-      durationMs: 1, stdout: 'CINDY_PRECHECK_OK', stderr: 'gate warning on stderr', stdoutTruncated: false, stderrTruncated: false,
+      durationMs: 1, stdout: 'AIBERT_PRECHECK_OK', stderr: 'gate warning on stderr', stdoutTruncated: false, stderrTruncated: false,
     } as unknown as NonNullable<ScheduleRun['preRunHookResult']>;
     const errorMsg = '[SCHEDULED_TASK_PERMISSION_MISMATCH] The bound task task-1 is saved as auto, Plan off but its running session uses bypassPermissions, Plan off; the heartbeat was not dispatched. It runs again once the task runs with its saved setting.';
     // 第一次告警：此前没有同样的失败，通知照发。
@@ -3075,7 +3075,7 @@ it('tracks transient precheck outage duration in SQLite, skips session bump for 
       }),
     ).toBe(true);
 
-    // 5) Healthy CINDY_PRECHECK_OK clears the outage state cleanly.
+    // 5) Healthy AIBERT_PRECHECK_OK clears the outage state cleanly.
     await storage.insertRun({
       id: 'skip-ok',
       scheduleId: 'sch-1',

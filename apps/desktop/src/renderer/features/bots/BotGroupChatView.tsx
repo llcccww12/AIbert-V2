@@ -1745,7 +1745,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         }}
         className="min-h-0 flex-1 overflow-y-auto pb-4 pt-4 [scrollbar-gutter:stable_both-edges]"
       >
-        <div ref={contentRef} className="mx-auto flex w-full max-w-[var(--cindy-message-width)] flex-col">
+        <div ref={contentRef} className="mx-auto flex w-full max-w-[var(--aibert-message-width)] flex-col">
           {hasMoreBefore ? (
             <div className="mb-2 flex justify-center">
               <Button
@@ -1878,7 +1878,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
           {!textOnly && (group.threads?.length || mentionHistory) && !sharing && !group.archived ? (
             // Floats over the bottom of the timeline, at the column's right edge (bot-group-chat.md §10).
             <div className="relative h-0 shrink-0">
-              <div className="pointer-events-none relative mx-auto h-0 w-full max-w-[var(--cindy-message-width)] px-2">
+              <div className="pointer-events-none relative mx-auto h-0 w-full max-w-[var(--aibert-message-width)] px-2">
                 <BotGroupThreadHint suppressed={messageNavigationVisible || (threadListOpen && !mentionHistory?.unreadMentions.length && !mentionHistory?.retryRead)} key={group.id} threads={group.threads ?? []} openRootId={threadRootId}
                   onOpen={(rootId, focusMessageId) => onOpenThread(rootId, focusMessageId)}
                   onOpenList={group.serverBacked && !direct ? openThreadList : undefined}
@@ -1891,7 +1891,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
           {hasControlledBanner && (
             // Like teammate chats, keep the collapsed breathing light above the composer.
             <div className="shrink-0 pt-2">
-              <div className="mx-auto flex w-full max-w-[var(--cindy-message-width)] justify-center px-2">
+              <div className="mx-auto flex w-full max-w-[var(--aibert-message-width)] justify-center px-2">
                 <ControlledBanner placement="composer" sessionId={controlledBannerKey} />
               </div>
             </div>
@@ -1908,7 +1908,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
           </div>
         </div>}
         <div data-chat-composer-stack className={sharing ? 'flex justify-center' : undefined}>
-          {sharing ? <ShareSelectionBar sessionId={shareScope} barWidth="var(--cindy-input-width)"
+          {sharing ? <ShareSelectionBar sessionId={shareScope} barWidth="var(--aibert-input-width)"
             getContentWidth={() => contentRef.current?.querySelector('article')?.getBoundingClientRect().width ?? 914} /> : group.archived || group.dissolvedAt ? <p className="border-t border-[var(--border-default)] p-4 text-center text-13 text-[var(--text-tertiary)]">{t(group.dissolvedAt ? 'bots.groupChat.lifecycle.dissolved' : 'bots.groupChat.server.settings.archived')}</p> : <BotGroupComposer ref={composerRef} allowMentionAll={canMentionAllInBotGroup(group)} allowMentionAllBots={group.supportsMentionAudiences === true && group.allowMentionAllBots === true}
             groupId={group.id}
             conversationKind={direct ? 'direct' : undefined}

@@ -54,7 +54,7 @@ export function browserViewportScript(viewport: BrowserViewport): string {
       if (signature === last) return;
       last = signature;
       const style = document.documentElement.style;
-      const set = (name, n) => style.setProperty('--cindy-' + name, n + 'px');
+      const set = (name, n) => style.setProperty('--aibert-' + name, n + 'px');
       set('viewport-width', value.width); set('viewport-height', value.height);
       set('available-width', value.availableWidth); set('available-height', value.availableHeight);
       set('available-top', value.availableTop); set('available-left', value.availableLeft);

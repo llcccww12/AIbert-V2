@@ -103,7 +103,7 @@ test('the Host loopback proxy listens on 127.0.0.1 and admits only the credentia
   assert.notEqual(new URL(runtime.endpoint()).origin, env.gatewayEndpoint);
 
   for (const headers of [{}, { 'x-api-key': 'not-a-cindy-credential' }, { authorization: `Bearer ${GATEWAY_KEY}` },
-    { 'x-cindy-pi-session-id': 'task-x', 'x-cindy-pi-session-token': 'forged' }]) {
+    { 'x-aibert-pi-session-id': 'task-x', 'x-aibert-pi-session-token': 'forged' }]) {
     const res = await post(runtime, headers);
     assert.equal(res.status, 401, JSON.stringify(headers));
     assert.equal((await res.json()).error.code, 'inbound_credentials_required');
@@ -124,7 +124,7 @@ test('the Host loopback proxy listens on 127.0.0.1 and admits only the credentia
   // A Pi process with its registered session token.
   const release = runtime.registerPiProxySession('task-pi', 'pi-token-fixture');
   t.after(release);
-  assert.equal((await post(runtime, { 'x-cindy-pi-session-id': 'task-pi', 'x-cindy-pi-session-token': 'pi-token-fixture' })).status, 200);
+  assert.equal((await post(runtime, { 'x-aibert-pi-session-id': 'task-pi', 'x-aibert-pi-session-token': 'pi-token-fixture' })).status, 200);
   assert.equal(env.requests.length, 3);
   // An admitted upgrade reaches the WebSocket resolver, which declines it (HTTP fallback).
   assert.equal(await upgradeStatus(runtime.endpoint(), [`x-api-key: ${GATEWAY_KEY}`]), 'HTTP/1.1 426 Upgrade Required');
@@ -149,8 +149,8 @@ test('without a Codex runtime, subscription routes are refused locally and never
   assert.equal((await claude.json()).error.code, 'subscription_route_unavailable');
   const release = runtime.registerPiProxySession('task-sub', 'pi-sub-token', () => 'openai');
   t.after(release);
-  const pi = await post(runtime, { 'x-cindy-pi-session-id': 'task-sub', 'x-cindy-pi-session-token': 'pi-sub-token',
-    'x-cindy-pi-provider-id': 'openai' }, { model: 'gpt-5.4', input: [] });
+  const pi = await post(runtime, { 'x-aibert-pi-session-id': 'task-sub', 'x-aibert-pi-session-token': 'pi-sub-token',
+    'x-aibert-pi-provider-id': 'openai' }, { model: 'gpt-5.4', input: [] });
   assert.equal(pi.status, 403);
   assert.equal((await pi.json()).error.code, 'subscription_route_unavailable');
   assert.equal(env.requests.length, 0);
@@ -183,8 +183,8 @@ test('with the subscription bridge, the proxy hands ChatGPT routes to it and nev
   assert.deepEqual(await claude.json(), { bridged: 'claude' });
   const release = runtime.registerPiProxySession('task-bridge', 'pi-bridge-token', () => 'openai');
   t.after(release);
-  const pi = await post(runtime, { 'x-cindy-pi-session-id': 'task-bridge', 'x-cindy-pi-session-token': 'pi-bridge-token',
-    'x-cindy-pi-provider-id': 'openai' }, { model: 'gpt-5.4', input: [] });
+  const pi = await post(runtime, { 'x-aibert-pi-session-id': 'task-bridge', 'x-aibert-pi-session-token': 'pi-bridge-token',
+    'x-aibert-pi-provider-id': 'openai' }, { model: 'gpt-5.4', input: [] });
   assert.equal(pi.status, 200);
   assert.deepEqual(await pi.json(), { bridged: 'pi' });
   assert.deepEqual(calls, ['claude', 'pi']);
@@ -251,7 +251,7 @@ test('a gateway request carries the key current when it arrives, through a key c
   // a running Pi task. Its gateway request keeps the key Pi holds, routed as on the desktop.
   const releasePi = runtime.registerPiProxySession('task-pi-key', 'pi-key-token');
   t.after(releasePi);
-  const pi = { 'x-cindy-pi-session-id': 'task-pi-key', 'x-cindy-pi-session-token': 'pi-key-token', 'x-api-key': GATEWAY_KEY };
+  const pi = { 'x-aibert-pi-session-id': 'task-pi-key', 'x-aibert-pi-session-token': 'pi-key-token', 'x-api-key': GATEWAY_KEY };
   assert.equal((await post(runtime, pi)).status, 200);
   env.setGatewayKey('fixture-gateway-key-3');
   assert.equal((await post(runtime, pi)).status, 200);

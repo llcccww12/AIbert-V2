@@ -881,7 +881,7 @@ describe('dynamic lizi MCP session context', () => {
   });
 
   // github_lizi / gitlab_lizi 的同款用例已分别随 lizi_github / lizi_gitlab 退役
-  // 删除(2026-07-14,能力迁入内置意识 cindy-github / cindy-gitlab)。原覆盖的
+  // 删除(2026-07-14,能力迁入内置意识 aibert-github / aibert-gitlab)。原覆盖的
   // 两条路径由 aibert_memory 版承接:Claude 绑定语境路径见下面第一个用例,Codex
   // call-time 动态语境路径见既有的 dynamic 用例。
 

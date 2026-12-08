@@ -140,7 +140,7 @@ export function createHostServer(input) {
       // An updating Desktop reconnects to the *same* backend. Do not execute a
       // stale client's writes after another Host reuses its address. Existing
       // clients without the optional header retain the original recovery path.
-      const expectedInstance = request.headers['x-cindy-host-instance'];
+      const expectedInstance = request.headers['x-aibert-host-instance'];
       if (expectedInstance !== undefined) {
         if (!isAuthorized(request.headers.authorization, deps.token)) { send(response, 401, { error: 'unauthorized' }); return; }
         if (!deps.instanceId || expectedInstance !== deps.instanceId) {
@@ -335,7 +335,7 @@ export function createHostServer(input) {
         }
         const trustedNativeClient = isLoopbackRequest(request) && !request.headers.origin
           && isAuthorized(request.headers.authorization, deps.token)
-          && Boolean(deps.instanceId && request.headers['x-cindy-host-instance'] === deps.instanceId);
+          && Boolean(deps.instanceId && request.headers['x-aibert-host-instance'] === deps.instanceId);
         const result = await service(url.pathname, body, { caller, trustedNativeClient });
         send(response, result.status, result.body);
         return;
@@ -353,7 +353,7 @@ export function createHostServer(input) {
           'cache-control': 'no-store, no-transform',
           'x-accel-buffering': 'no',
           connection: 'keep-alive',
-          ...(versioned ? { 'x-cindy-event-protocol': '2' } : {}),
+          ...(versioned ? { 'x-aibert-event-protocol': '2' } : {}),
         });
         response.write(': connected\n\n');
         response.flush?.();
@@ -501,7 +501,7 @@ export function createHostServer(input) {
     if (request.url !== '/control/platform/socket' || stopping || ownerPaused || logoutFlight
       || !isLoopbackRequest(request) || request.headers.origin
       || !isAuthorized(request.headers.authorization, deps.token)
-      || !deps.instanceId || request.headers['x-cindy-host-instance'] !== deps.instanceId
+      || !deps.instanceId || request.headers['x-aibert-host-instance'] !== deps.instanceId
       || deps.isOwnerReady?.() === false || !deps.platformClient?.()) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return;
     }

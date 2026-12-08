@@ -1102,8 +1102,8 @@ async function buildXaiPiNativeProvider(
         api: 'openai-responses',
         apiKeyEnvVar: PI_XAI_PROXY_API_KEY_ENV,
         headers: {
-          'x-cindy-pi-session-id': `$${PI_SESSION_ID_ENV}`,
-          'x-cindy-pi-session-token': `$${PI_SESSION_TOKEN_ENV}`,
+          'x-aibert-pi-session-id': `$${PI_SESSION_ID_ENV}`,
+          'x-aibert-pi-session-token': `$${PI_SESSION_TOKEN_ENV}`,
           [PI_PROVIDER_HEADER]: providerId,
         },
         models,

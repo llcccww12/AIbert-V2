@@ -45,7 +45,7 @@ const desktopDevCacheRelativeDirs = Object.freeze([
  * 一致——.mjs 无法 import TS 单点,只能镜像字面量;
  * 一致性由 scripts/__tests__/brand-identity-sync.test.mjs 断言兜底。
  */
-export const BRAND_USER_DATA_DIR_NAME = 'Cindy';
+export const BRAND_USER_DATA_DIR_NAME = 'AIbert';
 // Mirrors AIBERT_BRAND_IDENTITY.userDataDirNameByRegion. The restart launcher
 // and Electron must derive the same sandbox path for the isolated-auth proof.
 export const AIBERT_USER_DATA_DIR_NAME_BY_REGION = Object.freeze({

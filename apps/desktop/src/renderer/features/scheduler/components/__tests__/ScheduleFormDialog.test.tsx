@@ -454,7 +454,7 @@ it.each([
 // a whole project or a specific issue is saved as the GitLab plugin's event source with conditions.
 describe('GitLab through the GitLab plugin', () => {
   const gitlabPlugin = () => {
-    const listEventSources = vi.fn(async () => [{ plugin: 'cindy-gitlab', name: 'GitLab', state: 'listening', events: [
+    const listEventSources = vi.fn(async () => [{ plugin: 'aibert-gitlab', name: 'GitLab', state: 'listening', events: [
       { type: 'merge_request.merged', name: 'MR merged', fields: ['project'] },
       { type: 'issue.comment', name: 'Issue comment', fields: ['project'] },
     ] }]);
@@ -483,7 +483,7 @@ describe('GitLab through the GitLab plugin', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'MR merged' }));
     form.save();
     await waitFor(() => expect(form.onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({
-      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'cindy-gitlab', events: ['merge_request.merged'], filters: [
+      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'aibert-gitlab', events: ['merge_request.merged'], filters: [
         { field: 'host', operator: 'equals', value: 'git.example.com' },
         { field: 'project', operator: 'equals', value: 'group/app' },
       ] }] } },
@@ -500,7 +500,7 @@ describe('GitLab through the GitLab plugin', () => {
     fireEvent.click(screen.getByRole('option', { name: 'scheduler.editor.webhook.gitlabItem.issueChange.comment' }));
     form.save();
     await waitFor(() => expect(form.onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({
-      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'cindy-gitlab', events: ['issue.comment'], filters: [
+      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'aibert-gitlab', events: ['issue.comment'], filters: [
         { field: 'project', operator: 'equals', value: 'group/app' },
         { field: 'iid', operator: 'equals', value: '3' },
         { field: 'kind', operator: 'equals', value: 'issue' },
@@ -521,7 +521,7 @@ describe('GitLab through the GitLab plugin', () => {
     form.save();
     await waitFor(() => expect(form.onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({
       manual: true,
-      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'cindy-gitlab', events: ['merge_request.merged'], filters: [
+      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'aibert-gitlab', events: ['merge_request.merged'], filters: [
         { field: 'host', operator: 'equals', value: 'git.example.com' },
         { field: 'project', operator: 'equals', value: 'group/app' },
         { field: 'iid', operator: 'equals', value: '12' },
@@ -543,7 +543,7 @@ describe('GitLab through the GitLab plugin', () => {
     existing.save();
     await waitFor(() => expect(existing.onSubmit).toHaveBeenLastCalledWith(expect.objectContaining({
       prTrigger: null,
-      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'cindy-gitlab', events: ['merge_request.merged'], filters: [
+      webhookTrigger: { events: [], source: { preset: 'plugin', sources: [{ plugin: 'aibert-gitlab', events: ['merge_request.merged'], filters: [
         { field: 'host', operator: 'equals', value: 'git.example.com' },
         { field: 'project', operator: 'equals', value: 'group/app' },
         { field: 'iid', operator: 'equals', value: '12' },

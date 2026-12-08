@@ -40,7 +40,7 @@ const previewRecommendations: PluginMarketItem[] = [
     downloadStatistics: { requestCount: '4041' }, icon: {
       url: taptapIcon, mimeType: 'image/png', sha256: '1'.repeat(64), sizeBytes: 9030, expiresAt: '2099-01-01T00:00:00.000Z',
     } },
-  { ...official, pluginId: 'fixture-notion', ghostId: 'cindy-notion', name: 'Notion',
+  { ...official, pluginId: 'fixture-notion', ghostId: 'aibert-notion', name: 'Notion',
     description: '连接你的 Notion 工作区，搜索和读取页面、查询 data source，并创建或更新页面内容。',
     downloadStatistics: { requestCount: '573' }, icon: {
       url: notionIcon, mimeType: 'image/png', sha256: '2'.repeat(64), sizeBytes: 76525, expiresAt: '2099-01-01T00:00:00.000Z',

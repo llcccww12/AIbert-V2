@@ -182,9 +182,9 @@ test('personal shell accepts task URLs, folders and cartridges without claiming 
  const {personalOpenTypes}=await import('../personal-build/native-capabilities.mjs');
  for(const region of ['global','cn']) {
   const p=personalOpenTypes(region);
-  assert.deepEqual(p.CFBundleURLTypes[0].CFBundleURLSchemes,['cindy','xdt-maker']);
+  assert.deepEqual(p.CFBundleURLTypes[0].CFBundleURLSchemes,['aibert']);
   assert.ok(p.CFBundleDocumentTypes.some(t=>t.LSItemContentTypes.includes('public.folder')));
-  const cartridge=p.CFBundleDocumentTypes.find(t=>t.CFBundleTypeExtensions?.includes('cindy'));
+  const cartridge=p.CFBundleDocumentTypes.find(t=>t.CFBundleTypeExtensions?.includes('aibert'));
   assert.ok(cartridge);
   assert.equal(cartridge.LSHandlerRank,'Alternate');
   assert.equal(cartridge.LSItemContentTypes[0],p.UTImportedTypeDeclarations[0].UTTypeIdentifier);

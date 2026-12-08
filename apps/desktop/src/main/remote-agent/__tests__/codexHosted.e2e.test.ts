@@ -218,7 +218,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
     const runnerPr = skill(path.join(root, 'runner-plugins', 'github', 'pr'), 'pr', 'RUNNER-PR');
     const runnerHome = path.join(root, `codex-home-managed-skills-${layout}`);
     fs.mkdirSync(path.join(runnerHome, 'skills'), { recursive: true });
-    fs.symlinkSync(runnerPr, path.join(runnerHome, 'skills', 'cindy-cindy-plugin-cindy-github%3Apr'));
+    fs.symlinkSync(runnerPr, path.join(runnerHome, 'skills', 'cindy-cindy-plugin-aibert-github%3Apr'));
     const project = path.join(root, `project-managed-skills-${layout}`);
     const hostRoot = path.join(root, `host-managed-skills-${layout}`);
     // 项目自己的 Skill 照常列出。
@@ -231,7 +231,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
     const deps = codexDeps(runnerHome);
     deps.getManagedSkills = async () => [{
       kind: 'agent-skill', name: 'pr', source: 'skill', scope: 'user', enabled: true,
-      path: fs.realpathSync(path.join(runnerPr, 'SKILL.md')), claudeCommandName: 'aibert-plugin-cindy-github:pr',
+      path: fs.realpathSync(path.join(runnerPr, 'SKILL.md')), claudeCommandName: 'aibert-plugin-aibert-github:pr',
     }];
     const agent = new CodexAgent(deps);
     const host = createRemoteAgentHost({
@@ -265,7 +265,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
       collectPersonal: (kind, files, caps) => collectPersonalConfig(kind, files, {
         home: path.join(root, 'controller-home'),
         env: { CODEX_HOME: path.join(root, 'controller-home', 'codex') },
-        managedSkills: [{ command: 'aibert-plugin-cindy-github:pr', dir: ownPr }, { command: 'aibert:learn', dir: ownLearn }],
+        managedSkills: [{ command: 'aibert-plugin-aibert-github:pr', dir: ownPr }, { command: 'aibert:learn', dir: ownLearn }],
         ...(caps?.managedSkillDigests ? { agentDigests: caps.managedSkillDigests } : {}),
       }),
       isGitRepo: async () => false,

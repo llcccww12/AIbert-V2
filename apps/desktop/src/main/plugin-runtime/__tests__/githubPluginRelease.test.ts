@@ -15,7 +15,7 @@ function release(version: string, draft = false) {
     prerelease: true,
     assets: [{
       id: 41, size: bytes.length, digest: `sha256:${sha256}`, state: 'uploaded',
-      name: `example-plugin-${version}.cindy`,
+      name: `example-plugin-${version}.aibert`,
     }],
   };
 }
@@ -23,6 +23,13 @@ function release(version: string, draft = false) {
 // Isolated network/filesystem integration: guard the private-release path against
 // downgrades and sending the GitHub credential to arbitrary redirect destinations.
 describe('GitHub plugin release', () => {
+  // Unit regression: old-suffix assets were offered for installation from a published tag.
+  it('ignores a published tag containing only a .cindy asset', async () => {
+    const published = release('0.2.12');
+    published.assets[0].name = 'example-plugin-0.2.12.cindy';
+    const fetch = vi.fn(async () => Response.json([published]));
+    expect(await findGithubPluginInstall(fetch, null, { repository: 'example/plugin' })).toEqual({ status: 'empty' });
+  });
   // Unit regression for the update entry point: an SSO 403 used to hide a public update
   // and show a login button. The earlier fallback tests only exercised initial installation.
   it.each(['fixture', null])('finds a public update without a working credential (%s)', async (token) => {
@@ -81,7 +88,7 @@ describe('GitHub plugin release', () => {
   it('finds the highest published public package and refuses to guess across plugin identities', async () => {
     const source = { repository: 'example/plugin' };
     const other = release('0.2.15');
-    other.assets[0].name = 'other-0.2.15.cindy';
+    other.assets[0].name = 'other-0.2.15.aibert';
     const fetch = vi.fn<typeof globalThis.fetch>()
       .mockResolvedValueOnce(Response.json([release('0.4.0', true), release('0.2.12'), release('0.2.14')]))
       .mockResolvedValueOnce(Response.json([other, release('0.2.14')]));
@@ -124,7 +131,7 @@ describe('GitHub plugin release', () => {
           status: 302, headers: { Location: 'https://release-assets.githubusercontent.com/object' },
         }))
         .mockResolvedValueOnce(new Response(bytes));
-      const file = join(dir, 'download.cindy');
+      const file = join(dir, 'download.aibert');
       await downloadGithubPluginRelease(fetch, 'fixture', 'example/plugin', candidate, file);
       expect(await readFile(file, 'utf8')).toBe(bytes);
       expect(new Headers(fetch.mock.calls[0][1]?.headers).get('authorization')).toBe('Bearer fixture');
@@ -133,20 +140,20 @@ describe('GitHub plugin release', () => {
       fetch.mockClear().mockResolvedValueOnce(new Response(null, {
         status: 302, headers: { Location: 'https://release-assets.githubusercontent.com/public-object' },
       })).mockResolvedValueOnce(new Response(bytes));
-      const publicFile = join(dir, 'public.cindy');
+      const publicFile = join(dir, 'public.aibert');
       await downloadGithubPluginRelease(fetch, null, 'example/plugin', { ...candidate, pluginId: 'example-plugin' }, publicFile);
       expect(await readFile(publicFile, 'utf8')).toBe(bytes);
-      expect(fetch.mock.calls[0][0]).toBe('https://github.com/example/plugin/releases/download/v0.2.12/example-plugin-0.2.12.cindy');
+      expect(fetch.mock.calls[0][0]).toBe('https://github.com/example/plugin/releases/download/v0.2.12/example-plugin-0.2.12.aibert');
       expect(fetch.mock.calls.every(([, init]) => !new Headers(init?.headers).has('authorization'))).toBe(true);
 
       fetch.mockResolvedValueOnce(new Response('x'.repeat(bytes.length)));
-      await expect(downloadGithubPluginRelease(fetch, 'fixture', 'example/plugin', candidate, join(dir, 'corrupt.cindy')))
+      await expect(downloadGithubPluginRelease(fetch, 'fixture', 'example/plugin', candidate, join(dir, 'corrupt.aibert')))
         .rejects.toMatchObject({ code: 'CHECKSUM' });
 
       fetch.mockClear().mockResolvedValueOnce(new Response(null, {
         status: 302, headers: { Location: 'https://example.com/object' },
       }));
-      await expect(downloadGithubPluginRelease(fetch, 'fixture', 'example/plugin', candidate, join(dir, 'blocked.cindy')))
+      await expect(downloadGithubPluginRelease(fetch, 'fixture', 'example/plugin', candidate, join(dir, 'blocked.aibert')))
         .rejects.toMatchObject({ code: 'URL_POLICY' });
       expect(fetch).toHaveBeenCalledTimes(1);
     } finally {

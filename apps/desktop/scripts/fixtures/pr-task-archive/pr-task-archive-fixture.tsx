@@ -5,7 +5,7 @@ import { enableGhostCardTaskAutoArchive } from '../../../src/renderer/plugin-run
 import { mountPage, ctx, subscription } from '../../ui-page/harness';
 import cards from './cards.json';
 
-// HTML snapshots emitted by cindy-github's renderPrCard; actual host canvas,
+// HTML snapshots emitted by aibert-github's renderPrCard; actual host canvas,
 // PR provider, state filling and archive hints run unchanged.
 const sessionId = 'pr-task-archive-preview';
 const refs = [
@@ -18,7 +18,7 @@ function Preview() {
   useEffect(() => enableGhostCardTaskAutoArchive(sessionId), []);
   return <div className="p-6 flex flex-col gap-5" style={{ maxWidth: 900, margin: '0 auto' }}>
     {cards.map((html, index) => <GhostToolCard key={index} callId={`archive-card-${index}`}
-      ghostId="cindy-github" toolName="pr_card" toolInput={{}} html={html} height={124}
+      ghostId="aibert-github" toolName="pr_card" toolInput={{}} html={html} height={124}
       running={false} sessionId={sessionId} />)}
   </div>;
 }

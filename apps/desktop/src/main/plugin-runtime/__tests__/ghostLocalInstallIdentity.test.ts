@@ -1,3 +1,4 @@
+import { AIBERT_PACKAGE_EXT, isProductPackagePath } from '../../../shared/fileTypes.js';
 import { pluginHasToolUi, pluginToolVisible } from '@aibert/plugin-protocol';
 import { approvedGhostHarnesses, ghostPermissionItems, hasGhostUiPermission, ghostCindyModelActionApproved } from '../../../shared/ghost.js';
 import { createPluginHarnessRegistry } from '../pluginHarnesses.js';
@@ -57,6 +58,7 @@ describe('local installation consent identity', () => {
       install: vi.fn(async () => ({ ghost: root })),
     };
     const callbacks = createCallbacks({
+      AIBERT_PACKAGE_EXT, isProductPackagePath,
       manager, assertTrustedAppRendererEvent: vi.fn(), captureGhostMutationOwner: () => 'owner',
       beginGhostMutation: () => release, rejectReservedGhostId: vi.fn(),
       rejectBrokerWithoutDeclaredRedirectPort: vi.fn(), rejectUnauthorizedTokenBroker: vi.fn(),
@@ -70,7 +72,7 @@ describe('local installation consent identity', () => {
       spawnIfResident: vi.fn(), bindPluginUsage: vi.fn(async () => {}),
       markGhostRecommendationInstalled: vi.fn(), log: { warn: vi.fn() },
     });
-    const installing = callbacks.install({ sender: {} }, '/tmp/helper.cindy', { enable: true, expectedPackageSha256: packageSha256 });
+    const installing = callbacks.install({ sender: {} }, '/tmp/helper.aibert', { enable: true, expectedPackageSha256: packageSha256 });
     if (allow) {
       await expect(installing).resolves.toMatchObject({ ghost: root });
       expect(manager.install).toHaveBeenCalledOnce();

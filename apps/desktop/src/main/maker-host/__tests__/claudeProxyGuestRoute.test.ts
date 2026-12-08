@@ -294,21 +294,21 @@ describe('Claude proxy routing for shared-provider guests', () => {
     const disposeChild = registerPiProxySession('pi-guest', 'child-token', () => 'other-b', { scope: 'subagent-route' });
     try {
       const foreign = await Promise.resolve(transform({ model: 'other-model' }, ctxWith({
-        'x-cindy-pi-session-id': 'pi-guest',
-        'x-cindy-pi-session-token': 'child-token',
-        'x-cindy-pi-provider-id': 'other-b',
+        'x-aibert-pi-session-id': 'pi-guest',
+        'x-aibert-pi-session-token': 'child-token',
+        'x-aibert-pi-provider-id': 'other-b',
       })));
       await expectScopeRefusal(foreign);
       const gateway = await Promise.resolve(transform({ model: 'other-model' }, ctxWith({
-        'x-cindy-pi-session-id': 'pi-guest',
-        'x-cindy-pi-session-token': 'root-token',
-        'x-cindy-pi-provider-id': 'xd',
+        'x-aibert-pi-session-id': 'pi-guest',
+        'x-aibert-pi-session-token': 'root-token',
+        'x-aibert-pi-provider-id': 'xd',
       })));
       expect(await statusOf(gateway)).toBe(403);
       const shared = await Promise.resolve(transform({ model: 'shared-model' }, ctxWith({
-        'x-cindy-pi-session-id': 'pi-guest',
-        'x-cindy-pi-session-token': 'root-token',
-        'x-cindy-pi-provider-id': 'shared-a',
+        'x-aibert-pi-session-id': 'pi-guest',
+        'x-aibert-pi-session-token': 'root-token',
+        'x-aibert-pi-provider-id': 'shared-a',
       })));
       expect(shared?.upstreamOverride).toBe(SHARED_UPSTREAM);
     } finally {
@@ -343,7 +343,7 @@ describe('Claude proxy routing for shared-provider guests', () => {
       captureTurnRejection: () => undefined,
     });
     const request = (model: string, id = 'shared-a', token = 'own-token') => transform({ model }, ctxWith({
-      'x-cindy-pi-session-id': session, 'x-cindy-pi-session-token': token, 'x-cindy-pi-provider-id': id,
+      'x-aibert-pi-session-id': session, 'x-aibert-pi-session-token': token, 'x-aibert-pi-provider-id': id,
     }));
     try {
       expect(await request(wire)).toMatchObject({ upstreamOverride: SHARED_UPSTREAM });
@@ -402,9 +402,9 @@ describe('Claude proxy routing for shared-provider guests', () => {
           originalDecisionAllowed && originalDecision.dispatchGenerationValid?.() !== false } };
       }) : undefined;
     const request = () => transform({ model: wireModel }, ctxWith({
-      'x-cindy-pi-session-id': session,
-      'x-cindy-pi-session-token': 'live-token',
-      'x-cindy-pi-provider-id': 'shared-a',
+      'x-aibert-pi-session-id': session,
+      'x-aibert-pi-session-token': 'live-token',
+      'x-aibert-pi-provider-id': 'shared-a',
     }));
     let cleanupChange: (() => void) | undefined;
     try {
@@ -441,8 +441,8 @@ describe('Claude proxy routing for shared-provider guests', () => {
     const dispose = registerPiProxySession('pi-mismatch', 'root-token', () => 'shared-a');
     try {
       const decision = await transform({ model: 'shared-model' }, ctxWith({
-        'x-cindy-pi-session-id': 'pi-mismatch', 'x-cindy-pi-session-token': 'root-token',
-        'x-cindy-pi-provider-id': 'other-b',
+        'x-aibert-pi-session-id': 'pi-mismatch', 'x-aibert-pi-session-token': 'root-token',
+        'x-aibert-pi-provider-id': 'other-b',
       }));
       if (trust === 'guest') await expectScopeRefusal(decision, 'pi_provider_mismatch');
       else {
@@ -482,9 +482,9 @@ describe('Claude proxy routing for shared-provider guests', () => {
     ];
     const request = (model: string, token: string, sessionId = 'pi-model-guest') => Promise.resolve(transform(
       providerId === 'xd' ? { contents: [] } : { model: wireId(model) }, { ...ctxWith({
-        'x-cindy-pi-session-id': sessionId,
-        'x-cindy-pi-session-token': token,
-        'x-cindy-pi-provider-id': providerId,
+        'x-aibert-pi-session-id': sessionId,
+        'x-aibert-pi-session-token': token,
+        'x-aibert-pi-provider-id': providerId,
       }), ...(providerId === 'xd' ? { url: `/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse` } : {}) },
     ));
     const expectAllowed = async (decision: RoutingDecision | null) => {
@@ -501,9 +501,9 @@ describe('Claude proxy routing for shared-provider guests', () => {
       }
       expect(await statusOf(await request(first.id, 'other-token', 'other-person'))).toBe(403);
       const forgedPath = { ...ctxWith({
-        'x-cindy-pi-session-id': 'pi-model-guest',
-        'x-cindy-pi-session-token': 'root-token',
-        'x-cindy-pi-provider-id': providerId,
+        'x-aibert-pi-session-id': 'pi-model-guest',
+        'x-aibert-pi-session-token': 'root-token',
+        'x-aibert-pi-provider-id': providerId,
       }), url: `/v1beta/models/${encodeURIComponent(first.id)}:streamGenerateContent` };
       // A URL naming an allowed model cannot hide a different/opaque subscription body.
       expect(await statusOf(await transform({ model: wireId(second.id) }, forgedPath))).toBe(403);
@@ -537,9 +537,9 @@ describe('Claude proxy routing for shared-provider guests', () => {
     try {
       const decision = await transform(undefined, {
         ...ctxWith({
-          'x-cindy-pi-session-id': 'pi-compressed',
-          'x-cindy-pi-session-token': 'compressed-token',
-          'x-cindy-pi-provider-id': 'openai',
+          'x-aibert-pi-session-id': 'pi-compressed',
+          'x-aibert-pi-session-token': 'compressed-token',
+          'x-aibert-pi-provider-id': 'openai',
           'content-encoding': 'zstd',
         }),
         url: '/codex/responses',
@@ -553,7 +553,7 @@ describe('Claude proxy routing for shared-provider guests', () => {
     bindHostedSessionProvider('owner-parent', 'shared-a', (providerId, model) => childAllowed && providerId === 'other-b' && model === 'other-model');
     const dispose = registerPiProxySession('owner-parent', 'owner-child', () => 'other-b', { scope: 'subagent-route' });
     const request = () => transform({ model: 'other-model' }, ctxWith({
-      'x-cindy-pi-session-id': 'owner-parent', 'x-cindy-pi-session-token': 'owner-child', 'x-cindy-pi-provider-id': 'other-b',
+      'x-aibert-pi-session-id': 'owner-parent', 'x-aibert-pi-session-token': 'owner-child', 'x-aibert-pi-provider-id': 'other-b',
     }));
     try {
       expect(await request()).toMatchObject({ upstreamOverride: OTHER_UPSTREAM });
@@ -584,7 +584,7 @@ describe('Claude proxy routing for shared-provider guests', () => {
       captureTurnRejection: () => undefined,
     });
     const request = (token: string, provider: string, model: string) => transform({ model }, ctxWith({
-      'x-cindy-pi-session-id': session, 'x-cindy-pi-session-token': token, 'x-cindy-pi-provider-id': provider,
+      'x-aibert-pi-session-id': session, 'x-aibert-pi-session-token': token, 'x-aibert-pi-provider-id': provider,
     }));
     try {
       expect(await request('root-token', 'shared-a', 'shared-model')).toMatchObject({ upstreamOverride: SHARED_UPSTREAM });

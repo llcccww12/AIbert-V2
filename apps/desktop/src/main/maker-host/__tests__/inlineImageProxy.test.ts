@@ -47,7 +47,7 @@ async function throughProxy(route: ImageRouteInfo, run: (send: (body: Body) => P
     maxRequestBodyBytes,
     requestSizeController: {
       enabled: () => process.env.XDT_REQUEST_SIZE_CONTROL_DISABLE !== '1',
-      format: () => 'responses', route: ctx => ({ ...route, providerId: ctx.headers['x-cindy-pi-provider-id'] }), preprocessor,
+      format: () => 'responses', route: ctx => ({ ...route, providerId: ctx.headers['x-aibert-pi-provider-id'] }), preprocessor,
       control: (body, format, policy) => {
         allowRemovals.push(policy.allowRemoval);
         return controlRequestSize(body, format, { ...policy, preprocessor, singleImageMaxBytes: singleImageMaxBytes ?? policy.singleImageMaxBytes }, async () => { throw new Error('Disabled removal must not preserve images'); });
@@ -56,7 +56,7 @@ async function throughProxy(route: ImageRouteInfo, run: (send: (body: Body) => P
   });
   try {
     await run(async body => {
-      const response = await fetchOverTestConnections(`${proxy.url}/v1/responses`, { method: 'POST', headers: { 'content-type': 'application/json', ...(route.providerId ? { 'x-cindy-pi-provider-id': route.providerId } : {}) }, body: JSON.stringify(body) });
+      const response = await fetchOverTestConnections(`${proxy.url}/v1/responses`, { method: 'POST', headers: { 'content-type': 'application/json', ...(route.providerId ? { 'x-aibert-pi-provider-id': route.providerId } : {}) }, body: JSON.stringify(body) });
       expect(response.status).toBe(200);
       await response.text();
       return received.at(-1)!;

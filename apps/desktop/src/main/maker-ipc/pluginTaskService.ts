@@ -452,7 +452,7 @@ export function createPluginTaskService(deps: PluginTaskServiceDeps) {
       if (!loosened) return;
       const granted = await readImPermissionGrant(pluginId, imProject, grant);
       if (!granted || !isPluginTaskPermissionAllowed(permissionMode, granted))
-        fail('CONFIRMATION_REQUIRED', 'Confirm this looser permission in Cindy first');
+        fail('CONFIRMATION_REQUIRED', 'Confirm this looser permission in AIbert first');
     };
     await assertPermission();
     return { route, permissionMode, grant, assertPermission };

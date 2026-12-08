@@ -16,7 +16,7 @@ import { mergeAgentNetDeviceRow, normalizeAgentNetReportedName } from "../device
 
 it('normalizes Agent-Net hello names to the relay metadata contract', () => {
   expect(normalizeAgentNetReportedName('x'.repeat(100))).toHaveLength(64);
-  expect(normalizeAgentNetReportedName(' \u0000\u001f ')).toBe('Cindy Host');
+  expect(normalizeAgentNetReportedName(' \u0000\u001f ')).toBe('AIbert Host');
   expect(normalizeAgentNetReportedName('👩‍💻'.repeat(40))).toBe('👩‍💻'.repeat(12));
 });
 import type { DeviceView } from "../protocol";

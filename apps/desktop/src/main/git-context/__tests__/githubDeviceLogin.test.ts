@@ -48,7 +48,7 @@ function fixture() {
   };
   const current = vi.fn();
   const input = {
-    ghost: { id: 'cindy-github', name: 'GitHub' },
+    ghost: { id: 'aibert-github', name: 'GitHub' },
     sessionId: 'task-a',
     signal: controller.signal,
     assertCurrent: current,

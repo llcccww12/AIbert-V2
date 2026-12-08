@@ -17,8 +17,8 @@ import { createSystemProcessProbe, verifyAskpassChain, verifyAskpassRecoveryChai
  */
 
 export const INPUT_HANDOFF_ROUTE_ENV = 'CINDY_INPUT_HANDOFF_ROUTE';
-const ROUTE_HEADER = 'x-cindy-route';
-const PID_HEADER = 'x-cindy-pid';
+const ROUTE_HEADER = 'x-aibert-route';
+const PID_HEADER = 'x-aibert-pid';
 const PROMPT_MAX_BYTES = 4096;
 
 export interface AuthRecoveryRequest {
@@ -47,7 +47,7 @@ export function askpassHelperScript(socketPath: string): string {
   const quoted = `'${socketPath.replace(/'/g, `'\\''`)}'`;
   return [
     '#!/bin/sh',
-    '# Cindy input handoff: asks the owner for the password this program needs.',
+    '# AIbert input handoff: asks the owner for the password this program needs.',
     `sock=${quoted}`,
     `route="\${${INPUT_HANDOFF_ROUTE_ENV}:-}"`,
     '[ -n "$route" ] && [ -S "$sock" ] || exit 1',

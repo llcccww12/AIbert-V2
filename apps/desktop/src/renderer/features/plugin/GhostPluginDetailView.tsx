@@ -587,7 +587,7 @@ export function GhostPluginDetailView({
                       hasGithubConnection ? (
                         <GithubAccountCard
                           pluginSettings
-                          includeEvents={ghost.manifest.id === 'cindy-github' && ghost.namespace === null}
+                          includeEvents={ghost.manifest.id === 'aibert-github' && ghost.namespace === null}
                           onConnected={() => setGithubConnectionVersion((version) => version + 1)}
                         />
                       ) : undefined

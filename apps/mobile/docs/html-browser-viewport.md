@@ -31,11 +31,11 @@ All lengths are **CSS pixels**, including when the page is zoomed or has no view
 
 | CSS custom property | Meaning |
 | --- | --- |
-| `--cindy-viewport-width`, `--cindy-viewport-height` | Measured WebView frame |
-| `--cindy-controls-top/right/bottom/left` | Conservative strips occupied by browser controls and device safe areas within that frame |
-| `--cindy-inset-top/right/bottom/left` | Same strips, with keyboard obstruction included |
-| `--cindy-available-width`, `--cindy-available-height` | Frame minus the obstruction strips, clamped to zero |
-| `--cindy-available-top`, `--cindy-available-left` | Available rectangle origin in **document** coordinates, including native scrolling |
+| `--aibert-viewport-width`, `--aibert-viewport-height` | Measured WebView frame |
+| `--aibert-controls-top/right/bottom/left` | Conservative strips occupied by browser controls and device safe areas within that frame |
+| `--aibert-inset-top/right/bottom/left` | Same strips, with keyboard obstruction included |
+| `--aibert-available-width`, `--aibert-available-height` | Frame minus the obstruction strips, clamped to zero |
+| `--aibert-available-top`, `--aibert-available-left` | Available rectangle origin in **document** coordinates, including native scrolling |
 
 `window.cindyViewport` is a read-only, frozen snapshot:
 
@@ -59,10 +59,10 @@ must be idempotent; delivery can repeat the same geometry after navigation/load.
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; }
   .app { position: absolute;
-         top: var(--cindy-available-top, 0px);
-         left: var(--cindy-available-left, 0px);
-         height: var(--cindy-available-height, 100dvh);
-         width: var(--cindy-available-width, 100%);
+         top: var(--aibert-available-top, 0px);
+         left: var(--aibert-available-left, 0px);
+         height: var(--aibert-available-height, 100dvh);
+         width: var(--aibert-available-width, 100%);
          display: flex; flex-direction: column; }
   .app > main { flex: 1; min-height: 0; overflow: auto; }
   .app > header, .app > footer { flex: none; }

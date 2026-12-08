@@ -218,10 +218,10 @@ describe('ScriptScheduleRunner', () => {
       runId: 'run-owner', firedAt: 1, signal: new AbortController().signal,
     });
     await vi.waitFor(() => expect(spawnMock).toHaveBeenCalled());
-    child.stdout.write(JSON.stringify({ protocol: 'cindy-script/1', type: 'call', id: 'send',
+    child.stdout.write(JSON.stringify({ protocol: 'aibert-script/1', type: 'call', id: 'send',
       method: 'sessions.dispatch', params: { target_session_id: 'owner', message: 'update' } }) + '\n');
     await vi.waitFor(() => expect(limit).toHaveBeenCalledTimes(2));
-    child.stdout.write(JSON.stringify({ protocol: 'cindy-script/1', type: 'complete', resultText: 'not delivered' }) + '\n');
+    child.stdout.write(JSON.stringify({ protocol: 'aibert-script/1', type: 'complete', resultText: 'not delivered' }) + '\n');
     child.emit('close', 0);
     await result;
     expect(pause).toHaveBeenCalledTimes(status === 'deleted' ? 1 : 0);
@@ -291,7 +291,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'jira.get',
@@ -299,18 +299,18 @@ describe('ScriptScheduleRunner', () => {
     })}\n`);
     await vi.waitFor(() => expect(broker.call).toHaveBeenCalledTimes(1));
     await vi.waitFor(() => expect(hostFrames.join('')).toContain('"type":"call_result"'));
-    const legacyResponse = hostFrames
+    const response = hostFrames
       .flatMap((chunk) => chunk.trim().split('\n'))
       .map((line) => JSON.parse(line) as Record<string, unknown>)
       .find((frame) => frame.type === 'call_result');
-    expect(legacyResponse?.protocol).toBe('xdt-maker-script/1');
+    expect(response?.protocol).toBe('aibert-script/1');
     expect(broker.call).toHaveBeenCalledWith(
       { method: 'jira.get', params: { issue_key: 'DING-1' } },
       new Set(['jira.read']),
       { schedule: expect.objectContaining({ id: 'script-schedule' }), runId: 'run-1' },
     );
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
       primarySessionId: null,
@@ -324,7 +324,7 @@ describe('ScriptScheduleRunner', () => {
     );
   });
 
-  it('starts with the legacy protocol, then responds with the Cindy protocol selected by a new client', async () => {
+  it('starts and answers in the AIbert protocol', async () => {
     const child = childProcess();
     spawnMock.mockReturnValue(child);
     const hostFrames: string[] = [];
@@ -338,10 +338,10 @@ describe('ScriptScheduleRunner', () => {
     });
 
     const startFrame = JSON.parse(hostFrames.join('').trim()) as Record<string, unknown>;
-    expect(startFrame).toMatchObject({ protocol: 'xdt-maker-script/1', type: 'start' });
+    expect(startFrame).toMatchObject({ protocol: 'aibert-script/1', type: 'start' });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'cindy-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'jira.get',
@@ -351,10 +351,10 @@ describe('ScriptScheduleRunner', () => {
     const responseFrames = hostFrames
       .flatMap((chunk) => chunk.trim().split('\n'))
       .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(responseFrames.find((frame) => frame.type === 'call_result')?.protocol).toBe('cindy-script/1');
+    expect(responseFrames.find((frame) => frame.type === 'call_result')?.protocol).toBe('aibert-script/1');
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'cindy-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -363,45 +363,23 @@ describe('ScriptScheduleRunner', () => {
     await expect(resultPromise).resolves.toEqual({ sessionId: '', resultText: 'done' });
   });
 
-  it('keeps the legacy protocol in capabilities payloads for legacy clients', async () => {
+  it('rejects an obsolete frame before dispatching any host call', async () => {
     const child = childProcess();
     spawnMock.mockReturnValue(child);
-    const hostFrames: string[] = [];
-    child.stdin.on('data', (chunk) => hostFrames.push(String(chunk)));
-    const broker = {
-      call: vi.fn(async () => ({ protocol: 'cindy-script/1', granted: ['jira.read'], methods: [] })),
-    };
+    const broker = { call: vi.fn(async () => ({})) };
     const runner = new ScriptScheduleRunner({ broker, logger: {} });
-    const resultPromise = runner.fire(schedule(), {
-      runId: 'run-legacy-protocol',
+    const result = runner.fire(schedule(), {
+      runId: 'run-invalid-protocol',
       firedAt: 1,
       signal: new AbortController().signal,
     });
-
-    child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
-      type: 'call',
-      id: 'py-1',
-      method: 'host.capabilities',
-      params: {},
-    })}\n`);
-    await vi.waitFor(() => expect(hostFrames.join('')).toContain('"type":"call_result"'));
-    const responseFrames = hostFrames
-      .flatMap((chunk) => chunk.trim().split('\n'))
-      .map((line) => JSON.parse(line) as Record<string, unknown>);
-    const callResult = responseFrames.find((frame) => frame.type === 'call_result');
-    expect(callResult).toMatchObject({
-      protocol: 'xdt-maker-script/1',
-      result: { protocol: 'xdt-maker-script/1' },
-    });
-
-    child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
-      type: 'complete',
-      resultText: 'done',
-    })}\n`);
+    const failure = expect(result).rejects.toThrow('unsupported protocol');
+    child.stdout.write(JSON.stringify({
+      protocol: 'xdt-maker-script/1', type: 'call', id: 'py-1', method: 'host.capabilities', params: {},
+    }) + '\n');
     child.emit('close', 0);
-    await expect(resultPromise).resolves.toEqual({ sessionId: '', resultText: 'done' });
+    await failure;
+    expect(broker.call).not.toHaveBeenCalled();
   });
 
   it('pre-run hook 失败时保存检查结果、阻止主脚本并发送失败通知', async () => {
@@ -526,7 +504,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'sessions.dispatch',
@@ -536,7 +514,7 @@ describe('ScriptScheduleRunner', () => {
 
     // 脚本在调用还没返回时就抢发 complete——不该立即结束 stdin。
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -571,7 +549,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'sessions.dispatch',
@@ -579,7 +557,7 @@ describe('ScriptScheduleRunner', () => {
     })}\n`);
     await vi.waitFor(() => expect(broker.call).toHaveBeenCalledTimes(1));
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -609,7 +587,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'sessions.dispatch',
@@ -617,7 +595,7 @@ describe('ScriptScheduleRunner', () => {
     })}\n`);
     await vi.waitFor(() => expect(broker.call).toHaveBeenCalledTimes(1));
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -645,7 +623,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'sessions.dispatch',
@@ -653,7 +631,7 @@ describe('ScriptScheduleRunner', () => {
     })}\n`);
     await vi.waitFor(() => expect(broker.call).toHaveBeenCalledTimes(1));
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -685,7 +663,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'sessions.dispatch',
@@ -693,7 +671,7 @@ describe('ScriptScheduleRunner', () => {
     })}\n`);
     await vi.waitFor(() => expect(broker.call).toHaveBeenCalledTimes(1));
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -726,7 +704,7 @@ describe('ScriptScheduleRunner', () => {
     );
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'sessions.dispatch',
@@ -734,7 +712,7 @@ describe('ScriptScheduleRunner', () => {
     })}\n`);
     await vi.waitFor(() => expect(broker.call).toHaveBeenCalledTimes(1));
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -769,7 +747,7 @@ describe('ScriptScheduleRunner', () => {
     const assertion = expect(resultPromise).rejects.toThrow('script execution timed out after 20ms');
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'call',
       id: 'py-1',
       method: 'sessions.dispatch',
@@ -807,7 +785,7 @@ describe('ScriptScheduleRunner', () => {
       });
 
       child.stdout.write(`${JSON.stringify({
-        protocol: 'xdt-maker-script/1',
+        protocol: 'aibert-script/1',
         type: 'call',
         id: 'py-1',
         method: 'sessions.dispatch',
@@ -815,7 +793,7 @@ describe('ScriptScheduleRunner', () => {
       })}\n`);
       await vi.waitFor(() => expect(broker.call).toHaveBeenCalledTimes(1));
       child.stdout.write(`${JSON.stringify({
-        protocol: 'xdt-maker-script/1',
+        protocol: 'aibert-script/1',
         type: 'complete',
         resultText: 'done',
       })}\n`);
@@ -844,7 +822,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     const frame = Buffer.from(
-      `${JSON.stringify({ protocol: 'xdt-maker-script/1', type: 'complete', resultText: '中文结果' })}\n`,
+      `${JSON.stringify({ protocol: 'aibert-script/1', type: 'complete', resultText: '中文结果' })}\n`,
       'utf8',
     );
     // 切在"结"字(3 字节)中间——第一段含前 1 字节,第二段含剩余 2 字节。
@@ -867,10 +845,10 @@ describe('ScriptScheduleRunner', () => {
       signal: new AbortController().signal,
     });
 
-    child.stdout.write(`${JSON.stringify({ protocol: 'xdt-maker-script/1', type: 'complete', resultText: 'done' })}\n`);
+    child.stdout.write(`${JSON.stringify({ protocol: 'aibert-script/1', type: 'complete', resultText: 'done' })}\n`);
     await vi.waitFor(() => expect(child.stdin.writable).toBe(false));
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1', type: 'call', id: 'py-late', method: 'jira.get', params: {},
+      protocol: 'aibert-script/1', type: 'call', id: 'py-late', method: 'jira.get', params: {},
     })}\n`);
     child.emit('close', 1);
 
@@ -907,7 +885,7 @@ describe('ScriptScheduleRunner', () => {
       signal: new AbortController().signal,
     });
 
-    child.stdout.write(`${JSON.stringify({ protocol: 'xdt-maker-script/1', type: 'progress' })}\n`);
+    child.stdout.write(`${JSON.stringify({ protocol: 'aibert-script/1', type: 'progress' })}\n`);
     child.emit('close', 0);
 
     await expect(resultPromise).rejects.toThrow(
@@ -1119,7 +1097,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
       primarySessionId: 'sess-typo-does-not-exist',
@@ -1155,7 +1133,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
       primarySessionId: 'sess-real',
@@ -1180,7 +1158,7 @@ describe('ScriptScheduleRunner', () => {
     });
 
     child.stdout.write(`${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'complete',
       resultText: 'done',
     })}\n`);
@@ -1213,9 +1191,8 @@ describe('ScriptScheduleRunner', () => {
       PATH: '/bin',
       HOME: '/home/user',
       USERPROFILE: 'C:\\Users\\X',
-      // 新旧协议标记恒注入:Python 客户端凭它在 import 期做 fd 级 stdout 接管。
-      CINDY_SCRIPT_PROTOCOL: '1',
-      XDT_MAKER_SCRIPT_PROTOCOL: '1',
+      // Python 客户端在 import 期接管 stdout。
+      AIBERT_SCRIPT_PROTOCOL: '1',
       // stdio 编码兜底:中文 Windows 上 Python pipe 默认 cp936,会撕坏 UTF-8 帧。
       PYTHONUTF8: '1',
     });

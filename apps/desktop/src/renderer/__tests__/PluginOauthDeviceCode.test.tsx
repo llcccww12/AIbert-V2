@@ -14,7 +14,7 @@ vi.mock('@/lib/toast', () => ({ toast: { success: mocks.toast } }));
 const prefix = 'newChat.pluginSetup.deviceCode.';
 const target = {
   deviceId: 'device-test',
-  ghostId: 'cindy-github',
+  ghostId: 'aibert-github',
   requestId: 'card-test',
   actionId: 'connect',
 };

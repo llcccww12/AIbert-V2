@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   VoiceCallContext,
   formatVoiceCallHandoffMessage,
@@ -125,7 +126,7 @@ export class CompanionCallDialogue {
   private polling = false;
   private knownInputs = new Map<string, string>();
   private nativeReference: NativeVoiceCallReference = {
-    companionName: 'Cindy',
+    companionName: BRAND_NAME,
     identity: '',
   };
   private transcriptionPromptText = '';

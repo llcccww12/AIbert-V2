@@ -19,7 +19,7 @@ import Database from 'better-sqlite3';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import * as codexSessions from '../../maker-host/codex-local-sessions';
-import { defaultClassifyEnv, groupFor } from '../classify';
+import { defaultClassifyEnv, groupFor, hiddenCategoryFor } from '../classify';
 import { claudeAdapter } from '../sources/claude';
 import { codexAdapter } from '../sources/codex';
 import { cursorAdapter } from '../sources/cursor';
@@ -35,6 +35,16 @@ import type { NormalizedMessage, SourceAdapter } from '../types';
 
 let home: string;
 const project = () => path.join(home, 'work', 'my-app');
+
+// Unit regression: the import list exposed AIbert's own profile as an external project.
+it.each([
+  ['darwin', '/Users/a/Library/Application Support', '/Users/a/Library/Application Support/AIbertDev-dev2-qa/task'],
+  ['win32', 'C:\\Users\\A\\AppData\\Roaming', 'c:\\Users\\A\\AppData\\Roaming\\AIbertGlobal\\task'],
+] as const)('hides current AIbert profile tasks on %s', (platform, appDataDir, profileTask) => {
+  const env = { ...defaultClassifyEnv({ appDataDir, dialogueRoots: [] }), platform };
+  expect(hiddenCategoryFor(profileTask, env)).toBe('cindy');
+  expect(hiddenCategoryFor(`${appDataDir}/AIbert-Other/task`, env)).toBeNull();
+});
 /** Tools name per-project folders by the path with separators (and a Windows drive colon) turned into dashes. */
 const dashedProject = () => project().replace(/^([A-Za-z]):/, '$1').replace(/[\\/]+/g, '-').replace(/^-+/, '');
 

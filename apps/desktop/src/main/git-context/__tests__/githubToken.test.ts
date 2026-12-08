@@ -43,7 +43,7 @@ describe('readGithubTokenDetailed (GitHub plugin-first precedence)', () => {
 
   it('prefers the GitHub plugin PAT over GitHub App and local gh CLI', async () => {
     mocks.readGhostSecret.mockImplementation((id: string, key: string) =>
-      id === '_root__cindy-github' && key === 'github_pat' ? 'ghp_plugin_pat' : null,
+      id === '_root__aibert-github' && key === 'github_pat' ? 'ghp_plugin_pat' : null,
     );
     mocks.readGithubAppToken.mockResolvedValue('ghu_app_token');
     mocks.readGhDetailed.mockResolvedValue({ ok: true, token: 'gho_cli_token' });

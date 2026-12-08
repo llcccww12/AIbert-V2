@@ -310,7 +310,7 @@ export class SchedulerScriptCapabilityBroker implements ScriptCapabilityBroker {
       case 'host.capabilities':
         // 元方法,免授权(纯自省、无副作用、不触达外部系统):脚本先 list 再决定怎么 call。
         return {
-          protocol: 'cindy-script/1',
+          protocol: 'aibert-script/1',
           granted: [...granted].sort(),
           methods: SCRIPT_METHOD_CATALOG.map((entry) => ({
             ...entry,

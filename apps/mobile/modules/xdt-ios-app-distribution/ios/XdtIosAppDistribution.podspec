@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.summary        = 'iOS App Store distribution environment bridge for AIbert mobile.'
   s.description    = 'Expo module that exposes the verified StoreKit app transaction environment to JavaScript.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
-  s.author         = 'Cindy'
+  s.author         = 'AIbert'
   s.homepage       = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'

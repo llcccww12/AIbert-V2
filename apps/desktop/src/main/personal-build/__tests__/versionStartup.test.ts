@@ -16,7 +16,7 @@ function waitForIo(assertion: () => unknown) {
 const h = vi.hoisted(() => ({
   profile: '',
   appPath: '',
-  name: 'Cindy',
+  name: 'AIbert',
   packaged: false,
   makeEnabled: true,
   spawn: vi.fn(),
@@ -87,7 +87,7 @@ beforeEach(async ({ task }) => {
   h.profile = path.join(root, 'profile');
   h.appPath = path.join(root, 'checkout', 'apps', 'desktop');
   Object.defineProperty(process, 'resourcesPath', { value: h.appPath, configurable: true });
-  h.name = 'Cindy';
+  h.name = 'AIbert';
   h.packaged = false;
   h.makeEnabled = true;
   h.ready = false;
@@ -137,7 +137,7 @@ beforeEach(async ({ task }) => {
   startup = await import('../versionStartup');
   original = {
     protocol: 1,
-    profile: { userData: h.profile, appName: 'Cindy', region: 'global', passive: false },
+    profile: { userData: h.profile, appName: 'AIbert', region: 'global', passive: false },
     executable,
     appPath: h.appPath,
     resources: h.appPath,
@@ -237,7 +237,7 @@ function launchRequest(patch: Partial<import('../versionStartup').VersionLaunchR
   store.writeVersionJson(startup.versionRequestPath(h.profile, value.id), value);
   return value;
 }
-describe('one original version type for Dev and installed Cindy', () => {
+describe('one original version type for Dev and installed AIbert', () => {
   it('does nothing beyond normal startup when no personal version exists', async () => {
     startup.prepareCindyVersionStartup();
     expect(await startup.dispatchCindyVersionStartup()).toBe(false);

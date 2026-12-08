@@ -8,7 +8,7 @@
 import type { GithubIssuePostBody, GithubIssuePostResponse } from './githubIssueSubmitService';
 import type { IssueSubmissionChoices, IssueSubmissionIdentity } from './issueConfirmBridge';
 
-export const CINDY_GITHUB_GHOST_ID = 'cindy-github';
+export const CINDY_GITHUB_GHOST_ID = 'aibert-github';
 export const CINDY_GITHUB_SECRET_KEY = 'github_pat';
 export const PLATFORM_ISSUE_SUBMISSION_IDENTITY = {
   kind: 'platform',

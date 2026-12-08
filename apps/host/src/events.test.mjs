@@ -80,7 +80,7 @@ test('versioned HTTP replay brackets events and keeps legacy subscribers unchang
         .map(f => JSON.parse(f.split('\n').find(line => line.startsWith('data:')).slice(5)));
     }
     assert.deepEqual(frames.map(f => f.phase ?? f.type), expected);
-    assert.equal(response.headers.get('x-cindy-event-protocol'), query.includes('protocol=2') ? '2' : null);
+    assert.equal(response.headers.get('x-aibert-event-protocol'), query.includes('protocol=2') ? '2' : null);
     await reader.cancel();
   }
 });

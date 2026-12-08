@@ -122,7 +122,7 @@ describe('evaluateGhostSetup · 启发式回落(无 setup 声明)', () => {
 
   it('gh-cli 优先凭证不因备用 PAT 未保存而阻塞插件调用', () => {
     const m = manifest({
-      id: 'cindy-github',
+      id: 'aibert-github',
       slots: ['tool', 'network'],
       tools: [{ name: 'github', description: 'GitHub' }],
       settingsHtml: 'settings.html',
@@ -614,7 +614,7 @@ describe('evaluateGhostSetupAssessment · Setup Runtime 完整判定', () => {
     );
 
     const ghCliDrift = manifest({
-      id: 'cindy-github',
+      id: 'aibert-github',
       slots: ['tool', 'network'],
       tools: [{ name: 'work', description: '干活' }],
       settingsHtml: 'settings.html',

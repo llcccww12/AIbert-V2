@@ -403,7 +403,7 @@ function bridgedSubscriptionModel(wireModel: string): string {
 /** 供应商分享受邀者的请求：Claude Code 带路由令牌头，Pi 按会话 id 找到受邀者登记。 */
 function isGuestProviderShareRequest(ctx: RequestTransformCtx): boolean {
   if (headerValue(ctx.headers, GUEST_ROUTE_HEADER) !== null) return true;
-  const piSessionId = headerValue(ctx.headers, 'x-cindy-pi-session-id');
+  const piSessionId = headerValue(ctx.headers, 'x-aibert-pi-session-id');
   return piSessionId !== null && guestProviderRouteForSession(piSessionId) !== null;
 }
 
@@ -456,9 +456,9 @@ function sanitizePiGatewayDecision(
         'x-goog-api-key',
         ...(!decision
           ? [
-              'x-cindy-pi-session-id',
-              'x-cindy-pi-session-token',
-              'x-cindy-pi-provider-id',
+              'x-aibert-pi-session-id',
+              'x-aibert-pi-session-token',
+              'x-aibert-pi-provider-id',
             ]
           : []),
       ]),
@@ -642,8 +642,8 @@ function createModelRoutingTransform(): RoutingTransform {
     ctx: RequestTransformCtx,
     guest?: GuestProviderRoute,
   ): Promise<RoutingDecision | null> => {
-    const claimedPiSessionId = headerValue(ctx.headers, 'x-cindy-pi-session-id');
-    const claimedPiSessionToken = headerValue(ctx.headers, 'x-cindy-pi-session-token');
+    const claimedPiSessionId = headerValue(ctx.headers, 'x-aibert-pi-session-id');
+    const claimedPiSessionToken = headerValue(ctx.headers, 'x-aibert-pi-session-token');
     if (
       claimedPiSessionId
       && !authenticatePiProxySession(
@@ -674,7 +674,7 @@ function createModelRoutingTransform(): RoutingTransform {
     }
     const piSessionId = claimedPiSessionId;
     const piProviderId = piSessionId
-      ? headerValue(ctx.headers, 'x-cindy-pi-provider-id')
+      ? headerValue(ctx.headers, 'x-aibert-pi-provider-id')
       : null;
     const registeredPiProviderId = piSessionId
       ? getPiProxySessionProvider(piSessionId, claimedPiSessionToken)
@@ -1180,9 +1180,9 @@ function createModelRoutingTransform(): RoutingTransform {
   return (body, ctx) => {
     stampOwnerScope(ctx);
     const hasInternalPiHeader =
-      headerValue(ctx.headers, 'x-cindy-pi-session-id') !== null
-      || headerValue(ctx.headers, 'x-cindy-pi-session-token') !== null
-      || headerValue(ctx.headers, 'x-cindy-pi-provider-id') !== null;
+      headerValue(ctx.headers, 'x-aibert-pi-session-id') !== null
+      || headerValue(ctx.headers, 'x-aibert-pi-session-token') !== null
+      || headerValue(ctx.headers, 'x-aibert-pi-provider-id') !== null;
     const stripInternalPiHeaders = (
       resolved: RoutingDecision | null,
     ): RoutingDecision | null => {
@@ -1193,9 +1193,9 @@ function createModelRoutingTransform(): RoutingTransform {
         headerDelete: [
           ...new Set([
             ...(resolved?.headerDelete ?? []),
-            'x-cindy-pi-session-id',
-            'x-cindy-pi-session-token',
-            'x-cindy-pi-provider-id',
+            'x-aibert-pi-session-id',
+            'x-aibert-pi-session-token',
+            'x-aibert-pi-provider-id',
           ]),
         ],
       };
@@ -1288,23 +1288,23 @@ async function startAnthropicCompatProxy(generation: number): Promise<void> {
       prepareWebSocketRequest: createPiWebSocketRequestPreparer(),
       webSocketTransforms: piWebSocketTransforms,
       oversizedRequestRecovery: createAttachmentRecovery(headers => {
-        const piSessionId = headerValue(headers, 'x-cindy-pi-session-id');
+        const piSessionId = headerValue(headers, 'x-aibert-pi-session-id');
         if (piSessionId) {
-          return authenticatePiProxySession(piSessionId, headerValue(headers, 'x-cindy-pi-session-token'))
+          return authenticatePiProxySession(piSessionId, headerValue(headers, 'x-aibert-pi-session-token'))
             ? piSessionId : null;
         }
         const sdkSessionId = headerValue(headers, 'x-claude-code-session-id');
         return sdkSessionId ? _resolveCcSessionId?.(sdkSessionId) : null;
       }),
       requestSizeController: createRequestSizeController(headers => {
-        const piSessionId = headerValue(headers, 'x-cindy-pi-session-id');
-        if (piSessionId) return authenticatePiProxySession(piSessionId, headerValue(headers, 'x-cindy-pi-session-token')) ? piSessionId : null;
+        const piSessionId = headerValue(headers, 'x-aibert-pi-session-id');
+        if (piSessionId) return authenticatePiProxySession(piSessionId, headerValue(headers, 'x-aibert-pi-session-token')) ? piSessionId : null;
         const sdkSessionId = headerValue(headers, 'x-claude-code-session-id');
         return sdkSessionId ? _resolveCcSessionId?.(sdkSessionId) : null;
       }, imagePreprocessor, (headers) => {
         const resolved = requestSizeProviders.get(headers);
         if (resolved) return resolved;
-        const pi = headerValue(headers, 'x-cindy-pi-session-id');
+        const pi = headerValue(headers, 'x-aibert-pi-session-id');
         const sdk = headerValue(headers, 'x-claude-code-session-id');
         const session = pi || (sdk ? _resolveCcSessionId?.(sdk) : null);
         return (session ? getSessionProvider(session) : null) ?? 'xd';
@@ -1350,15 +1350,15 @@ async function startAnthropicCompatProxy(generation: number): Promise<void> {
           agent: 'pi',
           healthOnly: true,
           resolveUserSessionId: headers => {
-            const sessionId = headerValue(headers, 'x-cindy-pi-session-id');
-            const token = headerValue(headers, 'x-cindy-pi-session-token');
+            const sessionId = headerValue(headers, 'x-aibert-pi-session-id');
+            const token = headerValue(headers, 'x-aibert-pi-session-token');
             return sessionId && authenticatePiProxySession(sessionId, token)
               && !isPiProxySubagentRoute(sessionId, token) ? sessionId : null;
           },
           // Only accept a provider pinned by the same authenticated Pi runtime.
           resolveUserProviderId: (headers) => {
-            const sessionId = headerValue(headers, 'x-cindy-pi-session-id');
-            const token = headerValue(headers, 'x-cindy-pi-session-token');
+            const sessionId = headerValue(headers, 'x-aibert-pi-session-id');
+            const token = headerValue(headers, 'x-aibert-pi-session-token');
             const providerId = sessionId ? getPiProxySessionProvider(sessionId, token) : null;
             return sessionId && providerId ? getUserProviderIdForSession(sessionId, providerId) : null;
           },

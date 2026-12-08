@@ -303,8 +303,8 @@ describe('Pi device-hosted guest sessions', () => {
   });
 
   const sessionHeaders = {
-    'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-    'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+    'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+    'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
   };
   function byom(id: string, model: string): PiNativeProviderSpec {
     const envId = id.toUpperCase().replace(/-/g, '_');

@@ -76,9 +76,9 @@ export function createHostClaudeProxyRuntime(options: {
   // run remote tasks yet, so it is not admitted here. Add it before remote tasks are enabled.
   const authorizeInbound = (ctx: InboundAdmissionCtx): InboundRejection | null => {
     if (!current()) return rejection;
-    const piSessionId = header(ctx.headers, 'x-cindy-pi-session-id');
+    const piSessionId = header(ctx.headers, 'x-aibert-pi-session-id');
     if (piSessionId) {
-      return authenticatePiProxySession(piSessionId, header(ctx.headers, 'x-cindy-pi-session-token')) ? null : rejection;
+      return authenticatePiProxySession(piSessionId, header(ctx.headers, 'x-aibert-pi-session-token')) ? null : rejection;
     }
     const key = header(ctx.headers, 'x-api-key');
     if (!key) return rejection;

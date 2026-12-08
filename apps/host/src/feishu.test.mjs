@@ -106,11 +106,11 @@ test('Feishu CLI stores owner secrets, survives restart, and removes both brands
   await assert.rejects(() => runFeishuCommand(profile, ['connect', 'feishu', 'cli_0000000000000001'], { isTTY: true }), /hidden stdin/);
   await assert.rejects(() => cli(['connect', 'feishu', 'cli_0000000000000001'], 'bad\u0000secret'), /Invalid Feishu app secret/);
   const wrongInstance = await fetch(`${address}/control/feishu`, { method: 'POST', headers: {
-    authorization: 'Bearer synthetic-local-bearer', 'x-cindy-host-instance': 'wrong', 'content-type': 'application/json',
+    authorization: 'Bearer synthetic-local-bearer', 'x-aibert-host-instance': 'wrong', 'content-type': 'application/json',
   }, body: JSON.stringify({ action: 'list' }) });
   assert.equal(wrongInstance.status, 409);
   const browser = await fetch(`${address}/control/feishu`, { method: 'POST', headers: {
-    authorization: 'Bearer synthetic-local-bearer', 'x-cindy-host-instance': 'feishu-fixture',
+    authorization: 'Bearer synthetic-local-bearer', 'x-aibert-host-instance': 'feishu-fixture',
     origin: 'https://example.invalid', 'content-type': 'application/json',
   }, body: JSON.stringify({ action: 'list' }) });
   assert.equal(browser.status, 403);
@@ -143,7 +143,7 @@ test('Feishu CLI stores owner secrets, survives restart, and removes both brands
   failReconnect = false;
   writable = false;
   assert.equal((await fetch(`${address}/control/feishu`, { method: 'POST', headers: {
-    authorization: 'Bearer synthetic-local-bearer', 'x-cindy-host-instance': 'feishu-fixture',
+    authorization: 'Bearer synthetic-local-bearer', 'x-aibert-host-instance': 'feishu-fixture',
     'content-type': 'application/json',
   }, body: JSON.stringify({ action: 'list' }) })).status, 500);
   writable = true;
@@ -160,7 +160,7 @@ test('Feishu CLI stores owner secrets, survives restart, and removes both brands
 
   await server.pauseOwnerRequests();
   const held = await fetch(`${address}/control/feishu`, { method: 'POST', headers: {
-    authorization: 'Bearer synthetic-local-bearer', 'x-cindy-host-instance': 'feishu-fixture',
+    authorization: 'Bearer synthetic-local-bearer', 'x-aibert-host-instance': 'feishu-fixture',
     'content-type': 'application/json',
   }, body: JSON.stringify({ action: 'list' }) });
   assert.equal(held.status, 409);

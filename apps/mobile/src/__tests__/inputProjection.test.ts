@@ -274,7 +274,7 @@ describe('inputProjection', () => {
   });
 
   it('persists structured references through queue creation and queue editing', () => {
-    const href = 'cindy://session/session-a?message=message-a';
+    const href = 'aibert://session/session-a?message=message-a';
     const text = `inspect ${href}`;
     const reference = {
       kind: 'message' as const,
@@ -737,7 +737,7 @@ describe('inputProjection', () => {
   });
 
   it('strips trusted session-reference bodies from every mobile projection', () => {
-    const queued = buildQueuedTextMessage(session(), 'cindy://session/source', new Date(), 'q-ref');
+    const queued = buildQueuedTextMessage(session(), 'aibert://session/source', new Date(), 'q-ref');
     queued.sessionRefs = [{ sessionId: 'source', deviceId: 'dev-source' }];
     queued.trustedSessionReferenceContexts = [{
       sessionId: 'source',

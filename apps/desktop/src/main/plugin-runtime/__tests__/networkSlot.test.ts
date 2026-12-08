@@ -2073,7 +2073,7 @@ describe('networkSlot · GitHub CLI 优先凭证(source:gh-cli)', () => {
   function makeGithubSlot(overrides: Partial<NetworkSlotDeps> = {}) {
     return makeSlot({
       getGhost: () => fakeGhost({
-        id: 'cindy-github',
+        id: 'aibert-github',
         network: githubNetwork,
         trust: {
           level: 'cindy-official',
@@ -2174,7 +2174,7 @@ describe('networkSlot · GitHub CLI 优先凭证(source:gh-cli)', () => {
       const readGhCliToken = vi.fn(async () => 'gho_should_not_be_read');
       const readSecret = vi.fn(() => 'github_pat_fallback');
       const { slot, fetchImpl } = makeGithubSlot({
-        getGhost: () => ({ ...fakeGhost({ id: 'cindy-github', network: githubNetwork,
+        getGhost: () => ({ ...fakeGhost({ id: 'aibert-github', network: githubNetwork,
           trust: { level: 'cindy-official', publisherSigned: true, publisherVerified: true,
             reviewed: true, publisherName: 'Cindy Plugin Market' } }), ...identity }),
         readGhCliToken,

@@ -19440,7 +19440,7 @@
         "script": "唯行脚本"
       },
       "script": {
-        "protocolSummary": "stdout 须逐行输出 cindy-script/1 之完整 JSON 对象（JSONL）；type 唯 call 或 complete。常日志请写入 stderr，且脚本终须输出一 complete 帧。",
+        "protocolSummary": "stdout 须逐行输出 aibert-script/1 之完整 JSON 对象（JSONL）；type 唯 call 或 complete。常日志请写入 stderr，且脚本终须输出一 complete 帧。",
         "protocolCapabilities": "若需呼已授之能，脚本尚须逐行读 stdin 中 host 所遣之 start 与 call_result JSONL 帧，候其调用结果至，方可续行或输出 complete。",
         "protocolExample": "观不呼能之最简 Python 范例",
         "command": "脚本之令",
@@ -19520,7 +19520,7 @@
         "enable": "启",
         "tooltip": "差事触发时先行此脚本：退出码 0 则本轮放行；退出码 2 则本轮略过（不启 Agent、不耗 token）；脚本报错或逾时，则阻其行并录为未成。脚本于差事之工作目录下行；Windows 上请明书解释器（如 node check.mjs）。",
         "infoAria": "观预检之规",
-        "protocol": "脚本写法：终时退出码 0 = 本轮行差事，退出码 2 = 本轮略过（不耗用量）；他码、报错或逾时则阻其行。检查全然成功之后（含常态之无事可为），于 exit 0/2 之前，向 stdout 单出一行 CINDY_PRECHECK_OK；此仅消前此之检查警示，不消行事之败。限流退避或检查未全时，勿输出之。",
+        "protocol": "脚本写法：终时退出码 0 = 本轮行差事，退出码 2 = 本轮略过（不耗用量）；他码、报错或逾时则阻其行。检查全然成功之后（含常态之无事可为），于 exit 0/2 之前，向 stdout 单出一行 AIBERT_PRECHECK_OK；此仅消前此之检查警示，不消行事之败。限流退避或检查未全时，勿输出之。",
         "commandPlaceholder": "node scripts/schedule-checks/check.mjs",
         "test": "试",
         "testing": "方试…",

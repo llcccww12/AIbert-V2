@@ -154,7 +154,7 @@ async function pair(h: Harness, deviceId: string): Promise<string> {
     body: { cert: memberCert(h, deviceId, keys.publicKey) },
   });
   const polled = await api(h.base, 'GET', `/api/device-link/relay/pair/${submitted.json.requestId}`, {
-    headers: { 'x-cindy-relay-poll-token': submitted.json.pollToken },
+    headers: { 'x-aibert-relay-poll-token': submitted.json.pollToken },
   });
   expect(polled.json.status).toBe('approved');
   return polled.json.credential as string;
@@ -456,9 +456,9 @@ describe('pairing and administration', () => {
     expect(reused.status).toBe(403);
 
     const pollPath = `/api/device-link/relay/pair/${submitted.json.requestId}`;
-    const pollHeaders = { 'x-cindy-relay-poll-token': submitted.json.pollToken };
+    const pollHeaders = { 'x-aibert-relay-poll-token': submitted.json.pollToken };
     expect((await api(h.base, 'GET', pollPath, { headers: pollHeaders })).json).toEqual({ status: 'pending' });
-    expect((await api(h.base, 'GET', pollPath, { headers: { 'x-cindy-relay-poll-token': 'wrong' } })).status).toBe(403);
+    expect((await api(h.base, 'GET', pollPath, { headers: { 'x-aibert-relay-poll-token': 'wrong' } })).status).toBe(403);
 
     const pending = await api(h.base, 'GET', '/api/device-link/relay/admin/pair-requests', { credential: h.ownerCredential });
     expect(pending.json.requests).toMatchObject([{ deviceId: 'laptop-2', verifyCode: submitted.json.verifyCode, ...keys }]);
@@ -495,7 +495,7 @@ describe('pairing and administration', () => {
       credential: h.ownerCredential,
     });
     const polled = await api(h.base, 'GET', `/api/device-link/relay/pair/${submitted.json.requestId}`, {
-      headers: { 'x-cindy-relay-poll-token': submitted.json.pollToken },
+      headers: { 'x-aibert-relay-poll-token': submitted.json.pollToken },
     });
     expect(polled.json).toEqual({ status: 'rejected' });
 

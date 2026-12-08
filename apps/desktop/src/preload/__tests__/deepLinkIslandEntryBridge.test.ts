@@ -160,7 +160,7 @@ describe('public plugin entry through the production bridge', () => {
 
   it('drops invalid plugin identifiers and projects only the navigation fields', () => {
     const { received, deliver } = connect();
-    for (const pluginId of [undefined, null, 7, '', 'cindy-github', '../file', 'c123?install=true']) {
+    for (const pluginId of [undefined, null, 7, '', 'aibert-github', '../file', 'c123?install=true']) {
       deliver({ type: 'plugin', pluginId });
     }
     expect(received).toEqual([]);
@@ -172,7 +172,7 @@ describe('public plugin entry through the production bridge', () => {
 // Unit: both warm/cold delivery must preserve the computer and the requested setting.
 it('delivers device-bound settings through the live bridge and cold-start buffer', () => {
   const { received, deliver } = connect();
-  const href = 'cindy://settings-link/appearance?device=computer-a&query=font';
+  const href = 'aibert://settings-link/appearance?device=computer-a&query=font';
   const expected = { type: 'settings-navigation', target: { tab: 'appearance', deviceId: 'computer-a', query: 'font' } };
   handleIncomingDeepLink(href, 'open-url');
   expect(received).toEqual([expected]);

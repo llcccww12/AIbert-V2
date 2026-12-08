@@ -45,7 +45,7 @@ it('preserves the iOS selectable span through the production inline renderer', a
   const style = { fontSize: 16, lineHeight: 24 };
   mocks.invoke.mockResolvedValue({ ok: true, deviceId: 'studio' });
   render(createElement('div', { 'data-testid': 'native-paragraph' }, inlineRenderer(
-    { type: 'link', url: 'cindy://settings-link/appearance?device=studio', text: 'Open Studio settings' },
+    { type: 'link', url: 'aibert://settings-link/appearance?device=studio', text: 'Open Studio settings' },
     0, {}, { SpanText: NativeSpan, baseStyle: style },
   )));
   const span = screen.getByTestId('native-span');

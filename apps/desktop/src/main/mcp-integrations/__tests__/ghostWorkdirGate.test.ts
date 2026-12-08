@@ -322,7 +322,7 @@ function chipGhost(
   id: string,
   capabilities: string[] = ['tool'],
   extra: Record<string, unknown> = {},
-): unknown {
+) {
   return {
     enabled: true,
     manifest: {
@@ -1383,9 +1383,9 @@ describe('connect_account ordinary task entry', () => {
     expect(ensureReadyMock).toHaveBeenCalledWith(expect.objectContaining({ ghostId: '_ns__acme__art' }));
   });
   it('keeps Host-derived GitHub login on its existing path without a cloud-only adapter', async () => {
-    listMock.mockReturnValue([chipGhost('cindy-github')]);
+    listMock.mockReturnValue([chipGhost('aibert-github')]);
     const signal = new AbortController().signal;
-    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'cindy-github', reauthorize: true }, signal))
+    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'aibert-github', reauthorize: true }, signal))
       .toMatchObject({ ok: false, errorCode: 'PLUGIN_CONNECTION_METHOD_REQUIRED' });
     expect(ensureReadyMock).not.toHaveBeenCalled();
     expect(dispatchMock).not.toHaveBeenCalled();
@@ -1395,21 +1395,21 @@ describe('connect_account ordinary task entry', () => {
   // GitHub plugin from a task should lead to Cindy's own GitHub sign-in instead of "no setup action".
   // Minimal input: a gh-cli plugin, signed out → signed in → explicit reconnect (unit).
   it('opens Cindy\'s GitHub sign-in for a gh-cli plugin and reports ready once signed in', async () => {
-    listMock.mockReturnValue([chipGhost('cindy-github', ['tool'], {
+    listMock.mockReturnValue([chipGhost('aibert-github', ['tool'], {
       network: { secrets: [{ key: 'my_token', label: 'GitHub', source: 'gh-cli' }] },
     })]);
     githubSignIn.read.mockResolvedValueOnce({ status: 'missing' });
-    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'cindy-github' }))
+    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'aibert-github' }))
       .toMatchObject({ ok: false, errorCode: 'GITHUB_SIGN_IN_REQUIRED', signInOpened: true, connection: 'missing' });
     expect(githubSignIn.open).toHaveBeenCalledTimes(1);
     // Review (Codex P2 / Greptile P1 on #9022): readiness must use the fallback token this plugin's own
     // requests read (its instance and declared key), not the GitHub plugin's.
-    expect(githubSignIn.read).toHaveBeenCalledWith({ instanceId: 'cindy-github', key: 'my_token' });
+    expect(githubSignIn.read).toHaveBeenCalledWith({ instanceId: 'aibert-github', key: 'my_token' });
     githubSignIn.read.mockResolvedValue({ status: 'connected', login: 'octo', source: 'gh-cli' });
-    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'cindy-github' }))
+    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'aibert-github' }))
       .toMatchObject({ ok: true, status: 'ready', login: 'octo' });
     expect(githubSignIn.open).toHaveBeenCalledTimes(1);
-    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'cindy-github', reauthorize: true }))
+    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'aibert-github', reauthorize: true }))
       .toMatchObject({ ok: false, errorCode: 'GITHUB_SIGN_IN_REQUIRED', signInOpened: true });
     expect(githubSignIn.open).toHaveBeenCalledTimes(2);
     expect(ensureReadyMock).not.toHaveBeenCalled();
@@ -1424,22 +1424,22 @@ describe('connect_account ordinary task entry', () => {
     ['a managed cloud instance', { deviceId: 'cloud-device-test' }, { errorCode: 'GITHUB_LOGIN_UNAVAILABLE' }],
   ])('connects GitHub on %s through the login that machine has', async (_machine, instanceConfig, expected) => {
     instanceConfigMock.mockReturnValue(instanceConfig);
-    githubConnectMock.mockResolvedValue({ ok: false, errorCode: 'GITHUB_LOGIN_UNAVAILABLE', ghostId: 'cindy-github' });
-    listMock.mockReturnValue([chipGhost('cindy-github', ['tool'], {
+    githubConnectMock.mockResolvedValue({ ok: false, errorCode: 'GITHUB_LOGIN_UNAVAILABLE', ghostId: 'aibert-github' });
+    listMock.mockReturnValue([{ ...chipGhost('aibert-github', ['tool'], {
       network: { secrets: [{ key: 'my_token', label: 'GitHub', source: 'gh-cli' }] },
-    })]);
+    }), namespace: null }]);
     githubSignIn.read.mockResolvedValueOnce({ status: 'missing' });
-    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'cindy-github', reauthorize: true }))
+    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'aibert-github', reauthorize: true }))
       .toMatchObject({ ok: false, ...expected });
     expect(githubConnectMock).toHaveBeenCalledTimes(instanceConfig ? 1 : 0);
   });
   it('blocks disabled GitHub before offering its existing connection method', async () => {
-    listMock.mockReturnValue([chipGhost('cindy-github')]);
-    setGhostDisabledForWorkdir(WORKDIR, 'cindy-github', true);
-    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'cindy-github' }))
+    listMock.mockReturnValue([chipGhost('aibert-github')]);
+    setGhostDisabledForWorkdir(WORKDIR, 'aibert-github', true);
+    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'aibert-github' }))
       .toMatchObject({ ok: false });
-    setGhostDisabledForWorkdir(WORKDIR, 'cindy-github', false);
-    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'cindy-github' }))
+    setGhostDisabledForWorkdir(WORKDIR, 'aibert-github', false);
+    expect(await makeDeps().connectAccount!({ kind: 'plugin', id: 'aibert-github' }))
       .toMatchObject({ ok: false, errorCode: 'PLUGIN_CONNECTION_METHOD_REQUIRED' });
     expect(dispatchMock).not.toHaveBeenCalled();
   });

@@ -197,7 +197,7 @@ describe('projectPlugins', () => {
           ghost('custom-one'),
           ghost('folder-one'),
           ghost('manual-one', { enabled: false }),
-          ghost('cindy-github', { builtin: true }),
+          ghost('aibert-github', { builtin: true }),
           ghost('org-one', { namespace: 'xd' }),
         ],
         market: [
@@ -219,7 +219,7 @@ describe('projectPlugins', () => {
       ['custom-one', 'custom-market', 'custom:acme/custom-one', false],
       ['folder-one', 'manual', null, false],
       ['manual-one', 'manual', null, false],
-      ['cindy-github', 'builtin', null, false],
+      ['aibert-github', 'builtin', null, false],
       ['org-one', 'market', 'p-org', false],
     ]);
     expect(result.find((p) => p.ghostId === 'manual-one')?.enabled).toBe(false);

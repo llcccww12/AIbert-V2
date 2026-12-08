@@ -80,7 +80,7 @@ it('stores a reachable named stash, restores it on undo, and offers it after a l
   fs.writeFileSync(path.join(f.repo, 'extra'), 'extra');
   const result = await switchTo(f, 'feature', 'stash');
   expect(result.status.files).toEqual([]);
-  expect(git(f.repo, 'stash', 'list')).toContain('Cindy: before switching to feature');
+  expect(git(f.repo, 'stash', 'list')).toContain('AIbert: before switching to feature');
   expect((await f.service.undo(f.repo, result.receipt!.id)).status.current).toBe('main');
   expect(git(f.repo, 'show', ':base')).toBe('saved');
   expect(fs.readFileSync(path.join(f.repo, 'extra'), 'utf8')).toBe('extra');
@@ -317,7 +317,7 @@ it('restores absorbed index and working content without touching untracked files
     mode: 0o755,
   });
   expect((await f.service.undo(f.repo, switched.receipt!.id)).blocked).toBe('git');
-  expect(git(f.repo, 'stash', 'list')).toContain('Cindy: undo recovery');
+  expect(git(f.repo, 'stash', 'list')).toContain('AIbert: undo recovery');
   fs.unlinkSync(path.join(f.repo, '.git/hooks/post-checkout'));
   git(f.repo, 'switch', 'main');
   git(f.repo, 'stash', 'apply', '--index', 'stash@{0}');

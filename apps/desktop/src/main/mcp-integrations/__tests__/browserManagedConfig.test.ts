@@ -83,11 +83,11 @@ describe('managed browser runtime config', () => {
   it('labels both isolated and snapshot profiles Cindy on the Chrome chip', () => {
     const isolated = buildManagedConfig().browser;
     expect(isolated?.defaultProfile).toBe('Cindy');
-    expect(isolated?.profiles?.Cindy?.displayName).toBe('Cindy');
+    expect(isolated?.profiles?.Cindy?.displayName).toBe('AIbert');
 
     const snapshot = buildManagedConfig({ useRealProfile: true }).browser;
     expect(snapshot?.defaultProfile).toBe('Cindy-real');
-    expect(snapshot?.profiles?.['Cindy-real']?.displayName).toBe('Cindy');
+    expect(snapshot?.profiles?.['Cindy-real']?.displayName).toBe('AIbert');
     expect(Object.keys(snapshot?.profiles ?? {})).toEqual(['Cindy-real']);
   });
 

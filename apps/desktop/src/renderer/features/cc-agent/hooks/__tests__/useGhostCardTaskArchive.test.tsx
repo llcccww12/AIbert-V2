@@ -127,7 +127,7 @@ describe('useGhostCardTaskArchive', () => {
     await visit({ during: () => {
       chatChanged([{ role: 'user', clientId: 'u1' }]);
       chatChanged([{ role: 'user', clientId: 'u1' }, { role: 'user', clientId: 's1', automationOrigin: { kind: 'scheduler' } }]);
-      chatChanged([{ role: 'user', clientId: 'u1' }, { role: 'user', clientId: 'p1', sourcePlugin: { id: 'cindy-github' } }]);
+      chatChanged([{ role: 'user', clientId: 'u1' }, { role: 'user', clientId: 'p1', sourcePlugin: { id: 'aibert-github' } }]);
     } });
     expect(mocks.toastSuccess).toHaveBeenCalledTimes(1);
   });

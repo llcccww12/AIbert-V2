@@ -1,4 +1,5 @@
 import nodePath from 'node:path';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import {
   parseBrowserProxyServer,
@@ -277,7 +278,7 @@ export function buildManagedConfig(options: ManagedBrowserConfigOptions = {}): B
           driver: MANAGED_DRIVER,
           color: DEFAULT_PROFILE_COLOR,
           cdpPort,
-          displayName: MANAGED_PROFILE,
+          displayName: BRAND_NAME,
           ...(executablePath ? { executablePath } : {}),
         },
       },

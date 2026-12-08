@@ -4,7 +4,7 @@
 !ifdef APP_DESCRIPTION
   !define CINDY_INSTALLER_DISPLAY_NAME "${APP_DESCRIPTION}"
 !else
-  !define CINDY_INSTALLER_DISPLAY_NAME "Cindy"
+  !define CINDY_INSTALLER_DISPLAY_NAME "AIbert"
 !endif
 !macro cindyDirectoryMessage KEY
   ${Switch} $LANGUAGE

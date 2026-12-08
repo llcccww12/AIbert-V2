@@ -40,7 +40,7 @@ async function controlRequest(profile, endpoint, pathname, body, timeoutMs = 5_0
   const response = await fetch(`${endpoint.baseUrl}${pathname}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { authorization: `Bearer ${token}`,
-      ...(endpoint.instanceId ? { 'x-cindy-host-instance': endpoint.instanceId } : {}),
+      ...(endpoint.instanceId ? { 'x-aibert-host-instance': endpoint.instanceId } : {}),
       ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     redirect: 'error', signal: AbortSignal.timeout(timeoutMs),

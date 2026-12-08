@@ -104,7 +104,7 @@ export function buildCodexProxySpawnArgs(
     // 对齐(#11024、#9871)。纯配置开关,去掉即回滚。
     '-c', 'tools.update_plan.enabled=true',
     '-c', `model_provider="${p}"`,
-    '-c', `model_providers.${p}.name="Cindy Gateway"`,
+    '-c', `model_providers.${p}.name="AIbert Gateway"`,
     '-c', `model_providers.${p}.base_url="${baseUrl}"`,
     '-c', `model_providers.${p}.wire_api="responses"`,
     '-c', authArg,
@@ -118,7 +118,7 @@ export function buildCodexProxySpawnArgs(
   // distinct id is persisted by native Codex so a reopened task stays on summaries.
   const summary = CODEX_SUMMARY_COMPACT_PROVIDER_ID;
   args.push(
-    '-c', `model_providers.${summary}.name="Cindy Summary"`,
+    '-c', `model_providers.${summary}.name="AIbert Summary"`,
     '-c', `model_providers.${summary}.base_url="${baseUrl}"`,
     '-c', `model_providers.${summary}.wire_api="responses"`,
     '-c', authArg.replace(`model_providers.${p}.`, `model_providers.${summary}.`),

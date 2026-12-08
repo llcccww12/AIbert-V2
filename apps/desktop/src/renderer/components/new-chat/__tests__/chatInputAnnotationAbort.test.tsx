@@ -162,7 +162,7 @@ const api: any = new Proxy({}, { get: (_obj, key) => {
   if (key === 'setModel') return h.setModel;
   if (key === 'uploadChatFolder') return h.uploadChatFolder;
   if (key === 'cacheImageFromBuffer') return h.cacheImageFromBuffer;
-  if (key === 'getFilePath') return (file: File) => file.name === 'pack.cindy' ? '/test/pack.cindy' : '/controller/docs';
+  if (key === 'getFilePath') return (file: File) => file.name === 'pack.aibert' ? '/test/pack.aibert' : '/controller/docs';
   if (key === 'listAgentSkills') return h.listAgentSkills;
   if (key === 'listDesktopCommands') return async () => ({ success: true, commands: h.desktopCommands });
   if (key === 'listAgentCommands') return async () => ({ success: true, commands: [] });
@@ -251,7 +251,7 @@ function renderComposer(extra: Partial<ComponentProps<typeof ChatInput>> = {}, t
 // cleared the draft. The fake port models the current IPC limit without reading sessions.
 it('warns before enqueue and keeps the draft editable until its task references fit', async () => {
   const sessionId = 'synthetic-reference-composer';
-  const links = Array.from({ length: 9 }, (_, index) => `cindy://session/synthetic-${index}`);
+  const links = Array.from({ length: 9 }, (_, index) => `aibert://session/synthetic-${index}`);
   h.localProviders = [sshProvider('openai', [sshModel('gpt-6.2-sol')], 'codex')];
   const error = vi.spyOn(toast, 'error').mockImplementation(() => '');
   localEnqueue.mockReset().mockImplementation(async (id: string, item: AgentInputQueuedMessage): Promise<AgentInputProjection> => {
@@ -336,7 +336,7 @@ it.each(['new task', 'queue edit'])('keeps the %s draft open when its reference 
     ...(editing ? { sessionId: 'synthetic-queue-editor', queueEditingClientId: 'queued-message', onQueueEditSubmit: submit } : { onSend: submit }),
   });
   await waitFor(() => expect(h.editor).not.toBeNull());
-  const links = Array.from({ length: 9 }, (_, index) => `cindy://session/synthetic-${index}`);
+  const links = Array.from({ length: 9 }, (_, index) => `aibert://session/synthetic-${index}`);
   const buttonName = editing ? 'newChat.pendingQueue.editSaveAria' : 'newChat.sendButton.send';
   await act(async () => { h.editor!.commands.setContent(`<p>${links.join(' ')}</p>`); });
   const draft = h.editor!.getJSON();
@@ -379,7 +379,7 @@ it('keeps package, file, mention and task-link drops separate from card resource
   const view = renderComposer({ sessionId: 'composer-regression' });
   await waitFor(() => expect(h.editor).not.toBeNull());
   const target = h.editor!.view.dom.closest('[data-split-group-composer-drop-target]')!;
-  const file = new File(['test'], 'pack.cindy');
+  const file = new File(['test'], 'pack.aibert');
   const drop = (values: Record<string, string>, files: File[] = []) => fireEvent.drop(target, { dataTransfer: {
     types: [...Object.keys(values), ...(files.length ? ['Files'] : [])],
     items: files.map(() => ({ kind: 'file' })), files, getData: (type: string) => values[type] ?? '',
@@ -394,7 +394,7 @@ it('keeps package, file, mention and task-link drops separate from card resource
   expect(view.props.attachmentState.addFiles).toHaveBeenCalledWith([local]);
   drop({ 'application/x-xdmaker-composer-mention': JSON.stringify({ type: 'file', relPath: 'a.md', name: 'a.md' }) });
   await waitFor(() => expect(target.querySelector('[data-kind="file"]')?.getAttribute('data-path')).toBe('a.md'));
-  drop({ 'application/x-cindy-session-link': 'xdt-maker://session/ee59672a-5591-48a7-a44d-aa97e3808c64' });
+  drop({ 'application/x-cindy-session-link': 'aibert://session/ee59672a-5591-48a7-a44d-aa97e3808c64' });
   await waitFor(() => expect(target.querySelector('[data-kind="session"]')).not.toBeNull());
   expect(redeemDrag).toHaveBeenCalledTimes(1);
 });
@@ -426,7 +426,7 @@ it.each([
 ])('offers distinct buddy/task choices in $entry with session $sessionId', async ({ entry, sessionId }) => {
   h.localProviders = [sshProvider('roster-provider', [sshModel('roster-model')], 'claude-code')];
   h.scan.mockResolvedValue({ success: true, items: [{ type: 'session', name: 'SyntheticRosa',
-    relPath: 'cindy://sessions/rosa-task', _nameLower: 'syntheticrosa', _relPathLower: 'cindy://sessions/rosa-task' }], truncated: false });
+    relPath: 'aibert://sessions/rosa-task', _nameLower: 'syntheticrosa', _relPathLower: 'aibert://sessions/rosa-task' }], truncated: false });
   supplyRangeGeometry();
   const onSend = vi.fn<ComponentProps<typeof ChatInput>['onSend']>().mockResolvedValue(true);
   renderComposer({ sessionId, runtimeAgentKind: 'claude-code', vendorKey: 'cc',

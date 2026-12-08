@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { resolveClientEndpointsStrict } from '@aibert/maker-shared/client-endpoints';
 import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
 import { createLogger } from '../logger.js';
 import { t } from '../i18n.desktop.js';
@@ -174,20 +175,23 @@ export function currentVersionProfile(): VersionProfile {
   };
 }
 function assertProfile(profile: VersionProfile): void {
+  const defaultName = BRAND_IDENTITY.executableName;
+  const devName = BRAND_IDENTITY.executableNameByRegion.dev;
+  const validNames = [defaultName, devName];
   if (
     !profile ||
     !path.isAbsolute(profile.userData) ||
-    !['Cindy', 'AIbertDev'].includes(profile.appName) ||
+    !validNames.includes(profile.appName) ||
     !['cn', 'global', 'dev'].includes(profile.region) ||
     (profile.deviceId !== undefined && !/^[A-Za-z0-9_-]{1,128}$/.test(profile.deviceId))
   )
     throw versionError('unavailable');
   const marker = path.join(profile.userData, 'keychain-identity');
-  let name = 'Cindy';
+  let name = defaultName;
   try {
     if (fs.lstatSync(marker).isSymbolicLink()) throw versionError('unavailable');
     const value = fs.readFileSync(marker, 'utf8');
-    if (!['Cindy\n', 'Cindy\r\n', 'AIbertDev\n', 'AIbertDev\r\n'].includes(value))
+    if (!validNames.some((name) => value === `${name}\n` || value === `${name}\r\n`))
       throw versionError('unavailable');
     name = value.trim();
   } catch (error) {
@@ -666,7 +670,7 @@ async function runVersionHelper(item: VersionLaunchRequest): Promise<void> {
       writeVersionJson(file, item);
       // Preserve the explicit original-version recovery entry even if a personal build is broken.
       await selectVersion(item.profile.userData, 'original');
-      dialog.showErrorBox('Cindy', t('aibertMake.versions.errors.recovery'));
+      dialog.showErrorBox(BRAND_IDENTITY.displayName, t('aibertMake.versions.errors.recovery'));
     }
   }
 }

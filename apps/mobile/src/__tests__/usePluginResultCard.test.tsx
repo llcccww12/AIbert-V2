@@ -189,7 +189,7 @@ describe('plugin card lifecycle on Mobile', () => {
   it('hides a plugin card that moved to a newer call', async () => {
     h.get.mockResolvedValue({ display: { title: 'PR' }, blocks: [
       { id: 'text', primitive: 'markdown', fallbackMarkdown: 'octo/repo · Latest status is below' },
-      { id: 'actions', primitive: 'plugin-card-actions', fallbackMarkdown: '', data: { pluginId: 'cindy-github', supersededBy: 'new', items: [] } },
+      { id: 'actions', primitive: 'plugin-card-actions', fallbackMarkdown: '', data: { pluginId: 'aibert-github', supersededBy: 'new', items: [] } },
     ] });
     await render(); expect(current.hidden).toBe(true);
   });
@@ -272,7 +272,7 @@ describe('plugin card lifecycle on Mobile', () => {
 
   it('remounts a superseded card already hidden on the first frame without flashing or refetching', async () => {
     h.get.mockResolvedValue({ display: { title: 'PR' }, blocks: [
-      { id: 'actions', primitive: 'plugin-card-actions', fallbackMarkdown: '', data: { pluginId: 'cindy-github', supersededBy: 'new', items: [] } },
+      { id: 'actions', primitive: 'plugin-card-actions', fallbackMarkdown: '', data: { pluginId: 'aibert-github', supersededBy: 'new', items: [] } },
     ] });
     await render();
     expect(current.hidden).toBe(true);
@@ -327,7 +327,7 @@ describe('plugin card lifecycle on Mobile', () => {
     h.get.mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }));
     const seen: Array<{ title?: string }> = [];
     function IdentityProbe({ slot }: { slot: number }) {
-      seen[slot] = useSessionPluginResource('mac', 's', 'cindy-github', 'plugin-identities', 'plugin');
+      seen[slot] = useSessionPluginResource('mac', 's', 'aibert-github', 'plugin-identities', 'plugin');
       return null;
     }
     root = createRoot(document.createElement('div'));
@@ -436,7 +436,7 @@ describe('plugin card lifecycle on Mobile', () => {
       display: { title: 'GitHub' },
       blocks: [
         { id: 'text', primitive: 'markdown', fallbackMarkdown: '#42 Cache PR card' },
-        { id: 'actions', primitive: 'plugin-card-actions', fallbackMarkdown: '', data: { pluginId: 'cindy-github', revision: 'r1', items: [], prStatus: [{ key: 'o/r#42', fallback: ['CI running'] }] } },
+        { id: 'actions', primitive: 'plugin-card-actions', fallbackMarkdown: '', data: { pluginId: 'aibert-github', revision: 'r1', items: [], prStatus: [{ key: 'o/r#42', fallback: ['CI running'] }] } },
       ],
     };
     h.get.mockResolvedValueOnce(prCard);

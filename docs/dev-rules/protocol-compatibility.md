@@ -37,7 +37,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
 | Plugin 交付与 manifest   | 客户端 `packages/plugin-protocol`；服务端仓同名本地 package，desktop、`packages/aibert-tools` 与 plugin-server 分别消费本仓实现                                                             |
 | 模型目录                 | 客户端由 `packages/model-providers/src/modelAccessBean.ts` 与 `modelAccessValidator.ts` 维护；model-access-server 在服务端仓维护对应 Bean／validator，双方只共享稳定 wire 语义，不共享实现 |
 | Skill Hub                | Desktop 的 `apps/desktop/src/main/skillhub` 与 `shared/skillhubCatalog.ts`；服务端仓 `packages/skill-hub-protocol` 与 `cindy-skill-hub-server`                                             |
-| 插件来源                 | 客户端不预装插件；一律通过 SkillHub 或用户手动安装 `.cindy` 包                                                                                                                             |
+| 插件来源                 | 客户端不预装插件；一律通过 SkillHub 或用户手动安装 `.aibert` 包                                                                                                                             |
 
 ## 1. 两仓本地协议演进
 
@@ -56,7 +56,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
 
 - 客户端不包含内建插件种子，不在安装包中预置插件，启动期也没有播种
   （provisioning）逻辑。
-- 保留插件运行时，支持 SkillHub 安装和本地导入 `.aibert`（兼容 `.cindy`）。无插件也可启动和开发。
+- 保留插件运行时，支持 SkillHub 安装和本地导入 `.aibert`。无插件也可启动和开发。
 - 不要重新引入预装／播种机制或私有种子 submodule；需要推荐插件时走 SkillHub 的
   分发与用户主动安装流程。
 - 开发或个人构建仍可在本地 `apps/desktop/resources/builtin-ghosts` 放种子测试未发布的插件

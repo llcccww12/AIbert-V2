@@ -182,7 +182,7 @@ export function teammateVisualFixture(channel: string, args: unknown[], now = FI
       members: [{ botId: 'cindy-default', name: 'AIbert', status: 'active' }, { botId: 'visual-bot-dash', name: 'Dash', status: 'active' }],
       messages: [
         { id: 'selection-user', sequence: 1, kind: 'message', authorKind: 'user', authorName: '演示用户',
-          content: '@Cindy @Dash 请看这段示例，只选中需要的几个字再复制。', createdAt: now - MINUTE },
+          content: '@AIbert @Dash 请看这段示例，只选中需要的几个字再复制。', createdAt: now - MINUTE },
         { id: 'selection-reply', sequence: 2, kind: 'message', authorKind: 'bot', authorBotId: 'cindy-default', authorName: 'AIbert',
           content: [
             '这是一段用于局部文字选择的长回复。长按正文，拖动两端手柄，只选中需要的几个字，再复制到输入框。其余文字应继续保留原来的排版。',

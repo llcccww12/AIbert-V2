@@ -1,7 +1,7 @@
 /**
  * 跨语言协议常驻验收:scheduler-host/python-client 的权威 Python 客户端
  * (protocol.py / maker_client.py / demo.py)对接真实 ScriptScheduleRunner,
- * 锁住 cindy-script/1 两端实现的兼容性(帧格式、UTF-8、stdout 纪律、
+ * 锁住 aibert-script/1 两端实现的兼容性(帧格式、UTF-8、stdout 纪律、
  * 能力降级)。协议或模板任何一端改动破坏兼容,这里先红。
  *
  * 机器上没有可用的 python 时整组 skip(不阻塞无 Python 的 CI 环境)。
@@ -91,7 +91,7 @@ function stubBroker(): ScriptCapabilityBroker {
   return {
     async call(request, granted: ReadonlySet<ScriptCapability>) {
       if (request.method === 'host.capabilities') {
-        return { protocol: 'cindy-script/1', granted: [...granted].sort(), methods: [] };
+        return { protocol: 'aibert-script/1', granted: [...granted].sort(), methods: [] };
       }
       const need: Record<string, ScriptCapability> = {
         'jira.get': 'jira.read',
@@ -116,15 +116,10 @@ function stubBroker(): ScriptCapabilityBroker {
 }
 
 describe.skipIf(!PYTHON)('script automation Python client', () => {
-  it('uses the Cindy protocol with a current host and keeps the legacy protocol with an older host', () => {
+  it('handshakes with the AIbert host protocol', () => {
     cpSync(path.join(PYTHON_CLIENT_DIR, 'protocol.py'), path.join(tmp, 'protocol.py'));
-    const {
-      CINDY_SCRIPT_PROTOCOL: _cindyProtocol,
-      XDT_MAKER_SCRIPT_PROTOCOL: _legacyProtocol,
-      ...baseEnv
-    } = process.env;
     const startFrame = `${JSON.stringify({
-      protocol: 'xdt-maker-script/1',
+      protocol: 'aibert-script/1',
       type: 'start',
       context: {},
     })}\n`;
@@ -150,7 +145,7 @@ describe.skipIf(!PYTHON)('script automation Python client', () => {
         ],
         {
           cwd: tmp,
-          env: { ...baseEnv, ...env, PYTHONUTF8: '1' },
+          env: { ...process.env, ...env, PYTHONUTF8: '1' },
           stdio: ['ignore', 'pipe', 'pipe'],
           encoding: 'utf8',
           windowsHide: true,
@@ -158,7 +153,7 @@ describe.skipIf(!PYTHON)('script automation Python client', () => {
         },
       );
       const diagnostics = {
-        host: env.CINDY_SCRIPT_PROTOCOL ? 'current' : 'legacy',
+        host: 'aibert',
         executable: PYTHON!.executable,
         elapsedMs: Math.round(performance.now() - startedAt),
         status: probe.status,
@@ -181,12 +176,8 @@ describe.skipIf(!PYTHON)('script automation Python client', () => {
       return JSON.parse(probe.stdout.trim()) as Record<string, unknown>;
     };
 
-    expect(runClient({
-      CINDY_SCRIPT_PROTOCOL: '1',
-      XDT_MAKER_SCRIPT_PROTOCOL: '1',
-    })).toEqual({ protocol: 'cindy-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
-    expect(runClient({ XDT_MAKER_SCRIPT_PROTOCOL: '1' }))
-      .toEqual({ protocol: 'xdt-maker-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
+    expect(runClient({ AIBERT_SCRIPT_PROTOCOL: '1' }))
+      .toEqual({ protocol: 'aibert-script/1', type: 'complete', resultText: 'ok', primarySessionId: null });
   });
 
   it('demo.py completes a full run: granted capability succeeds, denied one degrades', async () => {

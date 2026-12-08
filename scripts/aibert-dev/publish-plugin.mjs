@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { parseGetPluginResponse } from '../../packages/plugin-protocol/src/delivery.ts';
 import { ghostIconMimeType, validateGhostManifest } from '../../packages/plugin-protocol/src/manifest.ts';
 import { PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES } from '../../packages/plugin-protocol/src/memberUpload.ts';
+import { AIBERT_PACKAGE_EXT, isProductPackagePath } from '../../apps/desktop/src/shared/fileTypes.ts';
 
 const requireDesktop = createRequire(new URL('../../apps/desktop/package.json', import.meta.url));
 const JSZip = requireDesktop('jszip');
@@ -43,8 +44,8 @@ function putObject(stage, object, bytes, sha256) {
 }
 
 const [packagePath, id] = process.argv.slice(2);
-if (!packagePath?.endsWith('.cindy') || !/^c[a-z0-9]{24}$/.test(id ?? '') || process.argv.length !== 4) {
-  throw new Error('用法 node --import tsx scripts/aibert-dev/publish-plugin.mjs <已审批的.cindy 文件> <固定的 c + 24 位小写字母或数字 ID>');
+if (!packagePath || !isProductPackagePath(packagePath) || !/^c[a-z0-9]{24}$/.test(id ?? '') || process.argv.length !== 4) {
+  throw new Error(`用法 node --import tsx scripts/aibert-dev/publish-plugin.mjs <已审批的${AIBERT_PACKAGE_EXT} 文件> <固定的 c + 24 位小写字母或数字 ID>`);
 }
 const dir = process.env.AIBERTAI_PLUGIN_MARKET_DIR ?? join(aibertDevStateDir(), 'plugin-market');
 if (!lstatSync(dir).isDirectory()) throw new Error('插件市场目录需要先由管理员创建');

@@ -162,10 +162,6 @@ export type DeepLinkPayload =
  */
 export function parseDeepLink(url: string): DeepLinkPayload | null {
   if (typeof url !== 'string') return null;
-  if (/^cindy:\/\/settings-link(?:[/?#]|$)/.test(url)) {
-    const target = parseSettingsNavigationUrl(url);
-    return target ? { type: 'settings-navigation', target } : null;
-  }
   const v2 = parseAgentNetSharingInvitation(url, 'shared-task');
   if (v2) return { type: 'shared-task-join', invitation: v2.receipt.invitation, server: v2.server,
     link: buildAgentNetSharingInvitation(v2.receipt, v2.server) };
@@ -184,6 +180,10 @@ export function parseDeepLink(url: string): DeepLinkPayload | null {
   const prefix = matchDeepLinkPrefix(url);
   if (prefix === null) return null;
   const rest = url.slice(prefix.length);
+  if (rest.startsWith('settings-link/')) {
+    const target = parseSettingsNavigationUrl(url);
+    return target ? { type: 'settings-navigation', target } : null;
+  }
   if (rest.startsWith('chat-invite/')) {
     const token = rest.slice('chat-invite/'.length);
     return /^[A-Za-z0-9_-]{43}$/.test(token) ? { type: 'chat-invite', token } : { type: 'chat-invite-malformed' };

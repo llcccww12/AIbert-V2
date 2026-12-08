@@ -1,8 +1,18 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
 const execFileAsync = promisify(execFile);
+const runtimeNames = [...new Set([...Object.values(BRAND_IDENTITY.executableNameByRegion), 'Electron'])]
+  .map((name) => name.toLowerCase());
+const runtimeCommand = new RegExp(`(?:^|[\\s/])(?:${runtimeNames.join('|')})(?:\\.exe)?(?:\\s|$)`);
+
+/** Recognize a packaged application or Electron even after the install path changes. */
+export function hasDesktopRuntimeName(normalizedCommand: string): boolean {
+  return runtimeCommand.test(normalizedCommand)
+    || runtimeNames.some((name) => normalizedCommand.includes(`/${name}.app/`));
+}
 
 /** OS birth time and executable, not an application registration/heartbeat time. */
 export interface DesktopProcessIdentity {
@@ -85,12 +95,11 @@ export function isReusedDesktopInstancePid(
   if (!validIdentity(current, platform)) return false;
   const paths = platform === 'win32' ? path.win32 : path.posix;
   const executable = paths.normalize(current.executablePath).replaceAll('\\', '/').toLowerCase();
-  // A replacement Cindy/Electron might not have published its own registration
+  // A replacement AIbert/Electron might not have published its own registration
   // yet. Such a runtime remains protective even when its birth time is newer.
   // Also retain Node launchers and executables within the recorded checkout/app.
   const name = paths.basename(current.executablePath).toLowerCase();
-  if (/^(?:cindy|electron|node)(?:\.exe)?$/.test(name)
-    || executable.includes('/cindy.app/') || executable.includes('/electron.app/')) return false;
+  if (/^node(?:\.exe)?$/.test(name) || hasDesktopRuntimeName(executable)) return false;
   if (typeof record.rootDir === 'string' && paths.isAbsolute(record.rootDir)) {
     const root = paths.normalize(record.rootDir).replaceAll('\\', '/').toLowerCase();
     const resourcesIndex = root.indexOf('/resources/');

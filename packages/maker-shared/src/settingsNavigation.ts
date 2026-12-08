@@ -1,4 +1,7 @@
 import { TAB_IDS, type VisibleSettingsTab } from './settingsTabs.js';
+import { BRAND_IDENTITY } from './brandIdentity.js';
+
+const settingsLinkPrefix = `${BRAND_IDENTITY.primaryScheme}://settings-link/`;
 
 /** A navigation intent only: never a command, configuration patch or login approval. */
 export interface SettingsNavigationTarget {
@@ -22,11 +25,12 @@ export function buildSettingsNavigationUrl(target: SettingsNavigationTarget): st
   const params = new URLSearchParams({ device: target.deviceId });
   if (target.query) params.set('query', target.query);
   if (target.section) params.set('section', target.section);
-  return `cindy://settings-link/${target.tab}?${params}`;
+  return `${settingsLinkPrefix}${target.tab}?${params}`;
 }
 export function parseSettingsNavigationUrl(value: string): SettingsNavigationTarget | null {
   try {
-    if (!/^cindy:\/\/settings-link\/[a-z-]+\?/.test(value) || value.length > 2048) return null;
+    if (value.length > 2048 || !value.startsWith(settingsLinkPrefix) ||
+        !/^[a-z-]+\?/.test(value.slice(settingsLinkPrefix.length))) return null;
     const url = new URL(value);
     if (url.hash || url.username || url.password || url.port || !/^\/[a-z-]+$/.test(url.pathname)) return null;
     const keys = [...url.searchParams.keys()];

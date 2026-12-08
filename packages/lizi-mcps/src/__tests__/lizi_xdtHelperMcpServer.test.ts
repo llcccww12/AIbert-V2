@@ -2257,7 +2257,7 @@ it('discovers and generates settings links on the task computer', async () => {
   try {
     const result = parsePayload(await server.hostTools.call('get_settings_link', { page: 'voice-input', query: '词典' }));
     expect(result).toMatchObject({ ok: true, deviceId: 'computer-a', page: 'voice-input' });
-    expect(result.markdown).toContain('cindy://settings-link/voice-input?device=computer-a');
+    expect(result.markdown).toContain('aibert://settings-link/voice-input?device=computer-a');
     expect(call).not.toHaveBeenCalled();
     expect(parsePayload(await server.hostTools.call('get_settings_link', { page: 'slack' })))
       .toMatchObject({ ok: false, errorCode: 'INVALID_ARGS' });

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { MenubarView, MenubarUsageScopeData } from '../shared/menubarQuota';
 import { CINDY_MARK_PATH, CINDY_MARK_TRANSFORM } from '@aibert/model-providers/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { productIconUrl } from './assets/productIconUrl';
 
 export function text(view: MenubarView, key: string, values: Record<string, string | number> = {}): string {
   const n = values.n;
@@ -29,7 +31,9 @@ export function Logo({ svg }: { svg: string }) {
     ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path transform="${CINDY_MARK_TRANSFORM}" d="${CINDY_MARK_PATH}"/></svg>`
     : svg;
   // Image documents cannot execute scripts or navigate the app, unlike inline SVG markup.
-  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(document);
+  const url = svg === 'cindy:mark' && ALBERT_DESKTOP_BRAND
+    ? productIconUrl
+    : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(document);
   return <span className="logo" aria-hidden="true" style={{ maskImage: `url("${url}")` }}/>;
 }
 

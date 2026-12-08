@@ -94,7 +94,7 @@ export async function openOwnerDatabase(
   if (!lease.acquired) {
     throw new OwnerDatabaseError(
       'DB_SCHEMA_LOCKED',
-      `database schema is locked (${lease.reason}); close the other Cindy process and retry`,
+      `database schema is locked (${lease.reason}); close the other AIbert process and retry`,
     );
   }
 

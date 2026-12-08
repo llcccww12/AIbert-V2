@@ -365,8 +365,8 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
           url: req.url ?? '',
           headers: req.headers,
           auth: (req.headers['x-api-key'] as string | undefined) ?? (req.headers.authorization as string | undefined),
-          sessionId: req.headers['x-cindy-pi-session-id'] as string | undefined,
-          providerId: req.headers['x-cindy-pi-provider-id'] as string | undefined,
+          sessionId: req.headers['x-aibert-pi-session-id'] as string | undefined,
+          providerId: req.headers['x-aibert-pi-provider-id'] as string | undefined,
           body,
         });
         const scripted = scriptedResponses.shift();
@@ -1691,9 +1691,9 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
           inheritModels: true,
           apiKeyEnvVar: 'CINDY_PI_OPENAI_PROXY_KEY',
           headers: {
-            'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-            'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
-            'x-cindy-pi-provider-id': 'openai',
+            'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+            'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+            'x-aibert-pi-provider-id': 'openai',
           },
           models: [{
             id: 'chatgpt/gpt-cindy-daily-test',
@@ -1770,9 +1770,9 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
           baseUrl: `${endpoint}/v1`,
           inheritModels: true,
           headers: {
-            'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-            'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
-            'x-cindy-pi-provider-id': 'xai',
+            'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+            'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+            'x-aibert-pi-provider-id': 'xai',
           },
           models: [
             { id: 'xai/grok-4.5', wireId: 'grok-4.5' },

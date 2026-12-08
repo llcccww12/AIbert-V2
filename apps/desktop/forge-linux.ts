@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { UPSTREAM_BRAND_IDENTITY, brandExecutableName, type BrandIdentity, type AppRegion } from '@aibert/maker-shared/brand-identity';
+import { AIBERT_BRAND_IDENTITY, brandExecutableName, type BrandIdentity, type AppRegion } from '@aibert/maker-shared/brand-identity';
 
 /** Release identity outside ASAR for the unprivileged Linux installer. */
 export function stageLinuxBuildInfo(
   buildPath: string, platform: string, arch: string, version: string, region: AppRegion,
-  identity: BrandIdentity = UPSTREAM_BRAND_IDENTITY,
+  identity: BrandIdentity = AIBERT_BRAND_IDENTITY,
 ): void {
   if (platform !== 'linux') return;
   if (!['x64', 'arm64'].includes(arch) || !['global', 'cn', 'dev'].includes(region)

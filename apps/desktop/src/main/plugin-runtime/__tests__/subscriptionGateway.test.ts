@@ -1959,10 +1959,10 @@ describe('ghostActivityId(标识对外投影)', () => {
 
   it('不透传上游原值,也不含其中任何语义片段', () => {
     // codex MCP elicitation 的真实形态(codex/index.ts:4699)——serverName 拼在里头
-    const upstream = 'mcp-elicitation:cindy-github:turn-7:3';
+    const upstream = 'mcp-elicitation:aibert-github:turn-7:3';
     const projected = ghostActivityId('s1', upstream);
     expect(projected).not.toBe(upstream);
-    expect(projected).not.toContain('cindy-github');
+    expect(projected).not.toContain('aibert-github');
     expect(projected).not.toContain('mcp-elicitation');
     // codex 计划审批前缀同样不外泄("这是计划审批"本身也是信息)
     expect(ghostActivityId('s1', 'codex-plan-review:turn-7:1')).not.toContain('plan-review');

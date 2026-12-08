@@ -637,7 +637,7 @@ describe('GhostPluginCard', () => {
   it('renders the Mermaid fallback symbol on the theme elevated surface', () => {
     const { container } = render(
       <GhostPluginCard
-        item={{ ...commandPlugin, id: 'cindy-mermaid', name: 'Cindy Mermaid' }}
+        item={{ ...commandPlugin, id: 'aibert-mermaid', name: 'Cindy Mermaid' }}
         onPrimary={vi.fn()}
         onManage={vi.fn()}
       />,

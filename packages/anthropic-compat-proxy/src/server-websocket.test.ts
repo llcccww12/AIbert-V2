@@ -264,12 +264,12 @@ describe('anthropic-compat-proxy websocket upgrades', () => {
       }, signal: controller.signal }),
     });
     const client = await openUpgrade(proxy.url, '/codex/responses', Buffer.alloc(0), [
-      'Authorization: Bearer client-placeholder', 'X-Cindy-Pi-Session-Token: fixture-local-secret',
+      'Authorization: Bearer client-placeholder', 'X-AIbert-Pi-Session-Token: fixture-local-secret',
     ]);
     expect(client.head).toContain('101 Switching Protocols');
     expect(upstream.requests[0].url).toBe('/codex/responses');
     expect(upstream.requests[0].headers.authorization).toBe('Bearer fixture-host-token');
-    expect(upstream.requests[0].headers['x-cindy-pi-session-token']).toBeUndefined();
+    expect(upstream.requests[0].headers['x-aibert-pi-session-token']).toBeUndefined();
     const closed = new Promise<void>(resolve => client.socket.once('close', () => resolve()));
     controller.abort(); await closed;
     expect(client.socket.destroyed).toBe(true);

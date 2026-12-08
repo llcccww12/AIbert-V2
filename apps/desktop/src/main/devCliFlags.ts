@@ -117,7 +117,7 @@ const ISOLATION_NAME_RE = /^[A-Za-z0-9_-]{1,32}$/;
  * 不能缩小保护集合：Global 启动指到 CN 的 Cindy、反向同理，都仍是正式 profile。
  */
 export const OFFICIAL_USER_DATA_DIR_NAMES = [
-  'Cindy', 'AIbertGlobal', 'AIbertDev', ...Object.values(AIBERT_BRAND_IDENTITY.userDataDirNameByRegion),
+  'Cindy', ...Object.values(AIBERT_BRAND_IDENTITY.userDataDirNameByRegion),
 ] as const;
 
 export interface DevCliFlagsInput {

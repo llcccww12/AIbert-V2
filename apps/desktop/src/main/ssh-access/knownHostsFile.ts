@@ -18,7 +18,7 @@ import { isDeviceHostKeyAlias } from './deviceHostNames.js';
 
 export const CINDY_KNOWN_HOSTS_FILE = 'aibert_known_hosts';
 /** First line of a file Cindy creates. Only informative: ownership is per alias, not by this line. */
-export const CINDY_KNOWN_HOSTS_HEADER = '# Host keys of your own devices for the cindy-* SSH aliases. Cindy rewrites these lines.';
+export const CINDY_KNOWN_HOSTS_HEADER = '# Host keys of your own devices for AIbert SSH aliases. AIbert rewrites these lines.';
 const MAX_FILE_BYTES = 1024 * 1024;
 const WRITE_ATTEMPTS = 3;
 const HOST_KEY = /^(?:ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521)|ssh-rsa) [A-Za-z0-9+/]{16,1400}={0,2}$/;
@@ -132,6 +132,6 @@ export async function updateCindyKnownHosts(homeDir: string, entries: readonly D
         throw error;
       }
     }
-    throw new KnownHostsFileError('CONFLICT', 'aibert_known_hosts kept changing while Cindy was updating it');
+    throw new KnownHostsFileError('CONFLICT', 'aibert_known_hosts kept changing while AIbert was updating it');
   });
 }

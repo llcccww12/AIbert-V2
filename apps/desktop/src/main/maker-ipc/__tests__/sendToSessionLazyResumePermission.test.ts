@@ -490,7 +490,7 @@ it.each([
     broadcastSessionCreated: () => {},
   });
   expect(await runner({
-    ghostId: 'cindy-github',
+    ghostId: 'aibert-github',
     ghostVersion: '1.5.5',
     sourceSessionId: 'source',
     mode: 'continue',

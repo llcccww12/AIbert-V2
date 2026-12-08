@@ -86,8 +86,8 @@ export interface EnvironmentHealthInputs {
 }
 
 export const PROVIDERS_SETTINGS_PATH = '/settings?tab=providers';
-export const GITHUB_PLUGIN_SETTINGS_PATH = '/plugins?ghost=cindy-github';
-export const GITLAB_PLUGIN_SETTINGS_PATH = '/plugins?ghost=cindy-gitlab';
+export const GITHUB_PLUGIN_SETTINGS_PATH = '/plugins?ghost=aibert-github';
+export const GITLAB_PLUGIN_SETTINGS_PATH = '/plugins?ghost=aibert-gitlab';
 export const AUTOMATIONS_PAGE_PATH = '/cc-agent/scheduled';
 export const STORAGE_SETTINGS_PATH = '/settings?tab=storage';
 

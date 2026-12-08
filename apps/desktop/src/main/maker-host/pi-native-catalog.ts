@@ -10,7 +10,7 @@ import { applyQwen38NativeOverlay, shouldApplyQwen38Overlay } from '../local-mod
 import { hostCredentialEndpointAllowed } from './pi-provider-transport.js';
 import { withProviderAppAttribution } from './provider-app-attribution.js';
 
-export const PI_PROVIDER_HEADER = 'x-cindy-pi-provider-id';
+export const PI_PROVIDER_HEADER = 'x-aibert-pi-provider-id';
 
 export interface PiBundledModelInfo {
   id: string;
@@ -41,8 +41,8 @@ export const PI_NATIVE_APIS = new Set<PiNativeApi>([
 
 export function piSubscriptionHeaders(providerId: string): Record<string, string> {
   return {
-    'x-cindy-pi-session-id': '$CINDY_PI_SESSION_ID',
-    'x-cindy-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
+    'x-aibert-pi-session-id': '$CINDY_PI_SESSION_ID',
+    'x-aibert-pi-session-token': '$CINDY_PI_SESSION_TOKEN',
     [PI_PROVIDER_HEADER]: providerId,
   };
 }

@@ -215,7 +215,7 @@ describe('Debian package launcher', () => {
         'Exec=/usr/bin/cindy',
         'Terminal=false',
         'X-GNOME-Autostart-enabled=true',
-        'X-Cindy-Login-Item=true',
+        'X-AIbert-Login-Item=true',
         '',
       ].join('\n'),
     );

@@ -322,7 +322,7 @@ describe('SchedulerScriptCapabilityBroker', () => {
       }
     }));
     spawnMock.mockImplementation(() => {
-      queueMicrotask(() => child.stdout.write(`${JSON.stringify({ protocol: 'cindy-script/1', type: 'call',
+      queueMicrotask(() => child.stdout.write(`${JSON.stringify({ protocol: 'aibert-script/1', type: 'call',
         id: 'read', method, params })}\n`));
       return child;
     });
@@ -333,7 +333,7 @@ describe('SchedulerScriptCapabilityBroker', () => {
       runId: 'read-errors', firedAt: 1, signal: new AbortController().signal,
     });
     const frame = await response;
-    child.stdout.write(`${JSON.stringify({ protocol: 'cindy-script/1', type: 'complete', resultText: 'handled' })}\n`);
+    child.stdout.write(`${JSON.stringify({ protocol: 'aibert-script/1', type: 'complete', resultText: 'handled' })}\n`);
     child.emit('close', 0);
     await result;
     expect(frame).toMatchObject({ type: 'call_result', id: 'read', ok: false, error: { code } });
@@ -710,7 +710,7 @@ describe('SchedulerScriptCapabilityBroker', () => {
       new Set(['jira.read']),
       { schedule: schedule() },
     )) as { protocol: string; granted: string[]; methods: Array<{ method: string; available: boolean }> };
-    expect(result.protocol).toBe('cindy-script/1');
+    expect(result.protocol).toBe('aibert-script/1');
     expect(result.granted).toEqual(['jira.read']);
     const byMethod = new Map(result.methods.map((m) => [m.method, m.available]));
     // 目录覆盖 broker 的全部方法;可用性按 granted 计算,自省自身恒可用

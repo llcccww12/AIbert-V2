@@ -105,7 +105,7 @@ export function connectHostPlatformClient(config: HostDelegationConfig) {
   const connect = () => {
     check();
     socket = new WebSocket(`${config.baseUrl.replace(/^http:/, 'ws:')}/control/platform/socket`, {
-      headers: { authorization: `Bearer ${config.token}`, 'x-cindy-host-instance': config.instanceId! },
+      headers: { authorization: `Bearer ${config.token}`, 'x-aibert-host-instance': config.instanceId! },
       followRedirects: false, maxPayload: 32 * 1024 * 1024, perMessageDeflate: false,
     });
     const peer = rpc = createHostPlatformRpc(socket, { assertCurrent: check, execute });

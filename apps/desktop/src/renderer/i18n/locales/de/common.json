@@ -8788,6 +8788,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "Unternehmen",
+          "enterpriseInternational": "International (Unternehmen)",
           "personal": "Persönlich",
           "official": "Offiziell",
           "community": "Community"
@@ -12520,6 +12521,7 @@
         "preview": "{{name}}: {{text}}",
         "previewYou": "Du: {{text}}",
         "sharedReplyYou": "Du hast eine Thread-Antwort geteilt",
+        "archivedGroups": "Archivierte Gruppenchats",
         "sharedReply": "{{name}} hat eine Thread-Antwort geteilt",
         "waiting": "Wartet auf dein Okay",
         "planProposed": "{{name}}: Plan bereit, wartet auf deinen Start",
@@ -13096,6 +13098,8 @@
           "transfer": "Inhaberschaft übertragen",
           "transferTitle": "Inhaberschaft an {{name}} übertragen?",
           "transferHint": "Diese Person wird Inhaber und du wirst Admin.",
+          "projectTransferHint": "Die andere Person übernimmt die Gruppenleitung. Du bleibst reguläres Mitglied. Deine bisherigen Einladungslinks werden ungültig.",
+          "projectTransferMembers": "Wähle ein menschliches Mitglied und übertrage die Leitung über dessen Menü.",
           "removeTitle": "{{name}} aus dieser Gruppe entfernen?",
           "removeHint": "Diese Person verliert den Zugriff auf Nachrichten. Ihre Freunde verlassen die Gruppe ebenfalls.",
           "removeOwn": "Aus Gruppe entfernen",
@@ -13107,7 +13111,7 @@
           "leaveHint": "Du und deine Freunde verlassen diese Gruppe. Du erhältst keine neuen Nachrichten mehr und verlierst den Zugriff auf den Verlauf.",
           "soleOwnerHint": "Du bist das einzige verbliebene Mitglied. Archiviere diese Gruppe, um ihren Verlauf zu behalten und sie später wiederherzustellen.",
           "archive": "Gruppe archivieren",
-          "archiveHint": "Durch das Archivieren wird diese Gruppe für alle Mitglieder deaktiviert. Neue Nachrichten und Ausführungen von Freunden werden gestoppt. Der Verlauf bleibt erhalten. Suche nach der Gruppe, um ihren Verlauf anzusehen oder die Archivierung aufzuheben.",
+          "archiveHint": "Durch das Archivieren werden neue Nachrichten und Buddy-Aktivitäten für alle pausiert. Unter „Archivierte Gruppenchats“ in der Seitenleiste kannst du den Verlauf lesen oder die Gruppe wiederherstellen.",
           "confirm": "Weiter",
           "lastOwner": "Übertrage die Inhaberschaft auf ein anderes Mitglied, bevor du die Gruppe verlässt oder den aktuellen Inhaber entfernst.",
           "conflict": "Jemand hat diese Gruppe aktualisiert. Lade sie neu und versuche es erneut.",

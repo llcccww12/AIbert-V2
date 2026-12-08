@@ -8860,6 +8860,7 @@
       "market": {
         "publisherKind": {
           "enterprise": "Empresa",
+          "enterpriseInternational": "Empresarial internacional",
           "personal": "Pessoal",
           "official": "Oficial",
           "community": "Comunidade"
@@ -12618,6 +12619,7 @@
         "preview": "{{name}}: {{text}}",
         "previewYou": "Você: {{text}}",
         "sharedReplyYou": "Você compartilhou uma resposta a um tópico",
+        "archivedGroups": "Conversas de grupo arquivadas",
         "sharedReply": "{{name}} compartilhou uma resposta de tópico",
         "waiting": "Aguardando sua autorização",
         "planProposed": "{{name}}: plano pronto, aguardando você iniciar",
@@ -13202,6 +13204,8 @@
           "transfer": "Transferir propriedade",
           "transferTitle": "Transferir a propriedade para {{name}}?",
           "transferHint": "Essa pessoa se tornará proprietária e você se tornará administrador.",
+          "projectTransferHint": "Essa pessoa passa a ser dona do grupo e você continua como membro. Os links de convite que você criou perderão a validade.",
+          "projectTransferMembers": "Escolha uma pessoa do grupo e transfira a propriedade pelo menu dela.",
           "removeTitle": "Remover {{name}} deste grupo?",
           "removeHint": "Essa pessoa perderá o acesso às mensagens. Os amigos dela também sairão.",
           "removeOwn": "Remover do grupo",
@@ -13213,7 +13217,7 @@
           "leaveHint": "Você e seus amigos sairão deste grupo. Você não receberá mais novas mensagens nem terá acesso ao histórico.",
           "soleOwnerHint": "Você é o único membro restante. Arquive este grupo para manter o histórico e restaurá-lo depois.",
           "archive": "Arquivar grupo",
-          "archiveHint": "Arquivar desativa este grupo para todos os membros, impedindo novas mensagens e execuções de amigos. O histórico é mantido. Pesquise o grupo para ver seu histórico ou desarquivá-lo.",
+          "archiveHint": "Arquivar pausa novas mensagens e a atividade dos companheiros para todos. Abra “Conversas de grupo arquivadas” na barra lateral para consultar o histórico ou desarquivar o grupo.",
           "confirm": "Continuar",
           "lastOwner": "Transfira a propriedade para outro membro antes de sair ou remover o proprietário atual.",
           "conflict": "Alguém atualizou este grupo. Atualize e tente novamente.",

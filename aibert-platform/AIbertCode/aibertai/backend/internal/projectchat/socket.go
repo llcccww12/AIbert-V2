@@ -105,7 +105,11 @@ func (s *service) roomChanges(ctx context.Context, id, userID string, after int6
 	// Gaps in the sequence are metadata changes, e.g. joins and renames.
 	end, _ := strconv.ParseInt(batch.Cursor, 10, 64)
 	if end-after > int64(len(rows)) {
-		batch.Changes = append(batch.Changes, change{Type: "conversation.updated", EntityID: g.ID})
+		updated := change{Type: "conversation.updated", EntityID: g.ID}
+		if g.DissolvedAt != nil && end == g.Sequence {
+			updated.Data = map[string]any{"dissolvedAt": g.DissolvedAt}
+		}
+		batch.Changes = append(batch.Changes, updated)
 	}
 	return batch, nil
 }

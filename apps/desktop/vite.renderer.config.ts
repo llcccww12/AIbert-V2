@@ -341,7 +341,10 @@ export default defineConfig(({ command }) => {
     && process.env.XDT_ISOLATED_NAME === 'aibert-mvp');
   const brandedConfig = albert ? {
     ...rendererConfig,
-    define: { __ALBERT_DESKTOP_BRAND__: 'true', __AIBERT_DESKTOP_IDENTITY__: JSON.stringify(aibertIdentity) },
+    define: {
+      __ALBERT_DESKTOP_BRAND__: 'true',
+      __AIBERT_DESKTOP_IDENTITY__: JSON.stringify(aibertIdentity),
+    },
     plugins: [...rendererConfig.plugins, guardPrivateServiceBundle()],
   } : rendererConfig;
   if (command !== 'build') return brandedConfig;

@@ -8,7 +8,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { extractIpcError } from '@/utils/ipcError';
 import { DEFAULT_PLUGIN_MARKET_SORT, type PluginMarketCounts, type PluginMarketItem, type PluginMarketMetric, type PluginMarketPage, type PluginMarketQuery } from '../../../shared/pluginMarket';
 import type { InstalledGhost } from '../../../shared/ghost';
-import { marketItemMatchesInstalledGhost, publicPublisherFilter, simulatorMigrationCounterpart, type PluginCatalogFilter } from './lib/pluginMarketPresentation';
+import { marketItemMatchesInstalledGhost, pluginCatalogGroup, simulatorMigrationCounterpart, type PluginCatalogFilter } from './lib/pluginMarketPresentation';
 import { CatalogSectionHeader } from './PluginManagementLayout';
 import { PluginVirtualGrid } from './PluginVirtualGrid';
 import { pluginMarketOrganizationAccessErrorKey } from './lib/pluginMarketErrorKey';
@@ -97,10 +97,11 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
 }) {
   const { t } = useTranslation();
   const [, rerender] = useReducer(n => n + 1, 0);
-  const filter = ALBERT_DESKTOP_BRAND && (selectedFilter === 'official' || selectedFilter === 'community')
-    ? 'public' : selectedFilter;
-  const publisher = filter === 'official' || filter === 'community' ? filter : undefined;
-  const scope = filter === 'official' || filter === 'community' ? 'public' : filter;
+  const filter = ALBERT_DESKTOP_BRAND && (selectedFilter === 'public' || selectedFilter === 'official' || selectedFilter === 'community')
+    ? 'enterprise' : selectedFilter;
+  const publisher = filter === 'official' || filter === 'community' || filter === 'enterprise' || filter === 'enterpriseInternational'
+    ? filter : undefined;
+  const scope = filter === 'all' || filter === 'organization' || filter === 'custom' ? filter : 'public';
   const pageLimit = pluginCatalogPageLimit(scope, query);
   const excludeInstalled = Boolean(query.trim());
   const countsKey = JSON.stringify([ownerKey, catalogKey, query.trim()]);
@@ -525,7 +526,7 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
           if (saved && anchorPage !== undefined) {
             const publisher = cache.gridPublisher;
             const anchorItems = publishedPages.get(anchorPage);
-            const visibleItems = publisher ? anchorItems?.filter(item => publicPublisherFilter(item) === publisher) : anchorItems;
+            const visibleItems = publisher ? anchorItems?.filter(item => pluginCatalogGroup(item) === publisher) : anchorItems;
             let offset = 0;
             for (let page = 0; page < anchorPage; page++) offset += sizes.get(page)?.[publisher ?? 'all'] ?? 0;
             const withinPage = visibleItems?.findIndex(item => item.pluginId === anchorId) ?? 0;
@@ -677,7 +678,7 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
             let offset = 0;
             for (let page = 0; page <= cache.last; page++) {
               const items = cache.pages.get(page);
-              const visibleItems = cache.gridPublisher ? items?.filter(item => publicPublisherFilter(item) === cache.gridPublisher) : items;
+              const visibleItems = cache.gridPublisher ? items?.filter(item => pluginCatalogGroup(item) === cache.gridPublisher) : items;
               const index = visibleItems?.findIndex(item => item.pluginId === anchor.current!.id) ?? -1;
               if (index >= 0) { cache.grid.restore = { anchor: anchor.current, index: offset + index }; break; }
               offset += cache.sizes.get(page)?.[cache.gridPublisher ?? 'all'] ?? 0;
@@ -743,7 +744,7 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
     if (filteredPreview) {
       // Keep the warm page usable during the search debounce without pruning its cache.
       const rows = display.pages.get(page)?.filter(item =>
-        !isInstalled.current(item) && (!publisher || publicPublisherFilter(item) === publisher)) ?? [];
+        !isInstalled.current(item) && (!publisher || pluginCatalogGroup(item) === publisher)) ?? [];
       filteredPreview.set(page, rows);
       offsets.push(offsets[page] + rows.length);
     } else {
@@ -761,13 +762,16 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
     }
     return low;
   };
-  const filters: PluginCatalogFilter[] = ALBERT_DESKTOP_BRAND ? ['all', 'public'] : ['all', 'official', 'community'];
+  const filters: PluginCatalogFilter[] = ALBERT_DESKTOP_BRAND ? ['all', 'enterprise', 'enterpriseInternational'] : ['all', 'official', 'community'];
   if ((!ALBERT_DESKTOP_BRAND && showOrganization) || filter === 'organization') filters.push('organization');
   if (filter === 'custom' || (cache.metadata ?? display.metadata)?.customSourceNames.length) filters.push('custom');
   // A complete cached catalog can also supply exact totals for older servers.
   const complete = ['public', 'all'].map(source => variants.get(keyFor(source, sort)))
     .find(entry => entry?.metadata && !entry.hasNext && entry.error === null && !entry.metadata.unavailableReason && entry.refreshedRevision === revision);
   function filterCount(value: PluginCatalogFilter) {
+    if (value === 'enterprise' || value === 'enterpriseInternational') {
+      return complete ? Array.from(complete.sizes.values()).reduce((total, size) => total + size[value], 0) : undefined;
+    }
     const count = cache.counts?.[value];
     if (count !== undefined || (value !== 'official' && value !== 'community')) return count;
     if (!complete) return cache.counts?.public === 0 ? 0 : undefined;
@@ -775,7 +779,7 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
   }
   const filterLabel = (value: PluginCatalogFilter) => value === 'all'
     ? t('settings.ghosts.page.filterAll') : value === 'public'
-      ? t('settings.ghosts.market.publisherKind.enterprise') : value === 'official' || value === 'community'
+      ? t('settings.ghosts.market.publisherKind.enterprise') : value === 'official' || value === 'community' || value === 'enterprise' || value === 'enterpriseInternational'
         ? t(`settings.ghosts.market.publisherKind.${value}`) : t(`settings.ghosts.page.origin.${value}`);
   const activeSort = sort && !cache.metadata?.unavailableReason ? activeCatalogSort(display.metadata, online) : undefined;
   const sortOptions = activeSort ? display.metadata?.sorts : undefined;
@@ -864,7 +868,7 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
         const items = display.pages.get(page);
         let rows = filteredPreview?.get(page) ?? items;
         if (!filteredPreview && publisher && items) {
-          if (!publisherPages.has(page)) publisherPages.set(page, items.filter(row => publicPublisherFilter(row) === publisher));
+          if (!publisherPages.has(page)) publisherPages.set(page, items.filter(row => pluginCatalogGroup(row) === publisher));
           rows = publisherPages.get(page);
         }
         const item = rows?.[index - offsets[page]];

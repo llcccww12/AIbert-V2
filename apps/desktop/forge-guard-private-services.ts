@@ -7,6 +7,7 @@ export function guardPrivateServiceBundle(): Plugin {
     /\/main\/log-upload\/(?:index|logSink|logUploadTarget|pendingMarkers)\.ts$/,
     /\/main\/performance-trace\/upload\.ts$/,
     /\/renderer\/(?:analytics\/tapdbClient\.ts|vendor\/tapdb\/)/,
+    /\/renderer\/(?:cloud-login-entry\.tsx|features\/cloud-settings\/(?:CloudLoginWindowRoot|CloudInstanceLoginPage)\.tsx)$/,
   ];
   return {
     name: 'aibert-private-service-bundle',

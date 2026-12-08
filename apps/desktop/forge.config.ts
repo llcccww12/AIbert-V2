@@ -2576,11 +2576,11 @@ const config: ForgeConfig = {
           config: 'vite.preload.config.ts',
           target: 'preload',
         },
-        {
+        ...(!ALBERT_PACKAGE ? [{
           entry: 'src/preload/cloudLoginWindowPreload.ts',
           config: 'vite.preload.config.ts',
-          target: 'preload',
-        },
+          target: 'preload' as const,
+        }] : []),
         {
           entry: 'src/preload/remoteDesktopViewerPreload.ts',
           config: 'vite.preload.config.ts',

@@ -2,11 +2,12 @@ import { BadgeCheck, Building2, Folder, Monitor, UserRound, Users } from 'lucide
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { useTranslation } from 'react-i18next';
 import type { PluginMarketItem } from '../../../shared/pluginMarket';
-import type { PluginPresentationOrigin } from './lib/pluginMarketPresentation';
+import { enterpriseCatalogCategory, type PluginPresentationOrigin } from './lib/pluginMarketPresentation';
 
 type PluginPublisherProps = {
   kind?: PluginMarketItem['publisherKind'];
   origin?: PluginPresentationOrigin;
+  ghostId?: string;
 };
 
 function publisherIdentity({ kind, origin }: PluginPublisherProps) {
@@ -23,7 +24,7 @@ function publisherIdentity({ kind, origin }: PluginPublisherProps) {
 }
 
 /** Display provenance only; package trust and runtime privileges remain separate. */
-export function PluginPublisherBadge({ sourceLabel, ...props }: PluginPublisherProps & { sourceLabel?: string }) {
+export function PluginPublisherBadge({ sourceLabel, ghostId, ...props }: PluginPublisherProps & { sourceLabel?: string }) {
   const { t } = useTranslation();
   const identity = publisherIdentity(props);
   if (sourceLabel && !(ALBERT_DESKTOP_BRAND && identity)) {
@@ -36,8 +37,10 @@ export function PluginPublisherBadge({ sourceLabel, ...props }: PluginPublisherP
   if (!identity) return null;
   const Icon = { official: BadgeCheck, community: Users, team: Building2, custom: Folder, local: Monitor,
     enterprise: Building2, personal: UserRound }[identity];
+  const labelKind = identity === 'enterprise' && props.origin === 'public' && ghostId
+    ? enterpriseCatalogCategory(ghostId) : identity;
   const label = identity === 'official' || identity === 'community' || identity === 'enterprise' || identity === 'personal'
-    ? t(`settings.ghosts.market.publisherKind.${identity}`)
+    ? t(`settings.ghosts.market.publisherKind.${labelKind}`)
     : t(`settings.ghosts.page.origin.${identity === 'team' ? 'organization' : identity}`);
   const neutral = identity === 'local' || identity === 'personal';
   const colorToken = identity === 'enterprise' ? 'team' : identity;

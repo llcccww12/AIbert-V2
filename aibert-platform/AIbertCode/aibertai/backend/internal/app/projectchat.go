@@ -11,7 +11,7 @@ import (
 
 func registerProjectChat(router chi.Router, pool *pgxpool.Pool, identities *identity.Service, storage resource.Storage) {
 	router.Route("/api/v1/project-chat/v1", func(chat chi.Router) {
-		projectchat.Register(chat, pool, identities.RequireAgent, identities.ValidCredential)
+		projectchat.Register(chat, pool, identities.RequireAgent, identities.ValidCredential, storage)
 		groupmaterial.NewService(pool).WithWorkspaceStorage(storage).RegisterAgent(chat.With(identities.RequireAgent))
 	})
 }

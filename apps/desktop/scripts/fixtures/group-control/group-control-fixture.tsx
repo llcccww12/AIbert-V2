@@ -67,6 +67,7 @@ interface GroupData {
   /** Open the group settings drawer as its owner. */
   settings?: boolean;
   projectChatTextOnly?: boolean;
+  projectAttachments?: boolean;
   projectCompanionReplies?: boolean;
   materialRole?: 'owner' | 'member';
   projectWorkspace?: boolean;
@@ -347,6 +348,7 @@ function groupFrom(data: GroupData) {
     }))],
     ...(data.settings ? { revision: 1 } : {}),
     ...(data.projectChatTextOnly ? { serverBacked: true, projectChatTextOnly: true } : {}),
+    ...(data.projectAttachments ? { supportsProjectAttachments: true } : {}),
     ...(data.projectCompanionReplies ? { supportsProjectCompanionReplies: true } : {}),
     ...(data.materialRole ? { supportsProjectMaterials: true } : {}),
     ...(data.projectWorkspace ? { supportsProjectWorkspace: true } : {}),

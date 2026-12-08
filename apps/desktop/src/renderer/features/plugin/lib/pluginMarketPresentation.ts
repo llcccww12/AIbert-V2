@@ -19,7 +19,28 @@ import { isLegacySimulatorListing, isSimulatorMigrationTarget, LEGACY_SIMULATOR_
 
 export type PluginPresentationOrigin = 'public' | 'organization' | 'local' | 'custom';
 export type PublicPublisherFilter = 'official' | 'community';
-export type PluginCatalogFilter = 'all' | 'public' | PublicPublisherFilter | 'organization' | 'custom';
+export type EnterpriseCatalogCategory = 'enterprise' | 'enterpriseInternational';
+export type PluginCatalogGroup = PublicPublisherFilter | EnterpriseCatalogCategory;
+export type PluginCatalogFilter = 'all' | 'public' | PluginCatalogGroup | 'organization' | 'custom';
+
+const internationalPluginIds = new Set([
+  'cindy-antigravity-acp', 'agy-acp', 'cindy-github', 'cindy-gitlab', 'cindy-notion',
+  'cloudflare-dns', 'grok-acp', 'icloud-mail', 'kiro-acp', 'outlook-mail',
+  'world-bank-open-data', 'x-manager', 'yahoo-mail',
+  'google-calendar', 'google-drive', 'google-gmail', 'google-sheets',
+]);
+
+export function enterpriseCatalogCategory(ghostId: string): EnterpriseCatalogCategory {
+  return internationalPluginIds.has(ghostId) ? 'enterpriseInternational' : 'enterprise';
+}
+
+/** Categories are only a projection of the existing public enterprise catalog. */
+export function pluginCatalogGroup(item: Pick<PluginMarketItem, 'ghostId' | 'scope' | 'sourceType' | 'publisherKind'>): PluginCatalogGroup | null {
+  if (ALBERT_DESKTOP_BRAND && item.sourceType === 'server' && item.scope === 'public') {
+    return enterpriseCatalogCategory(item.ghostId);
+  }
+  return publicPublisherFilter(item);
+}
 
 export function publicPublisherFilter(item: Pick<PluginMarketItem, 'scope' | 'sourceType' | 'publisherKind'>): PublicPublisherFilter | null {
   return item.sourceType === 'server' ? pluginCatalogPublisherGroup(item.scope, item.publisherKind) : null;

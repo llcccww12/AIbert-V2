@@ -532,6 +532,21 @@ it('offers member removal without unsupported profile, role, or transfer control
   expect(within(menu).getByRole('menuitem', { name: 'bots.groupChat.settings.remove' })).toBeTruthy();
 });
 
+// Unit: before negotiation the enterprise drawer hid all ownership transfer.
+it('opens enterprise transfer from management and confirms the new member role', async () => {
+  const value = { ...group(true), projectChatTextOnly: true, supportsProjectOwnershipTransfer: true };
+  value.members[0]!.role = 'owner';
+  value.members[1]!.role = 'member';
+  value.members.push({ ...value.members[0]!, actorId: 'peer', botId: 'peer', name: 'Peer', isSelf: false, isOwned: false, role: 'member' });
+  renderAt(value, 'manage');
+  fireEvent.click(row(key('transfer')));
+  expect(screen.getByRole('tab', { name: /bots\.groupChat\.settings\.members/ }).getAttribute('aria-selected')).toBe('true');
+  openMenu(screen.getByRole('button', { name: 'Peer' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: key('transfer') }));
+  await waitFor(() => expect(mocks.manage).toHaveBeenCalledWith({ groupId: 'room', action: { type: 'transfer', actorId: 'peer' } }));
+  expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ description: key('projectTransferHint') }));
+});
+
 it('offers ownership transfer only to human members', async () => {
   const value = group(true);
   value.members[0]!.role = 'owner';

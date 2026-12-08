@@ -55,7 +55,7 @@ AIbert 私有化客户端使用后台启用的登录方式。构建排除上游�
 
 ## 企业共享群聊
 
-部署新版后台并应用群聊迁移 57–60 后，更新桌面端。使用 Compose 部署时，`up` 命令执行数据库迁移。同事各自使用账号登录同一个企业服务器。本机联调地址为 `http://aibert.localhost:15183`。在 Linux 部署时使用同事电脑可以访问的 HTTPS 地址，并让后台 `PUBLIC_URL` 与桌面登录地址一致。反向代理将 `/api/v1/project-chat/v1` 转发到后台，允许 `/ws` 的 WebSocket 升级，并支持发送至少 25 MiB 的请求体。部署脚本见 [stack.sh](../../aibert-platform/AIbertCode/aibertai/deploy/stack.sh)。
+部署新版后台并应用群聊迁移 57–62 后，更新桌面端。使用 Compose 部署时，`up` 命令执行数据库迁移。同事各自使用账号登录同一个企业服务器。本机联调地址为 `http://aibert.localhost:15183`。在 Linux 部署时使用同事电脑可以访问的 HTTPS 地址，并让后台 `PUBLIC_URL` 与桌面登录地址一致。反向代理将 `/api/v1/project-chat/v1` 转发到后台，允许 `/ws` 的 WebSocket 升级，并支持发送至少 25 MiB 的请求体。部署脚本见 [stack.sh](../../aibert-platform/AIbertCode/aibertai/deploy/stack.sh)。
 
 从桌面侧栏「伙伴」旁的加号新建群聊。群主通过「邀请 → 企业员工」按姓名或完整账号 ID 搜索并直接添加同事。列表显示账号 ID 末尾用于区分同名员工。群主也可生成链接让同事自行加入。加入后，同事使用自己的账号发消息和查看群历史。群成员可在「邀请 → AI 伙伴」中添加本人拥有的伙伴。
 
@@ -93,7 +93,7 @@ pnpm --filter desktop release:package -- --platform win32 --region global
 小组件需要完整 Xcode 提供 App Intents 和资源编译工具。只有 Command Line Tools 的本机，可在打包时设置
 `CINDY_DESKTOP_WIDGETS=0`，生成不含小组件的本地联调包。
 
-无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包在企业账号登录后，从当前服务器的 HTTPS 地址 `/api/public/v1/desktop-releases` 获取更新清单、热更新包和更新说明。隔离联调包还可使用构建时配置的回环发布源。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/desktop-updater.md)。
+无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包在企业账号登录后，从当前服务器的 HTTPS 地址 `/api/public/v1/desktop-releases` 获取更新清单、热更新包和更新说明。切换服务器后使用新服务器的更新清单和安装包。还在使用历史固定更新源的旧客户端需通过原入口升级一次。隔离联调包还可使用构建时配置的回环发布源。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/desktop-updater.md)。
 
 本地更新源为 `http://127.0.0.1:15183/api/public/v1/desktop-releases`。本机 macOS 联调包使用 `dev` 构建区域及非零版本号，设置 `VITE_ALBERT_BRAND=1`、`AIBERT_DESKTOP_ISOLATED_RELEASE=1`。隔离包首次启动时显示登录页，在浏览器选择服务器并完成授权后进入工作台。验证更新时，将 `AIBERT_UPDATE_BASE_URL` 指向这个回环更新源。源码开发版 `0.0.0` 点击火苗会打开最新已发布版本的更新说明，尚未发布时提示「暂无更新公告」。安装验收使用有版本的隔离包。
 

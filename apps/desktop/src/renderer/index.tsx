@@ -11,8 +11,11 @@
 
 import { i18nReady } from './i18n';
 
+declare const __ALBERT_DESKTOP_BRAND__: boolean;
+
 const urlParams = new URLSearchParams(window.location.search);
-const isCloudLoginWindow = urlParams.get('cloudLoginWindow') === '1';
+const isPrivateDeployment = typeof __ALBERT_DESKTOP_BRAND__ !== 'undefined' && __ALBERT_DESKTOP_BRAND__;
+const isCloudLoginWindow = !isPrivateDeployment && urlParams.get('cloudLoginWindow') === '1';
 const isRecordingPreview = urlParams.get('recordingPreview') === '1';
 const isRemoteDesktopViewer = urlParams.get('remoteDesktopViewer') === '1';
 const isResourceUsageWindow = urlParams.get('resourceUsageWindow') === '1';

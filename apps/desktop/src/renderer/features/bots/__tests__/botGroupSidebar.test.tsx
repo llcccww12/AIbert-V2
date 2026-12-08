@@ -206,16 +206,22 @@ describe('TeammatesSection group chats', () => {
     expect(status()).toBe('awaiting');
   });
 
-  // 归档的群不在段内列出,经侧栏总搜索找回(见 teammateSearchResults.test.tsx)。
-  it('leaves archived groups out of the section', async () => {
-    mocks.groups = [group(), group({ id: 'saved', name: '已完成的旅行', archived: true })];
-    const view = await renderSidebar();
-    expect(screen.getByText('周末出游')).toBeTruthy();
-    expect(screen.queryByText('已完成的旅行')).toBeNull();
-    expect(screen.queryByRole('textbox')).toBeNull();
-    mocks.groups = mocks.groups.map(item => ({ ...item, archived: false }));
-    view.rerender(<TeammatesSection />);
-    expect(screen.getByText('已完成的旅行')).toBeTruthy();
+  // Unit: the sidebar used to require knowing an archived group's name.
+  const archiveSection = 'bots.groupChat.sidebar.archivedGroups';
+  it.each(['list', 'icons'] as const)('opens archived group history from the archive entry in %s mode', async mode => {
+    writeTeammatesViewMode('owner', mode);
+    try {
+      mocks.groups = [group(), group({ id: 'saved', name: '已完成的旅行', archived: true })];
+      await renderSidebar();
+      expect(screen.queryByText('已完成的旅行')).toBeNull();
+      const entry = screen.getByRole('button', { name: archiveSection });
+      fireEvent.click(entry);
+      expect(entry.getAttribute('aria-expanded')).toBe('true');
+      fireEvent.click(screen.getByRole('button', { name: '已完成的旅行' }));
+      expect(mocks.navigate).toHaveBeenCalledWith('/bots/groups/saved');
+    } finally {
+      writeTeammatesViewMode('owner', 'list');
+    }
   });
 
   it('shows the add entry when only archived groups remain and no teammates exist', async () => {
@@ -234,8 +240,7 @@ describe('TeammatesSection group chats', () => {
     fireEvent.contextMenu(screen.getByRole('button', { name: '周末出游' }), { clientX: 20, clientY: 30 });
     fireEvent.click(await screen.findByRole('menuitem', { name: archiveKey }));
   }
-  const firstSectionButton = (container: HTMLElement) =>
-    container.querySelector<HTMLButtonElement>('[data-sidebar-section="teammates"] button');
+  const firstSectionButton = () => screen.getByRole('button', { name: archiveSection });
 
   it('confirms archive with the current revision and drops the row after refresh', async () => {
     mocks.groups = [managedGroup()];
@@ -263,7 +268,7 @@ describe('TeammatesSection group chats', () => {
     await waitFor(() => expect(mocks.manage).toHaveBeenCalledOnce());
     mocks.groups = [managedGroup(true)];
     view.rerender(<TeammatesSection />);
-    await waitFor(() => expect(document.activeElement).toBe(firstSectionButton(view.container)));
+    await waitFor(() => expect(document.activeElement).toBe(firstSectionButton()));
   });
 
   it.each([false, true])('recovers focus when settings archives the selected group (route already cleared: %s)', async cleared => {
@@ -274,7 +279,7 @@ describe('TeammatesSection group chats', () => {
     mocks.groups = [managedGroup(true)];
     if (cleared) { mocks.params = {}; mocks.pathname = '/bots/list'; }
     view.rerender(<TeammatesSection />);
-    await waitFor(() => expect(document.activeElement).toBe(firstSectionButton(view.container)));
+    await waitFor(() => expect(document.activeElement).toBe(firstSectionButton()));
   });
 
   it('keeps a new sidebar selection when settings archive finishes', async () => {
@@ -389,13 +394,11 @@ describe('TeammatesSection group chats', () => {
   it.each([false, true])('keeps dissolved groups out of archive actions (archived: %s)', async archived => {
     mocks.groups = [{ ...managedGroup(archived), dissolvedAt: '2026-10-15T12:00:00Z' }];
     await renderSidebar();
-    if (archived) expect(screen.queryByText('周末出游')).toBeNull();
-    else {
-      fireEvent.keyDown(screen.getByRole('button', { name: '周末出游' }), { key: 'F10', shiftKey: true });
-      expect(screen.queryByRole('menuitem', { name: archiveKey })).toBeNull();
-      expect(screen.queryByRole('menuitem', { name: 'bots.groupChat.server.settings.unarchive' })).toBeNull();
-      expect(await screen.findByRole('menuitem', { name: 'bots.groupChat.settings.title' })).toBeTruthy();
-    }
+    if (archived) fireEvent.click(screen.getByRole('button', { name: archiveSection }));
+    fireEvent.keyDown(screen.getByRole('button', { name: '周末出游' }), { key: 'F10', shiftKey: true });
+    expect(await screen.findByRole('menuitem', { name: 'bots.groupChat.settings.title' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: archiveKey })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'bots.groupChat.server.settings.unarchive' })).toBeNull();
     expect(mocks.manage).not.toHaveBeenCalled();
   });
 

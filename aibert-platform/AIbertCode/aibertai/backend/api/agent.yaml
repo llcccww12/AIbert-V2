@@ -12,7 +12,7 @@ paths:
     get:
       summary: 获取项目群身份和能力
       responses:
-        '200': {description: 当前登录成员的群聊身份和能力。}
+        '200': {description: 当前登录成员的群聊身份和能力。启用对象存储时包含 capabilities.projectAttachments=1。}
         '401': {description: 登录令牌失效。}
   /api/v1/project-chat/v1/conversations:
     get:
@@ -31,6 +31,27 @@ paths:
       responses:
         '200': {description: 当前群聊快照。}
         '404': {description: 群聊不存在或当前成员无权访问。}
+  /api/v1/project-chat/v1/conversations/{groupId}/transfer:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: 将企业项目群转让给当前群内的有效真人账号
+      description: 仅群主可操作。请求传入 actorId、operationId 和 expectedRevision。转让后原群主成为普通成员，现有邀请链接失效。
+      responses:
+        '200': {description: 群主已转让。}
+        '400': {description: 目标账号无法接任。}
+        '403': {description: 需要群主权限。}
+        '409': {description: 群已归档、已解散或版本已变更。}
+  /api/v1/project-chat/v1/conversations/{groupId}/dissolve:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: 群主永久解散企业项目群
+      description: 请求传入 operationId 和 expectedRevision。邀请失效、未完成的群工作停止，保留当前成员可见的历史。
+      responses:
+        '200': {description: 返回 revision、dissolvedAt 和 dissolvedBy。}
+        '403': {description: 需要群主权限。}
+        '409': {description: 群版本已变更。}
   /api/v1/project-chat/v1/conversations/{groupId}/messages:
     parameters:
       - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
@@ -44,11 +65,61 @@ paths:
         '200': {description: 当前成员有权查看的消息。}
         '404': {description: 群聊不存在或当前成员无权访问。}
     post:
-      summary: 在已加入的群聊发送文本消息
-      description: mentions 中有权使用的在群伙伴会收到回复任务。
+      summary: 在已加入的群聊发送消息
+      description: content 可以包含本人在同一群上传且尚未绑定消息的 media 块（type=media，mediaId=上传回执的 id）。有附件时可以省略正文。mentions 中有权使用的在群伙伴会收到回复任务。
       responses:
         '200': {description: 返回持久化的消息。}
         '404': {description: 群聊不存在或当前成员无权访问。}
+  /api/v1/project-chat/v1/conversations/{groupId}/media:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: 群成员上传消息附件
+      description: 单文件上限 25 MiB。同一成员在同一群使用同一操作 ID、文件名和内容重试时返回原 id。文件随消息提交后对当前群成员可见。
+      parameters:
+        - {name: X-Project-Filename, in: header, required: true, schema: {type: string}, description: 百分号编码的 UTF-8 文件名。}
+        - {name: X-Chat-Operation, in: header, required: true, schema: {type: string}, description: 本次上传的幂等操作 ID。}
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: 上传回执。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: {type: string, format: uuid}
+        '404': {description: 群聊不存在或当前账号无权访问。}
+        '409': {description: 群已归档或同一操作 ID 的文件发生变化。}
+        '413': {description: 文件超出单文件大小上限。}
+        '429': {description: 上传繁忙，按 Retry-After 提示重试。}
+  /api/v1/project-chat/v1/conversations/{groupId}/media/{mediaId}:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: mediaId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 查看群消息附件的名称、类型和大小
+      responses:
+        '200': {description: 返回 name、type 和以字节为单位的 size。}
+        '404': {description: 当前账号无权访问，或附件不属于该群已发送的消息。}
+  /api/v1/project-chat/v1/conversations/{groupId}/media/{mediaId}/content:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: mediaId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 群成员下载已发送的消息附件
+      responses:
+        '200':
+          description: 原始附件字节。
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '404': {description: 当前账号无权访问，或附件不属于该群已发送的消息。}
   /api/v1/project-chat/v1/executions/availability:
     post:
       summary: 批量检查本人伙伴是否有待领取的群聊回复

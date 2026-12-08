@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ProjectDraftRange, ProjectMaterialsResult } from '../../shared/botGroupChat.js';
 import { untrustedJsonBlock } from '../../shared/untrustedPrompt.js';
+import type { UtilityTextRequestOptions } from '../utility-model/oneShotCandidates.js';
 import { readChatMessages, type ChatRequest, type Message } from './chatServerGroupCore.js';
 
 const HISTORY_PAGE = 80;
@@ -10,6 +11,19 @@ const CHUNK_BYTES = 16_000;
 const LONG_MESSAGE_PART = /[\s\S]{1,1500}/gu;
 
 type DraftGenerator = (prompt: string, signal: AbortSignal) => Promise<string | null>;
+
+export function createProjectDraftGenerator(
+  requestText: (prompt: string, options: UtilityTextRequestOptions) => Promise<{ ok: true; text: string } | { ok: false }>,
+): DraftGenerator {
+  return async (prompt, signal) => {
+    // Gateways can keep reasoning enabled despite the off hint. Budget for
+    // reasoning and the JSON draft in the first request, within the draft deadline.
+    const result = await requestText(prompt, {
+      source: 'project-material-draft', signal, timeoutMs: 45_000, maxTokens: 4_608, disableReasoning: true,
+    });
+    return result.ok ? result.text : null;
+  };
+}
 
 async function loadMessages(request: ChatRequest, groupId: string, range: ProjectDraftRange | undefined) {
   if (!range) return readChatMessages(request, groupId, new URLSearchParams({ limit: '40' }));

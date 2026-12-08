@@ -143,7 +143,7 @@ export function runDatabaseTests(root = ROOT, changedFiles) {
   const env = { ...process.env };
   const removed = stripAgentEnvPollutants(env);
   if (removed.length) console.log(`ENV ignored for tests: ${removed.join(', ')}`);
-  const reportDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-db-ci-'));
+  const reportDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-db-ci-'));
   try {
     const files = readAllFiles(path.join(root, DESKTOP.cwd)).map(file => `${DESKTOP.cwd}/${file}`);
     for (const run of databaseTestRuns(root, files, reportDir, changedFiles)) {

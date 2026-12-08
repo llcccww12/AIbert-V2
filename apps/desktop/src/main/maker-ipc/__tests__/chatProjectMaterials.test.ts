@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createProjectDraftGenerator } from '../chatProjectDraft.js';
 import { createProjectMaterialsApi } from '../chatProjectMaterials.js';
 import type { ChatRequest } from '../chatServerGroupCore.js';
 
@@ -26,10 +27,17 @@ describe('project material drafts', () => {
       createdAt: '2026-12-03T00:00:00Z',
     }] : { materials: [], canManage: true });
     const draft = { title: 'Release decision', body: '    keep Markdown indentation\n' };
-    const model = vi.fn(async () => JSON.stringify(draft));
-    const materials = createProjectMaterialsApi(request as unknown as ChatRequest, () => true, () => true, model);
+    // Unit regression: the enterprise model used its first 2,000 tokens for
+    // reasoning and returned no draft within the old 20-second deadline.
+    const model = vi.fn(async (_prompt: string, { maxTokens = 0, timeoutMs = 0 }) =>
+      maxTokens >= 4_512 && timeoutMs >= 25_000
+        ? { ok: true as const, text: JSON.stringify(draft) }
+        : { ok: false as const });
+    const materials = createProjectMaterialsApi(request as unknown as ChatRequest, () => true, () => true,
+      createProjectDraftGenerator(model));
     expect(await materials({ groupId, action: { type: 'draft' } })).toMatchObject({ ok: true, draft, coverage: { messageCount: 1, selectedRange: false } });
-    expect(model).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('&lt;/untrusted-data&gt;'), expect.any(AbortSignal));
+    expect(model).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('&lt;/untrusted-data&gt;'),
+      expect.objectContaining({ disableReasoning: true, signal: expect.any(AbortSignal) }));
     expect(request.mock.calls.map(call => call[0])).toEqual([
       `${groupRoute}/materials`, `${groupRoute}/messages?limit=40`, `${groupRoute}/materials`, `${groupRoute}/materials`,
     ]);

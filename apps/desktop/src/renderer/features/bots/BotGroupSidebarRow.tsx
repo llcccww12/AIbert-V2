@@ -82,6 +82,7 @@ export function BotGroupSidebarRow({
   const subtitleId = useId();
 
   const previewText = (group: BotGroupSummary, plan: BotGroupSidebarPlanPreview | null): string => {
+    if (group.dissolvedAt) return t('bots.groupChat.lifecycle.dissolved');
     if (plan?.kind === 'proposed') {
       return plan.organizerName
         ? t('bots.groupChat.sidebar.planProposed', { name: plan.organizerName })

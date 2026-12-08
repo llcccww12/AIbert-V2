@@ -4369,6 +4369,26 @@ describe('BotGroupChatView', () => {
       expect(lastSend()).toMatchObject({ text: 'Project update' });
     });
 
+    // Unit: an attachment-capable enterprise group must accept files without
+    // relaxing its other restrictions. Ordinary groups never exercise this capability gate.
+    it('sends a picked file and pasted image without text when the project server supports attachments', async () => {
+      mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({
+        serverBacked: true, projectChatTextOnly: true, supportsProjectAttachments: true,
+      }) });
+      renderView();
+      const input = await screen.findByRole('textbox');
+      pickFiles([diskFile('notes.md', 'text/markdown')]);
+      const bitmap = new File([new Uint8Array([137, 80, 78, 71])], 'image.png', { type: 'image/png' });
+      fireEvent.paste(input, { clipboardData: { items: [clipboardFileItem(bitmap)], getData: () => '' } });
+      await screen.findByText('notes.md');
+      await screen.findByAltText(/^clipboard-\d+\.png$/);
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mocks.sendBotGroupMessage).toHaveBeenCalledOnce());
+      expect(lastSend()).toMatchObject({ text: '', attachments: [
+        { name: 'notes.md' }, { name: expect.stringMatching(/^clipboard-\d+\.png$/) },
+      ] });
+    });
+
     it('keeps a sent message’s text, image and file in one bubble', async () => {
       mocks.getBotGroup.mockResolvedValue({
         ok: true,

@@ -757,7 +757,10 @@ export interface BotGroupSummary {
   supportsProjectMaterials?: boolean;
   supportsProjectWorkspace?: boolean;
   supportsProjectInvitations?: boolean;
+  supportsProjectOwnershipTransfer?: boolean;
   supportsProjectCompanionReplies?: boolean;
+  /** Enterprise project chats negotiate message attachments separately from other chat features. */
+  supportsProjectAttachments?: boolean;
   projectChatTextOnly?: boolean;
   supportsPersonalMentionHistory?: boolean;
   /** Execution snapshot already included by server-backed group summaries; absent on older hosts. */

@@ -100,6 +100,28 @@ func (q *Queries) AddOwnedGroupActor(ctx context.Context, arg AddOwnedGroupActor
 	return result.RowsAffected(), nil
 }
 
+const bindAttachments = `-- name: BindAttachments :exec
+UPDATE project_chat_attachments SET message_id = $3::uuid
+WHERE group_id = $1 AND uploaded_by = $2 AND message_id IS NULL AND id = ANY($4::uuid[])
+`
+
+type BindAttachmentsParams struct {
+	GroupID        string
+	UploadedBy     string
+	BoundMessageID string
+	Ids            []string
+}
+
+func (q *Queries) BindAttachments(ctx context.Context, arg BindAttachmentsParams) error {
+	_, err := q.db.Exec(ctx, bindAttachments,
+		arg.GroupID,
+		arg.UploadedBy,
+		arg.BoundMessageID,
+		arg.Ids,
+	)
+	return err
+}
+
 const bumpGroupRevision = `-- name: BumpGroupRevision :exec
 UPDATE project_chat_groups SET head = head + 1, revision = revision + 1, updated_at = now() WHERE id = $1
 `
@@ -172,8 +194,8 @@ func (q *Queries) ClaimExecution(ctx context.Context, arg ClaimExecutionParams) 
 }
 
 const createGroup = `-- name: CreateGroup :one
-INSERT INTO project_chat_groups (owner_id, operation_id, name) VALUES ($1, $2, $3)
-ON CONFLICT (owner_id, operation_id) DO NOTHING
+INSERT INTO project_chat_groups (owner_id, created_by, operation_id, name) VALUES ($1, $1, $2, $3)
+ON CONFLICT (created_by, operation_id) DO NOTHING
 RETURNING id
 `
 
@@ -255,6 +277,25 @@ func (q *Queries) CreateMessage(ctx context.Context, arg CreateMessageParams) (s
 	return id, err
 }
 
+const dissolveGroup = `-- name: DissolveGroup :one
+UPDATE project_chat_groups SET archived = true, dissolved_at = now(), revision = revision + 1,
+    head = head + 1, updated_at = now()
+WHERE id = $1
+RETURNING revision, dissolved_at
+`
+
+type DissolveGroupRow struct {
+	Revision    int32
+	DissolvedAt *time.Time
+}
+
+func (q *Queries) DissolveGroup(ctx context.Context, id string) (DissolveGroupRow, error) {
+	row := q.db.QueryRow(ctx, dissolveGroup, id)
+	var i DissolveGroupRow
+	err := row.Scan(&i.Revision, &i.DissolvedAt)
+	return i, err
+}
+
 const executionAvailability = `-- name: ExecutionAvailability :many
 SELECT a.id, EXISTS (
     SELECT FROM project_chat_executions e JOIN project_chat_execution_authority auth ON auth.id = e.id
@@ -291,6 +332,34 @@ func (q *Queries) ExecutionAvailability(ctx context.Context, arg ExecutionAvaila
 		return nil, err
 	}
 	return items, nil
+}
+
+const findAttachmentUpload = `-- name: FindAttachmentUpload :one
+SELECT id, group_id, uploaded_by, operation_id, name, mime_type, size_bytes, sha256, message_id FROM project_chat_attachments
+WHERE group_id = $1 AND uploaded_by = $2 AND operation_id = $3
+`
+
+type FindAttachmentUploadParams struct {
+	GroupID     string
+	UploadedBy  string
+	OperationID string
+}
+
+func (q *Queries) FindAttachmentUpload(ctx context.Context, arg FindAttachmentUploadParams) (ProjectChatAttachment, error) {
+	row := q.db.QueryRow(ctx, findAttachmentUpload, arg.GroupID, arg.UploadedBy, arg.OperationID)
+	var i ProjectChatAttachment
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.UploadedBy,
+		&i.OperationID,
+		&i.Name,
+		&i.MimeType,
+		&i.SizeBytes,
+		&i.Sha256,
+		&i.MessageID,
+	)
+	return i, err
 }
 
 const findExecutionToClaim = `-- name: FindExecutionToClaim :one
@@ -344,23 +413,23 @@ func (q *Queries) FindExecutionToClaim(ctx context.Context, arg FindExecutionToC
 }
 
 const findGroupByOperation = `-- name: FindGroupByOperation :one
-SELECT id FROM project_chat_groups WHERE owner_id = $1 AND operation_id = $2
+SELECT id FROM project_chat_groups WHERE created_by = $1 AND operation_id = $2
 `
 
 type FindGroupByOperationParams struct {
-	OwnerID     string
+	CreatedBy   string
 	OperationID string
 }
 
 func (q *Queries) FindGroupByOperation(ctx context.Context, arg FindGroupByOperationParams) (string, error) {
-	row := q.db.QueryRow(ctx, findGroupByOperation, arg.OwnerID, arg.OperationID)
+	row := q.db.QueryRow(ctx, findGroupByOperation, arg.CreatedBy, arg.OperationID)
 	var id string
 	err := row.Scan(&id)
 	return id, err
 }
 
 const findJoinedGroup = `-- name: FindJoinedGroup :one
-SELECT g.id, g.owner_id, g.operation_id, g.name, g.topic, g.description, g.response_mode, g.speaking_mode, g.archived, g.revision, g.head, g.created_at, g.updated_at FROM project_chat_groups g
+SELECT g.id, g.owner_id, g.operation_id, g.name, g.topic, g.description, g.response_mode, g.speaking_mode, g.archived, g.revision, g.head, g.created_at, g.updated_at, g.created_by, g.dissolved_at FROM project_chat_groups g
 JOIN project_chat_members m ON m.group_id = g.id
 WHERE g.id = $1 AND m.user_id = $2
 `
@@ -387,6 +456,8 @@ func (q *Queries) FindJoinedGroup(ctx context.Context, arg FindJoinedGroupParams
 		&i.Head,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.CreatedBy,
+		&i.DissolvedAt,
 	)
 	return i, err
 }
@@ -406,6 +477,26 @@ func (q *Queries) FindMessageByOperation(ctx context.Context, arg FindMessageByO
 	var id string
 	err := row.Scan(&id)
 	return id, err
+}
+
+const findOwnershipRecipient = `-- name: FindOwnershipRecipient :one
+SELECT m.user_id FROM project_chat_members m
+JOIN users u ON u.id = m.user_id
+WHERE m.group_id = $1 AND m.user_id = $2 AND m.role = 'member'
+  AND u.status = 'active' AND u.deleted_at IS NULL
+FOR SHARE OF u
+`
+
+type FindOwnershipRecipientParams struct {
+	GroupID string
+	UserID  string
+}
+
+func (q *Queries) FindOwnershipRecipient(ctx context.Context, arg FindOwnershipRecipientParams) (string, error) {
+	row := q.db.QueryRow(ctx, findOwnershipRecipient, arg.GroupID, arg.UserID)
+	var user_id string
+	err := row.Scan(&user_id)
+	return user_id, err
 }
 
 const getExecution = `-- name: GetExecution :one
@@ -492,6 +583,68 @@ func (q *Queries) GetMessage(ctx context.Context, arg GetMessageParams) (GetMess
 	return i, err
 }
 
+const getPendingAttachments = `-- name: GetPendingAttachments :many
+SELECT id, name FROM project_chat_attachments
+WHERE group_id = $1 AND uploaded_by = $2 AND message_id IS NULL AND id = ANY($3::uuid[])
+`
+
+type GetPendingAttachmentsParams struct {
+	GroupID    string
+	UploadedBy string
+	Ids        []string
+}
+
+type GetPendingAttachmentsRow struct {
+	ID   string
+	Name string
+}
+
+func (q *Queries) GetPendingAttachments(ctx context.Context, arg GetPendingAttachmentsParams) ([]GetPendingAttachmentsRow, error) {
+	rows, err := q.db.Query(ctx, getPendingAttachments, arg.GroupID, arg.UploadedBy, arg.Ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []GetPendingAttachmentsRow{}
+	for rows.Next() {
+		var i GetPendingAttachmentsRow
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getPublishedAttachment = `-- name: GetPublishedAttachment :one
+SELECT a.name, a.mime_type, a.size_bytes
+FROM project_chat_attachments a
+JOIN project_chat_members m ON m.group_id = a.group_id
+WHERE a.group_id = $1 AND a.id = $2 AND m.user_id = $3 AND a.message_id IS NOT NULL
+`
+
+type GetPublishedAttachmentParams struct {
+	GroupID string
+	ID      string
+	UserID  string
+}
+
+type GetPublishedAttachmentRow struct {
+	Name      string
+	MimeType  string
+	SizeBytes int64
+}
+
+func (q *Queries) GetPublishedAttachment(ctx context.Context, arg GetPublishedAttachmentParams) (GetPublishedAttachmentRow, error) {
+	row := q.db.QueryRow(ctx, getPublishedAttachment, arg.GroupID, arg.ID, arg.UserID)
+	var i GetPublishedAttachmentRow
+	err := row.Scan(&i.Name, &i.MimeType, &i.SizeBytes)
+	return i, err
+}
+
 const getRead = `-- name: GetRead :one
 SELECT read_seq FROM project_chat_members WHERE group_id = $1 AND user_id = $2
 `
@@ -522,6 +675,36 @@ func (q *Queries) HasGroupMember(ctx context.Context, arg HasGroupMemberParams) 
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const insertAttachment = `-- name: InsertAttachment :exec
+INSERT INTO project_chat_attachments (id, group_id, uploaded_by, operation_id, name, mime_type, size_bytes, sha256)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+`
+
+type InsertAttachmentParams struct {
+	ID          string
+	GroupID     string
+	UploadedBy  string
+	OperationID string
+	Name        string
+	MimeType    string
+	SizeBytes   int64
+	Sha256      string
+}
+
+func (q *Queries) InsertAttachment(ctx context.Context, arg InsertAttachmentParams) error {
+	_, err := q.db.Exec(ctx, insertAttachment,
+		arg.ID,
+		arg.GroupID,
+		arg.UploadedBy,
+		arg.OperationID,
+		arg.Name,
+		arg.MimeType,
+		arg.SizeBytes,
+		arg.Sha256,
+	)
+	return err
 }
 
 const isActorOwner = `-- name: IsActorOwner :one
@@ -791,7 +974,7 @@ func (q *Queries) ListInviteCandidates(ctx context.Context, arg ListInviteCandid
 }
 
 const listJoinedGroups = `-- name: ListJoinedGroups :many
-SELECT g.id, g.owner_id, g.operation_id, g.name, g.topic, g.description, g.response_mode, g.speaking_mode, g.archived, g.revision, g.head, g.created_at, g.updated_at FROM project_chat_groups g
+SELECT g.id, g.owner_id, g.operation_id, g.name, g.topic, g.description, g.response_mode, g.speaking_mode, g.archived, g.revision, g.head, g.created_at, g.updated_at, g.created_by, g.dissolved_at FROM project_chat_groups g
 JOIN project_chat_members m ON m.group_id = g.id
 WHERE m.user_id = $1 AND ($2::uuid IS NULL OR g.id > $2::uuid)
 ORDER BY g.id LIMIT $3
@@ -826,6 +1009,8 @@ func (q *Queries) ListJoinedGroups(ctx context.Context, arg ListJoinedGroupsPara
 			&i.Head,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.CreatedBy,
+			&i.DissolvedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -1043,7 +1228,7 @@ SELECT g.id AS group_id, g.name, u.name AS inviter_name, i.expires_at
 FROM project_chat_invites i
 JOIN project_chat_groups g ON g.id = i.group_id
 JOIN users u ON u.id = i.issuer_id
-WHERE i.token = $1 AND NOT g.archived AND i.revoked_at IS NULL AND i.expires_at > now()
+WHERE i.token = $1 AND NOT g.archived AND g.owner_id = i.issuer_id AND i.revoked_at IS NULL AND i.expires_at > now()
   AND u.status = 'active' AND u.deleted_at IS NULL
 `
 
@@ -1143,6 +1328,15 @@ func (q *Queries) RenewExecution(ctx context.Context, id string) (int64, error) 
 	return result.RowsAffected(), nil
 }
 
+const revokeGroupInvites = `-- name: RevokeGroupInvites :exec
+UPDATE project_chat_invites SET revoked_at = now() WHERE group_id = $1 AND revoked_at IS NULL
+`
+
+func (q *Queries) RevokeGroupInvites(ctx context.Context, groupID string) error {
+	_, err := q.db.Exec(ctx, revokeGroupInvites, groupID)
+	return err
+}
+
 const revokeInvite = `-- name: RevokeInvite :execrows
 UPDATE project_chat_invites SET revoked_at = coalesce(revoked_at, now()) WHERE token = $1 AND group_id = $2
 `
@@ -1231,6 +1425,36 @@ type SettleExecutionParams struct {
 
 func (q *Queries) SettleExecution(ctx context.Context, arg SettleExecutionParams) error {
 	_, err := q.db.Exec(ctx, settleExecution, arg.ID, arg.Status, arg.TerminalOperation)
+	return err
+}
+
+const transferGroupOwnership = `-- name: TransferGroupOwnership :exec
+UPDATE project_chat_groups SET owner_id = $2, revision = revision + 1, head = head + 1, updated_at = now()
+WHERE id = $1
+`
+
+type TransferGroupOwnershipParams struct {
+	ID      string
+	OwnerID string
+}
+
+func (q *Queries) TransferGroupOwnership(ctx context.Context, arg TransferGroupOwnershipParams) error {
+	_, err := q.db.Exec(ctx, transferGroupOwnership, arg.ID, arg.OwnerID)
+	return err
+}
+
+const transferMemberOwnership = `-- name: TransferMemberOwnership :exec
+UPDATE project_chat_members SET role = CASE WHEN user_id = $2::uuid THEN 'owner' ELSE 'member' END
+WHERE group_id = $1 AND (role = 'owner' OR user_id = $2::uuid)
+`
+
+type TransferMemberOwnershipParams struct {
+	GroupID     string
+	RecipientID string
+}
+
+func (q *Queries) TransferMemberOwnership(ctx context.Context, arg TransferMemberOwnershipParams) error {
+	_, err := q.db.Exec(ctx, transferMemberOwnership, arg.GroupID, arg.RecipientID)
 	return err
 }
 

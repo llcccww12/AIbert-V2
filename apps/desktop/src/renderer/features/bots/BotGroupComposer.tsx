@@ -206,6 +206,7 @@ export function BotGroupComposer({
   allowMentionAll = true,
   allowMentionAllBots = false,
   textOnly = false,
+  allowAttachments = !textOnly,
   projectCompanionReplies = false,
   attachments: attachmentState = NO_ATTACHMENTS,
   attachmentScope = '',
@@ -240,6 +241,7 @@ export function BotGroupComposer({
   allowMentionAll?: boolean;
   allowMentionAllBots?: boolean;
   textOnly?: boolean;
+  allowAttachments?: boolean;
   projectCompanionReplies?: boolean;
   attachments?: BotGroupComposerAttachments;
   /** Scope for writing annotated images before send (see botGroupAttachmentScope). */
@@ -540,13 +542,13 @@ export function BotGroupComposer({
             quoteRef.current = entry.quote;
             onQuoteChangeRef.current?.(entry.quote);
           }
-          if (!textOnly && entry.files.length > 0) attachmentsRef.current = restoreAttachmentsRef.current(entry.files);
+          if (allowAttachments && entry.files.length > 0) attachmentsRef.current = restoreAttachmentsRef.current(entry.files);
           persistDraft(entry.draft, [...entry.tracked]);
           return true;
         },
         notifyFailed: (errorKey) => toast.error(tRef.current(errorKey)),
       }),
-    [groupId, thread, textOnly, ownsVoiceDraft, restoreDraftText],
+    [groupId, thread, textOnly, allowAttachments, ownsVoiceDraft, restoreDraftText],
   );
 
   const send = async () => {
@@ -647,7 +649,7 @@ export function BotGroupComposer({
   /** Files copied in a file manager attach by path; a screenshot or copied image attaches as an image. */
   const handlePaste = (event: ClipboardEvent<HTMLElement>) => {
     if (disabled || sendingRef.current) return;
-    const items = textOnly ? undefined : event.clipboardData?.items;
+    const items = allowAttachments ? event.clipboardData?.items : undefined;
 
     const filesWithPath: File[] = [];
     let handled = false;
@@ -887,7 +889,7 @@ export function BotGroupComposer({
           />}
           <div className={BOT_GROUP_COMPOSER_FOOTER}>
             <div className={BOT_GROUP_COMPOSER_FOOTER_START}>
-              {!textOnly && <><input
+              {allowAttachments && <><input
                 ref={fileInputRef}
                 type="file"
                 multiple

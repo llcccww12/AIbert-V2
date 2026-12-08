@@ -26,7 +26,13 @@ const chatEndpoint = vi.hoisted(() => vi.fn(() => 'https://chat.cindy.app'));
 vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: chatEndpoint }));
 const replyFiles = vi.hoisted(() => ({ prepare: vi.fn(async (text: string, _sessionId?: string, _assertCurrent?: () => void, _fallbackId?: string | null, _omitOutsideWorkingDir?: boolean): Promise<{ text: string; attachments: unknown[]; omittedFiles?: number }> => ({ text, attachments: [] })) }));
 vi.mock('../chatServerReplyFiles.js', () => ({ prepareChatReplyFiles: replyFiles.prepare }));
-vi.mock('../chatServerMedia.js', () => ({ createChatMedia: () => ({ upload: fixture.upload, download: fixture.download }) }));
+const mediaOptions = vi.hoisted(() => ({ projectTransfer: undefined as NonNullable<Parameters<typeof import('../chatServerMedia.js').createChatMedia>[4]>['projectTransfer'] }));
+vi.mock('../chatServerMedia.js', () => ({
+  createChatMedia: (...args: Parameters<typeof import('../chatServerMedia.js').createChatMedia>) => {
+    mediaOptions.projectTransfer = args[4]?.projectTransfer;
+    return { upload: fixture.upload, download: fixture.download };
+  },
+}));
 const replyImages = vi.hoisted(() => vi.fn<typeof import('../chatServerReplyImages.js').prepareChatReplyImages>(async text => ({ text, attachments: [] })));
 vi.mock('../../local-media/taskImageDelivery.js', () => ({ materializeTaskImageTextResult: vi.fn() }));
 vi.mock('../../device-link/remoteMediaPersistentCache.js', () => ({ captureRemoteMediaCacheValidity: () => () => {}, remoteMediaCacheGeneration: () => 0 }));
@@ -1855,6 +1861,85 @@ describe('Chat Server result delivery and refresh', () => {
     expect(fixture.handle).toHaveBeenCalledWith(`/conversations/${roomId}/executions/${execution.id}`, 'POST', expect.objectContaining({
       action: 'complete', epoch: 1, content: expect.arrayContaining([{ type: 'text', text: terminal.resultText }]),
     }));
+  });
+
+  // Unit: the private server used to refuse any send with attachments. The signed
+  // public-server fixtures cannot verify the negotiated upload and enterprise token.
+  it('sends an attachment-only message through the authenticated enterprise media route', async () => {
+    service.dispose();
+    fixture.packaged = true;
+    vi.stubEnv('XDT_ISOLATED', '0');
+    privateChat.origin = 'http://aibert.localhost:15183';
+    privateChat.authorizationOrigin = privateChat.origin;
+    onTestFinished(() => { privateChat.origin = ''; privateChat.authorizationOrigin = ''; });
+    const mediaId = '80000000-0000-4000-8000-000000000001';
+    const messageId = '90000000-0000-4000-8000-000000000001';
+    const name = '截图.png';
+    const content = [{ type: 'media', mediaId, caption: name }];
+    const bytes = Buffer.from('picture bytes');
+    const file = { id: 'image', name, mimeType: 'image/png', size: bytes.length, category: 'image' as const, url: null, path: null };
+    deps.prepareAttachments = vi.fn(async () => ({ ok: true as const, attachments: [file], commit: vi.fn(), discard: vi.fn() }));
+    fixture.handle.mockImplementation((route, method) => {
+      if (route === '/me') return { body: { actor: { id: selfId, kind: 'human', name: 'Owner' }, capabilities: {
+        independentReplies: 1, projectAttachments: 1,
+      } } };
+      if (route.endsWith('/messages') && method === 'POST') return { body: { id: messageId } };
+      return response(route);
+    });
+    videoPut.mockResolvedValueOnce(Response.json({ id: mediaId }));
+    fixture.upload.mockImplementationOnce(async (id, _source, _files, actor) => {
+      const saved = await mediaOptions.projectTransfer!.upload(id, 'media:test-operation', { name, type: file.mimeType, size: file.size }, bytes, actor);
+      return [{ type: 'media', mediaId: saved, caption: name }];
+    });
+    service = withChatServer({
+      getGroup: vi.fn(async () => ({ ok: false, errorCode: 'NOT_FOUND', message: '' })),
+      dispose: vi.fn(),
+    } as unknown as BotGroupChatService, deps);
+    expect(await service.getGroup(roomId)).toMatchObject({ ok: true, group: { projectChatTextOnly: true, supportsProjectAttachments: true } });
+    const sent = await service.sendMessage({ groupId: roomId, clientId: 'project-file-send', text: '', mentions: { all: false, botIds: [] }, attachments: [file] });
+    expect(sent).toMatchObject({ ok: true, messageId });
+    expect(videoPut).toHaveBeenCalledExactlyOnceWith(`${privateChat.origin}/api/v1/project-chat/v1/conversations/${roomId}/media`, expect.objectContaining({
+      method: 'POST', redirect: 'error', body: new Uint8Array(bytes),
+      headers: expect.objectContaining({ Authorization: `Bearer ${privateChat.accessToken}`, 'X-Project-Filename': encodeURIComponent(name) }),
+    }));
+    expect(fixture.handle).toHaveBeenCalledWith(`/conversations/${roomId}/messages`, 'POST', expect.objectContaining({ content }));
+  });
+
+  // Unit: a private server must explicitly enable transfer. A supported write
+  // sends the fresh room revision on the existing route to fence stale requests.
+  it.each([false, true])('negotiates enterprise group ownership transfer (supported=%s)', async supported => {
+    service.dispose();
+    fixture.packaged = true;
+    vi.stubEnv('XDT_ISOLATED', '0');
+    privateChat.origin = 'http://aibert.localhost:15183';
+    privateChat.authorizationOrigin = privateChat.origin;
+    onTestFinished(() => { privateChat.origin = ''; privateChat.authorizationOrigin = ''; });
+    const colleague = '30000000-0000-4000-8000-000000000002';
+    fixture.handle.mockImplementation(route => {
+      if (route === '/me') return { body: { actor: { id: selfId, kind: 'human', name: 'Owner' }, capabilities: {
+        independentReplies: 1, ...(supported ? { projectOwnershipTransfer: 1 } : {}),
+      } } };
+      if (route.endsWith('/snapshot')) return { body: { room: { ...room(roomId), revision: 7 }, messages: [], cursor: '1',
+        members: [
+          { id: selfId, kind: 'human', name: 'Owner', state: 'joined', role: 'owner', ownerActorId: selfId },
+          { id: colleague, kind: 'human', name: 'Colleague', state: 'joined', role: 'member', ownerActorId: colleague },
+        ],
+      } };
+      return response(route);
+    });
+    service = withChatServer({
+      getGroup: vi.fn(async () => ({ ok: false, errorCode: 'NOT_FOUND', message: '' })),
+      dispose: vi.fn(),
+    } as unknown as BotGroupChatService, deps);
+    const result = await service.chatServer!.manage({ groupId: roomId, action: { type: 'transfer', actorId: colleague } });
+    const transferRoute = `/conversations/${roomId}/transfer`;
+    if (supported) {
+      expect(result.ok).toBe(true);
+      expect(fixture.handle).toHaveBeenCalledWith(transferRoute, 'POST', expect.objectContaining({ actorId: colleague, expectedRevision: 7 }));
+    } else {
+      expect(result).toMatchObject({ ok: false, errorCode: 'LIFECYCLE_UNAVAILABLE' });
+      expect(fixture.handle.mock.calls.some(([route]) => route === transferRoute)).toBe(false);
+    }
   });
 
   it('records the execution trace through the production Chat Server entry', async () => {

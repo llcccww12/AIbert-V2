@@ -737,6 +737,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
 
   const group = state.kind === 'ready' ? state.group : null;
   const textOnly = group?.projectChatTextOnly === true;
+  const allowAttachments = !textOnly || group?.supportsProjectAttachments === true;
   // Until the timeline arrives, the header comes from the group's sidebar row (same account).
   const listed = useBotGroupSummary(state.kind === 'loading' || state.kind === 'error' ? groupId : null);
   const headerGroup = group ?? listed;
@@ -1684,7 +1685,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
     <BotGroupChatMain
       className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-[var(--surface)]"
       onDragEnter={(event) => {
-        if (textOnly || !isAttachmentDrag(event)) return;
+        if (!allowAttachments || !isAttachmentDrag(event)) return;
         event.preventDefault();
         dragCounterRef.current += 1;
         if (dragCounterRef.current === 1) setDragOver(true);
@@ -1692,7 +1693,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
       onDragOver={(event) => {
         if (!isAttachmentDrag(event)) return;
         event.preventDefault();
-        event.dataTransfer.dropEffect = textOnly ? 'none' : 'copy';
+        event.dataTransfer.dropEffect = allowAttachments ? 'copy' : 'none';
       }}
       onDragLeave={(event) => {
         if (!isAttachmentDrag(event)) return;
@@ -1704,7 +1705,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         if (!isAttachmentDrag(event)) return;
         event.preventDefault();
         resetDrag();
-        if (!textOnly) dropAttachments(event);
+        if (allowAttachments) dropAttachments(event);
       }}
     >
       <div
@@ -1918,7 +1919,8 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
             divisionSteps={!textOnly && !!group.singleSpeaker}
             textOnly={textOnly}
             projectCompanionReplies={group.supportsProjectCompanionReplies}
-            attachments={textOnly ? undefined : attachmentState}
+            allowAttachments={allowAttachments}
+            attachments={allowAttachments ? attachmentState : undefined}
             attachmentScope={attachmentScope}
             dragOver={dragOver}
             quote={quoteDraft ? { view: quoteDraft, display: resolveBotGroupQuote(quoteDraft, quoteSources) } : null}

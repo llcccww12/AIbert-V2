@@ -330,7 +330,7 @@ import {
 import {
   prepare as binaryPrepare,
 } from './agent-binaries';
-import { fetchManifest, getCachedManifest } from './manifestService.js';
+import { configureAibertAppUpdateServer, fetchManifest, getCachedManifest } from './manifestService.js';
 import { RendererBootGuard } from './renderer-boot-guard';
 import yaml from 'js-yaml';
 import matter from 'gray-matter';
@@ -7249,6 +7249,7 @@ const registerIpcHandlers = () => {
   if (canUseAlbertLogin()) {
     authManager.configureAlbertWorkspaceAdmission(isAlbertWorkspaceAuthorized);
     configurePrivatePluginMarket(() => hasAlbertAuthorization() ? getAlbertServerUrl() ?? '' : '');
+    configureAibertAppUpdateServer(() => isAlbertWorkspaceAuthorized() ? getAlbertServerUrl() : null);
   }
   let reconcileAlbertTelemetry: ((restart?: boolean) => void) | undefined;
   app.once('will-quit', () => companyReporting?.dispose());
@@ -7490,10 +7491,12 @@ const registerIpcHandlers = () => {
         const matches = existing?.name === model.config.name && prior?.baseUrl === runtime.baseUrl &&
           prior?.wireProtocol === runtime.wireProtocol &&
           JSON.stringify(prior.models.map(row => [
-            row.id, row.name, row.piApi, row.route?.baseUrl, row.route?.wireProtocol, row.contextWindow, row.maxOutputTokens, row.supportsImageInput,
+            row.id, row.name, row.upstreamModelId, row.icon, row.piApi,
+            row.route?.baseUrl, row.route?.wireProtocol, row.contextWindow, row.maxOutputTokens, row.supportsImageInput,
             row.reasoning === true, row.reasoningEfforts, row.thinkingToggle === true,
           ])) === JSON.stringify(runtime.models.map(row => [
-            row.id, row.name, row.piApi, row.route?.baseUrl, row.route?.wireProtocol, row.contextWindow, row.maxOutputTokens, row.supportsImageInput,
+            row.id, row.name, row.upstreamModelId, row.icon, row.piApi,
+            row.route?.baseUrl, row.route?.wireProtocol, row.contextWindow, row.maxOutputTokens, row.supportsImageInput,
             row.reasoning === true, row.reasoningEfforts, row.thinkingToggle === true,
           ]));
         if (!matches || model.keys.pi) {
@@ -11285,16 +11288,18 @@ app.on('ready', async () => {
       // An Agent-approved update restarted the app: write its outcome back to the task.
       void deliverPendingAgentAppUpdateResult();
       if (dbClientTakeover.mode === 'unchanged') {
-        // 副窗口会再次走 localDb.ensureReady；同 owner 的 lifecycle client 已由首个
-        // onReady 完整启动，因此这里只保留 DB 连接交接，不重复执行账号级启动维护。
-        // worker takeover 会让 ensureReady 为本次副窗口重新打开 main DB，交接完成后立即
-        // 释放该短暂连接，避免它长期占用文件句柄和 optimize 定时器。
+        // A worker may already own the DB when ensureReady reopens the main connection.
         if (dbClientTakeover.shouldReleaseMainDb && process.env.XDT_DB_INPROC !== 'true') {
           localDbCloseDb({ preserveSchemaMigrationLease: true });
           dbClientLog.info('[DbClient] duplicate owner ensure released reopened main db', {
             userId,
           });
         }
+      }
+      // Enterprise model sync can open the owner DB before the renderer's first
+      // ensure-ready call. Only a registered provider start proves the account
+      // startup hooks already ran.
+      if (dbClientTakeover.mode === 'unchanged' && accountProviderReadinessArm.isArmedFor(userId)) {
         // Same-owner generation bump also lands here. Ensure adopts a settled
         // discovery task, starts one if it never launched (pending start was
         // held across a Ghost boundary), and starts consumers if the original

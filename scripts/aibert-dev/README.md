@@ -93,7 +93,7 @@ pnpm --filter desktop release:package -- --platform win32 --region global
 小组件需要完整 Xcode 提供 App Intents 和资源编译工具。只有 Command Line Tools 的本机，可在打包时设置
 `CINDY_DESKTOP_WIDGETS=0`，生成不含小组件的本地联调包。
 
-无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包通过构建时的 `AIBERT_UPDATE_BASE_URL` 使用自己的 HTTPS 更新源，更新清单和 `aibert-*-hotfix.zip` 应放在该地址下。更新源未配置的安装包需要手动替换一次才能启用应用内更新。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/desktop-updater.md)。
+无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包在企业账号登录后，从当前服务器的 HTTPS 地址 `/api/public/v1/desktop-releases` 获取更新清单、热更新包和更新说明。隔离联调包还可使用构建时配置的回环发布源。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/desktop-updater.md)。
 
 本地更新源为 `http://127.0.0.1:15183/api/public/v1/desktop-releases`。本机 macOS 联调包使用 `dev` 构建区域及非零版本号，设置 `VITE_ALBERT_BRAND=1`、`AIBERT_DESKTOP_ISOLATED_RELEASE=1`。隔离包首次启动时显示登录页，在浏览器选择服务器并完成授权后进入工作台。验证更新时，将 `AIBERT_UPDATE_BASE_URL` 指向这个回环更新源。源码开发版 `0.0.0` 点击火苗会打开最新已发布版本的更新说明，尚未发布时提示「暂无更新公告」。安装验收使用有版本的隔离包。
 
@@ -119,7 +119,9 @@ node scripts/aibert-dev/publish-desktop-release.mjs <build-info.json> [更新说
 
 ### Agent 运行时和插件市场
 
-隔离包在同一发布地址的 `runtimes/` 下读取 Claude Code、Codex 和 Pi 的清单。「关于」页使用桌面端现有的校验与安装流程。运行时版本取各 Agent 的 `tools/*/latest.json`，Codex 使用 `codex-package` 的完整制品。发布时沿用上游校验记录，并在所有制品就绪后替换清单。旧制品仍保留，Pi 的恢复操作优先选择上一版已发布制品。
+隔离包在发布地址的 `runtimes/` 下读取 Claude Code、Codex 和 Pi 的清单。
+企业账号登录后，「关于」页和 Pi 管理命令的内核更新跟随当前登录服务器的
+`/api/public/v1/desktop-releases/runtimes/`。「关于」页使用桌面端现有的校验与安装流程。运行时版本取各 Agent 的 `tools/*/latest.json`，Codex 使用 `codex-package` 的完整制品。发布时沿用上游校验记录，并在所有制品就绪后替换清单。旧制品仍保留，Pi 的恢复操作优先选择上一版已发布制品。
 
 ```bash
 node scripts/aibert-dev/publish-agent-runtimes.mjs darwin-arm64

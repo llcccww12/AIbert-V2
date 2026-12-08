@@ -89,6 +89,9 @@ import type {
 import { isLocalRuntimeBetaProviderId, isManagedSidecarProviderId, MANAGED_OLLAMA_PROVIDER_ID } from '../../../shared/localModelRuntime';
 import { MANAGED_LLAMACPP_PROVIDER_ID, supportsLlamaCppMillionContext, llamaCppMaxContextSize } from '../../../shared/llamaCpp';
 import { modelBrand } from './modelManagementPresentation';
+import { isProviderLogoKind } from '@aibert/model-providers/branding';
+import { ProviderLogoMark } from '@/components/icons/ProviderLogoMark';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../shared/albertServerUrl';
 import { ModelPriceOverrideDialog } from './ModelPriceOverrideDialog';
 import { subscriptionPlanModelDetails } from './subscriptionPlanModelDetails';
 import type { UnionModelRow } from './UnifiedModelList';
@@ -667,6 +670,11 @@ export function ModelAdvancedDrawer({
     );
   };
 
+  const enterprise = provider.id === ALBERT_SERVER_MODEL_PROVIDER_ID;
+  const displayModelId = enterprise ? primaryModel.userModelConfig?.upstreamModelId : primaryModel.id;
+  const brand = modelBrand({ id: displayModelId ?? primaryModel.name });
+  const modelLogo = enterprise && isProviderLogoKind(primaryModel.icon) ? primaryModel.icon : undefined;
+
   return (
     <>
       <Dialog.Root open={open} onOpenChange={(next) => {
@@ -676,6 +684,7 @@ export function ModelAdvancedDrawer({
         <Dialog.Portal>
           <ModelAdvancedContent
             title={localizedModelName(primaryModel.name, t)}
+            titleIcon={modelLogo && <ProviderLogoMark providerId={provider.id} logoKind={modelLogo} size={18} />}
             providerName={providerDisplayName(provider, t)}
             onEscapeKeyDown={(event) => {
               if (event.target instanceof HTMLElement && event.target.closest('[data-model-price-editor]')) {
@@ -1213,12 +1222,14 @@ export function ModelAdvancedDrawer({
                     {description && (
                       <p className="mb-2 text-12 leading-relaxed text-[var(--text-secondary)]">{description}</p>
                     )}
-                    <Row label={t('settings.providers.models.advanced.modelId')}>
-                      <code className="select-text break-all text-12">{primaryModel.id}</code>
-                    </Row>
-                    {modelBrand(primaryModel) && (
+                    {displayModelId && (
+                      <Row label={t('settings.providers.models.advanced.modelId')}>
+                        <code className="select-text break-all text-12">{displayModelId}</code>
+                      </Row>
+                    )}
+                    {brand && (
                       <Row label={t('settings.providers.models.management.brand')} muted>
-                        {localizedBrandName(modelBrand(primaryModel)!, t)}
+                        {localizedBrandName(brand, t)}
                       </Row>
                     )}
                     {!planDetails && primaryModel.status && primaryModel.status !== 'active' && (

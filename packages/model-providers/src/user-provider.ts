@@ -318,6 +318,7 @@ function toCatalogModel(
   const model: CatalogModel = {
     userModelConfig: { ...m },
     id: m.id,
+    ...(m.icon ? { icon: m.icon } : {}),
     discoveredMetadata,
     ...(m.discoveredSource ? { discoveredSource: m.discoveredSource } : {}),
     ...(m.opaqueModelId ? { opaqueModelId: true as const } : {}),

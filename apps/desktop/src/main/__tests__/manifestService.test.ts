@@ -272,6 +272,33 @@ describe('AIbert application update source', () => {
       runningTranslated.mockReturnValue(false);
     }
   });
+
+  // Unit: exercise the real manifest lookup after sign-in, switch and logout.
+  // Existing fixed-feed tests cannot detect retention of the first server.
+  it('follows the active enterprise origin and drops a response after a server switch', async () => {
+    const service = await import('../manifestService');
+    let origin: string | null = 'https://first.aibert.test:5173';
+    service.configureAibertAppUpdateServer(() => origin);
+    try {
+      mockManifestResponse(RELEASE_MANIFEST, () => { origin = 'https://second.aibert.test'; });
+      await expect(service.fetchAppUpdateManifest()).resolves.toBeNull();
+      expect(netRequest.mock.calls[0][0]).toMatchObject({ url: expect.stringContaining(
+        'https://first.aibert.test:5173/api/public/v1/desktop-releases/manifest-win32-x64.json?',
+      ), redirect: 'error' });
+      mockManifestResponse(RELEASE_MANIFEST);
+      await expect(service.fetchAppUpdateManifest()).resolves.toMatchObject({ app: { version: '0.0.65' } });
+      expect(netRequest.mock.calls[1][0]).toMatchObject({ url: expect.stringContaining(
+        'https://second.aibert.test/api/public/v1/desktop-releases/manifest-win32-x64.json?',
+      ) });
+      for (const unavailable of [null, 'http://192.168.1.20:5173']) {
+        origin = unavailable;
+        await expect(service.fetchAppUpdateManifest()).resolves.toBeNull();
+      }
+      expect(netRequest).toHaveBeenCalledTimes(2);
+    } finally {
+      service.configureAibertAppUpdateServer(undefined);
+    }
+  });
 });
 
 describe('probeBetaManifest', () => {

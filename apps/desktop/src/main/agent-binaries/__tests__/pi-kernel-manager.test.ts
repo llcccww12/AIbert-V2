@@ -3,12 +3,23 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { PiKernelManager, parseOfficialPiRelease, type PiKernelManagerDeps } from '../pi-kernel-manager.js';
+import { net } from 'electron';
+import { createPiKernelManager, PiKernelManager, parseOfficialPiRelease, type PiKernelManagerDeps } from '../pi-kernel-manager.js';
 import { atomicWriteFileSync } from '../../utils/atomicWriteFile.js';
 import { initialDownloadProgress } from '../../../shared/downloadProgress';
 
 vi.mock('electron', () => ({ net: { fetch: vi.fn() } }));
-vi.mock('../../manifestService.js', () => ({ getAgentRuntimeBaseUrl: () => 'https://hotfix.cindy.app/cindy', getPlatformKey: () => 'darwin-arm64' }));
+const appUpdateBase = vi.hoisted(() => vi.fn<() => string | null>());
+vi.mock('@aibert/maker-shared/brand-identity', () => {
+  const identity = {};
+  return { BRAND_IDENTITY: identity, AIBERT_BRAND_IDENTITY: identity };
+});
+vi.mock('../../manifestService.js', () => ({
+  getAgentRuntimeBaseUrl: () => 'http://127.0.0.1:15183/api/public/v1/desktop-releases/runtimes',
+  getAppUpdateBaseUrl: appUpdateBase,
+  getPlatformKey: () => 'darwin-arm64',
+  isIsolatedAgentRuntimeUpdate: () => true,
+}));
 const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => fs.rm(root, { recursive: true, force: true }))); });
 const executable = process.platform === 'win32' ? 'pi.exe' : 'pi';
@@ -34,6 +45,39 @@ async function fixture(startWithoutCurrent = false) {
 }
 
 describe('Pi version selection', () => {
+  it('checks Pi at the active enterprise feed and keeps the pre-sign-in feed as the local default', async () => {
+    const { root } = await fixture();
+    const current = createPiKernelManager(root, () => undefined, vi.fn());
+    const fetch = vi.mocked(net.fetch);
+    fetch.mockImplementation(async () => new Response(JSON.stringify({
+      pi: { version: '1.5.2', file: 'darwin-arm64/pi.tar.gz', sha256: 'a'.repeat(64), size: 321 },
+    })));
+    try {
+      for (const base of [
+        'https://example.test:5173/api/public/v1/desktop-releases',
+        'https://second.example.test/api/public/v1/desktop-releases',
+        'http://127.0.0.1:15183/api/public/v1/desktop-releases',
+      ]) {
+        appUpdateBase.mockReturnValue(base);
+        fetch.mockClear();
+        await expect(current.check()).resolves.toMatchObject({
+          official: { release: { version: '1.5.2' }, error: false },
+          upstream: { release: { version: '1.5.2' }, error: false },
+        });
+        expect(fetch.mock.calls.map(([url]) => new URL(String(url)).origin)).toEqual([
+          new URL(base).origin, new URL(base).origin,
+        ]);
+        expect(fetch).toHaveBeenLastCalledWith(
+          expect.stringContaining(`${base}/runtimes/manifest-darwin-arm64.json?t=`),
+          expect.objectContaining({ redirect: 'error' }),
+        );
+      }
+    } finally {
+      fetch.mockReset();
+      appUpdateBase.mockReset();
+    }
+  });
+
   it('reads real versions, isolates upgrades, and retains an explicit downgrade across restart', async () => {
     const { root, legacy, deps, manager } = await fixture();
     expect(await manager.check()).toMatchObject({ currentVersion: '0.85.1', official: { release: { version: '0.84.4' }, error: false }, upstream: { release: { version: '0.87.1' }, error: false } });

@@ -10,6 +10,7 @@ export function ModelAdvancedContent({
   onCloseAutoFocus,
   onEscapeKeyDown,
   title,
+  titleIcon,
   providerName,
   titleExtra,
   children,
@@ -17,6 +18,7 @@ export function ModelAdvancedContent({
   onCloseAutoFocus?: ComponentProps<typeof Dialog.Content>['onCloseAutoFocus'];
   onEscapeKeyDown?: ComponentProps<typeof Dialog.Content>['onEscapeKeyDown'];
   title: string;
+  titleIcon?: ReactNode;
   providerName: string;
   titleExtra?: ReactNode;
   children: ReactNode;
@@ -40,6 +42,7 @@ export function ModelAdvancedContent({
         }}
       >
         <header className="flex shrink-0 items-start gap-3 border-b border-[var(--settings-theme-card-border)] px-5 pb-3 pt-4">
+          {titleIcon && <span className="mt-0.5 shrink-0 text-[var(--text-secondary)]">{titleIcon}</span>}
           <div className="min-w-0 flex-1">
             {titleExtra}
             <Dialog.Title ref={titleRef} tabIndex={-1} className="break-words text-15 font-medium text-[var(--text-primary)] outline-none">

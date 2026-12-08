@@ -24,7 +24,11 @@ export const useProviders = () => ({
     id: ALBERT_SERVER_MODEL_PROVIDER_ID, name: 'AIbert', source: 'user',
     agents: ['pi'], auth: { method: 'apiKey' }, connected: true,
     routing: { pi: { baseUrl: 'https://enterprise.example.test/v1' } },
-    models: { pi: [{ id: 'fixture-model', name: 'Company Chat', group: 'custom', contextWindow: 128000, efforts: ['low', 'high'] }] },
+    models: { pi: [{
+      id: '00000000-0000-4000-8000-000000000001', name: 'DeepSeek-V4-Flash', icon: 'deepseek',
+      userModelConfig: { id: '00000000-0000-4000-8000-000000000001', name: 'DeepSeek-V4-Flash', upstreamModelId: 'deepseek-v4-flash' },
+      group: 'custom', contextWindow: 128000, efforts: ['low', 'high'], defaultEffort: 'low',
+    }] },
   } as ProviderView] : [{
     id: 'xd', name: cindyAiAccountName(user(), key => i18n.t(key)), source: 'builtin',
     logoKind: cindyAiAccountLogoKind(user()),

@@ -5,7 +5,7 @@ import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/bran
 import type { PiKernelSource } from '../../shared/piKernel.js';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 import { withSecurityBoundaryLock } from '../device-link/crossProcessLock.js';
-import { getAgentRuntimeBaseUrl, getPlatformKey, isIsolatedAgentRuntimeUpdate } from '../manifestService.js';
+import { getAgentRuntimeBaseUrl, getAppUpdateBaseUrl, getPlatformKey, isIsolatedAgentRuntimeUpdate } from '../manifestService.js';
 import { probeBinaryVersion, isBinaryVersionNotOlder } from './binary-version-probe.js';
 import { installPiBinaryRelease, parsePiRelease, piBinaryUpdateDefaults, piBinaryUpdateError, type PiBinaryRelease } from './pi-self-update.js';
 import { PiKernelError, resolveSelectedPiBinary, VERSION } from './pi-kernel-selection.js';
@@ -47,12 +47,14 @@ async function lookupRelease(source: PiKernelSource, signal: AbortSignal): Promi
       releaseUrl: `https://github.com/earendil-works/pi/releases/tag/v${release.version}` };
   }
   // Explicit recovery always uses release, never the user's app beta/canary channel.
-  const base = getAgentRuntimeBaseUrl();
+  const appUpdateBase = isolated ? getAppUpdateBaseUrl() : null;
+  const base = isolated ? appUpdateBase && `${appUpdateBase}/runtimes` : getAgentRuntimeBaseUrl();
   if (!base) throw new Error('Runtime release feed is not configured');
   const response = await net.fetch(`${base}/manifest-${getPlatformKey()}.json?t=${Date.now()}`,
     isolated ? { signal, redirect: 'error' } : { signal });
   if (!response.ok) throw new Error('Official Pi release unavailable');
   const data: unknown = await response.json();
+  if (isolated && getAppUpdateBaseUrl() !== appUpdateBase) throw new Error('Pi update source changed');
   try {
     const previous = isolated && source === 'official'
       ? (data as { piPrevious?: unknown } | null)?.piPrevious : undefined;

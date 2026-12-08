@@ -18,7 +18,7 @@ describe('cloud plugin OAuth guidance', () => {
     expect(CLOUD_PLUGIN_OAUTH_PROMPT).toContain(
       'Phone clients currently support viewing and cancelling',
     );
-    expect(CLOUD_PLUGIN_OAUTH_PROMPT).toContain('do not initiate another Cindy SSO');
+    expect(CLOUD_PLUGIN_OAUTH_PROMPT).toContain('do not initiate another AIbert SSO');
     expect(CLOUD_PLUGIN_OAUTH_PROMPT).not.toMatch(/https?:\/\//);
   });
 });

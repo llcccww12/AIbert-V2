@@ -10,15 +10,15 @@ describe('attached IM delivery context', () => {
   it('keeps the delivery rule transport-invariant; channel facts live only in the per-message note', () => {
     const message = buildImUserMessage('测试discord', [], true, NOTE);
     const content = message.content as string;
-    const deliveryBlock = content.slice(0, content.indexOf('</cindy_delivery_context>'));
+    const deliveryBlock = content.slice(0, content.indexOf('</aibert_delivery_context>'));
 
-    expect(deliveryBlock).toContain('<cindy_delivery_context>');
+    expect(deliveryBlock).toContain('<aibert_delivery_context>');
     expect(deliveryBlock).toContain('automatically delivers');
     expect(deliveryBlock).toContain('bot, webhook, or outbound integration');
     expect(deliveryBlock).toContain('transport-independent');
     expect(deliveryBlock).not.toMatch(/Discord|Feishu|Slack|source=/);
     // 顺序：投递规则 → 本条渠道说明 → 渠道原文。
-    expect(content.endsWith(`</cindy_delivery_context>\n\n${NOTE}\n\n测试discord`)).toBe(true);
+    expect(content.endsWith(`</aibert_delivery_context>\n\n${NOTE}\n\n测试discord`)).toBe(true);
   });
 
   it('keeps the delivery context and channel note ahead of attachment content blocks', () => {
@@ -34,7 +34,7 @@ describe('attached IM delivery context', () => {
       content: [
         {
           type: 'text',
-          text: expect.stringContaining('<cindy_delivery_context>'),
+          text: expect.stringContaining('<aibert_delivery_context>'),
         },
         { type: 'text', text: NOTE },
         {

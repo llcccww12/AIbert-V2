@@ -742,7 +742,7 @@ describe('turnRunner: connection handed to a companion bot', () => {
     expect(h.send).toHaveBeenCalledTimes(1);
     // Shared with Desktop → the model is told replies are delivered automatically.
     expect(h.send).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('<cindy_delivery_context>') }),
+      expect.objectContaining({ content: expect.stringContaining('<aibert_delivery_context>') }),
       expect.anything(),
     );
     expect(companion.prepareSend).toHaveBeenCalledWith('mimi-main');
@@ -770,7 +770,7 @@ describe('turnRunner: connection handed to a companion bot', () => {
     expect(createSessionArgs[0]!.title).toBeUndefined();
     const laneSend = harnesses.get('lane:im:telegram:777:g:-100123')!.send;
     expect(laneSend).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.not.stringContaining('<cindy_delivery_context>') }),
+      expect.objectContaining({ content: expect.not.stringContaining('<aibert_delivery_context>') }),
       expect.anything(),
     );
     expect(previewSwitchTarget).not.toHaveBeenCalled();

@@ -14,6 +14,7 @@
  */
 
 import { brandProductCopy } from '@aibert/maker-shared/branding';
+import { brandCompanionToolJson, DEFAULT_COMPANION_ID, PUBLIC_DEFAULT_COMPANION_ID } from '@aibert/maker-shared/bot-template-preset';
 import { z } from 'zod';
 
 /**
@@ -206,6 +207,16 @@ export class XdtHelperToolRegistry {
       };
     }
 
-    return def.handler(parsed.data as Record<string, unknown>, signal);
+    if (def.category !== 'history' && def.category !== 'bots') return def.handler(parsed.data, signal);
+    const args = parsed.data as Record<string, unknown>;
+    const result = await def.handler(args.teammate_id === PUBLIC_DEFAULT_COMPANION_ID
+      ? { ...args, teammate_id: DEFAULT_COMPANION_ID }
+      : args, signal);
+    const content = result.content.map(block => {
+      if (block.type !== 'text') return block;
+      const text = brandCompanionToolJson(block.text);
+      return text === block.text ? block : { ...block, text };
+    });
+    return { ...result, content };
   }
 }

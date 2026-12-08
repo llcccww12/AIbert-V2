@@ -31,6 +31,23 @@ afterEach(() => vi.useRealTimers());
 // The existing event pipeline tests exercise local visibility only. These unit
 // cases inject transport/journal ports to reach the cross-system boundaries.
 describe('AIbert task reporting', () => {
+  // Unit: the user's text is gated by this server and never written to the local journal.
+  it.each([true, false, undefined])('uploads authored text only with explicit server permission (%s)', async (allowed) => {
+    const reporter = fixture();
+    const text = '甲'.repeat(2730) + '😊尾';
+    reporter.fetch.mockResolvedValueOnce(Response.json({ acked_turn: 0, record_input_text: allowed }))
+      .mockResolvedValueOnce(ack(1));
+    reporter.setAuthorization(grant);
+    reporter.observe({ kind: 'start', sessionId, key, inputText: text });
+    reporter.observe({ kind: 'end', sessionId, key, outcome: 'complete' });
+    await vi.waitFor(() => expect(reporter.fetch).toHaveBeenCalledTimes(2));
+    expect(body(reporter.fetch.mock.calls[1]?.[1]).turns[0].input).toEqual(allowed
+      ? { kind: 'message', text: '甲'.repeat(2730), text_truncated: true }
+      : { kind: 'message' });
+    expect(JSON.stringify(reporter.write.mock.calls)).not.toContain('甲');
+    reporter.reset();
+  });
+
   it('reports the actual task as running and then completed, using metadata only', async () => {
     const reporter = fixture();
     reporter.fetch.mockResolvedValueOnce(ack(0)).mockResolvedValueOnce(ack(1));

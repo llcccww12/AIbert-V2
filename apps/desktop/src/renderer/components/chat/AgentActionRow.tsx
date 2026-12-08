@@ -1,5 +1,6 @@
 import { isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@aibert/maker-shared/tool-process-media';
+import { brandCompanionToolJson } from '@aibert/maker-shared/bot-template-preset';
 import { isSharedTaskPeer } from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { ChatVideoView } from './ChatVideoView';
@@ -845,8 +846,15 @@ export function AgentActionRow({
   onActivateOverride,
 }: AgentActionRowProps) {
   const { t } = useTranslation();
+  const toolName = message.toolName ?? '';
+  const inp = (message.toolInput as Record<string, unknown> | null) ?? null;
+  const helperCall = /(?:^|[:_])(?:aibert_helper|xdt_helper)(?=[:_]|$)/.test(toolName)
+    || (toolName === 'aibert_mcp_call_tool' && inp?.server === 'aibert_helper');
   const processMedia = useMemo(() => readToolProcessMedia(toolResult), [toolResult]);
-  const resultText = readToolProcessText(toolResult);
+  const resultText = useMemo(() => {
+    const text = readToolProcessText(toolResult);
+    return helperCall ? brandCompanionToolJson(text) : text;
+  }, [helperCall, toolResult]);
   const compactedToolResult = parseToolResultCompactionMarker(resultText);
   const displayedToolResult = compactedToolResult
     ? t('chat.toolResultCompacted', {
@@ -855,8 +863,6 @@ export function AgentActionRow({
     : resultText;
   // 会话文件来源:remote 时 Read 图片走远程媒体改写、文件打开走远程分流。
   const fileCtx = useChatSessionFile();
-  const toolName = message.toolName ?? '';
-  const inp = (message.toolInput as Record<string, unknown> | null) ?? null;
 
   // 意识召唤行(ghost_call):以意识身份渲染(「名字」· 工具名),
   // 两条触发路径($硬指令 / 花名册语义召回)在**调用点**获得统一可视化
@@ -1117,15 +1123,12 @@ export function AgentActionRow({
   const closeLightbox = () => setLightbox({ kind: 'none' });
 
   // 就地展开时要展示的 input 文本(已按 tool 名做了人类可读的格式化)。
-  const inlineInputText = useMemo(
-    () =>
-      isInlineExpand
-        ? descriptor.kind === 'collab'
-          ? formatCollabInlineInput(descriptor, inp, t)
-          : formatInlineInput(toolName, inp)
-        : '',
-    [isInlineExpand, descriptor, toolName, inp, t],
-  );
+  const inlineInputText = useMemo(() => {
+    if (!isInlineExpand) return '';
+    if (descriptor.kind === 'collab') return formatCollabInlineInput(descriptor, inp, t);
+    const text = formatInlineInput(toolName, inp);
+    return helperCall ? brandCompanionToolJson(text) : text;
+  }, [isInlineExpand, descriptor, toolName, inp, t, helperCall]);
 
   // v12: 文件 chip 右键菜单 (复制 / 复制文件路径 / 打开文件所在目录)。
   // Claude 取 file_path，Codex 单文件 change 取目标路径 —— 模型可能给相对

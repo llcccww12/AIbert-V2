@@ -1044,6 +1044,7 @@ paths:
                 properties:
                   state_seq: {type: integer, format: int64}
                   acked_turn: {type: integer}
+                  record_input_text: {type: boolean, description: 当次会话快照所适用的用户消息正文采集许可。缺失时客户端仅上报统计。}
                   server_time: {type: string, format: date-time}
         '400': {$ref: '#/components/responses/ResourceError400'}
         '401': {$ref: '#/components/responses/Unauthorized'}

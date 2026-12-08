@@ -231,6 +231,24 @@ describe('document tool result presentation', () => {
 });
 
 describe('AgentActionRow — 行主文案', () => {
+  // Unit: saved calls retain the old ID in storage, including the exact JSON the user can select.
+  it('brands both sides of a historical helper call in the expanded JSON', () => {
+    const message = mkTool('legacy-helper', 'mcp__aibert_helper__call_tool', {
+      name: 'list_sessions', args: { teammate_id: 'cindy-default' },
+    });
+    const { container } = render(createElement(AgentActionRow, {
+      message, pluginUi: EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES,
+      toolResult: JSON.stringify({ sessions: [{ companion: { id: 'cindy-default' } }] }),
+    }));
+    fireEvent.click(screen.getByRole('button'));
+    const json = Array.from(container.querySelectorAll('pre'), pre => pre.textContent);
+    expect(json).toEqual([
+      expect.stringContaining('"teammate_id": "albert-default"'),
+      expect.stringContaining('"companion":{"id":"albert-default"}'),
+    ]);
+    expect(json.join('')).not.toContain('cindy-default');
+  });
+
   it('Bash 有 description:显示描述、隐藏动词、hover title 为命令原文', () => {
     render(
       createElement(AgentActionRow, { pluginUi: EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES,

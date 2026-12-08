@@ -39,7 +39,8 @@ func (s *Service) putSession(w http.ResponseWriter, r *http.Request) {
 		resource.Fail(r.Context(), w, err)
 		return
 	}
-	if err := s.checkReporting(r.Context()); err != nil {
+	recordInputText, err := s.reportingPolicy(r.Context())
+	if err != nil {
 		resource.Fail(r.Context(), w, err)
 		return
 	}
@@ -172,9 +173,10 @@ func (s *Service) putSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resource.JSON(r.Context(), w, http.StatusOK, resource.Object{
-		"state_seq":   row.StateSeq,
-		"acked_turn":  row.AckedTurn,
-		"server_time": s.now().UTC(),
+		"state_seq":         row.StateSeq,
+		"acked_turn":        row.AckedTurn,
+		"server_time":       s.now().UTC(),
+		"record_input_text": recordInputText,
 	})
 }
 

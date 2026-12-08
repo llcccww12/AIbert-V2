@@ -10,14 +10,15 @@ import { GROUP_COLLABORATION_SKILL_NAME, GROUP_COLLABORATION_SKILL_DESCRIPTION, 
 /** Managed, versioned source; immutable generations avoid rewriting a Skill under a running harness. */
 export async function collectGroupCollaborationSkillMount(userDataDir: string) {
   const source = `---\nname: ${GROUP_COLLABORATION_SKILL_NAME}\ndescription: ${JSON.stringify(GROUP_COLLABORATION_SKILL_DESCRIPTION)}\n---\n\n${GROUP_COLLABORATION_SKILL_BODY}\n`;
-  const version = createHash('sha256').update(source).digest('hex');
+  const manifest = JSON.stringify({ name: 'aibert-group', version: '1.0.0', description: GROUP_COLLABORATION_SKILL_DESCRIPTION });
+  const version = createHash('sha256').update(source).update(manifest).digest('hex');
   const pluginRoot = path.join(userDataDir, 'managed-group-skills', version);
   const skillPath = path.join(pluginRoot, 'skills', GROUP_COLLABORATION_SKILL_NAME);
   const filePath = path.join(skillPath, 'SKILL.md');
   const manifestPath = path.join(pluginRoot, '.claude-plugin', 'plugin.json');
   for (const [target, content] of [
     [filePath, source],
-    [manifestPath, JSON.stringify({ name: 'cindy-group', version: '1.0.0', description: GROUP_COLLABORATION_SKILL_DESCRIPTION })],
+    [manifestPath, manifest],
   ] as const) {
     if (await fs.readFile(target, 'utf8').catch(() => null) === content) continue;
     await fs.mkdir(path.dirname(target), { recursive: true });

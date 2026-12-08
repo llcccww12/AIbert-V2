@@ -1188,7 +1188,7 @@ export function createComputerMcpServer(
       {
         ok: false,
         errorCode: 'REPLAY_BUDGET_EXCEEDED',
-        data: { message: 'Trajectory replay exceeded Cindy\'s bounded execution budget.' },
+        data: { message: `Trajectory replay exceeded ${BRAND_NAME}'s bounded execution budget.` },
       },
       true,
     );

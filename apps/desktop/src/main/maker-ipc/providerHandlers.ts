@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { clearGlmFlashDiscovery, GLM_REALTIME_FLASH, hasGlmFlashDiscovery, isGlmApiBase, isGlmPresetRoute } from '../../shared/glmRealtimeDiscovery.js';
 import { createGlmFlashProbeBatch } from '../voice-conversation/glmFlashProbe.js';
 import { realtimeHeaders } from '../voice-conversation/realtimeProtocol.js';
@@ -2324,7 +2325,7 @@ export function registerProviderHandlers(
       const target = parsePriceTarget(targetInput);
       const desired = parseDesiredPrice(quoteInput);
       if (target.providerId === 'xd') {
-        throwIpcError('INVALID_PARAMS', 'Cindy AI Gateway pricing is server-controlled');
+        throwIpcError('INVALID_PARAMS', `${BRAND_NAME} AI Gateway pricing is server-controlled`);
       }
       if (deps.isOrganizationManagedProviderId(target.providerId)) {
         throwIpcError('PERMISSION_DENIED', 'Enterprise pricing is managed by your organization');

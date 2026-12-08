@@ -6,17 +6,17 @@ export default {
   real: 'BotHomeComputerSetting, ConfirmDialog, RemoteBotSettings, remote resource parser, themes and translations',
   notCovered: 'The device and plan responses are synthetic. Host import, execution, and hand-back are checked separately against SQLite and Device Link.',
   cases: {
-    default: { about: 'Confirm moving the buddy to Cloud Cindy' },
+    default: { about: 'Confirm moving the buddy to Cloud AIbert' },
     'no-plans': { about: 'Confirm moving a buddy without project automations' },
-    plans: { about: 'Read project plans and an unsupported route on Cloud Cindy' },
+    plans: { about: 'Read project plans and an unsupported route on Cloud AIbert' },
   },
   async check(page, ui) {
     const notificationNote = await ui.t('bots.cloud.projectDesktopNotificationUnavailable');
     if (ui.case !== 'plans') {
       await page.getByTestId('bot-home-computer-row').click();
-      await page.getByRole('menuitem', { name: await ui.t('bots.cloud.switchTo', { device: 'Cloud Cindy' }) }).click();
+      await page.getByRole('menuitem', { name: await ui.t('bots.cloud.switchTo', { device: 'Cloud AIbert' }) }).click();
       const confirm = page.getByRole('alertdialog');
-      await confirm.getByText(await ui.t('bots.cloud.switchDescription', { name: 'Mia', device: 'Cloud Cindy' })).waitFor();
+      await confirm.getByText(await ui.t('bots.cloud.switchDescription', { name: 'Mia', device: 'Cloud AIbert' })).waitFor();
       const note = confirm.getByText(notificationNote, { exact: true });
       if (ui.case === 'default' && ui.role !== 'before') await note.waitFor();
       if (ui.case === 'no-plans' && ui.role !== 'before') await note.waitFor({ state: 'hidden' });

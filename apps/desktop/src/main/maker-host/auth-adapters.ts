@@ -1439,7 +1439,7 @@ export class DesktopCodexAuthAdapter implements AuthAdapter {
     // 不在这道全局 gate 上拦。下方 reconcile → 本地 auth.json → api-key fallback 即覆盖上述语义。
     if (options?.credentialMode === 'gateway-key') {
       return readClaudeApiKey()
-        ? { authenticated: true, identity: 'API Key · Cindy AI', authSource: 'api-key' }
+        ? { authenticated: true, identity: `API Key · ${BRAND_NAME} AI`, authSource: 'api-key' }
         : { authenticated: false, errorReason: 'no_key' };
     }
     if (options?.credentialMode === 'provider-oauth') {
@@ -1503,7 +1503,7 @@ export class DesktopCodexAuthAdapter implements AuthAdapter {
       !isNativeProviderAuthBound('openai')
     ) {
       if (readClaudeApiKey()) {
-        return { authenticated: true, identity: 'API Key · Cindy AI', authSource: 'api-key' };
+        return { authenticated: true, identity: `API Key · ${BRAND_NAME} AI`, authSource: 'api-key' };
       }
       return { authenticated: false, errorReason: 'oauth_not_bound' };
     }
@@ -1522,7 +1522,7 @@ export class DesktopCodexAuthAdapter implements AuthAdapter {
     // proxy 路线: 无 OAuth 登录但配了 api key → 仍放行 codex 进程(折扣模型经 proxy 走 gateway 可用)。
     // 单条 model 的可用性由 ModelSelector + proxy 路由把关, 不在这道全局 gate 上拦。
     if (readClaudeApiKey()) {
-      return { authenticated: true, identity: 'API Key · Cindy AI', authSource: 'api-key' };
+      return { authenticated: true, identity: `API Key · ${BRAND_NAME} AI`, authSource: 'api-key' };
     }
     // 没有 OAuth 也没有网关 key:连不上已登录的系统账号时给出可执行的原因,
     // 别让「没登录」这种通用说法把用户引去反复重登。

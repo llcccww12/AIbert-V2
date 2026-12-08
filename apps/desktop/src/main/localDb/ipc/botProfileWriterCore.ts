@@ -1,5 +1,6 @@
 
 /** The persisted profile writer used by Desktop settings and cloud restoration on both runtimes. */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { botInvitationProgress } from '../../../shared/botInvitation.js';
@@ -260,7 +261,7 @@ export function createBotProfileWriter<T>(ports: BotProfileWriterPorts<T>) {
     if (templateId === 'cindy') {
       const existingDefaultCompanion = await findExistingDefaultCompanionRow(client);
       owner.assertCurrent();
-      if (existingDefaultCompanion?.status === 'deleting') throwIpcError('PRECONDITION_FAILED', 'Cindy 正在删除，请稍后重试');
+      if (existingDefaultCompanion?.status === 'deleting') throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} 正在删除，请稍后重试`);
       if (existingDefaultCompanion) return ports.readProfile(client, existingDefaultCompanion.id);
     }
     owner.assertCurrent();
@@ -294,7 +295,7 @@ export function createBotProfileWriter<T>(ports: BotProfileWriterPorts<T>) {
       owner.assertCurrent();
       if (templateId === 'cindy' && (error as { code?: string }).code === 'ALREADY_EXISTS') {
         const existing = await findExistingDefaultCompanionRow(client);
-        if (existing?.status === 'deleting') throwIpcError('PRECONDITION_FAILED', 'Cindy 正在删除，请稍后重试');
+        if (existing?.status === 'deleting') throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} 正在删除，请稍后重试`);
         if (existing) return ports.readProfile(client, existing.id);
       }
       if ((error as { code?: string }).code === 'ALREADY_EXISTS') throwIpcError('ALREADY_EXISTS', '已有同名伙伴，请换一个名字');

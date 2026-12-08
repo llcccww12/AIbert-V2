@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { createInlineImagePreprocessor } from './inlineImagePreprocessor.js';
 import { withCopilotForwardHeaders } from './copilot-account-url.js';
 
@@ -2001,7 +2002,7 @@ function createAnthropicBridgeDecision(
           error: {
             type: 'authentication_error',
             code: 'cindy_gateway_credentials_unavailable',
-            message: 'Cindy AI credentials are not ready for this bridged model.',
+            message: `${BRAND_NAME} AI credentials are not ready for this bridged model.`,
           },
         }));
       },

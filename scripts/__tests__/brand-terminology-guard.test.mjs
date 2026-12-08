@@ -133,6 +133,7 @@ test('source audit reports retained references and rejects private deployment fi
     '```',
   ].join('\n'));
   write('apps/desktop/src/main/updateService.ts', 'const state = { reason: "Restart Cindy." };\n');
+  write('apps/desktop/src/renderer/i18n/locales/zh-CN/cloud.json', '{"deviceLabel":"云端 Cindy"}\n');
   // Release guard: a mobile namespace with an escaped newline still exposes the old name.
   write('apps/mobile/src/i18n/locales/ko/devices.json', JSON.stringify({ widgetGuide: '설정\nCindy를 검색하세요.' }));
   write('aibert-platform/deploy/relay.Dockerfile', 'RUN pnpm --filter @cindy/relay build\n');
@@ -141,6 +142,7 @@ test('source audit reports retained references and rejects private deployment fi
   assert.deepEqual(JSON.parse(blocked.stdout).blockers, [
     { file: 'aibert-platform/deploy/relay.Dockerfile', line: 1, rule: 'old-workspace-filter-in-deployment' },
     { file: 'apps/desktop/src/main/updateService.ts', line: 1, rule: 'old-brand-in-desktop-update-copy' },
+    { file: 'apps/desktop/src/renderer/i18n/locales/zh-CN/cloud.json', line: 1, rule: 'old-brand-in-locale-value' },
     { file: 'apps/mobile/src/i18n/locales/ko/devices.json', line: 1, rule: 'old-brand-in-locale-value' },
     { file: 'config/endpoint.private.json.example', line: 1, rule: 'old-service-in-private-deployment' },
     { file: 'docs/dev-rules/chat-server-local-test.md', line: 1, rule: 'old-server-reference-in-guide' },

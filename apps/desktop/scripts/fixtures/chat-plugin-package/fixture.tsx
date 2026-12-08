@@ -9,7 +9,7 @@ const source = JSON.stringify({
   op: 'create',
   id: 'install',
   kind: 'button',
-  props: { label: '安装到 Cindy', send: '把这版「煤球值班室」安装到当前 Cindy。' },
+  props: { label: '安装到 AIbert', send: '把这版「煤球值班室」安装到当前 AIbert。' },
 });
 void mountPage({
   route: '/cc-agent/preview',
@@ -23,7 +23,7 @@ void mountPage({
   },
   render: (ctx) => (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-4 px-6 py-5">
-      <p className="text-15 text-[var(--text-primary)]">「煤球值班室」已打包，可以安装到 Cindy。</p>
+      <p className="text-15 text-[var(--text-primary)]">「煤球值班室」已打包，可以安装到 AIbert。</p>
       {ctx.case === 'before' ? (
         <SessionQuickSendProvider value={{ send: async () => true }}>
           <RichAnswer

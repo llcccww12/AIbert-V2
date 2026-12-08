@@ -27,7 +27,7 @@ const props = new Proxy(
     linkingCodexProject: null,
     // An online cloud instance appears as a device header, as any remote device (no settings shortcut).
     remoteDeviceIndex: new Map([
-      ['cloud-device-0123456789abcdef01234567', { name: '我的云端 Cindy', online: true }],
+      ['cloud-device-0123456789abcdef01234567', { name: '我的云端 AIbert', online: true }],
     ]),
   } as Record<string, unknown>,
   { get: (target, key: string) => (key in target ? target[key] : noop) },

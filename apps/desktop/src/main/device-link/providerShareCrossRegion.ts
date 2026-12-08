@@ -11,6 +11,7 @@
  *  - 远程 Agent 经第二条 relay 连接(对方区域，`ProviderShareGuest` 认证)访问分享者电脑。
  * 对方区域关闭跨区开关时，接口返回 PROVIDER_SHARE_CROSS_REGION_DISABLED，同区域分享不受影响。
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -413,7 +414,7 @@ export async function crossRegionOfIntent(intent: ProviderShareInvitationIntent,
   try {
     base = await peerApiBase(region);
   } catch {
-    throwIpcError('REGION_MISMATCH', 'This link belongs to another Cindy service');
+    throwIpcError('REGION_MISMATCH', `This link belongs to another ${BRAND_NAME} service`);
   }
   if (providerShareLinkRegion(intent, { peer: base }) !== 'peer') throwIpcError('INVALID_PARAMS', 'Unknown provider share service');
   return region;

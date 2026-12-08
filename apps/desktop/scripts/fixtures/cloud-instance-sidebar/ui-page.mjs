@@ -21,7 +21,7 @@ export default {
       'export const useRemoteDesktopAvailability=()=>({available:false,checking:false,reason:"remoteDesktop.shortcut.offline"});',
   },
   async ready(page) {
-    await page.getByText('我的云端 Cindy').first().waitFor();
+    await page.getByText('我的云端 AIbert').first().waitFor();
   },
   async check(page, ui) {
     if (ui.case === 'scope-menu') {
@@ -39,7 +39,7 @@ export default {
       assert.equal(await menu.getByRole('menuitem', { name: await ui.t('ccAgent.sidebar.organizeSidebar') }).count(), 0);
       return;
     }
-    const name = '我的云端 Cindy';
+    const name = '我的云端 AIbert';
     // Cloud settings are opened from My devices, not the task sidebar. The header
     // renders as for any remote device: no settings link, at rest or on hover.
     assert.equal(await page.getByRole('link').count(), 0);

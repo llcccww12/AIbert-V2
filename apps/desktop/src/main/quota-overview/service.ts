@@ -16,6 +16,7 @@
  * reset credits.
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { isSessionActivityRunning } from '@aibert/maker-shared/session-activity';
 import { PLUGIN_USAGE_READ_INTERVAL_MS, type GhostHarnessUsage } from '@aibert/plugin-protocol';
 import type {
@@ -666,7 +667,7 @@ export class QuotaOverviewService {
       const read = await readRemoteSubscriptions({
         nowMs,
         listDevices: () => {
-          requireAppCapability('canUseDeviceLink', 'Device Link requires a Cindy account.');
+          requireAppCapability('canUseDeviceLink', `Device Link requires a ${BRAND_NAME} account.`);
           return handleListDevices(deviceDirectoryDeps());
         },
         invoke: (deviceId, channel, args) => remoteBackgroundInvoke(deviceId, channel, args),

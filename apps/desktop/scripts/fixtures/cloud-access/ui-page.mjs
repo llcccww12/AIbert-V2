@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 const CLOUD = 'cloud-device-0123456789abcdef01234567';
 const PENDING = 'cloud-device-89abcdef0123456789abcdef';
-// A third cloud Cindy, for the owner allowed several (case 'several').
+// A third cloud instance, for the owner allowed several (case 'several').
 const THIRD = 'cloud-device-456789abcdef0123456789ab';
 const maintenance = {
   instanceId: 'fixture-running', revision: 'a'.repeat(64), defaultsRevision: 1, autoUpdate: true,
@@ -90,7 +90,7 @@ export default {
     // instance (a Linux device) and an ordinary computer.
     'src/renderer/hooks/useDeviceLinkSettings': `const d=(deviceId,name,platform,appVersion,online,isSelf=false)=>({deviceId,name,platform,appVersion,lastSeenAt:Date.now()-3600e3,online,busy:false,remoteControlEnabled:true,controlEnabled:true,isSelf,deviceInfo:null});
 const noop=async()=>{};
-export const useDeviceLinkSettings=()=>({enabled:true,linkStatus:"online",connectionIssue:null,standby:false,devices:[d("self","Studio Mac","darwin","0.1.126",true,true),d("${CLOUD}","云端 Cindy","linux","0.1.121-cloud.10",!window.__uiPage?.ctx?.data?.offline),...(window.__uiPage?.ctx?.data?.several?[d("${THIRD}","测试机","linux","0.1.121-cloud.10",false)]:[]),d("mac-mini","Mac mini","darwin","0.1.125",false)],controlledBy:[],revokedControllers:[],disabledControlDeviceIds:[],listError:null,refreshing:false,refresh:noop,setEnabled:noop,rename:noop,remove:async()=>false,disconnectAll:noop,revoke:noop,restore:noop,setDeviceControlEnabled:noop});`,
+export const useDeviceLinkSettings=()=>({enabled:true,linkStatus:"online",connectionIssue:null,standby:false,devices:[d("self","Studio Mac","darwin","0.1.126",true,true),d("${CLOUD}","云端 AIbert","linux","0.1.121-cloud.10",!window.__uiPage?.ctx?.data?.offline),...(window.__uiPage?.ctx?.data?.several?[d("${THIRD}","测试机","linux","0.1.121-cloud.10",false)]:[]),d("mac-mini","Mac mini","darwin","0.1.125",false)],controlledBy:[],revokedControllers:[],disabledControlDeviceIds:[],listError:null,refreshing:false,refresh:noop,setEnabled:noop,rename:noop,remove:async()=>false,disconnectAll:noop,revoke:noop,restore:noop,setDeviceControlEnabled:noop});`,
     'src/renderer/components/settings/RemoteDesktopSetting':
       'export const RemoteDesktopSetting=()=>null;',
     'src/renderer/components/settings/RemoteSection': {
@@ -135,7 +135,7 @@ export const useDeviceLinkSettings=()=>({enabled:true,linkStatus:"online",connec
     },
     several: {
       about:
-        'Three cloud Cindys at the owner\'s limit: each by its device list name (one renamed by the user), two of the same name told apart with the client\'s usual (1)/(2), one waking while the others stay free, and the count with why there is no claim button',
+        'Three cloud instances at the owner\'s limit: each by its device list name (one renamed by the user), two of the same name told apart with the client\'s usual (1)/(2), one waking while the others stay free, and the count with why there is no claim button',
       data: {
         access: 'allowed',
         several: true,

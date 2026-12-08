@@ -132,7 +132,7 @@ function scenario(name: string): { devices: Device[]; links: Link[]; relayRttMs:
       devices.push(device({ deviceId: id, name, platform }));
       links.push(link(id, 'direct', rtt));
     }
-    devices.push(device({ deviceId: 'cloud', name: '云端 Cindy', platform: 'linux' }));
+    devices.push(device({ deviceId: 'cloud', name: '云端 AIbert', platform: 'linux' }));
     links.push({ ...link('cloud', 'direct', 12), encrypted: false });
     devices.push(device({ deviceId: 'small-pc', name: 'Small PC' }), device({ deviceId: 'friend-phone', name: 'iPhone', platform: 'ios', app: 'cindy-friend' }));
     links.push(link('small-pc', 'relay', 25), link('friend-phone', 'relay', 58));

@@ -29,7 +29,7 @@ const fixtures = /(?:^|\/)(?:__tests__|__fixtures__|fixtures|testdata|__snapshot
 const upstreamReference = /makecindy\/cindy|(?:https?|wss?):\/\/[^\s"'<>]*\bcindy\.(?:app|cn|com\.cn)\b|@askmycindy/i;
 const compatibility = /(?:LEGACY|legacy|compatib|migrat|fallback|旧版|兼容|迁移|历史|原始)|(?:^|[^\w])(?:\.cindy\b|cindy[-\w]*:\/\/|x-cindy-|com\.cindy\.|application\/x-xd-cindy)/i;
 const currentGuide = /^(?:README(?:\.[\w-]+)?\.md$|AGENTS\.md$|docs\/(?:README\.md$|dev-rules\/|design-rules\/|product-rules\/|faq\.|feishu-store-guide\.|offline-buddy-setup\.))/i;
-const localeFile = /^apps\/mobile\/src\/i18n\/locales\/[^/]+\/[^/]+\.json$|\/locales\/[^/]+\/(?:common|translation)\.json$/i;
+const localeFile = /^apps\/mobile\/src\/i18n\/locales\/[^/]+\/[^/]+\.json$|\/locales\/[^/]+\/(?:common|translation|cloud)\.json$/i;
 const markdownFile = /\.(?:md|mdx|markdown)$/i;
 
 function git(cwd, args) {

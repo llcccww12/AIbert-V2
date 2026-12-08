@@ -8,6 +8,7 @@
  *    走运行设备，其余(计槽、回报、状态机)沿用现有实现；
  *  - 结束：归档或结束团队时通知运行设备 release，失败的留待重连后补发。
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { createId } from '@paralleldrive/cuid2';
 import { readInputDeliveryReceipts } from '../localDb/agentInputQueueSnapshots.js';
 import {
@@ -448,7 +449,7 @@ export function createOrcaRemoteWorkers(deps: OrcaRemoteWorkersDeps) {
         return {
           ok: false,
           errorCode: 'UNSUPPORTED_CAPABILITY',
-          message: `${name} 的 Cindy 版本过旧，需要更新后才能运行协同 Worker。`,
+          message: `${name} 的 ${BRAND_NAME} 版本过旧，需要更新后才能运行协同 Worker。`,
         };
       }
       if (supported === null) {
@@ -559,7 +560,7 @@ export function createOrcaRemoteWorkers(deps: OrcaRemoteWorkersDeps) {
           return {
             ok: false,
             errorCode: 'UNSUPPORTED_CAPABILITY',
-            message: `${name} 的 Cindy 版本过旧，需要更新后才能运行协同 Worker。`,
+            message: `${name} 的 ${BRAND_NAME} 版本过旧，需要更新后才能运行协同 Worker。`,
           };
         }
         const agentFailure = agentDeviceCatalogFailure(err);
@@ -734,7 +735,7 @@ export function createOrcaRemoteWorkers(deps: OrcaRemoteWorkersDeps) {
     const receipt = await invoke(row.deviceId, ORCA_REMOTE_WORKER_ARCHIVE_CHANNEL, [{ sessionId: row.remoteSessionId }])
       .catch(err => {
         if (codeOf(err) === 'CHANNEL_NOT_ALLOWED') {
-          throw new Error('请更新 Worker 所在电脑上的 Cindy 后重试归档。');
+          throw new Error(`请更新 Worker 所在电脑上的 ${BRAND_NAME} 后重试归档。`);
         }
         throw err;
       });

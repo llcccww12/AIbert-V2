@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { assertTaskActionCurrent, captureTaskActionSyncGuard, hasTaskActionAuthorization } from './taskActionAuthorization.js';
 import { inspectTeammateModelChoices, changeAppDefaultModel } from './appDefaultModelControl.js';
 import path from 'node:path';
@@ -290,7 +291,7 @@ async function selectBotCapability(input: Input & { id: string; joined: boolean 
       const item = (await catalog({ ...input, kind }, ctx, deps)).find(entry => entry.id === input.id);
       if (item?.aibertOfficial) return {
         ok: false as const, errorCode: 'CAPABILITY_NOT_SELECTABLE',
-        message: 'Cindy 官方技能跟随本机的启停设置，无需为伙伴单独加入或移除。',
+        message: `${BRAND_NAME} 官方技能跟随本机的启停设置，无需为伙伴单独加入或移除。`,
       };
     }
     const field = fields[kind];

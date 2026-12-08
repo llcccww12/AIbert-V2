@@ -33,7 +33,7 @@ export default {
       await page.getByRole('button', { name: await ui.t('settings.providers.detail.moreActionsAria') }).click();
       await page.getByRole('menuitem', { name: await ui.t('settings.providers.menu.appearance') }).click();
       const dialog = page.getByRole('dialog');
-      assert.equal(await dialog.getByRole('radio').first().getAttribute('aria-label'), 'Cindy AI');
+      assert.equal(await dialog.getByRole('radio').first().getAttribute('aria-label'), await ui.t('settings.providers.xd.title'));
       const work = dialog.getByRole('radio', { name: await ui.t('settings.providers.menu.connectionIcon.work'), exact: true });
       assert.ok(await work.isChecked());
       await ui.capture('connection-appearance', { locator: dialog });

@@ -16,7 +16,7 @@ const provider = (id: string, name: string, modelIds: string[], extra: Record<st
 
 // A subscription, an organization connection of the same brand, and an unrelated gateway.
 const local = [
-  provider('xd', 'Cindy AI', ['gpt-5.5'], { logoKind: 'xd' }),
+  provider('xd', 'AIbert AI', ['gpt-5.5'], { logoKind: 'xd' }),
   provider('openai', 'OpenAI', ['gpt-6-luna', 'gpt-5.5']),
   provider('byok-1', 'OpenAI-Codex', ['byok-codex/gpt-6-luna'], { source: 'organization', logoKind: 'openai-spectrum' }),
 ];

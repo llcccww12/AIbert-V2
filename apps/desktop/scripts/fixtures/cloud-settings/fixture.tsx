@@ -67,7 +67,7 @@ const providerSettings = (request: { op: string; command?: { action: string } })
         },
       ],
     };
-  // The instance's own Claude Code CLI, signed in: the suggestion row names Cloud Cindy, not this computer.
+  // The instance's own Claude Code CLI, signed in: the suggestion row names Cloud AIbert, not this computer.
   if (request.op === 'cli-scan')
     return {
       ok: true,

@@ -36,7 +36,7 @@ const gatewayInterfaces = [
   { api: 'openai-responses', baseUrl: 'https://gateway.invalid/v1', defaultFor: ['codex'] },
   { api: 'openai-completions', baseUrl: 'https://gateway.invalid/v1', defaultFor: ['pi'] },
 ] as { api: Api; baseUrl: string; defaultFor: AgentKind[] }[];
-const gateway = { ...xd, name: 'Cindy AI', connected: true, agents: [...AGENTS] } as Omit<ProviderView, 'models'>;
+const gateway = { ...xd, name: 'AIbert AI', connected: true, agents: [...AGENTS] } as Omit<ProviderView, 'models'>;
 
 const scenarios: Record<string, Scenario> = {
   deepseek: {

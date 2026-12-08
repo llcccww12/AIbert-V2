@@ -5,7 +5,7 @@ import { RemoteBotSettings } from '../../../src/renderer/features/bots/RemoteBot
 import i18n from '../../../src/renderer/i18n';
 import { REMOTE_RESOURCE_GET_CHANNEL } from '@aibert/device-link';
 
-const cloud = { deviceId: 'cloud-device-000000000000000000000001', name: 'Cloud Cindy', online: true };
+const cloud = { deviceId: 'cloud-device-000000000000000000000001', name: 'Cloud AIbert', online: true };
 const buddy = { id: 'fixture-buddy', name: 'Mia' };
 const remote = {
   ...buddy, deviceId: cloud.deviceId, deviceName: cloud.name, online: true, avatar: '🦉',

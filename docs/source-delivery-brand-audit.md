@@ -4,8 +4,9 @@
 
 ## 展示名和品牌资源
 
-- 桌面和手机的产品展示名来自[共享品牌常量](../packages/maker-shared/src/branding.ts)。语言包在产品文案中使用 `{{appName}}`，系统启动提示和原生窗口标题在宿主侧读取品牌名。
+- 桌面和手机的产品展示名来自[共享品牌常量](../packages/maker-shared/src/branding.ts)。语言包在产品文案中使用 `{{appName}}`，系统启动提示和原生窗口标题在宿主侧读取品牌名。桌面的认证状态、伙伴权限、远程协作和模型计费提示也使用同一品牌名。
 - 群聊按成员身份显示内置 AIbert，沿用已有成员 ID、消息内容和头像标识。旧称的群助手点名仍能识别，用户创建的伙伴保留自己的名称。
+- 默认伙伴在 Agent 工具和桌面工具详情中使用 `albert-default`。工具将该 ID 映射到同一条已有伙伴记录，历史工具详情也更新 ID 的展示。参见 [工具路由](../packages/lizi-mcps/src/lizi_xdtHelperToolRegistry.ts) 和 [历史详情](../apps/desktop/src/renderer/components/chat/AgentActionRow.tsx)。
 - 手机的默认图标和设置预览使用同一份 [AIbert 图标](../apps/mobile/assets/albert-app-icon.png)。预览按[应用图标生成流程](../packages/maker-shared/app-icons/README.md)更新。
 - Web 管理端使用 AIbert 默认品牌，部署管理员仍可在后台设置 Logo 和名称。参见[企业平台说明](../aibert-platform/README.md#品牌与发布)。
 

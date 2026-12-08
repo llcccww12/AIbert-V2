@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { AgentKind } from '@aibert/model-providers';
 import {
   CLOUD_MODEL_CALLS,
@@ -405,7 +406,7 @@ export function createProviderSettingsChannel(deps: ProviderSettingsChannelDeps)
               run,
             ),
           );
-          if (removed.success !== true) fail('INTERNAL', 'the Cindy AI key was not removed');
+          if (removed.success !== true) fail('INTERNAL', `the ${BRAND_NAME} AI key was not removed`);
           return done(control.status(), true);
         }
         return done(

@@ -121,7 +121,7 @@ export default {
     if (ui.case.startsWith('cindy-')) {
       const suffix = ui.case === 'cindy-personal' ? await ui.t('settings.providers.xd.personal')
         : ui.case === 'cindy-xd' ? await ui.t('settings.providers.xd.xdOrganization') : 'Example International Game Studio';
-      await page.getByRole('button', { name: `Cindy AI · ${suffix}`, exact: true }).click();
+      await page.getByRole('button', { name: `${await ui.t('settings.providers.xd.title')} · ${suffix}`, exact: true }).click();
       await page.getByText('Auto', { exact: true }).first().waitFor();
       await ui.capture('cindy-account-models');
       return;

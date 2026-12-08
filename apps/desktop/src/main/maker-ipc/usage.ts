@@ -6,6 +6,7 @@
  * handler 时拉起 Electron / runtime config 副作用。
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { captureScheduledBillingRecovery } from '../scheduler-host/billingHolds.js';
 import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import type { XaiSubscriptionUsageSnapshot } from '../../shared/xaiSubscriptionUsage.js';
@@ -573,7 +574,7 @@ export function registerMakerUsageIpc(maker: Maker): void {
   // 用量历史「所有设备」范围:经 device-link 拉同账号其它电脑的原始用量行并按账号缓存。
   // 与设备互联 IPC 入口同一道能力门:未登录或账号切换进行中时,不读设备目录、不开 peer 链路。
   configurePeerUsageSync(withPeerUsageAccessGate(() =>
-    requireAppCapability('canUseDeviceLink', 'Device Link requires a Cindy account.'), {
+    requireAppCapability('canUseDeviceLink', `Device Link requires a ${BRAND_NAME} account.`), {
     userId: getCurrentDbClientUserId,
     selfDeviceId: getSelfDeviceId,
     listDevices: () => handleListDevices(deviceDirectoryDeps()),

@@ -5,8 +5,8 @@ export default {
   notCovered: 'Saving an interface choice, live catalog delivery and real requests; interface lists and recommendations are fixture inputs',
   cases: {
     default: { about: 'DeepSeek official: three direct APIs, Pi recommended (community default)' },
-    'cindy-deepseek': { about: 'Cindy AI DeepSeek: the gateway offers three APIs, every engine is direct' },
-    'cindy-gemini': { about: 'Cindy AI Gemini: four APIs including Google, Pi recommended' },
+    'cindy-deepseek': { about: 'AIbert AI DeepSeek: the gateway offers three APIs, every engine is direct' },
+    'cindy-gemini': { about: 'AIbert AI Gemini: four APIs including Google, Pi recommended' },
     chatgpt: { about: 'ChatGPT subscription: Claude Code uses local compatibility mode' },
     narrow: { about: 'ChatGPT subscription at phone width: compatibility mode on its own line', viewport: { width: 320, height: 800 } },
   },

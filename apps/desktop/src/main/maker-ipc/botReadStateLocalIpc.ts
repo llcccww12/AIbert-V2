@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { BrowserWindow, IpcMainInvokeEvent, WebContents } from 'electron';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import type { createBotReadStateStorage } from './botReadStateStorage.js';
@@ -16,7 +17,7 @@ export function createBotWindowAccess(deps: {
     accepts,
     assertSender(event: IpcMainInvokeEvent): void {
       deps.assertTrustedSender(event);
-      if (!accepts(deps.windowFromSender(event.sender))) throwIpcError('PERMISSION_DENIED', '此操作仅限 Cindy 完整应用窗口');
+      if (!accepts(deps.windowFromSender(event.sender))) throwIpcError('PERMISSION_DENIED', `此操作仅限 ${BRAND_NAME} 完整应用窗口`);
     },
   };
 }

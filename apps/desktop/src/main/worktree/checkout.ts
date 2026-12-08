@@ -2,6 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import fsSync, { type BigIntStats } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { gitExec, GitExecError } from './gitExec';
 import { fetchCheckoutSource, withBranchMutation } from './branchSync';
 import type {
@@ -499,7 +500,7 @@ export function createCheckoutService(
             'push',
             '--include-untracked',
             '--message',
-            `Cindy: before switching to ${target}${stashPrefix}${Buffer.from(JSON.stringify({ repo, branch: before.current })).toString('base64url')}]`,
+            `${BRAND_NAME}: before switching to ${target}${stashPrefix}${Buffer.from(JSON.stringify({ repo, branch: before.current })).toString('base64url')}]`,
           );
           stash = await optional(repo, 'rev-parse', '--verify', 'refs/stash');
           const saved = await preflight(repo, branch);
@@ -538,7 +539,7 @@ export function createCheckoutService(
           }
         } catch {
           if (carrySnapshot)
-            await write(repo, 'stash', 'store', '-m', 'Cindy: checkout recovery', carrySnapshot);
+            await write(repo, 'stash', 'store', '-m', `${BRAND_NAME}: checkout recovery`, carrySnapshot);
           const current = await optional(repo, 'symbolic-ref', '--short', 'HEAD');
           if (current === before.current) {
             // Only compensate on the original branch. Apply never drops the stash on conflict.
@@ -554,7 +555,7 @@ export function createCheckoutService(
           after = await preflight(repo);
         } catch (error) {
           if (carrySnapshot)
-            await write(repo, 'stash', 'store', '-m', 'Cindy: checkout recovery', carrySnapshot);
+            await write(repo, 'stash', 'store', '-m', `${BRAND_NAME}: checkout recovery`, carrySnapshot);
           throw error;
         }
         const receipt: Receipt = {
@@ -618,7 +619,7 @@ export function createCheckoutService(
         // Anchor the safety copy before discarding anything. Failure leaves a
         // named, recoverable entry in git stash list, never just a dangling SHA.
         if (receipt.carrySnapshot) {
-          await write(repo, 'stash', 'store', '-m', 'Cindy: undo recovery', receipt.carrySnapshot);
+          await write(repo, 'stash', 'store', '-m', `${BRAND_NAME}: undo recovery`, receipt.carrySnapshot);
         }
         try {
           if (receipt.carrySnapshot)

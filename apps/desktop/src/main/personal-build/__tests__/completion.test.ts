@@ -146,7 +146,7 @@ describe('completion branch protection', () => {
       const git = vi.fn(async () => branch);
       await expect(
         collectCindyMakeChanges(git, 'profile', 'profile/personal-build/worktrees/run'),
-      ).rejects.toThrow('Unexpected Cindy Make worktree');
+      ).rejects.toThrow('Unexpected AIbert Make worktree');
       expect(git).toHaveBeenCalledTimes(1);
     },
   );

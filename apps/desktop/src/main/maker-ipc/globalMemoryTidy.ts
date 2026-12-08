@@ -410,7 +410,7 @@ export function buildGlobalMemoryTidyPrompt(plan: GlobalMemoryTidyPlan): string 
     '  2. Merge obvious duplicates and remove clearly expired temporary facts in `.aibert/memory/`.',
     '  3. Keep `.aibert/memory/MEMORY.md` concise (strictly under ~2 KB): core preferences, hard corrections/do-nots, and brief pointers to topic `.md` files. Leave detailed notes in separate `.md` files beside it.',
     '- For skills (`.agents/skills/` and global skills):',
-    '  - Remove or trim only obvious duplicates of Cindy built-in capabilities or already-installed global skills.',
+    '  - Remove or trim only obvious duplicates of AIbert built-in capabilities or already-installed global skills.',
     '  - **Do NOT invent new skills** just because this pass ran.',
     '  - **Do NOT silently rewrite `AGENTS.md`, `USER.md`, or delete uncertain custom skills.** Instead, list cross-buddy promotions or uncertain cleanups as brief proposals in your final summary.',
     '- Keep edits surgical and minimal. If nothing meaningful needs changing, output `NO_CHANGES` and stop.',

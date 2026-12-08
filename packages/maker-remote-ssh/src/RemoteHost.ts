@@ -50,7 +50,7 @@ function agentUnavailableError(
   reason?: AgentUnavailableReason,
 ): Error {
   const defaultMessage = reason === 'environment-unset'
-    ? 'The environment variable referenced by IdentityAgent is not set for Cindy. Set it or correct IdentityAgent in your SSH config.'
+    ? 'The environment variable referenced by IdentityAgent is not set for AIbert. Set it or correct IdentityAgent in your SSH config.'
     : reason === 'endpoint-empty'
       ? 'IdentityAgent resolves to an empty endpoint. Correct IdentityAgent in your SSH config.'
       : reason === 'endpoint-unavailable'
@@ -1331,12 +1331,12 @@ export class RemoteHost {
     }
     const recovery = details.filePath
       ? `\nAIbert does not read ~/.ssh/known_hosts. The old fingerprint is stored in:\n${details.filePath}` +
-        `\nThe entry key is "${details.host}".\nIf you have verified that this change is trustworthy, quit Cindy, ` +
+        `\nThe entry key is "${details.host}".\nIf you have verified that this change is trustworthy, quit AIbert, ` +
         `remove only this entry, keep the file and all other hosts, then reconnect. ` +
         `The new fingerprint will be saved on first connection. Do not delete the entire file.`
       : '\nAIbert does not read ~/.ssh/known_hosts. Verify the change with the server administrator before updating the trusted host key store.';
     return `SSH host key changed for ${details.host} (${details.fingerprint}) and no longer matches the ` +
-      `key previously trusted by Cindy. This may mean the server was reinstalled or a man-in-the-middle attack. ` +
+      `key previously trusted by AIbert. This may mean the server was reinstalled or a man-in-the-middle attack. ` +
       `Connection refused.${recovery}`;
   }
 

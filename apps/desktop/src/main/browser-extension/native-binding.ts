@@ -325,7 +325,7 @@ $values = @(foreach ($key in $keys) {
       if (!old?.equals(content)) await atomic(binary, content, 0o700);
       const manifest = {
         name: options.hostName,
-        description: 'Cindy browser automatic key binding',
+        description: 'AIbert browser automatic key binding',
         path: binary,
         type: 'stdio',
         allowed_origins: (await liveExtensionIds(port, extensionIds)).map(

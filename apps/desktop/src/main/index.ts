@@ -176,7 +176,7 @@ if (devFlags.isolatedOnProductionProfile) {
   // 报实际目标目录：可能是当前区域，也可能是另一地区的正式 profile。
   const targetDir = devFlags.userDataDirOverride ?? app.getPath('userData');
   stderr.write(
-    `[cindy] FATAL: --isolated cannot use the official Cindy profile (${targetDir}). ` +
+    `[aibert] FATAL: --isolated cannot use the official AIbert profile (${targetDir}). ` +
       'Use the default sandbox, --isolated=<name>, or a directory that is not an official userData.\n',
   );
   exit(1);

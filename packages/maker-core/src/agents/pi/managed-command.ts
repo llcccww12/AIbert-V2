@@ -36,7 +36,7 @@ export function parsePiManagementArgs(args: readonly string[]): PiManagementPars
   if (rest.length === 2 && rest.includes('--extensions') && rest.some(arg => ['--self', 'self', 'pi'].includes(arg))) return { action: 'command', command: { kind: 'all', force } };
   if (force) return bad('--force is supported only for Pi core updates.');
   if (rest.length === 1 && rest[0] === '--extensions') return { action: 'command', command: { kind: 'extensions' } };
-  if (rest.length === 1 && rest[0] === '--models') return bad('pi update --models is not yet supported for Cindy-managed provider catalogs. Use the existing provider model refresh entry.');
+  if (rest.length === 1 && rest[0] === '--models') return bad('pi update --models is not yet supported for AIbert-managed provider catalogs. Use the existing provider model refresh entry.');
   if (rest.length === 2 && rest[0] === '--extension' && !rest[1].startsWith('-')) return { action: 'update', source: rest[1] };
   if (rest.length === 1 && !rest[0].startsWith('-')) return { action: 'update', source: rest[0] };
   return bad('Unknown or conflicting Pi update arguments. Use pi update --help.');

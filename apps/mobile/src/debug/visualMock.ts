@@ -902,7 +902,7 @@ function catalogSession(row: UiMockSessionRow): RemoteSession {
     id: row.id,
     userId: visualMockUser.id,
     title: row.title,
-    workingDir: row.workingDir ?? `/Users/demo/Library/Application Support/Cindy/dialogues/${row.id}`,
+    workingDir: row.workingDir ?? `/Users/demo/Library/Application Support/AIbert/dialogues/${row.id}`,
     workspaceKind: row.workspaceKind,
     model: row.model,
     effort: row.effort,

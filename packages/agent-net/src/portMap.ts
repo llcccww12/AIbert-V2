@@ -373,7 +373,7 @@ async function defaultTryUpnp(gateway: PortMapGateway, internalPort: number, lif
     + `<NewInternalPort>${internalPort}</NewInternalPort>`
     + `<NewInternalClient>${gateway.localIp}</NewInternalClient>`
     + `<NewEnabled>1</NewEnabled>`
-    + `<NewPortMappingDescription>Cindy Agent-Net</NewPortMappingDescription>`
+    + `<NewPortMappingDescription>AIbert Agent-Net</NewPortMappingDescription>`
     + `<NewLeaseDuration>${lifetimeSec}</NewLeaseDuration>`;
   const addRes = await soapCall(endpoint.controlUrl, endpoint.serviceType, 'AddPortMapping', addBody, gateway.gatewayIp);
   if (!addRes || addRes.status !== 200) return null;

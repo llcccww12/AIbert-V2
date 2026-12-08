@@ -13049,7 +13049,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     const dispatchMergeTurn = prepareUpstreamMergeTurn(session.id);
     if (!session.remoteHostId && isCindyMakeWorktreePath(app.getPath('userData'), session.workDir)) {
       if (cindyMakeManager.isTaskPreparing(session.id))
-        throwIpcError('PRECONDITION_FAILED', 'Cindy Make is still preparing this task');
+        throwIpcError('PRECONDITION_FAILED', 'AIbert Make is still preparing this task');
       await assertCindyMakeTaskReady(session.id);
     }
     const dispatch = async (): Promise<SessionSendResult> => {
@@ -20659,7 +20659,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     // 新建页的未发送任务第一次发送：renderer 通常已先转正，这里兜底。
     if (isProvisionalSession(sessionId)) await commitProvisionalSession(sessionId);
     if (cindyMakeManager.isTaskPreparing(sessionId) && (args[3] as Record<PropertyKey, unknown> | undefined)?.[CINDY_MAKE_TASK_DISPATCH] !== true) {
-      throwIpcError('PRECONDITION_FAILED', 'Cindy Make is still preparing this task');
+      throwIpcError('PRECONDITION_FAILED', 'AIbert Make is still preparing this task');
     }
     await assertReviewExternalInputAllowed(sessionId);
     await syncBotLanePermission(sessionId);

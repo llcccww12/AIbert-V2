@@ -70,7 +70,7 @@ export function codexReconnectRecoveryNote(signals: Pick<InterruptedTurnErrorSig
     ? ` (HTTP ${status})` : '';
   return `The model connection stalled during reconnection${http}.`
     + (signals.pendingToolCount && signals.pendingToolCount > 0
-      ? ' Cindy had unconfirmed tool results at the time of interruption.' : '')
+      ? ' AIbert had unconfirmed tool results at the time of interruption.' : '')
     + ' Review the recorded tool results and diagnose any reported failure. If a call has no result,'
     + ' verify its effects before attempting it again. Continue the unfinished work.';
 }

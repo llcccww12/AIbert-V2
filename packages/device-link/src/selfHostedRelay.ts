@@ -284,7 +284,7 @@ function errorCodeOf(body: Record<string, unknown> | null): string | undefined {
 export async function fetchRelayInfo(fetchFn: RelayFetch, baseUrl: string, signal?: AbortSignal): Promise<RelayInfo> {
   const { ok, body } = await call(fetchFn, `${baseUrl}${API_PREFIX}/relay/info`, { method: 'GET', signal });
   if (!ok || !body || typeof body.relayId !== 'string' || typeof body.name !== 'string') {
-    throw new RelayJoinError('NOT_A_RELAY', 'address is not a Cindy relay');
+    throw new RelayJoinError('NOT_A_RELAY', 'address is not an AIbert relay');
   }
   if (
     body.protocolVersion !== 1 ||

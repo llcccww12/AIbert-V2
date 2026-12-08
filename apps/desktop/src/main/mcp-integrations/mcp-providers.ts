@@ -1845,7 +1845,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
                 ...lifetime,
                 step: {
                   purpose: `${name.slice(0, 128)} · API key${endpoints[1] ? ` · ${new URL(endpoints[1]).origin}` : ''}`,
-                  source: { app: 'Cindy', ...classifyOrigin(endpoints[0], true) },
+                  source: { app: 'AIbert', ...classifyOrigin(endpoints[0], true) },
                   controls: [{ id: 'answer', kind: 'text', label: 'API key', contentType: 'password' }],
                 },
                 answer: resolve,

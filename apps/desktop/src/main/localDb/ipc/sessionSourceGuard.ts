@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { CINDY_MAKE_SESSION_SOURCE } from '../../../shared/aibertMakeSession.js';
 import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { normalizeWorkingDirForStorage } from '../../../shared/workingDir.js';
@@ -25,13 +26,13 @@ export function assertRendererSessionSourceAllowed(input: {
     );
   }
   if (!CINDY_MAKE_ENABLED) {
-    throwIpcError('UNSUPPORTED_CAPABILITY', 'Cindy Make is currently unavailable');
+    throwIpcError('UNSUPPORTED_CAPABILITY', `${BRAND_NAME} Make is currently unavailable`);
   }
   if (normalizeRemoteHostId(typeof input.remoteHostId === 'string' ? input.remoteHostId : null)) {
-    throwIpcError('UNSUPPORTED_CAPABILITY', 'Cindy Make tasks are local-only');
+    throwIpcError('UNSUPPORTED_CAPABILITY', `${BRAND_NAME} Make tasks are local-only`);
   }
   const requested = normalizeWorkingDirForStorage(input.workingDir);
   if (!requested || !isCindyMakeWorktreePath(input.userData, requested)) {
-    throwIpcError('INVALID_PARAMS', 'Cindy Make tasks can only use a managed task worktree');
+    throwIpcError('INVALID_PARAMS', `${BRAND_NAME} Make tasks can only use a managed task worktree`);
   }
 }

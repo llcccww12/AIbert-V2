@@ -178,7 +178,7 @@ export function createBotDirectMessageService(deps: BotDirectMessageServiceDeps)
       const [task] = await getDbClient().drizzle.select({ status: sessions.status }).from(sessions)
         .where(eq(sessions.id, callerSessionId)).limit(1);
       if (task?.status !== 'active')
-        return { ok: false as const, errorCode: 'NOT_FOUND', message: 'An active Cindy task is required' };
+        return { ok: false as const, errorCode: 'NOT_FOUND', message: 'An active AIbert task is required' };
     }
     if (scope !== undefined && deps.isOwnerScopeCurrent && !deps.isOwnerScopeCurrent(scope))
       return { ok: false as const, errorCode: 'OWNER_CHANGED', message: 'Account changed' };

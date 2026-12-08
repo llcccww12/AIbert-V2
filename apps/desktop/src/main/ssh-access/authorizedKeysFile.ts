@@ -34,8 +34,8 @@ export const CLOUD_GUEST_FILE_MARKER = '# Managed by Cindy SSH access; manual ed
 export const CLOUD_GUEST_HELD_SUFFIX = '.held';
 const MAX_FILE_BYTES = 1024 * 1024;
 const PROFILE_KEY = /^[A-Za-z0-9_-]{1,64}$/;
-const BLOCK_BEGIN = /^# >>> Cindy SSH access ([A-Za-z0-9_-]{1,64}) >>>$/;
-const BLOCK_END = /^# <<< Cindy SSH access ([A-Za-z0-9_-]{1,64}) <<<$/;
+const BLOCK_BEGIN = /^# >>> (?:AIbert|Cindy) SSH access ([A-Za-z0-9_-]{1,64}) >>>$/;
+const BLOCK_END = /^# <<< (?:AIbert|Cindy) SSH access ([A-Za-z0-9_-]{1,64}) <<<$/;
 
 export type AuthorizedKeysKind = 'cloud-guest' | 'user';
 
@@ -78,8 +78,8 @@ export function authorizedKeysTarget(homeDir: string, kind: AuthorizedKeysKind):
   return { kind, sshDir, filePath: path.join(sshDir, kind === 'cloud-guest' ? CLOUD_GUEST_AUTHORIZED_KEYS_FILE : 'authorized_keys') };
 }
 
-const begin = (profileKey: string) => `# >>> Cindy SSH access ${profileKey} >>>`;
-const end = (profileKey: string) => `# <<< Cindy SSH access ${profileKey} <<<`;
+const begin = (profileKey: string) => `# >>> AIbert SSH access ${profileKey} >>>`;
+const end = (profileKey: string) => `# <<< AIbert SSH access ${profileKey} <<<`;
 
 /** Physical lines with their own terminators, so joining them gives back the exact content. */
 function segments(content: string): string[] {
@@ -99,17 +99,17 @@ function blocks(lines: string[]): Block[] {
     const opened = BLOCK_BEGIN.exec(line);
     const closed = BLOCK_END.exec(line);
     if (opened) {
-      if (open) throw new AuthorizedKeysError('UNSUPPORTED', 'nested Cindy SSH access block');
+      if (open) throw new AuthorizedKeysError('UNSUPPORTED', 'nested AIbert SSH access block');
       open = { profileKey: opened[1]!, from: index };
     } else if (closed) {
-      if (!open || open.profileKey !== closed[1]) throw new AuthorizedKeysError('UNSUPPORTED', 'unmatched Cindy SSH access block end');
+      if (!open || open.profileKey !== closed[1]) throw new AuthorizedKeysError('UNSUPPORTED', 'unmatched AIbert SSH access block end');
       found.push({ ...open, to: index });
       open = null;
     }
   });
-  if (open) throw new AuthorizedKeysError('UNSUPPORTED', 'unclosed Cindy SSH access block');
+  if (open) throw new AuthorizedKeysError('UNSUPPORTED', 'unclosed AIbert SSH access block');
   const keys = found.map((block) => block.profileKey);
-  if (new Set(keys).size !== keys.length) throw new AuthorizedKeysError('UNSUPPORTED', 'duplicate Cindy SSH access block');
+  if (new Set(keys).size !== keys.length) throw new AuthorizedKeysError('UNSUPPORTED', 'duplicate AIbert SSH access block');
   return found;
 }
 
@@ -218,7 +218,7 @@ export async function writeAuthorizedKeys(snapshot: AuthorizedKeysSnapshot, next
       await fs.writeFile(temp, Buffer.from(next, 'latin1'), { flag: 'wx', mode: 0o600 });
       await fs.chmod(temp, 0o600);
       if (await readExact(target.filePath) !== snapshot.content) {
-        throw new AuthorizedKeysError('CONFLICT', 'authorized keys file changed while Cindy was updating it');
+        throw new AuthorizedKeysError('CONFLICT', 'authorized keys file changed while AIbert was updating it');
       }
       await fs.rename(temp, target.filePath);
     } catch (error) {

@@ -1,13 +1,14 @@
 // Trusted Electron helper: OS input/lock facts only. No renderer, network listener,
 // profile credentials, app links or permission prompts. Lifetime belongs to Host.
 import { app, powerMonitor } from 'electron';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { consoleSessionLocked } from '../remote-desktop/awayGuard.js';
 import { createInterface } from 'node:readline';
 import { execFile } from 'node:child_process';
 const profile = process.env.CINDY_PLATFORM_PROFILE;
 if (!profile) throw new Error('PLATFORM_PROFILE_REQUIRED');
 app.setPath('userData', profile);
-app.setName('Cindy Platform');
+app.setName(`${BRAND_NAME} Platform`);
 app.dock?.hide();
 let locked: boolean | null = null;
 let ready = false;

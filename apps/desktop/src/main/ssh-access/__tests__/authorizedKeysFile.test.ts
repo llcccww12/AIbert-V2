@@ -49,7 +49,7 @@ describe('user authorized_keys block', () => {
 
     await apply(target, 'profileA', [device(KEY_A, 'laptop')]);
     const written = await read(target);
-    expect(written).toBe(`# >>> Cindy SSH access profileA >>>\n${KEY_A} cindy-device:laptop\n# <<< Cindy SSH access profileA <<<\n${own}`);
+    expect(written).toBe(`# >>> AIbert SSH access profileA >>>\n${KEY_A} cindy-device:laptop\n# <<< AIbert SSH access profileA <<<\n${own}`);
     if (POSIX_MODES) expect((await fs.stat(target.filePath)).mode & 0o777).toBe(0o600);
     expect((await readAuthorizedKeys(target, 'profileA')).current).toEqual([KEY_A]);
 
@@ -135,7 +135,7 @@ describe('cloud guest authorized keys file', () => {
     expect(snapshot).toMatchObject({ unmanaged: true, unimportable: 0, importable: [{ publicKey: KEY_C, comment: 'me@home' }] });
     expect(renderAuthorizedKeys(snapshot, [device(KEY_A, 'laptop')])).toBeNull();
     const { next } = await apply(target, 'host', [device(KEY_A, 'laptop'), { publicKey: KEY_C, comment: 'cindy-manual:imported' }], true);
-    expect(next).toBe(`${CLOUD_GUEST_FILE_MARKER}\n# >>> Cindy SSH access host >>>\n${KEY_A} cindy-device:laptop\n${KEY_C} cindy-manual:imported\n# <<< Cindy SSH access host <<<\n`);
+    expect(next).toBe(`${CLOUD_GUEST_FILE_MARKER}\n# >>> AIbert SSH access host >>>\n${KEY_A} cindy-device:laptop\n${KEY_C} cindy-manual:imported\n# <<< AIbert SSH access host <<<\n`);
 
     await fs.writeFile(target.filePath, `ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDP863DXU2kt+JxGl4OIGkm5niIiGGWywhJGTjR7FoN rsa\n${KEY_C}\n`);
     expect(await readAuthorizedKeys(target, 'host')).toMatchObject({ unmanaged: true, unimportable: 1 });

@@ -221,7 +221,7 @@ def validate_themes(paths: list[Path], package_root: Path | None = None) -> dict
                 errors.append(f"Duplicate {mode} variant in family: {pair[0]}")
             variants.add(pair)
         elif family is not None:
-            warnings.append("Empty or non-string family is ignored by Cindy.")
+            warnings.append("Empty or non-string family is ignored by AIbert.")
         colors = data.get("colors")
         if not isinstance(colors, dict):
             errors.append("colors: expected an object of string values.")
@@ -258,7 +258,7 @@ def validate_themes(paths: list[Path], package_root: Path | None = None) -> dict
                 elif not Path(value.strip()).is_file():
                     errors.append(f"brand.{role}: referenced file is missing: {value}")
         elif brand is not None:
-            warnings.append("Non-object brand is ignored by Cindy.")
+            warnings.append("Non-object brand is ignored by AIbert.")
         if "appearance" in data:
             try:
                 if manifest and manifest["formatVersion"] == 1:

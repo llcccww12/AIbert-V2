@@ -40,7 +40,7 @@ export function registerAppUpdateTools(
   const resolveCaller = (): { error: ReturnType<typeof errorPayload> } | { caller: AppUpdateCaller } => {
     const context = deps.getSessionContext();
     if (!context.sessionId) return { error: errorPayload('NO_SESSION_CONTEXT', '当前调用没有绑定 AIbert 任务。') };
-    if (context.remoteHostId) return { error: errorPayload('REMOTE_SESSION', '远程任务不能更新本机 Cindy；请在本机任务中操作。') };
+    if (context.remoteHostId) return { error: errorPayload('REMOTE_SESSION', '远程任务不能更新本机 AIbert；请在本机任务中操作。') };
     if (!context.sessionInstanceId || !deps.callbacks.isCurrentSession(context.sessionId, context.sessionInstanceId)) {
       return { error: errorPayload('STALE_SESSION', '当前任务实例已结束或不再有效，不能更新 AIbert。') };
     }

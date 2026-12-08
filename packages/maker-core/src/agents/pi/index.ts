@@ -1185,7 +1185,7 @@ function piManagedCommandFailureReceipt(strings: PiExtensionUiStrings, error: un
       ? details.hostStage === 'unsupported'
         // A host that cannot install a new Pi core says so; there is nothing to retry.
         ? 'Updating the Pi core is not available here yet; package install, update and remove still work.'
-        : `Cindy Host Pi update failed (${details.hostStage ?? 'unknown stage'}). ${hostRecovery}`
+        : `AIbert Host Pi update failed (${details.hostStage ?? 'unknown stage'}). ${hostRecovery}`
       : details.packagesUpdated
         ? 'Pi core update failed. Retry pi update --self; do not repeat the completed package phase.'
         : 'Pi native command failed. Inspect the current state before retrying.');

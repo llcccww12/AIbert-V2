@@ -4,7 +4,7 @@ import type { DeviceView } from './protocol.js';
 export const AGENT_NET_DEVICE_NAME_MAX_LENGTH = 64;
 
 /** Keep the self-reported name within the Agent-Net relay's hello metadata contract. */
-export function normalizeAgentNetReportedName(value: unknown, fallback = 'Cindy Host', maxLength = AGENT_NET_DEVICE_NAME_MAX_LENGTH): string {
+export function normalizeAgentNetReportedName(value: unknown, fallback = 'AIbert Host', maxLength = AGENT_NET_DEVICE_NAME_MAX_LENGTH): string {
   const clean = typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim() : '';
   const source = clean || fallback;
   if (source.length <= maxLength) return source;

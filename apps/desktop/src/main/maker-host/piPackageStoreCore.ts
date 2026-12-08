@@ -1332,7 +1332,7 @@ async function runPiPackageCommand(
   const command = args[0] === '--version' ? 'version'
     : args[0] === 'install' || args[0] === 'update' || args[0] === 'remove' || args[0] === 'list' ? args[0] : undefined;
   const binaryPath = getReadyBinaryPath('pi');
-  if (!binaryPath) throw createPiPackageCommandError('Pi is not installed in Cindy', { command, phase: 'prepare', outcome: 'failed' });
+  if (!binaryPath) throw createPiPackageCommandError('Pi is not installed in AIbert', { command, phase: 'prepare', outcome: 'failed' });
   try {
     await fs.mkdir(packageHome(), { recursive: true, mode: 0o700 });
     return await runPackageProcess(binaryPath, args, packageHome(), timeoutMs, { ...options, command });
@@ -1389,7 +1389,7 @@ async function executePiNativeManagementCommand(
   if (command.kind === 'models') {
     // The managed package home intentionally contains no session provider credentials.
     // Refreshing it would falsely claim that Cindy's host-owned model catalog changed.
-    throw new Error('Pi model catalogs are owned by Cindy providers; this command is not supported in the package home.');
+    throw new Error('Pi model catalogs are owned by AIbert providers; this command is not supported in the package home.');
   }
   return enqueueMutation(async () => {
     const core = command.kind === 'self' || command.kind === 'all';

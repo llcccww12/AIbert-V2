@@ -1347,7 +1347,7 @@ export class DesktopCodexAuthAdapter implements AuthAdapter {
       // gated against the isolated plugin enablement. A rejection here is an
       // unexpected invariant failure, so it must remain fail-closed.
       throw new Error(
-        `Cannot start Codex safely because Cindy could not inspect downstream plugin capabilities: ${pluginsOutcome.err.message}`,
+        `Cannot start Codex safely because AIbert could not inspect downstream plugin capabilities: ${pluginsOutcome.err.message}`,
       );
     }
     if (pluginsOutcome.ok && pluginsOutcome.routingFailures.length > 0) {
@@ -1356,7 +1356,7 @@ export class DesktopCodexAuthAdapter implements AuthAdapter {
         assetPrepLog.error('Codex capability routing enforcement failed', { failure });
       }
       throw new Error(
-        `Cannot start Codex safely because Cindy could not isolate a downstream plugin capability: ${pluginsOutcome.routingFailures.join('; ')}`,
+        `Cannot start Codex safely because AIbert could not isolate a downstream plugin capability: ${pluginsOutcome.routingFailures.join('; ')}`,
       );
     }
   }

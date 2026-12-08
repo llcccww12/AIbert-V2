@@ -303,7 +303,7 @@ export function createSshAccessTarget(ports: SshAccessTargetPorts) {
           // Someone maintains this file by hand: leave it alone until access is on, and never take over lines that
           // cannot become manual keys (other key types, options).
           if (!enabled) { fileBlocked = false; derived = new Set(); return { lost: [] }; }
-          if (snapshot.unimportable > 0) throw new AuthorizedKeysError('UNSUPPORTED', 'hand-maintained keys Cindy cannot import');
+          if (snapshot.unimportable > 0) throw new AuthorizedKeysError('UNSUPPORTED', 'hand-maintained keys AIbert cannot import');
           await importHandMaintainedKeys(file, snapshot.importable, captured);
           takeOver = true;
         }
@@ -595,7 +595,7 @@ export function createSshAccessTarget(ports: SshAccessTargetPorts) {
 
   async function mutateRecord(captured: string, mutate: (current: SshAccessRecord) => SshAccessRecord | null): Promise<void> {
     if (!supported()) fail('SSH_ACCESS_UNAVAILABLE', 'SSH access is not supported on this computer');
-    if (!writable()) fail('SSH_ACCESS_UNAVAILABLE', 'this profile is in use by another Cindy process');
+    if (!writable()) fail('SSH_ACCESS_UNAVAILABLE', 'this profile is in use by another AIbert process');
     if (recordUnreadable) fail('SSH_ACCESS_UNAVAILABLE', 'the SSH access record is unreadable');
     const file = ports.recordPath() ?? fail('SSH_ACCESS_UNAVAILABLE', 'no account record');
     try {
@@ -769,7 +769,7 @@ export function createSshAccessTarget(ports: SshAccessTargetPorts) {
     async setEnabled(enabled: boolean | null): Promise<SshAccessLocalState> {
       await serial(async () => {
         await ensureReady();
-        if (!writable()) fail('SSH_ACCESS_UNAVAILABLE', 'this profile is in use by another Cindy process');
+        if (!writable()) fail('SSH_ACCESS_UNAVAILABLE', 'this profile is in use by another AIbert process');
         await ports.writeEnabledOverride(enabled === null ? undefined : enabled);
       });
       await reconcile('setting');

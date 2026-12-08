@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import type { LoginItemState } from '../shared/loginItem.js';
 import { linuxUserDesktopName, recognizeLinuxUserInstallationAsync } from './linuxInstallation.js';
@@ -75,7 +76,7 @@ export async function resolveLinuxLauncher(
     }
     if (unrepresentable(launch)) return null;
     const desktopName = linuxUserDesktopName(user.prefix);
-    return { desktopName, exec: launch, name: 'Cindy (User)', wmClass: desktopName.replace(/\.desktop$/, '') };
+    return { desktopName, exec: launch, name: `${BRAND_NAME} (User)`, wmClass: desktopName.replace(/\.desktop$/, '') };
   }
   // electron-forge's deb maker installs /usr/lib/<package>/<Exe> and links
   // /usr/bin/<package> to it; <package>.desktop is the menu entry.

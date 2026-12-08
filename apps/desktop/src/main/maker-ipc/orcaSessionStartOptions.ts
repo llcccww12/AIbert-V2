@@ -119,7 +119,7 @@ export async function synthesizeOrcaVendorOptionsFromDb(
 }
 
 const orcaDiscoveryPrompt =
-  'Cindy Orca teams have independent Worker sessions the user can see and follow up with. ' +
+  'AIbert Orca teams have independent Worker sessions the user can see and follow up with. ' +
   'When the user asks to start a collaboration team or to use Orca Workers, use start_team on aibert_orca. ' +
   'When they ask for a subagent, use the engine’s native subagent capability; if unavailable, tell the user.';
 

@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { createLogger } from '../logger';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 import { ensureTeammateProjectIgnored } from '../maker-ipc/botProjectGitignore';
 import { gitExec, GitExecError } from '../worktree/gitExec';
@@ -393,10 +394,10 @@ const SHADOW_LISTABLE_KINDS: ReadonlySet<SnapshotKind> = new Set([
 
 /** Fixed identity for shadow savepoint commits so plumbing never depends on user git config. */
 const SHADOW_IDENTITY_ENV: Record<string, string> = {
-  GIT_AUTHOR_NAME: 'Cindy',
-  GIT_AUTHOR_EMAIL: 'savepoint@cindy.local',
-  GIT_COMMITTER_NAME: 'Cindy',
-  GIT_COMMITTER_EMAIL: 'savepoint@cindy.local',
+  GIT_AUTHOR_NAME: BRAND_NAME,
+  GIT_AUTHOR_EMAIL: 'savepoint@aibert.local',
+  GIT_COMMITTER_NAME: BRAND_NAME,
+  GIT_COMMITTER_EMAIL: 'savepoint@aibert.local',
 };
 
 /** Input for shadow savepoints written to the session's hidden ref chain. */

@@ -24,7 +24,8 @@ import {
 } from '../collect';
 import { readRemoteSubscriptions, retainRemoteSubscriptions, REMOTE_RETAIN_MS, type RemoteSeen, type RemoteSubscriptionDeps } from '../remoteSubscriptions';
 import { buildMenubarView, topModels, type MenubarSubscriptionInput } from '../snapshot';
-import { ANTIGRAVITY_LOGO, MENUBAR_HARNESS_LOGOS, monogramLogo } from '../logos';
+import { ANTIGRAVITY_LOGO, MENUBAR_CINDY_LOGO, MENUBAR_HARNESS_LOGOS, monogramLogo } from '../logos';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../shared/albertServerUrl';
 import { buildMenubarUiStrings, createMenubarTranslate } from '../strings';
 import { mainStringKeysUnder, rawMainString } from '../../i18n.desktop';
 import { DEFAULT_MENUBAR_SETTINGS } from '../../../shared/menubarQuota';
@@ -108,6 +109,14 @@ describe('source mapping', () => {
       kind: 'payg',
       billing: 'api',
     });
+  });
+
+  // Unit regression: the enterprise provider's row used a generic letter tile in the quota panel.
+  it('uses the product mark for the enterprise provider quota row', () => {
+    expect(paygSource(provider({
+      id: ALBERT_SERVER_MODEL_PROVIDER_ID,
+      auth: { method: 'apiKey' },
+    }))).toMatchObject({ logoSvg: MENUBAR_CINDY_LOGO });
   });
 
   it('lists calendar days across a month boundary', () => {

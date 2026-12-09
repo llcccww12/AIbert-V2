@@ -32,7 +32,7 @@ export { isValidPluginResourceId } from './internal/pluginResourceId.js';
 export const PLUGIN_API_SCHEMA_VERSION = 2 as const;
 
 /** 客户端请求 Plugin Server 时携带的 Cindy 版本请求头。 */
-export const CINDY_CLIENT_VERSION_HEADER = 'x-cindy-version' as const;
+export const CINDY_CLIENT_VERSION_HEADER = 'x-aibert-version' as const;
 
 /** 普通客户端可见的 Plugin 来源范围。 */
 export const PLUGIN_SCOPES = ['public', 'organization', 'personal'] as const;

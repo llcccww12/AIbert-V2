@@ -313,7 +313,7 @@ it.each([
       async getIdentityCard(nonce) {
         const at = Math.floor(Date.now() / 1000), expiresAt = at + 300;
         return { card: await new SignJWT({ typ: 'identity-card', purpose: 'network-session', nonce, device: identity.deviceId, region: 'global' })
-          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('cindy-agent-net-sharing')
+          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('aibert-agent-net-sharing')
           .setSubject(subject).setIssuedAt(at).setExpirationTime(expiresAt).sign(pair.privateKey), expiresAt: new Date(expiresAt * 1000).toISOString() };
       },
       fetch: async (input, init) => { headers.push(new Headers(init?.headers).get('authorization') ?? ''); return fetch(input, init); },
@@ -524,7 +524,7 @@ it('carries a linked Device Link provider share only for the key its host regist
       async getIdentityCard(nonce) {
         const at = Math.floor(Date.now() / 1000), expiresAt = at + 300;
         return { card: await new SignJWT({ typ: 'identity-card', purpose: 'network-session', nonce, device: identity.deviceId, region: 'global' })
-          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('cindy-agent-net-sharing')
+          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('aibert-agent-net-sharing')
           .setSubject(subject).setIssuedAt(at).setExpirationTime(expiresAt).sign(pair.privateKey), expiresAt: new Date(expiresAt * 1000).toISOString() };
       } });
     cleanup.push(() => api.close()); return api;

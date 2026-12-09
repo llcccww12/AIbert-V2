@@ -10,7 +10,7 @@ struct UpdatesConfig {
   let scopeKey = "https://updates.example.invalid"
   let disableAntiBrickingMeasures = false
   let originalEmbeddedRequestHeaders = ["EAS-Client-ID": "00000000-0000-4000-8000-000000000000",
-    "x-cindy-update-channel": ""]
+    "x-aibert-update-channel": ""]
   var requestHeaders: [String: String]
   init(runtime: String = "r1", channel: String = "release") {
     runtimeVersion = runtime
@@ -75,7 +75,7 @@ struct JournalTests {
     let defaults = UpdatesConfig.fixture
     try AIbertOtaJournal.validateHeaders(nil)
     do {
-      try AIbertOtaJournal.validateHeaders(["x-cindy-update-channel": "beta"])
+      try AIbertOtaJournal.validateHeaders(["x-aibert-update-channel": "beta"])
       fatalError("FAILED: missing shared ID was accepted")
     } catch {}
     var binary = embedded

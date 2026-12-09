@@ -55,7 +55,7 @@ describe('Chat Server membership notices', () => {
   const selfId = '30000000-0000-4000-8000-000000000001';
   const joined = () => ({ id: '40000000-0000-4000-8000-000000000001', seq: '12', origin: 'system',
     authorId: memberId, author: { kind: 'human', name: 'Current profile name' },
-    content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1,
+    content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1,
       fallback: 'Taylor joined the group', data: { type: 'member.joined', actorId: memberId, displayName: 'Taylor' } }],
     threadRootId: null, deleted: false, createdAt: '2026-10-08T00:00:00Z' });
   let messages: ReturnType<typeof joined>[];

@@ -23,7 +23,7 @@ it('verifies scoped sharing identities without accepting access tokens, another 
   const issuer = 'https://auth.example.test', networkId = 'private:unit-network';
   const nonce = createHash('sha256').update(sharingIdentityPayload(networkId, root, identity.deviceId, identity.signingKey)).digest('hex');
   const base = { typ: 'identity-card', sub: 'unit-account', device: identity.deviceId, region: 'global', purpose: 'network-session', nonce };
-  const card = (audience = 'cindy-agent-net-sharing', overrides: object = {}, lifetime = 300) => {
+  const card = (audience = 'aibert-agent-net-sharing', overrides: object = {}, lifetime = 300) => {
     const issuedAt = Math.floor(Date.now() / 1000);
     return new SignJWT({ ...base, ...overrides })
       .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience(audience).setIssuedAt(issuedAt)
@@ -63,8 +63,8 @@ it('qualifies an allowed peer identity and display card while rejecting unknown 
   const request = (card: string) => ({ method: 'POST', url: path, headers: { authorization: 'AgentNetIdentity ' + Buffer.from(JSON.stringify({ networkId,
     deviceId: device.deviceId, signingKey: device.signingKey, card, proof: createRequestProof(device, 'POST', path, bytes) })).toString('base64url') } }) as IncomingMessage;
   const claims = { purpose: 'network-session', nonce, device: device.deviceId }, context = { rootPublicKey: () => root, remember() {} };
-  expect(await auth.authenticate(request(await card(claims, 'cindy-agent-net-sharing')), bytes, context)).toMatchObject({ accountId: 'x:cn:same-id' });
-  for (const invalid of [await card({ ...claims, region: 'global' }, 'cindy-agent-net-sharing'), await card(claims, 'cindy-agent-net-sharing', 'https://unknown.example.test')])
+  expect(await auth.authenticate(request(await card(claims, 'aibert-agent-net-sharing')), bytes, context)).toMatchObject({ accountId: 'x:cn:same-id' });
+  for (const invalid of [await card({ ...claims, region: 'global' }, 'aibert-agent-net-sharing'), await card(claims, 'aibert-agent-net-sharing', 'https://unknown.example.test')])
     await expect(auth.authenticate(request(invalid), bytes, context)).rejects.toMatchObject({ code: 'ACCOUNT_AUTH_INVALID' });
   const display = await card({ purpose: 'share-request', nonce: 'a'.repeat(64), name: 'Guest', avatar: null }, 'cindy-provider-share');
   await expect(auth.providers!.identityCards!.verify(display, { purpose: 'share-request', nonce: 'a'.repeat(64), subject: 'x:cn:same-id' })).resolves.toMatchObject({ region: 'cn' });

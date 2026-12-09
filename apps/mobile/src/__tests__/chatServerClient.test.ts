@@ -416,7 +416,7 @@ describe('group list activity', () => {
   it('localizes shared joins for every reader without adding unread replies, then yields to a new message', () => {
     const reply = { ...message(20), createdAt: '2026-10-10T12:00:00Z' };
     const joined: ChatMessage = { ...message(21), origin: 'system', createdAt: '2026-10-11T12:00:00Z',
-      content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1, fallback: 'Taylor joined the group',
+      content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1, fallback: 'Taylor joined the group',
         data: { type: 'member.joined', actorId: id(12), displayName: 'Taylor' } }] };
     const value = { ...snapshot(), messages: [reply, joined] };
     for (const self of [id(11), id(12)]) {

@@ -202,7 +202,7 @@ function businessClient(s: State, route: LinkRoute, member?: AgentNetClient): Ag
     memberAuthorization: member ? (method, resource, body) => { s.guard(); return member.header(method, resource, body); } : undefined,
     async getIdentityCard(nonce) {
       return serverApiFetch<{ card: string; expiresAt: string }>('/api/me/identity-card', { method: 'POST',
-        body: { audience: 'cindy-agent-net-sharing', purpose: 'network-session', nonce },
+        body: { audience: 'aibert-agent-net-sharing', purpose: 'network-session', nonce },
         baseUrl: () => { s.guard(); return getClientEndpoint('authApiBaseUrl'); }, timeoutMs: 12_000,
         cache: 'no-store', logLabel: '/api/me/identity-card', redactErrorDetails: true });
     } });

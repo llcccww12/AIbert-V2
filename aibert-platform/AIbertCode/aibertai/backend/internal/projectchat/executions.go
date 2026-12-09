@@ -370,13 +370,13 @@ func saveExecutionReply(ctx context.Context, q *sqlc.Queries, row sqlc.GetExecut
 		case block.Type == "text":
 			words += utf8.RuneCountInString(block.Text)
 			blocks = append(blocks, contentBlock{Type: "text", Text: block.Text})
-		case block.Type == "card" && block.Namespace == "cindy.quote":
+		case block.Type == "card" && block.Namespace == "aibert.quote":
 			quote, err := quoteBlock(ctx, q, e.GroupID, block)
 			if err != nil {
 				return err
 			}
 			blocks = append(blocks, quote)
-		case block.Type == "card" && block.Namespace == "cindy.work-record":
+		case block.Type == "card" && block.Namespace == "aibert.work-record":
 			// The desktop's process locator contains private local task and device identifiers.
 		default:
 			return invalid

@@ -125,13 +125,13 @@ func (m *packageManifest) read(declarations map[string]json.RawMessage) bool {
 			return false
 		}
 	}
-	if value := declarations["minCindyVersion"]; value != nil {
-		var legacyMinimum string
-		if string(value) == "null" || json.Unmarshal(value, &legacyMinimum) != nil ||
-			(m.MinHostVersion != nil && *m.MinHostVersion != legacyMinimum) {
+	if value := declarations["minAIbertVersion"]; value != nil {
+		var minimum string
+		if string(value) == "null" || json.Unmarshal(value, &minimum) != nil ||
+			(m.MinHostVersion != nil && *m.MinHostVersion != minimum) {
 			return false
 		}
-		m.MinHostVersion = &legacyMinimum
+		m.MinHostVersion = &minimum
 	}
 	if m.SchemaVersion == 3 {
 		if m.MinHostVersion == nil || declarations["slots"] != nil {
@@ -217,7 +217,7 @@ func packagePermissions(declarations map[string]json.RawMessage) []string {
 			permissions = append(permissions, name)
 		}
 	}
-	if declarations["cindy"] != nil || declarations["model"] != nil {
+	if declarations["aibert"] != nil || declarations["model"] != nil {
 		permissions = append(permissions, "hostCapabilities")
 	}
 	return permissions

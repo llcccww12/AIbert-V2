@@ -247,7 +247,7 @@ const mediaNames = (message: ChatMessage) => message.deleted ? '' : message.cont
 
 function joinedMemberName(message: ChatMessage): string | undefined {
   const joined = message.origin === 'system' && !message.deleted && !message.threadRootId && message.content.find(block =>
-    block.type === 'card' && block.namespace === 'cindy.membership' && block.schemaRevision === 1 && block.data?.type === 'member.joined');
+    block.type === 'card' && block.namespace === 'aibert.membership' && block.schemaRevision === 1 && block.data?.type === 'member.joined');
   return joined && typeof joined.data?.displayName === 'string' && joined.data.displayName.trim() ? joined.data.displayName : undefined;
 }
 

@@ -56,8 +56,8 @@ describe('canaryChannelStore', () => {
 
   it('按发布通道决定 header:release 无 header,canary/beta 携带对应值', () => {
     expect(updateChannelRequestHeaders('release')).toEqual({});
-    expect(updateChannelRequestHeaders('canary')).toEqual({ 'x-cindy-update-channel': 'canary' });
-    expect(updateChannelRequestHeaders('beta')).toEqual({ 'x-cindy-update-channel': 'beta' });
+    expect(updateChannelRequestHeaders('canary')).toEqual({ 'x-aibert-update-channel': 'canary' });
+    expect(updateChannelRequestHeaders('beta')).toEqual({ 'x-aibert-update-channel': 'beta' });
   });
 
   it('登录/登出切换会通知订阅者，且取消订阅后不再通知', async () => {

@@ -114,7 +114,7 @@ describe('server group feature parity', () => {
       content: [{ type: 'text', text: 'The actual reply' }, { type: 'media', mediaId, caption: 'notes.txt' }] };
     const rows = [
       { ...base, id: rootId, seq: '1', origin: 'system',
-        content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1,
+        content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1,
           data: { type: 'member.joined', actorId: selfId, displayName: author.name }, fallback: 'Someone joined' }] },
       { ...base, id: '40000000-0000-4000-8000-000000000005', seq: '3',
         content: [buildBotGroupThreadShareCard({ messageId: replyId, threadRootId: rootId,
@@ -505,7 +505,7 @@ describe('server group feature parity', () => {
     expect(await send(quoteReply)).toEqual({ ok: true, messageId: 'stored:parity:message:b' });
     const posts = fixture.handle.mock.calls.filter(([route, method, data]) => route.endsWith('/messages') && method === 'POST' && data.operationId === 'parity:message:b');
     expect(posts).toHaveLength(1);
-    expect(posts[0]![2].content[0]).toMatchObject({ namespace: 'cindy.quote' });
+    expect(posts[0]![2].content[0]).toMatchObject({ namespace: 'aibert.quote' });
     expect(fixture.handle.mock.calls.filter(([route]) => route === `/conversations/${roomId}/messages/${quotedId}`)).toHaveLength(1);
   });
   it('keeps legacy servers without a watermark on the bounded text page', async () => {

@@ -197,7 +197,7 @@ it('resolves cached join notices in the current language without fetching the ro
     const row = chatRoomRow(room, { room, members: [], cursor: '1', messages: [{
       id: 'join', seq: '1', authorId: 'member', author: { kind: 'human', name: 'Taylor' },
       createdAt: '2026-10-02', deleted: false, threadRootId: null, origin: 'system',
-      content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1,
+      content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1,
         fallback: 'Taylor joined the group', data: { type: 'member.joined', displayName: 'Taylor' } }],
     }] });
     await cacheChatRoster('alice', 'global', [row], [room.id]);

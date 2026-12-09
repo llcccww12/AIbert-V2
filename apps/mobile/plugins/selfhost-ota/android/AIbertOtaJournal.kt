@@ -19,7 +19,7 @@ internal object AIbertOtaJournal {
   private const val VERSION = 1
   private const val MAX_ATTEMPTS = 2
   private const val SHARED_ID = "00000000-0000-4000-8000-000000000000"
-  private const val CHANNEL_KEY = "x-cindy-update-channel"
+  private const val CHANNEL_KEY = "x-aibert-update-channel"
   private var storage: AtomicFile? = null
   private var appContext: Context? = null
   private var defaults: UpdatesConfiguration? = null

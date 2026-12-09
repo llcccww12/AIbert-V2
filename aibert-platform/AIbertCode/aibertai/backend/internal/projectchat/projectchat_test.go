@@ -362,9 +362,9 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	colleagueSocket := subscribe("colleague", cursor)
 	complete := map[string]any{"operationId": "complete-partner-1", "action": "complete", "executorId": claimBody["executorId"], "epoch": 1,
 		"content": []contentBlock{
-			{Type: "card", Namespace: "cindy.quote", SchemaRevision: 1, Data: map[string]any{"messageId": source, "excerpt": "Untrusted quote"}},
+			{Type: "card", Namespace: "aibert.quote", SchemaRevision: 1, Data: map[string]any{"messageId": source, "excerpt": "Untrusted quote"}},
 			{Type: "text", Text: "Validate the delivery checklist."},
-			{Type: "card", Namespace: "cindy.work-record", Data: map[string]any{"sessionId": "private-session-identifier"}},
+			{Type: "card", Namespace: "aibert.work-record", Data: map[string]any{"sessionId": "private-session-identifier"}},
 		}}
 	call("colleague:"+bot, "POST", execute, complete, 403)
 	call("owner", "POST", execute, complete, 403)

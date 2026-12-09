@@ -192,7 +192,7 @@ export class PluginMarketApi {
     return {
       cache: 'no-store',
       headers: { [CINDY_CLIENT_VERSION_HEADER]: this.getClientVersion(),
-        'x-cindy-plugin-migrations': 'simulator-id-v1' },
+        'x-aibert-plugin-migrations': 'simulator-id-v1' },
       timeoutMs: PLUGIN_MARKET_API_TIMEOUT_MS,
     };
   }

@@ -258,7 +258,7 @@ describe('listAvailableMediaModels', () => {
     ]);
     expect(serverApiFetchMock).toHaveBeenCalledWith(
       '/api/model-access/models?schemaVersion=5',
-      expect.objectContaining({ headers: { 'X-Cindy-Model-Capabilities': 'display_pricing' } }),
+      expect.objectContaining({ headers: { 'X-AIbert-Model-Capabilities': 'display_pricing' } }),
     );
   });
 

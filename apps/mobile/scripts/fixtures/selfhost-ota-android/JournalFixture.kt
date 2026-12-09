@@ -36,7 +36,7 @@ fun main(args: Array<String>) {
     AIbertOtaJournal.observeEmbedded(binary)
   }
   AIbertOtaJournal.validateHeaders(null)
-  check(runCatching { AIbertOtaJournal.validateHeaders(mapOf("x-cindy-update-channel" to "beta")) }.isFailure)
+  check(runCatching { AIbertOtaJournal.validateHeaders(mapOf("x-aibert-update-channel" to "beta")) }.isFailure)
 
   context.preferences.strings["updatesConfigOverride"] = "legacy malformed override"
   reboot()

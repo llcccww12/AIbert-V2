@@ -281,7 +281,7 @@ function business(state: Session, route: AgentNetSharingRoute): AgentNetSharingC
         });
       }
       return serverApiFetch<{ card: string; expiresAt: string }>('/api/me/identity-card', { method: 'POST',
-        body: { audience: 'cindy-agent-net-sharing', purpose: 'network-session', nonce },
+        body: { audience: 'aibert-agent-net-sharing', purpose: 'network-session', nonce },
         baseUrl: () => { state.guard(); return getClientEndpoint('authApiBaseUrl'); }, timeoutMs: 12_000,
         cache: 'no-store', logLabel: '/api/me/identity-card', redactErrorDetails: true });
     } });
@@ -541,7 +541,7 @@ export function captureAgentNetSharingBoundaryClose(token: string, authBase: str
       signer: signer(identity), hash, assertCurrent: guard, fetch: outboundFetch, ownerPinnedHttp: true,
       memberAuthorization: (method, path, body) => member.header(method, path, body),
       getIdentityCard: nonce => serverApiFetch<{ card: string; expiresAt: string }>('/api/me/identity-card', {
-        method: 'POST', body: { audience: 'cindy-agent-net-sharing', purpose: 'network-session', nonce },
+        method: 'POST', body: { audience: 'aibert-agent-net-sharing', purpose: 'network-session', nonce },
         token, baseUrl: authBase, skipAutoRefresh: true, skipSessionInvalidation: true,
         timeoutMs: 3000, cache: 'no-store', logLabel: '/api/me/identity-card', redactErrorDetails: true,
       }),

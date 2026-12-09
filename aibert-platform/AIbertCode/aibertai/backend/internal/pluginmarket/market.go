@@ -454,7 +454,7 @@ func (m *market) object(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer root.Close()
-	name := digest + ".cindy"
+	name := digest + ".aibert"
 	info, err := root.Lstat(name)
 	if err != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > maxArchiveBytes {
 		web.NotFound(w, r)

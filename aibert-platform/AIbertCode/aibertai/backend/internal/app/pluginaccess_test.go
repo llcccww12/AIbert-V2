@@ -71,7 +71,7 @@ func TestPluginDepartmentAccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, bytes := range map[string][]byte{"catalog.json": data, release + ".cindy": packageBytes, iconHash + ".icon": iconBytes} {
+	for name, bytes := range map[string][]byte{"catalog.json": data, release + ".aibert": packageBytes, iconHash + ".icon": iconBytes} {
 		if err := os.WriteFile(filepath.Join(dir, name), bytes, 0600); err != nil {
 			t.Fatal(err)
 		}

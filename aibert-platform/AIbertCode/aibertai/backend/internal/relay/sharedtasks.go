@@ -135,7 +135,7 @@ func (s *Service) sharedTaskIdentity(w http.ResponseWriter, r *http.Request) {
 		expires := now.Add(time.Minute)
 		header, _ := json.Marshal(resource.Object{"alg": "EdDSA", "kid": s.kid})
 		claims, _ := json.Marshal(resource.Object{"iss": s.config.PublicURL, "sub": p.UserID, "device": p.MachineID,
-			"aud": "cindy-agent-net-sharing", "typ": "identity-card", "purpose": "network-session", "region": "global",
+			"aud": "aibert-agent-net-sharing", "typ": "identity-card", "purpose": "network-session", "region": "global",
 			"nonce": input.Nonce, "iat": now.Unix(), "exp": expires.Unix()})
 		encode := base64.RawURLEncoding.EncodeToString
 		message := encode(header) + "." + encode(claims)

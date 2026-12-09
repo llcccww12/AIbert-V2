@@ -256,8 +256,8 @@ describe('PluginMarketApi', () => {
     expect((await api.recommendations('public')).plugins.map(plugin => plugin.id))
       .toEqual(supportsPublic ? [PLUGIN_A, PLUGIN_B, unattributed.id] : [PLUGIN_A]);
     expect(fetcher.mock.calls.map(([path, options]) => [path, options.headers])).toEqual([
-      ['/api/plugins/recommendations?usage=none', { 'x-cindy-version': '1.2.3', 'x-cindy-plugin-migrations': 'simulator-id-v1' }],
-      ['/api/plugins/recommendations?publishers=public&usage=none', { 'x-cindy-version': '1.2.3', 'x-cindy-plugin-migrations': 'simulator-id-v1' }],
+      ['/api/plugins/recommendations?usage=none', { 'x-aibert-version': '1.2.3', 'x-aibert-plugin-migrations': 'simulator-id-v1' }],
+      ['/api/plugins/recommendations?publishers=public&usage=none', { 'x-aibert-version': '1.2.3', 'x-aibert-plugin-migrations': 'simulator-id-v1' }],
     ]);
   });
 
@@ -361,7 +361,7 @@ describe('PluginMarketApi', () => {
     });
     expect(fetcher.mock.calls[1]?.[0]).toContain(`cursor=${PLUGIN_A}`);
     expect(fetcher.mock.calls[0]?.[1]).toMatchObject({
-      headers: { 'x-cindy-version': '1.2.3' },
+      headers: { 'x-aibert-version': '1.2.3' },
       timeoutMs: 15_000,
     });
   });
@@ -390,9 +390,9 @@ describe('PluginMarketApi', () => {
     const api = new PluginMarketApi(fetcher, () => '0.0.0-dev');
     await api.detail(PLUGIN_A);
     await api.download(PLUGIN_A, 'release-alpha');
-    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ headers: { 'x-cindy-version': '0.0.0-dev' } });
-    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ headers: { 'x-cindy-version': '0.0.0-dev' } });
-    expect(fetcher.mock.calls.map((call) => call[1]?.headers?.['x-cindy-version'])).toEqual(['0.0.0-dev', '0.0.0-dev']);
+    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ headers: { 'x-aibert-version': '0.0.0-dev' } });
+    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ headers: { 'x-aibert-version': '0.0.0-dev' } });
+    expect(fetcher.mock.calls.map((call) => call[1]?.headers?.['x-aibert-version'])).toEqual(['0.0.0-dev', '0.0.0-dev']);
   });
 
   // Unit: update history is opt-in; invalid optional entries cannot break the detail.

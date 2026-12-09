@@ -413,8 +413,8 @@ export function PluginMarketPage() {
               const release = plugin.currentRelease
               const details = `v${release.version} · ${date.format(new Date(release.publishedAt))}`
               const description = plugin.description
-                ?.replace(/支持\s*\$cindy-art\s*直接召唤/gi, "支持通过插件快捷指令调用")
-                .replace(/(?<!\S)\.cindy folder\b/gi, "configuration folder")
+                ?.replace(/支持\s*\$aibert-art\s*直接召唤/gi, "支持通过插件快捷指令调用")
+                .replace(/(?<!\S)\.aibert folder\b/gi, "configuration folder")
 
               return (
                 <ResourceCard key={plugin.id} disabled={!plugin.enabled}>

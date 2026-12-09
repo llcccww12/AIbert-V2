@@ -606,7 +606,7 @@ describe('Chat Server Thread context reaches the Agent input', () => {
       trigger(request);
       if (kind === 'refused') fixture.handle.mockImplementation((route, method, body, actor) => {
         if (route === '/me') return { body: { actor: { id: ownerId }, capabilities: { groupTeammateMentions: 1 } } };
-        if (body?.action === 'complete' && body.content.some((block: FakeMessage['content'][number]) => block.namespace === 'cindy.quote')) {
+        if (body?.action === 'complete' && body.content.some((block: FakeMessage['content'][number]) => block.namespace === 'aibert.quote')) {
           return { status: 400, body: { error: { code: 'INVALID_INPUT' } } };
         }
         return handle(route, method, body, actor);
@@ -624,7 +624,7 @@ describe('Chat Server Thread context reaches the Agent input', () => {
     }
     const blocks = completed[0].body.content as FakeMessage['content'];
     expect(blocks.filter(b => b.type === 'text')).toEqual([{ type: 'text', text: answer }]);
-    const quotes = blocks.filter(b => b.namespace === 'cindy.quote');
+    const quotes = blocks.filter(b => b.namespace === 'aibert.quote');
     if (kind === 'deleted' || kind === 'refused') expect(quotes).toEqual([]);
     else {
       const target = kind === 'mention' ? request : original;
@@ -643,7 +643,7 @@ describe('Chat Server Thread context reaches the Agent input', () => {
     const sent = completed[0].body.content as FakeMessage['content'];
     expect(Buffer.byteLength(JSON.stringify(sent))).toBeLessThanOrEqual(65536);
     expect(sent.find(block => block.type === 'text')?.text).toBe(answer);
-    expect(sent.some(block => block.namespace === 'cindy.work-record')).toBe(true);
+    expect(sent.some(block => block.namespace === 'aibert.work-record')).toBe(true);
   });
 
   // #13022 / unit: two request inputs arrive out of order in the talk plan, interleaved

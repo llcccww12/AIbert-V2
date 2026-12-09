@@ -192,7 +192,7 @@ export function createChatGroupProjection(ports: {
     // card with the same namespace must remain an ordinary chat message.
     if (m.origin === 'system') {
       const joined = !m.deleted && m.threadRootId === null ? m.content.find(b => b.type === 'card' &&
-        b.namespace === 'cindy.membership' && b.schemaRevision === 1 && b.data?.type === 'member.joined' &&
+        b.namespace === 'aibert.membership' && b.schemaRevision === 1 && b.data?.type === 'member.joined' &&
         chatId.safeParse(b.data.actorId).success && typeof b.data.displayName === 'string' && b.data.displayName.trim()) : undefined;
       return { id: m.id, sequence: Number(m.seq), serverSequence: m.seq, kind: 'notice', authorKind: 'system', isSelf: false,
         authorBotId: null, authorName: joined ? String(joined.data!.displayName) : '', content: displayText(m),

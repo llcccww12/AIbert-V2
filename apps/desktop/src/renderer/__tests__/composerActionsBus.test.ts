@@ -46,17 +46,17 @@ describe('composerActionsBus', () => {
   it('keeps a submit request for a composer that mounts later, sends it once, and expires it', async () => {
     vi.useFakeTimers();
     try {
-      requestComposerSubmit({ storageKey: 'draft-a', attachmentUrl: 'cindy-media://blobs/a.png' });
+      requestComposerSubmit({ storageKey: 'draft-a', attachmentUrl: 'aibert-media://blobs/a.png' });
       const handler = vi.fn();
       const unsubscribe = subscribeComposerSubmitRequest('draft-a', handler);
       await Promise.resolve();
       expect(handler).toHaveBeenCalledTimes(1);
 
-      expect(takeComposerSubmitRequest('draft-a')?.attachmentUrl).toBe('cindy-media://blobs/a.png');
+      expect(takeComposerSubmitRequest('draft-a')?.attachmentUrl).toBe('aibert-media://blobs/a.png');
       expect(takeComposerSubmitRequest('draft-a')).toBeNull();
       unsubscribe();
 
-      requestComposerSubmit({ storageKey: 'draft-a', attachmentUrl: 'cindy-media://blobs/b.png' }, 1000);
+      requestComposerSubmit({ storageKey: 'draft-a', attachmentUrl: 'aibert-media://blobs/b.png' }, 1000);
       vi.advanceTimersByTime(1001);
       expect(peekComposerSubmitRequest('draft-a')).toBeNull();
     } finally {

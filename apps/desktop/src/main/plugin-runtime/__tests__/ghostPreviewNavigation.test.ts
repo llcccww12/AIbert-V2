@@ -8,7 +8,7 @@ describe('runGhostPreviewNavigation', () => {
   it('owner 仍有效且预览成功时向当前 renderer 推送一次', async () => {
     const outcome: GhostPreviewOutcome = {
       ok: true,
-      src: 'cindy-media://blob/current-owner.png',
+      src: 'aibert-media://blob/current-owner.png',
       kind: 'image',
     };
     const request = vi.fn().mockResolvedValue(outcome);
@@ -22,7 +22,7 @@ describe('runGhostPreviewNavigation', () => {
     await runGhostPreviewNavigation(
       {
         ghostId: 'same-ghost',
-        url: `cindy-ghost://same-ghost/preview/${'a'.repeat(64)}.png`,
+        url: `aibert-ghost://same-ghost/preview/${'a'.repeat(64)}.png`,
         hostContents,
         guestContents,
       },
@@ -57,7 +57,7 @@ describe('runGhostPreviewNavigation', () => {
     const pending = runGhostPreviewNavigation(
       {
         ghostId: 'same-ghost',
-        url: `cindy-ghost://same-ghost/preview/${'a'.repeat(64)}.png`,
+        url: `aibert-ghost://same-ghost/preview/${'a'.repeat(64)}.png`,
         hostContents,
         guestContents,
       },
@@ -71,7 +71,7 @@ describe('runGhostPreviewNavigation', () => {
     await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
 
     ownerActive = false;
-    finishRequest({ ok: true, src: 'cindy-media://blob/owner-a.png', kind: 'image' });
+    finishRequest({ ok: true, src: 'aibert-media://blob/owner-a.png', kind: 'image' });
     await pending;
 
     expect(send).not.toHaveBeenCalled();

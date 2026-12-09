@@ -119,7 +119,7 @@ describe('orcaSessionIdentity', () => {
     expect(api.localDb.sessions.get).toHaveBeenCalledWith('lead-2');
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'] as const)('redirects old %s links to the task index', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'] as const)('redirects old %s links to the task index', async (source) => {
     const api = electronApiMock();
     await expect(resolveSessionRoute('old-make', { orcaRole: null, source })).resolves.toBe('/cc-agent');
     api.localDb.sessions.get.mockResolvedValue({ orcaRole: null, source });

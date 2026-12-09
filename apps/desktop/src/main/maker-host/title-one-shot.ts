@@ -261,7 +261,7 @@ export function buildTitleTarget(providerId: string): TitleTarget | null {
         : null;
     }
     case 'xd': {
-      if (!getAppCapabilities().canUseCindyGateway) return null;
+      if (!getAppCapabilities().canUseAIbertGateway) return null;
       // 上游不取 catalog routing.upstream:XD 网关入口一律用 model-access server
       // 随凭据下发的 endpoint(与 key 同租户,见 effectiveEndpoint.ts);凭据未
       // 就绪(空串)时返回 null,回落启发式起名。

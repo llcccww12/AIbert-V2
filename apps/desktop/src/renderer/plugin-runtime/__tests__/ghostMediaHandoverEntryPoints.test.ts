@@ -42,7 +42,7 @@ describe.each([
   ['../../features/bots/BotGroupChatView.tsx', 'group'],
 ])('%s Ghost drop branch', (filename, session) => {
   it.each(['media', 'preview'])('hands the %s source token intact to the shared attachment chain', (shape) => {
-    const uri = 'cindy-ghost://helper/' + shape + '/' + 'a'.repeat(64) + '.png';
+    const uri = 'aibert-ghost://helper/' + shape + '/' + 'a'.repeat(64) + '.png';
     const values: Record<string, string> = {
       'text/uri-list': uri,
       [GHOST_MEDIA_HANDOVER_MIME]: JSON.stringify({ uri, sourceToken: 'opaque-source' }),

@@ -154,7 +154,7 @@ function MenuCheckMark({ checked }: { checked: boolean }) {
 }
 
 /** 用户点过「完成」的那次导入结果；重新打开页面时不再显示它。 */
-const DISMISSED_JOB_KEY = 'cindy.sessionImport.dismissedJob';
+const DISMISSED_JOB_KEY = 'aibert.sessionImport.dismissedJob';
 
 function dismissedJobId(): string | null {
   try {

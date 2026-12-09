@@ -21,7 +21,7 @@ vi.mock('../../device-link/broadcast-tap.js', () => ({
   isDataOwnerBroadcastScopeCurrent: (owner: number) => owner === h.owner,
 }));
 vi.mock('../../localDb/ipc/messages.js', () => ({ createMessage: h.create }));
-vi.mock('../completion.js', () => ({ collectCindyMakeChanges: h.collect }));
+vi.mock('../completion.js', () => ({ collectAIbertMakeChanges: h.collect }));
 vi.mock('../manager.js', () => ({
   cindyMakeManager: { isTaskPreparing: () => h.preparing, withProject: h.project },
 }));
@@ -61,7 +61,7 @@ beforeEach(() => {
   h.profile = path.join(os.tmpdir(), 'make-recovery-test');
   h.session = {
     id: 'task',
-    source: 'cindy-make',
+    source: 'aibert-make',
     status: 'active',
     workingDir: path.join(h.profile, 'personal-build', 'worktrees', 'run'),
     clearedAt: null,

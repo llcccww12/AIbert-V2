@@ -14,7 +14,7 @@ vi.mock('../../appSessionState.js', () => ({
   getDataOwnerLifetime: () => 0,
   isAppSessionBoundaryPending: () => false, activeOwnerScopeKey: () => 'cloud:pi-codec-fixture',
 }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../runtime-configs.js', () => ({ claudeUpstreamEndpoint: () => 'https://unused.example' }));
 vi.mock('../subscription-fast-policy.js', () => ({ createSubscriptionFastPolicy: () => ({ isAllowed: () => true }) }));
 vi.mock('../logger-adapter.js', () => {

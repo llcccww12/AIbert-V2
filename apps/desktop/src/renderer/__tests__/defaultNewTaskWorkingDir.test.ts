@@ -26,7 +26,7 @@ describe('default new task working directory preference', () => {
   });
 
   it('shows the repository root when a managed worktree is selected', () => {
-    setDefaultNewTaskWorkingDir('owner-a', '/projects/cindy/.cindy-worktrees/task-a');
+    setDefaultNewTaskWorkingDir('owner-a', '/projects/cindy/.aibert-worktrees/task-a');
     expect(getDefaultNewTaskWorkingDir('owner-a')).toBe('/projects/cindy');
     expect(localStorage.getItem('xdt:defaultNewTaskWorkingDir:v1:owner-a')).toBe('/projects/cindy');
   });

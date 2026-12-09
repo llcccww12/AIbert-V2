@@ -58,7 +58,7 @@ describe('sent image preview handoff', () => {
     );
     const queued = {
       clientId: 'message', text: '', chatMessage: {},
-      files: files.map((file) => ({ ...file, url: `cindy-media://blobs/${file.id}.jpg` })),
+      files: files.map((file) => ({ ...file, url: `aibert-media://blobs/${file.id}.jpg` })),
     } as unknown as QueuedRemoteMessage;
     const [pending] = buildPendingSendItems({ queue: [queued], settling: [], outbox: [],
       hiddenClientIds: new Set(), sendingClientIds: new Set(), editingClientId: null,
@@ -167,14 +167,14 @@ describe('sent image preview handoff', () => {
     const previews: SentMessageImagePreviews = new Map();
     const file = { ...image('a'), sha256: undefined };
     rememberSentMessageImagePreviews(previews, 's', 'm', [file], () => uri, () => 'm-slot-1');
-    const materialized = { ...file, url: 'cindy-media://blobs/a.jpg' };
+    const materialized = { ...file, url: 'aibert-media://blobs/a.jpg' };
     rememberSentMessageImagePreviews(previews, 's', 'm', [materialized], () => null);
     expect(getSentMessageImagePreview(previews, 's', 'm', 0, file.name, undefined, undefined, materialized.url))
       .toMatchObject({ attachmentId: file.id, sourceRef: uri ? file.url : materialized.url, uri, galleryImageKey: 'm-slot-1' });
-    expect(getSentMessageImagePreview(previews, 's', 'm', 0, file.name, undefined, undefined, 'cindy-media://blobs/replaced.jpg'))
+    expect(getSentMessageImagePreview(previews, 's', 'm', 0, file.name, undefined, undefined, 'aibert-media://blobs/replaced.jpg'))
       .toBeUndefined();
     // A new attachment ID must not inherit the previous URL bridge or its local pixels.
-    const replacement = { ...file, id: 'replacement', url: 'cindy-media://blobs/replaced.jpg' };
+    const replacement = { ...file, id: 'replacement', url: 'aibert-media://blobs/replaced.jpg' };
     rememberSentMessageImagePreviews(previews, 's', 'm', [replacement], () => null);
     expect(getSentMessageImagePreview(previews, 's', 'm', 0, file.name, undefined, undefined, materialized.url)).toBeUndefined();
     expect(getSentMessageImagePreview(previews, 's', 'm', 0, file.name, undefined, undefined, replacement.url))
@@ -212,7 +212,7 @@ describe('sent image preview handoff', () => {
     const previews: SentMessageImagePreviews = new Map();
     const attachment = { ...image('a', 'upload.jpg'), originalName: 'photo.jpg' };
     rememberSentMessageImagePreviews(previews, 's', 'm', [attachment], () => 'ph://original');
-    rememberSentMessageImagePreviews(previews, 's', 'm', [{ ...attachment, url: 'cindy-media://blobs/a.jpg' }], () => undefined);
+    rememberSentMessageImagePreviews(previews, 's', 'm', [{ ...attachment, url: 'aibert-media://blobs/a.jpg' }], () => undefined);
     const formal = getSentMessageImagePreview(previews, 's', 'm', 0, 'photo.jpg', undefined, attachment.sha256);
     expect(formal?.uri).toBe('ph://original');
     expect(formal?.sourceRef).toBe(attachment.url);

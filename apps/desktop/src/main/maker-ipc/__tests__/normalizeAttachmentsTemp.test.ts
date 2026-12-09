@@ -82,7 +82,7 @@ describe('inline attachment temporary files', () => {
     await fs.writeFile(source, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     await fs.copyFile(source, secondSource);
     const hash = 'a'.repeat(64);
-    const mediaUrl = `cindy-media://blobs/${hash}.png`;
+    const mediaUrl = `aibert-media://blobs/${hash}.png`;
     const refs = { first: new Set<string>(), second: new Set<string>() };
     let current: AttachmentNormalizerIO;
     const makeIO = (owner: keyof typeof refs): AttachmentNormalizerIO => ({
@@ -283,9 +283,9 @@ describe('inline attachment temporary files', () => {
     });
   });
 
-  it('keeps a resolved cindy-media URL as the Host-managed image identity', async () => {
+  it('keeps a resolved aibert-media URL as the Host-managed image identity', async () => {
     const hash = '9'.repeat(64);
-    const mediaUrl = `cindy-media://blobs/${hash}.png`;
+    const mediaUrl = `aibert-media://blobs/${hash}.png`;
     const absPath = path.join(tempRoot.value, 'blob.png');
     await fs.writeFile(absPath, 'fixture image');
     vi.mocked(cindyMediaBlobStore.resolveSafe).mockReturnValue({
@@ -320,7 +320,7 @@ describe('inline attachment temporary files', () => {
       content: [{
         type: 'image',
         path: imagePath,
-        managedUrl: `cindy-media://blobs/${'f'.repeat(64)}.png`,
+        managedUrl: `aibert-media://blobs/${'f'.repeat(64)}.png`,
       }],
     });
 
@@ -332,7 +332,7 @@ describe('inline attachment temporary files', () => {
 
   it('marks directly materialized OSS images as desktop-host attachments', async () => {
     const hash = 'a'.repeat(64);
-    const mediaUrl = `cindy-media://blobs/${hash}.png`;
+    const mediaUrl = `aibert-media://blobs/${hash}.png`;
     const absPath = path.join(tempRoot.value, 'materialized.png');
     vi.mocked(downloadToFile).mockImplementationOnce(async (_ossKey, destination) => {
       await fs.writeFile(destination, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
@@ -387,7 +387,7 @@ describe('inline attachment temporary files', () => {
 
   it('marks queued OSS images as desktop-host attachments after materialization', async () => {
     const hash = 'b'.repeat(64);
-    const mediaUrl = `cindy-media://blobs/${hash}.png`;
+    const mediaUrl = `aibert-media://blobs/${hash}.png`;
     const absPath = path.join(tempRoot.value, 'queued-materialized.png');
     vi.mocked(downloadToFile).mockImplementationOnce(async (_ossKey, destination) => {
       await fs.writeFile(destination, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
@@ -447,7 +447,7 @@ describe('inline attachment temporary files', () => {
     const sourcePath = path.join(tempRoot.value, 'device-link-local.png');
     await fs.writeFile(sourcePath, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     const hash = 'c'.repeat(64);
-    const mediaUrl = `cindy-media://blobs/${hash}.png`;
+    const mediaUrl = `aibert-media://blobs/${hash}.png`;
     const absPath = path.join(tempRoot.value, 'queued-local-materialized.png');
     vi.mocked(cindyMediaBlobStore.mimeForExt).mockReturnValue('image/png');
     vi.mocked(cindyMediaBlobStore.resolveSafe).mockReturnValue({
@@ -501,7 +501,7 @@ describe('inline attachment temporary files', () => {
   it('keeps queued images on managed URLs instead of rematerializing their source paths', async () => {
     const burnedUrl = 'xdt-image://queued-annotated/annotated.png';
     const selectedUrl = 'xdt-image://queued-selected/selected.png';
-    const mediaUrl = `cindy-media://blobs/${'d'.repeat(64)}.png`;
+    const mediaUrl = `aibert-media://blobs/${'d'.repeat(64)}.png`;
     const originalPath = path.join(tempRoot.value, 'original.png');
     await fs.writeFile(originalPath, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
     vi.mocked(imageCacheStore.resolveSafe).mockReturnValue({ absPath: originalPath, mimeType: 'image/png' });

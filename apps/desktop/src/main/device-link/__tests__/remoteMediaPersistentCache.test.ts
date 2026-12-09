@@ -52,7 +52,7 @@ const { default: migration0071 } =
   };
 let raw: Database.Database;
 const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
-const url = `cindy-media://blobs/${createHash('sha256').update(png).digest('hex')}.png`;
+const url = `aibert-media://blobs/${createHash('sha256').update(png).digest('hex')}.png`;
 const chatEndpoint = 'https://chat.example.test';
 const chatMetadata = () => ({ name: 'image.png', type: 'image/png', size: png.length,
   url: 'https://download.example.test/signed' });
@@ -193,7 +193,7 @@ it('fences reads and writes until every overlapping cleanup finishes', async () 
   const [first] = await listAllBlobRecords(state.db);
   const secondBytes = Buffer.concat([png, Buffer.from([1])]);
   const secondHash = createHash('sha256').update(secondBytes).digest('hex');
-  const secondUrl = `cindy-media://blobs/${secondHash}.png`;
+  const secondUrl = `aibert-media://blobs/${secondHash}.png`;
   await remoteMediaPersistentCache('computer', secondUrl)!.put(secondBytes, 'image/png');
   let deletedFirst!: () => void;
   const firstDeleted = new Promise<void>(resolve => { deletedFirst = resolve; });
@@ -386,7 +386,7 @@ it('detects a corrupt local file and refuses oversized cache reads', async () =>
 it('does not persist arbitrary paths, false image MIME, or mismatched content addresses', async () => {
   expect(remoteMediaPersistentCache('computer', 'xdt-file://local/?path=/image.png')).toBeNull();
   await remoteMediaPersistentCache('computer', url)!.put(Buffer.from('not an image'), 'image/png');
-  await remoteMediaPersistentCache('computer', `cindy-media://blobs/${'a'.repeat(64)}.png`)!.put(
+  await remoteMediaPersistentCache('computer', `aibert-media://blobs/${'a'.repeat(64)}.png`)!.put(
     png,
     'image/png',
   );

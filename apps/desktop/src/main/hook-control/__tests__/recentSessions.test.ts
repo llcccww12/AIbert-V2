@@ -9,7 +9,7 @@ describe('minimiseRecentSessions', () => {
         {
           id: 'project-session',
           title: 'Fix login',
-          workingDir: '/workspace/project/.cindy-worktrees/a',
+          workingDir: '/workspace/project/.aibert-worktrees/a',
           workspaceKind: 'project',
           source: 'desktop',
           userSendAt: 20,

@@ -15,12 +15,12 @@ async function pick(button, dialog = false) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       result = await response.json();
     } else {
-      if (typeof window.cindyUI?.pickModel !== 'function') {
+      if (typeof window.aibertUI?.pickModel !== 'function') {
         status.textContent = '当前宿主尚未加载新的面板选模入口，请在包含本次修改的开发版重启后再试。';
         return;
       }
       const { x, y, width, height } = button.getBoundingClientRect();
-      result = await window.cindyUI.pickModel({
+      result = await window.aibertUI.pickModel({
         anchor: { x, y, width, height }, allowRemote: true,
         ...(selected ? { initial: selected } : {}),
       });

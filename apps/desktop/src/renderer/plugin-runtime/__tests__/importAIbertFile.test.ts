@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toast } from '@/lib/toast';
 import { refreshLocalThemes } from '@/themes/local-themes';
-import { importCindyFile } from '../importAIbertFile';
+import { importAIbertFile } from '../importAIbertFile';
 import type { CindyFileOpenResult } from '../../../shared/aibertFile';
 
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -23,7 +23,7 @@ afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
 describe('Cindy file import routing', () => {
   it('keeps legacy plugin installation and its package hash unchanged', async () => {
     const { inspect, install } = setup({ type: 'plugin' });
-    await importCindyFile('/tmp/legacy.cindy', { t });
+    await importAIbertFile('/tmp/legacy.cindy', { t });
     expect(inspect).toHaveBeenCalledWith('/tmp/legacy.cindy');
     expect(install).toHaveBeenCalledWith('/tmp/legacy.cindy', { enable: true, expectedPackageSha256: 'a'.repeat(64) });
     expect(refreshLocalThemes).not.toHaveBeenCalled();
@@ -33,7 +33,7 @@ describe('Cindy file import routing', () => {
   it('refreshes installed themes and opens appearance without plugin side effects', async () => {
     const { install, inspect } = setup({ type: 'theme', names: ['Mist'] });
     const openThemes = vi.fn();
-    await importCindyFile('/tmp/mist.cindy', { t, openThemes });
+    await importAIbertFile('/tmp/mist.cindy', { t, openThemes });
     expect(refreshLocalThemes).toHaveBeenCalledOnce();
     expect(toast.success).toHaveBeenCalledWith('cindyFiles.themeInstalled');
     expect(openThemes).toHaveBeenCalledOnce();
@@ -43,7 +43,7 @@ describe('Cindy file import routing', () => {
 
   it.each(['unsupported', 'invalid', 'failed'] as const)('reports %s without falling back to plugins', async (type) => {
     const { install, inspect } = setup({ type });
-    await importCindyFile('/tmp/future.cindy', { t });
+    await importAIbertFile('/tmp/future.cindy', { t });
     expect(toast.error).toHaveBeenCalledWith(`cindyFiles.${type}`);
     expect(refreshLocalThemes).not.toHaveBeenCalled();
     expect(install).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe('Cindy file import routing', () => {
     setup({ type: 'theme', names: ['Mist'] });
     vi.mocked(refreshLocalThemes).mockRejectedValueOnce(new Error('List unavailable'));
     const openThemes = vi.fn();
-    await importCindyFile('/tmp/mist.cindy', { t, openThemes });
+    await importAIbertFile('/tmp/mist.cindy', { t, openThemes });
     expect(toast.error).toHaveBeenCalledWith('cindyFiles.refreshFailed');
     expect(toast.success).not.toHaveBeenCalled();
     expect(openThemes).toHaveBeenCalledOnce();

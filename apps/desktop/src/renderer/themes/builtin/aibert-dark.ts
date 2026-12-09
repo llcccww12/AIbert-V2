@@ -12,7 +12,7 @@ import { filledButtonHover, filledButtonPressed } from '../filledButtonStates';
  */
 
 // 既有分组/对比度/否决依据：docs/design-rules/design-decision-log.md
-// 「2026-09-11 DS-8 内置主题依据迁移」→ cindy-dark（生成区外保留）。
+// 「2026-09-11 DS-8 内置主题依据迁移」→ aibert-dark（生成区外保留）。
 // BEGIN GENERATED DS-8: theme
 const GENERATED_OVERRIDES = {
   "surface": "#181818", // 直映: 页底(纯中性)
@@ -194,7 +194,7 @@ const GENERATED_OVERRIDES = {
 
 
 export const cindyDark: Theme = {
-  id: 'cindy-dark',
+  id: 'aibert-dark',
   name: `${BRAND_NAME} Dark`,
   type: 'dark',
   colors: {

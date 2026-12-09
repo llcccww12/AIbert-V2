@@ -13,9 +13,9 @@ const exec = promisify(execFile);
 const log = createLogger('remote-desktop:windows');
 const requireNative = createRequire(import.meta.url);
 const packagedBinary = () =>
-  path.join(process.resourcesPath, 'tools', 'remote-desktop', 'cindy-windows-desktop-host.exe');
+  path.join(process.resourcesPath, 'tools', 'remote-desktop', 'aibert-windows-desktop-host.exe');
 const packagedAddon = () =>
-  path.join(process.resourcesPath, 'tools', 'remote-desktop', 'cindy-windows-desktop-host.node');
+  path.join(process.resourcesPath, 'tools', 'remote-desktop', 'aibert-windows-desktop-host.node');
 const packagedInput = () =>
   path.join(process.resourcesPath, 'tools', 'remote-desktop', 'cindy-windows-desktop-input.exe');
 type WindowsDesktopArtifacts = { binary: string; addon: string; input: string };
@@ -101,7 +101,7 @@ async function resolveArtifacts(
       installHash.slice(0, 32),
     );
     const helperDir = path.join(installRoot, 'resources', 'tools', 'remote-desktop');
-    const binary = path.join(helperDir, 'cindy-windows-desktop-host.exe');
+    const binary = path.join(helperDir, 'aibert-windows-desktop-host.exe');
     const input = path.join(helperDir, 'cindy-windows-desktop-input.exe');
     const stamp = path.join(installRoot, 'source.sha256');
     // Windows keeps a loaded Node-API addon open. Give each source revision
@@ -109,9 +109,9 @@ async function resolveArtifacts(
     // trying to unlink the addon it currently has loaded.
     const versionedAddon = path.join(
       helperDir,
-      `cindy-windows-desktop-host-${sourceHash.slice(0, 16)}.node`,
+      `aibert-windows-desktop-host-${sourceHash.slice(0, 16)}.node`,
     );
-    const legacyAddon = path.join(helperDir, 'cindy-windows-desktop-host.node');
+    const legacyAddon = path.join(helperDir, 'aibert-windows-desktop-host.node');
     try {
       if ((await fs.readFile(stamp, 'utf8')).trim() === sourceHash) {
         await Promise.all([fs.access(binary), fs.access(input)]);
@@ -165,7 +165,7 @@ async function resolveArtifacts(
       hostRoot,
       path.join(buildDir, 'host-bin'),
       '--bin',
-      'cindy-windows-desktop-host',
+      'aibert-windows-desktop-host',
     );
     await buildCargo(hostRoot, path.join(buildDir, 'host-addon'), '--lib');
     await buildCargo(inputRoot, path.join(buildDir, 'input'));
@@ -176,7 +176,7 @@ async function resolveArtifacts(
     const temporaryAddon = versionedAddon + '.' + process.pid + '.tmp';
     const temporaryInput = input + '.' + process.pid + '.tmp';
     await Promise.all([
-      fs.copyFile(path.join(hostBinaryOutput, 'cindy-windows-desktop-host.exe'), temporaryBinary),
+      fs.copyFile(path.join(hostBinaryOutput, 'aibert-windows-desktop-host.exe'), temporaryBinary),
       fs.copyFile(path.join(hostAddonOutput, 'cindy_windows_desktop_host.dll'), temporaryAddon),
       fs.copyFile(path.join(inputOutput, 'cindy-windows-desktop-input.exe'), temporaryInput),
     ]);

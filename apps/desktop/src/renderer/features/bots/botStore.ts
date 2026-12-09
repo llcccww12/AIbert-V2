@@ -248,8 +248,8 @@ export function defaultBotModel(vendor: ReturnType<typeof vendorForHarness>): st
   return defaultBotModelSettings(vendor).model;
 }
 
-const BOT_GLOBAL_MODEL_KEY = 'cindy.bots.global-model-overrides.v1';
-const BOT_GLOBAL_MODEL_CHAIN_KEY = 'cindy.bots.global-model-chain.v2';
+const BOT_GLOBAL_MODEL_KEY = 'aibert.bots.global-model-overrides.v1';
+const BOT_GLOBAL_MODEL_CHAIN_KEY = 'aibert.bots.global-model-chain.v2';
 type BotModelVendor = ReturnType<typeof vendorForHarness>;
 const botModelListeners = new Set<() => void>();
 function getDefaultModelInputs() {

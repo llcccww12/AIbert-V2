@@ -113,7 +113,7 @@ describe('group history FTS', () => {
     async (channel) => {
       installGroupHistoryMigrations();
       const scope = receivedHistoryScope(channel, 'bot', 'chat', 'topic');
-      const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+      const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
       const attachment = {
         kind: 'image' as const,
         url,

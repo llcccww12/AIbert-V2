@@ -163,7 +163,7 @@ it('reads the newest visible reply after the conversation was cleared, capped in
 
 it('returns artwork as a data URL and a glyph to draw without it', async () => {
   const host = createPluginCompanionHost(deps());
-  mocks.sources = [source('ada', { avatar: 'cindy-media://blobs/abc.png' }), source('bo', { avatar: '🐼' })];
+  mocks.sources = [source('ada', { avatar: 'aibert-media://blobs/abc.png' }), source('bo', { avatar: '🐼' })];
   expect(await host.avatar('ada', () => {})).toEqual({ src: 'data:image/jpeg;base64,SlBFRw==', fallback: 'A' });
   expect(await host.avatar('bo', () => {})).toEqual({ src: null, fallback: '🐼' });
   expect(await host.avatar('far', () => {})).toEqual({ src: null, fallback: '🦊' });

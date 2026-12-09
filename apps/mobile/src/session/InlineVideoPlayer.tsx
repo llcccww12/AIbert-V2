@@ -76,7 +76,7 @@ export function InlineVideoPlayer({ url, label, width, visible, resolve, onOpen 
       if (pending.current === controller) { pending.current = null; setLoading(false); }
     }
   }, [resolve, url]);
-  const canPreparePreview = isDirectPreviewableMediaUrl(url) || /^(?:cindy-(?:remote-)?media|xdt-video):\/\//i.test(url);
+  const canPreparePreview = isDirectPreviewableMediaUrl(url) || /^(?:aibert-(?:remote-)?media|xdt-video):\/\//i.test(url);
   useEffect(() => {
     if (active && canPreparePreview && !source && !failed) void prepare();
   }, [active, canPreparePreview, source, failed, prepare]);

@@ -94,15 +94,15 @@ import { useSessionQuickSend } from './SessionQuickSendContext';
 import './rich-answer.css';
 
 /**
- * A component image whose cindy-media address is a placeholder or truncated: it renders
+ * A component image whose aibert-media address is a placeholder or truncated: it renders
  * the invalid-image status instead of an image (and stays out of the task gallery).
  * Both media namespaces are served by the Desktop protocol; reloading such a
  * reference cannot recover the existing image.
  */
 export function isInvalidRichImageSource(source: string): boolean {
-  return /^cindy-media:/i.test(source)
-    && !/^cindy-media:\/\/blobs\/[a-f0-9]{64}\.[a-zA-Z0-9]+$/.test(source)
-    && !/^cindy-media:\/\/client-wallpaper\/[a-f0-9]{64}\.(webp|mp4)$/.test(source);
+  return /^aibert-media:/i.test(source)
+    && !/^aibert-media:\/\/blobs\/[a-f0-9]{64}\.[a-zA-Z0-9]+$/.test(source)
+    && !/^aibert-media:\/\/client-wallpaper\/[a-f0-9]{64}\.(webp|mp4)$/.test(source);
 }
 
 /** Answer colors are Cindy theme tokens, so they follow the mode without re-rendering. */
@@ -132,13 +132,13 @@ const answerIcons = {
 
 const memory = new RichInteractionMemory({
   async read() {
-    return localStorage.getItem('cindy.richAnswer.viewState.v1');
+    return localStorage.getItem('aibert.richAnswer.viewState.v1');
   },
   writeSync(value) {
-    localStorage.setItem('cindy.richAnswer.viewState.v1', value);
+    localStorage.setItem('aibert.richAnswer.viewState.v1', value);
   },
   async write(value) {
-    localStorage.setItem('cindy.richAnswer.viewState.v1', value);
+    localStorage.setItem('aibert.richAnswer.viewState.v1', value);
   },
 });
 const submissions = new RichSubmissionController(memory);

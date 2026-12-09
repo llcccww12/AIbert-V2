@@ -23,12 +23,12 @@ import { restoreCindyMakeTaskState, startCindyMakeTask } from './taskRuntime.js'
 import { createMakeRemoteProvider } from './remoteProvider.js';
 import { broadcastMakeRemoteChanged } from './remoteBroadcast.js';
 import { projectMakeRemoteCard, type MakeRemoteSnapshot } from './remoteProjection.js';
-import type { CindyMakeCompletionMeta } from '../../shared/aibertMakeSession.js';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import type { AIbertMakeCompletionMeta } from '../../shared/aibertMakeSession.js';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { readPersonalRemoteProjection } from './personalRemoteRuntime.js';
 
 const unavailable = () =>
-  new RemoteResourceRegistryError('NOT_FOUND', 'Cindy Make task is unavailable');
+  new RemoteResourceRegistryError('NOT_FOUND', 'AIbert Make task is unavailable');
 const parse = (raw: string | null): Record<string, unknown> => {
   try {
     const value = JSON.parse(raw ?? '{}');
@@ -40,7 +40,7 @@ const parse = (raw: string | null): Record<string, unknown> => {
 
 /** Account-bound adapter. Only the explicit portable projection leaves this module. */
 export function registerMakeRemoteResources(isRunning: (id: string) => boolean): void {
-  if (!CINDY_MAKE_ENABLED) return;
+  if (!AIBERT_MAKE_ENABLED) return;
   let restored:
     { client: ReturnType<typeof getDbClient>; stamp: string; ready: Promise<void> } | undefined;
   const load = async (sessionId: string) => {
@@ -69,7 +69,7 @@ export function registerMakeRemoteResources(isRunning: (id: string) => boolean):
     if (
       !session ||
       !isCurrent() ||
-      session.source !== 'cindy-make' ||
+      session.source !== 'aibert-make' ||
       session.remoteHostId ||
       session.status !== 'active'
     )
@@ -101,7 +101,7 @@ export function registerMakeRemoteResources(isRunning: (id: string) => boolean):
       const meta = parse(row.agentMeta);
       if (meta.parentUuid) continue;
       if (row.role === 'user') break;
-      const done = meta.cindyMakeCompletion as CindyMakeCompletionMeta | undefined;
+      const done = meta.cindyMakeCompletion as AIbertMakeCompletionMeta | undefined;
       if (done && typeof done.reportedAt === 'number' && Number.isFinite(done.reportedAt)) {
         completion = { id: row.clientId, meta: done };
         if (!sawTurnEnd) {

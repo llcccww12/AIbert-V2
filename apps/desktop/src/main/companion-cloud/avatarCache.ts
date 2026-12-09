@@ -1,6 +1,6 @@
 /**
  * Local copy of companion avatars that live elsewhere (cloud-companions.md §2): the avatar of a
- * companion on another computer (`cindy-media://blobs/…` there) and a cloud actor's public image
+ * companion on another computer (`aibert-media://blobs/…` there) and a cloud actor's public image
  * (`https://…`). Shown from this computer first, so an offline main computer or a restart never
  * turns a known avatar back into an initial.
  *
@@ -39,14 +39,14 @@ export interface CompanionAvatarCacheDeps {
 
 export interface CompanionAvatarRequest {
   avatar: string;
-  /** The computer that holds a `cindy-media://` avatar. */
+  /** The computer that holds a `aibert-media://` avatar. */
   deviceId?: string | null;
   /** Download and keep it when it is not cached yet (otherwise only look). */
   fetch?: boolean;
 }
 
 const FAILURE_BACKOFF_MS = 60_000;
-const BLOB_RE = /^cindy-media:\/\/blobs\/([0-9a-f]{64})\.[a-z0-9]+$/;
+const BLOB_RE = /^aibert-media:\/\/blobs\/([0-9a-f]{64})\.[a-z0-9]+$/;
 
 /** Cache key of an avatar address, or null when it is not one this cache keeps. */
 export function companionAvatarKey(avatar: string, deviceId?: string | null): string | null {

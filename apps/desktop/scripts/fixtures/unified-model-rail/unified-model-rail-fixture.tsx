@@ -213,7 +213,7 @@ function SharedFavoritesFixture() {
 function Fixture({ scenario }: { scenario: string }) {
   const { t } = useTranslation();
   const gateway = scenario.startsWith('cindy-');
-  const accountName = cindyAiAccountName(scenario === 'cindy-personal'
+  const accountName = cindyAiAccountName(scenario === 'aibert-personal'
     ? { membershipKind: 'personal', orgSlug: null, orgName: null }
     : { membershipKind: 'org', orgSlug: scenario === 'cindy-xd' ? 'xd' : 'example', orgName: 'Example International Game Studio' }, t);
   const custom = scenario.startsWith('custom-ids');

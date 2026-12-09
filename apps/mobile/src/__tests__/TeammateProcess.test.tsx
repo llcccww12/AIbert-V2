@@ -537,7 +537,7 @@ it('preserves commentary boundaries when pairing group tool results', async () =
 // PR #8979 / unit: real process-media parsing/payloads and group viewer routing;
 // the native viewer is adapted, preserving execution-device resolver handoff.
 it.each(['image', 'video'] as const)('routes group tool %s through the execution-device resolver and shared lightbox', async kind => {
-  const url = `cindy-media://blobs/${'c'.repeat(64)}.${kind === 'image' ? 'png' : 'mp4'}`;
+  const url = `aibert-media://blobs/${'c'.repeat(64)}.${kind === 'image' ? 'png' : 'mp4'}`;
   await act(async () => root.render(el(BotGroupProcessEntries, { id: `media-${kind}`, deviceId: 'execution-mac', sessionId: 'execution-lane', messages: [
     { clientId: 'capture', role: 'tool_use', toolUseId: 'capture', content: { toolName: 'Capture', input: {} } },
     { clientId: 'captured', role: 'tool_result', toolUseId: 'capture', content: JSON.stringify({ aibert_process_media: [{ kind, url }] }) },

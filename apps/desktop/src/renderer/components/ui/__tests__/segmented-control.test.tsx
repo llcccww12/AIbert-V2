@@ -99,8 +99,8 @@ function resolveColor(theme: Theme, id: string): string {
 
 // The approved alpha is scoped to the track; theme aliases still resolve for older themes.
 describe.each([
-  ['cindy-light', 'rgba(0, 0, 0, 0.06)', '#FDFDF8', '#F0F0EB'],
-  ['cindy-dark', 'rgba(0, 0, 0, 0.25)', '#353535', '#3B3B3B'],
+  ['aibert-light', 'rgba(0, 0, 0, 0.06)', '#FDFDF8', '#F0F0EB'],
+  ['aibert-dark', 'rgba(0, 0, 0, 0.25)', '#353535', '#3B3B3B'],
 ])('%s segmented palette', (themeId, track, fill, border) => {
   it('resolves the approved component-local colors', () => {
     const theme = builtinThemes[themeId];

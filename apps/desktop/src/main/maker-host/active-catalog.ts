@@ -79,7 +79,7 @@ import {
 import { selectDefaultModels } from './model-default-selection.js';
 import { codexApiModelMetadata } from './codex-api-model-capabilities.js';
 
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import {
   MANAGED_OLLAMA_PROVIDER_ID,
   ollamaModelRefsEqual,
@@ -1236,10 +1236,10 @@ function computeMerged(codexModels: readonly CatalogModel[] = discoveredCodex, c
     baseCapabilityEvidence === 'current'
       ? projectUnverifiedCatalogFallbackForBuildRegion(
           source,
-          CURRENT_CINDY_REGION,
+          CURRENT_AIBERT_REGION,
           baseUnverifiedXdMediaKinds,
         )
-      : projectUnverifiedCatalogFallbackForBuildRegion(source, CURRENT_CINDY_REGION);
+      : projectUnverifiedCatalogFallbackForBuildRegion(source, CURRENT_AIBERT_REGION);
   // registry 消费计划(实体化/overlay/retired/bridge 门控)一次算好;单 route 的
   // 作者错误隔离进 warnings,由刷新路径读走打日志,不拖垮其余条目。
   const plan = planRegistryRoots(b.modelRegistry);
@@ -1250,10 +1250,10 @@ function computeMerged(codexModels: readonly CatalogModel[] = discoveredCodex, c
     baseCapabilityEvidence === 'current'
       ? projectUnverifiedCatalogFallbackForBuildRegion(
           BUNDLED_CATALOG,
-          CURRENT_CINDY_REGION,
+          CURRENT_AIBERT_REGION,
           baseUnverifiedXdMediaKinds,
         )
-      : projectUnverifiedCatalogFallbackForBuildRegion(BUNDLED_CATALOG, CURRENT_CINDY_REGION);
+      : projectUnverifiedCatalogFallbackForBuildRegion(BUNDLED_CATALOG, CURRENT_AIBERT_REGION);
   const catalogXd = b.providers.find((provider) => provider.id === 'xd');
   const xdShell = catalogXd ?? fallbackXdCatalog.providers.find((provider) => provider.id === 'xd');
   const bundledXai = BUNDLED_CATALOG.providers.find((provider) => provider.id === 'xai');

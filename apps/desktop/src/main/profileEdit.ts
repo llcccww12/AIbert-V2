@@ -5,7 +5,7 @@
  * 依赖注入的纯逻辑(规则 14:测试用内存 harness 直接 invoke,不启 Electron)。
  *
  * 2026-07 起资料**直写服务端**(auth-server PATCH /api/me/profile),跨设备
- * 生效;旧的"本地覆写 + cindy-media 头像入仓"方案(profileOverrideStore)
+ * 生效;旧的"本地覆写 + aibert-media 头像入仓"方案(profileOverrideStore)
  * 已整体退役。头像字节不落本地媒体总仓:选图后经 oss-server 预签名直传
  * 公开读 bucket(ossPublicUpload),拿 publicUrl 提交 PATCH,登录态由
  * authManager.updateServerProfile 就地更新并广播。
@@ -381,7 +381,7 @@ export interface LegacyOverrideCleanupDeps {
   /** 回写剩余条目(其它账号的遗留,各自登录时清)。 */
   writeOverrideFile(content: string): void;
   deleteOverrideFile(): void;
-  /** 清引用行(cindy-media ledger.removeRefs;字节交回收器,不直接删文件)。 */
+  /** 清引用行(aibert-media ledger.removeRefs;字节交回收器,不直接删文件)。 */
   removeRefs(params: { refKind: 'profile-avatar'; refId: string }): Promise<number>;
   logInfo(message: string): void;
   logWarn(message: string, err?: unknown): void;
@@ -390,7 +390,7 @@ export interface LegacyOverrideCleanupDeps {
 /**
  * 清理旧「本地覆写」方案(profileOverrideStore)留下的存量数据:当前登录
  * 账号在 profile-override.json 里有条目时,删掉其名下的 'profile-avatar'
- * cindy-media 引用行(规则 25:业务退役删自己名下的 ref,字节回收交回收器),
+ * aibert-media 引用行(规则 25:业务退役删自己名下的 ref,字节回收交回收器),
  * 并从文件移除该条目;全部条目清完后删文件。以文件条目为幂等标记——
  * 引用清理失败则保留条目,下次登录(localDb ready)重试;refs 按账号分库,
  * 其它账号的条目留待各自登录时清。文件损坏时无从定位 refs,直接删文件止损。

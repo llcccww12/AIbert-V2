@@ -220,15 +220,15 @@ function relIdFromUpdatingBackupName(name: string): string | null {
 }
 
 /** 只有宿主安装/播种路径可以写入的 Cindy 官方身份。 */
-export const CINDY_OFFICIAL_GHOST_TRUST: GhostTrustInfo = Object.freeze({
-  level: 'cindy-official',
+export const AIBERT_OFFICIAL_GHOST_TRUST: GhostTrustInfo = Object.freeze({
+  level: 'aibert-official',
   publisherSigned: true,
   publisherVerified: true,
   reviewed: true,
-  publisherName: 'Cindy Plugin Market',
+  publisherName: 'AIbert Plugin Market',
 });
 
-export type GhostHostTrustOverride = 'cindy-official';
+export type GhostHostTrustOverride = 'aibert-official';
 
 /**
  * 判断一个已投影的 trust 是否确实来自完整官方 receipt。
@@ -237,15 +237,15 @@ export type GhostHostTrustOverride = 'cindy-official';
  * 的 `.cindy-trust.json` 可能被误当成官方插件。其它 trust level 仍保留其
  * 原有兼容字段语义；只有官方 level 要求这组不可缺省的完整字段。
  */
-export function isCindyOfficialTrustInfo(
+export function isAIbertOfficialTrustInfo(
   trust: GhostTrustInfo | null | undefined,
 ): boolean {
   return (
-    trust?.level === CINDY_OFFICIAL_GHOST_TRUST.level &&
-    trust.publisherSigned === CINDY_OFFICIAL_GHOST_TRUST.publisherSigned &&
-    trust.publisherVerified === CINDY_OFFICIAL_GHOST_TRUST.publisherVerified &&
-    trust.reviewed === CINDY_OFFICIAL_GHOST_TRUST.reviewed &&
-    trust.publisherName === CINDY_OFFICIAL_GHOST_TRUST.publisherName
+    trust?.level === AIBERT_OFFICIAL_GHOST_TRUST.level &&
+    trust.publisherSigned === AIBERT_OFFICIAL_GHOST_TRUST.publisherSigned &&
+    trust.publisherVerified === AIBERT_OFFICIAL_GHOST_TRUST.publisherVerified &&
+    trust.reviewed === AIBERT_OFFICIAL_GHOST_TRUST.reviewed &&
+    trust.publisherName === AIBERT_OFFICIAL_GHOST_TRUST.publisherName
   );
 }
 
@@ -275,7 +275,7 @@ export function hasCindyOfficialTrustMetadata(dir: string): boolean {
     const bytes = readBoundedFileNoFollowSync(path.join(dir, TRUST_METADATA_FILE), 64 * 1024);
     if (bytes === null) return false;
     const raw = JSON.parse(bytes.toString('utf8')) as Record<string, unknown>;
-    return isCindyOfficialTrustInfo(raw as unknown as GhostTrustInfo);
+    return isAIbertOfficialTrustInfo(raw as unknown as GhostTrustInfo);
   } catch {
     return false;
   }
@@ -336,7 +336,7 @@ export interface GhostManagerOptions {
     project: NonNullable<GhostManagerOptions['sourcesForInstance']>;
     isCurrent: () => boolean;
   };
-  /** 意识仓库根目录(生产:userData/cindy-brain;测试:os.tmpdir 下临时目录)。 */
+  /** 意识仓库根目录(生产:userData/aibert-brain;测试:os.tmpdir 下临时目录)。 */
   getRootDir: () => string;
   /** Host 批准状态根；必须位于插件安装根之外。 */
   getStateDir?: () => string;
@@ -705,7 +705,7 @@ export interface GhostExclusiveMutation {
     options: {
       disabled: boolean;
       installedRelId?: string;
-      trust?: typeof CINDY_OFFICIAL_GHOST_TRUST;
+      trust?: typeof AIBERT_OFFICIAL_GHOST_TRUST;
     },
   ): Promise<void>;
   approveTrustedBundledInstall(
@@ -1138,7 +1138,7 @@ export class GhostManager {
     return {
       instanceKey: record.instanceKey,
       ...projected,
-      ...(source?.kind === 'market' && approval.state === 'approved' && approval.receipt.trust?.level === 'cindy-official'
+      ...(source?.kind === 'market' && approval.state === 'approved' && approval.receipt.trust?.level === 'aibert-official'
         ? { installationSource: { kind: 'official' as const } } : {}),
       namespaceState: record.namespaceState,
       ...(record.namespaceState === 'confirmed' || record.namespaceState === 'unconfirmed'
@@ -1421,7 +1421,7 @@ export class GhostManager {
         // use the archive hash. Verify the old seed's actual approved bytes so a
         // newer bundle can still migrate it without adopting a same-name market
         // install when its ledger is absent (also after seed withdrawal).
-        if (!isCindyOfficialTrustInfo(approval.receipt.trust) ||
+        if (!isAIbertOfficialTrustInfo(approval.receipt.trust) ||
             approval.receipt.installOrigin === 'agent-forge' || !approval.receipt.packageSha256 ||
             await hashApprovedDirectory(this.contentPath(ghostId)) !== approval.receipt.packageSha256) {
           return { ok: false, reason: 'awaiting-builtin-provenance' };
@@ -4314,8 +4314,8 @@ export class GhostManager {
     const clearBuiltinTombstoneOnCommit =
       this.options.isTrustedBundledId?.(manifest.id) === true &&
       this.options.clearBuiltinTombstone !== undefined;
-    const trust = opts?.trustOverride === 'cindy-official'
-      ? CINDY_OFFICIAL_GHOST_TRUST
+    const trust = opts?.trustOverride === 'aibert-official'
+      ? AIBERT_OFFICIAL_GHOST_TRUST
       : parsed.trust;
 
     // 4) 目标目录冲突检查
@@ -4685,8 +4685,8 @@ export class GhostManager {
       allEntries,
       prefix,
     } = parsed;
-    const trust = opts?.trustOverride === 'cindy-official'
-      ? CINDY_OFFICIAL_GHOST_TRUST
+    const trust = opts?.trustOverride === 'aibert-official'
+      ? AIBERT_OFFICIAL_GHOST_TRUST
       : parsed.trust;
 
     const root = this.contentRootDir();
@@ -5157,7 +5157,7 @@ export class GhostManager {
     options: {
       disabled: boolean;
       installedRelId?: string;
-      trust?: typeof CINDY_OFFICIAL_GHOST_TRUST;
+      trust?: typeof AIBERT_OFFICIAL_GHOST_TRUST;
     },
   ): Promise<void> {
     if (
@@ -5331,7 +5331,7 @@ export class GhostManager {
     ) {
       throw new Error('builtin seed publish journal does not match immutable source');
     }
-    const trust = CINDY_OFFICIAL_GHOST_TRUST;
+    const trust = AIBERT_OFFICIAL_GHOST_TRUST;
     const current = this.readApproval(relId);
     // priorEnabled 直接读盘上的 receipt 而不是 readApproval 的投影:进程内隔离态的
     // receipt 不可作授权事实,但"曾经停用"这个位只用于往下拉,是 fail closed 方向,

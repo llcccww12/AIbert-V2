@@ -314,7 +314,7 @@ describe('shared task media access', () => {
   });
   // Unit, media-storage-and-protocols: a valid alias must resolve through the
   // real parser to the same ledger check, including rejection without access.
-  it.each(['cindy-media', 'aibert-media'])('requires task provenance for %s blobs', async (scheme) => {
+  it.each(['aibert-media', 'aibert-media'])('requires task provenance for %s blobs', async (scheme) => {
     const url = `${scheme}://blobs/${blobHash}.png`;
     deps.read.mockResolvedValue(false);
     await expect(assertSharedTaskMedia(url, capture)).rejects.toThrow('PERMISSION_DENIED');
@@ -324,7 +324,7 @@ describe('shared task media access', () => {
   });
   it('rechecks membership after asynchronous ledger reads', async () => {
     deps.read.mockImplementation(async () => { current = false; return true; });
-    await expect(assertSharedTaskMedia(`cindy-media://blobs/${blobHash}.png`, capture)).rejects.toThrow('PERMISSION_DENIED');
+    await expect(assertSharedTaskMedia(`aibert-media://blobs/${blobHash}.png`, capture)).rejects.toThrow('PERMISSION_DENIED');
   });
   it('permits task workdir media but rejects siblings and symlink escapes', async () => {
     const url = (file: string) => 'xdt-file://local?path=' + encodeURIComponent(path.resolve(file));

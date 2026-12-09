@@ -15,7 +15,7 @@
  * survives SIGKILL). Simulating an unkillable process requires root or an
  * uninterruptible-state zombie, neither of which a unit test can create.
  * The branch is covered structurally below (ordering + exit 1), and manually:
- * `kill -STOP` the app mid-update, watch cindy-update.log escalate at
+ * `kill -STOP` the app mid-update, watch aibert-update.log escalate at
  * exitKillAfterSeconds, then verify a `kill -9`-immune PID (e.g. pid owned
  * by another user) logs FATAL and leaves the old bundle intact.
  */
@@ -44,7 +44,7 @@ function makeParams(overrides: Partial<MacUpdateScriptParams> = {}): MacUpdateSc
     zipPath: '/tmp/xdt-maker-0.0.0-arm64.zip',
     lockFilePath: '/tmp/xdt-update.lock',
     scriptPath: '/tmp/xdt-maker-update-1.sh',
-    logPath: '/tmp/cindy-update.log',
+    logPath: '/tmp/aibert-update.log',
     ...overrides,
   };
 }
@@ -195,7 +195,7 @@ function makeSandbox(root: string, openBehavior: 'launch' | 'noop', includeNewAp
     : 'exit 0';
   fs.writeFileSync(path.join(binDir, 'open'), shellScript(openBody), { mode: 0o755 });
 
-  const logPath = path.join(root, 'cindy-update.log');
+  const logPath = path.join(root, 'aibert-update.log');
   const params = makeParams({
     appPath,
     appName: 'fake (2)',

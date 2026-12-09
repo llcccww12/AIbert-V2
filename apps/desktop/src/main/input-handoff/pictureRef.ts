@@ -29,14 +29,14 @@ export type HandoffPictureRead =
 const notFound = (): HandoffPictureRead => ({
   ok: false,
   errorCode: 'IMAGE_NOT_FOUND',
-  message: 'AIbert cannot read that picture. Pass the path of a PNG, JPEG or WebP screenshot (absolute, or relative to the task folder), or a cindy-media:// URL.',
+  message: 'AIbert cannot read that picture. Pass the path of a PNG, JPEG or WebP screenshot (absolute, or relative to the task folder), or a aibert-media:// URL.',
 });
 
 // The agent may run on another computer than Cindy (a remote agent): its own files are not here.
 const missingHere = (file: string): HandoffPictureRead => ({
   ok: false,
   errorCode: 'IMAGE_NOT_FOUND',
-  message: `There is no file at ${file} on the computer running ${BRAND_NAME}. If the screenshot was saved where the agent runs (a remote agent), save it into the task folder or pass a cindy-media:// URL instead.`,
+  message: `There is no file at ${file} on the computer running ${BRAND_NAME}. If the screenshot was saved where the agent runs (a remote agent), save it into the task folder or pass a aibert-media:// URL instead.`,
 });
 
 const notAnImage = (): HandoffPictureRead => ({ ok: false, errorCode: 'NOT_AN_IMAGE', message: 'Pass a PNG, JPEG or WebP screenshot.' });
@@ -45,7 +45,7 @@ const isWebp = (bytes: Buffer) => bytes.length >= 12 && bytes.toString('latin1',
 
 function localPath(ref: string, workingDir: string | undefined): string | null {
   try {
-    if (ref.startsWith('cindy-media://')) return blobStore.parseBlobUrl(ref) ? blobStore.resolveSafe(ref).absPath : null;
+    if (ref.startsWith('aibert-media://')) return blobStore.parseBlobUrl(ref) ? blobStore.resolveSafe(ref).absPath : null;
     if (ref.startsWith('xdt-image://')) return imageCacheStore.resolveSafe(ref).absPath;
     if (ref.startsWith('file://')) return fileURLToPath(ref);
   } catch {
@@ -84,7 +84,7 @@ export async function readHandoffPicture(
   const file = localPath(trimmed, workingDir);
   if (!file) return notFound();
   // Host-managed media of this account; resolveSafe already confined it to the store.
-  if (trimmed.startsWith('cindy-media://') || trimmed.startsWith('xdt-image://')) return readFile(file);
+  if (trimmed.startsWith('aibert-media://') || trimmed.startsWith('xdt-image://')) return readFile(file);
   const source = classifyLocalAttachmentPath(file, workingDir ?? null, { mimeForExt: (ext) => IMAGE_MIME[ext] ?? null });
   if (source.kind === 'not-local') {
     // Only a missing file is "not on this computer"; a folder Cindy may not read is a different problem.

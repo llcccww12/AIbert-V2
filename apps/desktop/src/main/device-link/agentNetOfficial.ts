@@ -23,7 +23,7 @@ const inflight = new Map<string, Promise<AgentNetClient>>();
 export function officialAgentNetBase(): string { return (ALBERT_DESKTOP_BRAND ? privateSharingIdentity()?.origin ?? '' : getClientEndpoint('agentNetApiBaseUrl')).replace(/\/+$/, ''); }
 /** A stable namespace inside the existing account-scoped encrypted credential store. */
 export function officialAgentNetSlot(base = officialAgentNetBase()): string {
-  const bytes = createHash('sha256').update(JSON.stringify(['cindy-agent-net/official-vault/2', getActiveAuthRealm(), base, ...(ALBERT_DESKTOP_BRAND ? [getCurrentUserId(), getDeviceId()] : [])])).digest().subarray(0, 16);
+  const bytes = createHash('sha256').update(JSON.stringify(['aibert-agent-net/official-vault/2', getActiveAuthRealm(), base, ...(ALBERT_DESKTOP_BRAND ? [getCurrentUserId(), getDeviceId()] : [])])).digest().subarray(0, 16);
   bytes[6] = (bytes[6] & 15) | 0x40; bytes[8] = (bytes[8] & 63) | 0x80;
   const hex = bytes.toString('hex');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;

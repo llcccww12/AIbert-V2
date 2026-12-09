@@ -2179,7 +2179,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
         const row = await db.queryOne<{ source: string; status: string; botId: string | null }>(
           'SELECT s.source, s.status, b.bot_id AS botId FROM sessions s LEFT JOIN bot_session_links b ON b.session_id = s.id WHERE s.id = ? LIMIT 1', [sessionId]);
         assertCurrent();
-        if (!row || row.botId || !['active', 'archived'].includes(row.status) || !['desktop', 'scheduler', 'plugin', 'cindy-make', 'learn'].includes(row.source)) {
+        if (!row || row.botId || !['active', 'archived'].includes(row.status) || !['desktop', 'scheduler', 'plugin', 'aibert-make', 'learn'].includes(row.source)) {
           throw new DiscordOperationError('DISCORD_TRIGGER_TRANSPORT_REQUIRED');
         }
         return { im: discordIm, assertCurrent };

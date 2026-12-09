@@ -72,7 +72,7 @@ vi.mock('@/plugin-runtime/GhostSettingsWebview', () => ({
     </div>
   ),
 }));
-const ghost = (cindy?: InstalledGhost['manifest']['cindy']): InstalledGhost => ({
+const ghost = (aibert?: InstalledGhost['manifest']['aibert']): InstalledGhost => ({
   manifest: {
     schemaVersion: 3,
     minHostVersion: '0.1.61',
@@ -81,7 +81,7 @@ const ghost = (cindy?: InstalledGhost['manifest']['cindy']): InstalledGhost => (
     version: '1.0.0',
     kind: 'chip',
     entry: 'main.js',
-    cindy,
+    aibert,
   },
   instanceKey: 'physical-plugin',
   namespace: null,

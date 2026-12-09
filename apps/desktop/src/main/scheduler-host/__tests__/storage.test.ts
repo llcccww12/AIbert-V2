@@ -9,7 +9,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../../../shared/brandRegion', () => ({
-  CURRENT_CINDY_REGION: 'cn',
+  CURRENT_AIBERT_REGION: 'cn',
   CURRENT_APP_ID: 'com.xd.cindycn',
 }));
 

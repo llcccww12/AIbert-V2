@@ -226,7 +226,7 @@ describe('get_images tool', () => {
   it.each([false, true])('keeps local images when native lookup is incomplete: %s', async (partial) => {
     const lane = { provider: 'feishu-personal:bot', chatId: 'oc_chat', threadId: 'omt_topic' };
     const localRefs = ['a', 'b'].map((hash) => ({
-      fileId: `cindy-media://blobs/${hash.repeat(64)}.png`,
+      fileId: `aibert-media://blobs/${hash.repeat(64)}.png`,
       name: 'screenshot',
       mimeType: 'image/png',
     }));
@@ -280,7 +280,7 @@ describe('get_images tool', () => {
       {
         kind: 'image' as const,
         absPath: '/unused',
-        url: `cindy-media://blobs/${'a'.repeat(64)}.png`,
+        url: `aibert-media://blobs/${'a'.repeat(64)}.png`,
         originalName: 'image.png',
         mimeType: 'image/png',
       },

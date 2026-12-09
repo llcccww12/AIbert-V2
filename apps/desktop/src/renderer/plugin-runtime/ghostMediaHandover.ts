@@ -2,7 +2,7 @@
  * ghostMediaHandover — 意识面板媒体(图片/视频)拖进聊天输入框的「产物引渡」
  * renderer 侧。
  *
- * 链路:面板 dragstart 把自己的 `cindy-ghost://<id>/media/<指纹><后缀>`
+ * 链路:面板 dragstart 把自己的 `aibert-ghost://<id>/media/<指纹><后缀>`
  * 塞进 dataTransfer(直接拖 <a> 时浏览器默认带 href,即 /preview/ 形状,
  * 同样认)→ ChatInput 的 onDrop 识别该形状 → main 过闸
  * (ghosts:resolve-panel-media:指纹形状 + 账本归属 + mime 按账本)→
@@ -28,7 +28,7 @@ import { toast } from '@/lib/toast';
 import { extractIpcError } from '@/utils/ipcError';
 
 /** 引渡地址形状(renderer 侧只做粗筛,严校验在 main 闸口)。 */
-const GHOST_MEDIA_URI_RE = /^cindy-ghost:\/\/[a-z0-9-]{1,32}\/(media|preview)\/\S+$/;
+const GHOST_MEDIA_URI_RE = /^aibert-ghost:\/\/[a-z0-9-]{1,32}\/(media|preview)\/\S+$/;
 
 /**
  * 从 drop 的 dataTransfer 里取意识媒体地址;不是意识拖拽返回 null。

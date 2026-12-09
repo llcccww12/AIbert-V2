@@ -146,7 +146,7 @@ describe('replicated official relay', () => {
     const card = await new SignJWT({ typ: 'identity-card', sub: 'owner-account', device: identity.deviceId,
       region: 'global', purpose: 'network-session', nonce: createHash('sha256')
         .update(sharingIdentityPayload(NETWORK, set.rootPublicKey, identity.deviceId, identity.signingKey)).digest('hex') })
-      .setProtectedHeader({ alg: 'RS256', kid: 'cluster' }).setIssuer(issuer).setAudience('cindy-agent-net-sharing')
+      .setProtectedHeader({ alg: 'RS256', kid: 'cluster' }).setIssuer(issuer).setAudience('aibert-agent-net-sharing')
       .setIssuedAt(issuedAt).setExpirationTime(issuedAt + 300).sign(pair.privateKey);
     const sharingPath = API + '/sharing/provider-shares';
     const sharingCall = () => fetch(home.url + sharingPath, { headers: {

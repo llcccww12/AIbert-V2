@@ -21,7 +21,7 @@ import { publishImage } from '../publishImage.js';
 
 let root: string;
 let workdir: string;
-const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-publish-image-'));

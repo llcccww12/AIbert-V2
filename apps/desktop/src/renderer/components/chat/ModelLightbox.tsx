@@ -16,7 +16,7 @@ import { shouldShowOpenPathError } from '../../../shared/openPathResult';
  * VideoLightbox but drives `<model-viewer>` instead of `<video>`.
  *
  * Sources (discriminated union):
- *   - blob:  cindy-media GLB(意识 3D 链路产物),url 直接加载。
+ *   - blob:  aibert-media GLB(意识 3D 链路产物),url 直接加载。
  *   - local: a model file already on disk (chat file-chip entry). The
  *     `xdt-file://` URL is built synchronously via toLocalFileUrl — no IPC,
  *     no poster (model-viewer shows its progress bar during parse).
@@ -55,11 +55,11 @@ import { Z_INDEX_LAYERS } from '@/styles/generated/token-mappings';
 /** Where the model bytes come from — decides URL building and menu actions. */
 export type ModelLightboxSource =
   | {
-      /** cindy-media 媒体总仓里的 GLB(意识 3D 链路产物):字节已本地落库,
+      /** aibert-media 媒体总仓里的 GLB(意识 3D 链路产物):字节已本地落库,
        *  url 直接作为 <model-viewer src>(协议 supportFetchAPI 已开),不走
        *  任何 IPC 懒下载。 */
       kind: 'blob';
-      /** cindy-media://blobs/<指纹>.glb */
+      /** aibert-media://blobs/<指纹>.glb */
       url: string;
       /** Chat thumbnail src, shown as <model-viewer poster> during parse. */
       poster?: string;
@@ -108,7 +108,7 @@ export function ModelLightbox({ source, onClose, filename }: ModelLightboxProps)
   const onCloseRef = useRef(onClose);
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
   const lastMenuCloseAt = useRef(0);
-  // blob: cindy-media URL is directly loadable — no IPC.
+  // blob: aibert-media URL is directly loadable — no IPC.
   // local: built synchronously — the file is already on disk.
   const [modelUrl] = useState<string | null>(
     source.kind === 'local' ? toLocalFileUrl(source.absPath) : source.url,

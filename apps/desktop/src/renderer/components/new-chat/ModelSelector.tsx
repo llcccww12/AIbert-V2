@@ -4675,7 +4675,7 @@ function ModelSelectorContentView({
                 <div className="flex min-w-0 items-center gap-2 px-3 pb-0.5 pt-1 text-12 font-medium leading-[1.33] text-[var(--cmd-palette-item-meta)]">
                   <span className="min-w-0 truncate">{providerDisplayName(sec.provider, t)}</span>
                   {!deviceId && sec.provider.id === 'xd' && modelAccessAccountTier === 'free' && (
-                    <Badge data-testid="cindy-ai-model-group-free-tier-badge" className="ml-auto">
+                    <Badge data-testid="aibert-ai-model-group-free-tier-badge" className="ml-auto">
                       {t('settings.providers.xd.accountTier.free')}
                     </Badge>
                   )}

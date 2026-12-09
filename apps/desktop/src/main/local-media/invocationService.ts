@@ -654,7 +654,7 @@ async function localMediaDataUrl(
 ): Promise<string | null> {
   let buffer: Buffer;
   let mimeType: string;
-  if (ref.startsWith('cindy-media://')) {
+  if (ref.startsWith('aibert-media://')) {
     const loaded = await blobStore.readFile(ref);
     buffer = loaded.buffer;
     mimeType = loaded.mimeType;
@@ -741,7 +741,7 @@ async function localImagePath(
 ): Promise<string> {
   let resolved: { absPath: string; mimeType: string };
   try {
-    if (ref.startsWith('cindy-media://')) resolved = blobStore.resolveSafe(ref);
+    if (ref.startsWith('aibert-media://')) resolved = blobStore.resolveSafe(ref);
     else if (ref.startsWith('xdt-image://')) resolved = imageCacheStore.resolveSafe(ref);
     else throw new Error('unsupported local media reference');
   } catch {
@@ -1014,7 +1014,7 @@ function completedInvocationResult(invocation: StoredMediaInvocation): Record<st
     ...(media as Record<string, unknown>),
     ...(invocation.capability === 'image.generate' || invocation.capability === 'image.edit'
       ? {
-          hint: '请在最终回复中使用返回的 cindy-media:// 地址只嵌入展示一次；若未嵌入，客户端会用工具结果兜底展示。',
+          hint: '请在最终回复中使用返回的 aibert-media:// 地址只嵌入展示一次；若未嵌入，客户端会用工具结果兜底展示。',
         }
       : {}),
     ok: true,
@@ -1258,7 +1258,7 @@ async function prepareInvocation(
   await ensureOwnerRecovered(scope, db);
   assertAuthScope(scope);
   const models = await listAvailableMediaModels(capability, {
-    skipGateway: !getAppCapabilities().canUseCindyGateway,
+    skipGateway: !getAppCapabilities().canUseAIbertGateway,
     providerId,
   });
   assertAuthScope(scope);
@@ -1366,7 +1366,7 @@ async function prepareInvocation(
     } else {
       return failure('CAPABILITY_NOT_SUPPORTED', '该第三方 Provider 当前不支持请求的媒体能力');
     }
-  } else if (!getAppCapabilities().canUseCindyGateway) {
+  } else if (!getAppCapabilities().canUseAIbertGateway) {
     return failure('CONNECTION_UNAVAILABLE', `当前账号不能使用 ${BRAND_NAME} AI 网关`);
   }
   let resolvedGuide: ResolvedMediaInvocationGuide;
@@ -1590,7 +1590,7 @@ async function submitInvocation(
   // prepare 与实际付费提交之间可能隔着 Agent 组装参数的时间；提交边界重新读取
   // Gateway 清单和客户端停用状态，避免模型/供应商刚被停用后仍发出新请求。
   const models = await listAvailableMediaModels(invocation.capability, {
-    skipGateway: !getAppCapabilities().canUseCindyGateway,
+    skipGateway: !getAppCapabilities().canUseAIbertGateway,
     providerId: invocation.guide.binding.providerId,
   });
   assertAuthScope(scope, invocation.owner);
@@ -2060,8 +2060,8 @@ export async function callCindyMedia(
     if (request.action === 'resolve_local_path') {
       let resolved: { absPath: string; mimeType: string };
       try {
-        if (request.url.startsWith('cindy-media://')) {
-          if (!blobStore.parseBlobUrl(request.url)) throw new Error('invalid cindy-media url');
+        if (request.url.startsWith('aibert-media://')) {
+          if (!blobStore.parseBlobUrl(request.url)) throw new Error('invalid aibert-media url');
           resolved = blobStore.resolveSafe(request.url);
         } else if (request.url.startsWith('xdt-image://')) {
           resolved = imageCacheStore.resolveSafe(request.url);
@@ -2070,7 +2070,7 @@ export async function callCindyMedia(
         } else {
           return failure(
             'INVALID_INPUT',
-            'url 必须是 cindy-media://、xdt-image:// 或 xdt-video:// 受管地址',
+            'url 必须是 aibert-media://、xdt-image:// 或 xdt-video:// 受管地址',
           );
         }
       } catch {
@@ -2097,7 +2097,7 @@ export async function callCindyMedia(
       const capability = request.capability as MediaCapability | undefined;
       const availability = await listExecutableMediaModels(
         capability ? [capability] : [],
-        { skipGateway: !getAppCapabilities().canUseCindyGateway },
+        { skipGateway: !getAppCapabilities().canUseAIbertGateway },
       );
       if (availability.models.length === 0 && capability) {
         if (availability.candidateCount === 0) {

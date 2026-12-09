@@ -1,13 +1,13 @@
 AGENT_NET_SEEDS=10000 CARGO_TARGET_DIR=target-rs cargo check --profile sim --workspace --all-targets --features agent-net-sim/kcp --locked --offline
-    Checking agent-net-core v0.0.0 (<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core)
-    Checking agent-net-sim v0.0.0 (<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/sim)
+    Checking agent-net-core v0.0.0 (<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core)
+    Checking agent-net-sim v0.0.0 (<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/sim)
     Finished `sim` profile [optimized] target(s) in 0.93s
 
 Exit code: 0; elapsed: 1.00s
 
 AGENT_NET_SEEDS=10000 CARGO_TARGET_DIR=target-rs cargo test --profile sim --workspace --features agent-net-sim/kcp --locked --offline
-   Compiling agent-net-core v0.0.0 (<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core)
-   Compiling agent-net-sim v0.0.0 (<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/sim)
+   Compiling agent-net-core v0.0.0 (<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core)
+   Compiling agent-net-sim v0.0.0 (<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/sim)
     Finished `sim` profile [optimized] target(s) in 0.73s
      Running unittests src/lib.rs (target-rs/sim/deps/agent_net_core-646c883e091fb6c6)
 

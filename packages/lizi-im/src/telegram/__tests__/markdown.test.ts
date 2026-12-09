@@ -52,11 +52,11 @@ describe('markdownToTelegramHtml', () => {
 
   it('受管图片行被抽出且整行移除', () => {
     const { html, imageUrls } = markdownToTelegramHtml(
-      'before\n![img](cindy-media://blobs/abc.png)\nafter ![i2](xdt-image://s1/f.png) tail',
+      'before\n![img](aibert-media://blobs/abc.png)\nafter ![i2](xdt-image://s1/f.png) tail',
     );
-    expect(imageUrls).toEqual(['cindy-media://blobs/abc.png', 'xdt-image://s1/f.png']);
+    expect(imageUrls).toEqual(['aibert-media://blobs/abc.png', 'xdt-image://s1/f.png']);
     expect(html).toContain('before\nafter tail');
-    expect(html).not.toContain('cindy-media://');
+    expect(html).not.toContain('aibert-media://');
   });
 
   it('普通网络图片语法不进受管抽取, 降级为可点链接', () => {

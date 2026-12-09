@@ -113,7 +113,7 @@ describe('provider share api', () => {
 
   it('parses received shares strictly and keeps only nickname/avatar identity', async () => {
     const shares = await api({ shares: [{
-      shareId: 's1', memberId: 'm1', providerId: 'cindy-ai', providerLabel: 'Cindy AI', hostDeviceId: 'desktop',
+      shareId: 's1', memberId: 'm1', providerId: 'aibert-ai', providerLabel: 'Cindy AI', hostDeviceId: 'desktop',
       deviceName: "Magi's Mac Mini", owner: { displayName: 'Magi', avatarUrl: 'https://cdn.example/a.png', region: 'global', email: 'x@y.z' },
       status: 'active', hostOnline: true, hostCapable: true,
     }] }).listReceived();

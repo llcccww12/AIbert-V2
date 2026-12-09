@@ -6,7 +6,7 @@ enum AIbertOtaJournal {
   private static let version = 1
   private static let maximumAttempts = 2
   private static let sharedID = "00000000-0000-4000-8000-000000000000"
-  private static let channelKey = "x-cindy-update-channel"
+  private static let channelKey = "x-aibert-update-channel"
   private static let lock = NSRecursiveLock()
   private static var file: URL?
   private static var defaults: UpdatesConfig?

@@ -352,7 +352,7 @@ export function toGhostPluginDetail(
     hasSettingsUi: Boolean(manifest.settingsHtml),
     hasTaskPreferences:
       manifest.showTaskPreferences !== false &&
-      (hasPluginTasks || (manifest.cindy?.text ?? []).includes('oneshot')),
+      (hasPluginTasks || (manifest.aibert?.text ?? []).includes('oneshot')),
     hasPluginTasks,
     panelMinWidth: manifest.panel ? (manifest.panel.minWidth ?? 280) : null,
     installDir: ghost.dir,

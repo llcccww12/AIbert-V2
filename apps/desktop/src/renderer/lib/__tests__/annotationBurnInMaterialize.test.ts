@@ -30,7 +30,7 @@ function imageFile(overrides: Partial<AttachedFile> = {}): AttachedFile {
     size: 10,
     category: 'image',
     mimeType: 'image/png',
-    url: 'cindy-media://blobs/source.png',
+    url: 'aibert-media://blobs/source.png',
     ...overrides,
   };
 }
@@ -46,11 +46,11 @@ beforeEach(() => {
   api.cleanupCachedImages.mockResolvedValue(undefined);
   api.readCachedImageAsBase64.mockResolvedValue({ base64: 'AAAA', mimeType: 'image/png' });
   api.cacheImageFromBuffer.mockResolvedValue({
-    url: 'cindy-media://blobs/burned.png',
+    url: 'aibert-media://blobs/burned.png',
     filename: 'burned.png',
   });
   api.cacheMediaForSession.mockResolvedValue({
-    url: 'cindy-media://blobs/private.png',
+    url: 'aibert-media://blobs/private.png',
     name: 'private.png',
     ext: '.png',
     mimeType: 'image/png',
@@ -104,17 +104,17 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
       )) ?? [];
 
     expect(api.readCachedImageAsBase64).toHaveBeenCalledWith({
-      url: 'cindy-media://blobs/source.png',
+      url: 'aibert-media://blobs/source.png',
     });
     expect(api.cacheImageFromBuffer).toHaveBeenCalledTimes(1);
     expect(result).toMatchObject({
-      url: 'cindy-media://blobs/burned.png',
+      url: 'aibert-media://blobs/burned.png',
       name: 'shot-annotated.png',
       originalName: 'shot-annotated.png',
       ext: '.png',
       mimeType: 'image/png',
       annotated: true,
-      annotationSourceUrl: 'cindy-media://blobs/source.png',
+      annotationSourceUrl: 'aibert-media://blobs/source.png',
       annotationStrokes: strokes,
       annotationRegions: [{ x0: 0.1, y0: 0.2, x1: 0.3, y1: 0.4 }],
     });
@@ -135,9 +135,9 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
 
   it('is idempotent for already-burned attachments (auth-retry resend)', async () => {
     const burned = imageFile({
-      url: 'cindy-media://blobs/burned.png',
+      url: 'aibert-media://blobs/burned.png',
       annotated: true,
-      annotationSourceUrl: 'cindy-media://blobs/source.png',
+      annotationSourceUrl: 'aibert-media://blobs/source.png',
       annotationStrokes: strokes,
     });
     const [result] = (await materializeAnnotatedAttachmentsForSend([burned], 's1')) ?? [];
@@ -184,7 +184,7 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
     expect(onFallback).toHaveBeenCalledTimes(1);
     expect(onFallback).toHaveBeenCalledWith(2);
     for (const file of result) {
-      expect(file.url).toBe('cindy-media://blobs/source.png');
+      expect(file.url).toBe('aibert-media://blobs/source.png');
       expect(file.annotated).toBeUndefined();
       expect(file.annotationStrokes).toBeUndefined();
       expect(file.annotationSourceUrl).toBeUndefined();
@@ -213,8 +213,8 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
     });
     const files = [
       imageFile({ id: 'ok', annotationStrokes: strokes }),
-      imageFile({ id: 'bad', url: 'cindy-media://blobs/broken.png', annotationStrokes: strokes }),
-      imageFile({ id: 'shared', url: 'cindy-media://blobs/history.png', cacheUrlShared: true }),
+      imageFile({ id: 'bad', url: 'aibert-media://blobs/broken.png', annotationStrokes: strokes }),
+      imageFile({ id: 'shared', url: 'aibert-media://blobs/history.png', cacheUrlShared: true }),
     ];
 
     await expect(
@@ -228,7 +228,7 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
 
   it('abort mode cleans up files it already created when a later persist step fails', async () => {
     api.cacheImageFromBuffer
-      .mockResolvedValueOnce({ url: 'cindy-media://blobs/burned-a.png', filename: 'a.png' })
+      .mockResolvedValueOnce({ url: 'aibert-media://blobs/burned-a.png', filename: 'a.png' })
       .mockRejectedValueOnce(new Error('disk full'));
     const files = [
       imageFile({ id: 'a', annotationStrokes: strokes }),
@@ -240,7 +240,7 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
     ).rejects.toBeInstanceOf(AnnotationBurnInError);
     await Promise.resolve();
     await Promise.resolve();
-    expect(api.cleanupCachedImages).toHaveBeenCalledWith(['cindy-media://blobs/burned-a.png']);
+    expect(api.cleanupCachedImages).toHaveBeenCalledWith(['aibert-media://blobs/burned-a.png']);
   });
 
   it('abort mode succeeds like fallback mode when every image burns', async () => {
@@ -248,27 +248,27 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
       (await materializeAnnotatedAttachmentsForSend(
         [
           imageFile({ id: 'a', annotationStrokes: strokes }),
-          imageFile({ id: 'shared', url: 'cindy-media://blobs/history.png', cacheUrlShared: true }),
+          imageFile({ id: 'shared', url: 'aibert-media://blobs/history.png', cacheUrlShared: true }),
         ],
         's1',
         { burnFailure: 'abort' },
       )) ?? [];
-    expect(result[0]).toMatchObject({ annotated: true, url: 'cindy-media://blobs/burned.png' });
-    expect(result[1]).toMatchObject({ url: 'cindy-media://blobs/private.png' });
+    expect(result[0]).toMatchObject({ annotated: true, url: 'aibert-media://blobs/burned.png' });
+    expect(result[1]).toMatchObject({ url: 'aibert-media://blobs/private.png' });
     expect(api.cleanupCachedImages).not.toHaveBeenCalled();
   });
 
   it('privatizes a shared history image whose strokes were all removed', async () => {
     const [result] =
       (await materializeAnnotatedAttachmentsForSend(
-        [imageFile({ url: 'cindy-media://blobs/history.png', cacheUrlShared: true })],
+        [imageFile({ url: 'aibert-media://blobs/history.png', cacheUrlShared: true })],
         's1',
       )) ?? [];
     expect(api.cacheMediaForSession).toHaveBeenCalledWith({
-      url: 'cindy-media://blobs/history.png',
+      url: 'aibert-media://blobs/history.png',
       sessionId: 's1',
     });
-    expect(result).toMatchObject({ url: 'cindy-media://blobs/private.png', size: 99 });
+    expect(result).toMatchObject({ url: 'aibert-media://blobs/private.png', size: 99 });
     expect(result.cacheUrlShared).toBeUndefined();
   });
 
@@ -279,7 +279,7 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
       (await materializeAnnotatedAttachmentsForSend(
         [
           imageFile({
-            url: 'cindy-media://blobs/history.png',
+            url: 'aibert-media://blobs/history.png',
             cacheUrlShared: true,
             annotationStrokes: strokes,
           }),
@@ -288,7 +288,7 @@ describe('materializeAnnotatedAttachmentsForSend', () => {
         { onFallback },
       )) ?? [];
     expect(onFallback).toHaveBeenCalledWith(1);
-    expect(result).toMatchObject({ url: 'cindy-media://blobs/private.png' });
+    expect(result).toMatchObject({ url: 'aibert-media://blobs/private.png' });
     expect(result.cacheUrlShared).toBeUndefined();
     expect(result.annotated).toBeUndefined();
   });

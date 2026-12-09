@@ -33,8 +33,8 @@ beforeEach(async () => {
   configureGhostSnapshotProcess((parentDir) => utilityProcess.fork('test-snapshot-worker', [], { cwd: parentDir }));
   workDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-skill-slot-test-'));
   homeDir = path.join(workDir, 'home');
-  brainRoot = path.join(workDir, 'owners', 'aaa', 'cindy-brain');
-  approvalStateRoot = path.join(workDir, 'owners', 'aaa', 'cindy-brain-install-state');
+  brainRoot = path.join(workDir, 'owners', 'aaa', 'aibert-brain');
+  approvalStateRoot = path.join(workDir, 'owners', 'aaa', 'aibert-brain-install-state');
   await fs.promises.mkdir(homeDir, { recursive: true });
   await fs.promises.mkdir(brainRoot, { recursive: true });
   // Keep real mutation leases and settings inside this fixture too. The shared
@@ -294,8 +294,8 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
     } catch {
       return;
     }
-    brainRoot = path.join(lexicalOwner, 'cindy-brain');
-    approvalStateRoot = path.join(lexicalOwner, 'cindy-brain-install-state');
+    brainRoot = path.join(lexicalOwner, 'aibert-brain');
+    approvalStateRoot = path.join(lexicalOwner, 'aibert-brain-install-state');
     await fs.promises.mkdir(brainRoot, { recursive: true });
     await writeSkillDir('my-ghost', 'skills/foo', 'foo');
     const ghosts = [ghost('my-ghost', [{ dir: 'skills/foo', name: 'foo' }])];
@@ -409,7 +409,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
     await reconcileGhostSkillLinks({ ghosts: [], brainRoot, approvalStateRoot, homeDir });
     expect(fs.existsSync(foreignLink)).toBe(true);
 
-    // 变成断链(目标删除)也不碰:目标路径不含 cindy-brain 段
+    // 变成断链(目标删除)也不碰:目标路径不含 aibert-brain 段
     await fs.promises.rm(foreignTarget, { recursive: true, force: true });
     await reconcileGhostSkillLinks({ ghosts: [], brainRoot, approvalStateRoot, homeDir });
     expect(fs.lstatSync(foreignLink).isSymbolicLink()).toBe(true);
@@ -513,25 +513,25 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
     expect(sameRealPath(link, foreignTarget)).toBe(true);
   });
 
-  it('用户自建悬空链接不因目标路径里恰有 cindy-brain 段而被删(布局 id 必须对上链接名)', async () => {
+  it('用户自建悬空链接不因目标路径里恰有 aibert-brain 段而被删(布局 id 必须对上链接名)', async () => {
     await fs.promises.mkdir(sharedDir(), { recursive: true });
-    // 用户把自己项目目录(路径里恰好有一段叫 cindy-brain)链进技能根,随后目标没了。
-    // 链接名 `foo--notes` 拆出的 id 是 `foo`,与目标里 cindy-brain 后面的段(`missing`)
+    // 用户把自己项目目录(路径里恰好有一段叫 aibert-brain)链进技能根,随后目标没了。
+    // 链接名 `foo--notes` 拆出的 id 是 `foo`,与目标里 aibert-brain 后面的段(`missing`)
     // 对不上 —— 不是我们铺的布局,绝不能删。
     const foreignLink = path.join(sharedDir(), 'foo--notes');
     await fs.promises.symlink(
-      path.join(workDir, 'projects', 'cindy-brain', 'missing'),
+      path.join(workDir, 'projects', 'aibert-brain', 'missing'),
       foreignLink,
       process.platform === 'win32' ? 'junction' : 'dir',
     );
     await reconcileGhostSkillLinks({ ghosts: [], brainRoot, approvalStateRoot, homeDir });
     expect(fs.lstatSync(foreignLink).isSymbolicLink()).toBe(true);
 
-    // 对照:同样悬空、但布局 id 与链接名对得上的旧模型链接(cindy-brain/<id>/...)
+    // 对照:同样悬空、但布局 id 与链接名对得上的旧模型链接(aibert-brain/<id>/...)
     // 是我们自己的存量,要回收。
     const legacyLink = path.join(sharedDir(), 'my-ghost--foo');
     await fs.promises.symlink(
-      path.join(workDir, 'anywhere', 'cindy-brain', 'my-ghost', 'skills', 'foo'),
+      path.join(workDir, 'anywhere', 'aibert-brain', 'my-ghost', 'skills', 'foo'),
       legacyLink,
       process.platform === 'win32' ? 'junction' : 'dir',
     );
@@ -541,7 +541,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
 
   it('他 owner 的活链接不碰(多账号隔离);他 owner 的断链回收(防积尘)', async () => {
     // 另一个 owner 的 brainRoot 与真实技能
-    const otherBrainRoot = path.join(workDir, 'owners', 'bbb', 'cindy-brain');
+    const otherBrainRoot = path.join(workDir, 'owners', 'bbb', 'aibert-brain');
     const otherSkill = path.join(otherBrainRoot, 'other-ghost', 'skills', 'foo');
     await fs.promises.mkdir(otherSkill, { recursive: true });
     await fs.promises.writeFile(
@@ -561,12 +561,12 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
 
     await fs.promises.rm(path.join(otherBrainRoot, 'other-ghost'), { recursive: true, force: true });
     await reconcileGhostSkillLinks({ ghosts: [], brainRoot, approvalStateRoot, homeDir });
-    expect(fs.existsSync(liveLink)).toBe(false); // 断链回收(目标带 cindy-brain 段)
+    expect(fs.existsSync(liveLink)).toBe(false); // 断链回收(目标带 aibert-brain 段)
   });
 
   it('账号边界跳过非目录根后仍撤销其他根的 Cindy skill 投影,不删除外来链接', async () => {
     const ownerRoot = path.join(workDir, 'owners', 'bbb');
-    const managedTarget = path.join(ownerRoot, 'cindy-brain', 'other-ghost', 'skills', 'foo');
+    const managedTarget = path.join(ownerRoot, 'aibert-brain', 'other-ghost', 'skills', 'foo');
     const foreignTarget = path.join(workDir, 'projects', 'other-ghost', 'skills', 'foo');
     await fs.promises.mkdir(managedTarget, { recursive: true });
     await fs.promises.mkdir(foreignTarget, { recursive: true });
@@ -579,7 +579,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
     await fs.promises.symlink(managedTarget, managedLink, process.platform === 'win32' ? 'junction' : 'dir');
     await fs.promises.symlink(foreignTarget, foreignLink, process.platform === 'win32' ? 'junction' : 'dir');
 
-    const result = await removeGhostSkillLinksForRoots([path.join(ownerRoot, 'cindy-brain')], homeDir);
+    const result = await removeGhostSkillLinksForRoots([path.join(ownerRoot, 'aibert-brain')], homeDir);
     expect(result.changed).toBe(true);
     expect(result.blockers).toEqual([]);
     expect(fs.existsSync(managedLink)).toBe(false);
@@ -589,7 +589,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
 
   it('账号边界会按 raw link target 撤销已不存在 owner 根下的悬空投影', async () => {
     const ownerRoot = path.join(workDir, 'owners', 'bbb');
-    const managedRoot = path.join(ownerRoot, 'cindy-brain');
+    const managedRoot = path.join(ownerRoot, 'aibert-brain');
     const managedTarget = path.join(managedRoot, 'other-ghost', 'skills', 'foo');
     await fs.promises.mkdir(managedTarget, { recursive: true });
     await fs.promises.mkdir(legacySharedDir(), { recursive: true });
@@ -660,7 +660,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
   });
 
   it('账号边界读取全局技能根失败:记 blocker,禁止在未确认清空时提交新 owner', async () => {
-    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'cindy-brain');
+    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'aibert-brain');
     await fs.promises.mkdir(ownerRoot, { recursive: true });
     const readdir = vi.spyOn(fs.promises, 'readdir').mockRejectedValueOnce(
       Object.assign(new Error('denied'), { code: 'EACCES' }),
@@ -753,7 +753,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
   });
 
   it('账号边界删除已识别的旧 owner 投影失败:记 blocker,不能静默跨账号保留', async () => {
-    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'cindy-brain');
+    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'aibert-brain');
     const managedTarget = path.join(ownerRoot, 'other-ghost', 'skills', 'foo');
     await fs.promises.mkdir(managedTarget, { recursive: true });
     await fs.promises.mkdir(legacySharedDir(), { recursive: true });
@@ -781,7 +781,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
   });
 
   it('账号边界不信任 Dirent 类型位:类型 unknown 时仍用 lstat 撤销旧 owner 链接', async () => {
-    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'cindy-brain');
+    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'aibert-brain');
     const managedTarget = path.join(ownerRoot, 'other-ghost', 'skills', 'foo');
     await fs.promises.mkdir(managedTarget, { recursive: true });
     await fs.promises.mkdir(legacySharedDir(), { recursive: true });
@@ -803,7 +803,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
   });
 
   it('账号边界仍只警告可判定为外来的坏链接,不让无关条目制造 blocker', async () => {
-    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'cindy-brain');
+    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'aibert-brain');
     const foreignTarget = path.join(workDir, 'projects', 'foreign', 'skills', 'foo');
     await fs.promises.mkdir(ownerRoot, { recursive: true });
     await fs.promises.mkdir(foreignTarget, { recursive: true });
@@ -833,7 +833,7 @@ describe('skillSlot · reconcileGhostSkillLinks', () => {
 
   it('账号边界不会跟随被替换成 symlink 的 owner 根,并阻止提交未清理的新 owner', async () => {
     const outside = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-skill-outside-'));
-    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'cindy-brain');
+    const ownerRoot = path.join(workDir, 'owners', 'bbb', 'aibert-brain');
     try {
       await fs.promises.mkdir(path.dirname(ownerRoot), { recursive: true });
       await fs.promises.symlink(outside, ownerRoot, process.platform === 'win32' ? 'junction' : 'dir');

@@ -257,7 +257,7 @@ function observeCcSessionId(sdkSessionId: string): string | null {
 }
 
 // owner-boundary 探针 —— 由 host 注入 isAppSessionBoundaryPending。pending 期间
-// canUseCindyGateway=false,网关 key 读出来是 null;订阅桥仍会经 getGrokAccessToken /
+// canUseAIbertGateway=false,网关 key 读出来是 null;订阅桥仍会经 getGrokAccessToken /
 // getChatgptBridgeAuth 读 getActiveAppSession()(commit 前是上一任 owner)。决策、
 // localHandler 入口/catch、引擎 dispatch 再校验都读同一条探针,不豁免任何出站。
 let _isOwnerBoundaryPending: () => boolean = () => false;

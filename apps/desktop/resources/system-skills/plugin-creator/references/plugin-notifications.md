@@ -5,7 +5,7 @@
 完成了、授权快过期了、旁听到值得提醒的事。
 
 ```js
-const r = await cindy.send({ type: 'notify', text: '视频已生成,点面板查看', tone: 'success' });
+const r = await aibert.send({ type: 'notify', text: '视频已生成,点面板查看', tone: 'success' });
 // r = { ok: true } 或 { ok: false, message: '原因'(被限速/超长/未声明能力等) }
 ```
 
@@ -38,9 +38,9 @@ toast 是"说一句就走",错过就没了。要留下一条**持久**的"我这
 
 ```js
 // 有新内容:点亮侧栏插件入口与自己卡片上的绿点,并把摘要显示在卡片简介位
-await cindy.send({ type: 'badge', unread: true, summary: '3 条新工单待处理' });
+await aibert.send({ type: 'badge', unread: true, summary: '3 条新工单待处理' });
 // 自己清零(比如插件内已读)
-await cindy.send({ type: 'badge', unread: false });
+await aibert.send({ type: 'badge', unread: false });
 ```
 
 规则(都由主机强制):

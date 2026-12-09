@@ -873,7 +873,7 @@ function CloudProviderCatalogPage({
           badges={
             <>
               {p.id === 'xd' && xd?.accountTier === 'free' && (
-                <Badge data-testid="cindy-ai-free-tier-badge">
+                <Badge data-testid="aibert-ai-free-tier-badge">
                   {t('settings.providers.xd.accountTier.free')}
                 </Badge>
               )}

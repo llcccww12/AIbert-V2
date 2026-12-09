@@ -1,5 +1,5 @@
 import { normalizeTaskTags, reconcileTaskTags } from '@aibert/maker-shared';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { projectSessionWithOfflineInboxIntent } from '@aibert/maker-shared/offline-inbox-intent';
 import {
   getOfflineInboxIntent,
@@ -582,7 +582,7 @@ function recompute(): void {
     }
     mergedSnapshot = flat;
   }
-  const nextVisible = CINDY_MAKE_ENABLED
+  const nextVisible = AIBERT_MAKE_ENABLED
     ? [...mergedSnapshot]
     : mergedSnapshot.filter(isVisibleSession);
   // Share only the UI projection. Authoritative rows must keep their new content
@@ -596,7 +596,7 @@ function recompute(): void {
       sessionTitleIndex.set(preview.row.id, preview.row.title);
     }
   }
-  const previousProjection = CINDY_MAKE_ENABLED
+  const previousProjection = AIBERT_MAKE_ENABLED
     ? previousMerged
     : previousMerged.filter(isVisibleSession);
   const previousVisibleIndexes = new Map<Session['deviceLinkDeviceId'], Map<string, number>>();

@@ -6,7 +6,7 @@
  * <b> <i> <s> <code> <pre> <a> <blockquote>。
  *
  * 与 discord/markdown.ts 同一双职责: 渲染文本 + 抽出受管图片
- * (xdt-image:// / cindy-media://)交给上层按 sendPhoto 旁路上传。
+ * (xdt-image:// / aibert-media://)交给上层按 sendPhoto 旁路上传。
  */
 
 interface Segment {
@@ -177,7 +177,7 @@ function extractImageTokens(
     let schemeLen = 0;
     if (line.charCodeAt(altEnd + 1) === 0x28 /* ( */) {
       if (line.startsWith('xdt-image://', urlStart)) schemeLen = 'xdt-image://'.length;
-      else if (line.startsWith('cindy-media://', urlStart)) schemeLen = 'cindy-media://'.length;
+      else if (line.startsWith('aibert-media://', urlStart)) schemeLen = 'aibert-media://'.length;
     }
     if (schemeLen === 0) {
       out += line.slice(i, start + 2);

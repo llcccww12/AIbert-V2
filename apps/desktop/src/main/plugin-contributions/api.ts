@@ -80,7 +80,7 @@ export class ContributionApi {
         token,
         method,
         body,
-        headers: { ...headers, 'x-cindy-version': app.getVersion() },
+        headers: { ...headers, 'x-aibert-version': app.getVersion() },
         cache: 'no-store',
         timeoutMs: 20_000,
         skipAutoRefresh: true,

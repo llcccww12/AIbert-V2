@@ -71,12 +71,12 @@ export type TurnUsageContext = ReturnType<typeof captureTurnUsageContext>;
 
 export function turnBillingSource(context: TurnUsageContext, route: string): UsageBillingSource {
   if (route === 'xd-gateway' && context.providerId !== 'xd') {
-    return { providerId: 'xd', billingSource: 'cindy-ai' };
+    return { providerId: 'xd', billingSource: 'aibert-ai' };
   }
   return {
     ...(context.providerId ? { providerId: context.providerId } : {}),
     ...(context.providerName ? { providerName: context.providerName } : {}),
-    billingSource: route === 'subscription' ? 'subscription' : route === 'xd-gateway' ? 'cindy-ai'
+    billingSource: route === 'subscription' ? 'subscription' : route === 'xd-gateway' ? 'aibert-ai'
       : route === 'provider-api' ? 'provider' : 'unknown',
   };
 }

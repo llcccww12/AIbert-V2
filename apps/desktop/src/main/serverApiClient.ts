@@ -31,7 +31,7 @@ export interface ApiFetchOptions {
   /** 显式传 token；不传则取 authManager.getAccessToken()。 */
   token?: string | null;
   /**
-   * 完整的 Authorization 头(如自建中转的 `CindyRelay <凭证>`)。提供时不注入 Cindy 账号
+   * 完整的 Authorization 头(如自建中转的 `AIbertRelay <凭证>`)。提供时不注入 Cindy 账号
    * token,调用方还应同时设置 skipAutoRefresh / skipSessionInvalidation,避免对方的 401
    * 牵连官方登录态。
    */

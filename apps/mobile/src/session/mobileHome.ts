@@ -64,7 +64,7 @@ export function buildMobileHomePresentation(options: MobileHomeOptions): MobileH
         deviceName,
         sessions: project.sessions.map((item) => localizeRemoteSessionListItem(item, now, translate)),
         subtitle: [deviceName, workingDir].filter(Boolean).join(' · '),
-        title: project.kind === 'cindy-make'
+        title: project.kind === 'aibert-make'
           ? i18n.t('devices.presentation.home.cindyMake')
           : project.workingDir
             ? project.title

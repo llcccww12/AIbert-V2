@@ -5,8 +5,8 @@
     "default-light",
     "atom-one-light",
     "solarized-light",
-    "cindy-light",
-    "cindy-dark",
+    "aibert-light",
+    "aibert-dark",
     "default-dark",
     "eclipse",
     "one-dark-pro",
@@ -256,8 +256,8 @@
         "search-match-bg": "45 100% 62%"
       }
     },
-    "cindy-light": {
-      "id": "cindy-light",
+    "aibert-light": {
+      "id": "aibert-light",
       "name": "AIbert Light",
       "type": "light",
       "colors": {
@@ -439,8 +439,8 @@
         "update-btn-pressed": "oklch(from var(--update-btn-bg) calc(sign(max(0, l - 0.25)) * (l - 0.085) + (1 - sign(max(0, l - 0.25))) * 0.355) c h)"
       }
     },
-    "cindy-dark": {
-      "id": "cindy-dark",
+    "aibert-dark": {
+      "id": "aibert-dark",
       "name": "AIbert Dark",
       "type": "dark",
       "colors": {

@@ -627,7 +627,7 @@
     "explanation": "モデルと経路別に集計します。サブスクリプションの価値は推定であり、追加請求ではありません。記録済みの費用のみを含み、過去の内訳は不完全な場合があります。",
     "source": {
       "subscription": "サブスクリプション",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API プロバイダー",
       "unknown": "経路未記録"
     }

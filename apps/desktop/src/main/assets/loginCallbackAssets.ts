@@ -9,9 +9,9 @@
  * 白色矩形——2026-07-22 手测缺陷,本次退底修复),cwebp -exact 保留透明区 RGB。
  *
  * 为什么是 data URI:回调页运行在系统浏览器的独立 HTML 里,拿不到 renderer bundle
- * 路径、Electron 私有协议与 cindy-media://(callback-pages-classification.md 页壳
+ * 路径、Electron 私有协议与 aibert-media://(callback-pages-classification.md 页壳
  * 改造点 2);data URI 随 HTML 一次性下发,无额外静态资源伺服面。
- * 规则 25 边界:构建期内嵌的 UI 静态资源,不是运行时媒体字节,不走 cindy-media 总仓。
+ * 规则 25 边界:构建期内嵌的 UI 静态资源,不是运行时媒体字节,不走 aibert-media 总仓。
  */
 
 /** 回调卡三类立绘(visualKind → 280×280@2x webp data URI)。 */

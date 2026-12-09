@@ -440,7 +440,7 @@ describe('payloadSummary', () => {
     expect(buildAttachmentPayload({
       kind: 'file',
       name: 'clip.mp4',
-      path: 'cindy-media://blobs/aa11bb22.mp4',
+      path: 'aibert-media://blobs/aa11bb22.mp4',
       mimeType: 'video/mp4',
       previewable: false,
     })).toMatchObject({
@@ -449,14 +449,14 @@ describe('payloadSummary', () => {
         kind: 'video',
         previewable: false,
         title: 'clip.mp4',
-        url: 'cindy-media://blobs/aa11bb22.mp4',
+        url: 'aibert-media://blobs/aa11bb22.mp4',
       },
       title: 'clip.mp4',
     });
     expect(summarizeMessagePayloadBody(buildAttachmentPayload({
       kind: 'file',
       name: 'voice.ogg',
-      path: 'cindy-media://blobs/cc33dd44.ogg',
+      path: 'aibert-media://blobs/cc33dd44.ogg',
       mimeType: 'audio/ogg; codecs=opus',
       previewable: false,
     })).media).toMatchObject({
@@ -554,48 +554,48 @@ describe('payloadSummary', () => {
     expect(extractPayloadToolResultMedia('not json xdt_image_url')).toEqual([]);
   });
 
-  it('extracts ghost-world audio tracks (xdt_audio_tracks + cindy-media,意识 xd-mivo 链路)', () => {
+  it('extracts ghost-world audio tracks (xdt_audio_tracks + aibert-media,意识 xd-mivo 链路)', () => {
     const media = extractPayloadToolResultMedia(JSON.stringify({
       xdt_audio_tracks: [
-        { kind: 'music', title: '雨后城市', xdt_audio_url: 'cindy-media://blobs/aa.mp3' },
+        { kind: 'music', title: '雨后城市', xdt_audio_url: 'aibert-media://blobs/aa.mp3' },
         { kind: 'music', title: '坏协议', xdt_audio_url: 'https://evil.example/x.mp3' },
       ],
     }));
     expect(media).toEqual([
-      { kind: 'audio', previewable: false, title: '雨后城市', url: 'cindy-media://blobs/aa.mp3' },
+      { kind: 'audio', previewable: false, title: '雨后城市', url: 'aibert-media://blobs/aa.mp3' },
     ]);
     // fallback 数组同样双协议。
     expect(extractPayloadToolResultMedia(JSON.stringify({
-      xdt_audio_urls: ['cindy-media://blobs/bb.mp3', 'file:///etc/x.mp3'],
+      xdt_audio_urls: ['aibert-media://blobs/bb.mp3', 'file:///etc/x.mp3'],
     }))).toEqual([
-      { kind: 'audio', previewable: false, title: undefined, url: 'cindy-media://blobs/bb.mp3' },
+      { kind: 'audio', previewable: false, title: undefined, url: 'aibert-media://blobs/bb.mp3' },
     ]);
   });
 
-  it('extracts cindy-media blob URLs from tool results (媒体总仓迁移后的新地址形态)', () => {
+  it('extracts aibert-media blob URLs from tool results (媒体总仓迁移后的新地址形态)', () => {
     const media = extractPayloadToolResultMedia(JSON.stringify({
-      xdt_image_url: 'cindy-media://blobs/aa11bb22cc33.png',
-      xdt_image_urls: ['cindy-media://blobs/dd44ee55ff66.webp'],
-      xdt_video_urls: ['cindy-media://blobs/1122334455aa.mp4'],
+      xdt_image_url: 'aibert-media://blobs/aa11bb22cc33.png',
+      xdt_image_urls: ['aibert-media://blobs/dd44ee55ff66.webp'],
+      xdt_video_urls: ['aibert-media://blobs/1122334455aa.mp4'],
     }));
     expect(media).toEqual([
       {
         kind: 'image',
         previewable: false,
         title: undefined,
-        url: 'cindy-media://blobs/aa11bb22cc33.png',
+        url: 'aibert-media://blobs/aa11bb22cc33.png',
       },
       {
         kind: 'image',
         previewable: false,
         title: undefined,
-        url: 'cindy-media://blobs/dd44ee55ff66.webp',
+        url: 'aibert-media://blobs/dd44ee55ff66.webp',
       },
       {
         kind: 'video',
         previewable: false,
         title: undefined,
-        url: 'cindy-media://blobs/1122334455aa.mp4',
+        url: 'aibert-media://blobs/1122334455aa.mp4',
       },
     ]);
     // 非托管协议仍然被过滤,不放行任意 scheme
@@ -642,8 +642,8 @@ describe('payloadSummary', () => {
     expect(payloadMediaKindLabel('audio')).toBe('音频');
     expect(isPayloadDesktopLocalMediaUrl('xdt-audio://track')).toBe(true);
     // 媒体总仓 blob 地址走 remote-media resolver 取件,同属"桌面端本机媒体"
-    expect(isPayloadDesktopLocalMediaUrl('cindy-media://blobs/aa11bb22.png')).toBe(true);
-    expect(isPayloadDirectPreviewableUrl('cindy-media://blobs/aa11bb22.png')).toBe(false);
+    expect(isPayloadDesktopLocalMediaUrl('aibert-media://blobs/aa11bb22.png')).toBe(true);
+    expect(isPayloadDirectPreviewableUrl('aibert-media://blobs/aa11bb22.png')).toBe(false);
     expect(isPayloadDirectPreviewableUrl('data:image/png;base64,aaa')).toBe(true);
   });
 });

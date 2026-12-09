@@ -31,7 +31,7 @@ describe('assertRendererSessionSourceAllowed', () => {
     ]) {
       expect(() =>
         assertRendererSessionSourceAllowed({
-          source: 'cindy-make',
+          source: 'aibert-make',
           workingDir,
           remoteHostId: null,
           userData,
@@ -43,7 +43,7 @@ describe('assertRendererSessionSourceAllowed', () => {
   it('rejects remote hosts and every other renderer-requested source', () => {
     expect(() =>
       assertRendererSessionSourceAllowed({
-        source: 'cindy-make',
+        source: 'aibert-make',
         workingDir: worktree,
         remoteHostId: 'build-box',
         userData,

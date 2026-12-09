@@ -13,12 +13,12 @@ export interface BotGroupProcessRef {
   durationMs?: number;
 }
 export function botGroupProcessCard(ref: BotGroupProcessRef) {
-  return { type: 'card', namespace: 'cindy.work-record', schemaRevision: 1, fallback: '', data: { ...ref } };
+  return { type: 'card', namespace: 'aibert.work-record', schemaRevision: 1, fallback: '', data: { ...ref } };
 }
 export function readBotGroupProcessCard(value: unknown): BotGroupProcessRef | null {
   if (!value || typeof value !== 'object') return null;
   const block = value as Record<string, unknown>;
-  if (block.type !== 'card' || block.namespace !== 'cindy.work-record' || block.schemaRevision !== 1
+  if (block.type !== 'card' || block.namespace !== 'aibert.work-record' || block.schemaRevision !== 1
     || !block.data || typeof block.data !== 'object') return null;
   return parseBotGroupProcessRef(block.data);
 }

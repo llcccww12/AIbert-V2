@@ -602,7 +602,7 @@ export function buildComposerRichInputHtml(config: ComposerRichInputConfig): str
     placeCaretAroundAtom(atom, touch.clientX);
   }, { passive: false });
 
-  window.cindyComposer = {
+  window.aibertComposer = {
     ping(id) { post({ type: 'pong', id }); },
     snapshot(requestId) {
       // A read barrier, not a blur/DOM replacement: Send must await this reply,

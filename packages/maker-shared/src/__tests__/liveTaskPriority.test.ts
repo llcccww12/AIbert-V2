@@ -87,7 +87,7 @@ it('keeps only a teammate\'s own conversations and project tasks with the teamma
   expect(isTeammateOwnInboxTask({ source: 'desktop', projectDir: project, workingDir: '/tmp/elsewhere' })).toBe(true);
   // Opened by the teammate in the owner's repository (or a worktree of it): ordinary work.
   expect(isTeammateOwnInboxTask({ source: 'desktop', workingDir: '/Users/me/code/app' })).toBe(false);
-  expect(isTeammateOwnInboxTask({ source: 'desktop', workingDir: '/Users/me/code/app/.cindy-worktrees/calm-ada' })).toBe(false);
+  expect(isTeammateOwnInboxTask({ source: 'desktop', workingDir: '/Users/me/code/app/.aibert-worktrees/calm-ada' })).toBe(false);
   const now = Date.now();
   expect(taskInboxSection({}, { running: false, waiting: false, unread: true,
     teammate: isTeammateOwnInboxTask({ source: 'desktop', workingDir: '/Users/me/code/app' }) }, now)).toBe('inbox');

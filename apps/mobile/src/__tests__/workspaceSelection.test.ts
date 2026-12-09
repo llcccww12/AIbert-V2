@@ -8,7 +8,7 @@ it.each([
   ['\\\\Server\\Share\\cindy', '//server/share/CINDY/'],
   ['/repo/app/', '/repo/app'],
   ['/', '/'],
-  ['D:\\repo\\.cindy-worktrees\\branch', 'd:/REPO/.cindy-worktrees/BRANCH/'],
+  ['D:\\repo\\.aibert-worktrees\\branch', 'd:/REPO/.aibert-worktrees/BRANCH/'],
   ['/repo/.worktrees/branch/', '/repo/.worktrees/branch'],
 ])('matches equivalent directory spellings: %s and %s', (left, right) => {
   expect(workspacePathsEqual(left, right)).toBe(true);
@@ -16,12 +16,12 @@ it.each([
 });
 
 it.each([
-  ['/repo', '/repo/.cindy-worktrees/branch'],
-  ['D:/repo', 'd:\\repo\\.cindy-worktrees\\branch'],
+  ['/repo', '/repo/.aibert-worktrees/branch'],
+  ['D:/repo', 'd:\\repo\\.aibert-worktrees\\branch'],
   ['/repo', '/repo/.xdt-worktrees/branch'],
   ['/repo', '/repo/.worktrees/branch'],
   ['/repo', '/repo/.claude/worktrees/branch'],
-  ['/repo/.cindy-worktrees/one', '/repo/.cindy-worktrees/two'],
+  ['/repo/.aibert-worktrees/one', '/repo/.aibert-worktrees/two'],
   ['/repo/App', '/repo/app'],
   ['/repo/weird\\name', '/repo/weird/name'],
   ['/repo/weird\\', '/repo/weird'],

@@ -15,7 +15,7 @@
 import { promises as fs, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { gatewayLedgerCurrency, gatewayPricingCatalog } from '../../shared/modelPriceQuote.js';
 import type { ModelAccessGatewayModel } from '../../shared/modelAccess.js';
 import { providerSecretStorageKey } from '../../shared/providerSecrets.js';
@@ -96,7 +96,7 @@ const hydrateInflightByScope = new Map<string, Promise<ModelPricingCatalog | nul
 /**
  * 目录**显式声明**的结算币种；没声明就返回 null，由 ledgerCurrency 的回退链接手。
  *
- * 这里曾经在没声明时回落 `gatewayCurrencyForRegion(CURRENT_CINDY_REGION)`。那是把
+ * 这里曾经在没声明时回落 `gatewayCurrencyForRegion(CURRENT_AIBERT_REGION)`。那是把
  * 「服务端这次没告诉我」翻译成了「那按发行区域算」，而报价数值仍是服务端给的原口径 ——
  * 一旦某次 /models 漏发 currency，整份目录的 USD 数值就会被盖上 CNY 戳。实测这让同一
  * 账号的账本币种在一天内翻转多次，并连带把当天已累计的花费覆盖掉。
@@ -139,7 +139,7 @@ function currentKeyCacheIdentity(): string {
 function currentScope(userId?: string): string {
   return [
     'v1',
-    `region=${CURRENT_CINDY_REGION}`,
+    `region=${CURRENT_AIBERT_REGION}`,
     `base=${getClientEndpoint('modelAccessApiBaseUrl').trim()}`,
     `user=${userId ?? getCurrentDbClientUserId() ?? 'anonymous'}`,
     currentKeyCacheIdentity(),

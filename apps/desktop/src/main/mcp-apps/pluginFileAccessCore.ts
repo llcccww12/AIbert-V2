@@ -18,7 +18,7 @@ export function createPluginFileAccessCore(media: {
     let path: string | null = null,
       mimeType: string;
     if (uri.startsWith('handoff:')) return (await deps.openHandoff?.(instance, uri)) ?? null;
-    if (uri.startsWith('cindy-media:')) {
+    if (uri.startsWith('aibert-media:')) {
       const blob = media.resolveSafe(uri);
       if (!(await ghostCanRead(blob.hash, instance))) return null;
       const opened = await media.openBlobFile(uri);

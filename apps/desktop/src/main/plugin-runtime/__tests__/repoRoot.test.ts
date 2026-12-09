@@ -18,7 +18,7 @@ import {
 
 const USER_DATA = path.join(path.sep, 'fake', 'userData');
 const ROOT = path.join(USER_DATA, 'plugin-runtime');
-const PREVIOUS = path.join(USER_DATA, 'cindy-brain');
+const PREVIOUS = path.join(USER_DATA, 'aibert-brain');
 const LEGACY = path.join(USER_DATA, 'brain');
 
 function makeDeps(existing: string[], overrides: Partial<GhostRepoRootDeps> = {}) {
@@ -81,7 +81,7 @@ describe('resolveGhostRepoRoot', () => {
 it('moves an existing owner plugin directory without changing its installed bytes', () => {
   const owner = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-plugin-root-'));
   try {
-    const previous = path.join(owner, 'cindy-brain');
+    const previous = path.join(owner, 'aibert-brain');
     const current = path.join(owner, 'plugin-runtime');
     fs.mkdirSync(path.join(previous, 'fixture'), { recursive: true });
     fs.writeFileSync(path.join(previous, 'fixture', 'ghost.json'), 'installed manifest');

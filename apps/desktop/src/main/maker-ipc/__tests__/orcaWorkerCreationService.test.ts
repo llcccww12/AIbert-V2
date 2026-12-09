@@ -581,7 +581,7 @@ function createDeps(overrides: Partial<OrcaWorkerCreationDeps> = {}) {
     getWorkerPermissionMode: vi.fn(() => 'auto' as const),
     resolveWorkerWorkingDir: vi.fn(async (dir) => dir),
     resolveWorkerWorktreeSource: vi.fn(async (_dir, source) => source ?? 'main'),
-    getWorkerWorktree: vi.fn(() => ({path: '/repo/.cindy-worktrees/worker', branch: 'cindy/worker'})),
+    getWorkerWorktree: vi.fn(() => ({path: '/repo/.aibert-worktrees/worker', branch: 'cindy/worker'})),
     getAvailableModels: vi.fn((agent: AgentKind) => (
       agent === 'codex'
         ? [
@@ -706,7 +706,7 @@ describe('plugin engine Worker', () => {
   it('checks out the requested worktree and starts the plugin engine Worker inside it', async () => {
     const { deps, service } = createDeps({
       admitPluginEngineWorker: admitted(),
-      createWorkerWorktree: vi.fn(async () => '/repo/.cindy-worktrees/worker'),
+      createWorkerWorktree: vi.fn(async () => '/repo/.aibert-worktrees/worker'),
       discardWorkerWorktree: vi.fn(async () => undefined),
     });
     const result = await service.createWorker({
@@ -714,12 +714,12 @@ describe('plugin engine Worker', () => {
       worktree: { sourceBranch: 'feature' },
     });
     expect(result).toMatchObject({
-      ok: true, workingDir: '/repo/.cindy-worktrees/worker',
-      worktree: { path: '/repo/.cindy-worktrees/worker', branch: 'cindy/worker' },
+      ok: true, workingDir: '/repo/.aibert-worktrees/worker',
+      worktree: { path: '/repo/.aibert-worktrees/worker', branch: 'cindy/worker' },
     });
     expect(deps.createWorkerWorktree).toHaveBeenCalledWith(WORKER_SESSION_ID, 'C:\\repo', 'feature');
     expect(deps.bootstrapSession).toHaveBeenCalledWith(expect.objectContaining({
-      agentKind: 'acp', providerId: PROVIDER, workingDir: '/repo/.cindy-worktrees/worker',
+      agentKind: 'acp', providerId: PROVIDER, workingDir: '/repo/.aibert-worktrees/worker',
     }));
   });
 
@@ -992,7 +992,7 @@ describe('Orca worker working directory', () => {
   // working_dir must keep the recorded directory. Earlier coverage had no telemetry candidate.
   it('keeps the recorded Lead directory even when telemetry resolves to another worktree in the same repository', async () => {
     const recorded = path.resolve('recorded-project');
-    const checkout = path.join(recorded, '.cindy-worktrees', 'agent');
+    const checkout = path.join(recorded, '.aibert-worktrees', 'agent');
     const { deps, service } = createDeps();
     const lead = { ...(await deps.getLeadSessionRow('lead-1'))!, workingDir: recorded };
     vi.mocked(deps.getLeadSessionRow).mockResolvedValue(lead);
@@ -3553,13 +3553,13 @@ describe('local Worker worktree ownership', () => {
   // UI coverage always supplied a source and never asserted the public spawn facts.
   it('resolves an omitted source and returns the actual subproject cwd separately from the owned checkout', async () => {
     const {deps, service} = createDeps({
-      createWorkerWorktree: vi.fn(async () => '/repo/.cindy-worktrees/worker/apps/web'),
+      createWorkerWorktree: vi.fn(async () => '/repo/.aibert-worktrees/worker/apps/web'),
       discardWorkerWorktree: vi.fn(async () => {}),
       resolveWorkerWorktreeSource: vi.fn(async () => 'detached-commit'),
     });
     await expect(service.createWorker({...request, worktree: {}})).resolves.toMatchObject({
-      ok: true, workingDir: '/repo/.cindy-worktrees/worker/apps/web',
-      worktree: {path: '/repo/.cindy-worktrees/worker', branch: 'cindy/worker'},
+      ok: true, workingDir: '/repo/.aibert-worktrees/worker/apps/web',
+      worktree: {path: '/repo/.aibert-worktrees/worker', branch: 'cindy/worker'},
     });
     expect(deps.createWorkerWorktree).toHaveBeenCalledWith(WORKER_SESSION_ID, 'C:\\repo', 'detached-commit');
     expect(deps.getWorkerWorktree).toHaveBeenCalledWith(WORKER_SESSION_ID);
@@ -3597,7 +3597,7 @@ describe('local Worker worktree ownership', () => {
   // Earlier coverage accepted every resolved directory and missed this bootstrap boundary.
   it.each([false, true])('revalidates a missing-subproject fallback before bootstrap (root allowed=%s)', async allowed => {
     const selected = path.resolve('repo/apps/web');
-    const checkoutRoot = path.resolve('repo/.cindy-worktrees/worker');
+    const checkoutRoot = path.resolve('repo/.aibert-worktrees/worker');
     const {deps, service} = createDeps({
       createWorkerWorktree: vi.fn(async () => checkoutRoot),
       discardWorkerWorktree: vi.fn(async () => {}),
@@ -3643,12 +3643,12 @@ describe('local Worker worktree ownership', () => {
 
   it('binds the newly created checkout to the Worker session and leaves success asynchronous', async () => {
     const {deps, service} = createDeps({
-      createWorkerWorktree: vi.fn(async () => '/repo/.cindy-worktrees/worker'),
+      createWorkerWorktree: vi.fn(async () => '/repo/.aibert-worktrees/worker'),
       discardWorkerWorktree: vi.fn(async () => {}),
     });
     await expect(service.createWorker(request)).resolves.toMatchObject({ok: true, workerSessionId: WORKER_SESSION_ID});
     expect(deps.createWorkerWorktree).toHaveBeenCalledWith(WORKER_SESSION_ID, 'C:\\repo', 'feature');
-    expect(deps.bootstrapSession).toHaveBeenCalledWith(expect.objectContaining({id: WORKER_SESSION_ID, workingDir: '/repo/.cindy-worktrees/worker'}));
+    expect(deps.bootstrapSession).toHaveBeenCalledWith(expect.objectContaining({id: WORKER_SESSION_ID, workingDir: '/repo/.aibert-worktrees/worker'}));
     expect(deps.discardWorkerWorktree).not.toHaveBeenCalled();
   });
   it.each(['create', 'ownership', 'bootstrap', 'renewal', 'persist', 'postcheck'])('compensates a %s failure before releasing the reservation', async phase => {
@@ -3658,7 +3658,7 @@ describe('local Worker worktree ownership', () => {
     const entered = new Promise<void>(resolve => {compensationStarted = resolve;});
     const removed: string[] = [];
     const {deps, service} = createDeps({
-      createWorkerWorktree: vi.fn(async () => {if (phase === 'create') throw new Error('Git failed'); return '/repo/.cindy-worktrees/worker';}),
+      createWorkerWorktree: vi.fn(async () => {if (phase === 'create') throw new Error('Git failed'); return '/repo/.aibert-worktrees/worker';}),
       discardWorkerWorktree: vi.fn(async id => {compensationStarted(); await checkout; removed.push(id);}),
       ...(phase === 'ownership' ? {getWorkerWorktree: vi.fn(() => undefined)} : {}),
       ...(phase === 'bootstrap' ? {bootstrapSession: vi.fn(async () => {throw new Error('start failed');})} : {}),

@@ -52,7 +52,7 @@ import {
   getProvisionalDraftTaskId,
   subscribeProvisionalDraftTaskId,
 } from './lib/provisionalDraftTaskId';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { AIbertMakeSessionGate } from './AIbertMakeSessionGate';
 import { PluginSessionContent } from './PluginSessionContent';
 import { SessionRouteOriginGate } from './SessionRouteOriginGate';
@@ -2229,7 +2229,7 @@ function CCAgentSessionContent({
   }, [activeQueueComposerEdit?.clientId, setQueueEditLock]);
 
   const remoteMakeCards = useSessionResourceCards({
-    deviceId: session?.source === 'cindy-make' && session.status === 'active' && !session.clearedAt
+    deviceId: session?.source === 'aibert-make' && session.status === 'active' && !session.clearedAt
       ? remoteDeviceId : undefined,
     sessionId,
     source: session?.source,
@@ -4417,7 +4417,7 @@ function CCAgentSessionContent({
         !slashMatch && agentKind === 'pi' ? leadingSlashInvocation(message) : undefined;
       if (!slashMatch && !leading) return { handled: false, accepted: false, message };
       const cmdName = (slashMatch?.[1] ?? leading!.name).toLowerCase();
-      if (!CINDY_MAKE_ENABLED && (cmdName === 'cindy-make' || cmdName === 'cindy-make-doctor')) {
+      if (!AIBERT_MAKE_ENABLED && (cmdName === 'aibert-make' || cmdName === 'aibert-make-doctor')) {
         return { handled: true, accepted: false, message };
       }
       const args = slashMatch?.[2] ?? '';
@@ -6336,7 +6336,7 @@ function CCAgentSessionContent({
   //   - /clear 之后留在空 ChatView 已经在用,体验没问题,本来就跟"空 session"等价
   // 现在所有空消息流/有消息流都走同一套布局(全高 scroll container + sticky bottom
   // overlay),自然消除 view 翻转带来的 layout shift。
-  if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(session?.source)) {
+  if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(session?.source)) {
     return <Navigate to="/cc-agent" replace />;
   }
 
@@ -6745,8 +6745,8 @@ function CCAgentSessionContent({
       historyVisibleAfter={sideChatCreatedAt ? new Date(sideChatCreatedAt).getTime() : undefined}
       onAskInSideChat={!readOnly && sessionId && !sideChatBlockedKey
         ? (quote) => openSideChatTab(sessionId, { quote }) : undefined}
-      cindyMakeSessionId={session?.source === 'cindy-make' ? sessionId : undefined}
-      cindyMakeCompletionInComposer={session?.source === 'cindy-make' && (remoteMakeCards.supported || (!remoteDeviceId && !readOnly && typeof window.electronAPI.cindyMakeTest === 'function'))}
+      cindyMakeSessionId={session?.source === 'aibert-make' ? sessionId : undefined}
+      cindyMakeCompletionInComposer={session?.source === 'aibert-make' && (remoteMakeCards.supported || (!remoteDeviceId && !readOnly && typeof window.electronAPI.cindyMakeTest === 'function'))}
       historyLoaded={historyLoaded || !!firstMessagePreview || awaitingSessionCreation || creationFailed}
       historyCleared={Boolean(session?.clearedAt)}
       taskUpdates={taskUpdates}
@@ -6938,7 +6938,7 @@ function CCAgentSessionContent({
           ) {
             return;
           }
-          // 意识面板拖来的产物(cindy-ghost:// 媒体地址,不带 files):落在聊天区
+          // 意识面板拖来的产物(aibert-ghost:// 媒体地址,不带 files):落在聊天区
           // 任意位置都算数,与 ChatInput 自己的 onDrop 同一条引渡链路——
           // main 验归属后图片落图片附件、视频落路径引用的 file 附件(托盘可见)。
           const ghostMediaUri = getGhostMediaHandoverFromDataTransfer(e.dataTransfer);

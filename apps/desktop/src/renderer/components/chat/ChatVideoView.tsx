@@ -27,7 +27,7 @@ interface ChatVideoViewProps {
   src: string;
   filename: string;
   variant: ChatVideoVariant;
-  /** 远程(device-link)会话:把 src 改写成 cindy-remote-media:// 经 OSS 流式取;本地 / 不传 → 原样。 */
+  /** 远程(device-link)会话:把 src 改写成 aibert-remote-media:// 经 OSS 流式取;本地 / 不传 → 原样。 */
   sessionId?: string;
 }
 
@@ -54,7 +54,7 @@ export function ChatVideoView({ src, filename, variant, sessionId }: ChatVideoVi
   const videoRef = useRef<HTMLVideoElement>(null);
   const [previewTime, setPreviewTime] = useState<number | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  // 远程会话改写到 cindy-remote-media://(OSS range 流式);本地原样。下游统一用 displaySrc。
+  // 远程会话改写到 aibert-remote-media://(OSS range 流式);本地原样。下游统一用 displaySrc。
   const displaySrc = useRemoteMediaUrl(src, sessionId);
   const { menuPos, setMenuPos, portalContainer, restoreVideoFocus } = useVideoContextMenu(
     videoRef,
@@ -112,7 +112,7 @@ export function ChatVideoView({ src, filename, variant, sessionId }: ChatVideoVi
   }, [displaySrc, failedSrc]);
 
   const canRevealInFolder =
-    displaySrc.startsWith('xdt-video://') || displaySrc.startsWith('cindy-media://');
+    displaySrc.startsWith('xdt-video://') || displaySrc.startsWith('aibert-media://');
 
   async function handleRevealInFolder(): Promise<void> {
     const res = await window.electronAPI.showItemInFolder({ url: displaySrc });

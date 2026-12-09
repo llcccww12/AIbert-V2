@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const PLUGIN_RUNTIME_DIR = 'plugin-runtime';
-export const PREVIOUS_PLUGIN_RUNTIME_DIR = 'cindy-brain';
+export const PREVIOUS_PLUGIN_RUNTIME_DIR = 'aibert-brain';
 
 /** Detect directory entries without following a link, including a dangling one. */
 export function ghostRepoRootEntryExists(file: string): boolean {

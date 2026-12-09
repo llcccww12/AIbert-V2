@@ -43,17 +43,17 @@ describe('resolveShellOpenPathTarget', () => {
     expect(resolveShellOpenPathTarget('/D:', 'linux')).toBe('/D:');
   });
 
-  it('resolves a valid cindy-media reference inside the main process', () => {
+  it('resolves a valid aibert-media reference inside the main process', () => {
     const hash = 'a'.repeat(64);
-    expect(resolveShellOpenPathTarget(`cindy-media://blobs/${hash}.ogg`)).toBe(
+    expect(resolveShellOpenPathTarget(`aibert-media://blobs/${hash}.ogg`)).toBe(
       // 实现走 path.resolve;win32 会把 /tmp 前缀解析出盘符,期望值同步用 resolve。
-      path.resolve('/tmp/cindy-shell-open-test', 'cindy-media', 'blobs', 'aa', `${hash}.ogg`),
+      path.resolve('/tmp/cindy-shell-open-test', 'aibert-media', 'blobs', 'aa', `${hash}.ogg`),
     );
   });
 
   it('rejects non-path inputs and malformed managed-media references', () => {
     expect(resolveShellOpenPathTarget('https://example.test/file.mp4')).toBeNull();
-    expect(() => resolveShellOpenPathTarget('cindy-media://blobs/../../secret.ogg')).toThrow(
+    expect(() => resolveShellOpenPathTarget('aibert-media://blobs/../../secret.ogg')).toThrow(
       'invalid url',
     );
   });
@@ -79,7 +79,7 @@ describe('isLocalOriginalForPluginOpen', () => {
       'c:\\users\\a\\appdata\\roaming\\cindy\\Remote-File-Cache\\x-a.docx', false],
     ['a chat attachment cache copy', 'C:\\Users\\a\\AppData\\Roaming\\Cindy\\chat-attachment-cache\\o\\a.bin',
       'C:\\Users\\a\\AppData\\Roaming\\Cindy\\chat-attachment-cache\\o\\a.bin', false],
-    ['a managed media reference', 'cindy-media://blobs/abc.docx', 'C:\\data\\blobs\\abc.docx', false],
+    ['a managed media reference', 'aibert-media://blobs/abc.docx', 'C:\\data\\blobs\\abc.docx', false],
     ['a sibling folder sharing only a prefix', 'C:\\Users\\a\\AppData\\Roaming\\Cindy\\remote-file-cache-old\\a.docx',
       'C:\\Users\\a\\AppData\\Roaming\\Cindy\\remote-file-cache-old\\a.docx', true],
   ])('%s', (_label, input, resolved, expected) => {

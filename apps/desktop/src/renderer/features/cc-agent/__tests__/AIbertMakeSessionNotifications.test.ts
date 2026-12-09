@@ -143,7 +143,7 @@ function dispatcher(local: NotificationSession[], remote: NotificationSession[] 
     allSessionsForAttention: local.filter(session => !isAIbertMakeSource(session.source)),
     allSessionsForNotification: local,
     remoteSessionsForNotification: remote,
-    CINDY_MAKE_ENABLED: false,
+    AIBERT_MAKE_ENABLED: false,
     isAIbertMakeSource,
     findSessionNotificationSession,
     isOrcaWorkerSession,
@@ -197,7 +197,7 @@ describe('disabled Make notification dispatch', () => {
     expect(send).toHaveBeenCalledWith(route, expect.any(String), 'error', expect.objectContaining({ alertEventId: 'turn:100:error' }));
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'].flatMap(source =>
+  it.each(['aibert-make', 'aibert-make-merge'].flatMap(source =>
     (['local', 'archived', 'remote'] as const).flatMap(location =>
       (['done', 'error', 'needs-reply'] as const).map(kind => ({ source, location, kind })),
     ),

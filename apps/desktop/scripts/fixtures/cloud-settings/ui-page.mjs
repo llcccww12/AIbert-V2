@@ -41,7 +41,7 @@ export default {
       'export const useAuth=()=>({mode:"cloud",isAuthenticated:true,dataOwnerId:"fixture-owner",dataOwnerGeneration:1}); export const useOptionalAuthDeviceId=()=>null; export const useOptionalAuthUser=()=>null; export const useOptionalDataOwnerGeneration=()=>1;',
     // Voice input is not mounted here; its worklet needs Vite's ?url asset loader.
     'src/renderer/voice-input/workletUrl':
-      'export function getVoiceInputWorkletUrl(){return "http://cindy-ui.test/unused-worklet.js";}',
+      'export function getVoiceInputWorkletUrl(){return "http://aibert-ui.test/unused-worklet.js";}',
   },
   cases: {
     shown: {

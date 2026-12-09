@@ -524,7 +524,7 @@ describe('SessionCard visual cases', () => {
               variant,
               session: {
                 ...visualCase.session,
-                source: 'cindy-make-merge',
+                source: 'aibert-make-merge',
                 title,
                 createdAt: new Date(2026, 8, 20, 14, 7).toISOString(),
                 workingDir: '/managed/merge-worktrees/fe0a1234',
@@ -545,7 +545,7 @@ describe('SessionCard visual cases', () => {
       renderCase(visualCase.id, {
         session: {
           ...visualCase.session,
-          source: 'cindy-make-merge',
+          source: 'aibert-make-merge',
           title: resource.aibertMake.merge.taskTitle,
           createdAt: new Date(2026, 8, 20, 14, 7).toISOString(),
           workingDir: '/managed/merge-worktrees/fe0a1234',
@@ -575,7 +575,7 @@ describe('SessionCard visual cases', () => {
       renderCase(visualCase.id, {
         variant,
         isRunning: false,
-        session: { ...visualCase.session, source: 'cindy-make' },
+        session: { ...visualCase.session, source: 'aibert-make' },
       });
       expect(sessionRowEl().querySelector('.session-status-breathing')).not.toBeNull();
       expect(screen.getByText('aibertMake.code.phases.dependencies')).toBeTruthy();
@@ -590,7 +590,7 @@ describe('SessionCard visual cases', () => {
       renderCase(visualCase.id, {
         variant,
         isRunning: false,
-        session: { ...visualCase.session, source: 'cindy-make' },
+        session: { ...visualCase.session, source: 'aibert-make' },
       });
       expect(screen.getByText('等待插件设置')).toBeTruthy();
       expect(screen.queryByText('aibertMake.code.phases.dependencies')).toBeNull();

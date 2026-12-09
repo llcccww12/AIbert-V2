@@ -109,7 +109,7 @@ export function createGeneratedImageStorage(ports: GeneratedImageStoragePorts) {
         throw new Error('IMAGE_DELIVERY_SCOPE_CHANGED');
     };
     const journal = createGeneratedImageJournal(
-      ownerScopedUserDataPath('cindy-media', 'generated-images-v1'),
+      ownerScopedUserDataPath('aibert-media', 'generated-images-v1'),
       assertCurrent,
     );
     const db = snapshot.client.drizzle;

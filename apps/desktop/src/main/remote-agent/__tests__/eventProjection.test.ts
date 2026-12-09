@@ -381,7 +381,7 @@ describe('remote file references on the task computer', () => {
         toolUseId: virtual + '/tool-id', toolName: 'file_change',
         input: { changes: [{ kind: 'add', path: virtual + '/report.txt' }, { kind: 'update', path: virtual + '/old.txt', movePath: virtual + '/new.txt' }] },
       } },
-      { type: 'image', source: 'codex', data: { url: xdt, sourcePath: remote, mediaId: 'cindy-media://blobs/opaque.png', external } },
+      { type: 'image', source: 'codex', data: { url: xdt, sourcePath: remote, mediaId: 'aibert-media://blobs/opaque.png', external } },
       { type: 'text', source: 'pi', data: { text: '[图片](' + xdt + ') [网址](' + external + ')', isFinal: true, isFullText: true } },
     ];
     const output = await eventsFrom(controller, input);
@@ -392,7 +392,7 @@ describe('remote file references on the task computer', () => {
     const image = output[1].data as { url: string; external: string; mediaId: string };
     expect(new URL(image.url).searchParams.get('path')).toBe(path.join(real, 'image space.png'));
     expect(image.external).toBe(external);
-    expect(image.mediaId).toBe('cindy-media://blobs/opaque.png');
+    expect(image.mediaId).toBe('aibert-media://blobs/opaque.png');
     expect(text(output[2])).toBe('[图片](' + image.url + ') [网址](' + external + ')');
   });
 

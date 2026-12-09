@@ -20,7 +20,7 @@ import { isSessionRemovalRouteCurrent } from '../lib/sessionRemovalNavigation';
 import { useSessionLifecycleActions } from './useSessionLifecycleActions';
 
 /**
- * 插件卡片上的归档任务按钮(见 cindy-brain/ghostCardTaskArchive)在任务页这一侧的处理。
+ * 插件卡片上的归档任务按钮(见 aibert-brain/ghostCardTaskArchive)在任务页这一侧的处理。
  *
  * - 点按钮:用 archive(与标题栏、快捷键同一套归档流程,带确认)归档这个任务。
  * - 合并后自动归档(只对本机任务):离开任务时,如果已合并的卡片在用户眼前显示过、本次没被取消,而且这个任务

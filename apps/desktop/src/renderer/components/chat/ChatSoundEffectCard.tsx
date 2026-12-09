@@ -45,7 +45,7 @@ import { useSessionFileOrigin } from './ChatSessionFileContext';
 
 interface ChatSoundEffectCardProps {
   track: ToolAudioTrack;
-  /** 远程(device-link)会话:把 audio URL 改写成 cindy-remote-media://;本地 / 不传 → 原样。 */
+  /** 远程(device-link)会话:把 audio URL 改写成 aibert-remote-media://;本地 / 不传 → 原样。 */
   sessionId?: string;
 }
 
@@ -123,9 +123,9 @@ export function ChatSoundEffectCard({ track, sessionId }: ChatSoundEffectCardPro
     () => (audioRemote ? null : getLocalAudioPath(displayAudioUrl)),
     [audioRemote, displayAudioUrl],
   );
-  // cindy-media:// 本机媒体总仓(意识产物):main 侧 showItemInFolder 认 url 形态
+  // aibert-media:// 本机媒体总仓(意识产物):main 侧 showItemInFolder 认 url 形态
   // 直接解析定位(同 ChatAudioCard);device-link 远程会话 URL 已改写 → 不命中。
-  const canReveal = localAudioPath !== null || displayAudioUrl.startsWith('cindy-media://');
+  const canReveal = localAudioPath !== null || displayAudioUrl.startsWith('aibert-media://');
   const durationLabel = useMemo(() => formatDuration(duration), [duration]);
   const currentLabel = useMemo(() => formatDuration(currentTime), [currentTime]);
 

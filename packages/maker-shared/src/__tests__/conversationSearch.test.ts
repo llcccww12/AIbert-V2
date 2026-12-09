@@ -37,7 +37,7 @@ describe('explicit search syntax', () => {
 const feature = vi.hoisted(() => ({ enabled: false }));
 vi.mock('../aibertMakeFeature.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../aibertMakeFeature.js')>(),
-  get CINDY_MAKE_ENABLED() { return feature.enabled; },
+  get AIBERT_MAKE_ENABLED() { return feature.enabled; },
 }));
 
 function result(
@@ -137,8 +137,8 @@ describe('remoteConversationSearchRequest', () => {
   it('returns ordinary hits after an older host truncates the expanded request', () => {
     const request = { query: 'needle', limit: 1 };
     const candidates = [
-      result('make', 100, { source: 'cindy-make', deviceLinkDeviceId: 'dev-a' }),
-      result('merge', 99, { source: 'cindy-make-merge', deviceLinkDeviceId: 'dev-a' }),
+      result('make', 100, { source: 'aibert-make', deviceLinkDeviceId: 'dev-a' }),
+      result('merge', 99, { source: 'aibert-make-merge', deviceLinkDeviceId: 'dev-a' }),
       result('ordinary', 2, { source: 'desktop', deviceLinkDeviceId: 'dev-a' }),
       result('ordinary-next', 1, { source: 'desktop', deviceLinkDeviceId: 'dev-a' }),
     ];
@@ -158,8 +158,8 @@ describe('remoteConversationSearchRequest', () => {
 describe('merge and stamp', () => {
   it('excludes hidden Make sources before limiting indexed or reused remote hits', () => {
     const page = response([
-      result('make', 100, { source: 'cindy-make', deviceLinkDeviceId: 'dev-a' }),
-      result('merge', 99, { source: 'cindy-make-merge', deviceLinkDeviceId: 'dev-a' }),
+      result('make', 100, { source: 'aibert-make', deviceLinkDeviceId: 'dev-a' }),
+      result('merge', 99, { source: 'aibert-make-merge', deviceLinkDeviceId: 'dev-a' }),
       result('ordinary', 1, { source: 'desktop', deviceLinkDeviceId: 'dev-a' }),
     ]);
     expect(mergeConversationSearchFanout([page], 1).results.map(item => item.session.id)).toEqual(['ordinary']);
@@ -238,8 +238,8 @@ describe('filterResultsByWorkingDirs', () => {
     {
       name: 'worktree drive',
       selected: 'c:/Work/Repo',
-      matching: 'C:/work/repo/.CINDY-WORKTREES/topic',
-      different: 'C:/work/other/.CINDY-WORKTREES/topic',
+      matching: 'C:/work/repo/.AIBERT-WORKTREES/topic',
+      different: 'C:/work/other/.AIBERT-WORKTREES/topic',
     },
     {
       name: 'worktree UNC',

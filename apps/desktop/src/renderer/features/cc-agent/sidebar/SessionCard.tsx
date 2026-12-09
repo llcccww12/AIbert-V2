@@ -115,7 +115,7 @@ import { SidebarRightStatusIndicator } from './SidebarRightStatusIndicator';
 import { shouldPrefetchSessionOnPointerDown } from './sessionSwitchPrefetch';
 import { useAIbertMakeActivity } from './useAIbertMakeActivity';
 import { SIDEBAR_LIST_ROW_ACTIVE_CLASS, SIDEBAR_LIST_ROW_HEIGHT_CLASS } from './listRowStyle';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
+import { AIBERT_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
 import {
   finishSessionDrag,
   isSplitGroupDragSource,
@@ -274,7 +274,7 @@ export const SessionCard = withSidebarNavigation<SessionCardProps>(function Sess
   const displayTitle = getSessionDisplayTitle(
     session,
     t(
-      session.source === CINDY_MAKE_SESSION_SOURCE
+      session.source === AIBERT_MAKE_SESSION_SOURCE
         ? 'aibertMake.code.taskName'
         : 'ccAgent.common.unnamedSession',
     ),

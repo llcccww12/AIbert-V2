@@ -54,7 +54,7 @@ describe('assertCollabProjectEnabled', () => {
     ).not.toThrow();
   });
 
-  it.each(['.cindy-worktrees', '.xdt-worktrees'])('enforces the base policy for %s without changing runtime cwd', (folder) => {
+  it.each(['.aibert-worktrees', '.xdt-worktrees'])('enforces the base policy for %s without changing runtime cwd', (folder) => {
     const context = { ...project, workingDir: `/projects/repo /${folder}/worker/src` };
     const calls: Array<string | undefined> = [];
     expect(() => assertCollabProjectEnabled(context, (_plugin, path) => {

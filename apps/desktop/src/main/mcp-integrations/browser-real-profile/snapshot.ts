@@ -92,9 +92,9 @@ export function rewriteLocalStateForManagedDefault(
       show_picker_on_startup: false,
       info_cache: {
         Default: {
-          name: MANAGED_PROFILE,
-          shortcut_name: MANAGED_PROFILE,
-          user_name: MANAGED_PROFILE,
+          name: 'AIbert',
+          shortcut_name: 'AIbert',
+          user_name: 'AIbert',
         },
       },
     },

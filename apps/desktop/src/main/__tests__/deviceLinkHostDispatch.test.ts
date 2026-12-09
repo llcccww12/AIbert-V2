@@ -86,7 +86,7 @@ const probeSshWorkingDirectory = vi.fn<(hostId: string, dir: string) => Promise<
 
 beforeAll(() => {
   managedWorktreeTestRoot = mkdtempSync(path.join(os.tmpdir(), 'device-link-worktree-'));
-  managedWorktreeDir = path.join(managedWorktreeTestRoot, '.cindy-worktrees', 'auto-test');
+  managedWorktreeDir = path.join(managedWorktreeTestRoot, '.aibert-worktrees', 'auto-test');
   mkdirSync(managedWorktreeDir, { recursive: true });
 });
 

@@ -465,7 +465,7 @@ describe('isMainShellWindowUrl（投给哪个窗口的判据）', () => {
     // 按 key 排除而非枚举取值:将来任何新 utility 窗只要沿用 ?view= 约定就自动落在排除侧。
     ['将来某个未知的 utility 窗', 'file:///app/index.html?view=some-future-window'],
     // 插件沙箱窗用自定义 scheme 加载插件内容,被协议判据挡掉 —— 主机 UI 事件不该推给插件。
-    ['插件沙箱窗(自定义协议)', 'cindy-ghost://codex-reset-planner/__boot__'],
+    ['插件沙箱窗(自定义协议)', 'aibert-ghost://codex-reset-planner/__boot__'],
     // 会话副窗:挂完整壳、技术上接得住,但不是用户建任务时看的窗口(review 第二轮)。
     ['会话副窗(secondaryWindow=1)', 'file:///app/index.html?secondaryWindow=1#/cc-agent'],
     ['会话副窗带 bootSession', 'file:///app/index.html?secondaryWindow=1&bootSession=abc#/cc-agent/x'],

@@ -807,7 +807,7 @@ export function scheduleWorktreeRecycleForStatusChange(
  * 与 worktree 回收共用同三个调用点(update / patch-meta / 批量 setStatus),
  * 保证主 UI 归档、device-link 远程归档、MCP 批量归档都发得出事件。
  * fire-and-forget + 动态 import 防环;资格过滤(用户主会话)与订阅者快路径
- * 都在 cindy-brain 内部,这里零判断。
+ * 都在 aibert-brain 内部,这里零判断。
  */
 function notifyGhostSessionStatusChange(
   sessionId: string,

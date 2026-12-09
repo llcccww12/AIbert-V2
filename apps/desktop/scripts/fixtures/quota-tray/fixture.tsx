@@ -2,7 +2,7 @@ import { mountPage } from '../../ui-page/harness';
 import i18n from '../../../src/renderer/i18n';
 import { QuotaTray } from '../../../src/renderer/quota-tray-panel';
 import { buildMenubarView, type MenubarSourceInput } from '../../../src/main/menubar/snapshot';
-import { familyLogo, MENUBAR_CINDY_LOGO, MENUBAR_HARNESS_LOGOS } from '../../../src/main/menubar/logos';
+import { familyLogo, MENUBAR_AIBERT_LOGO, MENUBAR_HARNESS_LOGOS } from '../../../src/main/menubar/logos';
 import { DEFAULT_MENUBAR_SETTINGS, type MenubarView } from '../../../src/shared/menubarQuota';
 import { QUOTA_PANEL_DESIGN } from '../../../src/shared/quotaPanelDesign';
 
@@ -40,7 +40,7 @@ mountPage({
           credits: used[i] === 100 ? 1250 : null, creditsUnlimited: false, prepaidUsd: null, updatedAtMs: now,
         };
       });
-      if (ctx.case === 'crowded') sources.unshift({ kind: 'balance', id: 'cindy', logoSvg: MENUBAR_CINDY_LOGO, available: 90.2,
+      if (ctx.case === 'crowded') sources.unshift({ kind: 'balance', id: 'cindy', logoSvg: MENUBAR_AIBERT_LOGO, available: 90.2,
         fullAmount: 100, burnPerDay: 3, observedAtMs: now, currency: 'CNY', quota: null });
       // detail-fit: a plugin engine reporting four windows, as Antigravity does; its detail page has
       // the longest legend and reset sentence (a Windows recording, 2026-11-26: the page jumped up

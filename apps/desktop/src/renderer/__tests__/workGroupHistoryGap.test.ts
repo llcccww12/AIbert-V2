@@ -462,7 +462,7 @@ const mkGhostCall = (id: string, createdAt: string): ChatMessage => ({
   content: '',
   toolUseId: `tu-${id}`,
   toolName: GHOST_TOOL,
-  toolInput: { ghost_id: 'cindy-art', tool: 'gen_image' },
+  toolInput: { ghost_id: 'aibert-art', tool: 'gen_image' },
   createdAt,
 });
 
@@ -484,7 +484,7 @@ const ghostSnapshot = (cardIds: string[]): GhostCardSnapshot => ({
   byCallId: new Map(
     cardIds.map((id) => [
       id,
-      { status: 'ready', ghostId: 'cindy-art', html: '<p>card</p>', height: 240 } as GhostCardEntry,
+      { status: 'ready', ghostId: 'aibert-art', html: '<p>card</p>', height: 240 } as GhostCardEntry,
     ]),
   ),
   liveCards: [],

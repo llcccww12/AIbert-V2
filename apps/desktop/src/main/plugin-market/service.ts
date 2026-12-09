@@ -99,7 +99,7 @@ import {
 import { hasRunningPluginEngineTurn } from '../plugin-runtime/pluginHarnesses.js';
 import {
   hasCindyOfficialTrustMetadata,
-  isCindyOfficialTrustInfo,
+  isAIbertOfficialTrustInfo,
 } from '../plugin-runtime/GhostManager.js';
 import {
   getActiveAppSession,
@@ -963,7 +963,7 @@ function canBackfillOfficialCindyGithubTrust(
     record.namespace == null &&
     record.manifestDigest !== undefined &&
     installed.approval.state === 'approved' &&
-    (!isCindyOfficialTrustInfo(installed.trust) || !hasCindyOfficialTrustMetadata(installed.dir)) &&
+    (!isAIbertOfficialTrustInfo(installed.trust) || !hasCindyOfficialTrustMetadata(installed.dir)) &&
     serverRecordMatchesInstalledGhost(record.pluginId, installed, record)
   );
 }
@@ -4117,7 +4117,7 @@ export class PluginMarketService {
 
   /**
    * 旧版 server-market 安装已经有 Host ledger + manifestDigest，但尚未写
-   * cindy-official receipt。不能只按 manifestDigest 抬权：攻击者可保留清单、
+   * aibert-official receipt。不能只按 manifestDigest 抬权：攻击者可保留清单、
    * 只替换 main.js。这里按 ledger 的 releaseId + sha256 重新下载原官方包，
    * 校验后原位恢复官方字节并由市场安装路径写 receipt。
    * legacy-adopted 只是“按 id 收养”的历史记录，绝不进入本路径。

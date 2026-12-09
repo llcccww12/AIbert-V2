@@ -14,7 +14,7 @@ import { opencodeGoUsageWindowMinutes } from '../../shared/opencodeGoUsage.js';
 
 import { parseGhostHarnessUsage, type GhostHarnessUsage } from '@aibert/plugin-protocol';
 import { actualSourceIdForModel, type ProviderView } from '@aibert/model-providers';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import type {
   ClaudeSubscriptionUsageSnapshot,
@@ -31,7 +31,7 @@ import { isSubscriptionProvider, isUnusedDefaultAccount, type SubscriptionAccoun
 import { formatModelShort } from '../../shared/usageModelLabel.js';
 import type { CodexAccountUsagePayload, RateLimitSnapshot, RateLimitWindow } from '../usageBroadcaster.js';
 import type { UsageHistoryPayload } from '../usage/usageHistory.js';
-import { ANTIGRAVITY_LOGO, familyLogo, MENUBAR_CINDY_LOGO, monogramLogo, providerLogo } from './logos.js';
+import { ANTIGRAVITY_LOGO, familyLogo, MENUBAR_AIBERT_LOGO, monogramLogo, providerLogo } from './logos.js';
 import {
   topModels,
   type MenubarBalanceInput,
@@ -268,7 +268,7 @@ function balanceSource(balance: MenubarBalanceReading): MenubarBalanceInput {
   return {
     kind: 'balance',
     id: MENUBAR_BALANCE_SOURCE_ID,
-    logoSvg: MENUBAR_CINDY_LOGO,
+    logoSvg: MENUBAR_AIBERT_LOGO,
     available: balance.available,
     fullAmount: balance.fullAmount,
     burnPerDay: balance.burnPerDay,
@@ -851,7 +851,7 @@ async function collectTasks(
     if (isSessionActivityRunning(activity)) ids.add(sessionId);
   }
   const ranked = [...ids]
-    .filter((sessionId) => CINDY_MAKE_ENABLED || !isAIbertMakeSource(meta.get(sessionId)?.source))
+    .filter((sessionId) => AIBERT_MAKE_ENABLED || !isAIbertMakeSource(meta.get(sessionId)?.source))
     .sort((a, b) => {
       const runningA = activities.get(a) && isSessionActivityRunning(activities.get(a)!) ? 1 : 0;
       const runningB = activities.get(b) && isSessionActivityRunning(activities.get(b)!) ? 1 : 0;
@@ -863,7 +863,7 @@ async function collectTasks(
     const batch = await Promise.all(
       ranked.slice(offset, offset + MAX_TASK_ROWS).map(async (sessionId): Promise<MenubarTaskInput | null> => {
         const row = await safe(`session:${sessionId}`, () => deps.sessionRow(sessionId), null);
-        if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(row?.source)) return null;
+        if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(row?.source)) return null;
         const info = meta.get(sessionId);
         const activity = activities.get(sessionId);
         const model = info?.model || row?.model || '';

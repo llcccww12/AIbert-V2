@@ -156,7 +156,7 @@ describe('ImageHoverPreview', () => {
       <ImageHoverPreview
         open
         anchorRef={anchorRef}
-        src="cindy-media://blobs/tray.png"
+        src="aibert-media://blobs/tray.png"
         alt="tray.png"
         annotationStrokes={[{ points: [{ x: 0.1, y: 0.1 }, { x: 0.9, y: 0.9 }] }]}
       />,

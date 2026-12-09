@@ -145,7 +145,7 @@ vi.mock('../../authManager.js', () => ({
     : { mode: 'local', user: null },
 }));
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: false }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: false }),
 }));
 vi.mock('../../ownerNamespaceMigration.js', () => ({
   hasLegacyOwnerNamespaceClaim: () => h.legacyCloudOwner,

@@ -30,9 +30,9 @@ const render = (ui: ReactElement) => renderUI(ui, { wrapper: MemoryRouter });
 
 afterEach(() => cleanup());
 
-describe('cindy-make-complete system card', () => {
+describe('aibert-make-complete system card', () => {
   it('hides completion cards in the message stream while Make is disabled', () => {
-    const view = render(<SystemCard cardType="cindy-make-complete" sessionId="make-task" data={{ changedFiles: 3 }} />);
+    const view = render(<SystemCard cardType="aibert-make-complete" sessionId="make-task" data={{ changedFiles: 3 }} />);
     expect(view.container.childElementCount).toBe(0);
   });
 

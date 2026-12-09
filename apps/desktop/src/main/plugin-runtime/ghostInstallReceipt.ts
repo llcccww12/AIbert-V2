@@ -1290,7 +1290,7 @@ function classifyCleanupEntrySync(absPath: string): CleanupEntryKind {
  * slot 授予,不由 trust 等级授予),读不出时调用方用保守默认(`unverified`)而不是让整个
  * 迁移失败:旧模型读的也是同一个文件,缺了同样显示不出 verified,不比旧模型少展示什么。
  *
- * `cindy-official` 一律**封顶拒收**(按镜像损坏处理):官方档只该由 provisioning 在与
+ * `aibert-official` 一律**封顶拒收**(按镜像损坏处理):官方档只该由 provisioning 在与
  * 随包种子逐字节对账后授予,而本函数仅供 legacy 迁移非随包插件使用。非随包目录里
  * 出现官方档镜像本身就不可信,照抄会让列表把一个可变目录里的插件展示成「Cindy 官方」。
  */
@@ -1302,7 +1302,7 @@ export function readLegacyInstallTrust(dir: string): GhostTrustInfo | null {
     if (bytes === null) return null;
     try {
       const trust = validateTrust(JSON.parse(bytes.toString('utf8')));
-      if (!trust || trust.level === 'cindy-official') return null;
+      if (!trust || trust.level === 'aibert-official') return null;
       return trust;
     } catch {
       return null;
@@ -1684,7 +1684,7 @@ function validateTrust(raw: unknown): GhostTrustInfo | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const value = raw as Record<string, unknown>;
   if (
-    !['cindy-official', 'reviewed', 'verified-publisher', 'unverified'].includes(
+    !['aibert-official', 'reviewed', 'verified-publisher', 'unverified'].includes(
       String(value.level),
     ) ||
     typeof value.publisherSigned !== 'boolean' ||

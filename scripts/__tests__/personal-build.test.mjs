@@ -16,7 +16,7 @@ import { auditPlugins, configFrom, copyPlugin, discover, packageHash, prepare, p
 // No existing runner covers composition. Fixtures use only temp repositories and fake GitHub
 // Measured standalone on macOS: ~1.8 seconds (7 cases).
 // GitHub replies are injected; real Git checks that dirty source checkouts survive and conflicts cannot look successful.
-const tmp = t => { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-personal-test-')); t.after(() => fs.rmSync(p, { recursive: true, force: true })); return p; };
+const tmp = t => { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-personal-test-')); t.after(() => fs.rmSync(p, { recursive: true, force: true })); return p; };
 const put = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)); };
 const repoId = { full_name: 'example/app' };
 
@@ -468,7 +468,7 @@ test('browser seeds build native hosts before hashing and reject incomplete pack
     for (const os of ['darwin', 'linux', 'win32']) for (const arch of ['x64', 'arm64']) {
       const dir = path.join(process.argv[3], os + '-' + arch);
       fs.mkdirSync(dir, {recursive:true});
-      fs.writeFileSync(path.join(dir, 'cindy-browser-native' + (os === 'win32' ? '.exe' : '')), 'fixture');
+      fs.writeFileSync(path.join(dir, 'aibert-browser-native' + (os === 'win32' ? '.exe' : '')), 'fixture');
     }
   `);
   const dest = path.join(root, 'complete');

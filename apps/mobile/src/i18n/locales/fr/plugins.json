@@ -325,7 +325,7 @@
     "settingsOperationFailed": "L'opération sur les paramètres n'a pas pu aboutir. Vérifiez la connexion et réessayez.",
     "settingsReload": "Réessayer",
     "trust": {
-      "cindy-official": "Officiel",
+      "aibert-official": "Officiel",
       "reviewed": "Examiné",
       "verified-publisher": "Éditeur vérifié",
       "unverified": "Non vérifié"

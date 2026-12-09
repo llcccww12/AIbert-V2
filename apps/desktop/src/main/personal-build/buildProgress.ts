@@ -1,5 +1,5 @@
 import { parseCindyMakeBuildOutput } from '../../shared/aibertMakeBuildDiagnostic.js';
-import type { CindyMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
 
 /** Buffer complete lines so split credentials are scrubbed before the UI sees them. */
 export function createMakeBuildLineOutput(onLine?: (line: string) => void) {
@@ -35,9 +35,9 @@ export function createMakeBuildLineOutput(onLine?: (line: string) => void) {
 
 /** Coalesce noisy processes to one latest line per second and drain before the next stage. */
 export async function runMakeBuildStep(
-  state: CindyMakePersonalBuildState,
+  state: AIbertMakePersonalBuildState,
   signal: AbortSignal,
-  publish: (state: CindyMakePersonalBuildState) => Promise<void>,
+  publish: (state: AIbertMakePersonalBuildState) => Promise<void>,
   run: (onLine: (line: string) => void) => Promise<void>,
 ): Promise<void> {
   signal.throwIfAborted();

@@ -73,7 +73,7 @@ describe('put → get 往返(token 命中免重下)', () => {
       { cacheKey: KEY, integration: 'feishu', buffer: BYTES_A, mimeType: 'image/png' },
       db,
     );
-    expect(put.url).toBe(`cindy-media://blobs/${HASH_A}.png`);
+    expect(put.url).toBe(`aibert-media://blobs/${HASH_A}.png`);
 
     const hit = await integrationCache.integrationCacheGet(KEY, db);
     expect(hit).not.toBeNull();

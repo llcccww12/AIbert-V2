@@ -159,12 +159,12 @@ const permissions: GhostPermissionItem[] = [
   },
   {
     key: 'cindy:image.generate',
-    kind: 'cindy',
+    kind: 'aibert',
     labelKey: 'cindyImageGenerate',
   },
   {
     key: 'cindy:text.oneshot',
-    kind: 'cindy',
+    kind: 'aibert',
     labelKey: 'cindyTextOneshot',
     detailKey: 'cindyTextOneshotModelDetail',
     detailArgs: { model: 'codex/gpt-5.5' },
@@ -192,9 +192,9 @@ const detail: GhostPluginDetail = {
   hasTaskPreferences: false,
   hasPluginTasks: false,
   panelMinWidth: 320,
-  installDir: '/tmp/cindy-brain/builtin.example',
+  installDir: '/tmp/aibert-brain/builtin.example',
   trust: {
-    level: 'cindy-official',
+    level: 'aibert-official',
     publisherSigned: true,
     publisherVerified: true,
     reviewed: true,
@@ -1442,7 +1442,7 @@ describe('Ghost plugin detail sections', () => {
     vi.stubEnv('DEV', false);
     // 显式标注类型:JSX prop 位置的内联展开会让 tsc 现推一个巨大的匿名类型,
     // desktop 的 typecheck 本就贴着 CI 的 4GB 堆上限跑,能省则省。
-    const officialDetail: GhostPluginDetail = { ...detail, id: 'cindy-art', ghostId: 'cindy-art' };
+    const officialDetail: GhostPluginDetail = { ...detail, id: 'aibert-art', ghostId: 'aibert-art' };
     render(
       <GhostPluginDetailView
         ghost={null}
@@ -1616,7 +1616,7 @@ describe('Ghost plugin detail sections', () => {
   });
 
   it.each([
-    { name: 'quick answers only', manifest: { cindy: { text: ['oneshot'] } }, taskRows: false, showCard: true },
+    { name: 'quick answers only', manifest: { aibert: { text: ['oneshot'] } }, taskRows: false, showCard: true },
     { name: 'plugin tasks', manifest: { agent: { tasks: true } }, taskRows: true, showCard: true },
     { name: 'legacy errands', manifest: { agent: { errand: true } }, taskRows: true, showCard: true },
     { name: 'workspaces', manifest: { workspace: true }, taskRows: true, showCard: true },
@@ -1784,7 +1784,7 @@ describe('Ghost plugin detail sections', () => {
     expect(screen.queryByText('Source')).toBeNull();
     expect(screen.getByText('Panel')).toBeTruthy();
     expect(screen.getByText('Install Location')).toBeTruthy();
-    const installLocation = screen.getByText('/tmp/cindy-brain/builtin.example');
+    const installLocation = screen.getByText('/tmp/aibert-brain/builtin.example');
     expect(installLocation.closest('.col-span-full')).toBeTruthy();
     expect(installLocation.className).toContain('truncate');
     expect(installLocation.className).toContain('whitespace-nowrap');
@@ -1802,7 +1802,7 @@ describe('Ghost plugin detail sections', () => {
     expect(installLocation.className).toContain('whitespace-nowrap');
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy Install Location' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith('/tmp/cindy-brain/builtin.example'));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('/tmp/aibert-brain/builtin.example'));
 
     const openPath = vi.fn().mockResolvedValue({ success: false, error: 'file locked' });
     Object.defineProperty(window, 'electronAPI', {
@@ -1810,7 +1810,7 @@ describe('Ghost plugin detail sections', () => {
       value: { openPath },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Open Install Location' }));
-    await waitFor(() => expect(openPath).toHaveBeenCalledWith('/tmp/cindy-brain/builtin.example'));
+    await waitFor(() => expect(openPath).toHaveBeenCalledWith('/tmp/aibert-brain/builtin.example'));
     expect(toastMocks.error).toHaveBeenCalledWith('settings.ghosts.errors.generic');
   });
 

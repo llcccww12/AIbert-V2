@@ -95,10 +95,10 @@ Manual 或模型可见工具说明提到页面专用工具时，写清“由页�
 
 AI 调 `open_view({intent})`，main.js 把意图发给固定后端，后端返回完整 HTML。
 完整页面应有自己的样式、HTML 和 module script；初始化数据直接放进页面，不需要
-页面为了显示第一屏再请求一次。网络走 `cindy.fetch` 并带当前 `msg.callId`。
+页面为了显示第一屏再请求一次。网络走 `aibert.fetch` 并带当前 `msg.callId`。
 
 ```js
-const response = await cindy.fetch({
+const response = await aibert.fetch({
   url: 'https://api.example.com/view', method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ intent: msg.args.intent }), callId: msg.callId
@@ -106,7 +106,7 @@ const response = await cindy.fetch({
 if (!response.ok || response.status < 200 || response.status >= 300 || response.truncated)
   throw new Error('页面暂时无法加载。');
 const page = JSON.parse(response.body);
-cindy.send({ type: 'tool-result', callId: msg.callId, ok: true, result: {
+aibert.send({ type: 'tool-result', callId: msg.callId, ok: true, result: {
   content: [{ type: 'text', text: '页面已准备好。' }],
   _meta: { view: { html: page.html } }
 } });
@@ -232,7 +232,7 @@ innerHTML 只接转义过动态值的可信模板，不接普通数据。片段�
 校验：只允许相对路径、固定前缀，不接受完整网址、父目录或编码绕过。后端继续
 验证当前用户对记录的权限，路径白名单不能代替后端鉴权。
 
-凭证只由 main.js 发起的 cindy.fetch 使用，值由 AIbert 注入；页面和 main.js 都不要
+凭证只由 main.js 发起的 aibert.fetch 使用，值由 AIbert 注入；页面和 main.js 都不要
 尝试读回。声明方式见[网络 §4.7](plugin-network.md)。
 
 页面选文件：pick_files 写入 Library，再 upload_files 上传。接收用户在对话里发的表格，
@@ -261,9 +261,9 @@ innerHTML 只接转义过动态值的可信模板，不接普通数据。片段�
 遇到整份覆盖竞争，还需要工具审批和挂载后的额外读取，不用于替代此接口。
 
 在 `ui/initialize` 的响应里检测
-`hostCapabilities.experimental['cindy/view-state']`，其 `version` 为 1，
+`hostCapabilities.experimental['aibert/view-state']`，其 `version` 为 1，
 `maxBytes` 为 65536，`maxSessionBytes` 为 1048576。
-支持时 `hostContext['cindy/view-state']` 是保存的对象或 null；读失败时不声明能力，
+支持时 `hostContext['aibert/view-state']` 是保存的对象或 null；读失败时不声明能力，
 不能把“没有能力”当作“没有旧状态”。旧宿主不支持时保留页面正常交互，使用插件自己的保存入口。
 恢复值仅在初始化时交还，不随 host-context-changed 推送，也不在保存后回传。
 
@@ -272,14 +272,14 @@ innerHTML 只接转义过动态值的可信模板，不接普通数据。片段�
 ```js
 // 完成 ui/initialize 并检测上述能力后；id 在本页现有请求管理器中必须唯一。
 parent.postMessage({jsonrpc:'2.0', id:'save-draft-1',
-  method:'cindy/view-state/set', params:{state:{version:1, page:3, draft:'待提交'}}}, '*');
+  method:'aibert/view-state/set', params:{state:{version:1, page:3, draft:'待提交'}}}, '*');
 // 宿主提交成功后回复 {jsonrpc:'2.0', id:'save-draft-1', result:{}}。
 // 接收器先确认 event.source === parent，再按 id 匹配成功或 error；超时不算已保存。
 ```
 
 整体替换，传 `state:null` 清除；页面不能指定账号、任务或卡片键。
 根只能是 JSON 对象或 null，容器深度最多 16、节点最多 8192，大小按紧凑 JSON 的 UTF-8 计。
-拒绝执行电脑专用的 resource_link（cindy-media:/library:/handoff:），不要存凭证、令牌或临时文件地址。
+拒绝执行电脑专用的 resource_link（aibert-media:/library:/handoff:），不要存凭证、令牌或临时文件地址。
 给状态带业务 `version`，页面升级时识别旧格式；恢复后结合当前数据校正页码等值，
 不要让晚到的工具结果覆盖用户的新输入。状态不交给模型、main.js、Node 或 MCP 服务端；
 确需让插件知道的内容仍由页面明确调用工具传递。
@@ -425,7 +425,7 @@ if (app.getHostCapabilities()?.experimental?.['cindy/composer-attachment']) {
 | --- | --- |
 | 每个页面只创建一个 App | 所有交互共用该实例；替换文档前关闭旧实例 |
 | 直接导入 AIbert 提供的 SDK | 写 `import { App } from '@modelcontextprotocol/ext-apps'`；不写 importmap，不从 CDN 或其他地址加载 SDK |
-| 页面不接触凭证 | 经 main.js 的 cindy.fetch 代发，不将 token 放进 HTML、日志或结果 |
+| 页面不接触凭证 | 经 main.js 的 aibert.fetch 代发，不将 token 放进 HTML、日志或结果 |
 | 表单走桥接 | submit 中先 preventDefault()，再调用工具；不用原生 action |
 | 数据用 textContent | 生成页面的一方（插件、后端或 AI）转义动态值，不把用户数据拼进脚本或事件属性 |
 | 读写分成两个工具 | main.js 固定读写目标（存储或后端地址），按相对路径白名单路由 |

@@ -9,8 +9,8 @@ import {
   recordGhostCallMedia,
 } from '../ghostMediaLedger';
 
-const URL_A = `cindy-media://blobs/${'a'.repeat(64)}.png`;
-const URL_B = `cindy-media://blobs/${'b'.repeat(64)}.png`;
+const URL_A = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+const URL_B = `aibert-media://blobs/${'b'.repeat(64)}.png`;
 
 beforeEach(() => {
   _resetGhostMediaLedgerForTest();
@@ -42,7 +42,7 @@ describe('ghostMediaLedger', () => {
     recordGhostCallMedia('g1', 'call-1', URL_A);
     recordGhostCallMedia('g1', 'call-1', URL_A);
     for (let i = 0; i < 40; i++) {
-      recordGhostCallMedia('g1', 'call-1', `cindy-media://blobs/${String(i).padStart(64, '0')}.png`);
+      recordGhostCallMedia('g1', 'call-1', `aibert-media://blobs/${String(i).padStart(64, '0')}.png`);
     }
     const drained = drainGhostCallMedia('g1', 'call-1');
     expect(drained[0]).toBe(URL_A);

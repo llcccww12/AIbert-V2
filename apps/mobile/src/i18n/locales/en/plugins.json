@@ -323,7 +323,7 @@
     "settingsOperationFailed": "The settings operation could not be completed. Check the connection and try again.",
     "settingsReload": "Retry",
     "trust": {
-      "cindy-official": "Official",
+      "aibert-official": "Official",
       "reviewed": "Reviewed",
       "verified-publisher": "Verified publisher",
       "unverified": "Unverified"

@@ -58,7 +58,7 @@ describe('get_chat_history cursor pagination', () => {
   }) satisfies XdtHelperHistoryDeps;
 
   it.each([
-    ['cindy-media', 'see cindy-media://blobs/' + 'a'.repeat(64) + '.png'],
+    ['aibert-media', 'see aibert-media://blobs/' + 'a'.repeat(64) + '.png'],
     ['xdt-image', 'see xdt-image://task/cache-entry.png'],
   ])('adds one image viewing hint for a %s image address', async (_scheme, text) => {
     const registry = new XdtHelperToolRegistry();
@@ -69,7 +69,7 @@ describe('get_chat_history cursor pagination', () => {
   });
 
   it.each([
-    ['cindy-media', 'see cindy-media://blobs/' + 'd'.repeat(64) + '.pdf'],
+    ['aibert-media', 'see aibert-media://blobs/' + 'd'.repeat(64) + '.pdf'],
     ['xdt-image', 'see xdt-image://feishu-media-files/doc-token.pdf'],
   ])('does not add an image viewing hint for a %s PDF attachment', async (_scheme, text) => {
     const registry = new XdtHelperToolRegistry();

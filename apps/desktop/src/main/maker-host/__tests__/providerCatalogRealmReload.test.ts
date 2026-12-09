@@ -30,7 +30,7 @@ const h = vi.hoisted(() => ({
   imageKeys: new Map<string, string>(),
   speechKey: null as string | null,
   secretsClearedListeners: new Set<() => void>(),
-  canUseCindyGateway: true,
+  canUseAIbertGateway: true,
   loads: [] as Array<{
     source: Record<string, unknown>;
     resolve: (
@@ -227,10 +227,10 @@ vi.mock('../../appSessionState.js', () => ({
 }));
 vi.mock('../../../shared/brandRegion.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../shared/brandRegion.js')>();
-  return { ...actual, CURRENT_CINDY_REGION: 'cn' };
+  return { ...actual, CURRENT_AIBERT_REGION: 'cn' };
 });
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: h.canUseCindyGateway }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: h.canUseAIbertGateway }),
 }));
 vi.mock('../../ownerNamespaceMigration.js', () => ({
   hasLegacyOwnerNamespaceClaim: () => false,

@@ -5625,8 +5625,8 @@ describe('makerChatStore text delta batching', () => {
 
   it('keeps pending remote attachment URLs live until the DB ack retires the send', async () => {
     remoteProjectsStore.pinSessionOrigin('device-1', SESSION_ID);
-    const sentUrl = 'cindy-media://blobs/annotated.png';
-    const sourceUrl = 'cindy-media://blobs/original.png';
+    const sentUrl = 'aibert-media://blobs/annotated.png';
+    const sourceUrl = 'aibert-media://blobs/original.png';
     let queued: AgentInputQueuedMessage | undefined;
     deviceLinkInvoke.mockImplementation(async (_deviceId, channel, args) => {
       if (channel === 'maker:input:enqueue') {
@@ -5677,8 +5677,8 @@ describe('makerChatStore text delta batching', () => {
 
   it('bridges composer media into the remote outbox without a live-reference gap', async () => {
     remoteProjectsStore.pinSessionOrigin('device-1', SESSION_ID);
-    const sentUrl = 'cindy-media://blobs/transition-annotated.png';
-    const sourceUrl = 'cindy-media://blobs/transition-source.png';
+    const sentUrl = 'aibert-media://blobs/transition-annotated.png';
+    const sourceUrl = 'aibert-media://blobs/transition-source.png';
     const attachment: AttachedFile = {
       id: 'remote-transition-media',
       name: 'transition.png',
@@ -5756,7 +5756,7 @@ describe('makerChatStore text delta batching', () => {
         size: 1,
         category: 'image',
         mimeType: 'image/png',
-        url: 'cindy-media://blobs/owner-transition.png',
+        url: 'aibert-media://blobs/owner-transition.png',
       };
       const restore = vi.fn();
       const release = makerChatStore.beginRemoteOptimisticComposerTransition(
@@ -6464,7 +6464,7 @@ describe('makerChatStore text delta batching', () => {
   ] as const)(
     'calls the composer recovery callback after permanent failure: %s (offline=%s)', async (failure, offline) => {
     remoteProjectsStore.pinSessionOrigin('device-1', SESSION_ID);
-    const recoveryUrl = 'cindy-media://blobs/recover-me.png';
+    const recoveryUrl = 'aibert-media://blobs/recover-me.png';
     let enqueueAttempts = 0;
     let queued: AgentInputQueuedMessage | undefined;
     const onRemoteOptimisticFailure = vi.fn();
@@ -6647,7 +6647,7 @@ describe('makerChatStore text delta batching', () => {
 
   it('cancels an old-owner outbox before publishing the next data owner', async () => {
     remoteProjectsStore.pinSessionOrigin('device-1', SESSION_ID);
-    const ownerAttachmentUrl = 'cindy-media://blobs/owner-a-pending.png';
+    const ownerAttachmentUrl = 'aibert-media://blobs/owner-a-pending.png';
     makerChatStore.__applyStatusUpdateForTest(SESSION_ID, {
       sessionId: SESSION_ID,
       status: 'running',

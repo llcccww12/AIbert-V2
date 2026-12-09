@@ -25,9 +25,9 @@ import type { runSourceGit } from '../sourceGit';
 import type { runSourcePnpm } from '../sourcePnpm';
 import type { PtySpawnFn } from '../../terminal/ptyFactory';
 import * as versionStore from '../versionStore';
-import { CindyMakeManager } from '../manager';
+import { AIbertMakeManager } from '../manager';
 import { historyBuildRollback } from '../buildRollback';
-import { CindyMakeHistoryStore } from '../historyStore';
+import { AIbertMakeHistoryStore } from '../historyStore';
 vi.mock('../localHistory', () => ({
   MAKE_GIT_IDENTITY: [],
   commitPersonalFiles: async (
@@ -57,12 +57,12 @@ vi.mock('../sourceContent', () => ({
   ) => {
     if (!threeWay) await git(['apply-files'], cwd);
   },
-  taskContentRef: (run: string, kind: string) => 'refs/cindy-make/tasks/' + run + '/' + kind,
+  taskContentRef: (run: string, kind: string) => 'refs/aibert-make/tasks/' + run + '/' + kind,
 }));
 
 const roots: string[] = [];
 async function temp() {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'cindy-personal-unit-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'aibert-personal-unit-'));
   roots.push(root);
   return root;
 }
@@ -103,7 +103,7 @@ async function fixture() {
     }
     if (args[0] === 'snapshot-files') return cwd === buildDir ? 'e'.repeat(40) : sourceTree;
     if (args[0] === 'rev-parse') {
-      if (args[1] === '--abbrev-ref') return 'cindy-personal';
+      if (args[1] === '--abbrev-ref') return 'aibert-personal';
       if (args[1] === '--git-path') return path.join(buildDir, 'MERGE_HEAD');
       return cwd === buildDir ? task.commit : baseline;
     }
@@ -266,7 +266,7 @@ describe('personal source integration and packaging', () => {
     async (stage) => {
       const h = await fixture();
       h.integrate();
-      const store = new CindyMakeHistoryStore(path.join(h.userData, 'history'));
+      const store = new AIbertMakeHistoryStore(path.join(h.userData, 'history'));
       store.seed({
         runId: 'run',
         sessionId: 'session',
@@ -578,7 +578,7 @@ describe('personal source integration and packaging', () => {
 
   it('queues other source operations until packaging and artifact retention have finished', async () => {
     const h = await fixture();
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const root = makeSourceRoot(h.userData);
     let release!: () => void;
     const gate = new Promise<void>((resolve) => {

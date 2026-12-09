@@ -30,7 +30,7 @@ export function privateMessageParts(raw: string, role: string) {
       names.push(typeof file?.name === 'string' && file.name || '文件');
     }
   } else if (role === 'assistant') {
-    urls.push(...taskImageReferences(text).map(ref => ref.url).filter(url => /^(?:cindy-media|xdt-image):\/\//.test(url)));
+    urls.push(...taskImageReferences(text).map(ref => ref.url).filter(url => /^(?:aibert-media|xdt-image):\/\//.test(url)));
   }
   return { text: text.trim() || null, attachments: names, imageUrls: [...new Set(urls)] };
 }
@@ -49,7 +49,7 @@ export async function prependPrivateChatContext(message: HandoffWireMessage, con
     if (extra.length + images.length >= 6) { missing = true; break; }
     if (getCurrentDbClientSnapshot() !== context.owner) throw new Error('OWNER_CHANGED');
     try {
-      const blob = /^cindy-media:\/\/blobs\/([a-f0-9]{64})\.(?:png|jpe?g|gif|webp)$/i.exec(url);
+      const blob = /^aibert-media:\/\/blobs\/([a-f0-9]{64})\.(?:png|jpe?g|gif|webp)$/i.exec(url);
       const prefix = `xdt-image://${context.sourceSessionId}/`;
       const legacy = url.startsWith(prefix) && /^[^/\\?#]+$/.test(url.slice(prefix.length));
       if (!legacy && (!blob || !await sessionCanRead(blob[1]!, context.sourceSessionId, context.owner.client.drizzle))) {

@@ -646,7 +646,7 @@ export class McpAppsHost {
       const remote = caller.startsWith('device:');
       const document: McpAppDocument = {
         sdk: { source: hostAppSdkAsset.source, addons: remote ? {
-          'cindy/view-state': hostAppSdkAsset.addons['cindy/view-state'],
+          'aibert/view-state': hostAppSdkAsset.addons['aibert/view-state'],
         } : hostAppSdkAsset.addons },
         viewId,
         html: resource.html,
@@ -1091,7 +1091,7 @@ export class McpAppsHost {
               view.composerAttachmentTimes.push(now);
               let bytes: Uint8Array;
               let mimeType: string | undefined;
-              if (files?.hasResource(uri) && /^(?:cindy-media|library|handoff):/i.test(uri)) {
+              if (files?.hasResource(uri) && /^(?:aibert-media|library|handoff):/i.test(uri)) {
                 const info = await files.describeGranted(uri);
                 mimeType = info.mimeType;
                 const response = await files.readGranted(uri, signal);
@@ -1188,7 +1188,7 @@ export class McpAppsHost {
           const files: AgentInputSerializedFile[] = [];
           if (view.files) {
             for (const block of content) {
-              if (block.type !== 'resource_link' || !block.uri.startsWith('cindy-media:')) continue;
+              if (block.type !== 'resource_link' || !block.uri.startsWith('aibert-media:')) continue;
               const info = await view.files.describeGranted(block.uri);
               if (!info.mimeType.startsWith('image/')) continue;
               files.push({ id: randomUUID(), name: block.name, originalName: block.name,

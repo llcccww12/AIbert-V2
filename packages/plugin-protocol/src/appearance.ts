@@ -1,7 +1,7 @@
 /** Author-facing types. No Host view bindings, transport or platform imports. */
 export type PluginAppearanceField = 'wallpaper' | 'uiFont' | 'codeFont' | 'bodyFont' | 'theme' | 'reading' | 'contentStyle';
 export type PluginAppearanceColor = 'text' | 'secondaryText' | 'surface' | 'border' | 'userBubble' | 'userText' | 'assistantBubble';
-/** asset:<declared id>, library:<owned relative path>, or an owned cindy-media reference. */
+/** asset:<declared id>, library:<owned relative path>, or an owned aibert-media reference. */
 export type PluginAppearanceResource = string;
 export interface PluginAppearanceFont {
   family?: string;
@@ -49,7 +49,7 @@ const keys = (value: Record<string, unknown>, allowed: readonly string[]) =>
 export function isPluginAppearanceResource(value: unknown): value is string {
   if (typeof value !== 'string' || value.length > 1024) return false;
   if (/^asset:[a-zA-Z0-9_-]{1,64}$/.test(value)) return true;
-  if (/^cindy-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+$/.test(value)) return true;
+  if (/^aibert-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+$/.test(value)) return true;
   if (!value.startsWith('library:')) return false;
   const path = value.slice(8);
   return path.length > 0 && !/[\\\x00-\x1f\x7f:%?#]/.test(path) &&

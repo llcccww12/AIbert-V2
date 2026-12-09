@@ -11,7 +11,7 @@ function fixture() {
   };
   return { store, io };
 }
-const original = { instanceKey: 'cindy-web-search', ghostId: 'cindy-web-search', eligible: true };
+const original = { instanceKey: 'aibert-web-search', ghostId: 'aibert-web-search', eligible: true };
 
 describe('historical credential alias migration', () => {
   it('copies only to the verified original instance and leaves a new local copy empty', () => {

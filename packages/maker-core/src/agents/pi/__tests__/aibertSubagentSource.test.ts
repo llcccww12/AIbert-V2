@@ -345,7 +345,7 @@ describe('cindy-subagent extension source', () => {
   });
 
 
-  it('ships as its own extension file rather than being folded into cindy-bridge', () => {
+  it('ships as its own extension file rather than being folded into aibert-bridge', () => {
     expect(AIBERT_SUBAGENT_EXTENSION_FILENAME).toBe('aibert-subagent.ts');
   });
 
@@ -504,7 +504,7 @@ describe('cindy-subagent extension source', () => {
 
   it('declares the watchdog constants exactly once in the composed module', () => {
     // 主体与看门狗段是拼起来的:同名 const 声明两次 → 拼接后的模块直接 SyntaxError,
-    // 整个扩展加载失败(连 cindy-bridge 之外的既有能力都不受影响,纯粹是子代理全哑)。
+    // 整个扩展加载失败(连 aibert-bridge 之外的既有能力都不受影响,纯粹是子代理全哑)。
     const declarations = [...AIBERT_SUBAGENT_EXTENSION_SOURCE.matchAll(/const PARENT_PID_ENV\b/g)];
     expect(declarations).toHaveLength(1);
     const intervals = [...AIBERT_SUBAGENT_EXTENSION_SOURCE.matchAll(/const PARENT_WATCHDOG_INTERVAL_MS\b/g)];

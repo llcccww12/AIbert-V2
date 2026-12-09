@@ -109,7 +109,7 @@ describe("ConversationShareSvg", () => {
     ["password:\n\n", "private-secret"],
     ["token: [REDACTED]\npassword: ", "private-secret"],
   ])("redacts across an image between %s and %s", (before, after) => {
-    const url = "cindy-media://same";
+    const url = "aibert-media://same";
     const image = {
       uri: "data:image/png;base64,aGVsbG8=",
       width: 40,
@@ -143,7 +143,7 @@ describe("ConversationShareSvg", () => {
   it.each(["user", "assistant"] as const)(
     "preserves repeated image positions inside a %s bubble, including an attachment with the same source",
     (kind) => {
-      const url = "cindy-media://same";
+      const url = "aibert-media://same";
       const image = {
         uri: "data:image/png;base64,aGVsbG8=",
         width: 40,
@@ -189,7 +189,7 @@ describe("ConversationShareSvg", () => {
   );
 
   it("traverses structured text, table cells, and secondary body without parsing code or chip labels as images", () => {
-    const url = "cindy-media://same";
+    const url = "aibert-media://same";
     const image = {
       uri: "data:image/png;base64,aGVsbG8=",
       width: 40,
@@ -459,7 +459,7 @@ describe("ConversationShareSvg", () => {
 
   // Image splitting must not trim the serialized list prefix after redaction.
   it.each([1, 2])("keeps nested text after a redacted image at depth %s", (depth) => {
-    const url = "cindy-media://list-image";
+    const url = "aibert-media://list-image";
     const layout = buildConversationShareSvgLayout({
       allShareableIds: ["m"],
       colors,

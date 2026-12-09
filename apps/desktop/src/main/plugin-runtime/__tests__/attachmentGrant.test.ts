@@ -65,7 +65,7 @@ describe('grantAttachmentsToGhost', () => {
   it('happy path:逐张落仓 + ghost-grant 记账(originKind=user),按序返回指纹', async () => {
     const { deps, recordBlob, addRef } = makeDeps();
     const r = await grantAttachmentsToGhost(deps, {
-      ghostId: 'cindy-art',
+      ghostId: 'aibert-art',
       urls: ['xdt-image://s1/a.png', 'xdt-image://s1/bb.png'],
     });
     expect(r.ok).toBe(true);
@@ -75,14 +75,14 @@ describe('grantAttachmentsToGhost', () => {
     expect(recordBlob).toHaveBeenCalledWith(expect.objectContaining({ isCache: false }));
     expect(addRef).toHaveBeenCalledTimes(2);
     expect(addRef).toHaveBeenCalledWith(
-      expect.objectContaining({ refKind: 'ghost-grant', refId: 'cindy-art', originKind: 'user' }),
+      expect.objectContaining({ refKind: 'ghost-grant', refId: 'aibert-art', originKind: 'user' }),
     );
   });
 
   it('任一地址解析失败 → 整批拒,零副作用(先整批解析再落库)', async () => {
     const { deps, writeBlob, addRef } = makeDeps();
     const r = await grantAttachmentsToGhost(deps, {
-      ghostId: 'cindy-art',
+      ghostId: 'aibert-art',
       urls: ['xdt-image://s1/a.png', 'not-a-url'],
     });
     expect(r).toMatchObject({ ok: false });
@@ -122,7 +122,7 @@ describe('grantAttachmentsToGhost', () => {
         originKind: 'tool' as const,
       }),
     });
-    const r = await grantAttachmentsToGhost(deps, { ghostId: 'g', urls: ['cindy-media://blobs/x.jpg'] });
+    const r = await grantAttachmentsToGhost(deps, { ghostId: 'g', urls: ['aibert-media://blobs/x.jpg'] });
     expect(r.ok).toBe(true);
     expect(addRef).toHaveBeenCalledWith(
       expect.objectContaining({ refKind: 'ghost-tool-grant', originKind: 'tool' }),
@@ -135,7 +135,7 @@ describe('grantAttachmentsToGhost', () => {
         throw new GrantPolicyError('该图片不是聊天里出现过的附件,不可过户');
       },
     });
-    const r = await grantAttachmentsToGhost(deps, { ghostId: 'g', urls: ['cindy-media://blobs/y.jpg'] });
+    const r = await grantAttachmentsToGhost(deps, { ghostId: 'g', urls: ['aibert-media://blobs/y.jpg'] });
     expect(r).toMatchObject({ ok: false });
     expect((r as { message: string }).message).toContain('不可过户');
     expect((r as { message: string }).message).not.toContain('无法解析');
@@ -148,7 +148,7 @@ describe('grantAttachmentsToGhost', () => {
         throw new Error('ENOENT: secret internal detail');
       },
     });
-    const r = await grantAttachmentsToGhost(deps, { ghostId: 'g', urls: ['cindy-media://blobs/z.jpg'] });
+    const r = await grantAttachmentsToGhost(deps, { ghostId: 'g', urls: ['aibert-media://blobs/z.jpg'] });
     expect(r).toMatchObject({ ok: false });
     expect((r as { message: string }).message).toContain('无法解析');
     expect((r as { message: string }).message).not.toContain('secret');

@@ -2,7 +2,7 @@
  * sentAttachmentThumbStore — 已发送本机图片附件的本地缩略图兜底映射。
  * ---------------------------------------------------------------------------
  * 上传成功后保留实际发送的图片字节，同时接受 OSS 与直传引用。
- * 原引用继续持久化；从其中的完整性指纹重建查询索引，让消息换成 cindy-media
+ * 原引用继续持久化；从其中的完整性指纹重建查询索引，让消息换成 aibert-media
  * 内容地址后仍能使用同一副本。缩略图与原图查看共用这份已上传的完整图片。
  *
  * 设计要点:
@@ -99,7 +99,7 @@ function thumbDir(): string | null {
 }
 
 function contentHash(ref: string): string | undefined {
-  return /^cindy-media:\/\/blobs\/([a-f0-9]{64})\.[a-z0-9]+$/.exec(toCompatibleMediaBlobUrl(ref))?.[1]
+  return /^aibert-media:\/\/blobs\/([a-f0-9]{64})\.[a-z0-9]+$/.exec(toCompatibleMediaBlobUrl(ref))?.[1]
     ?? parseAttachmentOssRef(ref)?.sha256 ?? parsePeerAttachmentRef(ref)?.sha256;
 }
 
@@ -152,7 +152,7 @@ async function hydrateInternal(deps: SentAttachmentThumbFsDeps): Promise<void> {
  * 哪些引用值得留本地底片。
  *
  * 除了手机自己上传产生的 `xdt-oss-attach://`,还包括桌面本地媒体引用
- * (`cindy-media://blobs/<指纹>` 等):粘贴图片时字节会先进媒体总仓,附件 url 就是这种
+ * (`aibert-media://blobs/<指纹>` 等):粘贴图片时字节会先进媒体总仓,附件 url 就是这种
  * 引用,手机本地没有对应文件。原先这里只认 OSS 引用,这类图一律不留底,于是发出后
  * 气泡只能画空占位格、必须等远端取件才有图。粘贴那一刻前端手里同时握着本地文件与远端
  * 引用,应当当场记下对应关系 —— 留底之后气泡第一帧就有图,远端取件退化为后备。

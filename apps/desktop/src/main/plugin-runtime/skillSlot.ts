@@ -294,7 +294,7 @@ async function realPathOrNull(value: string): Promise<string | null> {
 
 /**
  * 断链回收判据:链接名符合 `<id>--<name>` ghost 命名,且目标路径命中我们自己
- * 铺出来的结构 —— 安装根的 `cindy-brain` 段,或批准状态根的
+ * 铺出来的结构 —— 安装根的 `aibert-brain` 段,或批准状态根的
  * `<状态根名>/skill-snapshots` **相邻两段**。两条同时满足才动手。
  *
  * 状态根名要求相邻匹配而不是单看 `skill-snapshots`:后者是个通用名字,单独匹配
@@ -318,10 +318,10 @@ function targetLooksGhostManaged(
   if (!identity || !GHOST_SKILL_NAME_RE.test(skillName)) return false;
 
   // 目标结构必须命中**我们铺过的两种布局之一**,且布局里的 id 段必须等于链接名里
-  // 的 ghostId —— 单看"路径里有个段叫 cindy-brain"会把用户指向自己项目目录
-  // (如 D:/projects/cindy-brain/...)的悬空链接误删,违背"外来链接绝不动"。
+  // 的 ghostId —— 单看"路径里有个段叫 aibert-brain"会把用户指向自己项目目录
+  // (如 D:/projects/aibert-brain/...)的悬空链接误删,违背"外来链接绝不动"。
   // 两种布局(id 段可核对,这就是可验证的布局标识):
-  //   旧模型(pre-receipt,线上存量): .../cindy-brain/<ghostId>/<skillDir...>
+  //   旧模型(pre-receipt,线上存量): .../aibert-brain/<ghostId>/<skillDir...>
   //   新模型:                       .../<状态根名>/skill-snapshots/<ghostId>/<revision>/...
   const segments = target.split(/[\\/]/).map((segment) => segment.toLowerCase());
   const stateDirName = approvalStateDirName.toLowerCase();

@@ -34,14 +34,14 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	approved := plugin{ID: id, GhostID: "release-check", CurrentRelease: release{
 		ID: digest, Version: "1.0.0", SHA256: digest, SizeBytes: int64(len(archive)),
 		PublishedAt: time.Now().UTC().Format(timestamp),
-		Manifest:    json.RawMessage(`{"id":"release-check","name":"Release Check","version":"1.0.0","author":"Original Author","description":"Cindy 内置的 Release Check"}`),
+		Manifest:    json.RawMessage(`{"id":"release-check","name":"Release Check","version":"1.0.0","author":"Original Author","description":"AIbert 内置的 Release Check"}`),
 		Icon:        &icon{SHA256: iconDigest, MIMEType: "image/png", SizeBytes: int64(len(picture))},
 	}}
 	catalog, err := json.Marshal([]plugin{approved})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, content := range map[string][]byte{"catalog.json": catalog, digest + ".cindy": archive, iconDigest + ".icon": picture} {
+	for name, content := range map[string][]byte{"catalog.json": catalog, digest + ".aibert": archive, iconDigest + ".icon": picture} {
 		if err := os.WriteFile(filepath.Join(dir, name), content, 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -81,7 +81,7 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	detail := request("/api/plugins/"+id, true, http.StatusOK)
 	var detailView struct{ Plugin plugin }
 	if err := json.Unmarshal(detail.Body.Bytes(), &detailView); err != nil ||
-		detailView.Plugin.Description == nil || *detailView.Plugin.Description != "Cindy 内置的 Release Check" {
+		detailView.Plugin.Description == nil || *detailView.Plugin.Description != "AIbert 内置的 Release Check" {
 		t.Fatal("desktop delivery metadata must match the original manifest")
 	}
 	image := detailView.Plugin.CurrentRelease.Icon

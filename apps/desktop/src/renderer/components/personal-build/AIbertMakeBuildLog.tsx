@@ -1,9 +1,9 @@
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { CindyMakePersonalBuildState } from '../../../shared/aibertMakeSession';
+import type { AIbertMakePersonalBuildState } from '../../../shared/aibertMakeSession';
 
 /** A compact, localizable timeline of build stages; it deliberately omits raw process output. */
-export function AIbertMakeBuildLog({ build }: { build?: CindyMakePersonalBuildState }) {
+export function AIbertMakeBuildLog({ build }: { build?: AIbertMakePersonalBuildState }) {
   const { t, i18n } = useTranslation();
   const entries = build?.logs ?? [];
   if (!entries.length) return null;

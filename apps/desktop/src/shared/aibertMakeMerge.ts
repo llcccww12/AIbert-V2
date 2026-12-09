@@ -1,4 +1,4 @@
-import type { CindyMakeTaskOptions } from './aibertMakeDoctor';
+import type { AIbertMakeTaskOptions } from './aibertMakeDoctor';
 import type { MakeFeatureAction } from './aibertMakeHistory';
 
 export interface MakeFeatureMergePlan {
@@ -14,11 +14,11 @@ export interface MakeFeatureMergePlan {
 }
 
 /** Upstream integration is a separate task purpose, never a personal-feature build task. */
-export const CINDY_MAKE_MERGE_SESSION_SOURCE = 'cindy-make-merge' as const;
+export const AIBERT_MAKE_MERGE_SESSION_SOURCE = 'aibert-make-merge' as const;
 export function isCindyMakeFamilySource(source: unknown): boolean {
-  return source === 'cindy-make' || source === CINDY_MAKE_MERGE_SESSION_SOURCE;
+  return source === 'aibert-make' || source === AIBERT_MAKE_MERGE_SESSION_SOURCE;
 }
-export type CindyMakeMergeError =
+export type AIbertMakeMergeError =
   | 'busy'
   | 'dirty'
   | 'localMain'
@@ -30,7 +30,7 @@ export type CindyMakeMergeError =
   | 'interrupted'
   | 'startFailed'
   | 'cancelFailed';
-export interface CindyMakeMergeState {
+export interface AIbertMakeMergeState {
   id: string;
   status:
     | 'fetching'
@@ -84,12 +84,12 @@ export interface CindyMakeMergeState {
   /** Persisted before cleanup so interruption retries cancellation, never starts a resolution task. */
   cancellationRequested?: boolean;
   ownedByAnotherAccount?: boolean;
-  error?: CindyMakeMergeError;
+  error?: AIbertMakeMergeError;
 }
-export type CindyMakeMergeAction = 'update' | 'resolve' | 'cancel' | 'status';
-export interface CindyMakeMergeRequest {
-  action: CindyMakeMergeAction;
+export type AIbertMakeMergeAction = 'update' | 'resolve' | 'cancel' | 'status';
+export interface AIbertMakeMergeRequest {
+  action: AIbertMakeMergeAction;
   /** Required for cancellation; binds a conflict decision to the operation the user saw. */
   operationId?: string;
-  createOptions?: CindyMakeTaskOptions;
+  createOptions?: AIbertMakeTaskOptions;
 }

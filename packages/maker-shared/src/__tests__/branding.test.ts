@@ -10,7 +10,7 @@ import {
 // words kept the old brand, and Japanese copy could follow an unspaced colon.
 it('rebrands visible product copy while preserving links and identifiers', () => {
   const oldCopy = '内容:AIbert / Cindy-managed / Cloud-Cindy / AIbertAI';
-  const identifiers = 'cindy://gift/code, https://cindy.app, help@cindy.app, `Cindy`, .cindy, CINDY_REGION, @Cindy';
+  const identifiers = 'cindy://gift/code, https://cindy.app, help@cindy.app, `Cindy`, .cindy, AIBERT_REGION, @Cindy';
 
   expect(brandProductCopy(`${oldCopy} (${identifiers})`, ALBERT_BRAND_NAME))
     .toBe(`内容:AIbert / AIbert-managed / Cloud-AIbert / AIbert (${identifiers})`);

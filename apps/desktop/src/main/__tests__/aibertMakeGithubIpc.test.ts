@@ -1,19 +1,19 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { assertCindyMakeEnabled } from '../personal-build/featureGate';
+import { assertAIbertMakeEnabled } from '../personal-build/featureGate';
 
 const feature = vi.hoisted(() => ({ enabled: false }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', () => ({
-  get CINDY_MAKE_ENABLED() {
+  get AIBERT_MAKE_ENABLED() {
     return feature.enabled;
   },
 }));
 
 const channels = [
-  'app:cindy-make-personal-remote',
-  'app:cindy-make-sync',
-  'app:cindy-make-contribution',
+  'app:aibert-make-personal-remote',
+  'app:aibert-make-sync',
+  'app:aibert-make-contribution',
 ];
 const source = ts.createSourceFile(
   'bootstrap-electron.ts',
@@ -47,7 +47,7 @@ function harness() {
     assertTrustedAppRendererEvent: (event: unknown) => {
       if (event !== 'trusted') throw new Error('untrusted');
     },
-    assertCindyMakeEnabled,
+    assertAIbertMakeEnabled,
     actPersonalRemote: act,
     actPersonalSync: act,
     actCindyMakeContribution: act,

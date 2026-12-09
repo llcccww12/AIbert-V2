@@ -17,7 +17,7 @@ import {
   type InstalledGhost,
 } from '../../../shared/ghost';
 import {
-  CINDY_OFFICIAL_GHOST_TRUST,
+  AIBERT_OFFICIAL_GHOST_TRUST,
   DEFAULT_RENAME_RETRY_DELAYS_MS,
   GhostManager,
   RENAME_RETRY_EXHAUSTED_HINT,
@@ -74,7 +74,7 @@ beforeEach(async () => {
   // production passes to fs; otherwise every path-keyed spy predicate silently
   // mismatches and error injections never fire.
   workDir = fs.realpathSync.native(
-    await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-ghost-test-')),
+    await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-ghost-test-')),
   );
   rootDir = path.join(workDir, 'ghosts');
   onChanged = vi.fn();
@@ -904,7 +904,7 @@ describe('GhostManager · 存量插件一次性迁移(§5 升级无感)', () => 
 
   it('未批准或 receipt 损坏的插件不展示可变 trust 镜像', async () => {
     const forgedTrust = {
-      level: 'cindy-official' as const,
+      level: 'aibert-official' as const,
       publisherSigned: true,
       publisherVerified: true,
       reviewed: true,
@@ -1260,7 +1260,7 @@ describe('GhostManager · owner 受管根路径', () => {
     }
 
     const relocated = new GhostManager({
-      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'cindy-brain'),
+      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'aibert-brain'),
       getStateDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'ghost-install-state'),
     });
 
@@ -1270,7 +1270,7 @@ describe('GhostManager · owner 受管根路径', () => {
   it('允许全新 owner 的多层受管根尚未创建', () => {
     const freshOwner = path.join(workDir, 'owners', 'fresh-owner');
     const fresh = new GhostManager({
-      getRootDir: () => path.join(freshOwner, 'cindy-brain'),
+      getRootDir: () => path.join(freshOwner, 'aibert-brain'),
       getStateDir: () => path.join(freshOwner, 'ghost-install-state'),
     });
 
@@ -1292,7 +1292,7 @@ describe('GhostManager · owner 受管根路径', () => {
     }
 
     const relocated = new GhostManager({
-      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'cindy-brain'),
+      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'aibert-brain'),
       getStateDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'ghost-install-state'),
     });
     await relocated.install(await makeCindy('approved.cindy', goodManifest('approved')));
@@ -3820,25 +3820,25 @@ describe('GhostManager · install', () => {
     expect(localResult).toMatchObject({ ghost: { trust: { level: 'unverified' } } });
     await fs.promises.rm(path.join(rootDir, '_ns', '_root', 'aibert-github'), { recursive: true, force: true });
 
-    const officialResult = await manager.install(local, { trustOverride: 'cindy-official' });
-    expect(officialResult).toMatchObject({ ghost: { trust: { level: 'cindy-official' } } });
+    const officialResult = await manager.install(local, { trustOverride: 'aibert-official' });
+    expect(officialResult).toMatchObject({ ghost: { trust: { level: 'aibert-official' } } });
     const receipt = JSON.parse(
       await fs.promises.readFile(path.join(rootDir, '_ns', '_root', 'aibert-github', '.cindy-trust.json'), 'utf8'),
     ) as { level?: unknown };
-    expect(receipt.level).toBe('cindy-official');
-    expect(receipt).toMatchObject(CINDY_OFFICIAL_GHOST_TRUST);
-    expect(manager.list()[0].trust).toEqual(CINDY_OFFICIAL_GHOST_TRUST);
+    expect(receipt.level).toBe('aibert-official');
+    expect(receipt).toMatchObject(AIBERT_OFFICIAL_GHOST_TRUST);
+    expect(manager.list()[0].trust).toEqual(AIBERT_OFFICIAL_GHOST_TRUST);
   });
 
   it('可变 trust 镜像损坏不会覆盖有效的官方 Host receipt', async () => {
     const local = await makeCindy('github-incomplete-receipt.cindy', goodManifest('aibert-github'));
-    await manager.install(local, { trustOverride: 'cindy-official' });
+    await manager.install(local, { trustOverride: 'aibert-official' });
     const metadataPath = path.join(rootDir, '_ns', '_root', 'aibert-github', '.cindy-trust.json');
     const metadata = JSON.parse(await fs.promises.readFile(metadataPath, 'utf8')) as Record<string, unknown>;
     delete metadata.publisherName;
     await fs.promises.writeFile(metadataPath, `${JSON.stringify(metadata)}\n`);
 
-    expect(manager.list()[0]?.trust).toEqual(CINDY_OFFICIAL_GHOST_TRUST);
+    expect(manager.list()[0]?.trust).toEqual(AIBERT_OFFICIAL_GHOST_TRUST);
   });
 
   it('@ 资源入口必须命中主机安装 receipt，旧安装元数据不会在升级后自动扩权', async () => {
@@ -4724,7 +4724,7 @@ describe('GhostManager · list', () => {
     });
     manager = listingManager(ledger);
     const installed = await manager.install(file, {
-      namespace: null, registrySource: 'market', pluginId, trustOverride: 'cindy-official',
+      namespace: null, registrySource: 'market', pluginId, trustOverride: 'aibert-official',
     });
     if (!('ghost' in installed)) throw new Error('market fixture did not install');
     expect(manager.list()).toMatchObject([{ installationSource: { kind: 'official' } }]);
@@ -5085,7 +5085,7 @@ describe('GhostManager · Host approval receipt', () => {
     await fs.promises.writeFile(
       path.join(rootDir, '_ns', '_root', 'hello', '.cindy-trust.json'),
       JSON.stringify({
-        level: 'cindy-official',
+        level: 'aibert-official',
         publisherSigned: true,
         publisherVerified: true,
         reviewed: true,

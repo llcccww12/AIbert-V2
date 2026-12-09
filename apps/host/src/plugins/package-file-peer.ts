@@ -125,8 +125,8 @@ export function createHostPackageFilePeer(options: {
           AIbertFilePeerRuntime.createFilePeerRuntime({
             read: () => Promise.reject(new Error('FILE_PEER_DENIED')),
             write: () => Promise.reject(new Error('FILE_PEER_DENIED')),
-            invoke: globalThis.cindyReceivePackage,
-            closed: globalThis.cindyClosePackage,
+            invoke: globalThis.aibertReceivePackage,
+            closed: globalThis.aibertClosePackage,
           })
         `);
         instance.once('disconnected', () => {

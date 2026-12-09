@@ -2134,7 +2134,7 @@ async function moveWithoutOverwrite(
   let moved = 0;
   let conflicts = 0;
   for (const name of await deps.readdir(source)) {
-    // 合并式目录递归可能很长(dialogues/cindy-brain 等):子项之间也让并发检查
+    // 合并式目录递归可能很长(dialogues/aibert-brain 等):子项之间也让并发检查
     // 有机会中断(节流由调用方控制),避免「per-path 初扫后整树长窗口」。
     await abortCheck?.();
     const result = await moveWithoutOverwrite(
@@ -2280,7 +2280,7 @@ export async function claimLegacyOwnerNamespace(
   let moved = 0;
   let conflicts = 0;
   let failed = false;
-  // 合并式目录递归内的并发复查(节流 500ms):大目录(dialogues/cindy-brain 等)
+  // 合并式目录递归内的并发复查(节流 500ms):大目录(dialogues/aibert-brain 等)
   // 逐子项合并可能耗时,子项之间也要让窗口内新启动的实例被发现。
   let lastAbortScanMs = 0;
   const throttledAbortCheck = async (): Promise<void> => {

@@ -7,7 +7,7 @@ export function aibertDevStateDir() {
   const configured = process.env.AIBERT_DEV_STATE_DIR?.trim();
   if (configured) return resolve(configured);
   const current = join(tmpdir(), 'aibert-platform-dev');
-  const previous = join(tmpdir(), 'cindy-aibert-platform-dev');
+  const previous = join(tmpdir(), 'aibert-aibert-platform-dev');
   return !existsSync(current) && existsSync(previous) ? previous : current;
 }
 

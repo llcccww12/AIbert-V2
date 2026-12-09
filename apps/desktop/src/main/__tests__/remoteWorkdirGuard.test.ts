@@ -85,7 +85,7 @@ describe('isRemoteWorkingDirAllowed', () => {
   it('真实存在的 Cindy 托管 worktree → 放行', async () => {
     h.setStat(asDir);
     expect(
-      await isRemoteWorkingDirAllowed('/repo/.cindy-worktrees/auto-test', { stat: h.statSpy }),
+      await isRemoteWorkingDirAllowed('/repo/.aibert-worktrees/auto-test', { stat: h.statSpy }),
     ).toBe(true);
   });
 

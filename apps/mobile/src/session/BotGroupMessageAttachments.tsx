@@ -48,7 +48,7 @@ import type { ResolveRemoteMediaFn } from "./remoteMedia";
 
 /**
  * A group attachment in the shape session messages render; an image without an address is a file.
- * An authorized HTTPS image or a locally cached copy loads directly; `cindy-media://` and older media addresses are fetched from the computer.
+ * An authorized HTTPS image or a locally cached copy loads directly; `aibert-media://` and older media addresses are fetched from the computer.
  */
 export function botGroupAttachmentForDisplay(
   attachment: BotGroupAttachment,

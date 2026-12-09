@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import os from 'node:os';
-import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion.js';
 import type { ReadonlySettingsInspection } from '../readTypes.js';
 
 const mocks = vi.hoisted(() => ({
@@ -43,7 +43,7 @@ describe('生产全量采样接线与身份边界', () => {
     const captured = mocks.context.mock.results[0]!.value;
     expect(mocks.preferences).toHaveBeenCalledWith('linux');
     expect(mocks.interaction).toHaveBeenCalledWith({ ...captured, ownerId: 'fixture-owner',
-      officialAccountFingerprint: createHash('sha256').update(`${CURRENT_CINDY_REGION}\0fixture-owner`).digest('base64url').slice(0, 22) });
+      officialAccountFingerprint: createHash('sha256').update(`${CURRENT_AIBERT_REGION}\0fixture-owner`).digest('base64url').slice(0, 22) });
     expect(mocks.collections).toHaveBeenCalledWith({ ownerRoot: captured.ownerRoot, ownerId: 'fixture-owner',
       ownerGeneration: 9, mode: 'cloud', ...mocks.workspaces.mock.results[0]!.value });
     expect(mocks.project).toHaveBeenCalledWith({

@@ -4,7 +4,7 @@
  * 与 codexEnvironment 同因:pi 是独立子进程(bun 单二进制),没法消费 in-process
  * JS McpServer instance;把各 provider 的 instance 经 streamable-HTTP bridge
  * (复用 codexHttpBridge —— localhost-only + bearer token)暴露出去,PiAgent 把
- * {token, servers} 经 env 交给 pi 内的 cindy-bridge extension 注册成工具。
+ * {token, servers} 经 env 交给 pi 内的 aibert-bridge extension 注册成工具。
  *
  * session 身份(orca / 会话身份类工具能绑定当前 pi 会话):
  *  - bridge 是懒启动单例(所有 pi 会话共享 HTTP server + server 工厂)。
@@ -48,7 +48,7 @@ import {
   readDisabledBuiltinPluginIds,
 } from './codexBuiltinToolPolicy.js';
 import {
-  CINDY_MAKE_MCP_SERVER_NAME,
+  AIBERT_MAKE_MCP_SERVER_NAME,
   isCindyMakeVendorOptions,
 } from '../../shared/aibertMakeSession.js';
 import { pluginIdForKnownProviderName } from '../maker-host/plugins/builtin-plugins.js';
@@ -212,7 +212,7 @@ async function getPiExtraSpawnConfig(
       if (server.name === 'aibert_memory' && sessionCtx?.memoryEnabled !== true) return false;
       // Cindy Make 个人版工具只给带标记的任务;匿名会话与普通任务一律不见(fail-closed)。
       if (
-        server.name === CINDY_MAKE_MCP_SERVER_NAME
+        server.name === AIBERT_MAKE_MCP_SERVER_NAME
         && !isCindyMakeVendorOptions(sessionCtx?.vendorOptions)
       ) return false;
       // Telegram Bot API 直通只给带 Telegram 渠道标记的会话(专线 chat / 伙伴绑了 Telegram);
@@ -333,7 +333,7 @@ async function getPiExtraSpawnConfig(
     mcpCallerAttested: sessionCtx?.mcpCallerAttested === true,
   };
   // 同 session 重建(resume/reattach)直接覆盖注册,注册表以 sessionId 为 key,
-  // 天然不累积。必须在返回(即 spawn)前完成 —— cindy-bridge extension 一起进程
+  // 天然不累积。必须在返回(即 spawn)前完成 —— aibert-bridge extension 一起进程
   // 就会带 `?session=` 发 initialize,注册晚于它即 401。
   try {
     bridge.registerSessionCtx(sessionId, liziCtx);

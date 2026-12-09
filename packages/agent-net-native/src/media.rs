@@ -19,7 +19,7 @@ fn derive(shared: &[u8; 32], salt: &[u8], binding: Option<&str>) -> Result<Zeroi
     if shared.iter().fold(0, |a, b| a | b) == 0 { return Err("INVALID_MEDIA_PUBLIC_KEY"); }
     let salt = hkdf::Salt::new(hkdf::HKDF_SHA256, salt);
     let prk = salt.extract(shared);
-    let mut context = b"cindy-agent-net/media-key/3".to_vec();
+    let mut context = b"aibert-agent-net/media-key/3".to_vec();
     if let Some(binding) = binding { context.push(0); context.extend_from_slice(binding.as_bytes()); }
     let info = [context.as_slice()];
     let material = prk.expand(&info, KeyLength).map_err(|_| "MEDIA_KEY_FAILED")?;

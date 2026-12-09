@@ -53,7 +53,7 @@ async function probeReadyTool(command: string): Promise<DoctorProbeResult> {
 describe('Source and dependency preparation', () => {
   let root: string;
   beforeEach(async () => {
-    root = await mkdtemp(path.join(os.tmpdir(), 'cindy-make-source-'));
+    root = await mkdtemp(path.join(os.tmpdir(), 'aibert-make-source-'));
     vi.mocked(runSourceGit).mockReset();
     vi.mocked(runSourcePnpm).mockReset().mockResolvedValue(undefined);
     vi.mocked(writeFile).mockClear();
@@ -131,7 +131,7 @@ describe('Source and dependency preparation', () => {
           case 'remote':
             return CINDY_SOURCE_REPOSITORY;
           case 'rev-parse':
-            return args[1] === '--abbrev-ref' ? 'cindy-personal' : '0123456789abcdef';
+            return args[1] === '--abbrev-ref' ? 'aibert-personal' : '0123456789abcdef';
           case 'merge-base':
             return '0123456789abcdef';
           case 'rev-list':
@@ -152,8 +152,8 @@ describe('Source and dependency preparation', () => {
       expect(result).toMatchObject({
         status: 'ready',
         commit: '0123456789abcdef',
-        branch: 'cindy-personal',
-        currentBranch: 'cindy-personal',
+        branch: 'aibert-personal',
+        currentBranch: 'aibert-personal',
         baseCommit: '0123456789abcdef',
         mainCommit: '0123456789abcdef',
         mainRemoteCommit: '0123456789abcdef',
@@ -162,12 +162,12 @@ describe('Source and dependency preparation', () => {
       });
       const gitCalls = vi.mocked(runSourceGit).mock.calls;
       const createBranch = gitCalls.find(
-        ([, args]) => args[0] === 'branch' && args[1] === 'cindy-personal',
+        ([, args]) => args[0] === 'branch' && args[1] === 'aibert-personal',
       );
-      expect(createBranch?.[1]).toEqual(['branch', 'cindy-personal', '0123456789abcdef']);
+      expect(createBranch?.[1]).toEqual(['branch', 'aibert-personal', '0123456789abcdef']);
       expect(createBranch?.[2]).toBe(sourcePath);
       const checkout = gitCalls.find(([, args]) => args[0] === 'checkout');
-      expect(checkout?.[1]).toEqual(['checkout', 'cindy-personal']);
+      expect(checkout?.[1]).toEqual(['checkout', 'aibert-personal']);
       expect(checkout?.[2]).toBe(sourcePath);
       expect(gitCalls.some(([, args]) => args[0] === 'reset')).toBe(false);
       expect(runSourcePnpm).toHaveBeenCalledExactlyOnceWith(
@@ -239,11 +239,11 @@ describe('Source and dependency preparation', () => {
         processEnvironment: () => ({}),
       } as unknown as MakeToolchainEnvironment;
       vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-        if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+        if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
           throw new Error('no file integration yet');
         if (args[0] === 'ls-remote') return '0123456789abcdef	refs/heads/main';
         if (args[0] === 'remote') return CINDY_SOURCE_REPOSITORY;
-        if (args[0] === 'branch') return 'cindy-personal';
+        if (args[0] === 'branch') return 'aibert-personal';
         if (args[0] === 'rev-parse') return '0123456789abcdef';
         return '';
       });
@@ -338,7 +338,7 @@ describe('Source and dependency preparation', () => {
       await expect(readCurrentCindySourceStatus(root)).resolves.toMatchObject({
         status: 'preparing',
         phase: 'caching',
-        branch: 'cindy-personal',
+        branch: 'aibert-personal',
       });
       await expect(readCindySourceStatus(root)).resolves.toMatchObject({
         status: 'preparing',
@@ -551,7 +551,7 @@ describe('Source and dependency preparation', () => {
     unsubscribe();
   });
 
-  it.each(['cindy-personal', 'main', 'HEAD'])(
+  it.each(['aibert-personal', 'main', 'HEAD'])(
     'hydrates personal SHA and counts from Git with the checkout on %s',
     async (currentBranch) => {
       const sourcePath = path.join(root, 'source');
@@ -561,7 +561,7 @@ describe('Source and dependency preparation', () => {
         JSON.stringify({
           status: 'ready',
           path: sourcePath,
-          branch: 'cindy-personal',
+          branch: 'aibert-personal',
           ref: 'main',
           commit: 'a'.repeat(40),
           baseCommit: 'b'.repeat(40),
@@ -569,9 +569,9 @@ describe('Source and dependency preparation', () => {
       );
       const env = { processEnvironment: () => ({}) } as MakeToolchainEnvironment;
       vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-        if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+        if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
           throw new Error('no file integration yet');
-        if (args.includes('refs/heads/cindy-personal^{commit}')) return 'd'.repeat(40);
+        if (args.includes('refs/heads/aibert-personal^{commit}')) return 'd'.repeat(40);
         if (args.join(' ') === 'rev-parse HEAD') return 'e'.repeat(40);
         if (args[0] === 'merge-base') return 'b'.repeat(40);
         if (args[0] === 'rev-parse' && args[1] === '--verify') return 'c'.repeat(40);
@@ -581,7 +581,7 @@ describe('Source and dependency preparation', () => {
       });
       await expect(readCurrentCindySourceStatus(root, env)).resolves.toMatchObject({
         status: 'ready',
-        branch: 'cindy-personal',
+        branch: 'aibert-personal',
         commit: 'd'.repeat(40),
         baseCommit: 'b'.repeat(40),
         mainCommit: 'c'.repeat(40),
@@ -607,24 +607,24 @@ describe('Source and dependency preparation', () => {
     await createExistingCheckout(sourcePath);
     await writeFile(
       path.join(root, 'source-status.json'),
-      JSON.stringify({ status: 'ready', path: sourcePath, branch: 'cindy-personal' }),
+      JSON.stringify({ status: 'ready', path: sourcePath, branch: 'aibert-personal' }),
     );
     const env = { processEnvironment: () => ({}) } as MakeToolchainEnvironment;
     vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-      if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+      if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
         throw new Error('no file integration yet');
-      if (args.includes('refs/heads/cindy-personal^{commit}')) return 'a'.repeat(40);
+      if (args.includes('refs/heads/aibert-personal^{commit}')) return 'a'.repeat(40);
       if (args[0] === 'rev-parse' && args[1] === '--verify') return 'b'.repeat(40);
-      if (args[0] === 'rev-parse' && args[1] === '--abbrev-ref') return 'cindy-personal';
+      if (args[0] === 'rev-parse' && args[1] === '--abbrev-ref') return 'aibert-personal';
       throw new Error('not available');
     });
     await expect(readCurrentCindySourceStatus(root, env)).resolves.toMatchObject({
       status: 'ready',
-      branch: 'cindy-personal',
+      branch: 'aibert-personal',
       commit: 'a'.repeat(40),
       baseCommit: undefined,
       mainCommit: 'b'.repeat(40),
-      currentBranch: 'cindy-personal',
+      currentBranch: 'aibert-personal',
     });
   });
 
@@ -676,7 +676,7 @@ describe('Source and dependency preparation', () => {
       processEnvironment: () => ({}),
     } as unknown as MakeToolchainEnvironment;
     vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-      if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+      if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
         throw new Error('no file integration yet');
       switch (args[0]) {
         case 'ls-remote':
@@ -684,7 +684,7 @@ describe('Source and dependency preparation', () => {
         case 'remote':
           return CINDY_SOURCE_REPOSITORY;
         case 'branch':
-          return '  cindy-personal';
+          return '  aibert-personal';
         case 'merge-base':
           return 'abcdef0123456789';
         case 'rev-list':
@@ -707,14 +707,14 @@ describe('Source and dependency preparation', () => {
       status: 'ready',
       commit: 'fedcba9876543210',
       baseCommit: 'abcdef0123456789',
-      branch: 'cindy-personal',
+      branch: 'aibert-personal',
       mainCommit: 'a'.repeat(40),
       mainRemoteCommit: 'b'.repeat(40),
       mainBehind: 3,
       mainAhead: 0,
     });
     const commands = vi.mocked(runSourceGit).mock.calls.map(([, args]) => args);
-    expect(commands.some((args) => args[0] === 'branch' && args[1] === 'cindy-personal')).toBe(
+    expect(commands.some((args) => args[0] === 'branch' && args[1] === 'aibert-personal')).toBe(
       false,
     );
     expect(commands.some((args) => args[0] === 'reset')).toBe(false);
@@ -736,7 +736,7 @@ describe('Source and dependency preparation', () => {
         processEnvironment: () => ({}),
       } as unknown as MakeToolchainEnvironment;
       vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-        if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+        if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
           throw new Error('no file integration yet');
         if (
           (missing === 'main' && args.includes('refs/heads/main^{commit}')) ||
@@ -801,7 +801,7 @@ describe('Source and dependency preparation', () => {
         JSON.stringify({
           status: 'ready',
           path: path.join(root, 'source'),
-          branch: 'cindy-personal',
+          branch: 'aibert-personal',
           ...fields,
         }),
       );
@@ -821,7 +821,7 @@ describe('Source and dependency preparation', () => {
         JSON.stringify({
           status: 'ready',
           path: path.join(root, 'source'),
-          branch: 'cindy-personal',
+          branch: 'aibert-personal',
           currentBranch,
         }),
       );
@@ -837,7 +837,7 @@ describe('Source and dependency preparation', () => {
         JSON.stringify({
           status: 'ready',
           path: path.join(root, 'source'),
-          branch: 'cindy-personal',
+          branch: 'aibert-personal',
           currentBranch,
         }),
       );
@@ -855,7 +855,7 @@ describe('Source and dependency preparation', () => {
       processEnvironment: () => ({}),
     } as unknown as MakeToolchainEnvironment;
     vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-      if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+      if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
         throw new Error('no file integration yet');
       if (args[0] === 'ls-remote') return '0123456789abcdef\trefs/heads/main';
       if (args[0] === 'remote') return CINDY_SOURCE_REPOSITORY;
@@ -882,7 +882,7 @@ describe('Source and dependency preparation', () => {
       processEnvironment: () => ({}),
     } as unknown as MakeToolchainEnvironment;
     vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-      if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+      if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
         throw new Error('no file integration yet');
       if (args[0] === 'ls-remote') return '0123456789abcdef\trefs/heads/main';
       if (args[0] === 'clone') {
@@ -911,7 +911,7 @@ describe('Source and dependency preparation', () => {
       processEnvironment: () => ({}),
     } as unknown as MakeToolchainEnvironment;
     vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-      if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+      if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
         throw new Error('no file integration yet');
       if (args[0] === 'ls-remote') return '0123456789abcdef\trefs/heads/main';
       if (args[0] === 'remote') return CINDY_SOURCE_REPOSITORY;
@@ -1002,7 +1002,7 @@ describe('Source and dependency preparation', () => {
       releaseFetch = resolve;
     });
     vi.mocked(runSourceGit).mockImplementation(async (_env, args) => {
-      if (args.includes('refs/cindy-make/personal-upstream^{commit}'))
+      if (args.includes('refs/aibert-make/personal-upstream^{commit}'))
         throw new Error('no file integration yet');
       if (args[0] === 'ls-remote') return '0123456789abcdef\trefs/heads/main';
       if (args[0] === 'remote') return CINDY_SOURCE_REPOSITORY;
@@ -1010,7 +1010,7 @@ describe('Source and dependency preparation', () => {
         await fetchGate;
         return '';
       }
-      if (args[0] === 'branch') return '  cindy-personal';
+      if (args[0] === 'branch') return '  aibert-personal';
       if (args[0] === 'rev-parse') return '0123456789abcdef';
       return '';
     });
@@ -1092,7 +1092,7 @@ describe('Cindy Make source target', () => {
   });
 
   it('clears a missing checkout locally without invoking remote resolution', async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'cindy-make-source-'));
+    const root = await mkdtemp(path.join(os.tmpdir(), 'aibert-make-source-'));
     const env = { processEnvironment: () => ({}) } as MakeToolchainEnvironment;
     try {
       const result = await prepareCindySource(

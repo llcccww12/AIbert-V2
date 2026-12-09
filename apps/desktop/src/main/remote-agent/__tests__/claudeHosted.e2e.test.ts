@@ -599,7 +599,7 @@ describe.skipIf(!available || process.platform === 'win32')('shared account hand
     const project = path.join(caseRoot, 'project');
     fs.mkdirSync(project, { recursive: true });
     const marker = `CONTEXT_${randomUUID()}`;
-    const image = { originalName: 'handoff-screenshot.png', url: `cindy-media://blobs/${'a'.repeat(64)}.png`, mimeType: 'image/png' };
+    const image = { originalName: 'handoff-screenshot.png', url: `aibert-media://blobs/${'a'.repeat(64)}.png`, mimeType: 'image/png' };
     const file = { name: 'handoff-notes.pdf', path: path.join(caseRoot, 'guest-private-files', 'handoff-notes.pdf') };
     const completed = path.join(project, 'completed-step.txt');
     const remaining = path.join(project, 'remaining-step.txt');

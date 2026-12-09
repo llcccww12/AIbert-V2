@@ -1586,12 +1586,12 @@ interface ElectronAPI {
       callback: (payload: { states: Record<string, string> }) => void,
     ) => () => void;
     /** 面板「点开产物大图」推送:main 拦下 /preview/ 导航并过闸后,推主机拼装的
-     *  cindy-media:// 地址与媒体类别,GhostMediaLightboxHost 按 kind 弹
+     *  aibert-media:// 地址与媒体类别,GhostMediaLightboxHost 按 kind 弹
      *  ImageLightbox / VideoLightbox。 */
     onPreviewMedia: (
       callback: (payload: { ghostId: string; src: string; kind: 'image' | 'video' }) => void,
     ) => () => void;
-    /** 面板媒体换发:把 cindy-ghost:// 媒体地址换发成宿主可用的 cindy-media://
+    /** 面板媒体换发:把 aibert-ghost:// 媒体地址换发成宿主可用的 aibert-media://
      *  地址(main 验指纹形状 + 账本归属 + mime;不合格统一 NOT_FOUND)。
      *  purpose 缺省 'attach'(拖拽引渡落附件);'menu' 是面板右键菜单通道。
      *  图片 / 视频都放行:图片只回地址(kind 缺省按图片兜底,兼容旧 main);
@@ -3545,60 +3545,60 @@ interface ElectronAPI {
    */
   openLogsDir: () => Promise<{ success: boolean; error?: string }>;
 
-  /** Open Cindy's managed Make tools directory (`<userData>/cindy-make/tools`). */
+  /** Open Cindy's managed Make tools directory (`<userData>/aibert-make/tools`). */
   openCindyMakeToolsDir: () => Promise<{ success: boolean }>;
   getCindyMakeSourceStatus: () => Promise<import('../shared/aibertMakeDoctor').MakeSourceStatus>;
   aibertMakeMerge: (
-    input: import('../shared/aibertMakeMerge').CindyMakeMergeRequest,
-  ) => Promise<import('../shared/aibertMakeMerge').CindyMakeMergeState | undefined>;
+    input: import('../shared/aibertMakeMerge').AIbertMakeMergeRequest,
+  ) => Promise<import('../shared/aibertMakeMerge').AIbertMakeMergeState | undefined>;
   /** Settings → Cindy Make: bind the personal version to the user's GitHub fork. */
   aibertMakePersonalRemote: (
-    action: import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteAction,
-  ) => Promise<import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteState>;
+    action: import('../shared/aibertMakePersonalRemote').AIbertMakePersonalRemoteAction,
+  ) => Promise<import('../shared/aibertMakePersonalRemote').AIbertMakePersonalRemoteState>;
   /** The single Sync of the personal version: GitHub steps run only when shared there. */
   aibertMakeSync?: (
-    request: import('../shared/aibertMakeSync').CindyMakeSyncRequest,
-  ) => Promise<import('../shared/aibertMakeSync').CindyMakeSyncState>;
+    request: import('../shared/aibertMakeSync').AIbertMakeSyncRequest,
+  ) => Promise<import('../shared/aibertMakeSync').AIbertMakeSyncState>;
   /** Submit one Cindy Make change to the official repository as a pull request. */
   aibertMakeContribution: {
     (request: { action: 'status' }): Promise<
-      import('../shared/aibertMakeContribution').CindyMakeContributionView[]
+      import('../shared/aibertMakeContribution').AIbertMakeContributionView[]
     >;
     (request: { action: 'draft'; runId: string }): Promise<
-      import('../shared/aibertMakeContribution').CindyMakeContributionDraft
+      import('../shared/aibertMakeContribution').AIbertMakeContributionDraft
     >;
     (
       request: Extract<
-        import('../shared/aibertMakeContribution').CindyMakeContributionRequest,
+        import('../shared/aibertMakeContribution').AIbertMakeContributionRequest,
         { action: 'submit' }
       >,
-    ): Promise<import('../shared/aibertMakeContribution').CindyMakeContributionView>;
+    ): Promise<import('../shared/aibertMakeContribution').AIbertMakeContributionView>;
   };
-  getCindyMakeSettings: () => Promise<import('../shared/aibertMakeSettings').CindyMakeSettings>;
+  getCindyMakeSettings: () => Promise<import('../shared/aibertMakeSettings').AIbertMakeSettings>;
   setCindyMakeSyncLatestBeforeBuild: (
     enabled: boolean,
-  ) => Promise<import('../shared/aibertMakeSettings').CindyMakeSettings>;
+  ) => Promise<import('../shared/aibertMakeSettings').AIbertMakeSettings>;
   getCindyMakeHistory: (
     selected?: string,
-  ) => Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState>;
+  ) => Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState>;
   actCindyMakeHistory: (
     runId: string,
     action: import('../shared/aibertMakeHistory').MakeHistoryAction,
-  ) => Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState>;
+  ) => Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState>;
   generateCindyMakePersonal: (
     selection?: import('../shared/aibertMakeHistory').MakeHistoryBuildSelection[],
-  ) => Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState>;
+  ) => Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState>;
   cancelCindyMakePersonal: (
     buildId: string,
-  ) => Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState>;
+  ) => Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState>;
   openCindyMakeHistoryBuild: () => Promise<void>;
-  getCindyMakeState: () => Promise<import('../shared/aibertMakeDoctor').CindyMakeGlobalState>;
+  getCindyMakeState: () => Promise<import('../shared/aibertMakeDoctor').AIbertMakeGlobalState>;
   manageCindyMakeTask: (sessionId: string, action: 'end' | 'finish' | 'delete') => Promise<void>;
   cindyMakeTest: (
     sessionId: string,
     completionId: string,
-    action: import('../shared/aibertMakeSession').CindyMakeTestAction,
-  ) => Promise<import('../shared/aibertMakeSession').CindyMakeCompletionMeta>;
+    action: import('../shared/aibertMakeSession').AIbertMakeTestAction,
+  ) => Promise<import('../shared/aibertMakeSession').AIbertMakeCompletionMeta>;
   getCindyVersions: () => Promise<import('../shared/personalVersions').PersonalVersionsState>;
   actCindyVersion: (
     action: import('../shared/personalVersions').PersonalVersionAction,
@@ -3606,7 +3606,7 @@ interface ElectronAPI {
   ) => Promise<import('../shared/personalVersions').PersonalVersionsState>;
   openCindyMakeSourceDir: () => Promise<{ success: boolean }>;
   onCindyMakeState: (
-    listener: (state: import('../shared/aibertMakeDoctor').CindyMakeGlobalState) => void,
+    listener: (state: import('../shared/aibertMakeDoctor').AIbertMakeGlobalState) => void,
   ) => () => void;
   /** A local Cindy Make build finished; Settings should refresh history and versions. */
   onCindyMakeHistoryChanged: (
@@ -3623,7 +3623,7 @@ interface ElectronAPI {
     runId: string,
   ) => Promise<import('../shared/aibertMakeDoctor').MakeTaskWorkspace>;
   startCindyMakeTask: (
-    input: import('../shared/aibertMakeDoctor').CindyMakeTaskStart,
+    input: import('../shared/aibertMakeDoctor').AIbertMakeTaskStart,
   ) => Promise<string>;
   cancelCindyMakeTask: (runId: string) => Promise<{ success: boolean }>;
 
@@ -5413,7 +5413,7 @@ interface ElectronAPI {
         agentDeviceId?: string;
         providerId?: string | null;
         /** Only the Cindy Make purpose may be requested; Main validates the checkout. */
-        source?: 'cindy-make';
+        source?: 'aibert-make';
         provisional?: boolean;
       }) => Promise<import('@/lib/ccAgent.types').Session>;
       get: (id: string) => Promise<import('@/lib/ccAgent.types').Session>;

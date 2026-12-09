@@ -370,7 +370,7 @@ describe('conversationSearch remote project aliases', () => {
     });
     try {
       for (let i = 0; i < 200; i += 1) insertSearchSession(db, `recent-${i}`, 1000 + i, null);
-      const worktree = `${root}/.cindy-worktrees/branch`;
+      const worktree = `${root}/.aibert-worktrees/branch`;
       for (const id of ['older', 'worktree', 'archived', 'hidden', 'worker', 'dialogue', 'ssh']) {
         insertSearchSession(db, id, 10, null);
         db.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(root, id);
@@ -422,7 +422,7 @@ describe('conversationSearch workingDir filtering', () => {
         ['unc', '//SERVER/Share/Work/Repo'],
         // #7644 (unit): exercise the real DB search filter with a mixed-case container;
         // previous fixtures only varied the base path and missed worktree folding.
-        ['worktree-drive', 'C:/Work/Repo/.CINDY-WORKTREES/topic'],
+        ['worktree-drive', 'C:/Work/Repo/.AIBERT-WORKTREES/topic'],
         ['worktree-unc', '//server/share/work/repo/.XDT-WORKTREES/topic'],
         ['other', 'C:/work/other'],
         ['posix-lower', '/work/repo'],

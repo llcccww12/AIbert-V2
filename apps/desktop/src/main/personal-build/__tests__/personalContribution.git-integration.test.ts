@@ -58,7 +58,7 @@ async function fixture(conflict: boolean) {
   await commit(official, 'official base');
   await raw(['clone', '--bare', official, fork], userData);
   await raw(['clone', official, source], userData);
-  await raw(['checkout', '-b', 'cindy-personal'], source);
+  await raw(['checkout', '-b', 'aibert-personal'], source);
   // An earlier personal change that must not be part of this contribution.
   await writeFile(path.join(source, 'unrelated-personal.txt'), 'mine only\n');
   await commit(source, 'unrelated personal change');
@@ -155,7 +155,7 @@ it('opens a pull request with only this change, on the latest official main, sig
 
     const view = await h.contribution.submit({ ...draft, runId: 'run-1' });
     expect(view).toMatchObject({ number: 7, url: 'https://github.com/makecindy/cindy/pull/7' });
-    const branch = 'refs/heads/cindy-make-pr/run-1';
+    const branch = 'refs/heads/aibert-make-pr/run-1';
     const head = (await h.raw(['rev-parse', branch], h.fork)).trim();
     const officialMain = (await h.raw(['rev-parse', 'main'], h.official)).trim();
     expect((await h.raw(['rev-parse', `${head}^`], h.fork)).trim()).toBe(officialMain);
@@ -169,14 +169,14 @@ it('opens a pull request with only this change, on the latest official main, sig
     );
     const pullRequest = h.fetchFn.mock.calls.find(([, init]) => init?.method === 'POST');
     expect(JSON.parse(String(pullRequest?.[1]?.body))).toMatchObject({
-      head: 'octo:cindy-make-pr/run-1',
+      head: 'octo:aibert-make-pr/run-1',
       base: 'main',
       title: 'feat: 把第二行改得更清楚',
       maintainer_can_modify: true,
     });
     expect(h.store()['run-1']).toMatchObject({
       number: 7,
-      branch: 'cindy-make-pr/run-1',
+      branch: 'aibert-make-pr/run-1',
       commit: head,
     });
 
@@ -204,7 +204,7 @@ it('opens a pull request with only this change, on the latest official main, sig
     expect((await h.raw(['log', '-1', '--format=%s', branch], h.fork)).trim()).toBe(
       'feat: 再次提交',
     );
-    expect(h.store()['run-1']).toMatchObject({ number: 8, branch: 'cindy-make-pr/run-1' });
+    expect(h.store()['run-1']).toMatchObject({ number: 8, branch: 'aibert-make-pr/run-1' });
 
     // With the closed pull request's branch still on the fork, the resubmission is
     // again a new pull request — from a new branch, leaving the old commits alone.
@@ -217,14 +217,14 @@ it('opens a pull request with only this change, on the latest official main, sig
     expect((await h.raw(['log', '-1', '--format=%s', branch], h.fork)).trim()).toBe(
       'feat: 再次提交',
     );
-    const resubmitted = 'refs/heads/cindy-make-pr/run-1-2';
+    const resubmitted = 'refs/heads/aibert-make-pr/run-1-2';
     expect((await h.raw(['log', '-1', '--format=%s', resubmitted], h.fork)).trim()).toBe(
       'feat: 不改写旧分支',
     );
-    expect(h.store()['run-1']).toMatchObject({ number: 9, branch: 'cindy-make-pr/run-1-2' });
+    expect(h.store()['run-1']).toMatchObject({ number: 9, branch: 'aibert-make-pr/run-1-2' });
     const created = h.fetchFn.mock.calls.filter(([, init]) => init?.method === 'POST').at(-1);
     expect(JSON.parse(String(created?.[1]?.body))).toMatchObject({
-      head: 'octo:cindy-make-pr/run-1-2',
+      head: 'octo:aibert-make-pr/run-1-2',
     });
   } finally {
     await h.clean();
@@ -241,7 +241,7 @@ it('reconciles a pushed update when its contribution ledger write fails', async 
     await expect(
       h.contribution.submit({ ...draft, runId: 'run-1', title: 'feat: 重试台账' }),
     ).rejects.toThrow('disk full');
-    const branch = 'refs/heads/cindy-make-pr/run-1';
+    const branch = 'refs/heads/aibert-make-pr/run-1';
     const remoteAfterFailure = (await h.raw(['rev-parse', branch], h.fork)).trim();
     expect(remoteAfterFailure).not.toBe(before);
 
@@ -265,7 +265,7 @@ it('reports a conflict with the latest official code instead of submitting', asy
       code: 'conflict',
     });
     await expect(
-      h.raw(['rev-parse', 'refs/heads/cindy-make-pr/run-1'], h.fork),
+      h.raw(['rev-parse', 'refs/heads/aibert-make-pr/run-1'], h.fork),
     ).rejects.toBeTruthy();
     expect(h.fetchFn.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
     // The personal checkout is untouched.

@@ -590,7 +590,7 @@ describe('Chat Server group open latency (simulated 100ms per request)', () => {
     fixture.page = [{ ...message, content: [mediaId, fileId].map(mediaId => ({ type: 'media', mediaId })) }];
     let hash = 'a';
     fixture.download.mockImplementation(async (_room: string, id: string) => id === fileId ? file
-      : { id, name: 'image.png', category: 'image', path: null, url: `cindy-media://blobs/${hash.repeat(64)}.png` });
+      : { id, name: 'image.png', category: 'image', path: null, url: `aibert-media://blobs/${hash.repeat(64)}.png` });
     await timed(() => service.getGroup(rooms[0]));
     const loaded = await timed(() => service.getGroup(rooms[0]));
     expect(loaded.value.ok && loaded.value.group.messages[0].attachments[0].url).toContain('a'.repeat(64));
@@ -626,10 +626,10 @@ describe('Chat Server group open latency (simulated 100ms per request)', () => {
   it('retries a pending image immediately when it completes after cleanup', async () => {
     const mediaId = '60000000-0000-4000-8000-000000000201';
     const image = { id: mediaId, name: 'image.png', category: 'image', path: null,
-      url: `cindy-media://blobs/${'a'.repeat(64)}.png` };
+      url: `aibert-media://blobs/${'a'.repeat(64)}.png` };
     let complete!: (value: typeof image) => void;
     fixture.download.mockReturnValueOnce(new Promise<typeof image>(resolve => { complete = resolve; }))
-      .mockResolvedValue({ ...image, url: `cindy-media://blobs/${'b'.repeat(64)}.png` });
+      .mockResolvedValue({ ...image, url: `aibert-media://blobs/${'b'.repeat(64)}.png` });
     fixture.page = [{ ...message, content: [{ type: 'media', mediaId }] }];
     await timed(() => service.getGroup(rooms[0]));
     fixture.cacheGeneration++;
@@ -648,7 +648,7 @@ describe('Chat Server group open latency (simulated 100ms per request)', () => {
     fixture.page = [{ ...message, content: [{ type: 'media', mediaId }] }];
     fixture.download.mockRejectedValueOnce(new Error('REMOTE_MEDIA_CACHE_CLEARED'))
       .mockResolvedValue({ id: mediaId, name: 'image.png', category: 'image', path: null,
-        url: `cindy-media://blobs/${'a'.repeat(64)}.png` });
+        url: `aibert-media://blobs/${'a'.repeat(64)}.png` });
     await timed(() => service.getGroup(rooms[0]));
     await timed(() => service.getGroup(rooms[0]));
     expect(fixture.download).toHaveBeenCalledTimes(1);
@@ -707,7 +707,7 @@ describe('Chat Server group open latency (simulated 100ms per request)', () => {
 
   it('pushes incremental attachment updates, backs off from 2s, and supports manual retryAttachment', async () => {
     const mediaId = '60000000-0000-4000-8000-000000000399';
-    const ready = { id: mediaId, name: 'clip.png', category: 'image' as const, mimeType: 'image/png', size: 4, url: 'cindy-media://blobs/clip.png', path: null };
+    const ready = { id: mediaId, name: 'clip.png', category: 'image' as const, mimeType: 'image/png', size: 4, url: 'aibert-media://blobs/clip.png', path: null };
     fixture.page = [{ ...message, content: [{ type: 'media', mediaId, caption: 'clip.png' }] }];
     fixture.download
       .mockRejectedValueOnce(new Error('OBJECT_STORE_UNAVAILABLE'))
@@ -743,7 +743,7 @@ describe('Chat Server group open latency (simulated 100ms per request)', () => {
     service = withChatServer(local as unknown as BotGroupChatService,
       { onChanged, chatHistoryStore: () => store } as unknown as BotGroupChatServiceDeps);
     const mediaId = '60000000-0000-4000-8000-000000000398';
-    const imageAttachment = { id: mediaId, name: 'fast.png', category: 'image' as const, mimeType: 'image/png', size: 4, url: 'cindy-media://blobs/fast.png', path: null };
+    const imageAttachment = { id: mediaId, name: 'fast.png', category: 'image' as const, mimeType: 'image/png', size: 4, url: 'aibert-media://blobs/fast.png', path: null };
     fixture.page = [{ ...message, content: [{ type: 'media', mediaId, caption: 'fast.png' }] }];
     fixture.download.mockResolvedValue(imageAttachment);
     fixture.handle.mockImplementation(route => route.startsWith('/changes?')
@@ -836,8 +836,8 @@ describe('Chat Server group open latency (simulated 100ms per request)', () => {
 
   it('auto-retries an image interrupted by cache cleanup without another getGroup read, and falls back to unavailable once bounded retries exhaust', async () => {
     const mediaId = '60000000-0000-4000-8000-000000000299';
-    const staleImage = { id: mediaId, name: 'photo.png', category: 'image', path: null, url: `cindy-media://blobs/${'c'.repeat(64)}.png` };
-    const freshImage = { id: mediaId, name: 'photo.png', category: 'image', path: null, url: `cindy-media://blobs/${'d'.repeat(64)}.png` };
+    const staleImage = { id: mediaId, name: 'photo.png', category: 'image', path: null, url: `aibert-media://blobs/${'c'.repeat(64)}.png` };
+    const freshImage = { id: mediaId, name: 'photo.png', category: 'image', path: null, url: `aibert-media://blobs/${'d'.repeat(64)}.png` };
     let resolveFirst!: (value: typeof staleImage) => void;
     fixture.download
       .mockImplementationOnce(() => new Promise(resolve => { resolveFirst = resolve; }))

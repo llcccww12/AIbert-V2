@@ -18,7 +18,7 @@ import { readGhostReadmeFromDir } from '../ghostReadme';
 let root: string;
 
 beforeEach(async () => {
-  root = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-ghost-readme-'));
+  root = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-ghost-readme-'));
 });
 
 afterEach(async () => {

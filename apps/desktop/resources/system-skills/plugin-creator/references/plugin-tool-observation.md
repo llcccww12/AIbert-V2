@@ -8,7 +8,7 @@
 不停止此旁听；停止旁听需全局停用插件或移除相应订阅声明。
 
 ```js
-cindy.onHostMessage(msg => {
+aibert.onHostMessage(msg => {
   if (msg.type !== 'event' || msg.name !== 'did-tool-execution') return;
   const { sessionId, eventType, source, payload, truncated } = msg.data;
   // payload 保留源事件的有界结构。按存在的 toolUseId / toolUseIds 关联，不能猜造 id。

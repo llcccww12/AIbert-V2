@@ -983,10 +983,10 @@ describe('production cache and empty payload', () => {
     const first = await readUsageHistory({ days: 30, includeTasks: true });
     expect(first.tasks?.map((task) => task.title)).toEqual(['Old title', 'Doomed']);
     // 重命名 s1、删除 s2:不产生用量,聚合缓存照常复用,但出口的任务元数据必须是当前值。
-    vi.mocked(getUsageTaskMeta).mockResolvedValue([meta('s1', 'New title', 'cindy-make')]);
+    vi.mocked(getUsageTaskMeta).mockResolvedValue([meta('s1', 'New title', 'aibert-make')]);
     const second = await readUsageHistory({ days: 30, includeTasks: true });
     expect(second.tasks?.map((task) => [task.sessionId, task.title])).toEqual([['s1', 'New title']]);
-    expect(second.tasks?.[0].source).toBe('cindy-make');
+    expect(second.tasks?.[0].source).toBe('aibert-make');
     expect(second.taskDaily).toEqual(first.taskDaily);
     expect(getSessionUsageSince).toHaveBeenCalledTimes(1);
   });

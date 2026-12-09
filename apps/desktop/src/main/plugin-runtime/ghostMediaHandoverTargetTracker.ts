@@ -73,7 +73,7 @@ function installGhostMediaHandoverDrag(mime: string, sourceToken: string): void 
       try {
         const parsed = new URL(candidate);
         const parts = parsed.pathname.split('/');
-        return parsed.protocol === 'cindy-ghost:' && parts.length === 3
+        return parsed.protocol === 'aibert-ghost:' && parts.length === 3
           && ['media', 'preview'].includes(parts[1])
           && /^[a-f0-9]{64}[.](png|jpg|jpeg|gif|webp|mp4|webm)$/i.test(parts[2])
           && !parsed.search && !parsed.hash;

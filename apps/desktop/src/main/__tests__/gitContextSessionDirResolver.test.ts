@@ -380,7 +380,7 @@ describe('findLiveLinkedWorktree', () => {
 });
 
 describe('collectTouchedDirs', () => {
-  const client = path.resolve('/work/client/.cindy-worktrees/fix');
+  const client = path.resolve('/work/client/.aibert-worktrees/fix');
   const server = path.resolve('/work/server');
   const piRepo = path.resolve('/work/pi-repo');
   const row = (createdAt: number, toolName: string, input: Record<string, unknown>) => ({

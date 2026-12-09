@@ -47,7 +47,7 @@ export function collectNativeToolMedia(content: unknown): NativeToolMedia[] {
 
 export function isProcessMediaUrl(url: string): boolean {
   return (
-    /^cindy-media:\/\/blobs\/[a-f0-9]{64}\.(?:png|jpg|jpeg|gif|webp|mp4|webm|mov)$/.test(
+    /^aibert-media:\/\/blobs\/[a-f0-9]{64}\.(?:png|jpg|jpeg|gif|webp|mp4|webm|mov)$/.test(
       url,
     ) ||
     /^xdt-(?:image|video):\/\//.test(url) ||

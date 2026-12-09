@@ -12,7 +12,7 @@ let credentialsTransientlyUnavailable = false;
  * the locally persisted gateway credential must both be present.
  */
 export function isModelAccessReady(): boolean {
-  return getAppCapabilities().canUseCindyGateway && Boolean(getProviderSecretStore().get('xd'));
+  return getAppCapabilities().canUseAIbertGateway && Boolean(getProviderSecretStore().get('xd'));
 }
 
 /**

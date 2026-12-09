@@ -220,7 +220,7 @@ export type SocketMode = 'worker' | 'portable' | 'v1' | 'udp-relay' | 'session' 
 interface DeviceConnection {
   getWsUrl(): string;
   getToken(): Promise<string>;
-  authorizationScheme?: 'CindyRelay';
+  authorizationScheme?: 'AIbertRelay';
   open(url: string, headers: Record<string, string>): Promise<AgentNetAppSocket>;
 }
 
@@ -276,7 +276,7 @@ async function startV1Network(directory: string, network: BenchNetwork) {
   });
   const direct = relay.localUrl;
   const admin = async (method: string, pathname: string, body?: unknown) => {
-    const response = await fetch(direct + pathname, { method, headers: { authorization: `CindyRelay ${owner.credential}`,
+    const response = await fetch(direct + pathname, { method, headers: { authorization: `AIbertRelay ${owner.credential}`,
       ...(body === undefined ? {} : { 'content-type': 'application/json' }) }, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!response.ok) throw new Error(`V1_RELAY_ADMIN_FAILED ${method} ${pathname} ${response.status}`);
     return response.json() as Promise<Record<string, any>>;
@@ -302,7 +302,7 @@ async function startV1Network(directory: string, network: BenchNetwork) {
   const connect = (proxyBase: string, credential: string): DeviceConnection => ({
     getWsUrl: () => proxyBase.replace(/^http/, 'ws') + '/api/device-link/ws',
     getToken: async () => credential,
-    authorizationScheme: 'CindyRelay',
+    authorizationScheme: 'AIbertRelay',
     open: async (url, headers) => new WebSocket(url, { headers }) as unknown as AgentNetAppSocket,
   });
   return { host: connect(base.host, owner.credential), controller: connect(base.controller, admitted.credential) };

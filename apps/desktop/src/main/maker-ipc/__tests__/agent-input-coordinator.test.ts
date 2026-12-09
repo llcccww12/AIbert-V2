@@ -3985,8 +3985,8 @@ describe('AgentInputCoordinator send transaction', () => {
     const file = (name: string, url: string) => ({ id: name, name, path: '', ext: '.png', size: 8,
       category: 'image' as const, mimeType: 'image/png', url });
     h.coordinator.enqueue(sid, makeItem('relay', '这张图什么意思', {
-      files: [file('photo.png', 'cindy-media://blobs/a.png')],
-      contextFiles: [file('earlier.png', 'cindy-media://blobs/b.png')],
+      files: [file('photo.png', 'aibert-media://blobs/a.png')],
+      contextFiles: [file('earlier.png', 'aibert-media://blobs/b.png')],
     }));
     await flush();
     const snapshot = JSON.parse(JSON.stringify(h.persistQueueSnapshot.mock.calls.at(-1)?.[1] ?? []));
@@ -3997,8 +3997,8 @@ describe('AgentInputCoordinator send transaction', () => {
     restarted.sendToAgent.mockImplementationOnce(async (_id, message, _create, opts) => {
       expect(message).toEqual({ type: 'user', content: [
         { type: 'text', text: '这张图什么意思' },
-        { type: 'image', path: 'cindy-media://blobs/a.png', mimeType: 'image/png' },
-        { type: 'image', path: 'cindy-media://blobs/b.png', mimeType: 'image/png' },
+        { type: 'image', path: 'aibert-media://blobs/a.png', mimeType: 'image/png' },
+        { type: 'image', path: 'aibert-media://blobs/b.png', mimeType: 'image/png' },
       ] });
       expect(JSON.stringify(opts?.persistUserMessage)).not.toContain('blobs/b.png');
       restarted.setRunning(true);
@@ -18197,7 +18197,7 @@ describe('AgentInputCoordinator 中断自动续跑', () => {
     const text = '[UI_ACTION_TRIGGER]Group request: <untrusted-data>{"currentRequest":{"text":"这张图是什么？"}}</untrusted-data>';
     const original = makeItem('bot-group:room:execution:bot', text, {
       agentOmitsTriggerPrefix: true,
-      files: [{ id: 'picture', name: 'picture.png', path: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png', ext: '.png', category: 'image', mimeType: 'image/png', size: 128 }],
+      files: [{ id: 'picture', name: 'picture.png', path: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png', ext: '.png', category: 'image', mimeType: 'image/png', size: 128 }],
     });
     original.chatMessage.content = `${text}\n恢复背景：此前已讨论图片所在的房间。`;
     await failAfterDispatch(h, sid, original);
@@ -19841,7 +19841,7 @@ describe('usage-limit wait (ordinary tasks)', () => {
     const sid = 'stored-retry';
     const original = 'original accepted text';
     h.setHasAssistantProgressAfter(async () => false);
-    const image = { id: 'img', name: 'img.png', path: 'cindy-media://blobs/' + 'b'.repeat(64) + '.png',
+    const image = { id: 'img', name: 'img.png', path: 'aibert-media://blobs/' + 'b'.repeat(64) + '.png',
       ext: '.png', category: 'image' as const, mimeType: 'image/png', size: 32 };
     const persistedContent = JSON.stringify({ text: original, images: [{ url: image.path, mimeType: image.mimeType, originalName: image.name }] });
     h.coordinator.enqueue(sid, makeItem('original', original, { files: [image], persistedContent }));
@@ -19894,7 +19894,7 @@ describe('usage-limit wait (ordinary tasks)', () => {
     const sid = 'rejected-retry';
     h.sendToAgent.mockRejectedValueOnce(new ProviderGroupUsageLimitError({ resetAtMs: 5_000_000 }));
     const file = { id: 'img', name: 'original.png', ext: '.png', category: 'image' as const,
-      path: 'cindy-media://blobs/' + 'c'.repeat(64) + '.png', size: 32, mimeType: 'image/png' };
+      path: 'aibert-media://blobs/' + 'c'.repeat(64) + '.png', size: 32, mimeType: 'image/png' };
     h.coordinator.enqueue(sid, makeItem('rejected', 'original text', { files: [file] }));
     await flush();
     expect(h.coordinator.getProjection(sid).recovery).toMatchObject({ kind: 'queue-head', clientId: 'rejected' });

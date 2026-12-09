@@ -878,7 +878,7 @@ export function estimateClaudeSubscriptionTurnValue(
 }
 
 export function claudeModelBilling(item: ResolvedModelCost, billing?: UsageBillingSource): UsageBillingSource {
-  const billingSource = item.source === 'gateway' ? 'cindy-ai' : item.source === 'subscription'
+  const billingSource = item.source === 'gateway' ? 'aibert-ai' : item.source === 'subscription'
     ? 'subscription' : billing?.billingSource;
   if (billingSource === 'subscription') {
     const bridge = item.model.startsWith('chatgpt/') ? 'openai' : isExclusiveXaiModelId(item.model) ? 'xai' : undefined;

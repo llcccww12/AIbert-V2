@@ -21,7 +21,7 @@ import {
 } from './ghostContentTree.js';
 import { validateGhostLocaleResourcesInDirectory } from './ghostLocaleFiles.js';
 import {
-  CINDY_OFFICIAL_GHOST_TRUST,
+  AIBERT_OFFICIAL_GHOST_TRUST,
   hasCindyOfficialTrustMetadata,
 } from './GhostManager.js';
 import { withGhostInstallLock } from './ghostInstallLock.js';
@@ -32,7 +32,7 @@ import { withGhostInstallLock } from './ghostInstallLock.js';
  * 模型(2026-07-12 Lizi 定案;2026-07-22 种子源拆分为多仓):
  * - 种子 = 随包分发的意识源码目录(dev 读仓库 resources/builtin-ghosts,
  *   packaged 读 process.resourcesPath/builtin-ghosts),不经 .cindy zip;
- * - **多种子根**:种子源按归属拆成多个 submodule 仓(official = cindy-official-plugin,
+ * - **多种子根**:种子源按归属拆成多个 submodule 仓(official = aibert-official-plugin,
  *   xd = cindy-xd-plugin),每个根自带一份 provisioning.json,配置损坏按根隔离
  *   fail-closed(只跳过该根的种子,不拖累其它根);同 id 撞车取先到的根(warn 留痕);
  * - **半初始化保护**:submodule 未 init 时根目录存在但为空 —— 任一根为空整轮跳过
@@ -122,7 +122,7 @@ export interface ProvisionDeps {
    * 静默返回,部分为空只跳过孤儿回收(半初始化保护,见模块头注释)。
    */
   seedRootDirs: string[];
-  /** 意识仓库根(userData/cindy-brain)。 */
+  /** 意识仓库根(userData/aibert-brain)。 */
   repoRootDir: string;
   /** 当前登录身份(登出传 null;缺省 null)。 */
   identity?: ProvisionIdentity | null;
@@ -137,7 +137,7 @@ export interface ProvisionDeps {
     options: {
       disabled: boolean;
       installedRelId: string;
-      trust?: typeof CINDY_OFFICIAL_GHOST_TRUST;
+      trust?: typeof AIBERT_OFFICIAL_GHOST_TRUST;
     },
   ) => void | Promise<void>;
   /**
@@ -755,7 +755,7 @@ export async function provisionBuiltinGhosts(deps: ProvisionDeps): Promise<Provi
             throw new Error('builtin seed contains a link or non-regular entry');
           }
 
-          const trust = id === 'cindy-github' ? CINDY_OFFICIAL_GHOST_TRUST : undefined;
+          const trust = id === 'aibert-github' ? AIBERT_OFFICIAL_GHOST_TRUST : undefined;
           if (installedExists) {
             const installedFingerprint = await fingerprintDirContent(installedDir);
             const contentMatches =
@@ -1110,7 +1110,7 @@ async function swapInSeed(
   finalDir: string,
   repoRootDir: string,
   id: string,
-  opts: { disabled: boolean; trust?: typeof CINDY_OFFICIAL_GHOST_TRUST },
+  opts: { disabled: boolean; trust?: typeof AIBERT_OFFICIAL_GHOST_TRUST },
 ): Promise<void> {
   const rand = crypto.randomBytes(4).toString('hex');
   const stagingDir = path.join(repoRootDir, `.cindy-provisioning-${id}-${rand}`);

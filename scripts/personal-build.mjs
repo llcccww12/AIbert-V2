@@ -185,7 +185,7 @@ function verifyBrowserNative(dir, manifest) {
   invariant(native.binary === 'native-host/bin', 'Unsupported Cindy Chrome native host layout');
   for (const platform of ['darwin', 'linux', 'win32']) {
     for (const arch of ['arm64', 'x64']) {
-      const filename = 'cindy-browser-native' + (platform === 'win32' ? '.exe' : '');
+      const filename = 'aibert-browser-native' + (platform === 'win32' ? '.exe' : '');
       const file = path.join(dir, native.binary, platform + '-' + arch, filename);
       const stat = fs.lstatSync(file, { throwIfNoEntry: false });
       invariant(stat?.isFile() && stat.size > 0, 'Missing Cindy Chrome native host: ' + file);
@@ -222,7 +222,7 @@ export function localPluginSource(config, id, checkout) {
 
 /** The host verifies the same content-v2 fingerprint using ghostContentTree. */
 export function pluginContentHash(dir) {
-  const h = createHash('sha256').update('cindy-ghost-content-v2\0');
+  const h = createHash('sha256').update('aibert-ghost-content-v2\0');
   for (const [rel, file] of pluginFiles(dir).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) {
     const bytes = Buffer.from(rel), length = Buffer.alloc(8); length.writeBigUInt64BE(BigInt(bytes.length));
     h.update(length).update(bytes).update(createHash('sha256').update(fs.readFileSync(file)).digest());

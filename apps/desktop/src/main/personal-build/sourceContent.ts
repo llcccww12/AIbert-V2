@@ -4,10 +4,10 @@ import path from 'node:path';
 
 /** A private index is used only for content snapshots, never the user's staging area. */
 export type ContentGit = (args: string[], cwd: string, indexFile?: string) => Promise<string>;
-export const PERSONAL_UPSTREAM_REF = 'refs/cindy-make/personal-upstream';
+export const PERSONAL_UPSTREAM_REF = 'refs/aibert-make/personal-upstream';
 export function taskCommitRef(runId: string): string {
   if (!/^[a-zA-Z0-9-]{1,128}$/.test(runId)) throw new Error('Invalid task identity');
-  return `refs/cindy-make/tasks/${runId}/complete-commit`;
+  return `refs/aibert-make/tasks/${runId}/complete-commit`;
 }
 const HASH = /^[0-9a-f]{40,64}$/i;
 export function taskContentRef(
@@ -15,7 +15,7 @@ export function taskContentRef(
   kind: 'base' | 'complete' | 'integrated' | 'initialized',
 ): string {
   if (!/^[a-zA-Z0-9-]{1,128}$/.test(runId)) throw new Error('Invalid task identity');
-  return `refs/cindy-make/tasks/${runId}/${kind}`;
+  return `refs/aibert-make/tasks/${runId}/${kind}`;
 }
 
 export async function contentRef(

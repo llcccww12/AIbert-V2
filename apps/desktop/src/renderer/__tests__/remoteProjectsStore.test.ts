@@ -120,7 +120,7 @@ describe('remoteProjectsStore', () => {
   // references of an unchanged row. A subsequent patch can reuse that projection
   // without serializing it again, including when a hidden row shifts its index.
   it('reuses a previously compared visible row without encoding it on the next patch', () => {
-    const hidden = mk('hidden', { source: 'cindy-make' });
+    const hidden = mk('hidden', { source: 'aibert-make' });
     remoteProjectsStore.setDeviceSessions('host', 'Host', [hidden, mk('stable'), mk('changing')]);
     const stableVisible = remoteProjectsStore.getVisibleMergedRemoteSessions().find(row => row.id === 'stable');
     remoteProjectsStore.setDeviceSessions('host', 'Host', [
@@ -202,8 +202,8 @@ describe('remoteProjectsStore', () => {
   it('hides Make tasks from visible snapshots while preserving raw mirrors and origins', () => {
     remoteProjectsStore.clear();
     remoteProjectsStore.setDeviceSessions('dev-B', 'B', [
-      mk('make', { source: 'cindy-make' }),
-      mk('merge', { source: 'cindy-make-merge' }),
+      mk('make', { source: 'aibert-make' }),
+      mk('merge', { source: 'aibert-make-merge' }),
       mk('ordinary', { source: 'desktop' }),
     ]);
     expect(remoteProjectsStore.getMergedRemoteSessions()).toHaveLength(3);
@@ -212,7 +212,7 @@ describe('remoteProjectsStore', () => {
     expect(visible.map(session => session.id)).toEqual(['ordinary']);
     remoteProjectsStore.applyPatch('dev-B', 'make', { title: 'Hidden update' });
     expect(remoteProjectsStore.getVisibleMergedRemoteSessions()).toBe(visible);
-    remoteProjectsStore.applyPatch('dev-B', 'ordinary', { source: 'cindy-make' });
+    remoteProjectsStore.applyPatch('dev-B', 'ordinary', { source: 'aibert-make' });
     expect(remoteProjectsStore.getVisibleMergedRemoteSessions()).toEqual([]);
     remoteProjectsStore.clear();
     expect(remoteProjectsStore.getVisibleMergedRemoteSessions()).toEqual([]);

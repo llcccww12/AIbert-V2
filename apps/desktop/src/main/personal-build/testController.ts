@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { appendCindyMakeBuildLog } from '../../shared/aibertMakeSession.js';
 import type {
-  CindyMakeCompletionMeta,
-  CindyMakeTestAction,
-  CindyMakeTestStep,
-  CindyMakePersonalBuildState,
+  AIbertMakeCompletionMeta,
+  AIbertMakeTestAction,
+  AIbertMakeTestStep,
+  AIbertMakePersonalBuildState,
 } from '../../shared/aibertMakeSession.js';
 import { parseCindyMakeBuildError } from '../../shared/aibertMakeSession.js';
 import { makeBuildErrorDiagnostic } from './buildDiagnostic.js';
@@ -15,7 +15,7 @@ export interface MakeTestContext extends MakeTestWorkspace {
   title?: string;
   sessionId: string;
   completionId: string;
-  meta: CindyMakeCompletionMeta;
+  meta: AIbertMakeCompletionMeta;
   isCurrent(): boolean;
 }
 
@@ -23,22 +23,22 @@ export interface MakeTestControllerDeps {
   load(sessionId: string, completionId: string): Promise<MakeTestContext>;
   save(
     context: MakeTestContext,
-    patch: Partial<CindyMakeCompletionMeta>,
-  ): Promise<CindyMakeCompletionMeta>;
+    patch: Partial<AIbertMakeCompletionMeta>,
+  ): Promise<AIbertMakeCompletionMeta>;
   launch(
     context: MakeTestContext,
     signal: AbortSignal,
-    publish: (step: CindyMakeTestStep) => void,
+    publish: (step: AIbertMakeTestStep) => void,
   ): Promise<MakeTestProcess>;
   withUse(context: MakeTestContext, run: () => Promise<void>): Promise<void>;
   build?(
     context: MakeTestContext,
     signal: AbortSignal,
-    publish: (state: CindyMakePersonalBuildState) => Promise<void>,
+    publish: (state: AIbertMakePersonalBuildState) => Promise<void>,
   ): Promise<PersonalArtifact>;
   openBuild?(context: MakeTestContext): Promise<void>;
   /** Publish the same build receipt to Settings and the completion card. */
-  onBuildState?(context: MakeTestContext, state: CindyMakePersonalBuildState): void;
+  onBuildState?(context: MakeTestContext, state: AIbertMakePersonalBuildState): void;
   /** Invalidate Settings after the terminal receipt is saved and the build lease is released. */
   onBuildSettled?(context: MakeTestContext): void;
   claimBuild?(context: MakeTestContext): () => void;
@@ -51,7 +51,7 @@ interface TestJob {
   controller: AbortController;
   process?: MakeTestProcess;
   testReady?: boolean;
-  accepted: Promise<CindyMakeCompletionMeta>;
+  accepted: Promise<AIbertMakeCompletionMeta>;
   finished: Promise<void>;
   buildId?: string;
   startedAt?: number;
@@ -85,7 +85,7 @@ export function createMakeTestController(deps: MakeTestControllerDeps) {
     // A timeout only rejects the action; execute retains the workspace lease and
     // temporary files until the real process exit. A later action may retry stopping.
   };
-  const saveBuild = (job: TestJob, state: CindyMakePersonalBuildState) => {
+  const saveBuild = (job: TestJob, state: AIbertMakePersonalBuildState) => {
     const pending = job.persistence.then(async () => {
       if (!job.context.isCurrent()) throw makeTestError('unavailable');
       if (state.stopping && ['ready', 'failed'].includes(job.context.meta.personal?.status ?? ''))
@@ -261,8 +261,8 @@ export function createMakeTestController(deps: MakeTestControllerDeps) {
     async act(
       sessionId: string,
       completionId: string,
-      action: CindyMakeTestAction,
-    ): Promise<CindyMakeCompletionMeta> {
+      action: AIbertMakeTestAction,
+    ): Promise<AIbertMakeCompletionMeta> {
       let context = await deps.load(sessionId, completionId);
       if (!context.isCurrent()) throw makeTestError('unavailable');
       let previous = jobs.get(sessionId);
@@ -279,7 +279,7 @@ export function createMakeTestController(deps: MakeTestControllerDeps) {
       }
       if (action === 'status') {
         if (matching) return previous!.accepted.then(() => previous!.context.meta);
-        const patch: Partial<CindyMakeCompletionMeta> = {};
+        const patch: Partial<AIbertMakeCompletionMeta> = {};
         if (['starting', 'ready'].includes(context.meta.test?.status ?? ''))
           patch.test = { ...context.meta.test, status: 'stopped', error: 'interrupted' };
         if (

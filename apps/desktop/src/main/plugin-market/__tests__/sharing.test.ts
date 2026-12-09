@@ -23,7 +23,7 @@ vi.mock('../../clientEndpointsService.js', () => ({
   getBuildClientEndpoint: mocks.endpoint,
 }));
 vi.mock('../../../shared/brandRegion.js', () => ({
-  get CURRENT_CINDY_REGION() {
+  get CURRENT_AIBERT_REGION() {
     return mocks.region;
   },
 }));

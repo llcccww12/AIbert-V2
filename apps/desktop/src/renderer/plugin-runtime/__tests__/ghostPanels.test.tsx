@@ -113,7 +113,7 @@ describe('syncGhostPanelRegistrations · 停靠面板插件自动成为右侧栏
 });
 
 describe('pickGhostPanelMediaUri · 右键命中参数挑媒体地址', () => {
-  const uri = (p: string) => `cindy-ghost://my-ghost/${p}`;
+  const uri = (p: string) => `aibert-ghost://my-ghost/${p}`;
   it('srcURL 优先(直接右键在 img/video 上);linkURL 兜底(视频缩略命中外层 <a>)', () => {
     expect(
       pickGhostPanelMediaUri(
@@ -131,7 +131,7 @@ describe('pickGhostPanelMediaUri · 右键命中参数挑媒体地址', () => {
     ).toBeNull();
     expect(
       pickGhostPanelMediaUri(
-        { srcURL: 'cindy-ghost://other/media/a.png', linkURL: '' },
+        { srcURL: 'aibert-ghost://other/media/a.png', linkURL: '' },
         'my-ghost',
       ),
     ).toBeNull();

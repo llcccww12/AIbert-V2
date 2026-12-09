@@ -464,7 +464,7 @@ async function ownerFetch(path: string, init: { method: string; body?: unknown }
   const res = await fetch(`${owner.baseUrl}/api/device-link${path}`, {
     method: init.method,
     headers: {
-      authorization: `CindyRelay ${owner.credential}`,
+      authorization: `AIbertRelay ${owner.credential}`,
       ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
     },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -845,7 +845,7 @@ async function leaveMemberRelay(): Promise<void> {
   try {
     const legacy = relay.credential ? fetch(`${relay.baseUrl}/api/device-link/devices/${encodeURIComponent(relay.deviceId)}`, {
       method: 'DELETE',
-      headers: { authorization: `CindyRelay ${relay.credential}` },
+      headers: { authorization: `AIbertRelay ${relay.credential}` },
       signal: AbortSignal.timeout(5_000),
     }) : Promise.resolve();
     const resource = sharedOwner ? '/tenants/' + encodeURIComponent('private:' + relay.relayId) : '/devices/' + encodeURIComponent(relay.deviceId);
@@ -1785,7 +1785,7 @@ async function deploymentStatus(relayId: string): Promise<CommandResult> {
   let status: SelfHostedRelayDeploymentStatus = { online: false };
   try {
     const res = await fetch(`${deployment.baseUrl}/api/device-link/relay/admin/status`, {
-      headers: { authorization: `CindyRelay ${secrets.credential}` },
+      headers: { authorization: `AIbertRelay ${secrets.credential}` },
       signal: AbortSignal.timeout(10_000),
     });
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;

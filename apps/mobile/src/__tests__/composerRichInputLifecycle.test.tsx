@@ -119,7 +119,7 @@ function mount(hidden = false, pasteHandlers: Pick<ComposerRichInputProps, 'onPa
     }) } })),
     ping: vi.fn((id: number) => bridge.onMessage({ nativeEvent: { data: JSON.stringify({ type: 'pong', id }) } })),
   };
-  bridge.inject.mockImplementation((script: string) => runInNewContext(script, { window: { cindyComposer: page } }));
+  bridge.inject.mockImplementation((script: string) => runInNewContext(script, { window: { aibertComposer: page } }));
   root = createRoot(document.createElement('div'));
   let currentPasteHandlers = pasteHandlers;
   const renderDocument = (document: ComposerDocument) => act(() => root!.render(createElement(ComposerRichInput, {

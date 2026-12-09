@@ -28,11 +28,11 @@ const result = await cindy.checks.probe([{providerId, source:"mail", from, to}])
 
 来源处理器：
 ```js
-cindy.onHostMessage(async msg => {
+aibert.onHostMessage(async msg => {
   if (msg.type !== 'change-check') return;
   let state = 'unknown';
   try { state = await checkOwnAccounts(msg.source, msg.from, msg.to); } catch {}
-  cindy.send({type:'change-check-result', requestId:msg.requestId, state});
+  aibert.send({type:'change-check-result', requestId:msg.requestId, state});
 });
 ```
 
@@ -42,7 +42,7 @@ cindy.onHostMessage(async msg => {
 Agent 增量读取。`unknown` 不能推进进度。检查与进度提交之间若配置、账号或来源变化，
 丢弃结果。前置节点总时限仍为 30 秒，提交与回裁决须留余量。
 
-新自动化可在 `cindy.agent.requestSchedule` 追加 `preRunCheck:true`，前提是 `control-points`
+新自动化可在 `aibert.agent.requestSchedule` 追加 `preRunCheck:true`，前提是 `control-points`
 报告该插件 `will-schedule-run.active:true`。宿主只把本插件、`onFailure:'allow'` 预填到
 原生创建表单，用户仍须保存且可关闭。不改模型、执行电脑或既有任务，不按名称认领旧任务。
 已有自动化由用户在原任务的前置检查中选择插件，不另建重复任务。
@@ -95,7 +95,7 @@ const r = await cindy.request({ kind: 'control-points' });
 ### 收到询问、回裁决
 
 ```js
-cindy.onHostMessage(async (msg) => {
+aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'event' || msg.name !== 'will-schedule-run') return;
   // msg.data:见下表;msg.deadline:本次截止时间(ms),外部请求的超时要留出余量。
   let action = 'allow', reason;
@@ -106,7 +106,7 @@ cindy.onHostMessage(async (msg) => {
     // 出错时什么都不回也行:主机按用户在该任务里设置的出错处理执行。
     return;
   }
-  cindy.send({ type: 'event-verdict', hookId: msg.hookId, action, reason });
+  aibert.send({ type: 'event-verdict', hookId: msg.hookId, action, reason });
 });
 ```
 
@@ -147,7 +147,7 @@ cindy.onHostMessage(async (msg) => {
 伙伴的任务一直延续,也不会问。回 `route` 时带上完整组合:
 
 ```js
-cindy.send({
+aibert.send({
   type: 'event-verdict', hookId: msg.hookId, action: 'route', reason: '写代码 92%',
   route: { agentKind: 'cc', model: 'claude-opus-5-5', providerId: 'anthropic', effort: 'high' },
 });
@@ -245,7 +245,7 @@ cindy.send({
 返回示例：
 
 ```js
-cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'context',
+aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'context',
   blocks: [{ id: 'project-notes', text: 'Retrieved project reference material.' }] });
 ```
 
@@ -259,7 +259,7 @@ system prompt，不改变显示／落库的主人原话，也不进入自动审�
 已搜到的记忆。返回：
 
 ```js
-cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'memories',
+aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'memories',
   entries: [{ id: 'preference-1', title: 'Preferred format', type: 'reference',
     content: 'Complete memory content returned inline.' }] });
 ```
@@ -295,10 +295,10 @@ Claude Code、Codex、Pi 都复用同一个检索入口；多插件仅调用任�
 ```js
 if (msg.type === 'event' && msg.name === 'will-tool-call') {
   if (msg.data.engine === 'pi') {
-    cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'tool',
+    aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'tool',
       tool: { input: { ...msg.data.input, /* Pi 原生工具参数 */ } } });
   } else {
-    cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'allow' });
+    aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'allow' });
   }
 }
 ```
@@ -311,7 +311,7 @@ if (msg.type === 'event' && msg.name === 'will-tool-call') {
 
 | 能力 | Claude Code / SDK | Codex 0.167.2 | Pi 1.5.2 |
 | --- | --- | --- | --- |
-| 调用前 | 原生 PreToolUse：deny、ask、additionalContext；不支持改参，不接管 SDK 的钩子执行顺序 | 不接入：见下方原生信任边界 | cindy-bridge 的 tool_call：改参、block；仍走原有权限门 |
+| 调用前 | 原生 PreToolUse：deny、ask、additionalContext；不支持改参，不接管 SDK 的钩子执行顺序 | 不接入：见下方原生信任边界 | aibert-bridge 的 tool_call：改参、block；仍走原有权限门 |
 | 结果后 | PostToolUse 可替换结果、补上下文；PostToolUseFailure 只补上下文／停止，不能替换结果 | 不接入 | tool_result 可返回 `{content?,details?,isError?}`；停止使用原生 `ctx.abort()`，不会撤销工具 |
 | 结果格式 | `tool.result` 为原生 updatedToolOutput | 不接入 | `tool.result` 为原生 tool_result 返回对象 |
 
@@ -329,7 +329,7 @@ MCP 输出按原生语义透传；AIbert 不把字符串自动转成 Bash 结果
 Codex 原生具备 PreToolUse／PostToolUse，且 `hooks/list` 可读取原生信任信息；但本通道不复制其内部
 指纹算法、合成配置路径，也不建立额外线程来生成信任。因此不自动装配 Codex 插件工具钩子；
 不会改用户 config、信任记录或启用全局 trust bypass，不能把原生能力表等同于本通道已支持。
-Review 的 hooks 禁用与共享访客隔离保留。Pi 仅在既有 cindy-bridge 上接线，不装配插件包内的 Pi 原生扩展，
+Review 的 hooks 禁用与共享访客隔离保留。Pi 仅在既有 aibert-bridge 上接线，不装配插件包内的 Pi 原生扩展，
 用户自行安装的原生扩展保持原顺序与能力。
 原生实例启动时只为当时选中的点安装钩子；未选中的点不注册、不序列化、不发 IPC。
 已装的点每次触发都实时读取当前选择与账号；在途选择或账号变化时，旧答复按原生默认处理，不额外拒绝。

@@ -14,7 +14,7 @@ export function resolveGatewayConnection(providerId: string) {
       `当前 ${BRAND_NAME} 版本没有注册媒体连接 ${JSON.stringify(providerId)}`,
     );
   }
-  if (!getAppCapabilities().canUseCindyGateway) {
+  if (!getAppCapabilities().canUseAIbertGateway) {
     throw new GatewayConnectionError('CONNECTION_UNAVAILABLE', `当前账号不能使用 ${BRAND_NAME} AI 网关`);
   }
   const baseUrl = effectiveXdGatewayBaseUrl().trim();

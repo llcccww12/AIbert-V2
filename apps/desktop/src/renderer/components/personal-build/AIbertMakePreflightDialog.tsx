@@ -15,13 +15,13 @@ import {
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import { startMakeDoctor, cancelMakeDoctor } from '@/lib/aibertMakeDoctor';
 import { toast } from '@/lib/toast';
-import type { CindyMakeTaskOptions, MakeDoctorReport } from '../../../shared/aibertMakeDoctor';
+import type { AIbertMakeTaskOptions, MakeDoctorReport } from '../../../shared/aibertMakeDoctor';
 import { Z_INDEX_LAYERS } from '@/styles/generated/token-mappings';
 
-export interface CindyMakePreflightProps {
+export interface AIbertMakePreflightProps {
   request: string;
   sessionId?: string;
-  createOptions?: CindyMakeTaskOptions;
+  createOptions?: AIbertMakeTaskOptions;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -37,7 +37,7 @@ export function AIbertMakePreflightDialog({
   sessionId,
   createOptions,
   onOpenChange,
-}: CindyMakePreflightProps) {
+}: AIbertMakePreflightProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [report, setReport] = useState<MakeDoctorReport>();
@@ -77,7 +77,7 @@ export function AIbertMakePreflightDialog({
           setReport(next);
         },
         undefined,
-        'cindy-make',
+        'aibert-make',
         { request, signal: controller.signal },
       );
     });

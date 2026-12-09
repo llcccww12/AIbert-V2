@@ -12,7 +12,7 @@ const UNSIGNED: GhostTrustInfo = {
   level: 'unverified', publisherSigned: false, publisherVerified: false, reviewed: false,
 };
 const OFFICIAL: GhostTrustInfo = {
-  level: 'cindy-official', publisherSigned: true, publisherVerified: true,
+  level: 'aibert-official', publisherSigned: true, publisherVerified: true,
   reviewed: true, publisherName: 'Cindy Plugin Market',
 };
 const SIGNED: GhostTrustInfo = {

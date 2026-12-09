@@ -517,7 +517,7 @@ it('reads the deployed relay status with the owner credential and rejects anothe
   });
   expect(fetchMock).toHaveBeenCalledWith(
     'https://203.0.113.10/api/device-link/relay/admin/status',
-    expect.objectContaining({ headers: { authorization: 'CindyRelay fake-credential' } }),
+    expect.objectContaining({ headers: { authorization: 'AIbertRelay fake-credential' } }),
   );
   // 只装了 Device Link 的旧中转：能力声明 404，详情里要能看出它不带 Agent-Net。
   features = null;

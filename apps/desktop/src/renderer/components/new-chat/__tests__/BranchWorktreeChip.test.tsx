@@ -1872,7 +1872,7 @@ it('progressively reveals AI workspace cleanup by clutter tier, supports 7-day r
     idleWorktreeCount: 0,
     activeWorktreeCount: 1,
     failedCleanupCount: 0,
-    protectedWorktreePaths: ['/repo/.cindy-worktrees/live'],
+    protectedWorktreePaths: ['/repo/.aibert-worktrees/live'],
     tier: 'healthy',
   });
   const view = render(<BranchWorktreeChip {...props} onOrganizeWorkspace={onOrganizeWorkspace} />);
@@ -1895,7 +1895,7 @@ it('progressively reveals AI workspace cleanup by clutter tier, supports 7-day r
     idleWorktreeCount: 6,
     activeWorktreeCount: 1,
     failedCleanupCount: 1,
-    protectedWorktreePaths: ['/repo/.cindy-worktrees/live'],
+    protectedWorktreePaths: ['/repo/.aibert-worktrees/live'],
     tier: 'urgent',
   });
   view.rerender(<BranchWorktreeChip {...props} baseRepo="/repo-heavy" onOrganizeWorkspace={onOrganizeWorkspace} />);
@@ -1915,7 +1915,7 @@ it('progressively reveals AI workspace cleanup by clutter tier, supports 7-day r
   expect(onOrganizeWorkspace).toHaveBeenCalledWith({
     baseRepo: '/repo-heavy',
     scopes: { merged: true, worktrees: true, unpushed: false },
-    protectedWorktreePaths: ['/repo/.cindy-worktrees/live'],
+    protectedWorktreePaths: ['/repo/.aibert-worktrees/live'],
   });
 });
 

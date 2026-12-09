@@ -30,7 +30,7 @@ export default {
     const bundle = await buildPage(this);
     await page.context().route('http://localhost:49157/**', async route => {
       const url = new URL(route.request().url());
-      const response = pageResponse(`http://cindy-ui.test${url.pathname}${url.search}`, bundle, ctx);
+      const response = pageResponse(`http://aibert-ui.test${url.pathname}${url.search}`, bundle, ctx);
       if (response) await route.fulfill(response); else await route.abort();
     });
     await page.goto('http://localhost:49157/');

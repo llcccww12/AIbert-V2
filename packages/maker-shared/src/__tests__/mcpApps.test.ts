@@ -82,7 +82,7 @@ describe('MCP Apps cross-platform document contract', () => {
   });
   it.each([
     ['http://127.0.0.1:5001/resource.html', 'http://127.0.0.1:5001'],
-    ['cindy-mcp-app://example-view/resource', 'cindy-mcp-app://example-view'],
+    ['aibert-mcp-app://example-view/resource', 'aibert-mcp-app://example-view'],
   ])('binds both RPC directions to the original resource origin: %s', (resourceUrl, origin) => {
     const result = proxy(resourceUrl);
     const message = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'tool' } };
@@ -352,12 +352,12 @@ it.each([
 // SDK reference negotiation is optional. Real cache entry + controlled transport:
 // no new parser/operation in legacy clients, and no tool replay on a cache miss.
 describe('remote SDK cache negotiation', () => {
-  const sdk = { source: 'export const App = 1;', addons: { 'cindy/view-state': { source: 'core', reactSource: 'react' } } };
+  const sdk = { source: 'export const App = 1;', addons: { 'aibert/view-state': { source: 'core', reactSource: 'react' } } };
   const doc = { viewId: 'view', html: '<p>App', csp: '', prefersBorder: true };
   const hash = (text: string) => createHash('sha256').update(text).digest('hex');
   const input = { op: 'open', clientId: 'card', openId: 'attempt', context: { theme: 'dark' } };
   it('includes the optional composer module bytes in the SDK cache identity', () => {
-    const base = { source: 'app', addons: { 'cindy/view-state': { source: 'core', reactSource: 'react' } } } as const;
+    const base = { source: 'app', addons: { 'aibert/view-state': { source: 'core', reactSource: 'react' } } } as const;
     const withComposer = { ...base, addons: { ...base.addons, 'cindy/composer-attachment': { source: 'composer-v1' } } };
     expect(mcpAppSdkCacheText(withComposer)).not.toBe(mcpAppSdkCacheText({
       ...withComposer, addons: { ...withComposer.addons, 'cindy/composer-attachment': { source: 'composer-v2' } },

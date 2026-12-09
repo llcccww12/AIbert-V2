@@ -22,7 +22,7 @@ describe('botGroupWorkDir', () => {
     return createBotGroupWorkDir({
       ownerRoot: () => path.join(root, 'owner'),
       detectRepo: async () => ({ gitInstalled: true, isGitRepo: false }),
-      prepareWorktree: vi.fn(async () => ({ ok: true as const, sessionId: 's-1', workingDir: '/repo/.cindy-worktrees/a', branch: 'cindy/a' })),
+      prepareWorktree: vi.fn(async () => ({ ok: true as const, sessionId: 's-1', workingDir: '/repo/.aibert-worktrees/a', branch: 'cindy/a' })),
       git: async () => {
         throw new Error('not a git repository');
       },
@@ -47,10 +47,10 @@ describe('botGroupWorkDir', () => {
     await mkdir(project);
     expect(await create().prepare({ groupId: 'g1', projectDir: project }))
       .toEqual({ ok: true, workDir: project, branch: null, ownerSessionId: null });
-    const prepareWorktree = vi.fn(async () => ({ ok: true as const, sessionId: 's-1', workingDir: '/repo/.cindy-worktrees/a', branch: 'cindy/a' }));
+    const prepareWorktree = vi.fn(async () => ({ ok: true as const, sessionId: 's-1', workingDir: '/repo/.aibert-worktrees/a', branch: 'cindy/a' }));
     const git = create({ detectRepo: async () => ({ gitInstalled: true, isGitRepo: true }), prepareWorktree });
     expect(await git.prepare({ groupId: 'g1', projectDir: project }))
-      .toEqual({ ok: true, workDir: '/repo/.cindy-worktrees/a', branch: 'cindy/a', ownerSessionId: 's-1' });
+      .toEqual({ ok: true, workDir: '/repo/.aibert-worktrees/a', branch: 'cindy/a', ownerSessionId: 's-1' });
     expect(prepareWorktree).toHaveBeenCalledWith(project);
     expect(await create().prepare({ groupId: 'g1', projectDir: path.join(root, 'missing') }))
       .toMatchObject({ ok: false });

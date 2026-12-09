@@ -58,10 +58,10 @@ beforeEach(() => {
   h.webContentsSend.mockClear();
 });
 
-describe('/cindy-make composer entry', () => {
+describe('/aibert-make composer entry', () => {
   it('stays out of the built-in catalog while Cindy Make is disabled', () => {
     const { registry } = makeHarness();
-    expect(registry.list().some((command) => command.name === 'cindy-make')).toBe(false);
+    expect(registry.list().some((command) => command.name === 'aibert-make')).toBe(false);
     expect(registry.list().some((command) => command.name === 'cindy-maker')).toBe(false);
     expect(registry.list().some((command) => command.name === 'learn')).toBe(true);
   });
@@ -70,8 +70,8 @@ describe('/cindy-make composer entry', () => {
     'rejects unbound IPC without broadcasting or routing (%s)',
     async (deviceId) => {
       const { registry, remoteInvoke } = makeHarness();
-      await expect(registry.execute('cindy-make', { sessionId: 'source', deviceId })).rejects.toThrow(
-        'unknown command "/cindy-make"',
+      await expect(registry.execute('aibert-make', { sessionId: 'source', deviceId })).rejects.toThrow(
+        'unknown command "/aibert-make"',
       );
       expect(h.webContentsSend).not.toHaveBeenCalled();
       expect(remoteInvoke).not.toHaveBeenCalled();

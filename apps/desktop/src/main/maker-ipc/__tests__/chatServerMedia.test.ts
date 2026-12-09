@@ -18,7 +18,7 @@ import type { BotGroupAttachment } from '../../../shared/botGroupChat.js';
 import { startCompanionCloud } from '../../companion-cloud/runtime.js';
 import { createCompanionHomeRegistry } from '../../companion-cloud/homes.js';
 import { fakeApi, memoryState, rejection } from '../../companion-cloud/__tests__/fakes.js';
-const attachment: BotGroupAttachment = { id: 'file', name: 'picture.png', category: 'image', mimeType: 'image/png', size: 3, url: 'cindy-media://test', path: null };
+const attachment: BotGroupAttachment = { id: 'file', name: 'picture.png', category: 'image', mimeType: 'image/png', size: 3, url: 'aibert-media://test', path: null };
 
 type Prepare = { operationId: string; name: string; type: string; size: number };
 // #10544, unit: exercise upload's actual prepare/PUT/seal path. Previous tests never
@@ -455,14 +455,14 @@ describe('chat private media', () => {
   });
   it('rechecks membership before reusing cached media bytes', async () => {
     f.fetch.mockResolvedValue(new Response('png'));
-    f.ingest.mockResolvedValue({ url: 'cindy-media://cached' });
+    f.ingest.mockResolvedValue({ url: 'aibert-media://cached' });
     let allowed = true;
     const api = vi.fn(async () => {
       if (!allowed) throw new Error('CONVERSATION_NOT_FOUND');
       return { name: 'p.png', type: 'image/png', size: 3, url: 'https://download.example.test/signed' };
     }) as unknown as ChatApi;
     const media = createChatMedia(api, () => true, 'https://chat.example.test');
-    expect((await media.download('room', 'media')).url).toBe('cindy-media://cached');
+    expect((await media.download('room', 'media')).url).toBe('aibert-media://cached');
     allowed = false;
     await expect(media.download('room', 'media')).rejects.toThrow('CONVERSATION_NOT_FOUND');
     expect(api).toHaveBeenCalledTimes(2);
@@ -480,9 +480,9 @@ describe('chat private media', () => {
     f.fetch.mockReset()
       .mockRejectedValueOnce(new Error('net::ERR_CONNECTION_RESET'))
       .mockResolvedValueOnce(new Response('png'));
-    f.ingest.mockResolvedValueOnce({ url: 'cindy-media://recovered', mimeType: 'image/png' });
+    f.ingest.mockResolvedValueOnce({ url: 'aibert-media://recovered', mimeType: 'image/png' });
     const result = await createChatMedia(api, () => true, 'https://chat.example.test').download('room', 'flaky');
-    expect(result).toMatchObject({ id: 'flaky', category: 'image', url: 'cindy-media://recovered' });
+    expect(result).toMatchObject({ id: 'flaky', category: 'image', url: 'aibert-media://recovered' });
     expect(f.fetch).toHaveBeenCalledTimes(2);
     expect(api).toHaveBeenCalledTimes(1);
   });
@@ -525,7 +525,7 @@ it('uploads through the project route and checks access before reading its bytes
     download: vi.fn(async () => new Response(new Uint8Array(bytes))),
   };
   const { api, calls } = fakeApi(() => ({ name: attachment.name, type: attachment.mimeType, size: bytes.length }));
-  f.ingest.mockResolvedValue({ mimeType: 'image/png', url: 'cindy-media://project' });
+  f.ingest.mockResolvedValue({ mimeType: 'image/png', url: 'aibert-media://project' });
   const media = createChatMedia(api, () => true, 'https://enterprise.example.test', undefined, { projectTransfer });
   const file = { ...attachment, readBytes: async () => bytes };
   expect(await media.upload('room', 'message', [file], 'actor')).toEqual([
@@ -534,7 +534,7 @@ it('uploads through the project route and checks access before reading its bytes
   expect(projectTransfer.upload).toHaveBeenCalledExactlyOnceWith('room', expect.stringMatching(/^media:[a-f0-9]{64}$/),
     { name: file.name, size: file.size, type: file.mimeType }, bytes, 'actor');
   expect(calls).toEqual([]);
-  expect(await media.download('room', 'project-media')).toMatchObject({ name: file.name, url: 'cindy-media://project' });
+  expect(await media.download('room', 'project-media')).toMatchObject({ name: file.name, url: 'aibert-media://project' });
   expect(projectTransfer.download).toHaveBeenCalledExactlyOnceWith('room', 'project-media');
 
   const denied = createChatMedia(fakeApi(() => { throw rejection(404, 'MEDIA_NOT_FOUND'); }).api,

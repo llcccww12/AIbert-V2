@@ -464,7 +464,7 @@ describe('task host sharedTask lifecycle', () => {
     expect(records.get('sharedTask')?.terminal).toBe(true);
     expect(canRead()).toBe(false);
   });
-  it.each(['cindy-make', 'cindy-make-merge'])('closes an upgraded %s share and removes it from owner and guest directories', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('closes an upgraded %s share and removes it from owner and guest directories', async (source) => {
     records.set('sharedTask', { sharedTaskId: 'sharedTask', sessionId: 'session', terminal: false, snapshot: parseSharedTaskSnapshot(detail()) });
     options.readSession = vi.fn(async id => ({ id, title: 'Task', status: 'active', source }));
     api.close.mockImplementation(async () => { serverDetail = { ...detail(2), status: 'closed', guests: [] }; });
@@ -481,7 +481,7 @@ describe('task host sharedTask lifecycle', () => {
     expect(api.create).not.toHaveBeenCalled();
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('closes an unjournaled legacy %s share without restoring access', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('closes an unjournaled legacy %s share without restoring access', async (source) => {
     options.readSession = vi.fn(async id => ({ id, title: 'Task', status: 'active', source }));
     await host.restore();
     expect(records.get('sharedTask')?.terminal).toBe(true);
@@ -499,7 +499,7 @@ describe('task host sharedTask lifecycle', () => {
     const otherCapture = host.capturePeer(sharedTaskGuestPeer('other-share', 'member-b', 'phone-b'))!;
     api.list.mockResolvedValue([detail(), otherDetail]);
     api.get.mockImplementation(async sharedTaskId => sharedTaskId === 'other-share' ? otherDetail : detail());
-    options.readSession = vi.fn(async id => ({ id, title: 'Task', status: 'active', source: id === 'session' ? 'cindy-make' : 'cc' }));
+    options.readSession = vi.fn(async id => ({ id, title: 'Task', status: 'active', source: id === 'session' ? 'aibert-make' : 'cc' }));
     await host.restore(false);
     expect(hiddenCapture.isCurrent()).toBe(false);
     expect(otherCapture.isCurrent()).toBe(true);
@@ -518,7 +518,7 @@ describe('task host sharedTask lifecycle', () => {
   });
 
   it('does not grant an already-shared hidden task through a direct refresh', async () => {
-    options.readSession = vi.fn(async id => ({ id, title: 'Task', status: 'active', source: 'cindy-make' }));
+    options.readSession = vi.fn(async id => ({ id, title: 'Task', status: 'active', source: 'aibert-make' }));
     await expect(host.refresh('sharedTask')).rejects.toThrow('unavailable');
     expect(records.size).toBe(0);
     expect(canRead()).toBe(false);

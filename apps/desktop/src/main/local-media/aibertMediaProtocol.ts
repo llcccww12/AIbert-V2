@@ -1,7 +1,7 @@
 /**
- * aibertMediaProtocol.ts — `cindy-media://` 媒体总仓统一取件协议。
+ * aibertMediaProtocol.ts — `aibert-media://` 媒体总仓统一取件协议。
  * ---------------------------------------------------------------------------
- * 服务字节仓里的 blob:`cindy-media://blobs/<指纹>.<ext>` → 主窗口 <img>/<video>
+ * 服务字节仓里的 blob:`aibert-media://blobs/<指纹>.<ext>` → 主窗口 <img>/<video>
  * 等按后缀渲染。老协议(xdt-image/-video/-model)永久保留只读服务老地址,
  * 新写入一律出本协议的地址。
  *
@@ -16,7 +16,7 @@
  */
 
 import { protocol, type CustomScheme } from 'electron';
-import { AIBERT_MEDIA_SCHEME, isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
+import { AIBERT_MEDIA_SCHEME } from '@aibert/maker-shared/attachment-preview';
 
 import * as blobStore from './blobStore.desktop';
 import * as ledger from './ledger';
@@ -25,7 +25,7 @@ import { createLogger } from '../logger';
 
 const log = createLogger('cindyMediaProtocol');
 
-const SCHEME = 'cindy-media';
+const SCHEME = 'aibert-media';
 
 /** 特权条目(bootstrap 单点注册;supportFetchAPI 供未来 model-viewer fetch)。 */
 export const cindyMediaSchemePrivilege: CustomScheme = {
@@ -47,9 +47,6 @@ export const aibertMediaSchemePrivilege: CustomScheme = {
 
 export function registerCindyMediaProtocolHandler(): void {
   protocol.handle(SCHEME, serveMedia);
-  protocol.handle(AIBERT_MEDIA_SCHEME, (request) =>
-    isAibertMediaBlobUrl(request.url) ? serveMedia(request) : new Response(null, { status: 403 }),
-  );
 }
 
 async function serveMedia(request: Request): Promise<Response> {
@@ -78,13 +75,13 @@ async function serveMedia(request: Request): Promise<Response> {
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     const msg = (err as Error)?.message ?? '';
-    if (msg.includes('cindy-media:')) {
+    if (msg.includes('aibert-media:')) {
       return new Response(null, { status: 403 });
     }
     if (code === 'ENOENT') {
       return new Response(null, { status: 404 });
     }
-    log.error('[cindy-media] handler error:', err);
+    log.error('[aibert-media] handler error:', err);
     return new Response(null, { status: 500 });
   }
 }

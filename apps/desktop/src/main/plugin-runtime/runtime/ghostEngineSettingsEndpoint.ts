@@ -2,7 +2,7 @@
  * /harnesses/open-settings: a plugin page asks Cindy to show one of the plugin's own task engines in
  * Settings → Model Providers, where the user manages its accounts, usage and models.
  *
- * Same shape as /harnesses: free of Electron, called from the cindy-ghost:// handler. It only navigates:
+ * Same shape as /harnesses: free of Electron, called from the aibert-ghost:// handler. It only navigates:
  * nothing is changed and nothing is read back. A page can name only an engine its own manifest
  * declares, and only right after a click or key press that Cindy itself saw in that page.
  */

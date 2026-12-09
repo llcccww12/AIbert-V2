@@ -884,7 +884,7 @@ describe('virtual workspace', () => {
         method: 'tools/call', params: { name: 'example', arguments: {
           workdir: virtual, dir: virtual, save_dir: virtual,
           extra_dirs: [virtual], writableDirs: [virtual],
-          attachments: [virtual + '/image.png', 'cindy-media://blobs/abc.png', 'xdt-image://task/image.png'],
+          attachments: [virtual + '/image.png', 'aibert-media://blobs/abc.png', 'xdt-image://task/image.png'],
           args: { working_dir: virtual, file_path: virtual + '/file.txt', outPath: virtual + '/out.pdf', htmlPath: virtual + '/in.html', imagePath: virtual + '/image.png' },
           workers: [{ working_dir: virtual }],
           out_file: virtual + '/result.json', absPath: virtual + '/upload.txt',
@@ -895,7 +895,7 @@ describe('virtual workspace', () => {
       expect(received).toEqual({
         workdir: project, dir: project, save_dir: project,
         extra_dirs: [project], writableDirs: [project],
-        attachments: [path.join(project, 'image.png'), 'cindy-media://blobs/abc.png', 'xdt-image://task/image.png'],
+        attachments: [path.join(project, 'image.png'), 'aibert-media://blobs/abc.png', 'xdt-image://task/image.png'],
         args: { working_dir: project, file_path: path.join(project, 'file.txt'), outPath: path.join(project, 'out.pdf'), htmlPath: path.join(project, 'in.html'), imagePath: path.join(project, 'image.png') },
         workers: [{ working_dir: project }],
         out_file: path.join(project, 'result.json'), absPath: path.join(project, 'upload.txt'),

@@ -262,7 +262,7 @@ describe('message write paths avoid large-content readback', () => {
 
   // #6420: native delivery commits refs under its own task guard; the generic async hook must not race it.
   it('defers automatic attachment refs only for the Host writer that owns their guarded commit', async () => {
-    const content = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const content = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     await createMessage('s1', { clientId: 'native-image', role: 'tool_result', content }, {
       beforePublish: async () => {}, deferMediaRefs: true,
     });
@@ -435,9 +435,9 @@ describe('message write paths avoid large-content readback', () => {
       await createMessage('s1', { clientId: 'u2', role: 'tool_result', content: 'summary' });
       h.mediaRefCalls.length = 0;
 
-      await updateMessageContent('s1', 'u2', 'full text with cindy-media url');
+      await updateMessageContent('s1', 'u2', 'full text with aibert-media url');
       expect(h.mediaRefCalls).toEqual([
-        { sessionId: 's1', role: 'tool_result', content: 'full text with cindy-media url' },
+        { sessionId: 's1', role: 'tool_result', content: 'full text with aibert-media url' },
       ]);
     });
 

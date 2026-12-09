@@ -2,17 +2,17 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { aibertMakeState } from '@/lib/aibertMakeState';
 import type { Session } from '@/lib/ccAgent.types';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
-import type { CindyMakeTaskPreparation } from '../../../../shared/aibertMakeDoctor';
+import { AIBERT_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
+import type { AIbertMakeTaskPreparation } from '../../../../shared/aibertMakeDoctor';
 
 const idle = () => undefined;
 
 export function useAIbertMakeActivity(
   session: Session,
-): CindyMakeTaskPreparation['phase'] | 'building' | undefined {
+): AIbertMakeTaskPreparation['phase'] | 'building' | undefined {
   const generation = getDataOwnerGeneration();
   const enabled =
-    session.source === CINDY_MAKE_SESSION_SOURCE &&
+    session.source === AIBERT_MAKE_SESSION_SOURCE &&
     !session.deviceLinkDeviceId &&
     !session.remoteHostId &&
     session.status !== 'archived' &&

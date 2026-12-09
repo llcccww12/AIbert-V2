@@ -479,7 +479,7 @@ export function noteModelAccessAgentBinariesReady(): void {
  * 任一失败都 reject，Renderer 才不会误报“已刷新”。
  */
 export async function refreshXdGatewayModels(): Promise<void> {
-  if (!getAppCapabilities().canUseCindyGateway) {
+  if (!getAppCapabilities().canUseAIbertGateway) {
     throwIpcError('PERMISSION_DENIED', `${BRAND_NAME} AI requires a ${BRAND_NAME} account.`);
   }
   // Capture the call boundary before credential recovery can schedule a request. A flight that
@@ -635,13 +635,13 @@ export function initModelAccess(): void {
   registerByokIpc(ipcMain, byokControl, assertTrustedAppRendererEvent);
 
   const retry = async (): Promise<ModelAccessStatus> => {
-    if (!getAppCapabilities().canUseCindyGateway) {
+    if (!getAppCapabilities().canUseAIbertGateway) {
       throwIpcError('PERMISSION_DENIED', `${BRAND_NAME} AI requires a ${BRAND_NAME} account.`);
     }
     return statusWithAccountTier(await sync.retry());
   };
   const rotate = async (): Promise<ModelAccessStatus> => {
-    if (!getAppCapabilities().canUseCindyGateway) {
+    if (!getAppCapabilities().canUseAIbertGateway) {
       throwIpcError('PERMISSION_DENIED', `${BRAND_NAME} AI requires a ${BRAND_NAME} account.`);
     }
     try {

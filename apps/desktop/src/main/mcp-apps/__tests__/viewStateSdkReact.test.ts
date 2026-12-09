@@ -9,8 +9,8 @@ import { createViewStateHooks } from '@aibert/ext-apps/react';
 const { useViewState } = createViewStateHooks(React);
 const initial = { version: 1, page: 1 };
 function app() {
-  return { transport: {}, getHostCapabilities: () => ({ experimental: { 'cindy/view-state': {} } }),
-    getHostContext: () => ({ 'cindy/view-state': { version: 1, page: 7 } }), request: vi.fn(async (_request: unknown, _schema: unknown) => ({})) };
+  return { transport: {}, getHostCapabilities: () => ({ experimental: { 'aibert/view-state': {} } }),
+    getHostContext: () => ({ 'aibert/view-state': { version: 1, page: 7 } }), request: vi.fn(async (_request: unknown, _schema: unknown) => ({})) };
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 // Review regression / React DOM unit: a suspended transition has rendered B but
@@ -19,7 +19,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 it.each(['resume', 'discard'] as const)('keeps committed editors isolated while a transition suspends (%s)', async outcome => {
   vi.useFakeTimers();
   const a = app(), b = app();
-  b.getHostContext = () => ({ 'cindy/view-state': { version: 1, page: 70 } });
+  b.getHostContext = () => ({ 'aibert/view-state': { version: 1, page: 70 } });
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
   let blocked = true, attempted = false;
@@ -115,7 +115,7 @@ it('flushes synchronous and functional edits in the same batched event without f
     hook.result.current[1](updater);
     await flushViewState(host);
     expect(host.request).toHaveBeenCalledTimes(1);
-    expect(host.request.mock.calls[0][0]).toMatchObject({ method: 'cindy/view-state/set', params: { state: { version: 1, page: 10 } } });
+    expect(host.request.mock.calls[0][0]).toMatchObject({ method: 'aibert/view-state/set', params: { state: { version: 1, page: 10 } } });
   });
   expect(updater).toHaveBeenCalledTimes(2);
   expect(hook.result.current[0].page).toBe(10);
@@ -160,7 +160,7 @@ it.each(['saved', 'in-flight'] as const)('remounts the latest %s draft without c
 it.each(['native', 'legacy', 'unsupported'] as const)('shares live edits and subscriptions across hooks and JS (%s)', async mode => {
   vi.useFakeTimers();
   const host = app();
-  host.getHostContext = () => ({ 'cindy/view-state': { version: 1, page: 7, draft: '' } });
+  host.getHostContext = () => ({ 'aibert/view-state': { version: 1, page: 7, draft: '' } });
   if (mode === 'unsupported') host.getHostCapabilities = () => ({ experimental: {} }) as ReturnType<typeof host.getHostCapabilities>;
   const hooks = createViewStateHooks(mode === 'legacy' ? { ...React, useSyncExternalStore: undefined } : React);
   const defaults = { version: 1, page: 1, draft: '' };
@@ -205,7 +205,7 @@ it.each([false, true].flatMap(legacy =>
 ))('isolates App transitions ($route, legacy=$legacy)', async ({ legacy, route }) => {
   vi.useFakeTimers();
   const a = app(), b = app();
-  b.getHostContext = () => ({ 'cindy/view-state': { version: 1, page: 70 } });
+  b.getHostContext = () => ({ 'aibert/view-state': { version: 1, page: 70 } });
   const hooks = createViewStateHooks(legacy ? { ...React, useSyncExternalStore: undefined } : React);
   let set!: (next: typeof initial | ((previous: typeof initial) => typeof initial)) => void;
   function Editor({ host }: { host: ReturnType<typeof app> | null }) {

@@ -10,7 +10,7 @@ const electronMock = vi.hoisted(() => ({ userData: '', region: 'global' as 'glob
 const dbMock = vi.hoisted(() => ({ current: null as Database.Database | null }));
 
 vi.mock('../../shared/brandRegion.js', () => ({
-  get CURRENT_CINDY_REGION() { return electronMock.region; },
+  get CURRENT_AIBERT_REGION() { return electronMock.region; },
 }));
 
 vi.mock('electron', () => ({

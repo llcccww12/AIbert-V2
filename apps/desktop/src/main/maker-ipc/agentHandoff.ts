@@ -268,7 +268,7 @@ function attachmentRef(value: unknown, kind: 'image' | 'file') {
     const url = ['url', 'mediaId', 'mediaUrl']
       .map(key => item[key])
       .filter((value): value is string => typeof value === 'string'
-        && (value.startsWith('cindy-media://') || value.startsWith('xdt-image://')))
+        && (value.startsWith('aibert-media://') || value.startsWith('xdt-image://')))
       .map(value => clean(value, HANDOFF_ATTACHMENT_URL_CHARS, HANDOFF_ATTACHMENT_LONG_URL))
       .find((v): v is string => Boolean(v));
     return name || url ? { kind, name, url } : null;

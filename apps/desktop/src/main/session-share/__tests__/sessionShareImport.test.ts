@@ -154,7 +154,7 @@ vi.mock('../../modelCacheStore.js', () => ({
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() }),
 }));
-// cindy-media:blobStore 用真实实现(纯函数 + electron 已 mock);ingest/ledger
+// aibert-media:blobStore 用真实实现(纯函数 + electron 已 mock);ingest/ledger
 // 记账依赖 DbClient,这里 mock 成调用记录器,测导入编排语义(指纹前置核对、
 // mismatch 跳过、journal 回滚)而非账本本体(账本有自己的单测)。
 vi.mock('../../local-media/ingest.js', () => ({
@@ -171,7 +171,7 @@ vi.mock('../../local-media/ingest.js', () => ({
       ext,
       mimeType: params.mimeType,
       bytes: params.buffer.byteLength,
-      url: `cindy-media://blobs/${hash}${ext}`,
+      url: `aibert-media://blobs/${hash}${ext}`,
       deduplicated: false,
       refIds: ['ref-1'],
     };
@@ -254,7 +254,7 @@ const IMAGE_URL = `xdt-image://${OLD_SESSION_ID}/img-1.png`;
 
 /** 老包媒体入总仓后消息里的新地址 = 字节指纹(与 ingest mock 同算法)。 */
 function blobUrlOf(bytes: Buffer, ext = '.png'): string {
-  return `cindy-media://blobs/${createHash('sha256').update(bytes).digest('hex')}${ext}`;
+  return `aibert-media://blobs/${createHash('sha256').update(bytes).digest('hex')}${ext}`;
 }
 const IMG1_BYTES = Buffer.from([1, 2, 3]);
 const IMG2_BYTES = Buffer.from([7, 8, 9]);
@@ -271,7 +271,7 @@ interface BundleOverrides {
   imageFilenameOverride?: string;
   /** 额外加一条不同 old host 的图片 URL(fork 祖先链多 host 测试)。 */
   extraImage?: string;
-  /** 加一条 cindy-media blob 条目(媒体总仓);urlHash 可指定 URL 里声称的指纹(不给则用字节真实指纹)。 */
+  /** 加一条 aibert-media blob 条目(媒体总仓);urlHash 可指定 URL 里声称的指纹(不给则用字节真实指纹)。 */
   blob?: { bytes: Buffer; urlHash?: string };
   /** 加一条媒体类 loose 条目(xdt-audio mp3,测试入仓重写)。 */
   looseAudio?: { bytes: Buffer };
@@ -296,7 +296,7 @@ async function buildBundle(overrides: BundleOverrides = {}): Promise<Buffer> {
   const blobHash = overrides.blob
     ? (overrides.blob.urlHash ?? createHash('sha256').update(overrides.blob.bytes).digest('hex'))
     : null;
-  const blobUrl = blobHash ? `cindy-media://blobs/${blobHash}.png` : null;
+  const blobUrl = blobHash ? `aibert-media://blobs/${blobHash}.png` : null;
   const blobText = blobUrl ? ` 总仓图 ${blobUrl}` : '';
   const looseAudioUrl = overrides.looseAudio
     ? `xdt-audio://local/?path=${encodeURIComponent('/old/machine/voice.mp3')}`
@@ -376,7 +376,7 @@ async function buildBundle(overrides: BundleOverrides = {}): Promise<Buffer> {
   if (overrides.blob && blobUrl && blobHash) {
     const zipPath = `media/blobs/4-${blobHash}.png`;
     zip.file(zipPath, overrides.blob.bytes);
-    mediaEntries.push({ url: blobUrl, scheme: 'cindy-media', kind: 'blob', zipPath, filename: `${blobHash}.png` });
+    mediaEntries.push({ url: blobUrl, scheme: 'aibert-media', kind: 'blob', zipPath, filename: `${blobHash}.png` });
   }
   if (overrides.looseAudio && looseAudioUrl) {
     zip.file('media/loose/5-voice.mp3', overrides.looseAudio.bytes);
@@ -815,7 +815,7 @@ describe('sessionShareImport', () => {
 
     // ?path= 重写为仓内绝对路径(blobStore 真实实现按 tmpRoot userData 反推)
     const hash = createHash('sha256').update(mp3).digest('hex');
-    const expectedAbs = path.join(tmpRoot, 'cindy-media', 'blobs', hash.slice(0, 2), `${hash}.mp3`);
+    const expectedAbs = path.join(tmpRoot, 'aibert-media', 'blobs', hash.slice(0, 2), `${hash}.mp3`);
     const txArgs = dbMock.txCalls[0].args as { messages: Array<{ content: string }> };
     const content0 = txArgs.messages[0].content;
     expect(content0).toContain(buildLooseUrl('xdt-audio', expectedAbs));
@@ -839,7 +839,7 @@ describe('sessionShareImport', () => {
     const txArgs = dbMock.txCalls[0].args as { messages: Array<{ content: string }> };
     const content0 = txArgs.messages[0].content;
     expect(content0).toContain(`xdt-image://${result.sessionId}/img-1.png`);
-    expect(content0).not.toContain('cindy-media://');
+    expect(content0).not.toContain('aibert-media://');
     expect(fs.existsSync(path.join(tmpRoot, 'cc-agent', 'images', result.sessionId, 'img-1.png'))).toBe(true);
     expect(fs.existsSync(path.join(sharedMediaRoot, result.sessionId, '2-doc.pdf'))).toBe(true);
   });
@@ -861,7 +861,7 @@ describe('sessionShareImport', () => {
     expect(legacyImageMock.removeSessionCalls).toHaveLength(1);
   });
 
-  it('cindy-media blob 导入:指纹核对通过 → ingest 挂 import 引用,URL 不重写', async () => {
+  it('aibert-media blob 导入:指纹核对通过 → ingest 挂 import 引用,URL 不重写', async () => {
     const bytes = Buffer.from('blob-bytes-main');
     const hash = createHash('sha256').update(bytes).digest('hex');
     const filePath = await writeBundleFile(await buildBundle({ blob: { bytes } }));
@@ -880,11 +880,11 @@ describe('sessionShareImport', () => {
     expect(call!.refs).toEqual([{ refKind: 'import', refId: result.sessionId, originKind: 'user' }]);
     // 内容寻址地址跨机器稳定:content 里 blob URL 原样保留,不进 urlMap 重写
     const txArgs = dbMock.txCalls[0].args as { messages: Array<{ content: string }> };
-    expect(txArgs.messages[0].content).toContain(`cindy-media://blobs/${hash}.png`);
+    expect(txArgs.messages[0].content).toContain(`aibert-media://blobs/${hash}.png`);
     expect(cindyMediaMock.removeSessionRefsCalls).toHaveLength(0);
   });
 
-  it('cindy-media blob 指纹不符(恶意/损坏包):不入库不挂账,导入照常完成', async () => {
+  it('aibert-media blob 指纹不符(恶意/损坏包):不入库不挂账,导入照常完成', async () => {
     const filePath = await writeBundleFile(
       await buildBundle({ blob: { bytes: Buffer.from('evil-bytes'), urlHash: 'f'.repeat(64) } }),
     );
@@ -903,7 +903,7 @@ describe('sessionShareImport', () => {
     ).toBe(false);
   });
 
-  it('cindy-media blob 已入账后导入失败:journal 回滚删除新会话名下引用行', async () => {
+  it('aibert-media blob 已入账后导入失败:journal 回滚删除新会话名下引用行', async () => {
     dbMock.txError = new Error('db down');
     const filePath = await writeBundleFile(await buildBundle({ blob: { bytes: Buffer.from('rollback-bytes') } }));
     const inspect = await inspectShareFile(filePath);

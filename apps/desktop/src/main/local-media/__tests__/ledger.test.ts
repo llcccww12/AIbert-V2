@@ -1,5 +1,5 @@
 /**
- * ledger.test.ts — cindy-media 账本单测。
+ * ledger.test.ts — aibert-media 账本单测。
  * 内存 SQLite + 真实 0070 migration SQL 建表 + 0071 配套脚本加列(与生产
  * schema 同源,不手写建表语句避免漂移),直测注入 db 的纯函数(规则 14)。
  * 覆盖:blob 幂等入账、引用增删、意识归属校验(出生/画廊/越权/未知)、FK 级联、

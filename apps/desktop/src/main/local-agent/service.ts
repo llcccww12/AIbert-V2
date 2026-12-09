@@ -20,7 +20,7 @@ import {
   type LocalAgentDeveloperConnection,
   type LocalAgentInstanceInfo,
 } from '../../shared/localAgent.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { isPersonalBuildRuntime } from '../personal-build/versionRuntimeIdentity.js';
 import { isTrustedAppRendererWindow } from '../security/trustedAppRenderer.js';
 import { localAgentModels } from './catalog.js';
@@ -44,10 +44,10 @@ let currentOwner: string | undefined;
 function instanceInfo(): LocalAgentInstanceInfo {
   return {
     kind:
-      !app.isPackaged || isPersonalBuildRuntime() || CURRENT_CINDY_REGION === 'dev'
+      !app.isPackaged || isPersonalBuildRuntime() || CURRENT_AIBERT_REGION === 'dev'
         ? 'development'
         : 'installed',
-    region: CURRENT_CINDY_REGION,
+    region: CURRENT_AIBERT_REGION,
   };
 }
 

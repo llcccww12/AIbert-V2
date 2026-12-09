@@ -9,7 +9,7 @@
  *    `--append-system-prompt`),不再套一层外部框架、不做二次转义。
  *
  * 这段代码跑在 **pi 子进程**(bun runtime)里,不能 import cindy 任何模块;只依赖 pi 的
- * ExtensionAPI 与 node 内建。约束(与 cindy-bridge 同):模板里**不得出现模板字符串**,
+ * ExtensionAPI 与 node 内建。约束(与 aibert-bridge 同):模板里**不得出现模板字符串**,
  * 否则 `${...}` 会被外层 String.raw 插值 —— 一律用字符串拼接。
  *
  * 安全形态(重要,别当冗余删掉):
@@ -565,7 +565,7 @@ function copyManagedRipgrep(parentHome, childHome) {
 
 function toolsFor(agent, permission) {
   if (agent !== 'worker') return PROFILES[agent].tools;
-  // Ask/Auto are enforced by cindy-bridge inside the child. Its RPC UI request
+  // Ask/Auto are enforced by aibert-bridge inside the child. Its RPC UI request
   // is forwarded through the durable runner to the parent AIbert approval UI.
   return WRITE_TOOLS;
 }

@@ -37,7 +37,7 @@ function facts(partial: Partial<GhostFirstPartyFacts> & Pick<GhostFirstPartyFact
     marketRecord: null,
     currentOrganization: null,
     installOrigin: 'manual',
-    ...(partial.builtin && ['xd-feishu', 'xd-atlassian', 'xd-mivo', 'cindy-web-search', 'cindy-art'].includes(partial.ghostId)
+    ...(partial.builtin && ['xd-feishu', 'xd-atlassian', 'xd-mivo', 'aibert-web-search', 'aibert-art'].includes(partial.ghostId)
       ? {
           trustedSource: {
             kind: 'builtin-official' as const,
@@ -68,7 +68,7 @@ function market(
 describe('resolveGhostFirstPartyPrivilege', () => {
   // Confirmed scope: Broker is an enterprise credential. An official name or
   // verified public/bundled bytes no longer grants it to a local/public package.
-  it.each(['cindy-art', 'xd-feishu', 'helper'])('does not grant Broker to a local copy named %s', ghostId => {
+  it.each(['aibert-art', 'xd-feishu', 'helper'])('does not grant Broker to a local copy named %s', ghostId => {
     expect(authorizeGhostTokenBroker(ghostId, { kind: 'ready', facts: facts({
       ghostId, namespace: 'local', builtin: true, installOrigin: 'agent-forge', currentOrganization: CURRENT_ORG,
       marketRecord: market({ scope: 'public' }),
@@ -117,7 +117,7 @@ describe('resolveGhostFirstPartyPrivilege', () => {
     expect(isTrustedMivoSecretAlias({ ...trusted, marketRecord: market({ scope: 'organization', organizationId: 'org-xd', approvedPackageSha256: null }) }, false)).toBe(false);
   });
   // Scope changed: public/bundled source is not an enterprise credential grant.
-  it.each(['xd-feishu', 'xd-atlassian', 'cindy-art'])('rejects bundled %s without enterprise binding', ghostId => {
+  it.each(['xd-feishu', 'xd-atlassian', 'aibert-art'])('rejects bundled %s without enterprise binding', ghostId => {
     expect(resolveGhostFirstPartyPrivilege(facts({ ghostId, builtin: true }))).toMatchObject({
       brokerEligible: false, hostPrimitiveEligible: false, basis: 'denied-unknown-origin',
     });
@@ -156,7 +156,7 @@ describe('resolveGhostFirstPartyPrivilege', () => {
     expect(
       resolveGhostFirstPartyPrivilege(
         facts({
-          ghostId: 'cindy-art',
+          ghostId: 'aibert-art',
           marketRecord: market({ scope: 'public', organizationId: null, source: 'market' }),
         }),
       ),
@@ -510,18 +510,18 @@ describe('resolveGhostFirstPartyPrivilege', () => {
       true,
     );
     expect(
-      authorizeGhostTokenBroker('cindy-art', {
+      authorizeGhostTokenBroker('aibert-art', {
         kind: 'ready',
         facts: facts({
-          ghostId: 'cindy-art',
+          ghostId: 'aibert-art',
           builtin: false,
           marketRecord: null,
           currentOrganization: null,
         }),
       }),
     ).toBe(false);
-    expect(authorizeGhostTokenBroker('cindy-art', { kind: 'unavailable' })).toBe(false);
-    expect(authorizeGhostHostPrimitive('cindy-art', { kind: 'unavailable' })).toBe(false);
+    expect(authorizeGhostTokenBroker('aibert-art', { kind: 'unavailable' })).toBe(false);
+    expect(authorizeGhostHostPrimitive('aibert-art', { kind: 'unavailable' })).toBe(false);
   });
 
   it('denies legacy-adopted rows for static official and matching organization ids', () => {
@@ -529,7 +529,7 @@ describe('resolveGhostFirstPartyPrivilege', () => {
       expect(
         resolveGhostFirstPartyPrivilege(
           facts({
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             marketRecord: market({ scope, source: 'legacy-adopted' }),
             currentOrganization: CURRENT_ORG,
           }),
@@ -537,7 +537,7 @@ describe('resolveGhostFirstPartyPrivilege', () => {
         scope,
       ).toMatchObject({ brokerEligible: false, hostPrimitiveEligible: false });
     }
-    // ⚠️ 上面那组用的 id 是 `cindy-art`,而当前组织前缀是 `acme`——它其实死在
+    // ⚠️ 上面那组用的 id 是 `aibert-art`,而当前组织前缀是 `acme`——它其实死在
     // 「前缀不匹配」那一步,**根本没走到 source 判断**,所以单靠它会给出假信心
     // (reviewer 指出)。下面这组前缀真的匹配,才是实际验证 organization 分支
     // 必须同时要求 `source === 'market'` 的用例:少了那个检查,`legacy-adopted`
@@ -562,7 +562,7 @@ describe('resolveGhostFirstPartyPrivilege', () => {
     expect(
       resolveGhostFirstPartyPrivilege(
         facts({
-          ghostId: 'cindy-art',
+          ghostId: 'aibert-art',
           builtin: true,
           marketRecord: market({ scope: 'organization', source: 'legacy-adopted' }),
         }),

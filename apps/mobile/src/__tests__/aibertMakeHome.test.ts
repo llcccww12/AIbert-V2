@@ -18,7 +18,7 @@ function session(id: string, patch: Partial<MobileHomeSessionLike> = {}): Mobile
     deviceLinkDeviceId: 'pc',
     deviceLinkDeviceName: 'My PC',
     workingDir: '/data/make/' + id,
-    source: 'cindy-make',
+    source: 'aibert-make',
     ...patch,
   };
 }
@@ -29,7 +29,7 @@ describe('Cindy Make home visibility', () => {
     const home = buildMobileHomePresentation({
       sessions: [
         session('feature'),
-        session('merge', { source: 'cindy-make-merge' }),
+        session('merge', { source: 'aibert-make-merge' }),
         session('ordinary', { source: undefined, workingDir: '/repo/ordinary' }),
       ],
     });
@@ -46,7 +46,7 @@ describe('Cindy Make home visibility', () => {
         return [];
       });
       expect(visibleIds).toEqual(['ordinary']);
-      expect(rows.some((row) => row.kind === 'cindy-make')).toBe(false);
+      expect(rows.some((row) => row.kind === 'aibert-make')).toBe(false);
     }
   });
 
@@ -66,7 +66,7 @@ describe('Cindy Make home visibility', () => {
   it('keeps ordinary priority ordering while Cindy Make tasks are hidden', () => {
     const home = buildMobileHomePresentation({
       sessions: [
-        session('waiting', { source: 'cindy-make-merge' }),
+        session('waiting', { source: 'aibert-make-merge' }),
         session('running', { source: undefined }),
         session('pinned', { source: undefined, pinnedAt: '2026-01-02T00:00:00.000Z' }),
         session('ordinary', { source: undefined, updatedAt: '2026-01-03T00:00:00.000Z' }),
@@ -83,6 +83,6 @@ describe('Cindy Make home visibility', () => {
     });
     expect(sections[0].data.map((row) => row.kind === 'session' ? row.item.session.id : row.kind)).toEqual(['pinned']);
     expect(sections[1].data.map((row) => row.kind === 'session' ? row.item.session.id : row.kind)).toEqual(['running', 'ordinary']);
-    expect(sections.some((section) => section.data.some((row) => row.kind === 'cindy-make'))).toBe(false);
+    expect(sections.some((section) => section.data.some((row) => row.kind === 'aibert-make'))).toBe(false);
   });
 });

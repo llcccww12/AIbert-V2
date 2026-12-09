@@ -1,6 +1,6 @@
 /**
  * xdtRefs.test.ts — IM 正文托管图片引用双协议回归。
- * 钉死:cindy-media://(媒体总仓新地址)与老 xdt-image:// 在收集/占位/分类
+ * 钉死:aibert-media://(媒体总仓新地址)与老 xdt-image:// 在收集/占位/分类
  * 三个纯函数里同等对待——只认老协议会让 IM 卡片露裸 markdown(review P1)。
  */
 
@@ -21,25 +21,25 @@ import {
 } from '../xdtRefs.js';
 
 const LEGACY = 'xdt-image://feishu-media-images/tok.png';
-const BLOB = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+const BLOB = `aibert-media://blobs/${'a'.repeat(64)}.png`;
 
 describe('collectXdtImageUrls(双协议)', () => {
-  it('同时收集老 xdt-image 与新 cindy-media,去重', () => {
+  it('同时收集老 xdt-image 与新 aibert-media,去重', () => {
     const text = `看图 ![a](${LEGACY}) 和 ![b](${BLOB}) 再来一遍 ![c](${BLOB})`;
     expect(collectXdtImageUrls(text)).toEqual([LEGACY, BLOB]);
   });
 });
 
 describe('stripXdtForStreaming(双协议)', () => {
-  it('cindy-media 图片引用同样打占位,不露裸 URL', () => {
+  it('aibert-media 图片引用同样打占位,不露裸 URL', () => {
     const out = stripXdtForStreaming(`前文 ![猫](${BLOB}) 后文`);
-    expect(out).not.toContain('cindy-media://');
+    expect(out).not.toContain('aibert-media://');
     expect(out).toContain('🖼️ 猫');
   });
 });
 
 describe('classifyXdtOnly(双协议)', () => {
-  it('纯 cindy-media 图片正文归类 image-only(流式期出友好占位)', () => {
+  it('纯 aibert-media 图片正文归类 image-only(流式期出友好占位)', () => {
     expect(classifyXdtOnly(`![x](${BLOB})`)).toBe('image-only');
     expect(classifyXdtOnly(`![x](${BLOB}) 还有文字`)).toBe('mixed-or-text');
   });

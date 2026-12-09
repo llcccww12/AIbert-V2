@@ -85,7 +85,7 @@ afterEach(async () => {
 
 describe('shared runtime stable owner recommit', () => {
   it('preserves the raw task source for shared-task restoration without changing the database', async () => {
-    const session = { id: 'session', title: 'Legacy Make', status: 'active', source: 'cindy-make-merge' };
+    const session = { id: 'session', title: 'Legacy Make', status: 'active', source: 'aibert-make-merge' };
     state.db.client.query.mockResolvedValue([session]);
     start();
     await expect(state.hosts[0].options.readSession('session')).resolves.toEqual(session);

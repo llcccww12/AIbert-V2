@@ -64,7 +64,7 @@ export function browserViewportScript(viewport: BrowserViewport): string {
       }
       // Advisory page-local data, not a security boundary. A page may override its own globals.
       try { Object.defineProperty(window, 'cindyViewport', { configurable: true, get: () => value }); } catch {}
-      window.dispatchEvent(new CustomEvent('cindyviewportchange', { detail: value }));
+      window.dispatchEvent(new CustomEvent('aibertviewportchange', { detail: value }));
     };
     // The native view's backing would become the canvas of pages that set no background
     // (white text on white, or black on a dark theme). Like Safari, paint the canvas from the

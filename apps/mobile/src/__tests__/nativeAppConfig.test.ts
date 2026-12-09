@@ -368,7 +368,7 @@ describe('mobile native app config', () => {
     expect(native.updates).toMatchObject({
       url: 'https://updates.example.invalid/root/manifest', checkAutomatically: 'NEVER',
       disableAntiBrickingMeasures: false,
-      requestHeaders: { 'EAS-Client-ID': '00000000-0000-4000-8000-000000000000', 'x-cindy-update-channel': '' },
+      requestHeaders: { 'EAS-Client-ID': '00000000-0000-4000-8000-000000000000', 'x-aibert-update-channel': '' },
     });
     expect(native.plugins).toContainEqual(['./plugins/with-selfhost-ota', { sourceHash: expect.stringMatching(/^[a-f0-9]{64}$/) }]);
     process.env.CINDY_MOBILE_OTA_NATIVE = '0';

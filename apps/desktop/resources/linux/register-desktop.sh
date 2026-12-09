@@ -10,7 +10,7 @@ done
 prefix=$(realpath -e -- "$1")
 user_home=$(realpath -e -- "$HOME")
 [[ $prefix == "$user_home/"* && $prefix != *[$'\n\r\t=%']* ]] || fail 'PREFIX must be inside HOME with no control characters, = or %.'
-marker="$prefix/.cindy-user-install"
+marker="$prefix/.aibert-user-install"
 [[ -d $prefix && -O $prefix && -f $marker && ! -L $marker && -O $marker && -x $prefix/launch ]] || fail 'Not a managed installation.'
 case "$(< "$marker")" in
   cindy-user-install-v1:global|cindy-user-install-v1:cn) ;;

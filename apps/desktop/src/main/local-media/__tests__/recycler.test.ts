@@ -56,7 +56,7 @@ afterAll(() => {
 
 beforeEach(() => {
   db = freshDb();
-  fs.rmSync(path.join(tmpUserData, 'cindy-media'), { recursive: true, force: true });
+  fs.rmSync(path.join(tmpUserData, 'aibert-media'), { recursive: true, force: true });
 });
 
 /** 写一个真实 blob(字节仓 + 账本行),返回指纹等。 */
@@ -90,20 +90,20 @@ async function seedBlob(
 }
 
 function blobPath(hash: string, ext: string): string {
-  return path.join(tmpUserData, 'cindy-media', 'blobs', hash.slice(0, 2), `${hash}${ext}`);
+  return path.join(tmpUserData, 'aibert-media', 'blobs', hash.slice(0, 2), `${hash}${ext}`);
 }
 
 const OLD = 100 * 60 * 60 * 1000; // 100h,超过 72h 缓冲期
 
 describe('extractBlobHashes / collectLiveHashes(活引用取证)', () => {
-  it('从任意文本抽取 cindy-media 指纹,三个来源合并', async () => {
+  it('从任意文本抽取 aibert-media 指纹,三个来源合并', async () => {
     const h1 = 'a'.repeat(64);
     const h2 = 'b'.repeat(64);
     const h3 = 'c'.repeat(64);
     const live = await recycler.collectLiveHashes({
-      draftUrls: [`cindy-media://blobs/${h1}.png`, 'xdt-image://old/ignored.png'],
-      inMemoryQueueTexts: () => [JSON.stringify({ text: `看图 cindy-media://blobs/${h2}.jpg` })],
-      snapshotPayloads: async () => [`[{"images":[{"url":"cindy-media://blobs/${h3}.webp"}]}]`],
+      draftUrls: [`aibert-media://blobs/${h1}.png`, 'xdt-image://old/ignored.png'],
+      inMemoryQueueTexts: () => [JSON.stringify({ text: `看图 aibert-media://blobs/${h2}.jpg` })],
+      snapshotPayloads: async () => [`[{"images":[{"url":"aibert-media://blobs/${h3}.webp"}]}]`],
     });
     expect(live).toEqual(new Set([h1, h2, h3]));
   });

@@ -3,13 +3,13 @@
  * ---------------------------------------------------------------------------
  * 远程会话(device-link 跨设备镜像 / SSH 远端 host)里,消息中的本机媒体 URL
  * (`xdt-image://` / `xdt-video://` / `xdt-file://` / `xdt-audio://`,以及媒体总仓
- * 的 `cindy-media://` blob 地址)指向的是**远端
+ * 的 `aibert-media://` blob 地址)指向的是**远端
  * 机器**的本地文件 / 缓存,控制端本机并没有这些字节 —— 原样渲染必然 404。本模块把
  * 这些 URL 改写成统一的:
  *
- *     cindy-remote-media://m/{b64url(originToken)}/{b64url(原始媒体URL)}
+ *     aibert-remote-media://m/{b64url(originToken)}/{b64url(原始媒体URL)}
  *
- * 控制端 main 注册的 `cindy-remote-media://` handler 解出 (origin, 原始URL),按来源
+ * 控制端 main 注册的 `aibert-remote-media://` handler 解出 (origin, 原始URL),按来源
  * 分流取字节(见 device-link/remoteMediaProtocol.ts):
  *   - device(跨设备):经 OSS 中转向被控端取(media:fetch,接受任意绝对路径);
  *   - ssh(远端 host):经 remote-file-service 分片拉到本地磁盘缓存再服务
@@ -36,7 +36,7 @@
 
 import { isAibertMediaBlobUrl, toCompatibleMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 /** 远程媒体统一 scheme。 */
-export const REMOTE_MEDIA_SCHEME = 'cindy-remote-media';
+export const REMOTE_MEDIA_SCHEME = 'aibert-remote-media';
 /** 固定 host 哨兵(避免把 deviceId 放 host 被小写化)。 */
 export const REMOTE_MEDIA_HOST = 'm';
 
@@ -53,7 +53,7 @@ export type RemoteMediaOrigin =
 /**
  * 需要在远程会话里改写的本机媒体 scheme 前缀(device 来源全量适用;ssh 来源
  * 另有更窄的白名单,见 isSshRewritableMediaUrl)。`xdt-model://`(3D)不在聊天
- * 媒体范围,暂不纳入;未来如需再加。cindy-media:// 是媒体总仓的内容寻址 blob
+ * 媒体范围,暂不纳入;未来如需再加。aibert-media:// 是媒体总仓的内容寻址 blob
  * 地址(迁移后生成图/视频的新形态),字节同样只在被控端本机,必须经中转。
  */
 export const LOCAL_MEDIA_SCHEMES = [
@@ -61,7 +61,7 @@ export const LOCAL_MEDIA_SCHEMES = [
   'xdt-video://',
   'xdt-file://',
   'xdt-audio://',
-  'cindy-media://',
+  'aibert-media://',
 ] as const;
 
 /** ssh 来源可改写的 scheme:只有这两个的 URL 带 `?path=` 绝对路径语义。 */
@@ -186,7 +186,7 @@ export function isRemoteMediaUrl(url: unknown): url is string {
 
 /**
  * 解析远程媒体 URL → { origin, origUrl }。非远程媒体 / 畸形 → null。
- * 控制端 main 的 `cindy-remote-media://` handler 用它把请求路由回正确来源 + 原始媒体引用。
+ * 控制端 main 的 `aibert-remote-media://` handler 用它把请求路由回正确来源 + 原始媒体引用。
  */
 export function parseRemoteMediaUrl(
   url: string,

@@ -13,7 +13,7 @@ import type { GhostInstallConsentRequest } from '../../../shared/ghostInstallCon
 import { findInstalledGhostForDeliveryTarget, findInstalledGhostByInstanceId, installedGhostStoragePart } from '../../../shared/pluginIdentity.js';
 import { obtainGhostInstallConsent } from '../ghostInstallConsent.js';
 import { createDesktopGhostPackageInstaller } from '../ghostPackageInstall.desktop.js';
-import { ghostInstallApprovalToken, ghostRequiresCindyAccount } from '../../../shared/ghost.js';
+import { ghostInstallApprovalToken, ghostRequiresAIbertAccount } from '../../../shared/ghost.js';
 import { createGhostProductionCallbacks } from './ghostProductionCallbacksFixture.js';
 import { GhostManager, type GhostManagerOptions } from '../GhostManager.js';
 import { effectiveInstallOrigin } from '../ghostInstallReceipt.js';
@@ -450,7 +450,7 @@ it.each([{}, ['rerank']])('reloads historical model declarations without revokin
   const directory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-model-consent-')));
   try {
     const raw = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'old-models', name: 'Old', version: '1.0.0', entry: 'main.js',
-      cindy: { image: ['generate'], models } };
+      aibert: { image: ['generate'], models } };
     const file = await writeTestCindyPackage(path.join(directory, 'old.cindy'), raw, { 'main.js': '// ok\n' });
     const options: GhostManagerOptions = { getRootDir: () => path.join(directory, 'plugins'),
       mutateSnapshot: async ({ parentDir, ...request }) => runGhostSnapshotWorkerRequest(request, parentDir) };
@@ -458,10 +458,10 @@ it.each([{}, ['rerank']])('reloads historical model declarations without revokin
     if ('rejection' in installed) throw new Error(installed.rejection.reason);
     const restarted = new GhostManager(options);
     const old = restarted.list()[0]!;
-    expect(old).toMatchObject({ enabled: true, approval: installed.ghost.approval, manifest: { cindy: { image: ['generate'] } } });
+    expect(old).toMatchObject({ enabled: true, approval: installed.ghost.approval, manifest: { aibert: { image: ['generate'] } } });
     expect(ghostCindyModelActionApproved(old, 'rerank')).toBe(false);
     const next = await writeTestCindyPackage(path.join(directory, 'next.cindy'), { ...raw, version: '2.0.0',
-      cindy: { ...raw.cindy, models: ['rerank'] } }, { 'main.js': '// ok\n' });
+      aibert: { ...raw.aibert, models: ['rerank'] } }, { 'main.js': '// ok\n' });
     const updated = await restarted.update(next, { expectedInstalledApproval: ghostInstallApprovalToken(old.approval),
       approvedCindyModelActions: ['rerank'] });
     if ('rejection' in updated) throw new Error(updated.rejection.reason);
@@ -573,7 +573,7 @@ it('accepts ordinary name prefixes while retaining member publisher identity pro
     isReservedConnectionPluginSlug: (id: string) => ['cindy-publisher', 'xd-publisher'].includes(id),
     throwIpcError: (code: string) => { throw new Error(code); },
   });
-  for (const id of ['cindy-art', 'cindy-web-search', 'xd-feishu', 'filo-google', 'helper'])
+  for (const id of ['aibert-art', 'aibert-web-search', 'xd-feishu', 'filo-google', 'helper'])
     expect(() => entry.rejectReservedGhostId(id)).not.toThrow();
   for (const id of ['cindy-publisher', 'xd-publisher'])
     expect(() => entry.rejectReservedGhostId(id)).toThrow('GHOST_ID_RESERVED');
@@ -584,7 +584,7 @@ it('keeps an account-free local copy usable beside a same-ID account-managed mar
   const base = { manifest: { schemaVersion: 3 as const, id: 'helper', name: 'Helper', version: '1.0.0', kind: 'chip' as const, entry: 'main.js' },
     namespaceState: 'confirmed' as const, enabled: true, approval: { state: 'approved' as const, revision: 'receipt' } };
   const local = { ...base, namespace: 'local', instanceKey: '_ns__local__helper', dir: '/plugins/_ns/local/helper' };
-  const root = { ...base, namespace: null, instanceKey: '_root__helper', dir: '/plugins/_ns/_root/helper', manifest: { ...base.manifest, cindy: { image: ['generate'] } } };
+  const root = { ...base, namespace: null, instanceKey: '_root__helper', dir: '/plugins/_ns/_root/helper', manifest: { ...base.manifest, aibert: { image: ['generate'] } } };
   const manager = { list: () => [root, local], findInstalledInstance: (id: string) => [root, local].find(ghost => ghost.instanceKey === id) };
   const create = createGhostProductionCallbacks<{
     findGhostForInstanceId(id: string): InstalledGhost | null;
@@ -592,7 +592,7 @@ it('keeps an account-free local copy usable beside a same-ID account-managed mar
   }>({ functions: ['isGhostAvailableForActiveSession', 'availableGhosts', 'findGhostForInstanceId', 'listAvailableGhostsAsync'] });
   const callbacks = create({ managerSingleton: manager, getGhostManager: () => manager,
     isAppSessionBoundaryPending: () => false, getAppCapabilities: () => ({ canUseCindyAccountServices: false }),
-    findInstalledGhostByInstanceId, ghostRequiresCindyAccount,
+    findInstalledGhostByInstanceId, ghostRequiresAIbertAccount,
     listInstalledGhostsAsync: async () => [root, local],
   });
   expect(callbacks.findGhostForInstanceId(local.instanceKey)).toEqual(local);
@@ -604,13 +604,13 @@ it('keeps an account-free local copy usable beside a same-ID account-managed mar
 
 
 it.each([
-  { instanceKey: 'cindy-web-search', namespace: undefined, namespaceState: 'pending', original: true },
-  { instanceKey: 'cindy-web-search', namespace: null, namespaceState: 'confirmed', original: true },
-  { instanceKey: 'cindy-web-search', namespace: 'acme', namespaceState: 'confirmed', original: true },
+  { instanceKey: 'aibert-web-search', namespace: undefined, namespaceState: 'pending', original: true },
+  { instanceKey: 'aibert-web-search', namespace: null, namespaceState: 'confirmed', original: true },
+  { instanceKey: 'aibert-web-search', namespace: 'acme', namespaceState: 'confirmed', original: true },
   { instanceKey: '_root__aibert-web-search', namespace: null, namespaceState: 'confirmed', original: false },
   { instanceKey: '_ns__local__aibert-web-search', namespace: 'local', namespaceState: 'confirmed', original: false },
 ] as const)('migrates only original bare Web Search: $instanceKey / $namespaceState', async ({ instanceKey, namespace, namespaceState, original }) => {
-  const ghost = { manifest: { id: 'cindy-web-search' }, dir: '/plugins/cindy-web-search',
+  const ghost = { manifest: { id: 'aibert-web-search' }, dir: '/plugins/aibert-web-search',
     instanceKey, namespace, namespaceState, approval: { state: 'approved' } };
   const manager = { list: () => [ghost], findInstalledInstance: () => ghost,
     migrateLegacyApprovalsOnce: async () => ({ retryPending: [] }), hasPendingLegacyApprovalMigration: () => false,
@@ -623,6 +623,6 @@ it.each([
     log: { info() {}, warn() {} },
   });
   expect(await callbacks.reconcileBuiltinGhosts('startup', 'owner')).toBe('completed');
-  if (original) expect(migrate).toHaveBeenCalledWith({ instanceKey, ghostId: 'cindy-web-search', eligible: true });
+  if (original) expect(migrate).toHaveBeenCalledWith({ instanceKey, ghostId: 'aibert-web-search', eligible: true });
   else expect(migrate).not.toHaveBeenCalled();
 });

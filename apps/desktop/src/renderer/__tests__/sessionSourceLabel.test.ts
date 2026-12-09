@@ -75,7 +75,7 @@ describe('buildSessionSourceLabelMap', () => {
   it('labels pinned Cindy Make tasks with their feature name rather than a worktree id', () => {
     const personal = {
       ...s({ id: 'personal', workingDir: '/managed/worktrees/run-id' }),
-      source: 'cindy-make' as const,
+      source: 'aibert-make' as const,
     };
     const map = buildSessionSourceLabelMap([personal], [], 'Dialogue', 'Cindy Make');
     expect(map.get(personal.id)).toBe('Cindy Make');

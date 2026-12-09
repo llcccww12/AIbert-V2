@@ -627,7 +627,7 @@
     "explanation": "按模型和渠道彙總。訂閱價值是估算，不是額外扣費。僅包含已記錄的費用，歷史記錄的明細可能不完整。",
     "source": {
       "subscription": "訂閱帳戶",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API 供應商",
       "unknown": "未記錄渠道"
     }

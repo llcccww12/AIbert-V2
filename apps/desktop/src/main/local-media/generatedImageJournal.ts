@@ -5,7 +5,7 @@ import type { GeneratedImageEventData } from '@aibert/maker-core';
 import { withCrossProcessLock } from '../device-link/crossProcessLock';
 import { readBoundedFileNoFollow } from '../utils/readBoundedFile';
 
-/** Only recovery metadata lives here. Image bytes always live in cindy-media. */
+/** Only recovery metadata lives here. Image bytes always live in aibert-media. */
 export interface GeneratedImageUpstream {
   agentDeviceId: string;
   sessionId: string;

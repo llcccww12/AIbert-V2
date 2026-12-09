@@ -57,7 +57,7 @@ describe('search_chat_history tool', () => {
   // 测试价值：经 MCP registry 调用真实 search_chat_history；命中上下文里只含一种图片地址时也要给提示，
   // 两种地址分开断言，删掉任一种识别都会失败。最小失败输入：上下文只含一个图片地址。tier：unit。
   it.each([
-    ['cindy-media', 'cindy-media://blobs/' + 'b'.repeat(64) + '.jpg'],
+    ['aibert-media', 'aibert-media://blobs/' + 'b'.repeat(64) + '.jpg'],
     ['xdt-image', 'xdt-image://s1/legacy-cache.jpg'],
   ])('adds one image viewing hint when a hit context contains a %s image address', async (_scheme, content) => {
     const { registry } = setup(makeResult({
@@ -290,7 +290,7 @@ describe('search_chat_history cloud companion rooms', () => {
   // 测试价值：经 MCP registry 调用真实 search_chat_history；图片地址只出现在其他电脑伙伴的 cloud_hits 里、
   // 本机没有命中时，也要给 image_view_hint（Codex 审阅指出）。最小失败输入：一条云端伙伴消息只含图片地址。tier：unit。
   it('adds the image viewing hint when only a cloud companion hit has a managed image', async () => {
-    const hits = [{ ...room, text: 'see cindy-media://blobs/' + 'c'.repeat(64) + '.png' }];
+    const hits = [{ ...room, text: 'see aibert-media://blobs/' + 'c'.repeat(64) + '.png' }];
     const { payload } = await call({}, { session: 's1', hits });
     expect(payload.hits).toEqual([]);
     expect(payload.image_view_hint).toContain('resolve_local_path');

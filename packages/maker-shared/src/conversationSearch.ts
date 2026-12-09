@@ -2,7 +2,7 @@ import { matchesPluginSessionSource } from './mcpApps.js';
 import type { TaskTag } from './taskTags.js';
 import { projectDraftSessionTitle } from './sessionTitle.js';
 import { collapseWorktreeDirForGrouping, sessionTaskProjectDirectory } from './worktreePaths.js';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from './aibertMakeFeature.js';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from './aibertMakeFeature.js';
 
 /** Explicit search syntax is carried in query, so every UI uses the same parser. */
 export function parseConversationSearchQuery(query: string) {
@@ -215,7 +215,7 @@ export function emptyConversationSearchResponse(query = ''): ConversationSearchR
 export function remoteConversationSearchRequest(
   request: ConversationSearchRequest,
 ): ConversationSearchRequest {
-  return CINDY_MAKE_ENABLED ? request : { ...request, limit: REMOTE_CONVERSATION_SEARCH_LIMIT };
+  return AIBERT_MAKE_ENABLED ? request : { ...request, limit: REMOTE_CONVERSATION_SEARCH_LIMIT };
 }
 
 export function stampRemoteSearchResponse(
@@ -250,7 +250,7 @@ export function remoteResultsFromFanoutPages(
   const byKey = new Map<string, ConversationSearchResultItem>();
   for (const page of pages) {
     for (const item of page.results) {
-      if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) continue;
+      if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) continue;
       if (!item.session.deviceLinkDeviceId) continue;
       const key = conversationSearchResultKey(item);
       const existing = byKey.get(key);
@@ -270,7 +270,7 @@ export function mergeConversationSearchFanout(
   const byKey = new Map<string, ConversationSearchResultItem>();
   for (const page of pages) {
     for (const item of page.results) {
-      if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) continue;
+      if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) continue;
       const key = conversationSearchResultKey(item);
       const existing = byKey.get(key);
       if (!existing || item.rankScore > existing.rankScore) {
@@ -321,7 +321,7 @@ export function filterResultsByRequestFilters(
   return {
     ...response,
     results: response.results.filter((item) => {
-      if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) return false;
+      if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) return false;
       if (!matchesPluginSessionSource(item.session, filters.pluginSource)) return false;
       if (!matchesWorkingDirSet(sessionTaskProjectDirectory(item.session), allowedDirs)) return false;
       if (!matchesStatus(item.session.status, status)) return false;

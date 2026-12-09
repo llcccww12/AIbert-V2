@@ -5,7 +5,7 @@ import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
 } from '@/contexts/dataOwnerGeneration';
-import type { CindyMakeHistoryState } from '../../../shared/aibertMakeHistory';
+import type { AIbertMakeHistoryState } from '../../../shared/aibertMakeHistory';
 
 /** One confirmation for the exact build, dismissed on owner/build change or unmount. */
 export function useCindyMakeBuildStop(buildId: string | undefined) {
@@ -24,7 +24,7 @@ export function useCindyMakeBuildStop(buildId: string | undefined) {
   }, [buildId, owner.dataOwnerId, owner.generation]);
   const stop = async (
     current: () => boolean,
-    update: (state: CindyMakeHistoryState) => void,
+    update: (state: AIbertMakeHistoryState) => void,
     failed: () => void,
   ) => {
     const signal = lifetime.current?.signal;

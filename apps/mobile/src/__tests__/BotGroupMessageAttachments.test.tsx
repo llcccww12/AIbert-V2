@@ -432,11 +432,11 @@ describe('direct-server group image previews', () => {
 });
 
 describe('rich answer bodies outside LegendList', () => {
-  it('renders Markdown and lit file paths around a cindy-ui block without a list provider', async () => {
+  it('renders Markdown and lit file paths around a aibert-ui block without a list provider', async () => {
     host = document.createElement('div');
     root = createRoot(host);
     const statPath = vi.fn(async () => ({ kind: 'file' as const }));
-    const content = 'See `src/app.ts` first.\n\n```cindy-ui\n'
+    const content = 'See `src/app.ts` first.\n\n```aibert-ui\n'
       + '{"version":1,"seq":1,"op":"create","id":"intro","kind":"markdown","props":{"text":"Rich **intro**"}}\n```';
     await act(async () => root!.render(createElement(ChatFilePathContext.Provider, {
       value: { deviceId: 'device', workdir: '/work', statPath } as any,

@@ -9,8 +9,8 @@ import '@fontsource-variable/jetbrains-mono';
 import '../../src/renderer/styles/cjk-webfont.css';
 import '../../src/renderer/themes/colors';
 import { themeService } from '../../src/renderer/themes/theme-service';
-import { cindyLight } from '../../src/renderer/themes/builtin/cindy-light';
-import { cindyDark } from '../../src/renderer/themes/builtin/cindy-dark';
+import { cindyLight } from '../../src/renderer/themes/builtin/aibert-light';
+import { cindyDark } from '../../src/renderer/themes/builtin/aibert-dark';
 import common from '../../src/renderer/i18n/locales/en/common.json';
 import '../../src/renderer/styles/globals.css';
 

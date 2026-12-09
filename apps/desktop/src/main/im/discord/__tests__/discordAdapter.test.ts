@@ -81,7 +81,7 @@ describe('discord terminal media lease', () => {
       await received;
       const output = buildDiscordAdapterCore(im, CONFIG, desktopDiscordAdapterPorts).output;
       if (output.kind !== 'rich-card' || !output.commitFinal) throw new Error('missing terminal sink');
-      await output.commitFinal({ inputMessageId: '30|8', userId: 'g/10/20/30', text: `${kind === 'text-and-image' ? 'answer\n' : ''}![image](cindy-media://blobs/image.png)`, terminal: 'done', progressMessageId: '30|7', mediaAbsPaths: kind === 'image-only' ? [file, file] : [] });
+      await output.commitFinal({ inputMessageId: '30|8', userId: 'g/10/20/30', text: `${kind === 'text-and-image' ? 'answer\n' : ''}![image](aibert-media://blobs/image.png)`, terminal: 'done', progressMessageId: '30|7', mediaAbsPaths: kind === 'image-only' ? [file, file] : [] });
       expect(post).toHaveBeenCalledTimes(kind === 'text-and-image' ? 1 : 0);
       expect(removeProgress).toHaveBeenCalledExactlyOnceWith('/channels/30/messages/7');
       expect(send).toHaveBeenCalledOnce();

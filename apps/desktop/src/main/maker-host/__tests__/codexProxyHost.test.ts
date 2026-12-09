@@ -81,7 +81,7 @@ vi.mock('../../model-access/gatewayKeyRejection.js', async importOriginal => ({
 }));
 
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: true }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: true }),
 }));
 
 vi.mock('../../logger.js', () => ({

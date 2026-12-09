@@ -109,12 +109,12 @@ describe('Ghost manifest contract', () => {
 
   // Unit: pre-feature stored declarations must not invalidate existing image capabilities.
   it.each([{}, [], ['rerank', 'rerank'], [42]])('ignores malformed historical model APIs %j only when stored', models => {
-    const raw = { ...validManifest, slots: ['tool', 'cindy'], cindy: { image: ['generate'], models } };
+    const raw = { ...validManifest, slots: ['tool', 'aibert'], aibert: { image: ['generate'], models } };
     expect(validateGhostManifest(raw).ok).toBe(false);
-    expect(validateStoredGhostManifest({ ...raw, cindy: { models } }).ok).toBe(true);
+    expect(validateStoredGhostManifest({ ...raw, aibert: { models } }).ok).toBe(true);
     const stored = validateStoredGhostManifest(raw);
-    expect(stored).toMatchObject({ ok: true, manifest: { cindy: { image: ['generate'] } } });
-    if (stored.ok) expect(stored.manifest.cindy?.models).toEqual(models);
+    expect(stored).toMatchObject({ ok: true, manifest: { aibert: { image: ['generate'] } } });
+    if (stored.ok) expect(stored.manifest.aibert?.models).toEqual(models);
   });
   /*
    * 测试价值
@@ -458,7 +458,7 @@ describe('Ghost manifest contract', () => {
   });
 
   it('projects the legacy minimum host version and rejects conflicting keys', () => {
-    const legacy = { ...validManifest, minCindyVersion: '1.2.3' };
+    const legacy = { ...validManifest, minAIbertVersion: '1.2.3' };
     expect(validateGhostManifest(legacy)).toEqual({
       ok: true,
       manifest: { ...validManifest, minHostVersion: '1.2.3' },
@@ -1180,7 +1180,7 @@ describe('Ghost manifest contract', () => {
           },
         },
       ],
-      cindy: { image: ['generate'], video: ['edit'] },
+      aibert: { image: ['generate'], video: ['edit'] },
       subscribe: { topics: ['turn'], hooks: ['will-user-message'] },
       network: {
         hosts: ['api.example.com'],
@@ -2252,17 +2252,17 @@ describe('cindy 详单:media/text/embed/search 类目与 oneshotModel 校验', (
     name: 'Cindy Full',
     version: '1.0.0',
     entry: 'main.js',
-    slots: ['cindy'],
+    slots: ['aibert'],
   };
 
   it('接受 media/text/embed 类目并保留', () => {
     const r = validateGhostManifest({
       ...base,
-      cindy: { media: ['deposit'], text: ['oneshot'], embed: ['text'], models: ['decisions', 'rerank'] },
+      aibert: { media: ['deposit'], text: ['oneshot'], embed: ['text'], models: ['decisions', 'rerank'] },
     });
     expect(r.ok, r.ok ? '' : String(r.reason)).toBe(true);
     if (!r.ok) return;
-    expect(r.manifest.cindy).toEqual({
+    expect(r.manifest.aibert).toEqual({
       media: ['deposit'],
       text: ['oneshot'],
       embed: ['text'],
@@ -2271,25 +2271,25 @@ describe('cindy 详单:media/text/embed/search 类目与 oneshotModel 校验', (
   });
 
   it('保留当前类目尚未实现的动作，不替换或映射到其它类目', () => {
-    expect(validateGhostManifest({ ...base, cindy: { text: ['text'] } })).toMatchObject({ ok: true, manifest: { cindy: { text: ['text'] } } });
-    expect(validateGhostManifest({ ...base, cindy: { embed: ['oneshot'] } })).toMatchObject({ ok: true, manifest: { cindy: { embed: ['oneshot'] } } });
+    expect(validateGhostManifest({ ...base, aibert: { text: ['text'] } })).toMatchObject({ ok: true, manifest: { aibert: { text: ['text'] } } });
+    expect(validateGhostManifest({ ...base, aibert: { embed: ['oneshot'] } })).toMatchObject({ ok: true, manifest: { aibert: { embed: ['oneshot'] } } });
   });
 
   it('接受 search.web 并要求真实工具声明', () => {
     const manifest = {
       ...base,
-      slots: ['cindy', 'tool'],
+      slots: ['aibert', 'tool'],
       tools: [{ name: 'search_web', description: 'Search the public web' }],
-      cindy: { search: ['web'] },
+      aibert: { search: ['web'] },
     };
     const accepted = validateGhostManifest(manifest);
     expect(accepted.ok, accepted.ok ? '' : String(accepted.reason)).toBe(true);
-    if (accepted.ok) expect(accepted.manifest.cindy).toEqual({ search: ['web'] });
+    if (accepted.ok) expect(accepted.manifest.aibert).toEqual({ search: ['web'] });
 
-    expect(validateGhostManifest({ ...base, cindy: { search: ['web'] } }).ok).toBe(false);
-    expect(validateGhostManifest({ ...manifest, cindy: { search: ['deep'] } }).ok).toBe(true);
-    expect(validateGhostManifest({ ...manifest, cindy: { search: [] } }).ok).toBe(false);
-    expect(validateGhostManifest({ ...manifest, cindy: { search: ['web', 'web'] } }).ok).toBe(
+    expect(validateGhostManifest({ ...base, aibert: { search: ['web'] } }).ok).toBe(false);
+    expect(validateGhostManifest({ ...manifest, aibert: { search: ['deep'] } }).ok).toBe(true);
+    expect(validateGhostManifest({ ...manifest, aibert: { search: [] } }).ok).toBe(false);
+    expect(validateGhostManifest({ ...manifest, aibert: { search: ['web', 'web'] } }).ok).toBe(
       false,
     );
   });
@@ -2297,11 +2297,11 @@ describe('cindy 详单:media/text/embed/search 类目与 oneshotModel 校验', (
   it('oneshotModel:合法声明落字段;形态非法 / 缺 text.oneshot 单挂 → 拒', () => {
     const ok = validateGhostManifest({
       ...base,
-      cindy: { text: ['oneshot'], oneshotModel: 'codex/gpt-5.5' },
+      aibert: { text: ['oneshot'], oneshotModel: 'codex/gpt-5.5' },
     });
     expect(ok.ok, ok.ok ? '' : String(ok.reason)).toBe(true);
     if (ok.ok)
-      expect(ok.manifest.cindy).toEqual({
+      expect(ok.manifest.aibert).toEqual({
         text: ['oneshot'],
         oneshotModel: 'codex/gpt-5.5',
       });
@@ -2314,7 +2314,7 @@ describe('cindy 详单:media/text/embed/search 类目与 oneshotModel 校验', (
       { oneshotModel: 'codex/gpt-5.5' },
       { image: ['generate'], oneshotModel: 'gpt-5.5' },
     ]) {
-      const rejected = validateGhostManifest({ ...base, cindy: bad });
+      const rejected = validateGhostManifest({ ...base, aibert: bad });
       expect(rejected.ok, JSON.stringify(bad)).toBe(false);
     }
   });

@@ -4,7 +4,7 @@ type ProtocolHandler = (request: Request) => Promise<Response>;
 
 const handle = vi.fn<(scheme: string, handler: ProtocolHandler) => void>();
 vi.mock('electron', () => ({
-  app: { getPath: vi.fn(() => '/tmp/cindy-media-protocol-test') },
+  app: { getPath: vi.fn(() => '/tmp/aibert-media-protocol-test') },
   protocol: { handle },
 }));
 vi.mock('../logger', () => ({ createLogger: () => ({ error: vi.fn() }) }));

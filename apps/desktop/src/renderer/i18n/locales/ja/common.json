@@ -22456,7 +22456,7 @@
     "advancedSettings": "詳細設定"
   },
   "aibertMakeDoctor": {
-    "description": "AIbert のビルドに必要なローカル環境を確認します。使い方：/cindy-make-doctor",
+    "description": "AIbert のビルドに必要なローカル環境を確認します。使い方：/aibert-make-doctor",
     "title": "AIbert Make · 環境チェック",
     "scope": "このコンピューターのツールを確認",
     "limits": "確認のみを行い、インストールやソースの取得はしません。ビルド時にはソースとプロジェクトの依存関係を別途確認します。",
@@ -22471,8 +22471,8 @@
     "recheck": "再チェック",
     "timeout": "チェックがタイムアウトしました。ツールが起動できることを確認して再試行してください。",
     "commandUnavailable": "コマンド一覧が未準備か、実行中のバージョンがこのコマンドに対応していません。後で再試行するか AIbert を更新してください。",
-    "usage": "環境チェックに引数や添付ファイルは不要です。/cindy-make-doctor だけを送信してください。",
-    "localOnly": "現在はローカル Desktop で /cindy-make-doctor を使用してください。SSH とデバイス接続にはまだ対応していません。",
+    "usage": "環境チェックに引数や添付ファイルは不要です。/aibert-make-doctor だけを送信してください。",
+    "localOnly": "現在はローカル Desktop で /aibert-make-doctor を使用してください。SSH とデバイス接続にはまだ対応していません。",
     "checks": {
       "platform": "システムとアーキテクチャ",
       "git": "Git",
@@ -22530,9 +22530,9 @@
         "incomplete": "準備は完了しておらず、制作もまだ始まっていません。閉じると制作セッションは作成されません。準備済みの環境とソースコードは保持されます。"
       }
     },
-    "description": "ローカルのツールを確認・準備して個人版 AIbert を作成します。使い方: /cindy-make [変更内容]",
-    "localOnly": "/cindy-make は現在、ローカルのデスクトップセッションでのみ使用できます。このデバイスに切り替えてください。",
-    "usage": "/cindy-make または /cindy-make 要望 を使用してください。環境チェックは添付ファイル、参照、コメントにまだ対応していません。入力内容は保持されます。",
+    "description": "ローカルのツールを確認・準備して個人版 AIbert を作成します。使い方: /aibert-make [変更内容]",
+    "localOnly": "/aibert-make は現在、ローカルのデスクトップセッションでのみ使用できます。このデバイスに切り替えてください。",
+    "usage": "/aibert-make または /aibert-make 要望 を使用してください。環境チェックは添付ファイル、参照、コメントにまだ対応していません。入力内容は保持されます。",
     "request": "変更の要望",
     "prepare": {
       "scope": "互換性のあるツールを再利用し、不足するポータブルツールを自動でインストール",
@@ -22758,7 +22758,7 @@
         "different": "ローカル main と SHA が異なり、差分は不明",
         "unknown": "ローカル main との差分は不明"
       },
-      "personal": "cindy-personal"
+      "personal": "aibert-personal"
     },
     "versions": {
       "title": "マイバージョン",
@@ -23499,7 +23499,7 @@
     "exitFullscreen": "全画面表示を終了",
     "pluginTrust": {
       "unverified": "未検証",
-      "cindy-official": "AIbert 公式",
+      "aibert-official": "AIbert 公式",
       "reviewed": "審査済み",
       "verified-publisher": "公開元確認済み"
     },
@@ -24062,7 +24062,7 @@
     "explanation": "モデルと経路別に集計します。サブスクリプションの価値は推定であり、追加請求ではありません。記録済みの費用のみを含み、過去の内訳は不完全な場合があります。",
     "source": {
       "subscription": "サブスクリプション",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API プロバイダー",
       "unknown": "経路未記録"
     }

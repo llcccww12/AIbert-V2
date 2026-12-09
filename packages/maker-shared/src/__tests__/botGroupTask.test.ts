@@ -14,7 +14,7 @@ const zh: BotGroupTaskCardLabels = { task: '任务', untitled: '后台任务',
 describe('group task card (bot-group-chat.md §10)', () => {
   it('builds a card older clients read as one fallback line and new clients read back as the view', () => {
     const card = buildBotGroupTaskCard({ meta, state: 'started', title: 'Launch post' }, en);
-    expect(card).toMatchObject({ type: 'card', namespace: 'cindy.task', schemaRevision: 1, fallback: '[Task] Launch post · In progress' });
+    expect(card).toMatchObject({ type: 'card', namespace: 'aibert.task', schemaRevision: 1, fallback: '[Task] Launch post · In progress' });
     expect(readBotGroupTaskCard(card)).toEqual({ meta, state: 'started', title: 'Launch post' });
     expect(parseBotGroupTaskCardView(card.data)).toEqual({ meta, state: 'started', title: 'Launch post' });
   });

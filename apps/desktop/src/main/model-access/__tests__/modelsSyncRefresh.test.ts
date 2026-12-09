@@ -274,7 +274,7 @@ describe('waitForModelsSyncRefresh', () => {
         baseUrl: 'https://model-access.example.com',
         timeoutMs: 20_000,
         cache: 'no-store',
-        headers: { 'X-Cindy-Model-Capabilities': 'audio_speech,display_pricing,evaluation,realtime,rerank' },
+        headers: { 'X-AIbert-Model-Capabilities': 'audio_speech,display_pricing,evaluation,realtime,rerank' },
       },
     });
     expect(Number.isFinite(XD_MODELS_SYNC_TIMEOUT_MS)).toBe(true);
@@ -283,7 +283,7 @@ describe('waitForModelsSyncRefresh', () => {
 
   it('negotiates silent switching through the existing capability header when both rollout engines can run', () => {
     const request = buildModelsSyncRequest('https://model-access.example.com', true);
-    expect(request.options.headers['X-Cindy-Model-Capabilities'].split(',')).toContain('silent_switch');
+    expect(request.options.headers['X-AIbert-Model-Capabilities'].split(',')).toContain('silent_switch');
     expect(request.path).toBe('/api/model-access/models?schemaVersion=5');
   });
 

@@ -63,7 +63,7 @@ it.each([
 it.each([
   ['D:/Projects/hf-parent', 'd:/projects/hf-parent'],
   ['//Server/Share/hf-parent', '//server/share/hf-parent'],
-  ['D:/Projects/hf-parent/.cindy-worktrees/task', 'd:/projects/hf-parent/.cindy-worktrees/task'],
+  ['D:/Projects/hf-parent/.aibert-worktrees/task', 'd:/projects/hf-parent/.aibert-worktrees/task'],
 ])('keeps project roots and detail hashes stable when alias activity changes: %s', (firstRoot, secondRoot) => {
   Object.defineProperty(window, 'electronAPI', { configurable: true, value: { platform: 'win32' } });
   mocks.loading = false;
@@ -99,7 +99,7 @@ it.each([
 ])('keeps explicit projectDir root and hash stable when alias activity changes: %s', (firstProject, secondProject) => {
   Object.defineProperty(window, 'electronAPI', { configurable: true, value: { platform: 'win32' } });
   mocks.loading = false;
-  const cwd = 'D:/Shared/.cindy-worktrees/task';
+  const cwd = 'D:/Shared/.aibert-worktrees/task';
   mocks.sessions = [firstProject, secondProject].map((projectDir, index) => ({
     id: `explicit-${index}`, workingDir: cwd, projectDir, workspaceKind: 'project', status: 'active',
     createdAt: '2026-09-08T00:00:00Z',
@@ -295,7 +295,7 @@ it('keeps pinned and newly created local project directories in the scan catalog
   mocks.sessions = [
     session('pinned', '/repo/pinned', { pinnedAt: '2026-09-08T01:00:00Z' }),
     session('created', '/repo/created', { userSendAt: null }),
-    session('worktree', '/repo/base/.cindy-worktrees/task'),
+    session('worktree', '/repo/base/.aibert-worktrees/task'),
     session('legacy-worktree', '/repo/base/.xdt-worktrees/legacy'),
     session('user-worktree', '/repo/base/.worktrees/custom'),
     session('ssh', '/remote', { remoteHostId: 'ssh-host', pinnedAt: '2026-09-08T01:00:00Z' }),
@@ -310,7 +310,7 @@ it('keeps pinned and newly created local project directories in the scan catalog
     expect.objectContaining({ projectRoot: '/repo/pinned', hash: projectHash('/repo/pinned') }),
     expect.objectContaining({ projectRoot: '/repo/created', hash: projectHash('/repo/created') }),
     expect.objectContaining({ projectRoot: '/repo/base', hash: projectHash('/repo/base') }),
-    expect.objectContaining({ projectRoot: '/repo/base/.cindy-worktrees/task', hash: projectHash('/repo/base/.cindy-worktrees/task') }),
+    expect.objectContaining({ projectRoot: '/repo/base/.aibert-worktrees/task', hash: projectHash('/repo/base/.aibert-worktrees/task') }),
     expect.objectContaining({ projectRoot: '/repo/base/.xdt-worktrees/legacy', hash: projectHash('/repo/base/.xdt-worktrees/legacy') }),
     expect.objectContaining({ projectRoot: '/repo/base/.worktrees/custom', hash: projectHash('/repo/base/.worktrees/custom') }),
   ]));

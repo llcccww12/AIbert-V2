@@ -40,7 +40,7 @@ import {
   withDefaultOverride,
   type DefaultOverrideReset,
 } from './DefaultOverrideControls';
-import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion';
 import { LEGAL_LINKS } from '../../../shared/legalLinks';
 
 type UpdatableAgentKind = 'claude-code' | 'codex';
@@ -379,7 +379,7 @@ export function AboutSection() {
     <AboutSectionView
       card={
         <>
-        {CURRENT_CINDY_REGION === 'cn' && (
+        {CURRENT_AIBERT_REGION === 'cn' && (
           <InfoRow
             label={t(aboutSettings.appVersionLabel.titleKey)}
             value={window.electronAPI.appDisplayVersion}

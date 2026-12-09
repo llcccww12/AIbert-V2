@@ -1131,7 +1131,7 @@ describe('removeWorktreeForSession', () => {
 
       const cancelPromise = manager.cancelPrecreatedWorktree(
         'wrong-path-session',
-        { path: path.join(base, '.cindy-worktrees', 'completely-different') },
+        { path: path.join(base, '.aibert-worktrees', 'completely-different') },
         { canRemove: async () => true },
       );
 
@@ -1247,7 +1247,7 @@ describe('removeWorktreeForSession', () => {
     const tmpRoot = fsSync.mkdtempSync(path.join(os.tmpdir(), 'xdt-wt-incomplete-'));
     try {
       const base = path.join(tmpRoot, 'repo');
-      const worktreePath = path.join(base, '.cindy-worktrees', 's1');
+      const worktreePath = path.join(base, '.aibert-worktrees', 's1');
       fsSync.mkdirSync(worktreePath, { recursive: true });
       const meta: WorktreeMeta = {
         ...makeMeta('s1'),

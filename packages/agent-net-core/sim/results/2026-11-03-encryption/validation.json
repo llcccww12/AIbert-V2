@@ -20,7 +20,7 @@
   {
     "step": "secure-cost",
     "command": [
-      "<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/target/release/examples/secure_cost",
+      "<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/target/release/examples/secure_cost",
       "8",
       "2"
     ],
@@ -116,7 +116,7 @@
   {
     "step": "simulation-auto",
     "command": [
-      "<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/target/release/compare"
+      "<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/target/release/compare"
     ],
     "env": {
       "AGENT_NET_KCP": "none",
@@ -130,7 +130,7 @@
   {
     "step": "simulation-lean",
     "command": [
-      "<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/target/release/compare"
+      "<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/target/release/compare"
     ],
     "env": {
       "AGENT_NET_KCP": "none",
@@ -144,7 +144,7 @@
   {
     "step": "simulation-fast",
     "command": [
-      "<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/target/release/compare"
+      "<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/target/release/compare"
     ],
     "env": {
       "AGENT_NET_KCP": "none",

@@ -551,7 +551,7 @@ export function gatewayDefaultRouteDecision(
   agent: AgentKind,
   gatewayKey: string | null,
 ): RoutingDecision | null {
-  if (!getAppCapabilities().canUseCindyGateway) return null;
+  if (!getAppCapabilities().canUseAIbertGateway) return null;
   const xd = getActiveCatalog().providers.find((p) => p.id === 'xd');
   const routing = xd?.routing[agent];
   if (!routing) return null;
@@ -663,7 +663,7 @@ export function providerRoutingServesWireModel(
   agent: AgentKind,
   wireModel: string | undefined,
 ): boolean {
-  if (providerId === 'xd' && !getAppCapabilities().canUseCindyGateway) return false;
+  if (providerId === 'xd' && !getAppCapabilities().canUseAIbertGateway) return false;
   const provider = getActiveCatalog().providers.find((p) => p.id === providerId);
   const routing = provider ? providerRoutingForModel(provider, agent, wireModel) : null;
   if (!routing) return false;
@@ -708,7 +708,7 @@ export function getProviderRoutingDescriptor(
 ): RoutingDescriptor | null {
   const id = providerId?.trim();
   if (!id || isProviderRouteMutationInProgress(id)) return null;
-  if (id === 'xd' && !getAppCapabilities().canUseCindyGateway) return null;
+  if (id === 'xd' && !getAppCapabilities().canUseAIbertGateway) return null;
   const provider = getActiveCatalog().providers.find((candidate) => candidate.id === id);
   const routing = provider ? providerRoutingForModel(provider, agent, wireModel) : null;
   if (!routing || !routingServesWireModel(routing, wireModel)) return null;
@@ -920,7 +920,7 @@ export async function resolveProviderRouteDecision(
   const id = providerId?.trim() || null;
   if (!id) return null;
   if (isProviderRouteMutationInProgress(id)) return null;
-  if (id === 'xd' && !getAppCapabilities().canUseCindyGateway) return null;
+  if (id === 'xd' && !getAppCapabilities().canUseAIbertGateway) return null;
   const provider = getActiveCatalog().providers.find((p) => p.id === id);
   const routing = provider ? (sessionId ? sessionProviderRoutingForModel(sessionId, provider, agent, wireModel) : providerRoutingForModel(provider, agent, wireModel)) : null;
   if (!provider || !routing || !routingServesWireModel(routing, wireModel)) return null;
@@ -1016,7 +1016,7 @@ export function resolveSessionRouteDecision(
   if (isProviderRouteMutationInProgress(providerId)) {
     return updatingProviderRouteDecision(providerId);
   }
-  if (providerId === 'xd' && !getAppCapabilities().canUseCindyGateway) return null;
+  if (providerId === 'xd' && !getAppCapabilities().canUseAIbertGateway) return null;
   const provider = getActiveCatalog().providers.find((p) => p.id === providerId);
   const routing = provider ? sessionProviderRoutingForModel(sessionId, provider, agent, wireModel) : null;
   if (!routing) return null;
@@ -1055,7 +1055,7 @@ function providersForModel(modelId: string, agent: AgentKind) {
   return getActiveCatalog().providers.filter(
     (provider) =>
       !isProviderRouteMutationInProgress(provider.id) &&
-      (provider.id !== 'xd' || getAppCapabilities().canUseCindyGateway) &&
+      (provider.id !== 'xd' || getAppCapabilities().canUseAIbertGateway) &&
       provider.agents.includes(agent) &&
       Boolean(provider.routing[agent] && !provider.routing[agent]?.disabled) &&
       (provider.models[agent] ?? []).some((model) => model.id === modelId),

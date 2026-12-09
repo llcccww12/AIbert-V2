@@ -20,7 +20,7 @@ import type { ProviderPreset, ProviderView } from '@aibert/model-providers';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProviders } from '@/hooks/useProviders';
 import { subscribeProvidersSnapshot } from '@/lib/providersSnapshotStore';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion';
 import type { LocalCliDetection } from '../../shared/localCliDetect';
 import {
   dismissProviderOnboarding,
@@ -170,7 +170,7 @@ export function useProviderOnboarding(
   }, [detections, providers]);
 
   const presets = useMemo(
-    () => (rawPresets ? sortPresetsForRegion(rawPresets, CURRENT_CINDY_REGION) : []),
+    () => (rawPresets ? sortPresetsForRegion(rawPresets, CURRENT_AIBERT_REGION) : []),
     [rawPresets],
   );
 
@@ -188,7 +188,7 @@ export function useProviderOnboarding(
       kind: 'preset',
       preset,
     }));
-    if (CURRENT_CINDY_REGION === 'cn') {
+    if (CURRENT_AIBERT_REGION === 'cn') {
       // presets 未落定(本地 IPC,毫秒级)前主列留空,避免先闪 OAuth 再换预设。
       if (rawPresets == null) return { primaryRows: [], moreRows: [] };
       const cnPresets = presetRows.filter(

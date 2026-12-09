@@ -14,7 +14,7 @@ beforeEach(() => {
   bytes.mockImplementation(async range => Buffer.alloc(range.end - range.start + 1, range.start % 251));
 });
 const open = (current = () => true, signal?: AbortSignal) =>
-  openRemotePeerMediaStream('device', 'cindy-media://video', vi.fn(), metadata, current, signal);
+  openRemotePeerMediaStream('device', 'aibert-media://video', vi.fn(), metadata, current, signal);
 it('serves a tail seek without fetching the intervening video or re-reading the first chunk', async () => {
   const stream = (await open())!;
   expect(peer).toHaveBeenCalledTimes(1);

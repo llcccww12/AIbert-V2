@@ -13,7 +13,7 @@ describe('create_task_worktree MCP', () => {
     let context: Partial<LiziMcpSessionContext> = { sessionId: 'caller' };
     const createTaskWorktree = vi.fn(async () => ({
       ok: true as const,
-      worktreePath: '/repo/.cindy-worktrees/brave-ada',
+      worktreePath: '/repo/.aibert-worktrees/brave-ada',
       branch: 'cindy/brave-ada',
       baseRepo: '/repo',
       sourceBranch: 'refs/remotes/origin/main',
@@ -38,7 +38,7 @@ describe('create_task_worktree MCP', () => {
 
       expect(await call({ repo_dir: '/repo' })).toMatchObject({
         ok: true,
-        worktree_path: '/repo/.cindy-worktrees/brave-ada',
+        worktree_path: '/repo/.aibert-worktrees/brave-ada',
         branch: 'cindy/brave-ada',
         source_branch: 'refs/remotes/origin/main',
         created: true,
@@ -48,7 +48,7 @@ describe('create_task_worktree MCP', () => {
       // A base that could not be refreshed must say so instead of passing as the latest code.
       createTaskWorktree.mockResolvedValueOnce({
         ok: true,
-        worktreePath: '/repo/.cindy-worktrees/brave-ada',
+        worktreePath: '/repo/.aibert-worktrees/brave-ada',
         branch: 'cindy/brave-ada',
         baseRepo: '/repo',
         sourceBranch: 'refs/remotes/origin/main',

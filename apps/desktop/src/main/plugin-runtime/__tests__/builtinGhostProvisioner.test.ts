@@ -16,7 +16,7 @@ import {
 } from '../builtinGhostProvisioner.js';
 import { isGhostInstallLockHeld } from '../ghostInstallLock.js';
 import { builtinSeedStoreInstall, isRetainedSeedMarketTarget } from '../builtinSeedStoreInstall.js';
-import { GhostManager, CINDY_OFFICIAL_GHOST_TRUST } from '../GhostManager.js';
+import { GhostManager, AIBERT_OFFICIAL_GHOST_TRUST } from '../GhostManager.js';
 import { createGhostInstallReceipt, GhostInstallReceiptStore } from '../ghostInstallReceipt.js';
 import { classifyNamespaceMigration, readNamespaceMigrationMarketRecord } from '../pluginNamespaceMigration.js';
 import { PluginMarketLedger } from '../../plugin-market/ledger.js';
@@ -117,7 +117,7 @@ describe('builtin provisioning physical market identity', () => {
     const validated = validateGhostManifest(JSON.parse(manifestBytes.toString('utf8')));
     if (!validated.ok) throw new Error(validated.reason);
     const receipt = createGhostInstallReceipt({ manifest: validated.manifest, localeResources: {},
-      enabled: false, trust: CINDY_OFFICIAL_GHOST_TRUST, skillContentSha256: {},
+      enabled: false, trust: AIBERT_OFFICIAL_GHOST_TRUST, skillContentSha256: {},
       packageSha256: 'b'.repeat(64), namespace });
     const receipts = new GhostInstallReceiptStore(() => stateRoot);
     await receipts.write(receipt, { relId });
@@ -224,7 +224,7 @@ describe('builtin provisioning physical market identity', () => {
     const rootManifest = validateGhostManifest(JSON.parse(fs.readFileSync(path.join(rootDir, 'ghost.json'), 'utf8')));
     if (!rootManifest.ok) throw new Error(rootManifest.reason);
     await fixture.receipts.write(createGhostInstallReceipt({ manifest: rootManifest.manifest,
-      localeResources: {}, enabled: true, trust: CINDY_OFFICIAL_GHOST_TRUST, skillContentSha256: {},
+      localeResources: {}, enabled: true, trust: AIBERT_OFFICIAL_GHOST_TRUST, skillContentSha256: {},
       namespace: null, packageSha256: (await fingerprintDirContent(rootDir)).hash }), { relId: rootRelId });
     fixture.manager.list();
     const orgBefore = fixture.receipts.read(fixture.relId);
@@ -1015,18 +1015,18 @@ describe('builtinGhostProvisioner locale validation', () => {
     );
   });
 
-  it('cindy-github 内置种子首装和旧安装回填都写入官方 Host trust', async () => {
+  it('aibert-github 内置种子首装和旧安装回填都写入官方 Host trust', async () => {
     const root = await makeTempDir();
     const seedRoot = path.join(root, 'seeds');
     const repoRoot = path.join(root, 'installed');
-    const seedDir = path.join(seedRoot, 'cindy-github');
+    const seedDir = path.join(seedRoot, 'aibert-github');
     await fs.promises.mkdir(seedDir, { recursive: true });
     await fs.promises.writeFile(path.join(seedDir, 'main.js'), '// github');
     await fs.promises.writeFile(
       path.join(seedDir, 'ghost.json'),
       JSON.stringify({
         schemaVersion: 2,
-        id: 'cindy-github',
+        id: 'aibert-github',
         name: 'Cindy GitHub',
         version: '1.0.0',
         entry: 'main.js',
@@ -1036,32 +1036,32 @@ describe('builtinGhostProvisioner locale validation', () => {
     );
 
     await provisionBuiltinGhosts({ seedRootDirs: [seedRoot], repoRootDir: repoRoot });
-    const trustPath = path.join(repoRoot, 'cindy-github', '.cindy-trust.json');
+    const trustPath = path.join(repoRoot, 'aibert-github', '.cindy-trust.json');
     expect(JSON.parse(await fs.promises.readFile(trustPath, 'utf8'))).toMatchObject({
-      level: 'cindy-official',
-      publisherName: 'Cindy Plugin Market',
+      level: 'aibert-official',
+      publisherName: 'AIbert Plugin Market',
     });
 
-    await fs.promises.writeFile(path.join(repoRoot, 'cindy-github', '.disabled'), '');
+    await fs.promises.writeFile(path.join(repoRoot, 'aibert-github', '.disabled'), '');
     // level 看似正确但其余必填字段缺失：GhostManager 会把它判坏，播种器也必须自愈。
-    await fs.promises.writeFile(trustPath, JSON.stringify({ level: 'cindy-official' }));
+    await fs.promises.writeFile(trustPath, JSON.stringify({ level: 'aibert-official' }));
     const second = await provisionBuiltinGhosts({
       seedRootDirs: [seedRoot],
       repoRootDir: repoRoot,
       onApplyStart: () => {
-        expect(isGhostInstallLockHeld('cindy-github')).toBe(true);
+        expect(isGhostInstallLockHeld('aibert-github')).toBe(true);
       },
     });
-    expect(second.skipped).toContain('cindy-github');
+    expect(second.skipped).toContain('aibert-github');
     expect(JSON.parse(await fs.promises.readFile(trustPath, 'utf8'))).toMatchObject({
-      level: 'cindy-official',
+      level: 'aibert-official',
       publisherSigned: true,
       publisherVerified: true,
       reviewed: true,
-      publisherName: 'Cindy Plugin Market',
+      publisherName: 'AIbert Plugin Market',
     });
-    expect(fs.existsSync(path.join(repoRoot, 'cindy-github', '.disabled'))).toBe(true);
-    expect(await fs.promises.readFile(path.join(repoRoot, 'cindy-github', 'main.js'), 'utf8'))
+    expect(fs.existsSync(path.join(repoRoot, 'aibert-github', '.disabled'))).toBe(true);
+    expect(await fs.promises.readFile(path.join(repoRoot, 'aibert-github', 'main.js'), 'utf8'))
       .toBe('// github');
   });
 });

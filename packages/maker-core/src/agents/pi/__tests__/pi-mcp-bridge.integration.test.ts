@@ -1,5 +1,5 @@
 /**
- * PiAgent × cindy-bridge 端到端集成测试 —— 证明「模型经桥调 cindy MCP 工具」
+ * PiAgent × aibert-bridge 端到端集成测试 —— 证明「模型经桥调 cindy MCP 工具」
  * 与「ask 权限门放行/拒绝」两条链真通。
  *
  * 拓扑(全本地,无网络):
@@ -427,7 +427,7 @@ function scriptedAnthropicTurn(requestBody: string): string {
   return anthropicTextTurn(4, 'tool said: ECHO[hello-pi]');
 }
 
-describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + permission gate)', () => {
+describe.skipIf(!piAvailable)('PiAgent × aibert-bridge (real pi + MCP bridge + permission gate)', () => {
   let gateway: Server;
   let gatewayUrl = '';
   let mcpHttp: Server;
@@ -450,7 +450,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
   const contactsLookupCalls: Array<{ query: string }> = [];
   const teammateLookupCalls: Array<Record<string, unknown>> = [];
   const botMemoryCalls: Array<Record<string, unknown>> = [];
-  // 记录假 MCP server 收到的请求 URL —— 断言真 pi(经 cindy-bridge fetch)把
+  // 记录假 MCP server 收到的请求 URL —— 断言真 pi(经 aibert-bridge fetch)把
   // host 下发的 `?session=<id>` 原样带到每个 MCP 请求上(orca 身份路由的 pi 侧半)。
   const seenMcpUrls: string[] = [];
   const seenRemoteHeaders: Array<{ authorization?: string; apiKey?: string }> = [];
@@ -1384,7 +1384,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
         'aibert_mcp_call_tool',
       ]);
 
-      // 真 pi(经 cindy-bridge)必须把 host 下发的 `?session=<sessionId>` 原样带到
+      // 真 pi(经 aibert-bridge)必须把 host 下发的 `?session=<sessionId>` 原样带到
       // MCP 请求上 —— 这是 orca 身份路由能在真 pi 上生效的 pi 侧前提。
       expect(seenMcpUrls.length).toBeGreaterThan(0);
       expect(seenMcpUrls.every((u) => u.includes('session=mcp-itest-ask'))).toBe(true);

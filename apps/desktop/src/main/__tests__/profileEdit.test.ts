@@ -456,11 +456,11 @@ describe('cleanupLegacyProfileOverride(旧本地覆写退役的一次性清理)'
 
   it('还有其它账号条目:只移除当前账号,回写剩余条目', async () => {
     const { deps, readContent } = makeCleanupDeps(
-      JSON.stringify({ u1: { name: 'X' }, u2: { avatarUrl: 'cindy-media://blobs/a.png' } }),
+      JSON.stringify({ u1: { name: 'X' }, u2: { avatarUrl: 'aibert-media://blobs/a.png' } }),
     );
     await cleanupLegacyProfileOverride(deps, 'u1');
     expect(JSON.parse(readContent() ?? '{}')).toEqual({
-      u2: { avatarUrl: 'cindy-media://blobs/a.png' },
+      u2: { avatarUrl: 'aibert-media://blobs/a.png' },
     });
     expect(deps.removeRefs).toHaveBeenCalledTimes(1);
   });

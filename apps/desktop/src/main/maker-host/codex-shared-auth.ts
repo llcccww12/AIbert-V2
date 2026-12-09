@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { brandUserDataDirName } from '@aibert/maker-shared/brand-identity';
 import { codexHomeDir } from '../../shared/codexHome.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { shouldSuppressLocalCodexAuth } from './codex-auth-invalidation.js';
 import { codexWorkspaceIdFromTokens } from './codex-auth-identity.js';
 
@@ -27,7 +27,7 @@ export function getCodexCliAuthPath(): string {
 export function getReleaseCodexAuthPath(): string {
   return path.join(
     app.getPath('appData'),
-    brandUserDataDirName(CURRENT_CINDY_REGION),
+    brandUserDataDirName(CURRENT_AIBERT_REGION),
     'codex-home',
     'auth.json',
   );

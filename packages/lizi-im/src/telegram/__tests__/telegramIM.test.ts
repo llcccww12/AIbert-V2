@@ -154,7 +154,7 @@ function createHost(tmpDir: string): { host: IMHost; broadcasts: unknown[]; secr
 function stubImageStore(host: IMHost) {
   const cacheImage = vi.fn(async ({ token }: { token: string }) => ({
     absPath: `/blobs/${token}.jpg`,
-    url: `cindy-media://blobs/${token}.jpg`,
+    url: `aibert-media://blobs/${token}.jpg`,
   }));
   host.media = {
     cacheImage,
@@ -3156,7 +3156,7 @@ describe('TelegramIM 音视频与群历史媒体', () => {
         const absPath = path.join(tmpDir, `blob-${cachedMedia.length}`);
         fs.writeFileSync(absPath, buffer);
         cachedMedia.push({ token, mimeType });
-        return { absPath, url: `cindy-media://blobs/${token}`, mimeType, discard: async () => undefined };
+        return { absPath, url: `aibert-media://blobs/${token}`, mimeType, discard: async () => undefined };
       },
     };
   });
@@ -3204,7 +3204,7 @@ describe('TelegramIM 音视频与群历史媒体', () => {
       kind: 'file',
       originalName: 'video-70.mp4',
       mimeType: 'video/mp4',
-      url: 'cindy-media://blobs/vid-70',
+      url: 'aibert-media://blobs/vid-70',
     });
     expect(fs.readFileSync(events[0].attachments[0].absPath, 'utf8')).toBe('media-bytes');
     expect(cachedMedia).toEqual([{ token: 'vid-70', mimeType: 'video/mp4' }]);
@@ -3310,7 +3310,7 @@ describe('TelegramIM 音视频与群历史媒体', () => {
       expect.objectContaining({ integration: 'telegram', token: 'photo-76', buffer: Buffer.from('media-bytes') }),
     );
     expect(events[0].attachments).toEqual([
-      expect.objectContaining({ kind: 'image', absPath: '/blobs/photo-76.jpg', url: 'cindy-media://blobs/photo-76.jpg' }),
+      expect.objectContaining({ kind: 'image', absPath: '/blobs/photo-76.jpg', url: 'aibert-media://blobs/photo-76.jpg' }),
     ]);
 
     delete ctx.host.media;
@@ -3448,7 +3448,7 @@ describe('TelegramIM 群历史图片', () => {
   it('群历史图片按可回收缓存写入, 不复用也不固定已有缓存', async () => {
     const cacheImage = vi.fn(async ({ token }: { token: string }) => ({
       absPath: path.join(tmpDir, `img-${token}`),
-      url: `cindy-media://blobs/${token}.jpg`,
+      url: `aibert-media://blobs/${token}.jpg`,
       discard: async () => undefined,
     }));
     const getCachedImage = vi.fn(async () => null);
@@ -3491,7 +3491,7 @@ describe('TelegramIM 入站分类', () => {
   it('document 平台 MIME 不可靠时按扩展名识别图片, 进媒体总仓而不是文件暂存', async () => {
     const cacheImage = vi.fn(async ({ token }: { token: string }) => ({
       absPath: path.join(tmpDir, `img-${token}`),
-      url: `cindy-media://blobs/${token}.jpg`,
+      url: `aibert-media://blobs/${token}.jpg`,
       discard: async () => undefined,
     }));
     const stage = vi.fn();
@@ -3533,7 +3533,7 @@ describe('TelegramIM 群历史名额与分类一致', () => {
   it('octet-stream 的 .png 文档按图片额度计, 不挤掉真实文件', async () => {
     const cacheImage = vi.fn(async ({ token }: { token: string }) => ({
       absPath: path.join(tmpDir, `img-${token}`),
-      url: `cindy-media://blobs/${token}.png`,
+      url: `aibert-media://blobs/${token}.png`,
       discard: async () => undefined,
     }));
     const stage = vi.fn(async ({ fileName }: { fileName: string }) => ({

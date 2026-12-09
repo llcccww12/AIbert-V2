@@ -45,7 +45,7 @@ def load_identity(directory, realm):
             collection = Secret.Collection.for_alias_sync(service, "default", Secret.CollectionFlags.NONE, None)
             require(collection is not None and not collection.get_locked(), "UNAVAILABLE")
             key = jwk.JWK.generate(kty="EC", crv="P-256")
-            require(Secret.password_store_sync(schema, attrs, "default", "Cindy remote desktop identity",
+            require(Secret.password_store_sync(schema, attrs, "default", "AIbert remote desktop identity",
                                                 key.export_private(), None), "UNAVAILABLE")
         fingerprint = hashlib.sha256(encode(public(key))).hexdigest()
         if marker.exists():

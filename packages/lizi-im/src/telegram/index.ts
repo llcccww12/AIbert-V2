@@ -353,7 +353,7 @@ export const TELEGRAM_DEFAULT_BEHAVIOR: TelegramBehaviorConfig = {
 };
 
 export interface TelegramIMOptions {
-  /** cindy-media:// / xdt-image:// → 本地绝对路径(出站图片上传用)。 */
+  /** aibert-media:// / xdt-image:// → 本地绝对路径(出站图片上传用)。 */
   resolveImageUrl?: (url: string) => string;
   /** Expired-card notice; a function is read at send time so it follows the current UI language. */
   expiredCardNotice?: string | (() => string);
@@ -2872,7 +2872,7 @@ export class TelegramIM extends BaseIM implements ChannelIM {
   }
 
   /**
-   * 受管图片(cindy-media/xdt-image url 或 `abs:` 前缀绝对路径)出站。
+   * 受管图片(aibert-media/xdt-image url 或 `abs:` 前缀绝对路径)出站。
    * 2 张起自动合成原生相册(sendMediaGroup, 每组 ≤10 — Telegram 上限),
    * 客户端渲染为整齐的图集而不是刷屏的一串独立消息; 单张走 sendPhoto;
    * 相册整组失败回落逐张(部分文件缺失/超限时不拖累其余)。

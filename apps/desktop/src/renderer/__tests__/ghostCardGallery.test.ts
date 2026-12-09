@@ -12,7 +12,7 @@ import type { GhostCardSnapshot } from '@/plugin-runtime/ghostCardStore';
 import { GHOST_CARD_SPAWN_SEP } from '../../shared/ghost';
 
 function media(char: string, ext = 'png'): string {
-  return `cindy-media://blobs/${char.repeat(64)}.${ext}`;
+  return `aibert-media://blobs/${char.repeat(64)}.${ext}`;
 }
 
 describe('ghost card conversation gallery projection', () => {
@@ -52,7 +52,7 @@ describe('ghost card conversation gallery projection', () => {
           spawnLate,
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${repeated}">`,
             height: 200,
           },
@@ -61,7 +61,7 @@ describe('ghost card conversation gallery projection', () => {
           'root',
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${repeated}">`,
             animatedHtml: `<img src="${animated}">`,
             height: 200,
@@ -71,7 +71,7 @@ describe('ghost card conversation gallery projection', () => {
           spawnEarly,
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${repeated}">`,
             height: 200,
           },

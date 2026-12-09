@@ -12,13 +12,13 @@ describe('workingDir normalization', () => {
   // #7644 (unit): grouping and settings used to share strict container matching.
   // Mixed-case Windows containers must become searchable without changing the settings scope.
   it.each([
-    ['C:/Work/Repo/.CINDY-WORKTREES/topic', 'C:/Work/Repo'],
+    ['C:/Work/Repo/.AIBERT-WORKTREES/topic', 'C:/Work/Repo'],
     ['//Server/Share/Repo/.XDT-WORKTREES/topic', '//Server/Share/Repo'],
   ])('groups %s while preserving its independent project settings', (value, base) => {
     expect(normalizeWorkingDirForGrouping(value)).toBe(base);
     expect(normalizeWorkingDirForComparison(value)).toBe(normalizeWorkingDirForComparison(base));
     expect(normalizeWorkingDirForProjectSettings(value)).toBe(value);
-    const standardContainer = value.replace(/\.(CINDY|XDT)-WORKTREES/, (name) => name.toLowerCase());
+    const standardContainer = value.replace(/\.(AIBERT|XDT)-WORKTREES/, (name) => name.toLowerCase());
     expect(normalizeWorkingDirForProjectSettings(standardContainer)).toBe(base);
   });
 
@@ -47,13 +47,13 @@ describe('workingDir normalization', () => {
   });
 
   it('groups current and legacy managed worktrees under their base repo', () => {
-    expect(normalizeWorkingDirForGrouping('/repo/.cindy-worktrees/new-one/src')).toBe('/repo');
+    expect(normalizeWorkingDirForGrouping('/repo/.aibert-worktrees/new-one/src')).toBe('/repo');
     expect(normalizeWorkingDirForGrouping('/repo/.xdt-worktrees/old-one/src')).toBe('/repo');
   });
 
   it('keeps user-managed worktrees on their runtime path for project settings', () => {
     expect(
-      normalizeWorkingDirForProjectSettings('/repo/.cindy-worktrees/managed/src'),
+      normalizeWorkingDirForProjectSettings('/repo/.aibert-worktrees/managed/src'),
     ).toBe('/repo');
     expect(normalizeWorkingDirForProjectSettings('/repo/.worktrees/imported/src')).toBe(
       '/repo/.worktrees/imported/src',

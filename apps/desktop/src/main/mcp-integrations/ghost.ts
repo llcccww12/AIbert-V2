@@ -991,7 +991,7 @@ async function requestMediaPathRevealConfirm(params: {
     };
   }
   const decision = await bridge.request(params.sessionId, {
-    ghostId: 'cindy-media',
+    ghostId: 'aibert-media',
     ghostName: `${BRAND_NAME} Media`,
     lane: 'reveal_path',
     items: [
@@ -2256,7 +2256,7 @@ function getCindyGhostsMcpDeps(
         readImage: async ref => {
           assertCurrent();
           if (!sessionContext?.workingDir || Boolean(sessionContext.remoteHostId)) throw new EvaluationError('PERMISSION_DENIED', '无法读取当前任务的本机图片');
-          const candidate = ref.startsWith('cindy-media://') ? blobStore.resolveSafe(ref).absPath
+          const candidate = ref.startsWith('aibert-media://') ? blobStore.resolveSafe(ref).absPath
             : ref.startsWith('xdt-image://') ? requireService('resolveEvaluationImage')(ref).absPath
             : path.resolve(sessionContext.workingDir, ref);
           const source = classifyLocalAttachmentPath(candidate, sessionContext.workingDir, { mimeForExt: blobStore.mimeForExt });

@@ -24,12 +24,12 @@
 
 ```js
 button.addEventListener('click', async () => {
-  if (typeof window.cindyUI?.pickModel !== 'function') {
+  if (typeof window.aibertUI?.pickModel !== 'function') {
     // 旧 Host 或手机／远程控制页面：走原有 pickModel 业务频道（见下文），不要自画名单。
     return;
   }
   const { x, y, width, height } = button.getBoundingClientRect();
-  const result = await window.cindyUI.pickModel({
+  const result = await window.aibertUI.pickModel({
     anchor: { x, y, width, height },
     // initial: savedRoute,
     // allowRemote: false, // 默认 true；只能消费本机配置的调用方须显式关闭。
@@ -42,7 +42,7 @@ button.addEventListener('click', async () => {
 模型说明、引擎、推理强度及 Fast；选中即返回，与下述居中弹窗不同，不需再点确认。
 只返回完整选择配置，不返回供应商密钥、endpoint 或内部目录对象。配置与收藏编辑只影响
 这次选模草稿，不改变宿主默认、现有任务或偏好，不调用模型。新页面 API 默认列出全部运行来源，
-`allowRemote:false` 可显式限本机。把结果交给 `cindy.tasks` 前，先检查
+`allowRemote:false` 可显式限本机。把结果交给 `aibert.tasks` 前，先检查
 `(await cindy.tasks.capabilities()).remoteRoutes === true`；旧 Host 只接受本机配置。
 页面滚动、尺寸／缩放变化、导航和关闭会取消此次选择；取消保留插件原配置，不自动重试。
 所有坐标相对当前顶层插件页面，使用 CSS 像素；不要传屏幕坐标或主窗口坐标。

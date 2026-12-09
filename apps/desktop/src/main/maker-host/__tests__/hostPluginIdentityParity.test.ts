@@ -81,8 +81,8 @@ const createDesktop = createGhostProductionCallbacks<Desktop>({
 
 const PLUGINS = {
   thirdParty: { id: 'skill-fixture', namespace: null },
-  marketOfficial: { id: 'cindy-market-fixture', namespace: null, market: 'public' },
-  accountOfficial: { id: 'cindy-account-fixture', namespace: null, market: 'public', account: true },
+  marketOfficial: { id: 'aibert-market-fixture', namespace: null, market: 'public' },
+  accountOfficial: { id: 'aibert-account-fixture', namespace: null, market: 'public', account: true },
   // Declares an organization identity token, so it also needs an account.
   organization: { id: 'skill-fixture', namespace: 'acme', market: 'organization', oidc: true },
 } as const;
@@ -110,7 +110,7 @@ describe('plugin identity and managed Skills: desktop production functions and t
     const owner = mode === 'local' ? LOCAL_DATA_OWNER_ID : `parity-${mode}`;
     const ownerRoot = path.join(profile, 'owners', dataOwnerStorageKey(owner));
     const manager = new GhostManager({
-      getRootDir: () => path.join(ownerRoot, 'cindy-brain'),
+      getRootDir: () => path.join(ownerRoot, 'aibert-brain'),
       getStateDir: () => path.join(ownerRoot, 'ghost-install-state'),
       getOwnerContextKey: () => dataOwnerStorageKey(owner),
       getLocale: () => 'en',

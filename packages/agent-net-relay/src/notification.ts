@@ -16,7 +16,7 @@ export function sealNotification(root: string, networkId: string, sender: Identi
   const header = Buffer.concat([Buffer.from([4]), Buffer.from(ephemeral.publicKey.export({ format: 'jwk' }).x!, 'base64url'), nonce]);
   const peer = createPublicKey({ key: { kty: 'OKP', crv: 'X25519', x: binding.encryptionKey }, format: 'jwk' });
   const shared = diffieHellman({ privateKey: ephemeral.privateKey, publicKey: peer });
-  const key = Buffer.from(hkdfSync('sha256', shared, nonce, 'cindy-agent-net/notification/2', 32));
+  const key = Buffer.from(hkdfSync('sha256', shared, nonce, 'aibert-agent-net/notification/2', 32));
   try {
     const cipher = createCipheriv('aes-256-gcm', key, nonce); cipher.setAAD(header);
     return Buffer.concat([header, cipher.update(clear), cipher.final(), cipher.getAuthTag()]).toString('base64url');

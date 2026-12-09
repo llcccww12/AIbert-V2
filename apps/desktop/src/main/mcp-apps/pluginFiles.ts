@@ -44,7 +44,7 @@ export class PluginAppFiles {
       if (
         object.type === 'resource_link' &&
         typeof object.uri === 'string' &&
-        /^(?:cindy-media:|aibert-media:|library:|handoff:)/.test(object.uri)
+        /^(?:aibert-media:|aibert-media:|library:|handoff:)/.test(object.uri)
       ) {
         const info = await this.access.describe(this.instance, object.uri);
         await this.assertCurrent();
@@ -69,7 +69,7 @@ export class PluginAppFiles {
           _meta: {
             ...(object._meta && typeof object._meta === 'object' ? object._meta : {}),
             'cindy/file': {
-              url: `cindy-mcp-app://${this.viewId}-view/__cindy/files/${token}`,
+              url: `aibert-mcp-app://${this.viewId}-view/__cindy/files/${token}`,
               ...info,
             },
           },

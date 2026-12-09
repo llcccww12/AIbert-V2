@@ -14,23 +14,23 @@ import {
 import { toast } from '@/lib/toast';
 import { extractIpcError } from '@/utils/ipcError';
 import {
-  CINDY_MAKE_CONTRIBUTION_ERRORS,
+  AIBERT_MAKE_CONTRIBUTION_ERRORS,
   CONTRIBUTION_LIMITS,
   isContributionEmail,
-  type CindyMakeContributionDraft,
-  type CindyMakeContributionError,
-  type CindyMakeContributionView,
+  type AIbertMakeContributionDraft,
+  type AIbertMakeContributionError,
+  type AIbertMakeContributionView,
 } from '../../../shared/aibertMakeContribution';
 import { Checkbox } from '@/components/ui/checkbox';
 
 const key = 'aibertMake.contribution';
 
-function contributionError(error: unknown): CindyMakeContributionError {
+function contributionError(error: unknown): AIbertMakeContributionError {
   const reason = extractIpcError(error)
     ?.message?.replace(/^\[PRECONDITION_FAILED\]\s*/, '')
     .trim();
-  return (CINDY_MAKE_CONTRIBUTION_ERRORS as readonly string[]).includes(reason ?? '')
-    ? (reason as CindyMakeContributionError)
+  return (AIBERT_MAKE_CONTRIBUTION_ERRORS as readonly string[]).includes(reason ?? '')
+    ? (reason as AIbertMakeContributionError)
     : 'failed';
 }
 
@@ -38,7 +38,7 @@ function contributionError(error: unknown): CindyMakeContributionError {
 export function useCindyMakeContributions(active: boolean) {
   const [snapshot, setSnapshot] = useState<{
     owner: ReturnType<typeof getDataOwnerGeneration>;
-    views: Record<string, CindyMakeContributionView>;
+    views: Record<string, AIbertMakeContributionView>;
   }>();
   const request = useRef(0);
   const refresh = useCallback(async () => {
@@ -57,7 +57,7 @@ export function useCindyMakeContributions(active: boolean) {
   useEffect(() => {
     if (active) void refresh();
   }, [active, refresh]);
-  const record = useCallback((view: CindyMakeContributionView) => {
+  const record = useCallback((view: AIbertMakeContributionView) => {
     request.current += 1;
     const owner = getDataOwnerGeneration();
     setSnapshot((previous) => ({
@@ -73,7 +73,7 @@ export function useCindyMakeContributions(active: boolean) {
 }
 
 /** One line under the history entry: where its pull request stands. */
-export function CindyMakeContributionStatus({ view }: { view: CindyMakeContributionView }) {
+export function AIbertMakeContributionStatus({ view }: { view: AIbertMakeContributionView }) {
   const { t } = useTranslation();
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-12 text-[var(--text-secondary)]">
@@ -92,7 +92,7 @@ export function CindyMakeContributionStatus({ view }: { view: CindyMakeContribut
 }
 
 /** The action-bar label for a history entry, given its existing pull request. */
-export function contributionActionKey(view?: CindyMakeContributionView): string | undefined {
+export function contributionActionKey(view?: AIbertMakeContributionView): string | undefined {
   if (!view) return `${key}.action`;
   if (view.state === 'merged') return undefined;
   return view.state === 'closed' ? `${key}.resubmit` : `${key}.update`;
@@ -102,26 +102,26 @@ export function contributionActionKey(view?: CindyMakeContributionView): string 
  * Reviews the prefilled pull request before anything leaves this computer. The
  * author confirms the public title, body and DCO identity; Main validates again.
  */
-export function CindyMakeContributionDialog({
+export function AIbertMakeContributionDialog({
   runId,
   onOpenChange,
   onSubmitted,
 }: {
   runId: string;
   onOpenChange(open: boolean): void;
-  onSubmitted(view: CindyMakeContributionView): void;
+  onSubmitted(view: AIbertMakeContributionView): void;
 }) {
   const { t } = useTranslation();
   const owner = useRef(getDataOwnerGeneration());
-  const [draft, setDraft] = useState<CindyMakeContributionDraft>();
-  const [loadError, setLoadError] = useState<CindyMakeContributionError>();
+  const [draft, setDraft] = useState<AIbertMakeContributionDraft>();
+  const [loadError, setLoadError] = useState<AIbertMakeContributionError>();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [signed, setSigned] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<CindyMakeContributionError>();
+  const [submitError, setSubmitError] = useState<AIbertMakeContributionError>();
   const busy = useRef(false);
   const mounted = useRef(true);
   const returnFocusRef = useRef(

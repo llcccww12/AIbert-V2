@@ -22,7 +22,7 @@
   `ghost_forge_install({ dir })`，不要让图标阻塞用户。
   生成成功后，从图片工具结果的 `xdt_image_url` 取单张地址；如果结果只有
   `xdt_image_urls`，取数组第一项(例如 `const selectedImageUrl = result.xdt_image_url ?? result.xdt_image_urls?.[0]`)。
-  仅当它是 `cindy-media://` 地址时，才把它原样交给本次要调用的终点工具：缺省为
+  仅当它是 `aibert-media://` 地址时，才把它原样交给本次要调用的终点工具：缺省为
   `ghost_forge_pack({ dir, icon_source: selectedImageUrl })`；用户已明确要求直接安装时为
   `ghost_forge_install({ dir, icon_source: selectedImageUrl })`。主机会转成 1024×1024 PNG
   并嵌入安装包；处理失败时保持原图标或缺省状态，不要再发起第二次生成。

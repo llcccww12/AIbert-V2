@@ -38,8 +38,8 @@ describe('Desktop tool projection consumed by Mobile', () => {
     } };
     const text = '[Image: source: /provider/tool-results/capture.png]';
     const media = [
-      { kind: 'image', url: `cindy-media://blobs/${'c'.repeat(64)}.png` },
-      { kind: 'video', url: `cindy-media://blobs/${'d'.repeat(64)}.mp4` },
+      { kind: 'image', url: `aibert-media://blobs/${'c'.repeat(64)}.png` },
+      { kind: 'video', url: `aibert-media://blobs/${'d'.repeat(64)}.mp4` },
     ];
     const summary: RemoteMessage = {
       ...tool, id: 'wire-result', clientId: 'wire-result', role: 'tool_result', content: text,
@@ -124,7 +124,7 @@ describe('Desktop tool projection consumed by Mobile', () => {
   // state and gain the image without a history reload. Existing coverage only replaced plain text.
   it('replaces failed image delivery with the stored image through a repeated row push', () => {
     const imageId = 'a'.repeat(64);
-    const imageUrl = `cindy-media://blobs/${'b'.repeat(64)}.png`;
+    const imageUrl = `aibert-media://blobs/${'b'.repeat(64)}.png`;
     const input = { ...tool, content: { toolName: 'imagegen', toolUseId: tool.toolUseId, input: {} } };
     const failed: RemoteMessage = { ...tool, id: 'image-result', clientId: 'image-result',
       role: 'tool_result', content: JSON.stringify({ kind: 'generation', ok: false,

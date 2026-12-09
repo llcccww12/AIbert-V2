@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ghostInstallApprovalToken, type InstalledGhost } from '../../../shared/ghost.js';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity.js';
 import { ghostSecretStorageKey } from '../../../shared/providerSecrets.js';
-import { GhostManager, CINDY_OFFICIAL_GHOST_TRUST, type GhostManagerOptions } from '../GhostManager.js';
+import { GhostManager, AIBERT_OFFICIAL_GHOST_TRUST, type GhostManagerOptions } from '../GhostManager.js';
 import { fingerprintDirContent } from '../builtinGhostProvisioner.js';
 import { pluginInstanceRegistryPath, type PluginInstanceRegistry } from '../pluginInstanceRegistry.js';
 import { pendingCensusMismatches } from '../pluginInstanceRegistryService.js';
@@ -74,7 +74,7 @@ async function plant(id: string, builtin = false): Promise<void> {
     manifest: declared as InstalledGhost['manifest'],
     localeResources: {},
     enabled: true,
-    trust: builtin ? CINDY_OFFICIAL_GHOST_TRUST
+    trust: builtin ? AIBERT_OFFICIAL_GHOST_TRUST
       : { level: 'unverified', publisherSigned: false, publisherVerified: false, reviewed: false },
     skillContentSha256: await hashApprovedSkillContent(declared as InstalledGhost['manifest'], dir),
     packageSha256: builtin ? (await fingerprintDirContent(dir)).hash : SHA,

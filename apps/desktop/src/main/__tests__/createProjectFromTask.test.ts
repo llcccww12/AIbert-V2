@@ -68,7 +68,7 @@ describe('createProjectFromTask', () => {
   // Rolling the files back then would split the task from its files.
   it.each([
     ['already committed', async () => ({ title: 'Plan', workingDir: path.join(projects, 'my-app'), workspaceKind: 'project' }), 'resolves'],
-    ['committed with a worktree', async () => ({ title: 'Plan', workingDir: '/repo/.cindy-worktrees/task', projectDir: path.join(projects, 'my-app'), workspaceKind: 'project' }), 'resolves'],
+    ['committed with a worktree', async () => ({ title: 'Plan', workingDir: '/repo/.aibert-worktrees/task', projectDir: path.join(projects, 'my-app'), workspaceKind: 'project' }), 'resolves'],
     ['unknown after an account change', async () => { throw Object.assign(new Error('[NOT_FOUND] gone'), { code: 'NOT_FOUND' }); }, 'rejects'],
   ] as const)('keeps the files in the new folder when a failed move is %s', async (_case, reread, outcome) => {
     deps.moveTask.mockResolvedValue({ ok: false, errorCode: 'PRECONDITION_FAILED', message: 'account changed' });

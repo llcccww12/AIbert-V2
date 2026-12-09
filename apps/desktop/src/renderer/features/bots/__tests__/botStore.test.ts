@@ -316,7 +316,7 @@ describe('bot profile store', () => {
     expect(getBotProfiles()).toHaveLength(count);
   });
 
-  it.each(['🔎', `cindy-media://blobs/${'a'.repeat(64)}.png`])('duplicates identity and appearance %s without copying chat ownership', async avatar => {
+  it.each(['🔎', `aibert-media://blobs/${'a'.repeat(64)}.png`])('duplicates identity and appearance %s without copying chat ownership', async avatar => {
     const source = addBotProfile({
       name: 'Researcher',
       description: 'Find evidence',
@@ -370,7 +370,7 @@ describe('bot profile store', () => {
       expect(copy.canonicalSessionId).toBeUndefined();
       expect(create).toHaveBeenCalledWith(expect.objectContaining({
         name: 'Researcher-2',
-        ...(avatar.startsWith('cindy-media:') ? { avatarImageBase64: 'iVBORw0KGgo=' } : {}),
+        ...(avatar.startsWith('aibert-media:') ? { avatarImageBase64: 'iVBORw0KGgo=' } : {}),
         identitySource: '# SOUL\nResearch carefully.',
         capabilities: expect.objectContaining({ permissions: 'trusted' }),
       }));
@@ -380,7 +380,7 @@ describe('bot profile store', () => {
   });
 
   it.each(['read failure', 'empty image', 'owner switch'])('does not create an avatar-less duplicate after %s', async failure => {
-    const source = addBotProfile({ name: 'Portrait', description: '', avatar: `cindy-media://blobs/${'b'.repeat(64)}.png` });
+    const source = addBotProfile({ name: 'Portrait', description: '', avatar: `aibert-media://blobs/${'b'.repeat(64)}.png` });
     createdIds.push(source.id);
     const before = getBotProfiles().length;
     const owner = getDataOwnerGeneration();

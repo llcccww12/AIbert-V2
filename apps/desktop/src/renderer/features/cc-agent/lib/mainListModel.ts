@@ -25,7 +25,7 @@
 
 import type { Session } from '@/lib/ccAgent.types';
 import { withProjectSessions } from './projectGrouping';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 import { sessionRowKey } from '../sidebar/sessionRowKey';
 import { isCindyMakeFamilySource } from '../../../../shared/aibertMakeMerge';
@@ -51,7 +51,7 @@ export type MainListEntry =
   | { kind: 'project'; project: ProjectNode }
   | { kind: 'dialogue-group'; sessions: Session[] }
   | { kind: 'plugin-group'; sessions: Session[] }
-  | { kind: 'cindy-make-group'; sessions: Session[] }
+  | { kind: 'aibert-make-group'; sessions: Session[] }
   /** 「自动化」组:自动化运行出来的任务(项目里的与无项目的),组内再按每条自动化收文件夹。 */
   | { kind: 'automations-group'; sessions: Session[] }
   | SidebarSessionEntry;
@@ -198,7 +198,7 @@ export function getMainListEntrySessions(entry: MainListEntry): readonly Session
   if (
     entry.kind === 'dialogue-group' ||
     entry.kind === 'plugin-group' ||
-    entry.kind === 'cindy-make-group' ||
+    entry.kind === 'aibert-make-group' ||
     entry.kind === 'automations-group'
   ) {
     return entry.sessions;
@@ -317,7 +317,7 @@ export interface BuildMainListEntriesInput {
 
 const EMPTY_SESSION_ID_SET: ReadonlySet<string> = new Set<string>();
 
-export const CINDY_MAKE_GROUP_KEY = 'cindy-make';
+export const AIBERT_MAKE_GROUP_KEY = 'aibert-make';
 export const PLUGINS_GROUP_KEY = 'plugins';
 /** 「自动化」组折叠记忆的命名空间(与对话 / Cindy Make 组同一份折叠偏好)。 */
 export const AUTOMATIONS_GROUP_KEY = 'automations';
@@ -459,7 +459,7 @@ export function buildMainListEntries({
   scheduleSessionIndex,
 }: BuildMainListEntriesInput): MainListEntry[] {
   const ctx = priorityContext;
-  if (!CINDY_MAKE_ENABLED) {
+  if (!AIBERT_MAKE_ENABLED) {
     const keep = (session: Session) => !isCindyMakeFamilySource(session.source);
     projects = projects.flatMap((project) => {
       const sessions = project.sessions.filter(keep);
@@ -476,7 +476,7 @@ export function buildMainListEntries({
   unclassified = partitioned.unclassified;
   if (partitioned.aibertMake.length) {
     entries.push({
-      kind: 'cindy-make-group',
+      kind: 'aibert-make-group',
       sessions: sortSessionsForMainList(partitioned.aibertMake, sortBy, ctx),
     });
   }
@@ -605,8 +605,8 @@ function sortMainListEntries(
   ctx: MainListPriorityContext,
 ): MainListEntry[] {
   // Cindy Make stays above ordinary entries in every sort mode and device section.
-  const makeGroups = entries.filter((entry) => entry.kind === 'cindy-make-group');
-  entries = entries.filter((entry) => entry.kind !== 'cindy-make-group');
+  const makeGroups = entries.filter((entry) => entry.kind === 'aibert-make-group');
+  entries = entries.filter((entry) => entry.kind !== 'aibert-make-group');
   if (projectOrder === 'custom') {
     // 自定义项目序:项目行按 manualProjectOrder;不在序的新项目由 normalize
     // 追加到已排序列之后。非项目条目排在项目之后,仍按当前任务排序。
@@ -712,7 +712,7 @@ export function splitEntriesByDevice(
     if (
       entry.kind !== 'dialogue-group' &&
       entry.kind !== 'plugin-group' &&
-      entry.kind !== 'cindy-make-group' &&
+      entry.kind !== 'aibert-make-group' &&
       entry.kind !== 'automations-group'
     ) {
       flattened.push(entry);

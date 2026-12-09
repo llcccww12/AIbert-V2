@@ -39,7 +39,7 @@ function chatData(overrides: Record<string, unknown> = {}) {
     hasMoreBefore: true,
     round: { status: 'running', speakers: [{ botId: 'abu', sessionId: 's1', activity: 'step' }, { botId: 5 }], canContinue: false },
     plans: [
-      { id: 'p1', status: 'waiting', organizerBotId: 'mimi', organizerName: '咪咪', currentStep: 0, workDir: '/Users/me/site/.cindy-worktrees/x', branch: 'cindy/x', createdAt: 1, updatedAt: 2,
+      { id: 'p1', status: 'waiting', organizerBotId: 'mimi', organizerName: '咪咪', currentStep: 0, workDir: '/Users/me/site/.aibert-worktrees/x', branch: 'cindy/x', createdAt: 1, updatedAt: 2,
         steps: [
           { position: 0, botId: 'mimi', botName: '咪咪', task: '想清楚', status: 'done' },
           { position: 1, botId: 'abu', botName: '阿布', task: '写代码', status: 'pending' },
@@ -315,7 +315,7 @@ describe('parseBotGroupChatData', () => {
   it('reads attachments and the attachment support flag, keeping only computer media addresses', () => {
     const data = chatData({ supportsAttachments: true });
     (data.messages[1] as Record<string, unknown>).attachments = [
-      { id: 'x1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 12, url: 'cindy-media://blobs/abc.png', path: '/Users/me/shot.png' },
+      { id: 'x1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 12, url: 'aibert-media://blobs/abc.png', path: '/Users/me/shot.png' },
       { id: 'x2', name: 'brief.pdf', category: 'pdf', mimeType: 'application/pdf', size: 30, url: null, path: null, annotated: 'yes' },
       { id: 'x3', name: 'odd.bin', category: 'future', mimeType: 7, size: -1, url: 'https://elsewhere.example/x.png' },
       { id: 'x4', name: 'late.png', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'loading' },
@@ -327,7 +327,7 @@ describe('parseBotGroupChatData', () => {
     const parsed = parseBotGroupChatData(data)!;
     expect(parsed.supportsAttachments).toBe(true);
     expect(parsed.messages[0]!.attachments).toEqual([
-      { id: 'x1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 12, url: 'cindy-media://blobs/abc.png', path: null },
+      { id: 'x1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 12, url: 'aibert-media://blobs/abc.png', path: null },
       { id: 'x2', name: 'brief.pdf', category: 'pdf', mimeType: 'application/pdf', size: 30, url: null, path: null },
       { id: 'x3', name: 'odd.bin', category: 'file', mimeType: '', size: 0, url: null, path: null },
       // The computer's loading / unavailable state survives; an unknown state is dropped.
@@ -430,7 +430,7 @@ describe('actions', () => {
   it('projects a member avatar like the teammates collection', () => {
     expect(botGroupMemberAvatar({ name: '咪咪', avatar: '🐱', avatarColor: 'red' })).toEqual({ kind: 'emoji', value: '🐱', fallbackText: '咪', color: 'red' });
     expect(botGroupMemberAvatar({ name: 'A', avatar: 'cindy://avatar/preset/cindy', avatarColor: '' }).kind).toBe('asset');
-    expect(botGroupMemberAvatar({ name: 'A', avatar: 'cindy-media://avatar/x.png', avatarColor: '' }).kind).toBe('media');
+    expect(botGroupMemberAvatar({ name: 'A', avatar: 'aibert-media://avatar/x.png', avatarColor: '' }).kind).toBe('media');
     expect(botGroupMemberAvatar({ name: 'A', avatar: '', avatarColor: '' }).kind).toBe('text');
   });
 

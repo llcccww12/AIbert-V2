@@ -38,10 +38,10 @@ describe('fixed cache directory settings', () => {
       'utf8',
     );
     for (const channel of [
-      'cindy-media:legacy-images-open-dir',
-      'cindy-media:legacy-images-clear',
-      'cindy-media:chat-attachments-open-dir',
-      'cindy-media:chat-attachments-clear',
+      'aibert-media:legacy-images-open-dir',
+      'aibert-media:legacy-images-clear',
+      'aibert-media:chat-attachments-open-dir',
+      'aibert-media:chat-attachments-clear',
     ]) {
       const start = bootstrap.indexOf(`ipcMain.handle('${channel}'`);
       expect(start, channel).toBeGreaterThan(-1);
@@ -69,8 +69,8 @@ describe('fixed cache directory settings', () => {
     expect(confirmBlock).toContain('noLink: true');
 
     for (const channel of [
-      'cindy-media:legacy-images-clear',
-      'cindy-media:chat-attachments-clear',
+      'aibert-media:legacy-images-clear',
+      'aibert-media:chat-attachments-clear',
     ]) {
       const start = bootstrap.indexOf(`ipcMain.handle('${channel}'`);
       expect(bootstrap.slice(start, start + 900), channel).toContain(

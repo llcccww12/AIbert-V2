@@ -60,7 +60,7 @@ describe('PluginPublisherApi', () => {
       expect(opts.skipAutoRefresh).toBe(true);
       expect(opts.redactErrorDetails).toBe(true);
       expect(opts.logLabel).toBe('/api/publisher');
-      expect(opts.headers).toEqual({ 'x-cindy-version': '1.2.3' });
+      expect(opts.headers).toEqual({ 'x-aibert-version': '1.2.3' });
       expect(opts.allowedRedactedErrorCodes).toEqual(expect.arrayContaining([
         'PLUGIN_NAMESPACE_CLIENT_REQUIRED',
         'PLUGIN_ORGANIZATION_CONTEXT_UNAVAILABLE',
@@ -104,7 +104,7 @@ describe('PluginPublisherApi', () => {
     expect(invalidateToken).toHaveBeenCalledTimes(1);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     for (const [, options] of fetchImpl.mock.calls as unknown as Array<[string, Record<string, unknown>]>) {
-      expect(options.headers).toEqual({ 'x-cindy-version': '1.2.3' });
+      expect(options.headers).toEqual({ 'x-aibert-version': '1.2.3' });
     }
   });
 

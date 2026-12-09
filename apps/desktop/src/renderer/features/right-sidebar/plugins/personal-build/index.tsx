@@ -13,25 +13,25 @@ import { registerTabKind } from '../../registry';
 import type { TabKindPlugin } from '../../types';
 import { AIbertMakeTabBody } from './AIbertMakeTabBody';
 
-export interface CindyMakeState {
+export interface AIbertMakeState {
   /** Reserved for the first persisted task binding. */
   taskSessionId: string | null;
 }
 
-const DEFAULT_STATE: CindyMakeState = { taskSessionId: null };
+const DEFAULT_STATE: AIbertMakeState = { taskSessionId: null };
 
-function CindyMakeTabPillTitle({ t }: { state: CindyMakeState; t: TFunction }) {
+function AIbertMakeTabPillTitle({ t }: { state: AIbertMakeState; t: TFunction }) {
   return <>{t('settings.aibertMake.title')}</>;
 }
 
-function CindyMakeTabPillIcon() {
+function AIbertMakeTabPillIcon() {
   return <Wrench size={13} />;
 }
 
-const plugin: TabKindPlugin<CindyMakeState> = {
-  kind: 'cindy-make',
+const plugin: TabKindPlugin<AIbertMakeState> = {
+  kind: 'aibert-make',
   menu: {
-    kind: 'cindy-make',
+    kind: 'aibert-make',
     labelKey: 'settings.aibertMake.title',
     icon: Wrench,
     order: 12,
@@ -39,11 +39,11 @@ const plugin: TabKindPlugin<CindyMakeState> = {
     hiddenFromMenu: true,
     singleton: true,
   },
-  TabPillTitle: CindyMakeTabPillTitle,
-  TabPillIcon: CindyMakeTabPillIcon,
+  TabPillTitle: AIbertMakeTabPillTitle,
+  TabPillIcon: AIbertMakeTabPillIcon,
   TabBody: AIbertMakeTabBody,
   defaultState: () => ({ ...DEFAULT_STATE }),
-  hydrateState: (raw): CindyMakeState => {
+  hydrateState: (raw): AIbertMakeState => {
     if (!raw || typeof raw !== 'object') return { ...DEFAULT_STATE };
     const taskSessionId = (raw as Record<string, unknown>).taskSessionId;
     return { taskSessionId: typeof taskSessionId === 'string' ? taskSessionId : null };

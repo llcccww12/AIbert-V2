@@ -47,7 +47,7 @@ describe('Codex app-server input', () => {
   });
 
   it('keeps the original Host-managed URI when a local image is projected to Codex', async () => {
-    const managedUrl = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const managedUrl = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const content: UserMessage['content'] = [
       { type: 'image', path: '/tmp/context.png', mimeType: 'image/png' },
       {

@@ -75,7 +75,7 @@ describe('Bot avatar auto assignment', () => {
 });
 
 describe('Managed Bot avatar images', () => {
-  const managed = `cindy-media://blobs/${'a'.repeat(64)}.webp`;
+  const managed = `aibert-media://blobs/${'a'.repeat(64)}.webp`;
 
   it('renders a managed image address as artwork', () => {
     render(<BotAvatar bot={{ name: 'Nova', avatar: managed, avatarColor: 'teal' }} />);
@@ -198,7 +198,7 @@ describe('BotAvatar rendering', () => {
 
 describe('Local copies of avatars held elsewhere', () => {
   const cloud = 'https://cdn.example.com/cindy/public/avatar/owner/793983c0.png';
-  const copy = `cindy-media://blobs/${'c'.repeat(64)}.png`;
+  const copy = `aibert-media://blobs/${'c'.repeat(64)}.png`;
   const install = (resolve: (request: { avatar: string; deviceId?: string | null; fetch?: boolean }) => Promise<string | null>) => {
     const fn = vi.fn(resolve);
     Object.defineProperty(window, 'electronAPI', { configurable: true, writable: true, value: { maker: { resolveCompanionAvatar: fn } } });
@@ -252,7 +252,7 @@ describe('Local copies of avatars held elsewhere', () => {
   });
 
   it('asks for another computer\'s managed avatar with that computer', async () => {
-    const managed = `cindy-media://blobs/${'d'.repeat(64)}.webp`;
+    const managed = `aibert-media://blobs/${'d'.repeat(64)}.webp`;
     const resolve = install(async () => copy);
     render(<BotAvatar bot={{ name: 'Miao', avatar: managed, deviceId: 'laptop', avatarColor: 'violet' }} />);
     await vi.waitFor(() => expect(resolve).toHaveBeenCalledWith({ avatar: managed, deviceId: 'laptop' }));

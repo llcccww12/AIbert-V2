@@ -5,7 +5,7 @@
  * name. Tokens, authenticated URLs, local paths and raw Git output never do.
  */
 
-export const CINDY_MAKE_REMOTE_STEPS = [
+export const AIBERT_MAKE_REMOTE_STEPS = [
   'waiting',
   'preparing',
   'fork',
@@ -13,9 +13,9 @@ export const CINDY_MAKE_REMOTE_STEPS = [
   'retrieving',
   'uploading',
 ] as const;
-export type CindyMakeRemoteStep = (typeof CINDY_MAKE_REMOTE_STEPS)[number];
+export type AIbertMakeRemoteStep = (typeof AIBERT_MAKE_REMOTE_STEPS)[number];
 
-export const CINDY_MAKE_REMOTE_ERRORS = [
+export const AIBERT_MAKE_REMOTE_ERRORS = [
   /** No usable GitHub connection, or GitHub rejected the credential. */
   'github',
   /** The connected GitHub login differs from the bound repository owner. */
@@ -39,9 +39,9 @@ export const CINDY_MAKE_REMOTE_ERRORS = [
   'interrupted',
   'failed',
 ] as const;
-export type CindyMakeRemoteError = (typeof CINDY_MAKE_REMOTE_ERRORS)[number];
+export type AIbertMakeRemoteError = (typeof AIBERT_MAKE_REMOTE_ERRORS)[number];
 
-export const CINDY_MAKE_REMOTE_SYNC = [
+export const AIBERT_MAKE_REMOTE_SYNC = [
   /** GitHub holds exactly the local established personal version. */
   'synced',
   /** Local changes are not generated yet; only generated content is uploaded. */
@@ -65,9 +65,9 @@ export const CINDY_MAKE_REMOTE_SYNC = [
    */
   'needsMerge',
 ] as const;
-export type CindyMakeRemoteSync = (typeof CINDY_MAKE_REMOTE_SYNC)[number];
+export type AIbertMakeRemoteSync = (typeof AIBERT_MAKE_REMOTE_SYNC)[number];
 
-export interface CindyMakePersonalRemoteState {
+export interface AIbertMakePersonalRemoteState {
   /** The user's persisted storage decision; undefined until they choose. */
   choice?: 'github' | 'local';
   /** Bound repository, `<owner>/<name>`. */
@@ -78,9 +78,9 @@ export interface CindyMakePersonalRemoteState {
   github: 'connected' | 'missing' | 'unavailable';
   githubLogin?: string;
   running?: 'save' | 'sync' | 'disconnect';
-  step?: CindyMakeRemoteStep;
-  sync?: CindyMakeRemoteSync;
-  error?: CindyMakeRemoteError;
+  step?: AIbertMakeRemoteStep;
+  sync?: AIbertMakeRemoteSync;
+  error?: AIbertMakeRemoteError;
   syncedAt?: number;
   /** Before binding: the account already holds a personal version saved by another computer. */
   existingPersonal?: string;
@@ -90,7 +90,7 @@ export interface CindyMakePersonalRemoteState {
   offerMigration: boolean;
 }
 
-export const CINDY_MAKE_REMOTE_ACTIONS = [
+export const AIBERT_MAKE_REMOTE_ACTIONS = [
   'status',
   'refresh',
   'save',
@@ -98,7 +98,7 @@ export const CINDY_MAKE_REMOTE_ACTIONS = [
   'keep-local',
   'disconnect',
 ] as const;
-export type CindyMakePersonalRemoteAction = (typeof CINDY_MAKE_REMOTE_ACTIONS)[number];
+export type AIbertMakePersonalRemoteAction = (typeof AIBERT_MAKE_REMOTE_ACTIONS)[number];
 
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 const GITHUB_REPOSITORY_NAME = /^[A-Za-z0-9._-]{1,100}$/;

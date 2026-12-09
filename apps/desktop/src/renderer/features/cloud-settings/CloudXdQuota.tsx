@@ -71,7 +71,7 @@ export function CloudXdQuota({ deviceId, online }: { deviceId: string; online: b
     return null;
   return (
     <div
-      data-testid="cindy-ai-asset-module"
+      data-testid="aibert-ai-asset-module"
       className="flex min-h-[112px] flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t px-5 py-4"
       style={{ borderColor: 'var(--settings-theme-card-border)' }}
     >

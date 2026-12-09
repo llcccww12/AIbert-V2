@@ -5,13 +5,13 @@
 的上下文注入 `args.session_context`:
 
 ```js
-cindy.onHostMessage(async (msg) => {
+aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'tool-call') return;
   const ctx = msg.args.session_context;
   // ctx = { session_id, workdir, workdir_is_local, workdir_is_read_only }
   if (ctx?.workdir_is_local && !ctx.workdir_is_read_only && ctx.workdir) {
     // 只有本地且非只读时才能把 workdir 交给 Node 侧修改
-    await cindy.node.request({ method: 'project/build', params: { dir: ctx.workdir } });
+    await aibert.node.request({ method: 'project/build', params: { dir: ctx.workdir } });
   }
 });
 ```

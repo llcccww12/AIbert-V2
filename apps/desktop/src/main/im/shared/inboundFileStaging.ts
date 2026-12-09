@@ -2,7 +2,7 @@
  * main/im/shared/inboundFileStaging.ts
  * ---------------------------------------------------------------------------
  * 个人 IM 渠道入站**非媒体文件**(PDF / docx / zip …)的受控存放。媒体(图片/
- * 音视频)走 cindy-media 总仓, 不经这里。
+ * 音视频)走 aibert-media 总仓, 不经这里。
  *
  * 目录(按账号隔离, 与微信 `mediaStaging.ts` 同一棵树):
  *   im-attachments/<channel>/staging/<uuid>-<name>            ← transport 下载时(任务未知)

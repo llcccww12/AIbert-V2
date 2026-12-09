@@ -36,14 +36,14 @@ export interface BaselineRelayMember {
 
 export interface BaselineRelay {
   wsUrl: string;
-  /** deviceId → CindyRelay credential (memory only). */
+  /** deviceId → AIbertRelay credential (memory only). */
   credentials: Map<string, string>;
   close(): Promise<void>;
 }
 
 async function call(base: string, method: string, pathname: string, init: { credential?: string; body?: unknown } = {}) {
   const headers: Record<string, string> = {};
-  if (init.credential) headers.authorization = `CindyRelay ${init.credential}`;
+  if (init.credential) headers.authorization = `AIbertRelay ${init.credential}`;
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(`${base}${pathname}`, {
     method,

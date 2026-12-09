@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 const SOURCE_DIRECTORY = 'personal-build';
-const LEGACY_SOURCE_DIRECTORY = 'cindy-make';
+const LEGACY_SOURCE_DIRECTORY = 'aibert-make';
 
 /** New personal builds use their own store; an earlier checkout stays in place. */
 export function makeSourceRoot(userData: string): string {
@@ -22,13 +22,13 @@ export function makeWorktreesRoot(userData: string): string {
 }
 
 /** The user's persistent personal baseline; every task branches from it and merges back into it. */
-export const CINDY_PERSONAL_BRANCH = 'cindy-personal';
+export const AIBERT_PERSONAL_BRANCH = 'aibert-personal';
 
-export const CINDY_MAKE_RUN_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
+export const AIBERT_MAKE_RUN_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
 
-/** Task branch name; the run id is validated by the caller against CINDY_MAKE_RUN_ID_PATTERN. */
+/** Task branch name; the run id is validated by the caller against AIBERT_MAKE_RUN_ID_PATTERN. */
 export function makeTaskBranch(runId: string): string {
-  return `cindy-make/${runId}`;
+  return `aibert-make/${runId}`;
 }
 
 export function makeTaskWorktreePath(userData: string, runId: string): string {
@@ -42,16 +42,16 @@ function isTaskWorktreePath(sourceRoot: string, workingDir: string): boolean {
     !relative.startsWith('..') &&
     !path.isAbsolute(relative) &&
     !relative.includes(path.sep) &&
-    CINDY_MAKE_RUN_ID_PATTERN.test(relative)
+    AIBERT_MAKE_RUN_ID_PATTERN.test(relative)
   );
 }
 
-export function isCindyMakeWorktreePath(userData: string, workingDir: string): boolean {
+export function isAIbertMakeWorktreePath(userData: string, workingDir: string): boolean {
   return isTaskWorktreePath(makeSourceRoot(userData), workingDir);
 }
 
 /** Protect both layouts without granting the personal-build harness to an inactive store. */
-export function isCindyMakeManagedWorktreePath(userData: string, workingDir: string): boolean {
+export function isAIbertMakeManagedWorktreePath(userData: string, workingDir: string): boolean {
   return [SOURCE_DIRECTORY, LEGACY_SOURCE_DIRECTORY].some((name) => {
     const root = path.join(userData, name);
     if (isTaskWorktreePath(root, workingDir)) return true;

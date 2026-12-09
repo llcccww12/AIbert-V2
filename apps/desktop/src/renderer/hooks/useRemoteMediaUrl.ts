@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------------------
  * 远程(device-link 被控)会话里的本机媒体 URL(xdt-image / xdt-video / xdt-file /
  * xdt-audio)指向的是**被控端**本地缓存,控制端本机没有这些字节,原样渲染必然 404。
- * 本 hook 在渲染前把这类 URL 改写成 `cindy-remote-media://`(由 main 的同名 handler 经
+ * 本 hook 在渲染前把这类 URL 改写成 `aibert-remote-media://`(由 main 的同名 handler 经
  * OSS 中转取字节,见 device-link/remoteMediaProtocol.ts)。
  *
  * deviceId 从 ChatSessionFileContext 取:provider 在 MessageStream 顶层统一订阅
@@ -24,7 +24,7 @@ import { rewriteToRemoteMediaOrigin } from '@/../shared/remoteMediaUrl';
 
 /**
  * 把媒体 URL 按会话归属改写(远程会话才改);sessionId 为空 → 原样。
- * device 来源:LOCAL_MEDIA_SCHEMES(xdt 系 + cindy-media)全量改写(OSS 中转
+ * device 来源:LOCAL_MEDIA_SCHEMES(xdt 系 + aibert-media)全量改写(OSS 中转
  * 都能取);ssh 来源:仅
  * workdir 内带路径的 xdt-file / xdt-audio(cache-id 型 URL 远端取不到,保持
  * 原样 → 本机缓存命中则照常显示、miss 则 onError 走缺图占位)。

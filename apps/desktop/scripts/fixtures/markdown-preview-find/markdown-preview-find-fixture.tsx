@@ -108,7 +108,7 @@ function Fixture({
     // supplying harmless bytes without the full app's protocol handler.
     const observer = new MutationObserver(() => {
       const player = document.querySelector('video');
-      if (player?.getAttribute('src')?.startsWith('cindy-media:')) player.src = sampleVideo;
+      if (player?.getAttribute('src')?.startsWith('aibert-media:')) player.src = sampleVideo;
     });
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
@@ -182,7 +182,7 @@ mountPage({
         data: ctx.case === 'nested-mermaid'
           ? markdown.replace('正文中的苹果。', '正文中的苹果。\n\n```mermaid\nflowchart LR\n  A[开始] --> B[结束]\n```')
           : ctx.case === 'fullscreen-video'
-            ? markdown.replace('正文中的苹果。', '正文中的苹果。\n\n![示例视频](cindy-media://blobs/ui-video.webm)')
+            ? markdown.replace('正文中的苹果。', '正文中的苹果。\n\n![示例视频](aibert-media://blobs/ui-video.webm)')
             : ctx.case === 'loading-editor'
               ? markdown.replace('正文中的苹果。', '').replace('| 内容 |', '正文中的苹果。\n\n| 内容 |')
               : markdown,

@@ -1,14 +1,14 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { McpProvider, McpProviderContext } from '@aibert/maker-core';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { resolveLiziMcpSessionContext } from '@aibert/mcps';
 import {
-  CINDY_MAKE_MCP_SERVER_NAME,
-  CINDY_MAKE_REPORT_COMPLETE_TOOL,
+  AIBERT_MAKE_MCP_SERVER_NAME,
+  AIBERT_MAKE_REPORT_COMPLETE_TOOL,
   isCindyMakeVendorOptions,
 } from '../../shared/aibertMakeSession.js';
 
-export interface CindyMakeMcpDeps {
+export interface AIbertMakeMcpDeps {
   /** Registers the completion; the card itself is persisted once the turn ends. */
   reportCompletion: (sessionId: string) => Promise<void>;
   logger: {
@@ -24,7 +24,7 @@ export interface CindyMakeMcpDeps {
  * server list (Pi) hides it, while each call still fails closed on the marker.
  */
 export function isCindyMakeServerVisible(ctx: McpProviderContext): boolean {
-  if (!CINDY_MAKE_ENABLED) return false;
+  if (!AIBERT_MAKE_ENABLED) return false;
   if (isCindyMakeVendorOptions(ctx.vendorOptions)) return true;
   return (ctx.agentKind === 'codex' || ctx.agentKind === 'pi') && !ctx.workingDir;
 }
@@ -37,7 +37,7 @@ function result(payload: Record<string, unknown>, isError = false) {
 }
 
 /** Text the model sees in the tool schema; it is the only instruction the tool carries. */
-export const CINDY_MAKE_REPORT_COMPLETE_DESCRIPTION =
+export const AIBERT_MAKE_REPORT_COMPLETE_DESCRIPTION =
   '在当前 AIbert 个人版制作任务中，用户要求的代码修改已全部完成、并已按仓库 AGENTS.md 的提交前门禁' +
   '（pnpm test:unit:related 与涉及包的 typecheck）通过后调用，然后照常向用户总结改了什么、验证了什么。' +
   '这是向用户报告完成的唯一方式；不调用则用户不会收到完成通知。' +
@@ -47,16 +47,16 @@ export const CINDY_MAKE_REPORT_COMPLETE_DESCRIPTION =
  * Built-in `cindy_make` server. Phase 1 exposes only `report_complete`: the
  * hand-off point after which Cindy, not the model, owns what happens next.
  */
-export function createCindyMakeMcpProvider(deps: CindyMakeMcpDeps): McpProvider {
+export function createCindyMakeMcpProvider(deps: AIbertMakeMcpDeps): McpProvider {
   return {
-    name: CINDY_MAKE_MCP_SERVER_NAME,
+    name: AIBERT_MAKE_MCP_SERVER_NAME,
     isEnabled: isCindyMakeServerVisible,
     toClaudeSdkConfig: (ctx) => {
       if (!isCindyMakeServerVisible(ctx)) return null;
-      const server = new McpServer({ name: CINDY_MAKE_MCP_SERVER_NAME, version: '1.0.0' });
+      const server = new McpServer({ name: AIBERT_MAKE_MCP_SERVER_NAME, version: '1.0.0' });
       server.tool(
-        CINDY_MAKE_REPORT_COMPLETE_TOOL,
-        CINDY_MAKE_REPORT_COMPLETE_DESCRIPTION,
+        AIBERT_MAKE_REPORT_COMPLETE_TOOL,
+        AIBERT_MAKE_REPORT_COMPLETE_DESCRIPTION,
         {},
         { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
         async () => {
@@ -72,7 +72,7 @@ export function createCindyMakeMcpProvider(deps: CindyMakeMcpDeps): McpProvider 
               {
                 ok: false,
                 errorCode: 'NOT_CINDY_MAKE_TASK',
-                error: '该工具只在通过 /cindy-make 创建的个人版制作任务中可用。',
+                error: '该工具只在通过 /aibert-make 创建的个人版制作任务中可用。',
               },
               true,
             );
@@ -97,7 +97,7 @@ export function createCindyMakeMcpProvider(deps: CindyMakeMcpDeps): McpProvider 
           });
         },
       );
-      return { type: 'sdk', name: CINDY_MAKE_MCP_SERVER_NAME, instance: server };
+      return { type: 'sdk', name: AIBERT_MAKE_MCP_SERVER_NAME, instance: server };
     },
   };
 }

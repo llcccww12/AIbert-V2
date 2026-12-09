@@ -11,7 +11,7 @@ const completion: ChatMessage = {
   clientId: 'completion',
   role: 'assistant',
   content: '',
-  systemCardType: 'cindy-make-complete',
+  systemCardType: 'aibert-make-complete',
   systemCardData: { reportedAt: 123, continuedAt: 456, commit: 'a'.repeat(40) },
 };
 const intent = { sessionId: 'task', completionId: completion.clientId };
@@ -19,7 +19,7 @@ function Visit({ messages, enabled = true }: { messages: ChatMessage[]; enabled?
   const { dismissedId, continueEditing } = useCindyMakeEditing('task', enabled);
   const location = useLocation();
   const recovery = getCindyMakeTestRecovery({
-    session: { id: 'task', source: 'cindy-make', status: 'active', clearedAt: null },
+    session: { id: 'task', source: 'aibert-make', status: 'active', clearedAt: null },
     messages,
     busy: false,
     historyLoaded: true,

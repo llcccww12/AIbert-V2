@@ -51,7 +51,7 @@ function harness(agentKind = 'pi', remoteDeviceId?: string, runtimeOnly = false)
     buildCreateOptsForCurrentSession: (_id: string, model: string, effort: string, permissionMode: string, workingDir: string) =>
       ({ model, effort, permissionMode, workingDir }),
     window: { setTimeout, electronAPI: { maker: { prewarmSession: create }, deviceLink: { invoke: create } } },
-    CINDY_MAKE_ENABLED: true, allCommandsRef: { current: [discovered] },
+    AIBERT_MAKE_ENABLED: true, allCommandsRef: { current: [discovered] },
     getHelpCommandsSnapshot: async () => [discovered],
     loadAllCommands: async () => ready ? [loaded] : runtimeOnly ? [] : [discovered],
     setAllCommands: vi.fn(), isRemoteSession: false,

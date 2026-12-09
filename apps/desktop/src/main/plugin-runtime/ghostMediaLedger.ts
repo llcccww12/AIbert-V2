@@ -3,7 +3,7 @@
  *
  * 背景(2026-07-16 实踩):意识可以在工具结果里删掉 xdt_image_urls(mivo
  * 画卡防双渲染),导致 IM/hook 出站拿不到任何媒体地址,生成图永远到不了
- * Slack/飞书用户手里。意识产生的每一份媒体都必经主机之手落 cindy-media
+ * Slack/飞书用户手里。意识产生的每一份媒体都必经主机之手落 aibert-media
  * 总仓(networkSlot as:'media' 下载 / aibertSlot 模型代办生成),所以主机
  * 按 ghostId+callId 记账,调用收口时把账本随结果带回(producedMedia),
  * ghost_call 层在意识未声明媒体字段时注入 xdt_media_produced —— 意识代码
@@ -37,7 +37,7 @@ function sweep(now: number): void {
   }
 }
 
-/** 记一笔:某意识在某次工具调用期间入库了一份媒体(url = cindy-media://)。 */
+/** 记一笔:某意识在某次工具调用期间入库了一份媒体(url = aibert-media://)。 */
 export function recordGhostCallMedia(
   ghostId: string,
   callId: string | undefined,

@@ -42,7 +42,7 @@ static BOOL available(void) {
 static BOOL setSize(unsigned int width, unsigned int height) {
   if (!display) {
     id descriptor = [NSClassFromString(@"CGVirtualDisplayDescriptor") new];
-    [descriptor setValue:@"Cindy Remote Desktop" forKey:@"name"];
+    [descriptor setValue:@"AIbert Remote Desktop" forKey:@"name"];
     [descriptor setValue:@(4096) forKey:@"maxPixelsWide"];
     [descriptor setValue:@(4096) forKey:@"maxPixelsHigh"];
     [descriptor setValue:@(0x4349) forKey:@"vendorID"];

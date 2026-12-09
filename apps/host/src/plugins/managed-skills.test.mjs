@@ -58,8 +58,8 @@ const SYSTEM_SKILLS = fileURLToPath(new URL('../../../desktop/resources/system-s
 /** The four plugin classes the comparison covers (Host cannot mark a builtin, see the report). */
 const PLUGINS = {
   thirdParty: { id: 'skill-fixture', namespace: null },
-  marketOfficial: { id: 'cindy-market-fixture', namespace: null, market: true },
-  accountOfficial: { id: 'cindy-account-fixture', namespace: null, market: true, account: true },
+  marketOfficial: { id: 'aibert-market-fixture', namespace: null, market: true },
+  accountOfficial: { id: 'aibert-account-fixture', namespace: null, market: true, account: true },
   organization: { id: 'skill-fixture', namespace: 'acme', organizationMarket: true },
 };
 

@@ -37,7 +37,7 @@ const defaultDeps: LocalMarkdownImageDeps = {
 };
 
 function isManagedImageTarget(value: string): boolean {
-  return value.startsWith('cindy-media://') || value.startsWith('xdt-image://');
+  return value.startsWith('aibert-media://') || value.startsWith('xdt-image://');
 }
 
 function pathKey(value: string): string {
@@ -77,7 +77,7 @@ export async function materializeLocalMarkdownImages(
     //
     // 入参不保证已规范化:它们来自 turnRunner 的 handleToolResultFullEvent,经
     // blobStore / imageCacheStore 的 resolveSafe 用 path.join / path.resolve 拼出
-    // `<userData>/cindy-media/blobs/…` 与 `<userData>/cc-agent/images/…`,两处都不做
+    // `<userData>/aibert-media/blobs/…` 与 `<userData>/cc-agent/images/…`,两处都不做
     // realpath。所以只要 userData 路径链上有软链或 junction(home 被重定位、Windows
     // AppData 重定向、macOS home 挂在别的卷),生产上就会命中。
     let existingKey = existingPath;

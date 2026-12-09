@@ -1,0 +1,1 @@
+Migrate built-in system-skills plugin creator and theme creator manuals, examples, and scripts from legacy Cindy manifest/SDK identifiers (`minCindyVersion`, `cindy.json`, `window.cindy*`, `cindy.*`) to AIbert (`minAIbertVersion`, `aibert.json`, `window.aibert*`, `aibert.*`).

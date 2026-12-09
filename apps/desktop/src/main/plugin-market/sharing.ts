@@ -2,7 +2,7 @@ import { isValidPluginResourceId, parsePublicPluginPresentation } from '@aibert/
 import type { ShareContent } from '../../shared/share.js';
 import { getBuildClientEndpoint } from '../clientEndpointsService.js';
 import * as authManager from '../authManager.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { serverApiFetch, ServerApiError } from '../serverApiClient.desktop.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { rememberIssuedClipboardText } from '../textClipboard.js';
@@ -41,7 +41,7 @@ export async function preparePluginShare(
   // Public sharing follows the installed edition, not a cross-realm organization session.
   const baseUrl = getBuildClientEndpoint('shareBaseUrl');
   if (!baseUrl) throwIpcError('SHARE_NOT_CONFIGURED', 'Sharing is not configured');
-  const region = CURRENT_CINDY_REGION === 'global' ? 'global' : 'cn';
+  const region = CURRENT_AIBERT_REGION === 'global' ? 'global' : 'cn';
   try {
     const signed = includeAttribution && session.isAuthenticated && !!session.user;
     const request = (token: string | null) => {

@@ -232,7 +232,7 @@ export function commandUsesUserDataDir(command, userDataDir) {
 }
 
 /**
- * 进程是否属于 ownRootDir 这份 checkout。Cindy 托管的 `.cindy-worktrees/<name>`
+ * 进程是否属于 ownRootDir 这份 checkout。Cindy 托管的 `.aibert-worktrees/<name>`
  * 嵌在主 checkout 目录里，只看路径前缀会把托管 worktree 的 dev 当成主 checkout
  * 自己的进程（主仓 restart 误杀并行实例、userData 冲突门漏检）。归属以命中的
  * 最深 checkout 为准：同时命中嵌套在 ownRootDir 下的其他 worktree 时不算自己的。

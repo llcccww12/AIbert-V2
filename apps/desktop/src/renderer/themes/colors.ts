@@ -2466,10 +2466,10 @@ registerColor('welcome-text', GENERATED_DEFAULTS["welcome-text"], 'Stone #737373
 // loginInkLadder.test.ts 守护。
 //
 // 底色:figma 帧 fill 标注 #F1F0F1,用户拍板 2026-07-22 改为固定 #EDEDED
-// (= PR #104 白底机制在 cindy-light 下的实际渲染值)。2026-07-20 的
-// 「消费 var(--surface)」改判作废——var(--surface) 随主题,cindy-dark 下取
+// (= PR #104 白底机制在 aibert-light 下的实际渲染值)。2026-07-20 的
+// 「消费 var(--surface)」改判作废——var(--surface) 随主题,aibert-dark 下取
 // #2A2828,登录页背景变深且与 slogan #2A2828 同色隐形(沙盒手测 MT-1/2/5)。
-// 2026-10-01 对齐 CINDY 皮肤页底:#2571 把 cindy-light/aibert-dark 的 surface 改为
+// 2026-10-01 对齐 CINDY 皮肤页底:#2571 把 aibert-light/aibert-dark 的 surface 改为
 // #F2F2ED / #181818 时登录链路按豁免族未跟进,登录前后背景色不一致;本 token 同步为
 // 这两个值,仍写固定值而非 var(--surface),扩展主题照旧不染色登录页。
 registerColor('login-bg-base', GENERATED_DEFAULTS["login-bg-base"], 'Login — 画布底(亮色 #F2F2ED / 暗色 #181818,与 CINDY 皮肤页底 surface 同值、固定不随扩展主题;纯平,红渐变两层随 PR#104 拍板撤除,暗色沿用纯平口径)');
@@ -2550,7 +2550,7 @@ registerColor('login-error-fg', GENERATED_DEFAULTS["login-error-fg"], 'Login —
 // 注销提示气泡底 + 描边(figma 678:1075「注销状态」组件集;2026-10-27 起与登录面板同值:
 // 卡片面 #FDFDF8 / #1F1F1F + 墨水线)。
 // 不用 alias(var(--chat-input-bg)/var(--chat-input-border)/var(--surface)):login skin
-// 只分亮/暗、不随扩展主题——alias 会被扩展主题 override(cindy-dark 下 --surface 取
+// 只分亮/暗、不随扩展主题——alias 会被扩展主题 override(aibert-dark 下 --surface 取
 // #2A2828,气泡变浅且与 mobile 色板不一致),同 login-bg-base 上方注释的改判先例。
 // Mobile loginPalettes 暂保留原值(登录皮另行收拢,DESIGN §16.1)。
 registerColor('login-deletion-bubble-bg', GENERATED_DEFAULTS["login-deletion-bubble-bg"], 'Login — 注销提示气泡底(同 login-panel-bg:#FDFDF8 / #1F1F1F;固定值不随扩展主题)');
@@ -3169,10 +3169,10 @@ registerColor('caret-accent', GENERATED_DEFAULTS["caret-accent"], 'Editable care
 // DS-4 Button 状态矩阵（G2 hover 换色 / G3 pressed）。拍板人 = 用户/设计师，2026-09-03。
 //
 // 为什么 hover / pressed 是 color-mix 派生值而不是 alias 到既有 slot：
-// 暗色下 `--surface-hover` 与 `--surface-chip` 本就同值（default-dark / cindy-dark /
+// 暗色下 `--surface-hover` 与 `--surface-chip` 本就同值（default-dark / aibert-dark /
 // one-dark-pro / monokai-pro 实测），primary rest 与 hover 会撞成同色 —— 悬停零反馈，
 // 违反 DESIGN.md §10 双模式交付门槛「状态不可区分即真实缺陷」。secondary 的
-// `--surface-hover-soft` 同样在 atom-one-light / cindy-dark / eclipse / github-dark
+// `--surface-hover-soft` 同样在 atom-one-light / aibert-dark / eclipse / github-dark
 // 贴着 `--surface-elevated`（CINDY 暗色只差 2/255）。
 // 因此改为「从本变体的 rest 底色朝本变体的前景色推一档」：hover 8%、pressed 再 10%。
 // 这套派生按主题自动跟随（rest 与前景都是被 override 的 token），11 个内置主题实测

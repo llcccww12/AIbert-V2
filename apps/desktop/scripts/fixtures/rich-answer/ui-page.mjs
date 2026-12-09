@@ -24,7 +24,7 @@ export default {
       assert.equal(await page.getByTestId('sent-messages').innerText(), '');
       assert.equal(await page.locator('img').count(), 0);
       if (ui.case.endsWith('readonly')) { assert.equal(await button.isDisabled(), true); return; }
-      const message = await ui.t('richAnswer.requestImageAgainMessage', { name: JSON.stringify('图片对比'), source: JSON.stringify('cindy-media://__SCALE__') });
+      const message = await ui.t('richAnswer.requestImageAgainMessage', { name: JSON.stringify('图片对比'), source: JSON.stringify('aibert-media://__SCALE__') });
       assert.equal(await page.getByText(message, { exact: true }).count(), 1);
       await ui.capture('invalid-image');
       await button.click();

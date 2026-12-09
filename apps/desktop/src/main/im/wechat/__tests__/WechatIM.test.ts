@@ -264,7 +264,7 @@ describe('WechatIM host boundary', () => {
     const turn = __testing.prepareWechatTaskTurn(__testing.parseTaskPayload(JSON.stringify({
       text, replyContext,
       attachments: delivered ? [{
-        kind: 'image', storage: 'cindy-media', absPath: 'quoted-image.png',
+        kind: 'image', storage: 'aibert-media', absPath: 'quoted-image.png',
         originalName: 'quoted-image.png', mimeType: 'image/png',
       }] : [],
       unsupportedMedia: delivered ? [] : ['image:download-failed'],
@@ -409,7 +409,7 @@ describe('WechatIM host boundary', () => {
         {
           kind: 'image',
           absPath: 'wechat-image.png',
-          storage: 'cindy-media',
+          storage: 'aibert-media',
         },
       ] as never),
     ).toBe(true);

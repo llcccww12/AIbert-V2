@@ -587,7 +587,7 @@ describe('createWorktree naming authority', () => {
     storeMap.set('existing-session', {
       sessionId: 'existing-session',
       name: takenName,
-      path: path.join(baseRepo, '.cindy-worktrees', takenName),
+      path: path.join(baseRepo, '.aibert-worktrees', takenName),
       baseRepo,
       branch: `cindy/${takenName}`,
       sourceBranch: 'main',

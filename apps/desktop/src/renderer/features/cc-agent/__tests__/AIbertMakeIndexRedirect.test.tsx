@@ -71,8 +71,8 @@ function expectRoute(route: string) {
 describe('startup after hiding Cindy Make', () => {
   it('skips the last Make task and hidden cached rows when restoring a task', async () => {
     state.sessions = [
-      { id: 'make', source: 'cindy-make' },
-      { id: 'merge', source: 'cindy-make-merge' },
+      { id: 'make', source: 'aibert-make' },
+      { id: 'merge', source: 'aibert-make-merge' },
       { id: 'ordinary', source: 'desktop' },
     ] as Session[];
     render(<CCAgentIndexRedirect />);
@@ -83,7 +83,7 @@ describe('startup after hiding Cindy Make', () => {
   });
 
   it('opens a draft when all cached tasks belong to Cindy Make', async () => {
-    state.sessions = [{ id: 'make', source: 'cindy-make' }] as Session[];
+    state.sessions = [{ id: 'make', source: 'aibert-make' }] as Session[];
     render(<CCAgentIndexRedirect />);
     await waitFor(() =>
       expect(state.navigate).toHaveBeenCalledWith('/cc-agent/new', {
@@ -139,7 +139,7 @@ describe('restoring tasks after Settings', () => {
     remoteProjectsStore.mergeDeviceSessions('host', 'Host', [
       task('bot', { source: 'bot' }),
       task('side', { source: 'side-chat' }),
-      task('make', { source: 'cindy-make' }),
+      task('make', { source: 'aibert-make' }),
       task('A'),
     ]);
     clearLastView();

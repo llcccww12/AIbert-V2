@@ -28,7 +28,7 @@ ghost_forge_pack 校验并生成 .cindy 产物。公开市场投稿走 §7.3 的
 
 - 当前 Agent 调用你的 tool 时，是否执行由 AIbert 现有 Agent 授权系统决定。
   普通 HTTPS 请求和当前 workdir 文件操作把主机下发的 `msg.callId` 原样带给
-  `cindy.fetch` 或 `cindy.fs`；CLI 继续使用既有随包 Node 工作进程，
+  `aibert.fetch` 或 `cindy.fs`；CLI 继续使用既有随包 Node 工作进程，
   不新增另一套 Host 执行协议。具体 CLI、域名或路径不需要先注册成客户端 Slot。
 - 只有 Panel、订阅、常驻进程、后台任务等**脱离当前 Agent tool-call**
   仍要自主使用普通网络或文件能力时，才需要对应的 `network`、`fs` 声明；

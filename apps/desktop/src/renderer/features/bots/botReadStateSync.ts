@@ -97,12 +97,12 @@ export function createBotReadStateProjection(deps: Dependencies) {
       try { return JSON.parse(raw); }
       catch { corruptSources.push(key); return null; }
     }
-    const localKey = `cindy.bots.readState.v1.${account}`;
+    const localKey = `aibert.bots.readState.v1.${account}`;
     const local = parse(localKey);
     if (local && typeof local === 'object' && !Array.isArray(local)) {
       for (const [key, at] of Object.entries(local)) if (validAt(at) && at > 0) add({ identity: localBotReadIdentity(key), legacyFloor: at });
     } else if (local !== null) corruptSources.push(localKey);
-    for (const key of [`cindy.remoteBots.v1.${account}`, `cindy.remoteBotReads.v1.${account}`]) {
+    for (const key of [`aibert.remoteBots.v1.${account}`, `aibert.remoteBotReads.v1.${account}`]) {
       const rows = parse(key);
       if (rows !== null && !Array.isArray(rows)) { corruptSources.push(key); continue; }
       if (!Array.isArray(rows)) continue;
@@ -112,8 +112,8 @@ export function createBotReadStateProjection(deps: Dependencies) {
           ...(row.readAtIsInitial === true ? { initialAt: row.readAt } : { legacyFloor: row.readAt }) });
       }
     }
-    const localPrefix = `cindy.bots.readState.v1.mark.${JSON.stringify(account)}.`;
-    const remotePrefix = `cindy.remoteBotReads.v1.entry.${JSON.stringify(account)}.`;
+    const localPrefix = `aibert.bots.readState.v1.mark.${JSON.stringify(account)}.`;
+    const remotePrefix = `aibert.remoteBotReads.v1.entry.${JSON.stringify(account)}.`;
     // key()/length failures also block readiness rather than silently dropping a source.
     const keys: string[] = [];
     for (let i = 0; i < storage.length; i++) { const key = storage.key(i); if (key) keys.push(key); }

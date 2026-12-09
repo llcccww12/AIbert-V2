@@ -30,7 +30,7 @@ function harness(originalState: 'EACCES' | 'file' | 'ENOENT' | 'ready', saved = 
     statWorkingDirectory: stat,
     readBoundWorkingDir: vi.fn(async () => original),
     getUserDataPath: () => path.resolve('test-profile'),
-    isCindyMakeWorktreePath: isCindyMake,
+    isAIbertMakeWorktreePath: isCindyMake,
     assertCindyMakeWorkspace: vi.fn(async () => {}),
     getManagedWorktreeBasePath: managedBase,
     getManagedWorktreeReadinessForSession: readiness,
@@ -192,10 +192,10 @@ describe('persistent ordinary recovery in workdir preflight', () => {
     expect(h.mkdir).not.toHaveBeenCalled();
   });
 
-  it.each(['ssh', 'worktree', 'cindy-make'])('preserves the %s readiness path', async (kind) => {
+  it.each(['ssh', 'worktree', 'aibert-make'])('preserves the %s readiness path', async (kind) => {
     const h = harness('ready');
     if (kind === 'worktree') h.managedBase.mockReturnValue(path.resolve('repo'));
-    if (kind === 'cindy-make') h.isCindyMake.mockReturnValue(true);
+    if (kind === 'aibert-make') h.isCindyMake.mockReturnValue(true);
     expect(await h.check('task', h.original, 'codex', kind === 'ssh' ? 'remote-host' : undefined)).toBe(true);
     expect(h.findFallback).not.toHaveBeenCalled();
     expect(h.recovery.isFallback('task', h.original)).toBe(false);

@@ -11,7 +11,7 @@ export interface WorkingDirectoryPreflightDeps {
   statWorkingDirectory(dir: string): Promise<SessionWorkingDirectoryStat>;
   readBoundWorkingDir(sessionId: string): Promise<string | null | readonly (string | null)[]>;
   getUserDataPath(): string;
-  isCindyMakeWorktreePath(userData: string, dir: string): boolean;
+  isAIbertMakeWorktreePath(userData: string, dir: string): boolean;
   assertCindyMakeWorkspace(userData: string, dir: string): Promise<unknown>;
   getManagedWorktreeBasePath(dir: string): string | null;
   getManagedWorktreeReadinessForSession(sessionId: string, dir: string): Promise<'ready' | 'gone' | 'retry'>;
@@ -26,7 +26,7 @@ export interface WorkingDirectoryPreflightDeps {
 export function createWorkingDirectoryPreflight(deps: WorkingDirectoryPreflightDeps) {
   const {
     workingDirectoryRecovery, statWorkingDirectory, readBoundWorkingDir, getUserDataPath,
-    isCindyMakeWorktreePath, assertCindyMakeWorkspace, getManagedWorktreeBasePath,
+    isAIbertMakeWorktreePath, assertCindyMakeWorkspace, getManagedWorktreeBasePath,
     getManagedWorktreeReadinessForSession, findSimilarDirOnDisk, listActiveSessions,
     emitWorkDirMissingError, workdirLog, log,
   } = deps;
@@ -43,7 +43,7 @@ export function createWorkingDirectoryPreflight(deps: WorkingDirectoryPreflightD
     // 或者 agent 真跑起来时由远端 codex 自己报 ENOENT)。这里直接放行。
     if (remoteHostId) return true;
     if (!requestedWorkingDir?.trim()) return true;
-    const cindyMakeWorkspace = isCindyMakeWorktreePath(getUserDataPath(), requestedWorkingDir);
+    const cindyMakeWorkspace = isAIbertMakeWorktreePath(getUserDataPath(), requestedWorkingDir);
     if (cindyMakeWorkspace) workingDirectoryRecovery.discard(sessionId);
     let workingDir = workingDirectoryRecovery.resolve(sessionId, requestedWorkingDir);
     // Event source names built-in engines only; plugin-engine tasks carry none.

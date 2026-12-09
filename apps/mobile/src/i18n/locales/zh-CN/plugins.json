@@ -323,7 +323,7 @@
     "settingsOperationFailed": "设置操作未能完成，请检查连接后重试。",
     "settingsReload": "重试",
     "trust": {
-      "cindy-official": "官方",
+      "aibert-official": "官方",
       "reviewed": "已审核",
       "verified-publisher": "发布者已验证",
       "unverified": "未验证"

@@ -1,7 +1,7 @@
 import { LockKeyhole } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Spinner } from '@/components/ui/spinner';
-import type { CindyMakeComposerPhase } from '@/lib/aibertMakeComposer';
+import type { AIbertMakeComposerPhase } from '@/lib/aibertMakeComposer';
 import type { MakeDoctorReport } from '../../../shared/aibertMakeDoctor';
 import { AIbertMakeTaskCard } from './AIbertMakeTaskCard';
 
@@ -12,7 +12,7 @@ export function AIbertMakeComposerMask({
   request,
   readOnly = false,
 }: {
-  phase: CindyMakeComposerPhase;
+  phase: AIbertMakeComposerPhase;
   report?: MakeDoctorReport;
   request?: string;
   readOnly?: boolean;

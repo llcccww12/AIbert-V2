@@ -13,12 +13,12 @@ describe('sessionWorktreeInfo', () => {
   it('maps an official store entry', () => {
     expect(
       resolveManagedWorktree({
-        path: '/repo/.cindy-worktrees/steady-goodall',
+        path: '/repo/.aibert-worktrees/steady-goodall',
         name: 'steady-goodall',
         branch: 'cindy/steady-goodall',
       }),
     ).toEqual({
-      path: '/repo/.cindy-worktrees/steady-goodall',
+      path: '/repo/.aibert-worktrees/steady-goodall',
       name: 'steady-goodall',
       branch: 'cindy/steady-goodall',
       source: 'managed',
@@ -77,12 +77,12 @@ describe('sessionWorktreeInfo', () => {
   });
 
   it('keeps windows path names', () => {
-    expect(pathBasename('D:\\repo\\.cindy-worktrees\\feat-win\\')).toBe('feat-win');
+    expect(pathBasename('D:\\repo\\.aibert-worktrees\\feat-win\\')).toBe('feat-win');
   });
 
   it('hides the badge when the official worktree directory is gone', () => {
     const managed = resolveManagedWorktree({
-      path: '/repo/.cindy-worktrees/steady-goodall',
+      path: '/repo/.aibert-worktrees/steady-goodall',
       name: 'steady-goodall',
       branch: 'cindy/steady-goodall',
     });
@@ -107,7 +107,7 @@ describe('sessionWorktreeInfo', () => {
   it('formats the composer chip as repo (worktree)', () => {
     expect(
       formatWorktreeChipText({
-        path: '/Users/dash/Code/Cindy/cindy/.cindy-worktrees/steady-goodall',
+        path: '/Users/dash/Code/Cindy/cindy/.aibert-worktrees/steady-goodall',
         name: 'steady-goodall',
         branch: 'cindy/steady-goodall',
         source: 'managed',
@@ -154,7 +154,7 @@ describe('sessionWorktreeInfo', () => {
       composerWorkingDirPath({
         workingDir: '/Users/other/project',
         liveWorktree: {
-          path: '/Users/other/.cindy-worktrees/foo',
+          path: '/Users/other/.aibert-worktrees/foo',
           name: 'foo',
           branch: 'cindy/foo',
           source: 'managed',

@@ -8394,7 +8394,7 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
         // 都算数,不必精准落在输入框上。dragover 必须自己 preventDefault——
         // 链接型拖拽(意识媒体是 text/uri-list)不阻止默认行为时光标是"禁止
         // 落下"、drop 压根不触发,不能指望窗口级兜底的时序。消费规则:
-        // - 意识面板媒体(cindy-ghost:// 地址)→ 引渡链路,键用 NEW_MAKER_DRAFT_KEY
+        // - 意识面板媒体(aibert-ghost:// 地址)→ 引渡链路,键用 NEW_MAKER_DRAFT_KEY
         //   (草稿命名空间,发送时 rehomeDraftAttachments 迁移进真实会话);
         // - 普通文件 → 落附件托盘;
         // - 纯文件夹**不消费**,留给窗口级兜底(拖文件夹 = 设为工作目录的既有行为)。

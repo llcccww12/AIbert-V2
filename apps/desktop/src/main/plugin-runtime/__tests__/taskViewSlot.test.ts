@@ -120,7 +120,7 @@ describe('taskViewSlot', () => {
         },
       });
       const auxiliary = [
-        window('cindy-ghost://sim/__boot__'),
+        window('aibert-ghost://sim/__boot__'),
         window('file:///app/index.html?secondaryWindow=1#/cc-agent'),
         window('file:///app/index.html?sidebarWindow=1#/sidebar-window'),
         window('file:///app/index.html?view=voice-input-overlay'),

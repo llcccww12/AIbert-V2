@@ -2004,7 +2004,7 @@ describe('Session host event-stream hold', () => {
   const imageEvent: AgentEvent = { type: 'image', source: 'codex', data: { kind: 'generation', blockId: 'ig-1' } };
   const followUps: AgentEvent[] = [
     { type: 'tool_use', source: 'codex', data: { toolUseId: 'img', toolName: 'imagegen', input: {} } },
-    { type: 'tool_result_full', source: 'codex', data: { toolUseId: 'img', fullText: '{"xdt_image_url":"cindy-media://blobs/a.png"}', isError: false } },
+    { type: 'tool_result_full', source: 'codex', data: { toolUseId: 'img', fullText: '{"xdt_image_url":"aibert-media://blobs/a.png"}', isError: false } },
     { type: 'tool_result', source: 'codex', data: { toolUseIds: ['img'], summary: 'stored' } },
   ];
 
@@ -2200,7 +2200,7 @@ describe('Session native attachments and Host dispatch grants', () => {
     const dispatch = vi.spyOn(h.handle, method);
     const message: UserMessage = { type: 'user', content: [
       { type: 'text', text: 'What is in this image?' },
-      { type: 'image', path: path.join('fixture', 'image.png'), managedUrl: `cindy-media://blobs/${'a'.repeat(64)}.png` },
+      { type: 'image', path: path.join('fixture', 'image.png'), managedUrl: `aibert-media://blobs/${'a'.repeat(64)}.png` },
     ] };
     try {
       await h.session[method](message, {

@@ -6,7 +6,7 @@
 
 ```json
 "browserExtension": {
-  "protocol": "cindy-browser-extension/3",
+  "protocol": "aibert-browser-extension/3",
   "extensionIds": ["dmbhhhdijpeaibfeocdcjhfefkgpkeef"],
   "nativeHost": { "name": "com.example.browser", "binary": "native-host/bin" },
   "pageControl": true
@@ -39,7 +39,7 @@ AIbert 主窗口的插件详情页点击「使用此浏览器扩展」，按提�
 // 插件 → 宿主:向扩展投递作业、推送配对身份、回传转交结果
 let status;
 try {
-  status = await cindy.send({ type: 'browser-extension-request', kind: 'status' });
+  status = await aibert.send({ type: 'browser-extension-request', kind: 'status' });
 } catch (err) {
   // 只有旧宿主会拒绝这个管子类型([INVALID_PARAMS] 未知的管子消息类型):回落到你自己的
   // 接线进程,并记住。不要把拒绝当作已连接。其它异常(超时等)不回落,下次再探测。
@@ -47,10 +47,10 @@ try {
 }
 // 新宿主也会返回 errorCode(HOST_NOT_READY、PERMISSION_DENIED 等):这表示宿主有这个槽,
 // 只是暂时不可用。不要据此回落,也不要缓存结果,下次再探测。
-await cindy.send({ type: 'browser-extension-request', kind: 'setTrustedClients', clients: paired });
+await aibert.send({ type: 'browser-extension-request', kind: 'setTrustedClients', clients: paired });
 // 宿主没有保存过你的配对身份时,启动后会发来事件
 // { type: 'event', name: 'browser-extension-policy-request' }:收到后立即推送配对身份。
-const result = await cindy.send({
+const result = await aibert.send({
   type: 'browser-extension-request',
   kind: 'act',
   action: 'extract',
@@ -58,10 +58,10 @@ const result = await cindy.send({
 });
 
 // 宿主 → 插件:扩展发起的请求(翻译、字幕…)转交给你处理
-cindy.onHostMessage(async (msg) => {
+aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'event' || msg.name !== 'browser-extension-relay') return;
   const { id, clientId, request } = msg;
-  await cindy.send({
+  await aibert.send({
     type: 'browser-extension-request',
     kind: 'relayProgress',
     id,
@@ -71,10 +71,10 @@ cindy.onHostMessage(async (msg) => {
     clientId,
     request,
     async () =>
-      (await cindy.send({ type: 'browser-extension-request', kind: 'relayActive', id })).active ===
+      (await aibert.send({ type: 'browser-extension-request', kind: 'relayActive', id })).active ===
       true,
   );
-  await cindy.send({ type: 'browser-extension-request', kind: 'relayResult', id, result });
+  await aibert.send({ type: 'browser-extension-request', kind: 'relayResult', id, result });
 });
 ```
 

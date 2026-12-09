@@ -269,12 +269,12 @@ describe('owner isolation', () => {
   it('merges current-owner draft URLs with pending remote attachment URLs', () => {
     const key = 'session-draft-live-media';
     const otherOwnerKey = 'session-other-owner-draft';
-    const sharedUrl = 'cindy-media://blobs/shared.png';
-    const sharedSourceUrl = 'cindy-media://blobs/shared-source.png';
-    const commentUrl = 'cindy-media://blobs/comment.png';
-    const commentSourceUrl = 'cindy-media://blobs/comment-source.png';
-    const pendingUrl = 'cindy-media://blobs/pending.png';
-    const threadUrl = 'cindy-media://blobs/held-thread.png';
+    const sharedUrl = 'aibert-media://blobs/shared.png';
+    const sharedSourceUrl = 'aibert-media://blobs/shared-source.png';
+    const commentUrl = 'aibert-media://blobs/comment.png';
+    const commentSourceUrl = 'aibert-media://blobs/comment-source.png';
+    const pendingUrl = 'aibert-media://blobs/pending.png';
+    const threadUrl = 'aibert-media://blobs/held-thread.png';
     const reportDraftUrls = vi.fn();
     const previousWindow = globalThis.window;
     Object.defineProperty(globalThis, 'window', {
@@ -345,7 +345,7 @@ describe('draft discard lifecycle', () => {
     const child = `${root}:thread:root`;
     const pending = `${root}:thread:empty-picker`;
     const sibling = `${root}-other:thread:root`;
-    const url = 'cindy-media://blobs/discarded-thread.png';
+    const url = 'aibert-media://blobs/discarded-thread.png';
     setComposerDraftOwner('tree-owner-a');
     saveDraft(root, draft({ text: textDoc }));
     saveDraft(child, draft({ attachments: [{ ...attachment('tree-photo'), url }] }));

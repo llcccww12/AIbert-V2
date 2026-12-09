@@ -1,14 +1,14 @@
 import { access, lstat, mkdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import type { CindyMakeTaskPreparation, MakeTaskWorkspace } from '../../shared/aibertMakeDoctor.js';
+import type { AIbertMakeTaskPreparation, MakeTaskWorkspace } from '../../shared/aibertMakeDoctor.js';
 import { runSourceGit } from './sourceGit.js';
 import { contentRef, snapshotContent, applyContent, taskContentRef } from './sourceContent.js';
 import { assertPnpmInstallContained, assertPnpmInstallLinksContained } from './pnpmWriteRoots.js';
 import { runSourcePnpm, withUnverifiedPnpmEnv } from './sourcePnpm.js';
 import {
-  CINDY_MAKE_RUN_ID_PATTERN,
-  CINDY_PERSONAL_BRANCH,
-  isCindyMakeWorktreePath,
+  AIBERT_MAKE_RUN_ID_PATTERN,
+  AIBERT_PERSONAL_BRANCH,
+  isAIbertMakeWorktreePath,
   makeSourceCheckoutPath,
   makeTaskBranch,
   makeTaskWorktreePath,
@@ -41,14 +41,14 @@ async function exists(file: string): Promise<boolean> {
  * is a separate step after the task is visible. Reuse
  * keeps a retry after a crash from creating a second branch for the same task.
  */
-export async function createCindyMakeWorktree(
+export async function createAIbertMakeWorktree(
   userData: string,
   runId: string,
   signal: AbortSignal,
   deps: TaskWorkspaceDeps,
   onPhase: (phase: TaskWorkspacePhase) => void = () => {},
 ): Promise<MakeTaskWorkspace> {
-  if (!CINDY_MAKE_RUN_ID_PATTERN.test(runId)) {
+  if (!AIBERT_MAKE_RUN_ID_PATTERN.test(runId)) {
     throw Object.assign(new Error('invalid run id'), { code: 'gitFailed' });
   }
   const git = deps.git ?? runSourceGit;
@@ -64,7 +64,7 @@ export async function createCindyMakeWorktree(
   }
   const hasPersonal = await git(
     env,
-    ['branch', '--list', CINDY_PERSONAL_BRANCH],
+    ['branch', '--list', AIBERT_PERSONAL_BRANCH],
     sourcePath,
     signal,
   );
@@ -73,7 +73,7 @@ export async function createCindyMakeWorktree(
   }
   const baseCommit = await git(
     env,
-    ['rev-parse', `${CINDY_PERSONAL_BRANCH}^{commit}`],
+    ['rev-parse', `${AIBERT_PERSONAL_BRANCH}^{commit}`],
     sourcePath,
     signal,
   );
@@ -121,7 +121,7 @@ export async function createCindyMakeWorktree(
     onPhase('creating');
     if (
       (await git(env, ['branch', '--show-current'], sourcePath, signal)).trim() !==
-      CINDY_PERSONAL_BRANCH
+      AIBERT_PERSONAL_BRANCH
     )
       throw Object.assign(new Error('unexpected source branch'), { code: 'gitFailed' });
     // Persist the file baseline before creation; never replace it on a retry.
@@ -137,7 +137,7 @@ export async function createCindyMakeWorktree(
     } else {
       await git(
         env,
-        ['worktree', 'add', '-b', branch, worktreePath, CINDY_PERSONAL_BRANCH],
+        ['worktree', 'add', '-b', branch, worktreePath, AIBERT_PERSONAL_BRANCH],
         sourcePath,
         signal,
       );
@@ -158,14 +158,14 @@ export async function installCindyMakeWorktree(
   signal: AbortSignal,
   deps: TaskWorkspaceDeps,
   onPhase: (phase: TaskWorkspacePhase) => void = () => {},
-  onProgress?: (progress: NonNullable<CindyMakeTaskPreparation['dependencies']>) => void,
+  onProgress?: (progress: NonNullable<AIbertMakeTaskPreparation['dependencies']>) => void,
   /** `ignoreScripts`: the content is not verified yet; its lifecycle scripts do not run. */
   options: { ignoreScripts?: boolean } = {},
 ): Promise<MakeTaskWorkspace> {
   const pnpm = deps.pnpm ?? runSourcePnpm;
   onPhase('installing');
   signal.throwIfAborted();
-  if (!isCindyMakeWorktreePath(userData, workspace.path)) {
+  if (!isAIbertMakeWorktreePath(userData, workspace.path)) {
     throw Object.assign(new Error('invalid task workspace'), { code: 'gitFailed' });
   }
   if (options.ignoreScripts) {
@@ -216,8 +216,8 @@ export async function prepareCindyMakeWorkspace(
   deps: TaskWorkspaceDeps,
   onPhase: (phase: TaskWorkspacePhase) => void = () => {},
 ): Promise<MakeTaskWorkspace> {
-  const workspace = await createCindyMakeWorktree(userData, runId, signal, deps, onPhase);
+  const workspace = await createAIbertMakeWorktree(userData, runId, signal, deps, onPhase);
   return installCindyMakeWorktree(userData, workspace, signal, deps, onPhase);
 }
 
-export { isCindyMakeWorktreePath };
+export { isAIbertMakeWorktreePath };

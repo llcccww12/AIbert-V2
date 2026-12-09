@@ -24,7 +24,7 @@ export const DEFAULT_CINDY_VOICE_MAX_SESSION_MS = 180_000;
  * the server runs its own configured model chain (see cindy-server
  * docs/voice-server.md).
  */
-export const CINDY_MANAGED_REFINER_PROVIDER = 'auto';
+export const AIBERT_MANAGED_REFINER_PROVIDER = 'auto';
 
 export type CindyVoiceAsrHandshakeMode = 'ticket' | 'direct-upgrade';
 
@@ -151,7 +151,7 @@ export class CindyVoiceRunContext {
       // A voice-server that has not deployed the 'auto' contract rejects the
       // whole session with 400 — which would kill dictation, not just
       // refinement. Retry once without managed refinement so ASR still works.
-      const legacyServerRejection = this.refinerProvider === CINDY_MANAGED_REFINER_PROVIDER
+      const legacyServerRejection = this.refinerProvider === AIBERT_MANAGED_REFINER_PROVIDER
         && !this.refinerUnavailableOnServer
         && error instanceof ServerApiError
         && error.statusCode === 400;

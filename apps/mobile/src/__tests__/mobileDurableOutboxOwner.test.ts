@@ -35,7 +35,7 @@ beforeEach(async () => {
 
 it('persists cancellation for only the matching device and restores it after a cold activation', async () => {
   const own = record();
-  own.creation = { draft: { workingDir: '/repo/.cindy-worktrees/failed', firstMessage: 'draft' } as NonNullable<DurableOutboxRecord['creation']>['draft'],
+  own.creation = { draft: { workingDir: '/repo/.aibert-worktrees/failed', firstMessage: 'draft' } as NonNullable<DurableOutboxRecord['creation']>['draft'],
     originalWorkingDir: '/repo', deviceName: 'PC', planModeArm: false, restorePermissionMode: null };
   await mobileDurableOutbox.add(own);
   const other = { ...own, deviceId: 'other-device' };

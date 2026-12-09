@@ -1,5 +1,5 @@
 export const HOME_SUGGESTION_BATCH_SIZE = 4;
-export const HOME_SUGGESTIONS_HIDDEN_KEY = 'cindy.homeSuggestions.hidden';
+export const HOME_SUGGESTIONS_HIDDEN_KEY = 'aibert.homeSuggestions.hidden';
 
 // Broad user scenarios, not individual actions such as cleanup/diagnose/organize.
 export const HOME_SUGGESTION_CATALOG = [

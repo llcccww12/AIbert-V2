@@ -998,7 +998,7 @@ mod tests {
     fn elevated_bootstrap_script_parses() {
         let args = vec![
             "--install-from".to_owned(),
-            r"C:\Users\dev user\resources\tools\remote-desktop\cindy-windows-desktop-host.exe"
+            r"C:\Users\dev user\resources\tools\remote-desktop\aibert-windows-desktop-host.exe"
                 .to_owned(),
             "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_owned(),
             "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210".to_owned(),
@@ -1007,7 +1007,7 @@ mod tests {
         ];
         let script = powershell_script(
             Path::new(
-                r"C:\Users\dev user\resources\tools\remote-desktop\cindy-windows-desktop-host.exe",
+                r"C:\Users\dev user\resources\tools\remote-desktop\aibert-windows-desktop-host.exe",
             ),
             Path::new(
                 r"C:\Program Files\Cindy Remote Desktop\abc\cindy-windows-desktop-bootstrap.exe",
@@ -1055,7 +1055,7 @@ mod tests {
         // Installation paths are data, not script text: a folder literally named
         // "exit 1" has to reach the script verbatim.
         let awkward =
-            r"C:\Users\dev user\exit 1\resources\tools\remote-desktop\cindy-windows-desktop-host.exe";
+            r"C:\Users\dev user\exit 1\resources\tools\remote-desktop\aibert-windows-desktop-host.exe";
         let script = powershell_script(
             Path::new(awkward),
             Path::new(

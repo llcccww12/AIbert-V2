@@ -1,8 +1,8 @@
 import { BRAND_NAME } from '@aibert/maker-shared/branding';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../../shared/aibertMakeSession.js';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_SESSION_SOURCE } from '../../../shared/aibertMakeSession.js';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { normalizeWorkingDirForStorage } from '../../../shared/workingDir.js';
-import { isCindyMakeWorktreePath } from '../../personal-build/taskWorkspace.js';
+import { isAIbertMakeWorktreePath } from '../../personal-build/taskWorkspace.js';
 import { normalizeRemoteHostId } from '../mapper.js';
 import { throwIpcError } from '../../utils/ipcValidate.js';
 
@@ -19,20 +19,20 @@ export function assertRendererSessionSourceAllowed(input: {
   userData: string;
 }): void {
   if (input.source === undefined) return;
-  if (input.source !== CINDY_MAKE_SESSION_SOURCE) {
+  if (input.source !== AIBERT_MAKE_SESSION_SOURCE) {
     throwIpcError(
       'UNSUPPORTED_CAPABILITY',
       'Bot task creation is only available through the Bot lifecycle service',
     );
   }
-  if (!CINDY_MAKE_ENABLED) {
+  if (!AIBERT_MAKE_ENABLED) {
     throwIpcError('UNSUPPORTED_CAPABILITY', `${BRAND_NAME} Make is currently unavailable`);
   }
   if (normalizeRemoteHostId(typeof input.remoteHostId === 'string' ? input.remoteHostId : null)) {
     throwIpcError('UNSUPPORTED_CAPABILITY', `${BRAND_NAME} Make tasks are local-only`);
   }
   const requested = normalizeWorkingDirForStorage(input.workingDir);
-  if (!requested || !isCindyMakeWorktreePath(input.userData, requested)) {
+  if (!requested || !isAIbertMakeWorktreePath(input.userData, requested)) {
     throwIpcError('INVALID_PARAMS', `${BRAND_NAME} Make tasks can only use a managed task worktree`);
   }
 }

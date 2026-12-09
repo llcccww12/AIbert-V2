@@ -24,7 +24,7 @@ const canLinkFile = (() => {
 })();
 
 beforeEach(async () => {
-  workDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-ghost-manual-test-'));
+  workDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-ghost-manual-test-'));
 });
 
 afterEach(async () => {

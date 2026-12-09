@@ -80,7 +80,7 @@ export interface LinuxUpdateScriptParams {
   exePath: string;
   /** Update lock file the bootstrap spins on during the swap. */
   lockFilePath: string;
-  /** cindy-update.log path. */
+  /** aibert-update.log path. */
   logPath: string;
   /** Only a validated, marked user install may bypass the package manager. */
   userInstallation?: LinuxUserInstallation & { version: string };
@@ -133,7 +133,7 @@ export function buildLinuxUpdateScript(params: LinuxUpdateScriptParams): string 
   const launch = [launchPath, ...(params.relaunchArgs ?? [])].map(shellSingleQuote).join(' ');
   // The relaunched app's own stdout/stderr, rewritten on every relaunch so it
   // keeps only the latest run. Chromium reports a display-backend failure only there.
-  const qAppLog = shellSingleQuote(path.posix.join(path.posix.dirname(logPath), 'cindy-relaunch.log'));
+  const qAppLog = shellSingleQuote(path.posix.join(path.posix.dirname(logPath), 'aibert-relaunch.log'));
 
   return [
     '#!/bin/bash',
@@ -174,7 +174,7 @@ export function buildLinuxUpdateScript(params: LinuxUpdateScriptParams): string 
     // 先等心跳真正退出再清锁:kill 只是发信号,不保证进程已死;bash 在
     // 前台等待 sleep 时会推迟处理 SIGTERM,若此刻直接 rm 锁,心跳醒来后
     // 仍可能再写一次锁,让新拉起的 Cindy 卡在等锁。wait 收口这个窗口。
-    // 每次拉起都把新进程的 stdout/stderr 写进清空后的 cindy-relaunch.log:
+    // 每次拉起都把新进程的 stdout/stderr 写进清空后的 aibert-relaunch.log:
     // 图形后端初始化失败时 Chromium 只在 stderr 留下原因。日志不可写(或不是
     // 普通文件,例如 FIFO 会让打开阻塞)时退回 /dev/null——日志问题绝不能挡住拉起。
     'start_app() {',

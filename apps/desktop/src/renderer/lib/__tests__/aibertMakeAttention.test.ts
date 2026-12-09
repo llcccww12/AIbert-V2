@@ -8,7 +8,7 @@ import {
 
 const sessionId = 'make-attention-test';
 const card = (state: Record<string, unknown>, action = 'build') => ({
-  systemCardType: 'cindy-make-complete',
+  systemCardType: 'aibert-make-complete',
   systemCardData: {
     reportedAt: 100,
     lastAction: action,
@@ -91,7 +91,7 @@ describe('native Cindy Make result attention', () => {
 
   it('also marks task preparation failures before an Agent turn exists', () => {
     const preparation = (status: string) => ({
-      systemCardType: 'cindy-make',
+      systemCardType: 'aibert-make',
       systemCardData: { report: { runId: 'run', status, task: { sessionId } } },
     });
     applyCindyMakeCardAttention(sessionId, preparation('running'), preparation('failed'), false);
@@ -105,7 +105,7 @@ describe('native Cindy Make result attention', () => {
       sessionId,
       undefined,
       {
-        systemCardType: 'cindy-make-doctor',
+        systemCardType: 'aibert-make-doctor',
         systemCardData: {
           report: {
             runId: 'doctor',

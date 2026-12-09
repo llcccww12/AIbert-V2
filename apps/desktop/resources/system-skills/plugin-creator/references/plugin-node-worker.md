@@ -12,9 +12,9 @@
 Node worker ↔ JSON-RPC stdio ↔ 你的 main.js ↔ AIbert 主机能力
 ```
 
-Node 不持有 Electron IPC 或 Agent 会话。宿主提供的 `cindy.host.call` 可通过私有通道调用
+Node 不持有 Electron IPC 或 Agent 会话。宿主提供的 `aibert.host.call` 可通过私有通道调用
 与 Agent 共用的宿主工具，须声明并批准 `agent.hostTools`，详见[宿主工具调用](plugin-host-tools.md)。
-`cindy.fetch` 与 `cindy.network.open/read/send/close` 也经同一私有宿主通道提供网络代发、
+`aibert.fetch` 与 `aibert.network.open/read/send/close` 也经同一私有宿主通道提供网络代发、
 流式读取与 WebSocket；沿用本插件已批准的 `network` 目标及凭证注入，不给 Worker 凭证明文，
 不接受自报 callId 借用任务权限，详见[网络](plugin-network.md)。
 引用已连接 OAuth 账号时只允许宿主代注入，`node.secretBindings` 返回
@@ -70,7 +70,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
 `main.js` 调用：
 
 ```js
-const response = await cindy.node.request({
+const response = await aibert.node.request({
   method: 'taptap/connect',
   callId: msg.callId, // tool-call 内透传
   cancelWithCall: true, // 显式启用授权卡和随调用结束的生命周期
@@ -101,7 +101,7 @@ bytes 为实际字节数，没有宿主路径。取消用 cindy.downloads.cancel
 phase 为 queued/downloading/verifying/retrying/completed/failed/cancelled，retrying 另含 attempt、delayMs。
 无 loaded/total 时显示不确定进度，下载成功不等于解包成功。
 
-将 token 放入 cindy.node.request 的 downloadTokens，例如 {archive: token}；params 必须是对象且
+将 token 放入 aibert.node.request 的 downloadTokens，例如 {archive: token}；params 必须是对象且
 不能自带 downloads。Host 校验同账号、同插件、批准身份与文件身份后，仅向 Node 注入
 params.downloads.archive。Node 在本次 RPC 结束前读取或复制文件，不得把宿主路径回传面板或写进日志。
 旧请求不带 downloadTokens 时保持原有 params 语义。旧宿主无 downloads 时提示升级。
@@ -128,7 +128,7 @@ await fetch('/secrets/mail_code', {
 浏览器 `main.js` 发给 Node 的业务参数里不要放凭证：
 
 ```js
-await cindy.node.request({
+await aibert.node.request({
   method: 'mail/action',
   params: { action: 'search', query: '账单' }
 });
@@ -139,7 +139,7 @@ await cindy.node.request({
 
 ```js
 // worker 收到的 request；cindy 字段由宿主铸造，main.js 自报同名字段会被忽略
-const authorizationCode = request.cindy.secrets.mail_code;
+const authorizationCode = request.aibert.secrets.mail_code;
 ```
 
 规则与红线：
@@ -161,7 +161,7 @@ const authorizationCode = request.cindy.secrets.mail_code;
   收到明文后可以主动回传、落盘或写日志，浏览器侧代码和 Agent 也可能因此间接
   获得它。插件详情的能力清单会逐条披露此风险，只安装可信来源插件；
 - Worker 用完不要缓存、落盘、回传或写日志；每次请求都以
-  `request.cindy.secrets` 的当次值为准；
+  `request.aibert.secrets` 的当次值为准；
 - `node.secretBindings` 与 `network.secrets` / `network.connections`
   共用插件内凭证键命名空间，撞名拒装；声明它必须同时提供 `settingsHtml`。
 
@@ -170,7 +170,7 @@ const authorizationCode = request.cindy.secrets.mail_code;
 日志)就不断续期,绝对上限 `maxTotalMs`(最长 15 分钟):
 
 ```js
-const built = await cindy.node.request({
+const built = await aibert.node.request({
   method: 'build/run',
   params: { projectId: 'demo' },
   timeoutMs: 60000,     // 沉默 60 秒判死
@@ -182,12 +182,12 @@ worker 侧配合:干长活时定期发进度 notification(或往 stderr 打日�
 彻底静默超过 timeoutMs、或总时长到 maxTotalMs,都会收到 TIMEOUT。mcp-stdio
 的 `tools/call` 同样适用(MCP 进度通知天然就是"动静")。
 
-多进程:在 `node.entries` 申报额外入口后,`cindy.node.request` 带 `entry`
+多进程:在 `node.entries` 申报额外入口后,`aibert.node.request` 带 `entry`
 指名调用(缺省 = 主入口 `node.entry`);每个入口一个独立进程、独立空闲回收,
 协议与生命周期声明全体共用:
 
 ```js
-const built = await cindy.node.request({
+const built = await aibert.node.request({
   entry: 'node/build.cjs',           // 必须逐字命中 node.entries,否则整单拒
   method: 'build/run',
   params: { projectId: 'demo' }
@@ -203,7 +203,7 @@ worker 可以发不带 id 的 notification 报进度，主机会转成 main.js �
 reply({ jsonrpc: '2.0', method: 'progress', params: { percent: 50 } });
 
 // main.js
-cindy.onHostMessage((msg) => {
+aibert.onHostMessage((msg) => {
   if (msg.type === 'event' && msg.name === 'node-notification') {
     // msg.method / msg.params
   }
@@ -218,9 +218,9 @@ cindy.onHostMessage((msg) => {
 Node 可通过既有 `secretBindings` 引用本插件 OAuth 账号，不必复制或重新授权：
 `{ key: 'access_token', label: '账号', methods: ['service/run'], oauthSecret: '已有的 network.secrets OAuth key' }`。
 引用必须指向同一插件的 `source:'oauth'` 声明；它不是新的可填写 Secret，设置页继续使用
-`/oauth` 管理多账号。`cindy.node.request({ method:'service/run', authAccount: accountId, params })`
+`/oauth` 管理多账号。`aibert.node.request({ method:'service/run', authAccount: accountId, params })`
 可选择账号，省略时使用该 OAuth 槽的默认账号。Host 刷新后仅把 access token 放入 Worker 的
-`cindy.secrets.access_token`，不交付 refresh token；未绑定的方法不注入。
+`aibert.secrets.access_token`，不交付 refresh token；未绑定的方法不注入。
 Worker 与它启动的 CLI 是受信任的原生代码，会接触短期令牌；不得回传、落盘或记录令牌，
 每次调用使用独立子进程环境，不修改全局 `process.env`。令牌失效后的写操作不能自动重放。
 
@@ -229,8 +229,8 @@ AIbert 会统一完成 `initialize` + `notifications/initialized`，你的 main.
 直接调用标准方法：
 
 ```js
-const listed = await cindy.node.request({ method: 'tools/list', params: {} });
-const called = await cindy.node.request({
+const listed = await aibert.node.request({ method: 'tools/list', params: {} });
+const called = await aibert.node.request({
   method: 'tools/call',
   params: { name: 'build_game', arguments: { projectId: 'demo' } }
 });
@@ -249,7 +249,7 @@ MCP server 的 sampling / elicitation / roots 等 server→client 反向请求�
   `npm install`、`npx`、`postinstall` 或从网络下载可执行代码；
 - Forge 会跳过 `node_modules`，推荐用 esbuild/rollup 预打包成 `worker.cjs`。Node 包
   最多 2048 个文件、解压后 256MB、.cindy 128MB；超限直接拒绝；
-- `on-demand` 首次 `cindy.node.request` 才启动，缺省空闲 120 秒关闭；停用、更新、
+- `on-demand` 首次 `aibert.node.request` 才启动，缺省空闲 120 秒关闭；停用、更新、
   卸载、退出 AIbert 都立即关闭。`resident` 会随插件启用一直运行，详情页单独显示；
   交互页面的状态恢复规则与回收验收见 [§4.23](plugin-interactive-pages.md)；
 - 每个插件最多 32 条在途请求；单次 params 256KB、单行 stdout 1MB。未收齐换行的 stdout 缓冲区超限会
@@ -273,7 +273,7 @@ MCP server 的 sampling / elicitation / roots 等 server→client 反向请求�
 
 ```js
 // worker 里(仅普通 worker 模式有;子进程里没有——树深恒为 1)
-const child = await globalThis.__CINDY_NODE__.spawnEntry(
+const child = await globalThis.__AIBERT_NODE__.spawnEntry(
   'node/maker.cjs',                 // 必须逐字命中 node.entry / node.entries
   ['__maker-proxy']                 // 启动参数(≤16 条、单条 ≤2048 字符),
 );                                  // 子进程看到的 argv 就像被 node 正常启动
@@ -291,7 +291,7 @@ const realSpawn = cp.spawn;
 cp.spawn = (cmd, args, opts) => {
   if (cmd === process.execPath) {
     // 把 [脚本绝对路径, ...其余参数] 映射到申报入口 + 参数
-    return wrapAsChildProcess(globalThis.__CINDY_NODE__.spawnEntry('node/maker.cjs', args.slice(1)));
+    return wrapAsChildProcess(globalThis.__AIBERT_NODE__.spawnEntry('node/maker.cjs', args.slice(1)));
   }
   return realSpawn(cmd, args, opts);
 };
@@ -309,7 +309,7 @@ const maker = require('@taptap/maker'); // 之后它的自启动全部走了正�
 
 ### 4.12.5 随包 CLI 的登录授权卡片
 
-优先调用通用 `globalThis.__CINDY_NODE__.bindAuthorization()`。在**当前 JSON-RPC 请求处理函数内**
+优先调用通用 `globalThis.__AIBERT_NODE__.bindAuthorization()`。在**当前 JSON-RPC 请求处理函数内**
 同步捕获返回的 authorize 函数，再交给 CLI 输出/浏览器启动回调。调用方必须以
 `cancelWithCall: true` 显式启用；它只绑定这一次仍在途的 `callId`，不允许后台启动或复用。可传入的请求为：
 
@@ -321,7 +321,7 @@ type AuthorizationRequest =
 // device/browser 只表示页面已打开；之后原 CLI 继续轮询、保存、校验。
 // loopback 远程回 {kind:'callback', state, code} 或 {kind:'callback', state, error}；
 // 本机回 {kind:'opened'}，原 CLI 自有 localhost listener 接受浏览器回调。
-const authorize = globalThis.__CINDY_NODE__?.bindAuthorization();
+const authorize = globalThis.__AIBERT_NODE__?.bindAuthorization();
 if (!authorize) throw new Error('Authorization cards unavailable');
 const result = await authorize({ kind: 'device', url: verificationUri,
   userCode, expiresAt: Date.now() + expiresInSeconds * 1000 });
@@ -348,7 +348,7 @@ callbackUrl 必须与 redirect_uri 精确相等，且为 localhost、127.0.0.1 �
 兼容入口继续保留：
 
 当第三方 CLI 使用「浏览器授权、发起端轮询」时，Node worker 可在**当前请求处理函数内**
-捕获 `globalThis.__CINDY_NODE__.bindDeviceAuthorization()` 返回的函数，再在 CLI 输出回调
+捕获 `globalThis.__AIBERT_NODE__.bindDeviceAuthorization()` 返回的函数，再在 CLI 输出回调
 里调用 `await authorize(httpsUrl)`。同一请求只接受一个链接。Node 请求必须带来自当前
 `tool-call` 的 `callId`，并显式设置 `cancelWithCall: true`；宿主反查插件、任务和 owner，插件不能自选任务。无绑定时返回
 undefined；不支持时明确报错，远程流程不能回退到在执行设备开浏览器或把链接交给模型。
@@ -365,7 +365,7 @@ network setup/readiness，不能拿 CLI 的登录结果冒充宿主凭据配置�
 ### 4.12.6 Node 短期鉴权票据上传
 
 逻辑页通过真实工具调用的 callId 发起 cancelWithCall:true 的 Node 请求。
-Node 在该 RPC 内捕获 globalThis.__CINDY_NODE__.bindHostServices()；旧 Host 无此入口时
+Node 在该 RPC 内捕获 globalThis.__AIBERT_NODE__.bindHostServices()；旧 Host 无此入口时
 明确返回不支持，不发送替代请求。凭据由插件自己的安全存储管理，本接口不保存凭据。
 
 返回对象包含 signal 及 authenticatedFetch(request, authorization)。authorization 为

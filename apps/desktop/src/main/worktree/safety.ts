@@ -7,7 +7,7 @@
  * 条目, 不删文件。
  *
  * 三条校验:
- *   1. 路径在 baseRepo/.cindy-worktrees/ 或历史 .xdt-worktrees/ 下
+ *   1. 路径在 baseRepo/.aibert-worktrees/ 或历史 .xdt-worktrees/ 下
  *      (绝对路径前缀比对, 抗 ../ 越权)
  *   2. 路径在 worktreeStore 已记录的 known paths 列表里(双向校验, 抗 store 与文件系统不一致)
  *   3. 路径不能是 symbolic link(软链可能指向 baseRepo 之外, fs.rm 会跟着删源)

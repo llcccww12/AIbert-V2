@@ -4,18 +4,18 @@ import {
   parseCindyMakeBuildOutput,
 } from '../../shared/aibertMakeBuildDiagnostic.js';
 import type { MakeDoctorReport } from '../../shared/aibertMakeDoctor.js';
-import type { CindyMakeContributionState } from '../../shared/aibertMakeContribution.js';
+import type { AIbertMakeContributionState } from '../../shared/aibertMakeContribution.js';
 import type {
-  CindyMakeCompletionMeta,
-  CindyMakePersonalBuildState,
+  AIbertMakeCompletionMeta,
+  AIbertMakePersonalBuildState,
 } from '../../shared/aibertMakeSession.js';
 import type {
-  CindyMakeRemoteError,
-  CindyMakeRemoteSync,
+  AIbertMakeRemoteError,
+  AIbertMakeRemoteSync,
 } from '../../shared/aibertMakePersonalRemote.js';
-import type { CindyMakeSyncState } from '../../shared/aibertMakeSync.js';
+import type { AIbertMakeSyncState } from '../../shared/aibertMakeSync.js';
 
-export const MAKE_REMOTE_COLLECTION = 'cindy-make';
+export const MAKE_REMOTE_COLLECTION = 'aibert-make';
 export const makeRemoteRef = (sessionId: string) => ({
   collectionId: MAKE_REMOTE_COLLECTION,
   kind: 'session',
@@ -26,23 +26,23 @@ export interface MakeRemoteSnapshot {
   revision: string;
   busy: boolean;
   preparation?: MakeDoctorReport;
-  completion?: { id: string; meta: CindyMakeCompletionMeta };
-  sharedBuild?: CindyMakePersonalBuildState;
+  completion?: { id: string; meta: AIbertMakeCompletionMeta };
+  sharedBuild?: AIbertMakePersonalBuildState;
   recoverable: boolean;
   sourceMergePending?: boolean;
   personal?: MakeRemotePersonalSnapshot;
 }
 
 export interface MakeRemotePersonalSnapshot {
-  remote?: { sync?: CindyMakeRemoteSync; error?: CindyMakeRemoteError };
+  remote?: { sync?: AIbertMakeRemoteSync; error?: AIbertMakeRemoteError };
   /** The single local Sync pipeline, projected separately from GitHub storage status. */
-  personalSync?: CindyMakeSyncState;
+  personalSync?: AIbertMakeSyncState;
   contributions?: readonly MakeRemoteContributionSnapshot[];
 }
 
 export interface MakeRemoteContributionSnapshot {
   number: number;
-  state?: CindyMakeContributionState;
+  state?: AIbertMakeContributionState;
 }
 type Translate = (key: string, values?: Record<string, string>) => string;
 

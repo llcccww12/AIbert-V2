@@ -19,7 +19,7 @@ describe("conversation share images", () => {
   it("keeps a YouTube placeholder without sending the page to the video decoder", async () => {
     const page = "https://youtu.be/glW1pXWebnY";
     const clip = "https://media.invalid/clip.mp4";
-    const body = "```cindy-ui\n" + [
+    const body = "```aibert-ui\n" + [
       { version: 1, seq: 1, op: "create", id: "site", kind: "video", props: { src: page, caption: "Site video" } },
       { seq: 2, op: "create", id: "clip", kind: "video", props: { src: clip } },
     ].map(value => JSON.stringify(value)).join("\n") + "\n```";
@@ -39,7 +39,7 @@ describe("conversation share images", () => {
   // scheme. A visible legacy video must reach the video decoder directly.
   it("loads legacy video sources without the image protocol whitelist", async () => {
     const url = "xdt-video://open?path=%2Fwork%2Fclip.mp4";
-    const body = "```cindy-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "v", kind: "video", props: { src: url } }) + "\n```";
+    const body = "```aibert-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "v", kind: "video", props: { src: url } }) + "\n```";
     const load = vi.fn(async () => image);
     const [message] = await prepareConversationShareImages([{ clientId: "v", kind: "assistant", body }], load);
     expect(load).toHaveBeenCalledExactlyOnceWith(url, "video");
@@ -49,20 +49,20 @@ describe("conversation share images", () => {
   // as images, even though their decoder request is deduplicated by URL.
   it("charges every occurrence of a repeated video cover", async () => {
     const url = "xdt-video://open?path=%2Fwork%2Fclip.mp4";
-    const body = "```cindy-ui\n" + [0, 1, 2].map(index => JSON.stringify({ version: 1, seq: index + 1, op: "create", id: `v${index}`, kind: "video", props: { src: url } })).join("\n") + "\n```";
+    const body = "```aibert-ui\n" + [0, 1, 2].map(index => JSON.stringify({ version: 1, seq: index + 1, op: "create", id: `v${index}`, kind: "video", props: { src: url } })).join("\n") + "\n```";
     const load = vi.fn(async () => ({ ...image, width: 2000, height: 2000 }));
     const [message] = await prepareConversationShareImages([{ clientId: "v", kind: "assistant", body }], load);
     expect(load).toHaveBeenCalledExactlyOnceWith(url, "video");
     expect(message?.images?.size).toBe(0);
   });
-  // Unit regression: sharing a visible cindy-ui video used to export only its alt
+  // Unit regression: sharing a visible aibert-ui video used to export only its alt
   // text. Exercise preparation and both real exporters, including hidden tabs.
   it.each([lightColors, darkColors])(
     "keeps visible video covers and play marks in both exporters",
     async (theme) => {
-      const url = "cindy-media://blobs/clip.mp4";
+      const url = "aibert-media://blobs/clip.mp4";
       const body =
-        "```cindy-ui\n" +
+        "```aibert-ui\n" +
         [
           { version: 1, seq: 1, op: "create", id: "tabs", kind: "tabs" },
           { seq: 2, op: "create", id: "shown", parent: "tabs", kind: "stack" },
@@ -81,7 +81,7 @@ describe("conversation share images", () => {
             id: "secret",
             parent: "hidden",
             kind: "video",
-            props: { src: "cindy-media://hidden.mp4" },
+            props: { src: "aibert-media://hidden.mp4" },
           },
         ]
           .map((operation) => JSON.stringify(operation))
@@ -156,18 +156,18 @@ describe("conversation share images", () => {
       kind: "user" as const,
       body: "",
       attachments: [
-        { kind: "image" as const, name: String(i), uri: `cindy-media://${i}` },
+        { kind: "image" as const, name: String(i), uri: `aibert-media://${i}` },
       ],
     }));
     const pending = prepareConversationShareImages(messages, load);
     expect(load).toHaveBeenCalledTimes(3);
     for (let i = 1; i < 6; i++) {
       await vi.waitFor(() =>
-        expect(finishes.has(`cindy-media://${i}`)).toBe(true),
+        expect(finishes.has(`aibert-media://${i}`)).toBe(true),
       );
-      finishes.get(`cindy-media://${i}`)!(image);
+      finishes.get(`aibert-media://${i}`)!(image);
     }
-    finishes.get("cindy-media://0")!(null);
+    finishes.get("aibert-media://0")!(null);
     const result = await pending;
     expect(peak).toBe(3);
     expect(load).toHaveBeenCalledTimes(6);
@@ -236,25 +236,25 @@ describe("conversation share images", () => {
           kind: "user",
           body: "keep text",
           attachments: [
-            { kind: "image", name: "huge", uri: "cindy-media://huge" },
-            { kind: "image", name: "one", uri: "cindy-media://one" },
-            { kind: "image", name: "two", uri: "cindy-media://two" },
-            { kind: "image", name: "over batch", uri: "cindy-media://three" },
+            { kind: "image", name: "huge", uri: "aibert-media://huge" },
+            { kind: "image", name: "one", uri: "aibert-media://one" },
+            { kind: "image", name: "two", uri: "aibert-media://two" },
+            { kind: "image", name: "over batch", uri: "aibert-media://three" },
           ],
         },
       ],
       load,
     );
     expect([...messages[0]!.images!.keys()]).toEqual([
-      "cindy-media://one",
-      "cindy-media://two",
+      "aibert-media://one",
+      "aibert-media://two",
     ]);
     expect(messages[0]!.body).toBe("keep text");
     expect(messages[0]!.attachments).toHaveLength(4);
   });
 
   it("charges decoded pixels for repeated sources across attachments, structured/secondary text and messages", async () => {
-    const url = "cindy-media://same";
+    const url = "aibert-media://same";
     const load = vi.fn(async () => ({ ...image, width: 2_000, height: 1_000 }));
     const message = {
       clientId: "first",
@@ -290,7 +290,7 @@ describe("conversation share images", () => {
       ...image,
       uri: "data:image/png;base64," + "A".repeat(6 * 1024 * 1024),
     };
-    const source = "cindy-media://repeated";
+    const source = "aibert-media://repeated";
     const load = vi.fn(async () => largeImage);
     const repeated = {
       clientId: "one",
@@ -328,7 +328,7 @@ describe("conversation share images", () => {
   it.each([lightColors, darkColors])(
     "embeds pasted and inline images in both exporters without source URLs",
     async (theme) => {
-      const source = "cindy-media://asset/pasted";
+      const source = "aibert-media://asset/pasted";
       const inline = "https://example.com/image.png?signature=private";
       const projected = projectConversationShareMessage("user", {
         kind: "user",
@@ -396,9 +396,9 @@ describe("conversation share images", () => {
             },
           ],
           attachments: [
-            { kind: "image", name: "one", uri: "cindy-media://same" },
-            { kind: "image", name: "two", uri: "cindy-media://same" },
-            { kind: "image", name: "missing", uri: "cindy-media://missing" },
+            { kind: "image", name: "one", uri: "aibert-media://same" },
+            { kind: "image", name: "two", uri: "aibert-media://same" },
+            { kind: "image", name: "missing", uri: "aibert-media://missing" },
             { kind: "file", name: "file", uri: "file:///private/file" },
           ],
         },
@@ -406,8 +406,8 @@ describe("conversation share images", () => {
       load,
     );
     expect(load.mock.calls.map(([url]) => url)).toEqual([
-      "cindy-media://same",
-      "cindy-media://missing",
+      "aibert-media://same",
+      "aibert-media://missing",
     ]);
     expect(messages[0]?.images?.size).toBe(1);
     expect(messages[0]?.attachments?.[2]?.name).toBe("missing");
@@ -449,8 +449,8 @@ describe("conversation share images", () => {
           kind: "user",
           body: "",
           attachments: [
-            { kind: "image", name: "one", uri: "cindy-media://one" },
-            { kind: "image", name: "two", uri: "cindy-media://two" },
+            { kind: "image", name: "one", uri: "aibert-media://one" },
+            { kind: "image", name: "two", uri: "aibert-media://two" },
           ],
         },
       ],
@@ -472,7 +472,7 @@ it("exports composed images, values, charts and vectors on both capture paths wi
       kind: "image",
       id: "photo",
       props: {
-        src: "cindy-media://blobs/sample.png",
+        src: "aibert-media://blobs/sample.png",
         alt: "页面对比",
         caption: "同一份内容",
       },
@@ -525,12 +525,12 @@ it("exports composed images, values, charts and vectors on both capture paths wi
       kind: "image",
       id: "hiddenPhoto",
       parent: "hidden",
-      props: { src: "cindy-media://blobs/hidden.png", alt: "隐藏图片" },
+      props: { src: "aibert-media://blobs/hidden.png", alt: "隐藏图片" },
     },
   ].map((node, index) =>
     JSON.stringify({ version: 1, seq: index + 1, op: "create", ...node }),
   );
-  const body = "```cindy-ui\n" + ops.join("\n") + "\n```";
+  const body = "```aibert-ui\n" + ops.join("\n") + "\n```";
   const load = vi.fn(async () => image);
   const messages = await prepareConversationShareImages(
     [
@@ -543,7 +543,7 @@ it("exports composed images, values, charts and vectors on both capture paths wi
     ],
     load,
   );
-  expect(load.mock.calls).toEqual([["cindy-media://blobs/sample.png"]]);
+  expect(load.mock.calls).toEqual([["aibert-media://blobs/sample.png"]]);
   for (const theme of [lightColors, darkColors]) {
     const colors = {
       background: theme.surface,
@@ -578,7 +578,7 @@ it("exports composed images, values, charts and vectors on both capture paths wi
     expect(layout.images).toHaveLength(1);
     expect(layout.bubbles.flatMap((b) => b.vectors ?? [])).toHaveLength(2);
     expect(html).toContain("<circle");
-    expect(html).not.toContain("cindy-media://");
+    expect(html).not.toContain("aibert-media://");
     expect(html).not.toContain("&quot;op&quot;");
     expect(text).not.toContain('"op"');
     expect(text).not.toContain("隐藏图片");
@@ -624,11 +624,11 @@ it("keeps leading-whitespace component keys aligned with edited values and image
       id: "photo",
       kind: "image",
       parent: "details",
-      props: { src: "cindy-media://blobs/edited.png", alt: "Visible photo" },
+      props: { src: "aibert-media://blobs/edited.png", alt: "Visible photo" },
     },
   ];
   const body =
-    "\n```cindy-ui\n" +
+    "\n```aibert-ui\n" +
     nodes.map((node, index) =>
       JSON.stringify({ version: 1, seq: index + 1, op: "create", ...node }),
     ).join("\n") +
@@ -639,7 +639,7 @@ it("keeps leading-whitespace component keys aligned with edited values and image
       richValues: { 1: { months: 6, plan: "chosen", details: true } } }],
     load,
   );
-  expect(load.mock.calls).toEqual([["cindy-media://blobs/edited.png"]]);
+  expect(load.mock.calls).toEqual([["aibert-media://blobs/edited.png"]]);
   const colors = {
     ...lightColors, background: lightColors.surface,
     codeSurface: lightColors.chatCodeSurface,
@@ -672,7 +672,7 @@ it("exports icon names as fallback titles and preserves explicit labels and text
     },
   ];
   const body =
-    "```cindy-ui\n" +
+    "```aibert-ui\n" +
     nodes.map((node, index) =>
       JSON.stringify({ version: 1, seq: index + 1, op: "create", ...node }),
     ).join("\n") +
@@ -705,7 +705,7 @@ it("exports icon names as fallback titles and preserves explicit labels and text
 // Regression guard for the new component projection crossing the existing redaction boundary.
 it("redacts resolved component content before either capture path renders it", () => {
   const body =
-    "```cindy-ui\n" +
+    "```aibert-ui\n" +
     JSON.stringify({
       version: 1,
       seq: 1,

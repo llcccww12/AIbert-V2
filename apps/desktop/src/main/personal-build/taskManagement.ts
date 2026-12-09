@@ -11,7 +11,7 @@ import {
 } from '../device-link/broadcast-tap.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { cindyMakeManager } from './manager.js';
-import { isCindyMakeWorktreePath, makeSourceRoot } from './sourcePaths.js';
+import { isAIbertMakeWorktreePath, makeSourceRoot } from './sourcePaths.js';
 import {
   createMakeToolchainEnvironment,
   resolveMakeToolEnvironment,
@@ -56,7 +56,7 @@ export async function cleanupCompletedMakeMergeTask(
     }
   };
   const valid = (row: typeof sessions.$inferSelect | undefined) =>
-    row?.source === 'cindy-make-merge' &&
+    row?.source === 'aibert-make-merge' &&
     !row.remoteHostId &&
     normalizeWorkingDirForStorage(row.workingDir) === normalizeWorkingDirForStorage(workingDir);
   const read = async () =>
@@ -188,10 +188,10 @@ export async function recycleCindyMakeTask(
   const userData = app.getPath('userData');
   if (
     !row ||
-    row.source !== 'cindy-make' ||
+    row.source !== 'aibert-make' ||
     row.remoteHostId ||
     !row.workingDir ||
-    !isCindyMakeWorktreePath(userData, row.workingDir) ||
+    !isAIbertMakeWorktreePath(userData, row.workingDir) ||
     (row.status !== 'archived' && row.status !== 'deleted')
   ) {
     if (action) throw taskError('unavailable');
@@ -214,7 +214,7 @@ export async function recycleCindyMakeTask(
     .where(
       and(
         eq(messages.sessionId, sessionId),
-        eq(messages.clientId, 'cindy-make-preparation-' + runId),
+        eq(messages.clientId, 'aibert-make-preparation-' + runId),
       ),
     )
     .limit(1);
@@ -322,7 +322,7 @@ export async function manageCindyMakeTask(sessionId: unknown, action: unknown): 
     !/^[a-zA-Z0-9-]{1,128}$/.test(sessionId) ||
     (action !== 'end' && action !== 'finish' && action !== 'delete')
   )
-    throwIpcError('INVALID_PARAMS', 'Invalid Cindy Make action');
+    throwIpcError('INVALID_PARAMS', 'Invalid AIbert Make action');
   const client = getDbClient();
   const owner = captureDataOwnerBroadcastScope();
   const isCurrent = () => {
@@ -340,13 +340,13 @@ export async function manageCindyMakeTask(sessionId: unknown, action: unknown): 
   if (
     !isCurrent() ||
     !row ||
-    row.source !== 'cindy-make' ||
+    row.source !== 'aibert-make' ||
     row.remoteHostId ||
     !row.workingDir ||
-    !isCindyMakeWorktreePath(app.getPath('userData'), row.workingDir) ||
+    !isAIbertMakeWorktreePath(app.getPath('userData'), row.workingDir) ||
     (row.status === 'deleted' && action === 'finish')
   )
-    throwIpcError('NOT_FOUND', 'Cindy Make task unavailable');
+    throwIpcError('NOT_FOUND', 'AIbert Make task unavailable');
   if (!runtime) throwIpcError('PRECONDITION_FAILED', 'busy');
   const featureOperation = cindyMakeManager.getState().upstreamMerge;
   if (

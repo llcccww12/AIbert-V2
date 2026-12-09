@@ -28,7 +28,7 @@ import { rewriteToRemoteMediaOrigin } from '@/../shared/remoteMediaUrl';
 import { useEffect, useState } from 'react';
 
 import { albertCompanionArtwork } from './albertCompanionArtwork';
-// Upgrade failure/older remote-host fallback only; migrated profiles use cindy-media.
+// Upgrade failure/older remote-host fallback only; migrated profiles use aibert-media.
 import dashPresetAvatar from '../../../../resources/legacy-teammate-avatars/dash.png';
 import liziPresetAvatar from '../../../../resources/legacy-teammate-avatars/lizi.png';
 import { cn } from '@/lib/utils';

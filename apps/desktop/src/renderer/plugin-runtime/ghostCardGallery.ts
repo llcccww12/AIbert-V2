@@ -11,7 +11,7 @@ import { ghostCardRootCallId } from '../../shared/ghost';
 import type { GhostCardEntry, GhostCardSnapshot } from './ghostCardStore';
 import type { GalleryImage } from '@/components/chat/ImageGalleryContext';
 
-const CINDY_MEDIA_IMAGE_RE = /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|gif|webp)$/;
+const CINDY_MEDIA_IMAGE_RE = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|gif|webp)$/;
 
 type ReadyGhostCardEntry = Extract<GhostCardEntry, { status: 'ready' }>;
 type SpawnCard = { callId: string; entry: ReadyGhostCardEntry };

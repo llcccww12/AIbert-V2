@@ -155,7 +155,7 @@ describe('useAttachments inline rejections', () => {
     plugins.call.mockResolvedValue({ handled: false });
     await act(async () => { await result.current.addFiles(files); });
     expect(read).toHaveBeenCalledOnce();
-    const cached = vi.fn(async () => ({ url: 'cindy-media://blobs/clipboard.png' }));
+    const cached = vi.fn(async () => ({ url: 'aibert-media://blobs/clipboard.png' }));
     Object.assign(window.electronAPI, { cacheImageFromBuffer: cached });
     const blob = new BrowserBlob([new Uint8Array([1, 2, 3, 4])], { type: 'image/png' });
     const readClipboard = vi.spyOn(blob, 'arrayBuffer');
@@ -238,7 +238,7 @@ describe('useAttachments inline rejections', () => {
     plugins.call.mockImplementation((_session, input) => input.op === 'plugin-action' ? pending.promise : Promise.resolve({}));
     const cleanupImages = vi.fn(async () => {});
     Object.assign(window.electronAPI, {
-      cacheImageFromPath: vi.fn(async () => ({ url: 'cindy-media://blobs/photo.png' })),
+      cacheImageFromPath: vi.fn(async () => ({ url: 'aibert-media://blobs/photo.png' })),
       cleanupCachedImages: cleanupImages,
     });
     const { result } = renderHook(() => useAttachments(key));
@@ -261,7 +261,7 @@ describe('useAttachments inline rejections', () => {
     const key = 'draft-mirror-send';
     clearDraft(key);
     Object.assign(window.electronAPI, {
-      cacheImageFromPath: vi.fn(async () => ({ url: 'cindy-media://blobs/photo.png' })),
+      cacheImageFromPath: vi.fn(async () => ({ url: 'aibert-media://blobs/photo.png' })),
     });
     let sent = false;
     const { result, unmount } = renderHook(() => {

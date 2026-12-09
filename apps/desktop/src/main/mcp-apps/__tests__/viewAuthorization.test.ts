@@ -1439,7 +1439,7 @@ it('cancels a ui/message still preparing when its document is replaced', async (
 it('keeps SDK negotiation hashes out of the initialized page hostContext', async () => {
   const f = await fixture('device:viewer');
   const sdk = f.document.sdk!;
-  const addon = sdk.addons?.['cindy/view-state'];
+  const addon = sdk.addons?.['aibert/view-state'];
   const hash = createHash('sha256').update(JSON.stringify([sdk.source, addon?.source ?? null, addon?.reactSource ?? null])).digest('hex');
   const doc = await handleMcpAppOperation(f.host, 'device:viewer', 'task', {
     op: 'open', clientId: 'second', sdkCacheHashes: [hash], context: { theme: 'dark' },

@@ -106,7 +106,7 @@ const TRUSTED_MCP_SERVERS: ReadonlySet<string> = new Set([
   // 让远端 daemon 等审批超时、worker 回报断链。
   'orca_worker_bridge',
   // 个人版制作任务的完成回报通道。只落一条完成记录,不碰文件;执行边界在工具内部
-  // fail-closed(按 session ctx 的 cindy-make 标记),普通任务调不到。
+  // fail-closed(按 session ctx 的 aibert-make 标记),普通任务调不到。
   'cindy_make',
   'aibert_lsp',
 ]);
@@ -156,7 +156,7 @@ type StartupGhostToolApprovalResolver = (name: string) => (GhostToolApprovalFact
 }) | null;
 let startupGhostToolApprovalResolver: StartupGhostToolApprovalResolver | null = null;
 
-/** Main 启动时注册（cindy-brain `registerGhostIpc`）；未注册时插件调用一律按会话审批。 */
+/** Main 启动时注册（aibert-brain `registerGhostIpc`）；未注册时插件调用一律按会话审批。 */
 export function setGhostToolApprovalResolver(
   resolver: GhostToolApprovalResolver | null,
   startupResolver: StartupGhostToolApprovalResolver | null = null,

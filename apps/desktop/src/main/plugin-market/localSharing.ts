@@ -15,7 +15,7 @@ import { getGhostManager, installLocalPluginSharePackage } from '../plugin-runti
 import type { GhostInstallConsentPrompt } from '../plugin-runtime/ghostInstallConsent.js';
 import { inspectInstalledGhostPackageContent, snapshotInstalledGhostPackage } from '../plugin-runtime/exportGhostPackage.js';
 import { getBuildClientEndpoint } from '../clientEndpointsService.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { onQuit } from '../lifecycle.js';
 import { PluginPublisherPutError, putLocalFile } from '../plugin-publisher/putObject.js';
 import { serverApiFetch, ServerApiError } from '../serverApiClient.desktop.js';
@@ -50,7 +50,7 @@ function accessForOwner() {
         if (!token) throwIpcError('ACCOUNT_REAUTH_REQUIRED', 'Sign in to access a local share');
         const value = await serverApiFetch<unknown>(route, {
           baseUrl: endpoints[service], token, method, body, cache: 'no-store', timeoutMs: 20_000,
-          headers: { 'x-cindy-version': app.getVersion(), 'X-Cindy-Auth-Realm': realm },
+          headers: { 'x-aibert-version': app.getVersion(), 'X-AIbert-Auth-Realm': realm },
           skipAutoRefresh: true, skipSessionInvalidation: true, redactErrorDetails: true,
           allowedRedactedErrorCodes: ['TOKEN_EXPIRED', 'LOCAL_SHARE_UPLOAD_INCOMPLETE'],
           logLabel: service === 'plugin' ? '/api/local-plugin-shares' : '/api/shares',
@@ -248,7 +248,7 @@ export async function prepareLocalPluginShare(caller: number, instanceId: string
       await cleanup(operation);
     }
     operation.access.assertCurrent();
-    const region = CURRENT_CINDY_REGION === 'global' ? 'global' : 'cn';
+    const region = CURRENT_AIBERT_REGION === 'global' ? 'global' : 'cn';
     const raw = await operation.access.request('share', '/api/shares', 'POST', {
       kind: 'local-plugin', reference: operation.snapshot.snapshotId, includeAttribution: options.includeAttribution,
       authRealm: operation.access.realm, region, lang: region === 'cn' ? 'zh-CN' : 'en',

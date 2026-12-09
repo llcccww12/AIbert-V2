@@ -138,7 +138,7 @@ export function createAutoReviewIntentProjection() {
    * Strict managed attachment file validator (pure JS, no Node imports: evaluated in DB worker).
    * Accepts ONLY exact file paths under Host-managed attachment trees, never directory roots
    * or traversal segments:
-   *   - .../cindy-media/blobs/<file.ext>
+   *   - .../aibert-media/blobs/<file.ext>
    *   - .../im-attachments/<channel>/staging/<file>
    *   - .../im-attachments/<channel>/sessions/<sessionId>/<file>
    *   - .../hook-attachments/<sessionId>/<file>
@@ -158,7 +158,7 @@ export function createAutoReviewIntentProjection() {
     const len = segments.length;
     if (
       len >= 3 &&
-      segments[len - 3] === "cindy-media" &&
+      segments[len - 3] === "aibert-media" &&
       segments[len - 2] === "blobs" &&
       ATTACHMENT_PATH_SAFE_SEGMENT_RE.test(segments[len - 1]!) &&
       segments[len - 1]!.includes(".")

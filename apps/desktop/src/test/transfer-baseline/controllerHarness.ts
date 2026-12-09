@@ -67,7 +67,7 @@ export function startBaselineController(options: {
   const client = new DeviceLinkClient({
     getWsUrl: () => options.wsUrl,
     getToken: async () => options.credential,
-    authorizationScheme: 'CindyRelay',
+    authorizationScheme: 'AIbertRelay',
     getHello: () => ({
       capabilities: profile.helloCapabilities,
       deviceName: profile.deviceName,

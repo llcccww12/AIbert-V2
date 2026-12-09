@@ -544,7 +544,7 @@ it('delivers the final view-state save through device invoke during native close
     MessageEvent: class { data: unknown; constructor(_type: string, init: any) { this.data = init.data; } },
   });
   const teardown = dispatchEvent.mock.calls[0][0].data;
-  const save = { jsonrpc: '2.0', id: 'save', method: 'cindy/view-state/set', params: { state: { version: 1, draft: 'latest' } } };
+  const save = { jsonrpc: '2.0', id: 'save', method: 'aibert/view-state/set', params: { state: { version: 1, draft: 'latest' } } };
   await act(async () => props.onMessage({ nativeEvent: { data: JSON.stringify({ key, message: save }) } }));
   await act(async () => { await Promise.resolve(); });
   const messageCall = state.invoke.mock.calls.find(([, , [, input]]) => input.op === 'message' && input.message?.id === save.id);
@@ -1059,7 +1059,7 @@ it.each(['light', 'dark'])('keeps saved text readable after App failures and ret
 
 /* 依据：本期不转发执行电脑文件（含对话交接副本 handoff:）。缺口：已有 App 测试没有本插件文件引用。
  * 最小输入：Host 向 View 发送含一个 local resource_link 的工具结果；tier: unit，真实卡片/controller。 */
-it.each(['cindy-media://blobs/file.png', 'library:reports/one.pdf', 'handoff:00000000-0000-4000-8000-000000000000', 'https://example.org/image.png'])(
+it.each(['aibert-media://blobs/file.png', 'library:reports/one.pdf', 'handoff:00000000-0000-4000-8000-000000000000', 'https://example.org/image.png'])(
   'only downgrades execution-computer file references (%s)', async (uri) => {
     let delivered = false;
     state.invoke.mockImplementation(async (_device, _channel, [, input]) => {

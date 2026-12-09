@@ -42,7 +42,7 @@ describe('Bot avatar profile transaction', () => {
       name: 'bots.updateProfile',
       args: {
         id: 'bot-1',
-        avatar: `cindy-media://blobs/${HASH_B}.webp`,
+        avatar: `aibert-media://blobs/${HASH_B}.webp`,
         identitySource: '',
         capabilitiesJson: '{}',
         profileContentChanged: false,
@@ -57,7 +57,7 @@ describe('Bot avatar profile transaction', () => {
     update({ botAvatarRef: { id: 'new-ref', hash: HASH_B, createdAt: 2 } });
 
     expect(db.prepare('SELECT avatar FROM bot_profiles WHERE id = ?').get('bot-1')).toEqual({
-      avatar: `cindy-media://blobs/${HASH_B}.webp`,
+      avatar: `aibert-media://blobs/${HASH_B}.webp`,
     });
     expect(db.prepare('SELECT id, hash FROM media_refs WHERE ref_id = ?').all('bot-1')).toEqual([
       { id: 'new-ref', hash: HASH_B },
@@ -111,7 +111,7 @@ describe('Bot avatar profile transaction', () => {
           id: 'new-bot',
           displayName: 'Mika',
           description: '',
-          avatar: `cindy-media://blobs/${hash}.png`,
+          avatar: `aibert-media://blobs/${hash}.png`,
           avatarColor: 'blue',
           identitySource: '',
           capabilitiesJson: '{}',
@@ -125,7 +125,7 @@ describe('Bot avatar profile transaction', () => {
     expect(db.prepare("SELECT id FROM media_refs WHERE id = 'created-ref'").get()).toBeUndefined();
     create(HASH_B);
     expect(db.prepare("SELECT avatar FROM bot_profiles WHERE id = 'new-bot'").get()).toEqual({
-      avatar: `cindy-media://blobs/${HASH_B}.png`,
+      avatar: `aibert-media://blobs/${HASH_B}.png`,
     });
     expect(
       db.prepare("SELECT hash, ref_id FROM media_refs WHERE id = 'created-ref'").get(),

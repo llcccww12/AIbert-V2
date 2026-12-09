@@ -803,27 +803,27 @@ describe('BFS pruning, budgets, concurrency, and oversized-workspace cooldown', 
   });
 
   it('skips managed worktrees and engine cache dirs during BFS, while allowing direct join', async () => {
-    const wtFile = write('.cindy-worktrees/peer-branch/src/App.tsx');
+    const wtFile = write('.aibert-worktrees/peer-branch/src/App.tsx');
     write('.xdt-worktrees/old-branch/src/App.tsx');
     write('.worktrees/manual/src/App.tsx');
     write('Library/PackageCache/src/App.tsx');
-    write('nested/repo/.cindy-worktrees/peer/src/Hidden.tsx');
+    write('nested/repo/.aibert-worktrees/peer/src/Hidden.tsx');
 
     // Suffix BFS must never walk into sibling worktrees or Unity Library caches.
     expect(await resolveWorkspacePath('src/App.tsx', workspace)).toEqual({
       status: 'none',
       candidates: [],
     });
-    // Even if an href mentions `.cindy-worktrees`, BFS must not open it.
+    // Even if an href mentions `.aibert-worktrees`, BFS must not open it.
     expect(
-      await resolveWorkspacePath('repo/.cindy-worktrees/peer/src/Hidden.tsx', workspace),
+      await resolveWorkspacePath('repo/.aibert-worktrees/peer/src/Hidden.tsx', workspace),
     ).toEqual({
       status: 'none',
       candidates: [],
     });
     // Explicit direct relative path still resolves in O(1) via Path 2 stat.
     expect(
-      await resolveWorkspacePath('.cindy-worktrees/peer-branch/src/App.tsx', workspace),
+      await resolveWorkspacePath('.aibert-worktrees/peer-branch/src/App.tsx', workspace),
     ).toEqual({
       status: 'unique',
       candidates: [wtFile],

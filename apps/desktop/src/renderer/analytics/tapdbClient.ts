@@ -64,7 +64,7 @@ import TapDBAPI from '@/vendor/tapdb/tapdb.esm.min.js';
 import { createLogger } from '@/lib/logger';
 import { makerChatStore } from '@/lib/makerChatStore';
 import type { AuthStateObserver } from '@/lib/authService';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion';
 import { TAPDB_EVENT_URL_BY_REGION } from '../../shared/endpoints';
 
 const log = createLogger('tapdb');
@@ -91,7 +91,7 @@ export const TAPDB_PROJECT_BY_REGION: Readonly<
   dev: { appId: 'gczef0ey3e8ogpmizs', serverUrl: TAPDB_EVENT_URL_BY_REGION.dev },
 });
 
-const TAPDB_CONFIG = TAPDB_PROJECT_BY_REGION[CURRENT_CINDY_REGION];
+const TAPDB_CONFIG = TAPDB_PROJECT_BY_REGION[CURRENT_AIBERT_REGION];
 
 // ── Internal state ──────────────────────────────────────────────────────────
 
@@ -509,7 +509,7 @@ function initSdk(): void {
     if (!document.hidden) reportPageShow();
     sdkInitialized = true;
     reportActive('app_start');
-    log.info(`initialized, region=${CURRENT_CINDY_REGION}, appId=${TAPDB_CONFIG.appId}`);
+    log.info(`initialized, region=${CURRENT_AIBERT_REGION}, appId=${TAPDB_CONFIG.appId}`);
   } catch (err) {
     // SDK 自身崩溃绝不能影响主流程
     log.error('init failed (non-fatal)', err);

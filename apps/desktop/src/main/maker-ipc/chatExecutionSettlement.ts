@@ -86,7 +86,7 @@ export function createChatExecutionSettlement(ports: SettlementPorts, state: Set
   type Settlement = NonNullable<Running['settlement']>;
   /**
    * The terminal result goes out once, with one explainable degradation: a completion the server
-   * definitely refuses for its content is retried without the optional `cindy.work-record`
+   * definitely refuses for its content is retried without the optional `aibert.work-record`
    * locator, so a reply the companion already wrote still reaches the group instead of being lost
    * (#8598). Same operation, same text and files — the card contract itself is never rewritten to
    * slip past validation, and the refusal plus what was left out stay in the log.
@@ -145,7 +145,7 @@ export function createChatExecutionSettlement(ports: SettlementPorts, state: Set
   function dropProcessLocator(payload: Record<string, unknown>): boolean {
     if (!Array.isArray(payload.content)) return false;
     const kept = (payload.content as unknown[]).filter(block =>
-      (block as { namespace?: unknown } | null)?.namespace !== 'cindy.work-record');
+      (block as { namespace?: unknown } | null)?.namespace !== 'aibert.work-record');
     if (kept.length === payload.content.length) return false;
     payload.content = kept;
     return true;

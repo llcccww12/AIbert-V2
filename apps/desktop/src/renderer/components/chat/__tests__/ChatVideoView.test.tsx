@@ -83,7 +83,7 @@ it.each(['inline', 'lightbox'] as const)(
       configurable: true,
       value: show,
     });
-    const src = 'cindy-media://blobs/test.mp4';
+    const src = 'aibert-media://blobs/test.mp4';
     const view = render(
       kind === 'inline' ? (
         <ChatVideoView {...props} src={src} />
@@ -163,11 +163,11 @@ it('reports a playback failure without claiming the file is missing and lets the
 });
 // Regression: Seedance 2.5 1080p is HEVC-only; where Chromium cannot decode it the placeholder
 // used to be a dead end (retry only) for a file the user already paid for.
-// Tier 1, minimum input: one media error on a local cindy-media source.
+// Tier 1, minimum input: one media error on a local aibert-media source.
 it('offers reveal-in-folder on the failure placeholder for local media', async () => {
   const reveal = vi.fn().mockResolvedValue({ success: true });
   vi.stubGlobal('electronAPI', { showItemInFolder: reveal });
-  const src = 'cindy-media://blobs/hevc.mp4';
+  const src = 'aibert-media://blobs/hevc.mp4';
   const view = render(<ChatVideoView {...props} src={src} />, { wrapper: Tooltip.Provider });
   fireEvent.error(view.container.querySelector('video')!);
   fireEvent.click(view.getByRole('button', { name: 'chat.media.revealVideo' }));

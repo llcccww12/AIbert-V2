@@ -129,7 +129,7 @@ it('keeps persistent Cindy Make progress visible in the message timeline', () =>
     mkUser('u1', '之前的消息'),
     {
       ...mkAssistant('make-card'),
-      systemCardType: 'cindy-make',
+      systemCardType: 'aibert-make',
       systemCardData: { request: 'fix scrolling', report: { runId: 'run-1' } },
     },
   ]).items;
@@ -143,7 +143,7 @@ it('keeps modal-only Cindy Make cards out of the message timeline', () => {
     mkUser('u1', '之前的消息'),
     {
       ...mkAssistant('make-card'),
-      systemCardType: 'cindy-make',
+      systemCardType: 'aibert-make',
       systemCardData: { modalOnly: true, report: { runId: 'run-1' } },
     },
   ]).items;
@@ -154,7 +154,7 @@ it('keeps modal-only Cindy Make cards out of the message timeline', () => {
 
 it('shows completion history unless the local composer owns the testing handoff', () => {
   const completion: ChatMessage = {
-    ...mkAssistant('completion'), systemCardType: 'cindy-make-complete',
+    ...mkAssistant('completion'), systemCardType: 'aibert-make-complete',
     systemCardData: { reportedAt: 123, commit: 'a'.repeat(40) },
   };
   expect(buildRenderItems([completion]).items.some((item) => renderItemContainsClientId(item, 'completion'))).toBe(true);
@@ -167,7 +167,7 @@ it.each(['running', 'failed', 'cancelled', 'completed'])(
   (status) => {
     const preparation: ChatMessage = {
       ...mkAssistant('make-card'),
-      systemCardType: 'cindy-make',
+      systemCardType: 'aibert-make',
       systemCardData: {
         request: 'fix scrolling',
         report: { runId: 'run-1', status, task: { sessionId: 'make-session' } },
@@ -750,7 +750,7 @@ describe('buildRenderItems — key stability', () => {
     const firstUser = mkUser('u1');
     const makeCard = {
       ...mkAssistant('make-card', ''),
-      systemCardType: 'cindy-make' as const,
+      systemCardType: 'aibert-make' as const,
     };
     const changeSet: TurnChangeSetSummary = {
       id: 'cs-before-make',
@@ -1650,7 +1650,7 @@ describe('buildRenderItems — key stability', () => {
   });
 
   it('uses tool media as fallback and suppresses it only for an inline image in the same turn', () => {
-    const url = 'cindy-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png';
+    const url = 'aibert-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png';
     const firstTool = mkTool('img1', 'image_generate');
     const firstResult = mkResult(
       'imgr1',

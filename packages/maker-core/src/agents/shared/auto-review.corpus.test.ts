@@ -50,7 +50,7 @@ describe('语料回归 — 修复源 2:cd 区内目录 && 只读命令', () => {
       'cd /repo && git log --all --oneline --since="10 days ago" | head -50',
       'cd /repo && git diff --check',
       'cd /repo/packages/maker-core && ls -la src',
-      'cd /repo/.cindy-worktrees/feature-x && git diff upstream/main...HEAD --stat',
+      'cd /repo/.aibert-worktrees/feature-x && git diff upstream/main...HEAD --stat',
       'cd /repo && grep -rn "classifyShellCommand" packages --include="[b]ook.ts" | head -20',
     ]) {
       expect(classifyShellCommand(c, roots, opts), c).toBe('auto-approve');

@@ -130,7 +130,7 @@ describe('MCP App open cancellation', () => {
     const f = fixture();
     const callHostTool = vi.fn(async () => ({ content: [{ type: 'text' as const, text: '{"opened":true}' }] }));
     const document = await f.host.openResource('renderer:1', null, { ...f.binding,
-      hostTools: [{ name: 'cindy.ui.open', inputSchema: { type: 'object', properties: { viewId: { type: 'string' } }, required: ['viewId'] } }],
+      hostTools: [{ name: 'aibert.ui.open', inputSchema: { type: 'object', properties: { viewId: { type: 'string' } }, required: ['viewId'] } }],
       callHostTool,
     }, {});
     let active = true;
@@ -152,9 +152,9 @@ describe('MCP App open cancellation', () => {
     const app = new App({ name: 'Standalone View', version: '1' }, {}, { autoResize: false });
     try {
       await app.connect(transport);
-      expect(await app.callServerTool({ name: 'cindy.ui.open', arguments: { viewId: 'workspace' } }))
+      expect(await app.callServerTool({ name: 'aibert.ui.open', arguments: { viewId: 'workspace' } }))
         .toMatchObject({ content: [{ type: 'text', text: '{"opened":true}' }] });
-      expect(callHostTool).toHaveBeenCalledWith('cindy.ui.open', { viewId: 'workspace' }, expect.any(AbortSignal));
+      expect(callHostTool).toHaveBeenCalledWith('aibert.ui.open', { viewId: 'workspace' }, expect.any(AbortSignal));
       expect(f.readCard).not.toHaveBeenCalled();
       expect(f.writeCard).not.toHaveBeenCalled();
     } finally { await app.close(); }

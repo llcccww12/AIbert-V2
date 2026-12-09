@@ -58,7 +58,7 @@ function manifest(overrides: Partial<GhostManifest> = {}): GhostManifest {
 function installed(overrides: Partial<InstalledGhost> = {}): InstalledGhost {
   return {
     manifest: manifest(),
-    dir: '/tmp/cindy-brain/xd-mivo',
+    dir: '/tmp/aibert-brain/xd-mivo',
     enabled: true,
     approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
     ...overrides,
@@ -231,7 +231,7 @@ describe('ghostPluginViewModel', () => {
       installed({
         manifest: manifest({ id: 'helper' }),
         namespace: 'acme',
-        dir: '/tmp/cindy-brain/_ns/acme/helper',
+        dir: '/tmp/aibert-brain/_ns/acme/helper',
       }),
     );
     expect(item).toMatchObject({
@@ -388,7 +388,7 @@ describe('ghostPluginViewModel', () => {
     expect(detail.contents).toEqual(['code', 'slotTool', 'slotCard', 'slotNetwork']);
     expect(detail.tools.map((tool) => tool.name)).toEqual(['submit_gen_image', 'download_file']);
     expect(detail.panelMinWidth).toBeNull();
-    expect(detail.installDir).toBe('/tmp/cindy-brain/xd-mivo');
+    expect(detail.installDir).toBe('/tmp/aibert-brain/xd-mivo');
     expect(detail.canUse).toBe(true);
     expect(detail).not.toHaveProperty('manifest');
     expect(detail.permissions.map((item) => item.kind)).toEqual([

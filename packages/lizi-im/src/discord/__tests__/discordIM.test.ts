@@ -152,7 +152,7 @@ describe('Discord completed-input delivery identity', () => {
     const release = Promise.withResolvers<void>();
     const h = terminalHarness({
       getCachedImage: async () => null,
-      cacheImage: async () => { entered.resolve(); await release.promise; return { absPath: '/unused/fixture.png', url: 'cindy-media://fixture.png' }; },
+      cacheImage: async () => { entered.resolve(); await release.promise; return { absPath: '/unused/fixture.png', url: 'aibert-media://fixture.png' }; },
       resolveMediaUrl: () => null,
     });
     const im = h.create(); const events: IMMessageEvent[] = [];

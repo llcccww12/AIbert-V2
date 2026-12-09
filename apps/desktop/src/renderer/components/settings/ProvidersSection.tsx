@@ -2152,7 +2152,7 @@ function XdGatewayHeader({
 
   const assetModule =
     assetState.kind === 'hidden' ? undefined : (
-      <ProviderAssetRow testId="cindy-ai-asset-module" compact={billingAccessible}>
+      <ProviderAssetRow testId="aibert-ai-asset-module" compact={billingAccessible}>
         {assetState.kind === 'fault' ? (
           <>
             {/* 「本该有、这次拿不到」——讲清发生了什么 + 下一步,并就地给恢复入口。 */}
@@ -2269,7 +2269,7 @@ function XdGatewayHeader({
       title={provider ? providerDisplayName(provider, t) : t('settings.providers.xd.title')}
       identityBadge={
         syncStatus.accountTier === 'free' ? (
-          <Badge data-testid="cindy-ai-free-tier-badge">
+          <Badge data-testid="aibert-ai-free-tier-badge">
             {t('settings.providers.xd.accountTier.free')}
           </Badge>
         ) : undefined

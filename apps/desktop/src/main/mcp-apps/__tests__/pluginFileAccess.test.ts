@@ -53,7 +53,7 @@ it('does not read another plugin, an arbitrary URL or an unowned media hash', as
   for (const [instance, uri] of [
     ['other', 'library:data.txt'],
     ['plugin', 'file:///data.txt'],
-    ['plugin', `cindy-media://blobs/${'a'.repeat(64)}.png`],
+    ['plugin', `aibert-media://blobs/${'a'.repeat(64)}.png`],
   ]) {
     expect(await access.describe(instance, uri)).toBeNull();
     expect((await access.read(instance, uri, new Request('https://card/file'))).status).toBe(404);

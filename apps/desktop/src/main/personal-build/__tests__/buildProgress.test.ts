@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMakeBuildLineOutput, runMakeBuildStep } from '../buildProgress';
-import type { CindyMakePersonalBuildState } from '../../../shared/aibertMakeSession';
+import type { AIbertMakePersonalBuildState } from '../../../shared/aibertMakeSession';
 
 afterEach(() => vi.useRealTimers());
 
@@ -33,9 +33,9 @@ it('drops oversized lines through their boundary and retains only bounded displa
 
 it('coalesces noisy output, serializes slow writes, and drains before the next stage', async () => {
   vi.useFakeTimers();
-  const states: CindyMakePersonalBuildState[] = [];
+  const states: AIbertMakePersonalBuildState[] = [];
   let unblockWrite!: () => void;
-  const publish = vi.fn(async (state: CindyMakePersonalBuildState) => {
+  const publish = vi.fn(async (state: AIbertMakePersonalBuildState) => {
     states.push(state);
     if (state.outputLine === 'Test 99')
       await new Promise<void>((resolve) => {
@@ -72,7 +72,7 @@ it('coalesces noisy output, serializes slow writes, and drains before the next s
 it('discards queued and late output after cancellation', async () => {
   vi.useFakeTimers();
   const abort = new AbortController();
-  const publish = vi.fn(async (_state: CindyMakePersonalBuildState) => {});
+  const publish = vi.fn(async (_state: AIbertMakePersonalBuildState) => {});
   await runMakeBuildStep({ status: 'packaging' }, abort.signal, publish, async (emit) => {
     emit('Building installer');
     abort.abort();
@@ -85,7 +85,7 @@ it('discards queued and late output after cancellation', async () => {
 
 it('drains the final line without swallowing a process failure or leaving a timer', async () => {
   vi.useFakeTimers();
-  const publish = vi.fn(async (_state: CindyMakePersonalBuildState) => {});
+  const publish = vi.fn(async (_state: AIbertMakePersonalBuildState) => {});
   const error = new Error('compiler failed');
   await expect(
     runMakeBuildStep(
@@ -108,7 +108,7 @@ it('drains the final line without swallowing a process failure or leaving a time
 
 it('reports a failed progress write and does not silently continue with stale state', async () => {
   const error = new Error('write failed');
-  const publish = vi.fn(async (state: CindyMakePersonalBuildState) => {
+  const publish = vi.fn(async (state: AIbertMakePersonalBuildState) => {
     if (state.outputLine) throw error;
   });
   await expect(

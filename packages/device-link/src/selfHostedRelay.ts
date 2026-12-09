@@ -3,7 +3,7 @@
  *
  * 加入链接 `<app>://relay/join?u=<中转地址>&c=<一次性加入码>&o=<主人公钥>&s=<配对秘密>`:主人电脑生成,
  * 另一台电脑粘贴,手机用系统相机扫二维码打开。加入码只能用一次、10 分钟有效;拿到它还要主人在自己的电脑上
- * 同意,新设备才会拿到只对这个中转有效的凭证(`Authorization: CindyRelay <凭证>`),从不发送账号 token。
+ * 同意,新设备才会拿到只对这个中转有效的凭证(`Authorization: AIbertRelay <凭证>`),从不发送账号 token。
  *
  * `o` 与 `s` 只在链接里,不发给中转:新设备用 `s` 证明自己的签名公钥(主人核对后签发证书),
  * 用 `o` 核对中转转交的证书确实出自主人。设备签名见 selfHostedRelayAuth.ts。
@@ -428,7 +428,7 @@ export async function fetchRelayCertificates(
 ): Promise<unknown[]> {
   const { ok, status, body } = await call(fetchFn, `${baseUrl}${API_PREFIX}/relay/certs`, {
     method: 'GET',
-    headers: { Authorization: `CindyRelay ${credential}` },
+    headers: { Authorization: `AIbertRelay ${credential}` },
     signal,
   });
   if (!ok || !body || !Array.isArray(body.certs)) throw new RelayJoinError('FAILED', `certificate list unavailable (${status})`);

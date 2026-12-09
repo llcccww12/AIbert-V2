@@ -16,7 +16,7 @@ from pathlib import Path
 CATALOG = Path(__file__).resolve().parents[1] / "packages/model-providers/catalog/model-registry.json"
 COUNTS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_create_tokens")
 PUBLIC_PROVIDERS = {"xd": "Cindy Gateway", "openai": "OpenAI", "anthropic": "Anthropic", "xai": "xAI"}
-BILLING = {"cindy-ai": "Gateway", "subscription": "订阅", "provider": "供应商接入", "unknown": "未记录"}
+BILLING = {"aibert-ai": "Gateway", "subscription": "订阅", "provider": "供应商接入", "unknown": "未记录"}
 HARNESS = {
     "claude-code": "Claude Code",
     "codex": "Codex",
@@ -238,7 +238,7 @@ def export(database, key=None):
             harness_expr = "harness" if has_column("auxiliary_usage_receipts", "harness") else "'unknown'"
             queries.append(f"""
             SELECT date(recorded_at / 1000, 'unixepoch'), provider_id,
-                   CASE WHEN provider_id = 'xd' THEN 'cindy-ai' ELSE 'unknown' END, model, {harness_expr},
+                   CASE WHEN provider_id = 'xd' THEN 'aibert-ai' ELSE 'unknown' END, model, {harness_expr},
                    coalesce(input_tokens, 0), coalesce(output_tokens, 0),
                    coalesce(cache_read_tokens, 0), coalesce(cache_create_tokens, 0)
             FROM auxiliary_usage_receipts

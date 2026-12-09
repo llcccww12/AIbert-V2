@@ -12,7 +12,7 @@ class UpdatesConfiguration {
   }
   val updateUrl = URI("https://updates.example.invalid/manifest")
   val scopeKey = "https://updates.example.invalid"
-  val originalEmbeddedRequestHeaders = mapOf("EAS-Client-ID" to "00000000-0000-4000-8000-000000000000", "x-cindy-update-channel" to "")
+  val originalEmbeddedRequestHeaders = mapOf("EAS-Client-ID" to "00000000-0000-4000-8000-000000000000", "x-aibert-update-channel" to "")
   val disableAntiBrickingMeasures = false
   private val nativeRuntime = fixtureRuntime
   val requestHeaders: Map<String, String>

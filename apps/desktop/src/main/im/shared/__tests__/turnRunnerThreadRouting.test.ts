@@ -822,14 +822,14 @@ describe('turnRunner 渠道任务后台结果回传', () => {
     Object.assign(h.session, { remoteHostId: 'ssh-host' });
     runner.attachSessionOutput(h.session, 'U1', undefined, 'other-task');
     h.emit({ type: 'text', data: {
-      text: '结果 ![图](xdt-image://remote.png) ![媒体](cindy-media://blobs/remote.png) [文件](xdt-file:///repo/report.txt)',
+      text: '结果 ![图](xdt-image://remote.png) ![媒体](aibert-media://blobs/remote.png) [文件](xdt-file:///repo/report.txt)',
       isFinal: true,
     } });
     h.emit({ type: 'done', data: {} });
     if (kind === 'rich-card') {
       await vi.waitFor(() => expect(stub.finalize).toHaveBeenCalledWith('结果 图 媒体 文件'));
       for (const [text] of stub.replace.mock.calls) {
-        expect(text).not.toMatch(/(?:xdt-image|xdt-file|cindy-media):/);
+        expect(text).not.toMatch(/(?:xdt-image|xdt-file|aibert-media):/);
       }
     } else {
       await vi.waitFor(() => expect(mocks.slackIm.sendMarkdownText).toHaveBeenCalledWith(
@@ -1280,7 +1280,7 @@ describe('turnRunner 自动任务转播(scheduler turn → 远程控制 thread)'
       const imagePath = path.join('/tmp', 'desktop-wd', 'chart.png');
       const managedPath = path.join('/tmp', 'test-media', 'chart.png');
       mocks.materializeLocalMarkdownImages.mockResolvedValue({ text: 'Chart', absPaths: [managedPath] });
-      const source = '```cindy-ui\n' + JSON.stringify({
+      const source = '```aibert-ui\n' + JSON.stringify({
         version: 1, seq: 1, op: 'create', id: 'image', kind: 'image', props: { src: imagePath, alt: 'Chart' },
       }) + '\n```';
       h.emit(withOrigin({ type: 'text', data: { text: source, isFinal: true } }));
@@ -1313,12 +1313,12 @@ describe('turnRunner 自动任务转播(scheduler turn → 远程控制 thread)'
     runner = createTurnRunner(fakeAdapter, fakeRepo, fakeCards);
     try {
       const h = await attachAndIdle();
-      const source = '```cindy-ui\n' + JSON.stringify({
+      const source = '```aibert-ui\n' + JSON.stringify({
         version: 1, seq: 1, op: 'create', id: 'result', kind: 'text', props: { text: 'Readable background result' },
       }) + '\n```';
-      h.emit(withOrigin({ type: 'text', data: { text: '```cindy-ui\n{"version":', isFinal: false } }));
+      h.emit(withOrigin({ type: 'text', data: { text: '```aibert-ui\n{"version":', isFinal: false } }));
       await new Promise((resolve) => setTimeout(resolve, 0));
-      expect(JSON.stringify(stub.replace.mock.calls)).not.toContain('cindy-ui');
+      expect(JSON.stringify(stub.replace.mock.calls)).not.toContain('aibert-ui');
       h.emit(withOrigin({ type: 'text', data: { text: source, isFinal: true } }));
       if (kind === 'rich-card') {
         await vi.waitFor(() => expect(stub.replace).toHaveBeenCalledWith(expect.stringContaining('Readable background result')));
@@ -1328,7 +1328,7 @@ describe('turnRunner 自动任务转播(scheduler turn → 远程控制 thread)'
         const text = kind === 'chunked-text' ? mocks.slackIm.sendMarkdownText.mock.calls.at(-1)?.[1]
           : stub.finalize.mock.calls.at(-1)?.[0];
         expect(text).toContain('Readable background result');
-        expect(text).not.toContain('cindy-ui');
+        expect(text).not.toContain('aibert-ui');
         expect(text).not.toContain('"op"');
       });
     } finally {

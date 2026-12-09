@@ -70,7 +70,7 @@ beforeEach(() => {
     async () => new Response('abc', { headers: { 'content-length': '3' } }),
   );
   m.ingest.mockImplementation(async ({ mimeType }: { mimeType: string }) => ({
-    url: `cindy-media://client-wallpaper/${m.hash}${mimeType === 'image/webp' ? '.webp' : '.mp4'}`,
+    url: `aibert-media://client-wallpaper/${m.hash}${mimeType === 'image/webp' ? '.webp' : '.mp4'}`,
   }));
 });
 afterEach(() => {
@@ -89,7 +89,7 @@ describe.each([
     ['public control', ['43.174.128.71']],
   ])('publishes verified bytes for %s DNS', async (_label, addresses) => {
     m.answers = addresses.map((address) => ({ address, family: address.includes(':') ? 6 : 4 }));
-    expect(await ensure('synthetic')).toBe(`cindy-media://client-wallpaper/${m.hash}${ext}`);
+    expect(await ensure('synthetic')).toBe(`aibert-media://client-wallpaper/${m.hash}${ext}`);
     expect(m.network).toHaveBeenCalledOnce();
     expect(m.ingest).toHaveBeenCalledWith({
       buffer: Buffer.from('abc'),

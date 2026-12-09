@@ -61,7 +61,7 @@ beforeEach(() => {
   Object.assign(window, { electronAPI: { sharedTask: { account: state.account }, deviceLink: { openLink: state.openLink, invoke: state.invoke } } });
 });
 afterEach(cleanup);
-it.each(['cindy-make', 'cindy-make-merge'])('does not expose a cold legacy %s share or trust another device with the same ID', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('does not expose a cold legacy %s share or trust another device with the same ID', async source => {
   const item = { sharedTaskId: 'legacy-share', sessionId: 'legacy-task', ownerAccountId: 'guest', hostDeviceId: 'old-host', local: false, title: 'Hidden legacy title' };
   state.account.mockResolvedValue([item]);
   state.sessions = [{ id: item.sessionId, source: 'desktop', deviceLinkDeviceId: 'unrelated-host' } as Session];

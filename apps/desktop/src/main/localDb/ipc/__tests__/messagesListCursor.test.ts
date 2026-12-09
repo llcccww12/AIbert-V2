@@ -1934,13 +1934,13 @@ describe('media user-round costs', () => {
     const estimate = { ...actual(2), kind: 'value-estimate', approximate: true };
     insertCostMessage(sqlite, { id: 'user', role: 'user', createdAt: 1, agentMeta: {
       mediaCosts: [actual(.75)], mediaCostDetails: [{ model: 'extra-model', category: 'additional',
-        billingSource: 'cindy-ai', money: actual(.75) }],
+        billingSource: 'aibert-ai', money: actual(.75) }],
     } });
     insertCostMessage(sqlite, { id: 'answer', role: 'assistant', createdAt: 2, agentMeta: {
       turnCost: actual(1), userTurnCostUsd: 999, turnUsageDetails: {
         inputTokens: 100, perModelCost: [
           { model: 'same-model', billingSource: 'subscription', money: estimate },
-          { model: 'same-model', billingSource: 'cindy-ai', money: actual(1) },
+          { model: 'same-model', billingSource: 'aibert-ai', money: actual(1) },
         ],
       },
     } });
@@ -1948,7 +1948,7 @@ describe('media user-round costs', () => {
     insertCostMessage(sqlite, { id: 'other', role: 'assistant', createdAt: 4, agentMeta: { turnCost: actual(5) } });
     const rows = await readSessionCostDetails(db, 's1', 'answer');
     expect(rows.map(row => [row.model, row.billingSource, row.money.amount]))
-      .toEqual([['extra-model', 'cindy-ai', .75], ['same-model', 'subscription', 2], ['same-model', 'cindy-ai', 1]]);
+      .toEqual([['extra-model', 'aibert-ai', .75], ['same-model', 'subscription', 2], ['same-model', 'aibert-ai', 1]]);
     for (let i = 0; i < 2; i++) {
       expect(await refreshMediaUserTurnCost(db, 's1', 'user')).toMatchObject({
         clientId: 'answer', userTurnMoney: { amount: 3.75 }, userTurnCostIsEstimate: true,
@@ -2023,7 +2023,7 @@ describe('media user-round costs', () => {
     insertCostMessage(sqlite, { id: 'user', role: 'user', createdAt: 1,
       agentMeta: { mediaCosts: [actual(.75)] } });
     const original = costs && { ...costs,
-      turnUsageDetails: { inputTokens: 1, billingSource: 'cindy-ai', model: 'existing',
+      turnUsageDetails: { inputTokens: 1, billingSource: 'aibert-ai', model: 'existing',
         ...(subscriptionValue ? { perModelCost: [{ model: 'subscription-model', billingSource: 'subscription',
           money: { ...actual(subscriptionValue), kind: 'value-estimate', approximate: true } }] } : {}),
         ...(snapshotAmount ? { additionalCosts: [actual(snapshotAmount)] } : {}),

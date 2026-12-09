@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { TokenNormalizedSet } from "@terrazzo/parser";
 
-export const EXTENSION = "com.cindy.desktop";
+export const EXTENSION = "com.aibert.desktop";
 export type SourceToken = {
   $type: string;
   $value: unknown;
@@ -115,7 +115,7 @@ export function validateProduction(
       ? id.split(".")[2]
       : undefined;
     if (role) {
-      const governance = token.$extensions?.["com.cindy.governance"];
+      const governance = token.$extensions?.["com.aibert.governance"];
       if (
         PROTECTED_IDS[role] &&
         JSON.stringify(governance?.protected) !==

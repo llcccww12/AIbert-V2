@@ -11,7 +11,7 @@ import type {
 } from '@aibert/maker-shared/device-link-contract';
 
 import type { MenubarView } from '../../shared/menubarQuota.js';
-import { familyLogo, MENUBAR_CINDY_LOGO } from '../menubar/logos.js';
+import { familyLogo, MENUBAR_AIBERT_LOGO } from '../menubar/logos.js';
 import type { MenubarFamily, MenubarModelSeries } from '../menubar/snapshot.js';
 
 const WIDGET_DAYS = 30;
@@ -35,7 +35,7 @@ export function buildUsageWidgetSnapshot(
   const logoOf = new Map<string, MobileUsageWidgetSource['logo']>(
     FAMILIES.map(family => [familyLogo(family), family]),
   );
-  logoOf.set(MENUBAR_CINDY_LOGO, 'cindy');
+  logoOf.set(MENUBAR_AIBERT_LOGO, 'cindy');
   const sources: MobileUsageWidgetSource[] = [];
   for (const cell of view.sources) {
     // Pay-as-you-go and unread sources have no level; the panel lists them as rows, not tubes.

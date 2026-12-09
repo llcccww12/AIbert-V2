@@ -33,7 +33,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function makeMeta(sessionId: string, worktreePath = `/repo/.cindy-worktrees/${sessionId}`): WorktreeMeta {
+function makeMeta(sessionId: string, worktreePath = `/repo/.aibert-worktrees/${sessionId}`): WorktreeMeta {
   return {
     sessionId,
     name: `wt-${sessionId}`,
@@ -139,8 +139,8 @@ describe('handoffProvisioning', () => {
 
     expect(outcome.state).toBe('ready');
     if (outcome.state !== 'ready') throw new Error('expected ready');
-    expect(outcome.meta.path).toBe('/repo/.cindy-worktrees/s-fast');
-    expect(h.boundWorktrees.get('s-fast')?.path).toBe('/repo/.cindy-worktrees/s-fast');
+    expect(outcome.meta.path).toBe('/repo/.aibert-worktrees/s-fast');
+    expect(h.boundWorktrees.get('s-fast')?.path).toBe('/repo/.aibert-worktrees/s-fast');
     expect(h.locks.get('s-fast')).toBe(false);
     expect(h.service.isBlocked('s-fast')).toBe(false);
     expect(h.changes).toEqual([]);
@@ -195,12 +195,12 @@ describe('handoffProvisioning', () => {
     });
 
     // Complete background worktree creation.
-    const meta = makeMeta('s-slow', '/repo/.cindy-worktrees/eager-turing');
+    const meta = makeMeta('s-slow', '/repo/.aibert-worktrees/eager-turing');
     createGate.resolve({ ok: true, sessionId: 's-slow', meta });
     await h.service.whenIdle('s-slow');
 
     expect(h.boundWorktrees.get('s-slow')).toEqual(meta);
-    expect(h.queuedWorkdirs.get('s-slow')).toBe('/repo/.cindy-worktrees/eager-turing');
+    expect(h.queuedWorkdirs.get('s-slow')).toBe('/repo/.aibert-worktrees/eager-turing');
     expect(onWorktreeBound).toHaveBeenCalledWith('s-slow', meta);
     expect(h.locks.get('s-slow')).toBe(false);
     expect(h.service.isBlocked('s-slow')).toBe(false);
@@ -278,7 +278,7 @@ describe('handoffProvisioning', () => {
 
     expect(h.locks.get('s-fail')).toBe(false);
     expect(h.service.isBlocked('s-fail')).toBe(false);
-    expect(h.boundWorktrees.get('s-fail')?.path).toBe('/repo/.cindy-worktrees/s-fail');
+    expect(h.boundWorktrees.get('s-fail')?.path).toBe('/repo/.aibert-worktrees/s-fail');
   });
 
   it('allows only one retry while the first retry awaits the session lookup', async () => {
@@ -342,7 +342,7 @@ describe('handoffProvisioning', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(h.discarded).toEqual([
-      { sessionId: 's-cancel', path: '/repo/.cindy-worktrees/s-cancel' },
+      { sessionId: 's-cancel', path: '/repo/.aibert-worktrees/s-cancel' },
     ]);
     expect(h.boundWorktrees.has('s-cancel')).toBe(false);
 
@@ -362,7 +362,7 @@ describe('handoffProvisioning', () => {
     await h2.service.whenIdle('s-archived');
 
     expect(h2.discarded).toEqual([
-      { sessionId: 's-archived', path: '/repo/.cindy-worktrees/s-archived' },
+      { sessionId: 's-archived', path: '/repo/.aibert-worktrees/s-archived' },
     ]);
     expect(h2.boundWorktrees.has('s-archived')).toBe(false);
     expect(h2.locks.get('s-archived')).toBe(false);

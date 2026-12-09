@@ -84,7 +84,7 @@ describe('sidebar Markdown preview', () => {
     ['<script>alert(1)</script>\n\n正文', '正文'],
     ['<img src="https://example.com/image.png" alt="效果图">', '效果图'],
     [
-      '完成 <img src="cindy-media://blobs/image" alt="Light &amp; Dark"> 通过',
+      '完成 <img src="aibert-media://blobs/image" alt="Light &amp; Dark"> 通过',
       '完成 Light & Dark 通过',
     ],
     ['<img src="javascript:alert(1)" alt="不支持的图片">', null],
@@ -98,7 +98,7 @@ describe('sidebar Markdown preview', () => {
   });
 });
 it('uses component prose instead of internal operation JSON in answer previews', () => {
-  const source = '```cindy-ui\n' + JSON.stringify({ seq: 1, op: 'create', id: 'heading', kind: 'heading', props: { text: '费用比较' } }) + '\n' + JSON.stringify({ seq: 2, op: 'create', id: 'stat', kind: 'stat', props: { label: '按年', value: 180, prefix: '¥' } }) + '\n' + JSON.stringify({ seq: 3, op: 'create', id: 'extra', kind: 'check', props: { label: '附加服务', default: false } }) + '\n```';
+  const source = '```aibert-ui\n' + JSON.stringify({ seq: 1, op: 'create', id: 'heading', kind: 'heading', props: { text: '费用比较' } }) + '\n' + JSON.stringify({ seq: 2, op: 'create', id: 'stat', kind: 'stat', props: { label: '按年', value: 180, prefix: '¥' } }) + '\n' + JSON.stringify({ seq: 3, op: 'create', id: 'extra', kind: 'check', props: { label: '附加服务', default: false } }) + '\n```';
   const result = extractMessagePreview(JSON.stringify(source), 'assistant');
   expect(result).toContain('费用比较');
   expect(result).toContain('¥180');

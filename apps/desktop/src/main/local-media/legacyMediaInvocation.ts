@@ -183,7 +183,7 @@ export async function invokeLegacyMedia(
   if (!result.ok) throw new Error(`${String(result.message ?? '媒体调用失败')}（${invocationId}）`);
   const urls = request.kind.endsWith('image') ? result.xdt_image_urls : result.xdt_video_urls;
   const url = Array.isArray(urls) ? urls[0] : undefined;
-  if (typeof url !== 'string' || !/^cindy-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]{1,10}$/.test(url)) {
+  if (typeof url !== 'string' || !/^aibert-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]{1,10}$/.test(url)) {
     throw new Error('Core 未返回有效的受管媒体结果');
   }
   return { url, invocationId };

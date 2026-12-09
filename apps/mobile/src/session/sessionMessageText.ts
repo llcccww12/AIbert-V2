@@ -20,7 +20,7 @@ const SENT_MESSAGE_CHIP_MAX_CHARS = 24;
 const SENT_MESSAGE_CHIP_SOURCE_MAX = 2000;
 // chip 不变量的唯一判据:无论解析器怎么处理,图片语法、<img>、受管媒体地址都不进摘要。
 const RESIDUAL_IMAGE_MARKDOWN = /!\[([^\]\n]*)\]\([^)\n]*\)/g;
-const RESIDUAL_MARKUP = /<img\b[^>\n]*>?|\b(?:cindy-media|aibert-media|xdt-[a-z0-9-]+):\/\/\S*|!\[/gi;
+const RESIDUAL_MARKUP = /<img\b[^>\n]*>?|\b(?:aibert-media|aibert-media|xdt-[a-z0-9-]+):\/\/\S*|!\[/gi;
 
 /** Readable text only; never stringify tool/SDK metadata into a reference chip. */
 export function mobileSessionMessageDisplayText(message: RemoteMessage): string | null {
@@ -44,7 +44,7 @@ const MAX_EMPHASIS_REPARSE_DEPTH = 4;
 
 /**
  * 解析器把加粗 / 斜体 / 删除线里的内容当整段文字交出(内嵌图片、`<img>`、嵌套强调都不展开),
- * 摘要里需要再解析一层,否则 `**![](cindy-media://…)**` 又会露出原文。
+ * 摘要里需要再解析一层,否则 `**![](aibert-media://…)**` 又会露出原文。
  */
 function inlinesPlainText(inlines: readonly MobileMarkdownInline[], depth = 0): string {
   return inlines.map((inline) => {

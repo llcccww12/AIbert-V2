@@ -95,7 +95,7 @@ describe("mobile plugin page transport", () => {
       expect(receive).toHaveBeenCalledTimes(1);
       const back = vi.fn(),
         lifecycle = vi.fn();
-      const helper = window.eval("window.cindyMobile");
+      const helper = window.eval("window.aibertMobile");
       helper.onBack(back);
       helper.onLifecycle(lifecycle);
       helper.setNavigation(true, "Course");
@@ -135,7 +135,7 @@ describe("mobile plugin page transport", () => {
       await expect(window.fetch("https://evil.invalid/steal")).rejects.toThrow(
         "PLUGIN_ORIGIN_DENIED",
       );
-      const gallery = window.fetch("cindy-ghost://practice/gallery");
+      const gallery = window.fetch("aibert-ghost://practice/gallery");
       const galleryRequest = JSON.parse(messages.at(-1)!);
       expect(galleryRequest).toMatchObject({ type: "fetch", path: "/gallery", pageId: "page" });
       window.dispatchEvent(new window.MessageEvent("message", { data: JSON.stringify({
@@ -143,7 +143,7 @@ describe("mobile plugin page transport", () => {
         result: { status: 200, mime: "application/json", base64: "W10=" },
       }) }));
       expect(await (await gallery).json()).toEqual([]);
-      await expect(window.fetch("cindy-ghost://_root__practice/gallery")).rejects.toThrow("PLUGIN_ORIGIN_DENIED");
+      await expect(window.fetch("aibert-ghost://_root__practice/gallery")).rejects.toThrow("PLUGIN_ORIGIN_DENIED");
       window.document.getElementById("saved")!.textContent = "Unsaved draft";
       window.dispatchEvent(
         new window.MessageEvent("message", {
@@ -251,7 +251,7 @@ describe("mobile plugin render and empty-response receipts", () => {
   it("requires the author's matching content receipt; polling, load and stale/covered frames cannot mark read", async () => {
     const h = await harness();
     try {
-      const helper = h.dom.window.eval("window.cindyMobile");
+      const helper = h.dom.window.eval("window.aibertMobile");
       const unread = vi.fn();
       helper.onUnread(unread);
       await Promise.resolve();

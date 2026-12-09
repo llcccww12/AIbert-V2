@@ -16,7 +16,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const { mockGetAppCapabilities, mockReadModelDisableOverrides } = vi.hoisted(() => ({
-  mockGetAppCapabilities: vi.fn(() => ({ canUseCindyGateway: true })),
+  mockGetAppCapabilities: vi.fn(() => ({ canUseAIbertGateway: true })),
   mockReadModelDisableOverrides: vi.fn(() => ({})),
 }));
 
@@ -493,7 +493,7 @@ describe('generateTitleViaProviderResult — beforeDispatch 派发紧前复查',
 
 describe('buildTitleTarget(锁定 catalog titleModel 配置)', () => {
   it('本地模式不构造 XD 网关标题请求', () => {
-    mockGetAppCapabilities.mockReturnValueOnce({ canUseCindyGateway: false });
+    mockGetAppCapabilities.mockReturnValueOnce({ canUseAIbertGateway: false });
     expect(buildTitleTarget('xd')).toBeNull();
   });
   it('anthropic → haiku / Messages,haiku 无 effort', () => {

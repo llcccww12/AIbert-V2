@@ -128,7 +128,7 @@ export function ignoredRoundStorageKey(
   mode: 'signed-out' | 'local' | 'cloud',
   dataOwnerId: string | null,
 ): string {
-  return `cindy.pluginUpdates.ignoredRound.${mode}.${dataOwnerId ?? 'anonymous'}`;
+  return `aibert.pluginUpdates.ignoredRound.${mode}.${dataOwnerId ?? 'anonymous'}`;
 }
 
 /**

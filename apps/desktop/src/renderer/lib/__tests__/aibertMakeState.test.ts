@@ -2,18 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const feature = vi.hoisted(() => ({ enabled: true }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', () => ({
-  get CINDY_MAKE_ENABLED() {
+  get AIBERT_MAKE_ENABLED() {
     return feature.enabled;
   },
 }));
 
 import { aibertMakeState } from '../aibertMakeState';
 import { getDataOwnerGeneration, setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
-import type { CindyMakeGlobalState, MakeDoctorReport } from '../../../shared/aibertMakeDoctor';
+import type { AIbertMakeGlobalState, MakeDoctorReport } from '../../../shared/aibertMakeDoctor';
 
 const subscriptions: Array<() => void> = [];
-let push: (state: CindyMakeGlobalState) => void;
-let resolve: (state: CindyMakeGlobalState) => void;
+let push: (state: AIbertMakeGlobalState) => void;
+let resolve: (state: AIbertMakeGlobalState) => void;
 let api: {
   getCindyMakeState: ReturnType<typeof vi.fn>;
   onCindyMakeState: ReturnType<typeof vi.fn>;
@@ -25,7 +25,7 @@ beforeEach(() => {
   api = {
     getCindyMakeState: vi.fn(
       () =>
-        new Promise<CindyMakeGlobalState>((done) => {
+        new Promise<AIbertMakeGlobalState>((done) => {
           resolve = done;
         }),
     ),
@@ -80,7 +80,7 @@ describe('read-only Main Cindy Make state', () => {
   it('shares one subscription between Settings, task cards and the sidebar', () => {
     const first = subscribe();
     const second = subscribe();
-    const state: CindyMakeGlobalState = {
+    const state: AIbertMakeGlobalState = {
       source: { status: 'preparing', path: '/source', phase: 'installing' },
     };
     push(state);
@@ -92,7 +92,7 @@ describe('read-only Main Cindy Make state', () => {
 
   it('never replaces newer progress with a stale initial read', async () => {
     subscribe();
-    const state: CindyMakeGlobalState = { source: { status: 'ready', path: '/source' } };
+    const state: AIbertMakeGlobalState = { source: { status: 'ready', path: '/source' } };
     push(state);
     resolve({ source: { status: 'preparing', path: '/source' } });
     await Promise.resolve();
@@ -105,7 +105,7 @@ describe('read-only Main Cindy Make state', () => {
     const oldResolve = resolve;
     subscriptions.pop()!();
     subscribe();
-    const state: CindyMakeGlobalState = { source: { status: 'ready', path: '/source' } };
+    const state: AIbertMakeGlobalState = { source: { status: 'ready', path: '/source' } };
     push(state);
     oldResolve({ source: { status: 'missing', path: '/old' } });
     await Promise.resolve();
@@ -135,9 +135,9 @@ describe('read-only Main Cindy Make state', () => {
     async (action) => {
       const listener = subscribe();
       const otherTask = taskReport('other');
-      const source: CindyMakeGlobalState['source'] = { status: 'ready', path: '/source' };
+      const source: AIbertMakeGlobalState['source'] = { status: 'ready', path: '/source' };
       const otherAction = { action: 'delete' as const, status: 'running' as const };
-      const state: CindyMakeGlobalState = {
+      const state: AIbertMakeGlobalState = {
         tasks: { target: taskReport('target'), other: otherTask },
         taskActions: { target: { action, status: 'running' }, other: otherAction },
         source,
@@ -169,7 +169,7 @@ describe('read-only Main Cindy Make state', () => {
     'does not restore a completed task from a late %s read',
     async (read) => {
       subscribe();
-      const stale: CindyMakeGlobalState = {
+      const stale: AIbertMakeGlobalState = {
         tasks: { target: taskReport('target') },
         taskActions: { target: { action: 'delete', status: 'running' } },
       };
@@ -191,7 +191,7 @@ describe('read-only Main Cindy Make state', () => {
 
   it('keeps a failed cleanup in the list for retry', async () => {
     subscribe();
-    const state: CindyMakeGlobalState = { tasks: { target: taskReport('target') } };
+    const state: AIbertMakeGlobalState = { tasks: { target: taskReport('target') } };
     push(state);
     api.manageCindyMakeTask.mockRejectedValueOnce(new Error('directoryBusy'));
     await expect(aibertMakeState.manageTask('target', 'delete')).rejects.toThrow('directoryBusy');
@@ -210,15 +210,15 @@ describe('read-only Main Cindy Make state', () => {
     const operation = aibertMakeState.manageTask('target', 'delete');
     setDataOwnerGeneration('another-owner');
     subscribe();
-    const next: CindyMakeGlobalState = { tasks: { target: taskReport('target') } };
+    const next: AIbertMakeGlobalState = { tasks: { target: taskReport('target') } };
     push(next);
     complete();
     await operation;
     expect(aibertMakeState.getSnapshot()).toBe(next);
   });
 
-  // 启动日志回归：CINDY_MAKE_ENABLED=false 时渲染进程仍订阅了 aibertMakeState，
-  // 导致主进程 app:get-cindy-make-state 在每次启动抛出 UNSUPPORTED_CAPABILITY 错误。
+  // 启动日志回归：AIBERT_MAKE_ENABLED=false 时渲染进程仍订阅了 aibertMakeState，
+  // 导致主进程 app:get-aibert-make-state 在每次启动抛出 UNSUPPORTED_CAPABILITY 错误。
   it('skips IPC subscription and reads when Cindy Make is disabled', async () => {
     feature.enabled = false;
     subscribe();

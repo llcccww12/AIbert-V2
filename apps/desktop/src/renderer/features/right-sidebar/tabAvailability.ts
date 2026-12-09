@@ -1,6 +1,6 @@
 import type { InstalledGhost } from '../../../shared/ghost';
 import { getApprovedGhostHostUi } from '../../../shared/ghost';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { FEATURE_RETIREMENTS } from '../../../shared/featureRetirements';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity';
 import { isGlobalTabCapableGhost, type PluginViewTabState } from './globalTabs';
@@ -88,7 +88,7 @@ function isUnavailableTab(tab: TabState, availability: RightSidebarTabAvailabili
     (tab.kind === 'review' && availability.reviewAvailable === false) ||
     isUnavailablePluginView(tab, availability) ||
     isUnavailablePluginTask(tab, availability) ||
-    (!CINDY_MAKE_ENABLED && tab.kind === 'cindy-make') ||
+    (!AIBERT_MAKE_ENABLED && tab.kind === 'aibert-make') ||
     retiredTab(tab, availability) === null ||
     (tab.kind === 'subagents' && !availability.subagentsAvailable)
   );

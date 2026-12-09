@@ -43,7 +43,7 @@ const realPage = { skip: !executablePath && chromiumUnavailable, timeout: 20_000
 // upload. The first three cases substitute the browser API, no Chromium process.
 // The last five require a dedicated headless Chromium and a temporary profile.
 const logic = `
-  cindy.onHostMessage(async message => {
+  aibert.onHostMessage(async message => {
     if (message.type === 'event') {
       const events = JSON.parse(localStorage.getItem('events') ?? '[]');
       events.push(message.data?.sessionId);
@@ -53,8 +53,8 @@ const logic = `
     }
     if (message.type !== 'tool-call') return;
     let result;
-    if (message.args.request) result = await cindy.send({ ...message.args.request, callId: message.callId });
-    else if (message.args.node) result = await cindy.node.request({
+    if (message.args.request) result = await aibert.send({ ...message.args.request, callId: message.callId });
+    else if (message.args.node) result = await aibert.node.request({
       method: typeof message.args.node === 'string' ? message.args.node : 'echo',
       params: message.args.marker,
     });
@@ -63,7 +63,7 @@ const logic = `
       localStorage.setItem('staged', JSON.stringify(result));
       return;
     }
-    await cindy.send({ type: 'tool-result', callId: message.callId, ok: true, result });
+    await aibert.send({ type: 'tool-result', callId: message.callId, ok: true, result });
   });
 `;
 const nodeWorker = String.raw`
@@ -76,9 +76,9 @@ const nodeWorker = String.raw`
     if (request.id === undefined) return;
     let result = process.pid;
     if (request.method === 'approved-services') {
-      const tools = await cindy.host.call('aibert_helper', 'terminal_list', {});
-      const denied = await cindy.host.call('aibert_helper', 'storage_request', { op: 'targets' });
-      const response = await cindy.fetch({ url: 'https://example.invalid/account' });
+      const tools = await aibert.host.call('aibert_helper', 'terminal_list', {});
+      const denied = await aibert.host.call('aibert_helper', 'storage_request', { op: 'targets' });
+      const response = await aibert.fetch({ url: 'https://example.invalid/account' });
       result = { jobs: JSON.parse(tools.content[0].text).jobs,
         denied: JSON.parse(denied.content[0].text).errorCode, response };
     }

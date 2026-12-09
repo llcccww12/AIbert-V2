@@ -47,7 +47,7 @@ import {
   type ApplicationMenuLabels,
   type ApplicationMenuLocale,
 } from './applicationMenuLabels.js';
-import { CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../shared/brandRegion.js';
 
 const execFileAsync = promisify(execFile);
 const log = createLogger('installCliCommand');
@@ -55,10 +55,10 @@ const log = createLogger('installCliCommand');
 /**
  * 装进 PATH 的命令名,**跟随本构建 edition 品牌**:由区域可执行名小写化而来
  * (global/cn 使用 AIbert 可执行文件名;内部 dev 构建使用独立命令)。
- * *nix 命令惯例用小写,与 forge 给 linux 包名用 `CINDY_EXE.toLowerCase()` 同一处理;
+ * *nix 命令惯例用小写,与 forge 给 linux 包名用 `AIBERT_EXE.toLowerCase()` 同一处理;
  * 未注入区域默认 global(见 brandRegion / region-and-editions.md §2.2)。
  */
-export const CLI_COMMAND_NAME = brandExecutableName(CURRENT_CINDY_REGION).toLowerCase();
+export const CLI_COMMAND_NAME = brandExecutableName(CURRENT_AIBERT_REGION).toLowerCase();
 
 /** PATH 里的 symlink 位置(命令名随 edition 品牌)。与 VS Code 的 `code` 同目录。 */
 export const CLI_LINK_PATH = `/usr/local/bin/${CLI_COMMAND_NAME}`;

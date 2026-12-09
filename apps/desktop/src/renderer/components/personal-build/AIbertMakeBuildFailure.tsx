@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { CindyMakePersonalBuildState } from '../../../shared/aibertMakeSession';
+import type { AIbertMakePersonalBuildState } from '../../../shared/aibertMakeSession';
 import { parseCindyMakeBuildDiagnostic } from '../../../shared/aibertMakeBuildDiagnostic';
 
 /** Failure stays outside the collapsed log on every build surface, including legacy receipts. */
@@ -7,7 +7,7 @@ export function AIbertMakeBuildFailure({
   build,
   error,
 }: {
-  build?: CindyMakePersonalBuildState;
+  build?: AIbertMakePersonalBuildState;
   error?: string;
 }) {
   const { t } = useTranslation();

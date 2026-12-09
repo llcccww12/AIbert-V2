@@ -375,12 +375,12 @@ const trustedUrlTransform: UrlTransform = (url, key) => {
   if (
     url.startsWith('xdt-image://') ||
     url.startsWith('xdt-video://') ||
-    url.startsWith('cindy-media://') ||
+    url.startsWith('aibert-media://') ||
     isAibertMediaBlobUrl(url) ||
     url.startsWith('xdt-file://') ||
     url.startsWith('xdt-audio://') ||
     // device-link 入方向远程媒体:远程会话里的媒体 URL 被改写成此 scheme,经 OSS 中转取字节。
-    url.startsWith('cindy-remote-media://') ||
+    url.startsWith('aibert-remote-media://') ||
     isDeepLinkUrl(url) ||
     url.startsWith('file://') ||
     WINDOWS_ABSOLUTE_HREF_RE.test(url) ||
@@ -425,7 +425,7 @@ interface MarkdownRendererProps {
   isStreaming?: boolean;
   /**
    * Whether the message holding embedded media is still streaming, when it differs
-   * from `isStreaming`: a cindy-ui image renders its Markdown statically inside a
+   * from `isStreaming`: a aibert-ui image renders its Markdown statically inside a
    * streaming answer. Missing media are re-checked when this turns false.
    * Defaults to `isStreaming`.
    */
@@ -1637,7 +1637,7 @@ function MarkdownTargetLink({
   fromBarePath?: boolean;
   /** Plain question text preserves its layout when a file becomes clickable. */
   showFileIcon?: boolean;
-  /** 远程会话媒体来源:把 xdt-audio:// 等链接改写到 cindy-remote-media://;本地 undefined。 */
+  /** 远程会话媒体来源:把 xdt-audio:// 等链接改写到 aibert-remote-media://;本地 undefined。 */
   remoteMediaOrigin?: RemoteMediaOrigin;
   /** 当前会话 id;就位时外链 / html 文件左键弹"打开方式"菜单。 */
   sessionId?: string;
@@ -2032,7 +2032,7 @@ const MarkdownRendererBase = memo(function MarkdownRendererBase({
     return index === undefined ? undefined : { section, index };
   }, []);
   // 远程入方向:远程会话里 markdown 的图片/音频 URL 指向远端机器,按来源改写到
-  // cindy-remote-media://(device 经 OSS 中转、ssh 经 file-service 落盘缓存)。本地
+  // aibert-remote-media://(device 经 OSS 中转、ssh 经 file-service 落盘缓存)。本地
   // 会话 → undefined,改写为 no-op。origin 从 ChatSessionFileContext 取(provider
   // 在 MessageStream 顶层统一订阅 remoteProjectsStore,origin-injection race 在那里
   // 处理;context 更新穿透 MessageItem/AssistantMessage 的 memo,deviceId 一就位本
@@ -2186,7 +2186,7 @@ const MarkdownRendererBase = memo(function MarkdownRendererBase({
                 ownershipPending: Boolean(currentSessionId) && sessionFileCtx.localConfirmed !== true,
               });
               if (isManagedMarkdownVideoUrl(normalized)) {
-                // 远程会话里视频 URL 同样指向远端机器，先按来源改写到 cindy-remote-media://
+                // 远程会话里视频 URL 同样指向远端机器，先按来源改写到 aibert-remote-media://
                 // 再交给 ChatVideoView(与下面的图片分支同一条改写路径)。
                 return (
                   <ChatVideoView

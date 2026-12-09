@@ -583,7 +583,7 @@ describe('pending image gallery updates', () => {
       (file) => `${item.clientId}-slot-${item.attachmentSlots.findIndex((entry) => entry?.id === file.id)}`);
     const getPreview: GetSentMessageImagePreview = (...args) => getSentMessageImagePreview(previews, 's', ...args);
     if (proof === 'materialized queue') {
-      const queuedFiles = files.map((file, index) => ({ ...file, url: `cindy-media://blobs/formal-${index}.jpg` }));
+      const queuedFiles = files.map((file, index) => ({ ...file, url: `aibert-media://blobs/formal-${index}.jpg` }));
       // The session observes Desktop's new URL under the same attachment ID, without new local pixels.
       rememberSentMessageImagePreviews(previews, 's', item.clientId, queuedFiles, () => null);
       const queued = collectMobileMessageGalleryImages(buildPendingSendItems({ ...input, outbox: [],
@@ -600,7 +600,7 @@ describe('pending image gallery updates', () => {
     const formal = collectMobileMessageGalleryImages(buildMobileMessageRenderItems([{
       id: 'server-id', clientId: item.clientId, sessionId: 's', role: 'user', toolUseId: null,
       agentMeta: null, createdAt: '2026-01-01T00:00:00.000Z', content: { images: files.map((file, index) => ({
-        name: file.name, sha256: file.sha256, url: `cindy-media://blobs/formal-${index}.jpg`,
+        name: file.name, sha256: file.sha256, url: `aibert-media://blobs/formal-${index}.jpg`,
       })) },
     }]), undefined, undefined, 's', getPreview);
     props.images = lightboxImagesForPayload(formal, clicked, 'message-pending', props.images, true);
@@ -623,7 +623,7 @@ describe('pending image gallery updates', () => {
     ['hash', false, 65], ['hash', true, 65],
   ] as const)('keeps a remote queued image through formal history without a local preview (%s, gap: %s, live messages: %s)', async (proof, gap, liveCount) => {
     const files: RemoteSerializedAttachment[] = [0, 1].map((index) => ({ id: `photo-${index}`, name: `photo-${index}.jpg`,
-      category: 'image', path: index === 0 ? 'cindy-oss-attach://unreadable' : 'cindy-media://blobs/queued-1.jpg',
+      category: 'image', path: index === 0 ? 'cindy-oss-attach://unreadable' : 'aibert-media://blobs/queued-1.jpg',
       mimeType: 'image/jpeg', ext: 'jpg', size: 100, ...(proof === 'hash' ? { sha256: String(index).repeat(64) } : {}) }));
     const previews: SentMessageImagePreviews = new Map();
     const getPreview: GetSentMessageImagePreview = (...args) => getSentMessageImagePreview(previews, 's', ...args);
@@ -656,8 +656,8 @@ describe('pending image gallery updates', () => {
       props.images = lightboxImagesForPayload([], clicked, 'message-pending', props.images, false, true);
       render();
     }
-    const formalUrls = ['cindy-media://blobs/formal-0.jpg', proof === 'hash'
-      ? 'cindy-media://blobs/formal-1.jpg' : files[1].path];
+    const formalUrls = ['aibert-media://blobs/formal-0.jpg', proof === 'hash'
+      ? 'aibert-media://blobs/formal-1.jpg' : files[1].path];
     const formal = collectMobileMessageGalleryImages(buildMobileMessageRenderItems([{
       id: 'server-id', clientId: 'pending', sessionId: 's', role: 'user', toolUseId: null,
       agentMeta: null, createdAt: '2026-01-01T00:00:00.000Z', content: { images: files.map((file, index) => ({

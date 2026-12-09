@@ -11,7 +11,7 @@ let fixture: string;
 let worktree: string;
 
 beforeEach(async () => {
-  fixture = await mkdtemp(path.join(os.tmpdir(), 'cindy-make-local-git-'));
+  fixture = await mkdtemp(path.join(os.tmpdir(), 'aibert-make-local-git-'));
   worktree = path.join(fixture, 'worktree');
   await mkdir(worktree);
   await writeFile(

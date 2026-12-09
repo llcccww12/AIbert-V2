@@ -5,7 +5,7 @@ import { formatManagedImageReferences } from './managed-image-reference.js';
 
 describe('formatManagedImageReferences', () => {
   it('numbers references by original image order and emits JSON-safe metadata', () => {
-    const firstManagedUrl = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const firstManagedUrl = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const secondManagedUrl = 'xdt-image://session/second%20image.png';
     const content: UserMessage['content'] = [
       { type: 'image', path: '/tmp/unmanaged.png' },

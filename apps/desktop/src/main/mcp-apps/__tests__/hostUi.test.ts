@@ -40,12 +40,12 @@ it('keeps legacy appearance writes within the newly approved field list', async 
   entry.host.capabilities = ['appearance', 'app-icon']; entry.host.appearance = { fields: ['uiFont'] };
   const binding = bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev');
   const signal = new AbortController().signal;
-  await expect(binding.callHostTool!('cindy.ui.appearance', { patch: { codeSize: 18 } }, signal)).rejects.toThrow('FIELD_NOT_DECLARED');
-  expect(binding.hostTools?.some(tool => tool.name === 'cindy.ui.app-icon')).toBe(false);
-  await expect(binding.callHostTool!('cindy.ui.app-icon', { icon: 'cat' }, signal)).rejects.toThrow('MCP_APP_TOOL_NOT_VISIBLE');
-  await expect(binding.callHostTool!('cindy.ui.appearance', { patch: { appIcon: 'cat' } }, signal)).rejects.toThrow('MCP_APP_INVALID_REQUEST');
+  await expect(binding.callHostTool!('aibert.ui.appearance', { patch: { codeSize: 18 } }, signal)).rejects.toThrow('FIELD_NOT_DECLARED');
+  expect(binding.hostTools?.some(tool => tool.name === 'aibert.ui.app-icon')).toBe(false);
+  await expect(binding.callHostTool!('aibert.ui.app-icon', { icon: 'cat' }, signal)).rejects.toThrow('MCP_APP_TOOL_NOT_VISIBLE');
+  await expect(binding.callHostTool!('aibert.ui.appearance', { patch: { appIcon: 'cat' } }, signal)).rejects.toThrow('MCP_APP_INVALID_REQUEST');
   expect(boundary.setAppearance).not.toHaveBeenCalled();
-  await binding.callHostTool!('cindy.ui.appearance', { patch: { uiSize: 18 } }, signal);
+  await binding.callHostTool!('aibert.ui.appearance', { patch: { uiSize: 18 } }, signal);
   expect(boundary.setAppearance).toHaveBeenCalledExactlyOnceWith({ uiSize: 18 }, {
     ifRevision: undefined, assertCurrent: expect.any(Function),
   });
@@ -62,7 +62,7 @@ it('binds the composer action to the declared task view and opening window', asy
   const context = { cindy: { composerAction: { version: 99 }, input: { id: 'spoofed' } } };
   const ordinary = bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev');
   expect(ordinary.projectContext!(context)).not.toHaveProperty('composerAction');
-  expect(ordinary.hostTools?.map(tool => tool.name)).not.toContain('cindy.ui.composerAction');
+  expect(ordinary.hostTools?.map(tool => tool.name)).not.toContain('aibert.ui.composerAction');
   expect(() => bindPluginUiResource('renderer:2', 'task-a', 'plugin', 'task', () => 'rev',
     undefined, undefined, source)).toThrow('MCP_APP_SOURCE_UNAVAILABLE');
   expect(() => bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev',
@@ -72,15 +72,15 @@ it('binds the composer action to the declared task view and opening window', asy
     undefined, undefined, source);
   expect(binding.projectContext!(context)).toMatchObject({ composerAction: { version: 1, dynamicItems: true, draftDocument: true, queuedActions: true }, input: { id: 'spoofed' } });
   expect(binding.projectContext!(context)).not.toHaveProperty('composerAction.id');
-  expect(binding.hostTools?.find(tool => tool.name === 'cindy.ui.draft')?.inputSchema.properties)
+  expect(binding.hostTools?.find(tool => tool.name === 'aibert.ui.draft')?.inputSchema.properties)
     .not.toHaveProperty('skipDuplicate');
   const signal = new AbortController().signal;
-  await expect(binding.callHostTool!('cindy.ui.composerAction', { phase: 'start', id: 'other' }, signal))
+  await expect(binding.callHostTool!('aibert.ui.composerAction', { phase: 'start', id: 'other' }, signal))
     .rejects.toThrow('MCP_APP_INVALID_REQUEST');
   expect(boundary.send).not.toHaveBeenCalled();
 
   for (const reply of [{ started: 'true' }, { started: true }]) {
-    const pending = binding.callHostTool!('cindy.ui.composerAction', { phase: 'start' }, signal);
+    const pending = binding.callHostTool!('aibert.ui.composerAction', { phase: 'start' }, signal);
     // Handle rejection while waiting for the request to reach the intended renderer.
     void pending.catch(() => {});
     await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledExactlyOnceWith('plugin-ui:action',
@@ -95,7 +95,7 @@ it('binds the composer action to the declared task view and opening window', asy
     }
     boundary.send.mockClear();
   }
-  const writing = binding.callHostTool!('cindy.ui.draft', { mode: 'append', text: 'Example', composerAction: { id: 'spoofed' } }, signal);
+  const writing = binding.callHostTool!('aibert.ui.draft', { mode: 'append', text: 'Example', composerAction: { id: 'spoofed' } }, signal);
   await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledExactlyOnceWith('plugin-ui:action',
     expect.objectContaining({ kind: 'draft', mode: 'append', composerAction: { ...source, instanceId: 'plugin' } })));
   finishPluginUiAction('renderer:4', boundary.send.mock.calls[0][1].requestId, { revision: '2' });
@@ -105,8 +105,8 @@ it('binds the composer action to the declared task view and opening window', asy
   (boundary.entry as { host: { capabilities: string[] } }).host.capabilities = [];
   const nonDraft = bindPluginUiResource('renderer:4', 'task-a', 'plugin', 'task', () => 'rev',
     undefined, undefined, source);
-  expect(nonDraft.hostTools?.map(tool => tool.name)).toContain('cindy.ui.composerAction');
-  await expect(nonDraft.callHostTool!('cindy.ui.draft', { mode: 'read' }, signal)).rejects.toThrow('MCP_APP_TOOL_NOT_VISIBLE');
+  expect(nonDraft.hostTools?.map(tool => tool.name)).toContain('aibert.ui.composerAction');
+  await expect(nonDraft.callHostTool!('aibert.ui.draft', { mode: 'read' }, signal)).rejects.toThrow('MCP_APP_TOOL_NOT_VISIBLE');
 });
 
 // Unit: text and structured content share the existing draft tool and authority.
@@ -118,11 +118,11 @@ it('forwards a structured draft without mixing it with a text replacement', asyn
   for (const body of [{}, { text: 'Text', document }, { document: null },
     { document: { type: 'paragraph', content: [] } }, { document: { type: 'doc', content: 'bad' } },
     { document: { type: 'doc', content: [], attrs: { oversized: 'x'.repeat(128000) } } }]) {
-    await expect(binding.callHostTool!('cindy.ui.draft', { mode: 'replace', revision: 'one', ...body }, signal))
+    await expect(binding.callHostTool!('aibert.ui.draft', { mode: 'replace', revision: 'one', ...body }, signal))
       .rejects.toThrow('MCP_APP_INVALID_REQUEST');
   }
   expect(boundary.send).not.toHaveBeenCalled();
-  const pending = binding.callHostTool!('cindy.ui.draft', { mode: 'replace', document, revision: 'one' }, signal);
+  const pending = binding.callHostTool!('aibert.ui.draft', { mode: 'replace', document, revision: 'one' }, signal);
   await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledExactlyOnceWith('plugin-ui:action',
     expect.objectContaining({ kind: 'draft', document, revision: 'one' })));
   const request = boundary.send.mock.calls[0][1];
@@ -135,7 +135,7 @@ it('forwards a structured draft without mixing it with a text replacement', asyn
 it('changes individual layout regions without hiding the whole application window', async () => {
   (boundary.entry as {host: {capabilities: string[]}}).host.capabilities = ['visibility'];
   const binding = bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev');
-  const pending = binding.callHostTool!('cindy.ui.visibility', { regions: { composer: false, header: false } }, new AbortController().signal);
+  const pending = binding.callHostTool!('aibert.ui.visibility', { regions: { composer: false, header: false } }, new AbortController().signal);
   await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledWith('plugin-ui:action', expect.objectContaining({
     kind: 'regions', values: expect.objectContaining({ composer: false, header: false, messages: true }),
   })));
@@ -150,9 +150,9 @@ it('changes individual layout regions without hiding the whole application windo
 it('reads regional visibility without a renderer request and rejects unknown region writes', async () => {
   (boundary.entry as {host: {capabilities: string[]}}).host.capabilities = ['visibility'];
   const binding = bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev');
-  await binding.callHostTool!('cindy.ui.visibility', {}, new AbortController().signal);
+  await binding.callHostTool!('aibert.ui.visibility', {}, new AbortController().signal);
   expect(boundary.send).not.toHaveBeenCalled();
-  await expect(binding.callHostTool!('cindy.ui.visibility', { regions: { privateDOM: false } }, new AbortController().signal))
+  await expect(binding.callHostTool!('aibert.ui.visibility', { regions: { privateDOM: false } }, new AbortController().signal))
     .rejects.toThrow('MCP_APP_INVALID_REQUEST');
   expect(boundary.send).not.toHaveBeenCalled();
 });
@@ -161,7 +161,7 @@ it('keeps the declared source scope and omits task-only tools from a global view
   expect(() => bindPluginUiResource('renderer:1', null, 'plugin', 'task', () => 'rev')).toThrow('MCP_APP_SOURCE_UNAVAILABLE');
   expect(() => bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'global', () => 'rev')).toThrow('MCP_APP_INVALID_SCOPE');
   const global = bindPluginUiResource('renderer:1', null, 'plugin', 'global', () => 'rev');
-  expect(global.hostTools?.map(tool => tool.name)).toEqual(['cindy.ui.open']);
+  expect(global.hostTools?.map(tool => tool.name)).toEqual(['aibert.ui.open']);
 });
 
 // New host settings tool: a page cannot choose a different instance namespace.
@@ -175,9 +175,9 @@ it('exposes only approved registered settings and ignores a forged namespace', a
   configurePluginSettings({ entries: () => [{ instance: 'local__example', title: 'Example', settings, assertCurrent() {} }],
     read: () => stored, write: (_instance, value) => { stored = value; } });
   const binding = bindPluginUiResource('renderer:1', null, 'local__example', 'global', () => 'rev');
-  expect(binding.hostTools?.some(tool => tool.name === 'cindy.ui.settings')).toBe(true);
+  expect(binding.hostTools?.some(tool => tool.name === 'aibert.ui.settings')).toBe(true);
   const signal = new AbortController().signal;
-  const result = await binding.callHostTool!('cindy.ui.settings', {
+  const result = await binding.callHostTool!('aibert.ui.settings', {
     operation: 'update', section: 'plugins.other', patch: { enabled: false },
   }, signal);
   expect(result).toMatchObject({ content: [{ type: 'text', text: expect.stringContaining('plugins.local__example') }] });
@@ -186,7 +186,7 @@ it('exposes only approved registered settings and ignores a forged namespace', a
 
 it('does not let a page override the bound task or the operation through tool arguments', async () => {
   const binding = bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev');
-  const pending = binding.callHostTool!('cindy.ui.draft', { mode: 'append', text: 'Hello', sessionId: 'other-task', kind: 'open' }, new AbortController().signal);
+  const pending = binding.callHostTool!('aibert.ui.draft', { mode: 'append', text: 'Hello', sessionId: 'other-task', kind: 'open' }, new AbortController().signal);
   await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledTimes(1));
   const action = boundary.send.mock.calls[0][1];
   finishPluginUiAction('renderer:1', action.requestId, { saved: true });
@@ -198,9 +198,9 @@ it('does not let a page override the bound task or the operation through tool ar
 it('routes an explicit draft read to the owning editor and validates continuation arguments', async () => {
   const binding = bindPluginUiResource('renderer:2', 'task-a', 'plugin', 'task', () => 'rev');
   for (const args of [{ mode: 'read', offset: -1 }, { mode: 'read', offset: 128000 }])
-    await expect(binding.callHostTool!('cindy.ui.draft', args, new AbortController().signal)).rejects.toThrow('MCP_APP_INVALID_REQUEST');
+    await expect(binding.callHostTool!('aibert.ui.draft', args, new AbortController().signal)).rejects.toThrow('MCP_APP_INVALID_REQUEST');
   expect(boundary.send).not.toHaveBeenCalled();
-  const pending = binding.callHostTool!('cindy.ui.draft', { mode: 'read', offset: 128000, revision: 'current' }, new AbortController().signal);
+  const pending = binding.callHostTool!('aibert.ui.draft', { mode: 'read', offset: 128000, revision: 'current' }, new AbortController().signal);
   await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledTimes(1));
   const action = boundary.send.mock.calls[0][1];
   expect(action).toMatchObject({ kind: 'draft-read', sessionId: 'task-a', offset: 128000, revision: 'current' });
@@ -214,10 +214,10 @@ it('checks the task lifetime before a write and rejects acknowledgements from an
   const scope = vi.fn(async () => { if (!active) throw new Error('MCP_APP_SESSION_UNAVAILABLE'); });
   const binding = bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev', scope);
   active = false;
-  await expect(binding.callHostTool!('cindy.ui.draft', { mode: 'append', text: 'Hello' }, new AbortController().signal)).rejects.toThrow('MCP_APP_SESSION_UNAVAILABLE');
+  await expect(binding.callHostTool!('aibert.ui.draft', { mode: 'append', text: 'Hello' }, new AbortController().signal)).rejects.toThrow('MCP_APP_SESSION_UNAVAILABLE');
   expect(boundary.send).not.toHaveBeenCalled();
   active = true;
-  const pending = binding.callHostTool!('cindy.ui.draft', { mode: 'append', text: 'Hello' }, new AbortController().signal);
+  const pending = binding.callHostTool!('aibert.ui.draft', { mode: 'append', text: 'Hello' }, new AbortController().signal);
   await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledTimes(1));
   const action = boundary.send.mock.calls[0][1];
   expect(() => finishPluginUiAction('renderer:2', action.requestId, {})).toThrow('MCP_APP_ACTION_UNAVAILABLE');
@@ -227,9 +227,9 @@ it('checks the task lifetime before a write and rejects acknowledgements from an
 
 it('rejects an old-owner operation and capabilities the source never received', async () => {
   const binding = bindPluginUiResource('renderer:1', 'task-a', 'plugin', 'task', () => 'rev');
-  await expect(binding.callHostTool!('cindy.ui.visibility', {}, new AbortController().signal)).rejects.toThrow('MCP_APP_TOOL_NOT_VISIBLE');
+  await expect(binding.callHostTool!('aibert.ui.visibility', {}, new AbortController().signal)).rejects.toThrow('MCP_APP_TOOL_NOT_VISIBLE');
   boundary.owner = 'next';
-  await expect(binding.callHostTool!('cindy.ui.draft', { mode: 'append', text: 'Hello' }, new AbortController().signal)).rejects.toThrow('MCP_APP_SOURCE_UNAVAILABLE');
+  await expect(binding.callHostTool!('aibert.ui.draft', { mode: 'append', text: 'Hello' }, new AbortController().signal)).rejects.toThrow('MCP_APP_SOURCE_UNAVAILABLE');
   expect(boundary.send).not.toHaveBeenCalled();
 });
 
@@ -249,7 +249,7 @@ it('projects only approved context under the real scope without querying the tas
 it('routes detached-view draft operations to the original composer window and binds its acknowledgement', async () => {
   const binding = bindPluginUiResource('renderer:2', 'task-a', 'plugin', 'task', () => 'rev');
   const abort = new AbortController();
-  const pending = binding.callHostTool!('cindy.ui.draft', { mode: 'append', text: 'Popup' }, abort.signal);
+  const pending = binding.callHostTool!('aibert.ui.draft', { mode: 'append', text: 'Popup' }, abort.signal);
   try {
     await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledTimes(1));
     const action = boundary.send.mock.calls[0][1];
@@ -386,7 +386,7 @@ it.each([
     stop = await watching;
     expect(binding.projectContext!({}).draft).toEqual(draft);
     for (const mode of ['append', 'replace', 'replace-selection']) {
-      const pending = binding.callHostTool!('cindy.ui.draft', { mode, text: 'Edited', revision: draft.revision }, abort.signal);
+      const pending = binding.callHostTool!('aibert.ui.draft', { mode, text: 'Edited', revision: draft.revision }, abort.signal);
       const settled = pending.catch(() => {});
       try {
         await vi.waitFor(() => expect(boundary.send).toHaveBeenLastCalledWith('plugin-ui:action', expect.objectContaining({ kind: 'draft', mode })));
@@ -403,7 +403,7 @@ it.each([
 it('keeps open-view actions on the existing main-window layout owner from a secondary window', async () => {
   const binding = bindPluginUiResource('renderer:4', 'task-a', 'plugin', 'task', () => 'rev');
   const abort = new AbortController();
-  const pending = binding.callHostTool!('cindy.ui.open', { viewId: 'global' }, abort.signal);
+  const pending = binding.callHostTool!('aibert.ui.open', { viewId: 'global' }, abort.signal);
   try {
     await vi.waitFor(() => expect(boundary.send).toHaveBeenCalledTimes(1));
     const action = boundary.send.mock.calls[0][1];

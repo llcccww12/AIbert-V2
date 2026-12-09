@@ -87,7 +87,7 @@ import {
 } from './RealtimeAsrWebSocketProvider.js';
 import { VolcengineSaucAsrProvider } from './VolcengineSaucAsrProvider.js';
 import {
-  CINDY_MANAGED_REFINER_PROVIDER,
+  AIBERT_MANAGED_REFINER_PROVIDER,
   CindyVoiceRunContext,
   getVoiceApiWebSocketOriginHint,
   isCindyVoiceServiceReady,
@@ -1123,7 +1123,7 @@ function createVoiceInputTextModelClient(
     // profile used for display/usage labeling.
     return new LiteLlmTextModelClient({
       requestTargetProvider: (targetOptions) => options.voiceContext!.createRefinerTarget(
-        CINDY_MANAGED_REFINER_PROVIDER,
+        AIBERT_MANAGED_REFINER_PROVIDER,
         targetOptions,
       ),
       onUsage: options.onUsage,
@@ -1193,7 +1193,7 @@ function warmManagedRefinerPromptCache(
   try {
     const request = refiner.buildWarmupRequest();
     const promptCacheKey = makeRefinerPromptCacheKey({
-      model: CINDY_MANAGED_REFINER_PROVIDER,
+      model: AIBERT_MANAGED_REFINER_PROVIDER,
       schemaName: 'dictation_refinement',
       promptVersion: request.promptVersion,
       system: request.system,
@@ -1487,7 +1487,7 @@ async function prewarmManagedVoiceInputOnPress(options?: {
 
   const voiceContext = new CindyVoiceRunContext(
     asrLanguageHint,
-    canRefine ? CINDY_MANAGED_REFINER_PROVIDER : undefined,
+    canRefine ? AIBERT_MANAGED_REFINER_PROVIDER : undefined,
   );
   const provider = new FallbackAsrProvider(startableAsrChain.map((kind) => ({
     kind,
@@ -2844,7 +2844,7 @@ export function registerVoiceInputIpc(): void {
             // Managed refinement delegates model choice and failover to
             // voice-server; the session is registered with the 'auto' marker
             // instead of a concrete provider id.
-            canRefine ? CINDY_MANAGED_REFINER_PROVIDER : undefined,
+            canRefine ? AIBERT_MANAGED_REFINER_PROVIDER : undefined,
           )
         : undefined);
     let provider: FallbackAsrProvider | ClaimedPrewarmAsrProvider;
@@ -2901,7 +2901,7 @@ export function registerVoiceInputIpc(): void {
           // the warmup fired at recording start and the refinement after
           // stop always share one prompt_cache_key.
           managedRefinerCacheScope = customCacheScope
-            ?? `${VOICE_INPUT_REFINEMENT_CACHE_SCOPE}:${CINDY_MANAGED_REFINER_PROVIDER}`;
+            ?? `${VOICE_INPUT_REFINEMENT_CACHE_SCOPE}:${AIBERT_MANAGED_REFINER_PROVIDER}`;
           refiner = new DictationRefiner({
             client: createVoiceInputTextModelClient(effectiveRefinerProfile, {
               // Managed refinement is routed and failed over by voice-server;
@@ -2927,12 +2927,12 @@ export function registerVoiceInputIpc(): void {
                   runId,
                   refinement: {
                     ...usage,
-                    refinerProvider: servedProvider ?? CINDY_MANAGED_REFINER_PROVIDER,
+                    refinerProvider: servedProvider ?? AIBERT_MANAGED_REFINER_PROVIDER,
                   },
                 });
               },
             }),
-            model: CINDY_MANAGED_REFINER_PROVIDER,
+            model: AIBERT_MANAGED_REFINER_PROVIDER,
             // Legacy managed voice-server validates context with `.strict()` and
             // rejects unknown keys with HTTP 400. Forward `activeApp` only when
             // the allocated session explicitly declares support for it; this
@@ -2943,7 +2943,7 @@ export function registerVoiceInputIpc(): void {
                 : omitActiveAppFromRefinementContext(refinementContext)
             ),
             promptCacheScope: customCacheScope
-              ?? `${VOICE_INPUT_REFINEMENT_CACHE_SCOPE}:${CINDY_MANAGED_REFINER_PROVIDER}`,
+              ?? `${VOICE_INPUT_REFINEMENT_CACHE_SCOPE}:${AIBERT_MANAGED_REFINER_PROVIDER}`,
           });
         } else {
           const refinerAttempts: FallbackTextModelAttempt[] = readyRefinerProfiles.map((profile) => ({

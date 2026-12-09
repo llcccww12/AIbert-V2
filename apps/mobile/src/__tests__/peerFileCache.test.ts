@@ -294,7 +294,7 @@ it.each(['download', 'store', 'direct'] as const)('keeps the old version when %s
 // opening a new index reader, and account/device/content identities remain separate (unit).
 it('persists avatar bytes in the existing account cache and reads them without a download', async () => {
   const owner = JSON.stringify(['global', 'avatar-owner']);
-  const identity = JSON.stringify(['mac', 'cindy-media://blobs/avatar.png']);
+  const identity = JSON.stringify(['mac', 'aibert-media://blobs/avatar.png']);
   const source = 'file:///fixture-avatar.png';
   disk.files.set(source, new Uint8Array([1, 2, 3, 4]));
   const cache = await createPeerFileCache(owner);
@@ -306,7 +306,7 @@ it('persists avatar bytes in the existing account cache and reads them without a
   expect(hit?.size).toBe(4);
   expect(await new File(hit!.uri).base64()).toBe('AQIDBA==');
   expect((await cache.lookupAvatar(identity))?.uri).toBe(hit!.uri);
-  expect(await cache.lookupAvatar(JSON.stringify(['other-mac', 'cindy-media://blobs/avatar.png']))).toBeNull();
+  expect(await cache.lookupAvatar(JSON.stringify(['other-mac', 'aibert-media://blobs/avatar.png']))).toBeNull();
   expect(await (await createPeerFileCache('different-avatar-owner')).lookupAvatar(identity)).toBeNull();
   disk.files.set(source, new Uint8Array([5]));
   expect(await cache.storeAvatar('cancelled', source, 'image/png', () => false)).toBe(false);

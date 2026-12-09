@@ -24,7 +24,7 @@ describe('buildBranchCleanupPrompt', () => {
   it('assembles selected focus scopes and injects grounded protected worktree paths', () => {
     const prompt = buildBranchCleanupPrompt(t, {
       scopes: { merged: true, worktrees: true, unpushed: true },
-      protectedWorktreePaths: ['/repo/.cindy-worktrees/a', '/repo/.cindy-worktrees/b'],
+      protectedWorktreePaths: ['/repo/.aibert-worktrees/a', '/repo/.aibert-worktrees/b'],
     });
     expect(prompt).toContain('newChat.workspaceCleanup.promptIntro');
     expect(prompt).toContain('newChat.workspaceCleanup.promptFocusMerged');
@@ -32,7 +32,7 @@ describe('buildBranchCleanupPrompt', () => {
     expect(prompt).toContain('newChat.workspaceCleanup.promptFocusUnpushed');
     expect(prompt).toContain('newChat.workspaceCleanup.promptStepProtect');
     expect(prompt).toContain('newChat.workspaceCleanup.promptStepOutput');
-    expect(prompt).toContain('/repo/.cindy-worktrees/a, /repo/.cindy-worktrees/b');
+    expect(prompt).toContain('/repo/.aibert-worktrees/a, /repo/.aibert-worktrees/b');
   });
 
   it('omits protected-paths line when no active worktrees exist and falls back when scopes are empty', () => {
@@ -46,7 +46,7 @@ describe('buildBranchCleanupPrompt', () => {
   });
 
   it('includes every protected path even after the old 12-item display limit', () => {
-    const paths = Array.from({ length: 15 }, (_, index) => `/repo/.cindy-worktrees/live-${index}`);
+    const paths = Array.from({ length: 15 }, (_, index) => `/repo/.aibert-worktrees/live-${index}`);
     const prompt = buildBranchCleanupPrompt(t, {
       scopes: { merged: true, worktrees: true, unpushed: false },
       protectedWorktreePaths: paths,

@@ -11,10 +11,10 @@ import {
 } from '../device-link/broadcast-tap.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { createLogger } from '../logger.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import type {
-  CindyMakeCompletionMeta,
-  CindyMakeTestAction,
+  AIbertMakeCompletionMeta,
+  AIbertMakeTestAction,
 } from '../../shared/aibertMakeSession.js';
 import { parseCindyMakeBuildLogs } from '../../shared/aibertMakeSession.js';
 import { parseCindyMakeBuildDiagnostic } from '../../shared/aibertMakeBuildDiagnostic.js';
@@ -25,7 +25,7 @@ import {
   resolveMakeToolEnvironment,
 } from './toolchainEnvironment.js';
 import { cindyMakeManager } from './manager.js';
-import { isCindyMakeWorktreePath, makeSourceRoot, makeSourceCheckoutPath } from './sourcePaths.js';
+import { isAIbertMakeWorktreePath, makeSourceRoot, makeSourceCheckoutPath } from './sourcePaths.js';
 import { historyBuildRollback } from './buildRollback.js';
 import {
   getCindyMakeHistory,
@@ -50,7 +50,7 @@ import { syncSourceBeforeCindyMakeBuild } from './upstreamMergeRuntime.js';
 
 let isRunning: (sessionId: string) => boolean = () => true;
 let notifyHistoryChanged: () => void = () => {};
-const log = createLogger('cindy-make-test');
+const log = createLogger('aibert-make-test');
 export function configureCindyMakeTestRuntime(
   probe: typeof isRunning,
   notify: () => void = () => {},
@@ -64,7 +64,7 @@ interface StoredContext extends MakeTestContext {
   scope: ReturnType<typeof captureDataOwnerBroadcastScope>;
 }
 
-function readCompletion(agentMeta: string | null): CindyMakeCompletionMeta {
+function readCompletion(agentMeta: string | null): AIbertMakeCompletionMeta {
   try {
     const meta = JSON.parse(agentMeta ?? '{}').cindyMakeCompletion;
     if (meta && typeof meta.reportedAt === 'number' && Number.isFinite(meta.reportedAt)) {
@@ -104,11 +104,11 @@ async function load(sessionId: string, completionId: string): Promise<StoredCont
   if (
     !isCurrent() ||
     !row ||
-    row.source !== 'cindy-make' ||
+    row.source !== 'aibert-make' ||
     row.remoteHostId ||
     row.status !== 'active' ||
     !row.workingDir ||
-    !isCindyMakeWorktreePath(userData, row.workingDir)
+    !isAIbertMakeWorktreePath(userData, row.workingDir)
   )
     throw makeTestError('unavailable');
   const [card] = await db
@@ -163,8 +163,8 @@ async function load(sessionId: string, completionId: string): Promise<StoredCont
 
 async function save(
   context: MakeTestContext,
-  patch: Partial<CindyMakeCompletionMeta>,
-): Promise<CindyMakeCompletionMeta> {
+  patch: Partial<AIbertMakeCompletionMeta>,
+): Promise<AIbertMakeCompletionMeta> {
   return withSessionRouteLock(context.sessionId, async () => {
     if (!context.isCurrent()) throw makeTestError('unavailable');
     const fresh = await load(context.sessionId, context.completionId);
@@ -302,7 +302,7 @@ export const cindyMakeTestController = createMakeTestController({
           },
           node.path,
           buildEnv,
-          CURRENT_CINDY_REGION,
+          CURRENT_AIBERT_REGION,
           signal,
           publish,
           () => {
@@ -394,7 +394,7 @@ export const cindyMakeTestController = createMakeTestController({
           context,
           { node: node.path, pnpm: pnpm.path },
           env,
-          CURRENT_CINDY_REGION === 'cn' ? 'cn' : 'global',
+          CURRENT_AIBERT_REGION === 'cn' ? 'cn' : 'global',
           signal,
           undefined,
           publish,
@@ -417,7 +417,7 @@ export async function actCindyMakeTest(
   sessionId: unknown,
   completionId: unknown,
   action: unknown,
-): Promise<CindyMakeCompletionMeta> {
+): Promise<AIbertMakeCompletionMeta> {
   if (
     typeof sessionId !== 'string' ||
     !/^[A-Za-z0-9-]{1,128}$/.test(sessionId) ||
@@ -434,7 +434,7 @@ export async function actCindyMakeTest(
       'resume-build',
     ].includes(action)
   )
-    throwIpcError('INVALID_PARAMS', 'Invalid Cindy Make test action');
+    throwIpcError('INVALID_PARAMS', 'Invalid AIbert Make test action');
   let targetCompletionId = completionId;
   try {
     if (action === 'resume-start' || action === 'resume-build') {
@@ -468,7 +468,7 @@ export async function actCindyMakeTest(
     return await cindyMakeTestController.act(
       sessionId,
       targetCompletionId,
-      action as CindyMakeTestAction,
+      action as AIbertMakeTestAction,
     );
   } catch (error) {
     const code = (error as { code?: unknown })?.code;

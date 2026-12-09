@@ -130,9 +130,9 @@ it('keeps computer local media avatars on the existing resolver', async () => {
   h.remoteMedia.mockResolvedValueOnce({ url: 'https://media.example.invalid/thumbnail.png', previewable: true, mimeType: 'image/png' });
   const host = document.createElement('div'); root = createRoot(host);
   await act(async () => root!.render(createElement(BotGroupAvatar, {
-    deviceId: 'mac', identity: { botId: 'bot', name: 'Teammate', avatar: { kind: 'media', value: 'cindy-media://avatar/a.png', fallbackText: 'T' } }, size: 28, online: true,
+    deviceId: 'mac', identity: { botId: 'bot', name: 'Teammate', avatar: { kind: 'media', value: 'aibert-media://avatar/a.png', fallbackText: 'T' } }, size: 28, online: true,
   })));
-  expect(h.remoteMedia).toHaveBeenCalledExactlyOnceWith({ kind: 'image', url: 'cindy-media://avatar/a.png' }, expect.anything(), { thumbnail: true });
+  expect(h.remoteMedia).toHaveBeenCalledExactlyOnceWith({ kind: 'image', url: 'aibert-media://avatar/a.png' }, expect.anything(), { thumbnail: true });
   expect(host.querySelector('img')?.getAttribute('src')).toBe('https://media.example.invalid/thumbnail.png');
 });
 
@@ -161,7 +161,7 @@ it.each(['media', 'public'] as const)('restores a %s avatar before checking pres
   h.remoteMedia.mockResolvedValue({ url: 'data:image/png;base64,fixture', previewable: true, mimeType: 'image/png' });
   const host = document.createElement('div'); root = createRoot(host);
   const identity = { botId: 'bot', name: 'Teammate', ...(kind === 'public' ? { avatarUrl: 'https://avatars.example.invalid/saved.png' }
-    : { avatar: { kind: 'media', value: 'cindy-media://blobs/saved.png', fallbackText: 'T' } }) };
+    : { avatar: { kind: 'media', value: 'aibert-media://blobs/saved.png', fallbackText: 'T' } }) };
   await act(async () => root!.render(createElement(BotGroupAvatar, { deviceId: 'mac', identity, size: 28, online: true })));
   expect(host.querySelector('img')?.getAttribute('src')).toBe('file:///cached-avatar.png');
   act(() => root!.unmount()); root = createRoot(host); h.remoteMedia.mockClear();

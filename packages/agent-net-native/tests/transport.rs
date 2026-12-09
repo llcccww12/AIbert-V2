@@ -213,7 +213,7 @@ fn notification_trust_expires_only_the_selected_sender() {
     let notification_key = command(&mut phone, json!({"op":"notificationKey"}));
     let now = 1_800_000_000_000u64;
     let seal = |engine: &mut NativeEngine, id: &str| {
-        let signed = json!(["cindy-agent-net/notification/2", 2, "unit-network", id, "phone", "unit-notification", now, now + 60_000,
+        let signed = json!(["aibert-agent-net/notification/2", 2, "unit-network", id, "phone", "unit-notification", now, now + 60_000,
             {"category":"session-done", "title":"Unit result", "deepLink":"/sessions/unit"}]);
         command(engine, json!({"op":"notificationSeal", "recipientKey":notification_key["encryptionKey"], "text":signed.to_string()}))
     };

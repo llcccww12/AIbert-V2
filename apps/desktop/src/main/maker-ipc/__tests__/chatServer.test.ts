@@ -1407,7 +1407,7 @@ describe('Chat Server result delivery and refresh', () => {
   it('uploads image-only thread replies and settles media references on failure and retry', async () => {
     const commit = vi.fn(), discard = vi.fn();
     const attachment = { id: 'image', name: 'photo.png', category: 'image' as const,
-      mimeType: 'image/png', size: 12, url: 'cindy-media://blobs/photo.png', path: '/fixture/photo.png', ext: '.png' };
+      mimeType: 'image/png', size: 12, url: 'aibert-media://blobs/photo.png', path: '/fixture/photo.png', ext: '.png' };
     const media = { type: 'media' as const, mediaId: '80000000-0000-4000-8000-000000000001', caption: 'photo.png' };
     deps.prepareAttachments = vi.fn(async () => ({ ok: true as const, attachments: [attachment], commit, discard }));
     fixture.upload.mockResolvedValue([media]);
@@ -1807,7 +1807,7 @@ describe('Chat Server result delivery and refresh', () => {
     const reply = { id: '90000000-0000-4000-8000-000000000001', seq: '8', authorId: botId,
       author: { kind: 'bot', name: 'Bot' }, origin: 'bot', deleted: false, threadRootId: null,
       createdAt: '2026-10-03T00:00:00Z', content: [{ type: 'text', text: 'Result' },
-        { type: 'card', namespace: 'cindy.work-record', schemaRevision: 1, fallback: '', data: ref }] };
+        { type: 'card', namespace: 'aibert.work-record', schemaRevision: 1, fallback: '', data: ref }] };
     fixture.handle.mockImplementation(route => route.includes('/messages?') ? { body: [reply] } : response(route));
     const result = await service.getGroup(roomId);
     if (!result.ok) throw new Error('Expected group');
@@ -2399,7 +2399,7 @@ describe('Chat Server result delivery and refresh', () => {
     expect(await service.settleLaneTurn({ ...terminal, activeInputClientId: identity === 'source' ? source : 'chat-only-queue' })).toBe(true);
     expect(deliveries()).toHaveLength(1);
     expect(deliveries()[0][2].content).toEqual(expect.arrayContaining([
-      expect.objectContaining({ namespace: 'cindy.work-record', data: expect.objectContaining({ clientId: 'chat-only-queue' }) }),
+      expect.objectContaining({ namespace: 'aibert.work-record', data: expect.objectContaining({ clientId: 'chat-only-queue' }) }),
     ]));
   });
 
@@ -2521,7 +2521,7 @@ describe('Chat Server result delivery and refresh', () => {
     expect(deliveries()).toHaveLength(1);
     expect(deliveries()[0][2]).toMatchObject({ epoch: execution.epoch + 2, content: expect.arrayContaining([{ type: 'text', text: 'New reply' }]) });
   });
-  const processRecord = { type: 'card', namespace: 'cindy.work-record', schemaRevision: 1, fallback: '',
+  const processRecord = { type: 'card', namespace: 'aibert.work-record', schemaRevision: 1, fallback: '',
     data: { groupId: roomId, executionId: execution.id, sessionId: 'lane', durationMs: expect.any(Number),
       clientId: `bot-group:${roomId}:${execution.id}:${execution.epoch}:local-bot` } };
 
@@ -2641,7 +2641,7 @@ describe('Chat Server result delivery and refresh', () => {
     await start();
     reportGroupTaskCreated('lane', { taskId: 'task-1', deviceId: null, title: 'Fix login' });
     await vi.advanceTimersByTimeAsync(0);
-    expect(posted).toEqual([expect.objectContaining({ mentions: [], content: [expect.objectContaining({ namespace: 'cindy.task', schemaRevision: 2,
+    expect(posted).toEqual([expect.objectContaining({ mentions: [], content: [expect.objectContaining({ namespace: 'aibert.task', schemaRevision: 2,
       data: { taskId: 'task-1', deviceId: null, title: 'Fix login', state: 'running', requesterName: 'Owner', botName: 'Bot (Owner)' } })] })]);
     await vi.advanceTimersByTimeAsync(15_000);
     expect(edits).toHaveLength(0);
@@ -2818,7 +2818,7 @@ describe('Chat Server result delivery and refresh', () => {
     await service.settleLaneTurn(answered);
     await vi.advanceTimersByTimeAsync(15_000);
     expect(posts).toEqual([{ operationId: expect.stringMatching(`^task-result:${cardId}:`), mentions: [selfId], ...(inThread ? { threadRootId: inThread } : {}), content: [
-      expect.objectContaining({ namespace: 'cindy.quote', data: expect.objectContaining({ messageId: request.messageId, authorKind: 'user' }) }),
+      expect.objectContaining({ namespace: 'aibert.quote', data: expect.objectContaining({ messageId: request.messageId, authorKind: 'user' }) }),
       { type: 'text', text: `@Owner ${answer}` }] }]);
     expect(taskCardStore.value[cardId]).toMatchObject({ outbox: [] });
   });
@@ -2843,7 +2843,7 @@ describe('Chat Server result delivery and refresh', () => {
     const onlyImage = _who === 'the owner sending only an image';
     const mediaId = '80000000-0000-4000-8000-000000000001';
     const media = { type: 'media', mediaId, caption: 'screen.png' };
-    const photo = { id: mediaId, category: 'image', name: 'screen.png', mimeType: 'image/png', size: 12, url: 'cindy-media://screen', path: null };
+    const photo = { id: mediaId, category: 'image', name: 'screen.png', mimeType: 'image/png', size: 12, url: 'aibert-media://screen', path: null };
     fixture.download.mockResolvedValue(photo);
     const words = onlyImage ? '[附件: screen.png]' : 'Please also update the docs';
     taskCardStore.value = { [rootId]: { roomId, botId, threadRootId: null, taskId: 'task-1', deviceId: null, title: 'Fix login',
@@ -3369,7 +3369,7 @@ describe('Chat Server result delivery and refresh', () => {
       await ask(3, 'first');
       expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ title: 'Group chat·AIbert · Room', projectDir: '/projects/cindy' });
       await service.settleLaneTurn({ ...terminal, sessionId: 'group-task-1', activeInputClientId: dispatched()[0]!.clientId, resultText: 'Done' });
-      history.push(message(4, cindyId, 'Done', { content: [{ type: 'text', text: 'Done' }, { type: 'card', namespace: 'cindy.work-record', schemaRevision: 1, fallback: '',
+      history.push(message(4, cindyId, 'Done', { content: [{ type: 'text', text: 'Done' }, { type: 'card', namespace: 'aibert.work-record', schemaRevision: 1, fallback: '',
         data: { groupId: roomId, executionId: request(3).id, sessionId: 'group-task-1', clientId: dispatched()[0]!.clientId } }] }));
       history.push(message(6, peerId, 'New news'));
       await ask(7, 'second');
@@ -3632,7 +3632,7 @@ describe('Chat Server result delivery and refresh', () => {
       reportGroupTaskCreated('group-task-1', { taskId: 'task-9', deviceId: null, title: 'Fix CI' });
       await vi.advanceTimersByTimeAsync(0);
       const card = fixture.handle.mock.calls.find(([route, method, body]) => route === `/conversations/${roomId}/messages` && method === 'POST'
-        && body?.content?.[0]?.namespace === 'cindy.task');
+        && body?.content?.[0]?.namespace === 'aibert.task');
       expect(card?.[2].content[0].data).toMatchObject({ taskId: 'task-9', title: 'Fix CI', requesterName: 'Chris', botName: 'AIbert' });
       expect(fixture.requests.filter(r => r.url.endsWith(`/conversations/${roomId}/messages`)).every(r => r.actor === cindyId)).toBe(true);
     });
@@ -3642,7 +3642,7 @@ describe('Chat Server result delivery and refresh', () => {
     it('keeps public Cindy replies visible with their real identity and task ownership', async () => {
       const card = (requester: string) => message(requester === selfId ? 40 : 41, cindyId, '', {
         actingFor: { actorId: requester, name: 'requester' },
-        content: [{ type: 'card', namespace: 'cindy.task', schemaRevision: 2,
+        content: [{ type: 'card', namespace: 'aibert.task', schemaRevision: 2,
           data: { deviceId: null, taskId: 'task-9', title: 'Fix CI', state: 'running', requesterName: 'Chris', botName: 'Cindy' }, fallback: 'Fix CI' }],
       });
       const attribution = { ownerActorId: peerId, botActorId: teammateId, botName: 'Luna' };
@@ -3853,9 +3853,9 @@ describe('Chat Server result delivery and refresh', () => {
   // #6418: media visibility changes, but the original reply still determines
   // continuation. The helper mock isolates import/ledger tests from settlement.
   const replyImage = { id: 'image', name: 'image.png', category: 'image' as const,
-    mimeType: 'image/png', size: 3, url: 'cindy-media://image', path: null };
+    mimeType: 'image/png', size: 3, url: 'aibert-media://image', path: null };
   const imageBlock = { type: 'media', mediaId: '60000000-0000-4000-8000-000000000001' };
-  it.each(['Here is ![image](cindy-media://image)', '![](cindy-media://image)'])('delivers images with baseline continuation for %s', async resultText => {
+  it.each(['Here is ![image](aibert-media://image)', '![](aibert-media://image)'])('delivers images with baseline continuation for %s', async resultText => {
     const display = resultText.startsWith('Here') ? 'Here is image' : '';
     replyImages.mockResolvedValue({ text: display, attachments: [replyImage] }); fixture.upload.mockResolvedValue([imageBlock]);
     await start(); await service.settleLaneTurn({ ...terminal, resultText });
@@ -3906,7 +3906,7 @@ describe('Chat Server result delivery and refresh', () => {
     const wait = Math.max(60_000, delay ?? 0);
     fixture.upload.mockRejectedValueOnce(Object.assign(new Error('MEDIA_UPLOAD_FAILED'),
       { status: 429, retryAt: delay === undefined ? undefined : Date.now() + delay })).mockResolvedValue([imageBlock]);
-    await service.settleLaneTurn({ ...terminal, resultText: '![](cindy-media://image)' });
+    await service.settleLaneTurn({ ...terminal, resultText: '![](aibert-media://image)' });
     await vi.advanceTimersByTimeAsync(wait - 1000);
     expect(fixture.upload).toHaveBeenCalledOnce(); expect(deliveries()).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(2000);
@@ -4009,8 +4009,8 @@ describe('Chat Server result delivery and refresh', () => {
     const bytes = await realReplyFs.readFile(file);
     const { createHash } = await import('node:crypto');
     const hash = createHash('sha256').update(bytes).digest('hex');
-    const url = 'cindy-media://blobs/' + hash + '.mp4';
-    const rich = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'clip', kind: 'video', props: { src: url } }) + '\n```';
+    const url = 'aibert-media://blobs/' + hash + '.mp4';
+    const rich = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'clip', kind: 'video', props: { src: url } }) + '\n```';
     const resultText = form === 'file' ? '[Clip](./aibert-studio.mp4)' : rich;
     const actual = await vi.importActual<typeof import('../chatServerReplyImages.js')>('../chatServerReplyImages.js');
     const blob = await import('../../local-media/blobStore.desktop.js');
@@ -4128,7 +4128,7 @@ describe('Chat Server result delivery and refresh', () => {
     const blocks = [...images, pdf].map(file => ({ type: 'media', mediaId: file.id }));
     fixture.upload.mockRejectedValueOnce(Object.assign(new Error('MEDIA_UPLOAD_FAILED'), { status: 503 })).mockResolvedValue(blocks);
     await startFileReply();
-    await service.settleLaneTurn({ ...terminal, resultText: '![image](cindy-media://image) [Report](./report.pdf)' });
+    await service.settleLaneTurn({ ...terminal, resultText: '![image](aibert-media://image) [Report](./report.pdf)' });
     expect(deliveries()).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(16000);
     expect(fixture.upload).toHaveBeenLastCalledWith(roomId, expect.any(String), [...images, pdf], expect.any(String), expect.any(Function));
@@ -4690,7 +4690,7 @@ describe('Chat Server result delivery and refresh', () => {
   const joinedTrigger = () => ({ type: 'member.joined', messageId: execution.source_message_id, actorId: selfId, displayName: 'New member' });
   const joinedSource = () => ({ id: execution.source_message_id, seq: '1', authorId: selfId,
     author: { kind: 'human', name: 'New member' }, origin: 'system', deleted: false, threadRootId: null,
-    content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1,
+    content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1,
       fallback: 'New member joined', data: { type: 'member.joined', actorId: selfId, displayName: 'New member' } }] });
   function welcomeResponse(route: string) {
     if (route === '/executions/claim') {
@@ -4704,7 +4704,7 @@ describe('Chat Server result delivery and refresh', () => {
   // Upgrade regression (unit): old host queue snapshots must not execute a retired welcome.
   // Ordinary group input, copied text and unrelated invitation greetings stay restorable.
   it('recognizes only the old host welcome envelope for queue recovery', () => {
-    const text = 'You are participating as yourself in a Cindy group chat. The host has validated a server-issued event confirming that a real human joined this group.';
+    const text = 'You are participating as yourself in a AIbert group chat. The host has validated a server-issued event confirming that a real human joined this group.';
     const item = { clientId: `bot-group:${roomId}:${execution.id}:${execution.epoch}:local-bot`, persistedContent: `[UI_ACTION_TRIGGER]${text}` };
     expect(isRetiredGroupWelcomeInput(item)).toBe(true);
     expect(isRetiredGroupWelcomeInput({ ...item, clientId: 'user-message' })).toBe(false);
@@ -4730,7 +4730,7 @@ describe('Chat Server result delivery and refresh', () => {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
       }).outputText)(async () => ({ agentKind: 'codex', model: 'm', permissionMode: 'ask' }),
       (mode: string) => mode, '[UI_ACTION_TRIGGER]', HOST_ONLY_AGENT_PREFIX, () => {});
-    const text = '[UI_ACTION_TRIGGER]You are participating as yourself in a Cindy group chat. The host has validated a server-issued event confirming that a real human joined this group.';
+    const text = '[UI_ACTION_TRIGGER]You are participating as yourself in a AIbert group chat. The host has validated a server-issued event confirming that a real human joined this group.';
     const queued: AgentInputQueuedMessage = await build({ targetSessionId: 'lane', clientId: 'random-queue-id',
       message: text, persistedContent: text, meta: {}, toolsDisabled: true,
       files: [{ category: 'document', name: 'history.txt', path: '/isolated/history.txt' }] });
@@ -4794,7 +4794,7 @@ describe('Chat Server result delivery and refresh', () => {
   it('publishes the reply without the process locator when the server refuses the locator', async () => {
     deps.log = { warn: vi.fn() };
     const hasLocator = (body: { content?: unknown } | undefined) => Array.isArray(body?.content)
-      && (body.content as Array<{ namespace?: string }>).some(block => block.namespace === 'cindy.work-record');
+      && (body.content as Array<{ namespace?: string }>).some(block => block.namespace === 'aibert.work-record');
     fixture.handle.mockImplementation((route, _method, body) => body?.action === 'complete' && hasLocator(body)
       ? { status: 400, body: { error: { code: 'INVALID_INPUT', details: { field: 'content[1].fallback' } } } }
       : response(route));
@@ -4812,7 +4812,7 @@ describe('Chat Server result delivery and refresh', () => {
     const logged = JSON.stringify(vi.mocked(deps.log!.warn).mock.calls);
     expect(logged).toContain('Group settlement refused');
     expect(logged).toContain('"action":"complete"');
-    expect(logged).toContain('cindy.work-record');
+    expect(logged).toContain('aibert.work-record');
     expect(logged).toContain('content[1].fallback');
     expect(logged).not.toContain('Finished reply');
   });
@@ -4857,7 +4857,7 @@ describe('Chat Server result delivery and refresh', () => {
     expect(logged).not.toContain('not a field');
     // The second refusal reports the payload actually retried: the locator is already gone, so the
     // retry log must not claim a card was sent (and must not pair its details with that shape).
-    expect((logged.split('Group settlement refused again')[1] ?? '')).not.toContain('cindy.work-record');
+    expect((logged.split('Group settlement refused again')[1] ?? '')).not.toContain('aibert.work-record');
     expect(deps.dispatch).toHaveBeenCalledOnce();
   });
 
@@ -5062,7 +5062,7 @@ describe('Chat Server result delivery and refresh', () => {
       // #6708: a talk step is an ordinary reply despite having a plan; work keeps its artifact path.
       replyImages.mockResolvedValue({ text: 'image', attachments: [replyImage] });
       fixture.upload.mockResolvedValue([imageBlock]);
-      await service.settleLaneTurn({ ...terminal, resultText: '![](cindy-media://image)' });
+      await service.settleLaneTurn({ ...terminal, resultText: '![](aibert-media://image)' });
       if (kind === 'talk') {
         expect(replyImages).toHaveBeenCalledOnce();
         expect(deliveries()[0][2].content).toEqual([{ type: 'text', text: 'image' }, imageBlock, processRecord]);
@@ -5477,7 +5477,7 @@ describe('Chat Server result delivery and refresh', () => {
   it.each(['system', 'chat', 'import'])('preserves the server origin trust boundary in %s history without creating a membership trigger', async origin => {
     const historical = { id: '60000000-0000-4000-8000-000000000001', seq: '0', authorId: selfId,
       author: { kind: 'human', name: 'Member' }, origin, deleted: false, threadRootId: null,
-      content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1,
+      content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1,
         fallback: 'Member joined', data: { type: 'member.joined', actorId: selfId, displayName: 'Member' } }] };
     const source = { id: execution.source_message_id, seq: '1', authorId: selfId,
       author: { kind: 'human', name: 'Me' }, deleted: false, threadRootId: null,
@@ -5720,7 +5720,7 @@ describe('Chat Server result delivery and refresh', () => {
     const image = (mediaId: string, caption: string) => ({ type: 'media', mediaId, caption });
     beforeEach(() => {
       fixture.download.mockImplementation(async (_room: string, mediaId: string) => ({ id: mediaId, name: `${mediaId}.png`, category: 'image',
-        mimeType: 'image/png', size: 1, url: `cindy-media://blobs/${mediaId}.png`, path: null }));
+        mimeType: 'image/png', size: 1, url: `aibert-media://blobs/${mediaId}.png`, path: null }));
     });
     it('keeps the attachment out of the main timeline text, sidebar preview included', async () => {
       const page = [
@@ -5735,7 +5735,7 @@ describe('Chat Server result delivery and refresh', () => {
       if (!result.ok) throw new Error('group missing');
       const [withText, imagesOnly] = result.group.messages;
       expect(withText.content).toBe('这个Thread的问题很大...');
-      expect(withText.attachments).toEqual([expect.objectContaining({ id: imageId, category: 'image', url: `cindy-media://blobs/${imageId}.png` })]);
+      expect(withText.attachments).toEqual([expect.objectContaining({ id: imageId, category: 'image', url: `aibert-media://blobs/${imageId}.png` })]);
       expect(imagesOnly.content).toBe('');
       expect(imagesOnly.attachments.map(attachment => attachment.id)).toEqual([imageId, secondImageId]);
       expect(result.group.lastMessage?.preview).toBe('a.png, b.png');
@@ -5752,7 +5752,7 @@ describe('Chat Server result delivery and refresh', () => {
       const result = await service.chatServer!.thread({ groupId: roomId, rootId });
       if (!result.ok) throw new Error('thread missing');
       expect(result.root.content).toBe('只要伙伴能管理session');
-      expect(result.root.attachments).toEqual([expect.objectContaining({ id: imageId, category: 'image', url: `cindy-media://blobs/${imageId}.png` })]);
+      expect(result.root.attachments).toEqual([expect.objectContaining({ id: imageId, category: 'image', url: `aibert-media://blobs/${imageId}.png` })]);
       expect(result.replies[0]).toMatchObject({ content: '', attachments: [expect.objectContaining({ id: secondImageId, category: 'image' })] });
     });
     it('keeps a typed look-alike marker, and an unreadable media reference stays visible as unavailable', async () => {
@@ -6623,7 +6623,7 @@ describe('Chat Server result delivery and refresh', () => {
       const snapshotMessages = [
         message(9, { authorId: peerId, author: { kind: 'human', name: 'Peer' }, origin: 'chat' }),
         message(8, { authorId: selfId, author: { kind: 'human', name: 'Me' }, origin: 'chat' }),
-        message(7, { authorId: peerId, author: { kind: 'human', name: 'Peer' }, origin: 'system', content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1,
+        message(7, { authorId: peerId, author: { kind: 'human', name: 'Peer' }, origin: 'system', content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1,
           fallback: 'Peer joined', data: { type: 'member.joined', actorId: peerId, displayName: 'Peer' } }] }),
         message(6, { authorId: botId, author: { kind: 'bot', name: 'Bot' }, origin: 'integration', content: [{ type: 'card', namespace: 'cindy.group-notice',
           schemaRevision: 1, fallback: 'failed', data: { noticeCode: 'member-failed' } }] }),
@@ -7060,7 +7060,7 @@ describe('Chat Server result delivery and refresh', () => {
     }
     beforeEach(() => {
       fixture.profiles = [{ id: 'local-bot', displayName: 'Bot', avatar: null, status: 'active' }];
-      fixture.download.mockResolvedValue({ id: 'map', name: 'map.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://map', path: null });
+      fixture.download.mockResolvedValue({ id: 'map', name: 'map.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://map', path: null });
       claimed = true;
       fixture.handle.mockImplementation(threadResponse);
     });

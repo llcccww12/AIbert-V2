@@ -82,7 +82,7 @@ describe('installed Plugin Connection audience resolver', () => {
   it('names cindy-publisher and xd-publisher as reserved connection slugs', () => {
     expect(isReservedConnectionPluginSlug('cindy-publisher')).toBe(true);
     expect(isReservedConnectionPluginSlug('xd-publisher')).toBe(true);
-    expect(isReservedConnectionPluginSlug('cindy-art')).toBe(false);
+    expect(isReservedConnectionPluginSlug('aibert-art')).toBe(false);
   });
 
   it('derives audience and hosts from the installed manifest and current organization', () => {

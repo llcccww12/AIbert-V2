@@ -643,7 +643,7 @@ export function getCindyProxySearchService(): CindyProxySearchService {
   service ??= createCindyProxySearchService({
     getBaseUrl: () => effectiveXdGatewayBaseUrl(),
     getApiKey: () =>
-      getAppCapabilities().canUseCindyGateway ? getProviderSecretStore().get('xd') : null,
+      getAppCapabilities().canUseAIbertGateway ? getProviderSecretStore().get('xd') : null,
     fetchImpl: outboundFetch,
     onKeyRejected: reportCindyGatewayKeyRejected,
     log,

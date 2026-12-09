@@ -66,7 +66,7 @@ function fixture() {
 describe('image frame continuity', () => {
   it('fetches a managed thumbnail automatically, opens the viewer and refreshes a bad cached image only once', async () => {
     const f = fixture();
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const open = vi.fn();
     const resolver = vi.fn(async (_media: unknown, _options: unknown) => ({ url: 'file:///thumb.png', previewable: true }));
     await act(async () => f.render(<f.MediaPreview layout={f.layout} label="screenshot"
@@ -87,7 +87,7 @@ describe('image frame continuity', () => {
   // A ready image must remain displayed; a real decode failure uses the new owner.
   it('keeps a resolved thumbnail when reentry replaces its resolver, and retries a real failure with the new owner', async () => {
     const f = fixture();
-    const media = { kind: 'image', url: 'cindy-media://blobs/reentry.png', previewable: false };
+    const media = { kind: 'image', url: 'aibert-media://blobs/reentry.png', previewable: false };
     const first = vi.fn(async () => ({ url: 'file:///first.png', previewable: true }));
     const second = vi.fn(async () => ({ url: 'file:///refreshed.png', previewable: true }));
     const show = (resolver: typeof first) => f.render(<f.MediaPreview layout={f.layout} label="image"
@@ -115,13 +115,13 @@ describe('image frame continuity', () => {
       : Promise.resolve({ url: 'file:///new.png', previewable: true }));
     const show = (url: string) => f.render(<f.MediaPreview layout={f.layout} label="image"
       variant="attachment" media={{ kind: 'image', url, previewable: false }} onResolveRemoteMedia={resolver} />);
-    await act(async () => show('cindy-media://blobs/old.png'));
-    await act(async () => show('cindy-media://blobs/new.png'));
+    await act(async () => show('aibert-media://blobs/old.png'));
+    await act(async () => show('aibert-media://blobs/new.png'));
     await act(async () => finishOld({ url: 'file:///old.png', previewable: true }));
     expect(f.host.querySelector('[data-image]')?.getAttribute('data-image')).toBe('file:///new.png');
-    await act(async () => show('cindy-media://blobs/replaced.png'));
+    await act(async () => show('aibert-media://blobs/replaced.png'));
     expect(resolver).toHaveBeenCalledTimes(3);
-    expect(resolver).toHaveBeenLastCalledWith(expect.objectContaining({ url: 'cindy-media://blobs/replaced.png' }), expect.anything());
+    expect(resolver).toHaveBeenLastCalledWith(expect.objectContaining({ url: 'aibert-media://blobs/replaced.png' }), expect.anything());
   });
 
   it('preserves recently decoded dimensions when the bounded cache fills and the message mounts again', () => {
@@ -148,7 +148,7 @@ describe('image frame continuity', () => {
     const f = fixture();
     const resolver = vi.fn(async () => { throw new Error('[MEDIA_SOURCE_MISSING] missing'); });
     await act(async () => f.render(<f.MediaPreview layout={f.layout} label="screenshot"
-      media={{ kind: 'image', url: 'cindy-media://blobs/missing.png', previewable: false }} onResolveRemoteMedia={resolver} />));
+      media={{ kind: 'image', url: 'aibert-media://blobs/missing.png', previewable: false }} onResolveRemoteMedia={resolver} />));
     expect(f.host.textContent).toContain('message.lightbox.sourceMissing');
     expect(resolver).toHaveBeenCalledOnce();
   });
@@ -220,7 +220,7 @@ describe('image frame continuity', () => {
     const pendingFrame = f.frame();
     const resolveRemote = vi.fn();
     const formal = <f.MediaPreview layout={f.layout} label="photo" variant="attachment" localPreview={localPreview}
-      media={{ kind: 'image', url: 'cindy-media://blobs/a.jpg', previewable: false }} onResolveRemoteMedia={resolveRemote} />;
+      media={{ kind: 'image', url: 'aibert-media://blobs/a.jpg', previewable: false }} onResolveRemoteMedia={resolveRemote} />;
     f.render(formal);
     expect(f.frame()).toEqual(pendingFrame);
     expect(f.host.querySelector('[data-testid="message.mediaThumbLoading"]')).toBeNull();

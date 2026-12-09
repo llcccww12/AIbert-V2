@@ -4,14 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { getDraft, getFastModeForModel } from '@/state/newMakerDraft';
 import { isSelectableVendor } from '@/lib/agentVendors';
-import type { CindyMakeTaskOptions } from '../../../shared/aibertMakeDoctor';
-import type { CindyMakeSyncState, CindyMakeSyncWaiting } from '../../../shared/aibertMakeSync';
+import type { AIbertMakeTaskOptions } from '../../../shared/aibertMakeDoctor';
+import type { AIbertMakeSyncState, AIbertMakeSyncWaiting } from '../../../shared/aibertMakeSync';
 import { AIbertMakeMergeTaskLink } from './AIbertMakeMergeTaskLink';
 
 const key = 'aibertMake.sync';
 
 /** A conflict task opened by Sync uses the same Agent preferences as a new Cindy Make task. */
-export function cindyMakeSyncTaskOptions(): CindyMakeTaskOptions {
+export function cindyMakeSyncTaskOptions(): AIbertMakeTaskOptions {
   const draft = getDraft();
   const vendor = isSelectableVendor(draft.vendor) ? draft.vendor : 'cc';
   const prefs = draft.lastByVendor[vendor];
@@ -27,7 +27,7 @@ export function cindyMakeSyncTaskOptions(): CindyMakeTaskOptions {
 }
 
 /** What the user reads while Sync waits, from the operation's reason. */
-function waitingText(waiting: CindyMakeSyncWaiting): string {
+function waitingText(waiting: AIbertMakeSyncWaiting): string {
   if (waiting.abandoning) return `${key}.waiting.abandoning`;
   if (waiting.reason === 'working') return `${key}.waiting.working.${waiting.kind}`;
   if (waiting.reason === 'interrupted')
@@ -40,7 +40,7 @@ function waitingText(waiting: CindyMakeSyncWaiting): string {
  * how it ended, with the at most few actions that belong to it. Polite live text;
  * the summary keeps the single status region.
  */
-export function CindyMakeSyncStatus({
+export function AIbertMakeSyncStatus({
   state,
   onAbandon,
   abandoning = false,
@@ -54,7 +54,7 @@ export function CindyMakeSyncStatus({
   onResume,
   resuming = false,
 }: {
-  state?: CindyMakeSyncState;
+  state?: AIbertMakeSyncState;
   /** Give up the operation Sync waits for (asks first). */
   onAbandon?: () => void;
   abandoning?: boolean;

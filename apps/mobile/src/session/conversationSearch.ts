@@ -34,7 +34,7 @@ import {
 import type { DeviceAccessState } from '@aibert/maker-shared/device-list';
 import { collapseWorktreeDirForGrouping, sessionTaskProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 import { createMobileMakerTransport } from '@/device-link/mobileMakerTransport';
 import { deviceMirrorCleanupDisposition } from '@/device-link/presenceDevices';
@@ -234,7 +234,7 @@ export function searchCachedDeviceSessions(
 
   const hits: ConversationSearchResultItem[] = [];
   sessions.forEach((session, index) => {
-    if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(session.source)) return;
+    if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(session.source)) return;
     if (!sessionBelongsToDevice(session, origin.deviceId)) return;
     const alias = session.companion?.taskProjectDir || session.workspaceKind === 'project'
       ? resolveProjectAliasForSessions([session], projectAliases, origin.deviceId ?? undefined) : undefined;

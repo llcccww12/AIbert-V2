@@ -171,7 +171,7 @@ describe('plugin appearance renderer', () => {
     expect(document.documentElement.style.getPropertyValue('--app-ui-font-size')).toBe('18px');
   });
   it('reports a wallpaper as applied only after the existing wallpaper consumer displays it', async () => {
-    const h = options(), url = `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`;
+    const h = options(), url = `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`;
     const settings = normalizeAppearanceSettings({ wallpaperId: 'custom', customWallpaperUrl: url });
     expect(await applyPluginAppearance(settings, h)).toBe('saved');
     document.documentElement.style.setProperty('--app-wallpaper-image', `url("${url}")`);
@@ -188,7 +188,7 @@ describe('plugin appearance renderer', () => {
     ['failed video', 'mp4', 'error', 'failed'],
     ['ready video', 'mp4', 2, 'applied'],
   ] as const)('reports actual wallpaper-only state for %s without font or style work', async (_name, extension, ready, status) => {
-    const url = `cindy-media://client-wallpaper/${'a'.repeat(64)}.${extension}`;
+    const url = `aibert-media://client-wallpaper/${'a'.repeat(64)}.${extension}`;
     const settings = normalizeAppearanceSettings({ wallpaperId: 'custom', customWallpaperUrl: url });
     document.documentElement.style.setProperty('--app-wallpaper-veil', '63%');
     if (extension === 'mp4') {

@@ -470,10 +470,10 @@ describe('配对交卷', () => {
       type: 'tool-result',
       callId: h.sent[0].callId,
       ok: true,
-      result: { url: 'cindy-media://blobs/x.png' },
+      result: { url: 'aibert-media://blobs/x.png' },
     });
     expect(outcome.accepted).toBe(true);
-    await expect(p).resolves.toEqual({ ok: true, result: { url: 'cindy-media://blobs/x.png' } });
+    await expect(p).resolves.toEqual({ ok: true, result: { url: 'aibert-media://blobs/x.png' } });
     expect(h.dispatcher.pendingCount()).toBe(0);
   });
 
@@ -618,7 +618,7 @@ describe('tool-call 宿主能力绑定', () => {
         'evil-ghost',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(false);
@@ -627,7 +627,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'other_tool',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(false);
@@ -636,7 +636,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(true);
@@ -645,7 +645,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(false);
@@ -654,7 +654,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
         true,
       ),
@@ -664,7 +664,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-b',
       ),
     ).toBe(false);
@@ -673,7 +673,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(true);
@@ -682,7 +682,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
         true,
       ),
@@ -692,7 +692,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(false);
@@ -717,7 +717,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(true);
@@ -726,7 +726,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
         false,
       ),
@@ -736,7 +736,7 @@ describe('tool-call 宿主能力绑定', () => {
         'art',
         callId,
         'gen_image',
-        'cindy.search.web',
+        'aibert.search.web',
         'request-a',
       ),
     ).toBe(false);
@@ -900,10 +900,10 @@ describe('长任务续命(hold / release / tool-progress)', () => {
       type: 'tool-result',
       callId,
       ok: true,
-      result: { url: 'cindy-media://blobs/v.mp4' },
+      result: { url: 'aibert-media://blobs/v.mp4' },
     });
     expect(outcome.accepted).toBe(true);
-    await expect(p).resolves.toEqual({ ok: true, result: { url: 'cindy-media://blobs/v.mp4' } });
+    await expect(p).resolves.toEqual({ ok: true, result: { url: 'aibert-media://blobs/v.mp4' } });
   });
 
   it('hold/release 验身:冒用别人在途的 callId 不能续命、不能收短、不污染计数', async () => {

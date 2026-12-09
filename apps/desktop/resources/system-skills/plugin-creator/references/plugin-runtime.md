@@ -6,29 +6,29 @@
 
 ```js
 // 收活:AI 调你的工具时收到 tool-call
-cindy.onHostMessage(function (msg) {
+aibert.onHostMessage(function (msg) {
   if (msg.type !== 'tool-call') return;
   // msg.tool = 工具名, msg.args = AI 填的参数, msg.callId = 卷号
   // msg.args.attachments(可能出现):用户交出的媒体,或当前 Agent / Core 工具
   // 生成后显式交给你的媒体,已由主机过户到你名下的**指纹数组**——
-  // 可当源媒体,也可经 cindy-ghost://<id>/media/<指纹> 上墙。
+  // 可当源媒体,也可经 aibert-ghost://<id>/media/<指纹> 上墙。
 });
 
 // 交卷(默认 330 秒内,超时作废;够覆盖一单大文件上传/取件。长任务可续命,
 // 见下方"长任务续命"):
-cindy.send({ type: 'tool-result', callId: msg.callId, ok: true, result: {
-  xdt_image_urls: ["cindy-media://…"],  // 顶层带这个字段 → 聊天气泡直接渲染图卡
+aibert.send({ type: 'tool-result', callId: msg.callId, ok: true, result: {
+  xdt_image_urls: ["aibert-media://…"],  // 顶层带这个字段 → 聊天气泡直接渲染图卡
   // xdt_video_urls 同理渲染视频卡。音频用 xdt_audio_tracks(对象数组,逐轨):
-  // xdt_audio_tracks: [{ xdt_audio_url: 'cindy-media://….mp3',   // 必填,缺了整轨被丢
+  // xdt_audio_tracks: [{ xdt_audio_url: 'aibert-media://….mp3',   // 必填,缺了整轨被丢
   //   kind: 'music',            // 'music'(完整卡:封面/tags/歌词/进度条)| 'sound_effect'(精简卡)
-  //   title: '歌名', cover_url: 'cindy-media://….jpg', tags: '风格描述',
+  //   title: '歌名', cover_url: 'aibert-media://….jpg', tags: '风格描述',
   //   lyrics: '歌词', duration_seconds: 176, suno_id: '…' }]      // 除 url 外全可选
   // → 聊天气泡渲染成音频播放器卡。声明了 card 能力的插件也可把播放器直接画进
   // 自己的卡(§4.5 data-ghost-audio 插槽),那时结果多带 xdt_audio_in_card: true
   // + xdt_anchor_card_id(主机验证卡里真含插槽才压基座的重复播放器;
   // xdt_audio_tracks 仍要发——手机端靠它)。
   // 3D 产物(GLB 已入媒体库)可另带
-  // _xdt_model_files: [{ provider: 'cindy', url: 'cindy-media://….glb', format: 'GLB' }]
+  // _xdt_model_files: [{ provider: 'cindy', url: 'aibert-media://….glb', format: 'GLB' }]
   // ——与 xdt_image_urls 按位配对,用户点对应预览图直接进应用内 3D 查看器。
   //
   // ⚠️ 媒体字段是**数据通道**,不只是桌面渲染指令:IM/远程会话(Slack/飞书)的
@@ -36,12 +36,12 @@ cindy.send({ type: 'tool-result', callId: msg.callId, ok: true, result: {
   // 省略它们**——包括你把图画进了自己的卡片时(那会让 IM 用户永远收不到图)。
   // 画卡去重用令牌:图入卡带 xdt_images_in_card: true(音频对应
   // xdt_audio_in_card),桌面验证锚卡真含对应媒体后才跳过基座渲染,IM/手机
-  // 不受影响。另:主机会对"署名调用"(cindy-request / fetch 带 callId)期间
+  // 不受影响。另:主机会对"署名调用"(aibert-request / fetch 带 callId)期间
   // 入库的媒体独立记账,你没声明媒体字段时以 xdt_media_produced 兜底注入
   // ——但那是安全网,别依赖它,正路是老实声明字段。
   // 内联意图令牌(读取类插件用):结果顶层带 xdt_media_inline: true = 这些
   // 媒体是"从文档/消息里读出来的素材",桌面呈现应由主 agent 在最终回复里
-  // markdown 内联(![](cindy-media://…)),主机不画卡、也不注"别嵌 markdown"
+  // markdown 内联(![](aibert-media://…)),主机不画卡、也不注"别嵌 markdown"
   // 禁令;IM/远程出站仍按账本自动送图。仅在你**没有**声明 xdt_image_urls 等
   // 复数媒体字段时有意义——声明了媒体字段一律走卡片语义,别两个都带。
   // 生成类插件(画图/做视频)不要用它:生成产物走卡片语义体验才对。
@@ -51,7 +51,7 @@ cindy.send({ type: 'tool-result', callId: msg.callId, ok: true, result: {
 // (GHOST_NOT_FOUND / GHOST_NAMESPACE_MISMATCH / GHOST_ASLEEP / GHOST_CRASHED / TIMEOUT / INTERNAL 等)
 // 不可由插件写入；GHOST_NAMESPACE_MISMATCH 只由主机在派发前产生，插件交卷时已执行，不能冒用。
 // message 必须包含用户可执行的恢复指引；不要把失败对象 JSON.stringify 到 message。
-cindy.send({
+aibert.send({
   type: 'tool-result',
   callId: msg.callId,
   ok: false,
@@ -62,7 +62,7 @@ cindy.send({
 // 给模型看的图片：工具的用途就是让当前 Agent「看一眼」时(截图、渲染预览、
 // 图表快照),在 tool-result **顶层**(与 result 平级,不要放进 result)附 images,
 // 主机把它们作为图片内容放在结果文字之后交给模型,省掉模型再去读文件的一步:
-cindy.send({ type: 'tool-result', callId: msg.callId, ok: true,
+aibert.send({ type: 'tool-result', callId: msg.callId, ok: true,
   result: { path: '/…/shot.jpg', width: 402, height: 874 },   // 文字照常给
   images: [{ data: '<base64>' }],                              // 最多 2 张
 });
@@ -78,24 +78,24 @@ cindy.send({ type: 'tool-result', callId: msg.callId, ok: true,
 // - 旧版 AIbert 不认这个字段,会直接忽略:result 里仍要给出够用的文字或路径。
 
 // 长任务续命(超时窗口默认 330s,从派发起算绝对上限 30 分钟):
-// - 经 cindy-request 请主机代办且带 callId 的署名单(出图/视频)在途时,
+// - 经 aibert-request 请主机代办且带 callId 的署名单(出图/视频)在途时,
 //   主机**自动**替这份卷续命,你不用做任何事;
 // - 自己经 network 能力轮询外部长任务时,期间定期(建议 ≤60s 一次)发心跳:
-//   cindy.send({ type: 'tool-progress', callId: msg.callId });
+//   aibert.send({ type: 'tool-progress', callId: msg.callId });
 // 可选 progress / total / message；页面可通过 SDK onprogress 接收。
-// cindy.send({ type: 'tool-progress', callId: msg.callId, progress: 1, total: 3, message: '处理中' });
+// aibert.send({ type: 'tool-progress', callId: msg.callId, progress: 1, total: 3, message: '处理中' });
 //   每次心跳把窗口重新续满一个 330s 档;callId 不是派给你的会被静默丢弃。
 // - 预计超过 30 分钟天花板的超长任务,不要吊着一次 tool-call 等:视频代办用
 //   mode:'submit' 异步提交(见下),自己的外部任务拆成"提交 + 查询"两个工具。
 
 // 以下 gen_image / edit_image / gen_video / edit_video 是存量插件兼容接口。
 // 新插件不要从沙箱或面板直接发媒体生成请求；按 §4.0.4 让当前 Agent 使用
-// AIbert Core media 工具。非媒体的 cindy-request 能力继续按各自章节使用。
+// AIbert Core media 工具。非媒体的 aibert-request 能力继续按各自章节使用。
 // 存量 AIbert 代办(需声明 cindy 顶层字段 + 能力详单;主机出图、落仓、记账):
 // 由 tool-call 触发的代办**务必带上收到的 callId**(归因号:让用户在日志/账单里
 // 对上"哪次调用花的钱");面板交互等自发代办可不带。
-const r = await cindy.send({ type: 'cindy-request', kind: 'gen_image', prompt: '一只猫', callId: msg.callId });
-// r = { ok: true, url: 'cindy-media://blobs/<指纹>.png', hash: '<指纹>', ext: '.png',
+const r = await aibert.send({ type: 'aibert-request', kind: 'gen_image', prompt: '一只猫', callId: msg.callId });
+// r = { ok: true, url: 'aibert-media://blobs/<指纹>.png', hash: '<指纹>', ext: '.png',
 //       model: 'gpt-image-2', modelLabel: 'GPT Image 2', width: 1024, height: 1536 }
 //     model/modelLabel = 主机实际执行的选型(权威信息)——建议把 modelLabel 写进
 //     交卷 note,让用户看得见"这单是谁画的"。
@@ -109,11 +109,11 @@ const r = await cindy.send({ type: 'cindy-request', kind: 'gen_image', prompt: '
 //   改图不传 = 跟随源图画幅);视频画幅是另一个参数 ratio,值域不同,带错会被拒。
 //   用户没提横竖要求时别自作主张,不传让后端自定。
 //
-// AIbert 托管 Web Search(需声明 cindy.search:["web"]):
+// AIbert 托管 Web Search(需声明 aibert.search:["web"]):
 // provider 固定为 cindy,主机固定 Anthropic Messages 搜索模型与上游凭证;
 // 不接受 api_base/header/key/model/tool。
-const search = await cindy.send({
-  type: 'cindy-request',
+const search = await aibert.send({
+  type: 'aibert-request',
   kind: 'search_web',
   query: 'AIbert 最新版本',
   limit: 5,                       // 可选,1–10,缺省 5
@@ -121,7 +121,7 @@ const search = await cindy.send({
   callId: msg.callId,             // 搜索只由 tool-call 触发,必须透传
   callerTool: msg.tool,            // 与 callId 配对验身,必须逐字透传
 });
-// search = { ok:true, provider:'cindy', results:[{ title, url, snippet }] }
+// search = { ok:true, provider:'aibert', results:[{ title, url, snippet }] }
 // 失败 = { ok:false, message, errorCode },errorCode 怎么处理:
 //   'UPSTREAM_UNAVAILABLE' = 暂时不可用(上游故障、账号切换中,或刚登录凭证
 //     还在下发 / 同步暂时失败:这段窗口里"未配置"会改报成它)。仅能确认未出网的
@@ -221,21 +221,21 @@ const search = await cindy.send({
 寄存把这些字节存进总仓、记到你名下,换回指纹;从此它与你生成的图**同权**。
 
 ```js
-// 需声明:"cindy": { "media": ["deposit"] }
-const r = await cindy.send({
-  type: 'cindy-request',
+// 需声明:"aibert": { "media": ["deposit"] }
+const r = await aibert.send({
+  type: 'aibert-request',
   kind: 'deposit_media',
   data: base64,                  // 媒体字节的 base64,不含 data: 前缀
   label: '用户拖入的参考图',      // 可选,仅供主机侧账目与排查
   callId: msg.callId,            // 可选,仅日志归因
 });
-// r = { ok:true, url:'cindy-media://blobs/<指纹><后缀>', hash, ext, bytes,
+// r = { ok:true, url:'aibert-media://blobs/<指纹><后缀>', hash, ext, bytes,
 //       deduplicated, quotaUsedBytes, quotaLimitBytes }
 // 拿到 hash 就能直接当源图:
-await cindy.send({ type:'cindy-request', kind:'edit_image', prompt:'背景换成雪山', hashes:[r.hash] });
+await aibert.send({ type:'aibert-request', kind:'edit_image', prompt:'背景换成雪山', hashes:[r.hash] });
 
 // 面板上那件素材被用户删掉时撤回,释放配额(同一能力键,不用另外声明):
-await cindy.send({ type: 'cindy-request', kind: 'release_media', hash: r.hash });
+await aibert.send({ type: 'aibert-request', kind: 'release_media', hash: r.hash });
 // → { ok:true, released, quotaUsedBytes, quotaLimitBytes }
 //   released:false = 本就没有这条寄存引用(幂等,不是错误)。
 ```
@@ -253,7 +253,7 @@ await cindy.send({ type: 'cindy-request', kind: 'release_media', hash: r.hash })
 - **频控**:允许 8 张突发,之后约每秒 1 张。批量粘贴不受影响,死循环会被拦;
 - **寄存物不是产物**:它不会被当成生成结果自动送进聊天或 IM(用户自己粘的
   参考图被回推出去会是隐私事故),也不进 `/gallery` 作品清单。要给用户看,
-  自己在面板里用 `cindy-ghost://<id>/media/<指纹><后缀>` 渲染,或做成卡片;
+  自己在面板里用 `aibert-ghost://<id>/media/<指纹><后缀>` 渲染,或做成卡片;
 - **生命周期**:寄存物跨会话持久(删会话不陪葬),用户卸载你的插件时一并清理。
 
 插件详情的能力清单会单独出现一行「可将它手中的图片、视频或音频存入你的
@@ -266,10 +266,10 @@ await cindy.send({ type: 'cindy-request', kind: 'release_media', hash: r.hash })
 任何工具时,不要发起 Agent 回合——用快问快答,几秒到几十秒出结果,便宜得多:
 
 ```js
-// 需声明:"cindy": { "text": ["oneshot"] }
-// 可选偏好:"cindy": { "text": ["oneshot"], "oneshotModel": "codex/gpt-5.5" }
-const r = await cindy.send({
-  type: 'cindy-request',
+// 需声明:"aibert": { "text": ["oneshot"] }
+// 可选偏好:"aibert": { "text": ["oneshot"], "oneshotModel": "codex/gpt-5.5" }
+const r = await aibert.send({
+  type: 'aibert-request',
   kind: 'oneshot_text',
   prompt: '把下面的反馈按情绪分成 正面/负面/中性,只回类别词:\n' + feedback,
   // expectJson: true,     // 可选:要求只输出 JSON,主机校验可解析
@@ -312,12 +312,12 @@ const r = await cindy.send({
 Agent 做检索增强)时,用这个能力把文字算成向量:
 
 ```js
-// 需声明:"cindy": { "embed": ["text"] }
+// 需声明:"aibert": { "embed": ["text"] }
 
 // 1) 入库:把你的内容算成向量,自己存起来
 const requestedDim = undefined; // 传 dimensions 时改成具体数字;不传就是 undefined
-const doc = await cindy.send({
-  type: 'cindy-request',
+const doc = await aibert.send({
+  type: 'aibert-request',
   kind: 'embed_text',
   texts: ['第一段内容…', '第二段内容…'],
   inputType: 'document',   // 可选:这批是"被检索的内容"
@@ -334,8 +334,8 @@ const doc = await cindy.send({
 // (上游带版本号的实际型号),那个只用来看"后端是不是换了实现",别回传。
 
 // 2) 检索:把用户的问题算成向量,和存量向量算余弦相似度,取最近的几条
-const q = await cindy.send({
-  type: 'cindy-request',
+const q = await aibert.send({
+  type: 'aibert-request',
   kind: 'embed_text',
   texts: [userQuestion],
   inputType: 'query',      // 可选:这条是"用来检索的提问"
@@ -354,8 +354,8 @@ const q = await cindy.send({
 
 ```js
 // 入库侧:documents 是二维的 —— 每个内层数组 = 一篇文档的 chunk 序列
-const r = await cindy.send({
-  type: 'cindy-request',
+const r = await aibert.send({
+  type: 'aibert-request',
   kind: 'embed_text',
   model: 'voyage/voyage-context-4',   // 只有 voyage-context 系列支持,别的型号会被明拒
   documents: [
@@ -381,54 +381,29 @@ const r = await cindy.send({
 - **只生成,不存储**。主机把向量原样交给你就结束了 —— 存哪儿、怎么建索引、
   什么时候重算,全是你自己的事(面板 kv、你自己的文件)。主机自己的向量库不对
   插件开放;
-- **换模型 = 换向量空间**。不同型号(乃至同型号不同 `dimensions`)算出的向量
-  互不可比,混进同一个索引会让相似度失去意义。所以**务必把回执里的 `model` 与
-  `dim` 跟向量一起存下**,检索前比对;不一致就得把存量重算一遍,而不是接着用。
-  这是它跟出图最不一样的地方:出图换型号无非风格变了,向量换型号会让你的整个
-  索引静默失效;
-- `model` 是**可回放**的那个 id(主机白名单里的别名),存下来原样回传即可。回执
-  里若出现 `upstreamModel`,那是上游带版本号的实际型号,**只作审计**:同一别名的
-  `upstreamModel` 变了 = 后端换了实现,向量空间未必仍可比,建议重算存量;但请求
-  时仍然只传 `model`,传 `upstreamModel` 会被白名单明拒;
-- **一次 ≤32 条**,单条 ≤8192 字符,单批合计 ≤65536 字符。上限是被"向量要穿过
-  管子回到你手里"的体积钉住的(3072 维一条约 60KB JSON),不是上游 API 的限额。
-  更多请自己分批。超长文本请**按语义自己切块**——指望上游截断的话,你拿到的向量
-  代表的是被截掉后半段的文本,而且不报错;
-- `inputType` 是意图声明:`'document'` 给入库内容,`'query'` 给检索提问。
-  各家模型的实际参数互不兼容,主机负责翻译;有的型号(OpenAI 系)根本没有这个
-  概念,此时主机静默不发 —— 所以别把它当"一定生效"的开关。**要用就两侧一致**:
-  存的时候 `'document'`、查的时候 `'query'`,或者两边都不传;一边传一边不传
-  不会报错,只是召回悄悄变差;
-- `dimensions` 该型号不支持时按 `errorCode:'INVALID_PARAMS'` 明拒,不会静默
-  给你另一个长度;
-- `errorCode:'NO_CANDIDATE'` = 当前没有可用的向量型号(用户在设置里停用了、
-  该版本/该区域不提供,或主机侧凭证不可用)。**这是正常失败面**,如实提示,别
-  重试轰炸。账号切换、刚登录凭证还在下发或同步暂时失败时主机回 `'INTERNAL'`
-  而不是它;
-- 失败码是分档的,按它决定下一步,别一律重试:`'INVALID_PARAMS'` = 你的请求
-  本身要改(型号不在白名单、维度不支持、texts/documents 同时传、不支持上下文化
-  的型号收到 documents),原样重试永远失败;`'RATE_LIMITED'` = 退避后可再来;
-  `'TIMEOUT'` = 可再来,但建议同时减小批量;`'NO_CANDIDATE'` 见上;
-  `'INTERNAL'` = 主机侧故障,重试与否你自己判断;
-- 单次请求有 60 秒时间预算(含主机侧重试),到点即中断并返回 `'TIMEOUT'` ——
-  不会让你的 `await` 永久悬着;
-- 同步返回,没有异步单;每插件在途上限与媒体代办共用;详情页会单列一行
-  「可把文字送去算成向量」并写明单次条数上限。
+- **换模型 = 换向量空间**。不同型号或不同 `dimensions` 的向量不可混用，**务必随向量存下 `model` 与 `dim`**，检索前比对，不一致时重算存量。
+- `model` 是可回放的别名，请求时只传 `model`；若回执出现 `upstreamModel` 变化，仅作审计与重算提示，不可回传。
+- **一次 ≤32 条**、单条 ≤8192 字符、单批 ≤65536 字符，超出请自行按语义分块并分批。
+- `inputType` 声明 `'document'`（入库）或 `'query'`（检索），两侧须一致；部分型号会静默忽略。
+- `dimensions` 不支持时返回 `'INVALID_PARAMS'`。
+- `'NO_CANDIDATE'` 表示当前无可用向量型号，应如实提示、不要重试；账号切换或凭证同步中会返回 `'INTERNAL'`。
+- 失败码按档处理：`'INVALID_PARAMS'` 须改参数；`'RATE_LIMITED'` 退避重试；`'TIMEOUT'` 减小批量后重试；`'INTERNAL'` 视情况决定。
+- 单次请求 60 秒超时；同步返回、与媒体代办共用在途上限。
 
 页面用 SDK onprogress 接收工具进度；文件选择、上传、下载会自动报告自身进度。
 进度值保持递增，成功、失败、取消都应结束等待。完整写法见[§4.23](plugin-interactive-pages.md)。
 
 ### 决策与重排模型
 
-在 `cindy.models` 声明 `decisions` 或 `rerank`，并在安装或更新时确认相应权限后，可通过 `cindy.send` 同步调用。
+在 `aibert.models` 声明 `decisions` 或 `rerank`，并在安装或更新时确认相应权限后，可通过 `aibert.send` 同步调用。
 旧版本中作为未知字段保存的声明不会随宿主升级自动获得权限，插件原有能力照常可用。
 这些接口使用主人的 AIbert AI 模型额度，不经过媒体生成 Guide，也不创建媒体任务。
 请用 `minHostVersion` 声明完成验收的最低客户端版本，并处理旧客户端不支持的响应。
 
 ```js
-const models = await cindy.send({ type: 'cindy-request', kind: 'list_models', api: 'rerank' });
-const ranked = await cindy.send({
-  type: 'cindy-request', kind: 'rerank', model: models.models[0].model,
+const models = await aibert.send({ type: 'aibert-request', kind: 'list_models', api: 'rerank' });
+const ranked = await aibert.send({
+  type: 'aibert-request', kind: 'rerank', model: models.models[0].model,
   providerId: models.models[0].providerId, query: '用户的问题',
   documents: ['候选内容一', '候选内容二'], top_n: 1,
 });

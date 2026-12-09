@@ -134,7 +134,7 @@ describe('buddy repository initialization (#10216)', () => {
     await gitExec(['commit', '-m', 'v1'], workspace);
     await expect(ensureTeammateProjectIgnored({ botId: 'old_ignore', workspace })).resolves.toBe('ready');
     const ignored = (file: string) => gitExec(['check-ignore', '-q', file], workspace).then(() => true, () => false);
-    for (const file of ['.env.local', '.agents/skills/a/.env', '.agents/skills/a/token.json', '.agents/skills/a/.venv/bin/python', 'venv/lib/x.py', '.cindy-worktrees/t/a.txt', 'key.pem']) {
+    for (const file of ['.env.local', '.agents/skills/a/.env', '.agents/skills/a/token.json', '.agents/skills/a/.venv/bin/python', 'venv/lib/x.py', '.aibert-worktrees/t/a.txt', 'key.pem']) {
       expect(await ignored(file), file).toBe(true);
     }
     for (const file of ['.env.example', 'notes.md', 'keep.log']) expect(await ignored(file), file).toBe(false);
@@ -277,7 +277,7 @@ describe('buddy repository initialization (#10216)', () => {
     ['exceptions above .env.*', '!.env.example\n.env.*\n'],
     ['CRLF and a negated .env', 'node_modules/\r\n!.env\r\n'],
     ['no final newline', 'node_modules/'],
-    ['negated folders', '!.venv/\n!venv/\n!.cindy-worktrees/\n!.aibert/memory/MEMORY.md\n'],
+    ['negated folders', '!.venv/\n!venv/\n!.aibert-worktrees/\n!.aibert/memory/MEMORY.md\n'],
     ['the default list followed by negations', `${BOT_PROJECT_GITIGNORE}!token.json\n!*.pem\n`],
   ])('completes an old .gitignore with %s so Git ignores what the lists name', async (_name, rules) => {
     const workspace = teammateWorkspaceDir(root, `adversarial_${rules.length}_${_name.replace(/\W+/g, '_')}`);
@@ -288,7 +288,7 @@ describe('buddy repository initialization (#10216)', () => {
     expect((await fs.readFile(path.join(workspace, '.gitignore'), 'utf8')).startsWith(rules)).toBe(true);
     const ignored = (file: string) => gitExec(['check-ignore', '-q', file], workspace).then(() => true, () => false);
     for (const file of ['token.json', '.env', '.env.local', 'credentials.json', 'key.pem', '.venv/bin/python', 'venv/lib/x.py',
-      '.cindy-worktrees/t/a.txt', '.agents/skills/a/token.json', '.aibert/memory/fts.db']) {
+      '.aibert-worktrees/t/a.txt', '.agents/skills/a/token.json', '.aibert/memory/fts.db']) {
       expect(await ignored(file), file).toBe(true);
     }
     for (const file of ['.env.example', '.aibert/memory/MEMORY.md', '.aibert/memory/project_launch.md', '.aibert/memory/.aibert-memory-migration-v1.json', 'notes.md']) {

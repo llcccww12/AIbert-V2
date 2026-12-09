@@ -324,7 +324,7 @@ int main(int argc, const char *argv[]) {
     // Wake its pixels without changing the lock/authentication state. Main holds
     // prevent-display-sleep only for the authenticated viewer lease.
     IOPMAssertionID activity = kIOPMNullAssertionID;
-    IOPMAssertionDeclareUserActivity(CFSTR("Cindy remote desktop viewer"), kIOPMUserActiveLocal, &activity);
+    IOPMAssertionDeclareUserActivity(CFSTR("AIbert remote desktop viewer"), kIOPMUserActiveLocal, &activity);
     CreateStream create = (CreateStream)dlsym(RTLD_DEFAULT, "CGDisplayStreamCreateWithDispatchQueue");
     StartStream start = (StartStream)dlsym(RTLD_DEFAULT, "CGDisplayStreamStart");
     const CFStringRef *intervalKey = dlsym(RTLD_DEFAULT, "kCGDisplayStreamMinimumFrameTime");

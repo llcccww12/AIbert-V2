@@ -201,7 +201,7 @@ it('paints the iframe backdrop from the nearest card background without recomput
       await Promise.resolve();
     });
     expect(frame.style.backgroundColor).toBe('rgb(245, 245, 245)');
-    expect(post).toHaveBeenCalledWith({ type: 'cindy:sandbox-color-scheme', scheme: 'light' }, 'cindy-mcp-app://view-1');
+    expect(post).toHaveBeenCalledWith({ type: 'cindy:sandbox-color-scheme', scheme: 'light' }, 'aibert-mcp-app://view-1');
     expect(container.querySelector('iframe')).toBe(frame);
     expect(setSrc).not.toHaveBeenCalled();
 
@@ -528,7 +528,7 @@ it.each([undefined, 'document-load'] as const)('uses the bound Session readiness
     const frame = container.querySelector('iframe')!;
     expect(frame).toBeTruthy();
     const send = (method: string) => window.dispatchEvent(new MessageEvent('message', {
-      source: frame.contentWindow, origin: 'cindy-mcp-app://session-view', data: { jsonrpc: '2.0', method },
+      source: frame.contentWindow, origin: 'aibert-mcp-app://session-view', data: { jsonrpc: '2.0', method },
     }));
     await act(async () => {
       frame.dispatchEvent(new Event('load'));
@@ -823,7 +823,7 @@ it.each(['unchanged', 'short', 'silent', 'unmount', 'hung'])('waits for a slow i
     await act(async () => [...state.intersections.values()][0]([{ isIntersecting: true }]));
     const page = state.controllers[0], frame = container.querySelector('iframe')!, mount = frame.parentElement!;
     const size = (height: number) => page.message({ method: 'ui/notifications/size-changed', params: { height } });
-    const activity = (active: boolean, origin = 'cindy-mcp-app://view-1') => window.dispatchEvent(new MessageEvent('message', {
+    const activity = (active: boolean, origin = 'aibert-mcp-app://view-1') => window.dispatchEvent(new MessageEvent('message', {
       source: frame.contentWindow, origin,
       data: { jsonrpc: '2.0', method: 'ui/notifications/sandbox-initial-tool-active', params: { active } },
     }));
@@ -833,7 +833,7 @@ it.each(['unchanged', 'short', 'silent', 'unmount', 'hung'])('waits for a slow i
       size(2);
       page.message({ method: 'ui/notifications/sandbox-result-delivered' });
       activity(true);
-      activity(false, 'cindy-mcp-app://view-1-view');
+      activity(false, 'aibert-mcp-app://view-1-view');
     });
     await act(() => vi.advanceTimersByTimeAsync(2_100));
     if (outcome === 'short') await act(async () => size(55));

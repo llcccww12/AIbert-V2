@@ -465,7 +465,7 @@ export interface MakerSendTransactionDeps {
    */
   isMobileClientInvoke?(): boolean;
   /**
-   * 个人版制作任务(sessions.source='cindy-make')判定,由 host 按持久化来源现读。
+   * 个人版制作任务(sessions.source='aibert-make')判定,由 host 按持久化来源现读。
    * 命中时每轮把任务说明追加到 wire 用户消息(不落库、不显示),见 personal-build/taskNote.ts。
    */
   isAIbertMakeSession?(sessionId: string): Promise<boolean>;

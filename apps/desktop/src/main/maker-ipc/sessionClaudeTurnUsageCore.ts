@@ -48,7 +48,7 @@ import {
   usdMoney,
   type RegionalMoney,
 } from '../../shared/regionalMoney.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import {
   recordProviderAccountActivity,
   triggerClaudeSubscriptionUsageRefresh,
@@ -322,7 +322,7 @@ export function recordSessionClaudeTurnUsage(
           {
             providerId: sessionProviderForBilling,
             billingRoute,
-            region: CURRENT_CINDY_REGION,
+            region: CURRENT_AIBERT_REGION,
             accessKind: turnContext.accessKind,
             ...(selectedModel !== 'unknown' ? { selectedModel } : {}),
             ...(isSelectedOpaque ? { opaqueModelId: true } : {}),

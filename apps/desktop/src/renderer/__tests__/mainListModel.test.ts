@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const feature = vi.hoisted(() => ({ enabled: true }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
-  get CINDY_MAKE_ENABLED() { return feature.enabled; },
+  get AIBERT_MAKE_ENABLED() { return feature.enabled; },
 }));
 beforeEach(() => { feature.enabled = true; });
 
@@ -80,8 +80,8 @@ function labels(entries: MainListEntry[]): string[] {
         ? 'dlg-group'
         : entry.kind === 'automation-group'
           ? `auto:${entry.group.title}`
-          : entry.kind === 'cindy-make-group'
-            ? 'cindy-make-group'
+          : entry.kind === 'aibert-make-group'
+            ? 'aibert-make-group'
             : entry.kind === 'automations-group'
               ? `automations:${entry.sessions.map((session) => session.title).join(',')}`
               : entry.kind === 'plugin-group'
@@ -99,7 +99,7 @@ describe('Cindy Make sidebar group', () => {
   it('preserves empty saved projects and ordinary tasks in mixed projects while disabled', () => {
     feature.enabled = false;
     const updatedAt = '2026-10-12T00:00:00Z';
-    const hidden = session({ id: 'make', source: 'cindy-make', updatedAt });
+    const hidden = session({ id: 'make', source: 'aibert-make', updatedAt });
     const ordinary = session({ id: 'ordinary', source: 'desktop', updatedAt });
     const saved = project('saved', []);
     const mixed = project('mixed', [hidden, ordinary]);
@@ -114,8 +114,8 @@ describe('Cindy Make sidebar group', () => {
   it.each(['project', 'flat'] as const)('hides all Make sources and their projects in %s mode when disabled', (groupBy) => {
     feature.enabled = false;
     const updatedAt = '2026-10-12T00:00:00Z';
-    const make = session({ id: 'make', source: 'cindy-make', updatedAt });
-    const merge = session({ id: 'merge', source: 'cindy-make-merge', updatedAt });
+    const make = session({ id: 'make', source: 'aibert-make', updatedAt });
+    const merge = session({ id: 'merge', source: 'aibert-make-merge', updatedAt });
     const ordinary = session({ id: 'ordinary', title: 'Ordinary', source: 'desktop', updatedAt });
     const entries = buildMainListEntries({
       projects: [project('make', [make])], dialogues: [ordinary], unclassified: [merge],
@@ -125,19 +125,19 @@ describe('Cindy Make sidebar group', () => {
     expect(getMainListEntrySessions(entries[0])).toEqual([ordinary]);
   });
   it('groups a distinct upstream-merge source alongside personal-feature tasks', () => {
-    const merge = session({ source: 'cindy-make-merge', workingDir: '/managed/merge-worktrees/abcd', workspaceKind: 'project', updatedAt: '2026-09-17T00:00:00Z' });
-    const normal = session({ source: 'cindy-make', workingDir: '/managed/worktrees/efgh', workspaceKind: 'project', updatedAt: '2026-09-17T00:00:00Z' });
+    const merge = session({ source: 'aibert-make-merge', workingDir: '/managed/merge-worktrees/abcd', workspaceKind: 'project', updatedAt: '2026-09-17T00:00:00Z' });
+    const normal = session({ source: 'aibert-make', workingDir: '/managed/worktrees/efgh', workspaceKind: 'project', updatedAt: '2026-09-17T00:00:00Z' });
     const result = partitionCindyMakeSessions({ projects: [], dialogues: [], unclassified: [merge, normal] });
     expect(result.aibertMake).toEqual([merge, normal]);
     expect(result.unclassified).toEqual([]);
-    expect(merge.source).toBe('cindy-make-merge');
+    expect(merge.source).toBe('aibert-make-merge');
   });
   const make = (id: string, updatedAt: string, extra: Partial<Session> = {}) =>
     session({
       id,
       updatedAt,
       title: id,
-      source: 'cindy-make',
+      source: 'aibert-make',
       workspaceKind: 'project',
       workingDir: '/managed/worktrees/' + id,
       ...extra,
@@ -159,7 +159,7 @@ describe('Cindy Make sidebar group', () => {
         sortBy: 'recency',
         manualProjectOrder: [],
       });
-      expect(labels(entries)).toEqual(['cindy-make-group', 's:Cindy Make']);
+      expect(labels(entries)).toEqual(['aibert-make-group', 's:Cindy Make']);
       expect(getMainListEntrySessions(entries[0]).map((value) => value.id)).toEqual([
         'waiting',
         'second',
@@ -207,7 +207,7 @@ describe('Cindy Make sidebar group', () => {
         waitingSessionIds: new Set([waiting.id]),
       },
     });
-    expect(entries[0].kind).toBe('cindy-make-group');
+    expect(entries[0].kind).toBe('aibert-make-group');
     expect(getMainListEntrySessions(entries[0])).toEqual([waiting, newer]);
   });
 
@@ -238,12 +238,12 @@ describe('Cindy Make sidebar group', () => {
             groupDialogue: false,
             ...options,
           });
-          expect(entries[0].kind).toBe('cindy-make-group');
+          expect(entries[0].kind).toBe('aibert-make-group');
           expect(getMainListEntrySessions(entries[0])).toHaveLength(2);
           const sections = splitEntriesByDevice(entries, ['remote-device'], options);
           expect(sections.map((section) => section.entries[0].kind)).toEqual([
-            'cindy-make-group',
-            'cindy-make-group',
+            'aibert-make-group',
+            'aibert-make-group',
           ]);
           expect(getMainListEntrySessions(sections[0].entries[0])).toEqual([local]);
           expect(getMainListEntrySessions(sections[1].entries[0])).toEqual([remote]);
@@ -256,13 +256,13 @@ describe('Cindy Make sidebar group', () => {
     const local = make('local', '2026-09-17T01:00:00Z');
     const remote = make('remote', '2026-09-17T02:00:00Z', { deviceLinkDeviceId: 'remote-device' });
     const sections = splitEntriesByDevice(
-      [{ kind: 'cindy-make-group', sessions: [remote, local] }],
+      [{ kind: 'aibert-make-group', sessions: [remote, local] }],
       ['remote-device'],
     );
     expect(sections.map((section) => section.deviceId)).toEqual([null, 'remote-device']);
     expect(sections.map((section) => section.entries[0].kind)).toEqual([
-      'cindy-make-group',
-      'cindy-make-group',
+      'aibert-make-group',
+      'aibert-make-group',
     ]);
     expect(getMainListEntrySessions(sections[0].entries[0])).toEqual([local]);
     expect(getMainListEntrySessions(sections[1].entries[0])).toEqual([remote]);

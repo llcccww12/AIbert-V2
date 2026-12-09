@@ -741,7 +741,7 @@ export class WecomIM extends BaseIM implements TextChannelIM {
           return unsupportedPayload("file:stale", "文件下载已取消");
         }
         // 去处只由共用判据决定: 以文件消息发来的图片/音视频同样只进媒体总仓, 总仓
-        // 不可用或拒收格式时标不支持, 不回落文件暂存(媒体统一由 cindy-media 记账与回收)。
+        // 不可用或拒收格式时标不支持, 不回落文件暂存(媒体统一由 aibert-media 记账与回收)。
         const originalName = safeWecomFilename(downloaded.filename);
         const classified = classifyInboundAttachment(mimeTypeForFilename(originalName), originalName);
         if (classified.kind !== "file") {
@@ -994,7 +994,7 @@ export class WecomIM extends BaseIM implements TextChannelIM {
         },
       };
     }
-    // 图片只进 cindy-media 总仓; host 未提供时不下载, 不写 legacy 目录。
+    // 图片只进 aibert-media 总仓; host 未提供时不下载, 不写 legacy 目录。
     if (!this.host.media) return null;
     try {
       const downloaded = await client.downloadFile(image.url, image.aeskey);

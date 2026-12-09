@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const runtime = vi.hoisted(() => ({
-  canUseCindyGateway: true,
+  canUseAIbertGateway: true,
   gatewayBaseUrl: 'https://gateway.example',
   appCapabilityReads: 0,
   endpointReads: 0,
@@ -14,7 +14,7 @@ const runtime = vi.hoisted(() => ({
 vi.mock('../../appCapabilities.js', () => ({
   getAppCapabilities: () => {
     runtime.appCapabilityReads += 1;
-    return { canUseCindyGateway: runtime.canUseCindyGateway };
+    return { canUseAIbertGateway: runtime.canUseAIbertGateway };
   },
 }));
 
@@ -29,31 +29,31 @@ import { isXdGatewayProviderReady } from '../aibertGatewayReadiness';
 
 const XD_CASES: Array<{
   name: string;
-  canUseCindyGateway: boolean;
+  canUseAIbertGateway: boolean;
   gatewayBaseUrl: string;
   expected: boolean;
 }> = [
   {
     name: '已登录且 endpoint 已下发 → 就绪',
-    canUseCindyGateway: true,
+    canUseAIbertGateway: true,
     gatewayBaseUrl: 'https://gateway.example',
     expected: true,
   },
   {
     name: '已登录但 endpoint 尚未下发 → 未就绪',
-    canUseCindyGateway: true,
+    canUseAIbertGateway: true,
     gatewayBaseUrl: '',
     expected: false,
   },
   {
     name: '已登录但 endpoint 仅含空白 → 未就绪',
-    canUseCindyGateway: true,
+    canUseAIbertGateway: true,
     gatewayBaseUrl: '  \n\t  ',
     expected: false,
   },
   {
     name: '未登录但 endpoint 残留 → 未就绪',
-    canUseCindyGateway: false,
+    canUseAIbertGateway: false,
     gatewayBaseUrl: 'https://gateway.example',
     expected: false,
   },
@@ -61,21 +61,21 @@ const XD_CASES: Array<{
 
 describe('isXdGatewayProviderReady', () => {
   beforeEach(() => {
-    runtime.canUseCindyGateway = true;
+    runtime.canUseAIbertGateway = true;
     runtime.gatewayBaseUrl = 'https://gateway.example';
     runtime.appCapabilityReads = 0;
     runtime.endpointReads = 0;
   });
 
-  it.each(XD_CASES)('$name', ({ canUseCindyGateway, gatewayBaseUrl, expected }) => {
-    runtime.canUseCindyGateway = canUseCindyGateway;
+  it.each(XD_CASES)('$name', ({ canUseAIbertGateway, gatewayBaseUrl, expected }) => {
+    runtime.canUseAIbertGateway = canUseAIbertGateway;
     runtime.gatewayBaseUrl = gatewayBaseUrl;
 
     expect(isXdGatewayProviderReady('xd')).toBe(expected);
   });
 
   it('非 XD 供应商不依赖 XD 网关状态', () => {
-    runtime.canUseCindyGateway = false;
+    runtime.canUseAIbertGateway = false;
     runtime.gatewayBaseUrl = '';
 
     expect(isXdGatewayProviderReady('other')).toBe(true);

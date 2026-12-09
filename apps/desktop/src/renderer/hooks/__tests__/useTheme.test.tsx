@@ -361,7 +361,7 @@ describe('useTheme 跨窗口主题同步(D2-3)', () => {
   });
 
   it('同一主题家族再次应用时仍通知主题订阅者', () => {
-    document.documentElement.dataset.theme = 'cindy-light';
+    document.documentElement.dataset.theme = 'aibert-light';
     document.documentElement.classList.remove('dark');
     const { result } = renderHook(() => useTheme(), { wrapper });
     const applySpy = themeService.applyTheme as unknown as ReturnType<typeof vi.fn>;

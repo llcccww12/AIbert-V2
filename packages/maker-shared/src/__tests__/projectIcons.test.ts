@@ -27,7 +27,7 @@ it.each([
   "symbol:Rocket:indigo",
   "symbol:Rocket:white",
   "symbol:Code:default",
-  `cindy-media://blobs/${"a".repeat(64)}.png`,
+  `aibert-media://blobs/${"a".repeat(64)}.png`,
 ])("accepts supported icon %s", (icon) => {
   expect(validProjectIcon(icon)).toBe(true);
 });

@@ -103,10 +103,10 @@ import { captureMakeHistoryCompletion } from '../personal-build/historyCapture.j
 import { broadcastMakeRemoteChanged } from '../personal-build/remoteBroadcast.js';
 import { captureDataOwnerBroadcastScope, isDataOwnerBroadcastScopeCurrent } from '../device-link/broadcast-tap.js';
 import {
-  collectCindyMakeChanges,
+  collectAIbertMakeChanges,
   createCindyMakeCompletionTracker,
 } from '../personal-build/completion.js';
-import { isCindyMakeWorktreePath } from '../personal-build/taskWorkspace.js';
+import { isAIbertMakeWorktreePath } from '../personal-build/taskWorkspace.js';
 import { runSourceGit } from '../personal-build/sourceGit.js';
 import { createMakeToolchainEnvironment } from '../personal-build/toolchainEnvironment.js';
 import { getMessagesForHistory } from '../localDb/chatHistoryReader.js';
@@ -1409,7 +1409,7 @@ export function getMaker(): Maker {
       getAcceptedInputProvenance: sessionId => getSessionInputProvenance(sessionId).input,
       captureReportSettlement: captureRemoteWorkerReportSettlement,
     });
-    // Cindy Make 个人版任务专属工具:只有 sessions.source='cindy-make' 的任务在
+    // Cindy Make 个人版任务专属工具:只有 sessions.source='aibert-make' 的任务在
     // bootstrapSession 时拿到 vendorOptions 标记;Claude 据标记决定注册,Pi 按会话
     // 剔出 server 列表,Codex 按线程下发 enabled=false,工具调用再按标记 fail-closed。
     // 完成卡片在本轮 turn 结束后才落库,保证它排在模型最后一段回复之后。
@@ -1419,12 +1419,12 @@ export function getMaker(): Maker {
         const userData = app.getPath('userData');
         const meta = await _maker?.getSessionMeta(sessionId);
         // Finalize only the managed task branch; official/personal integration is a separate action.
-        if (!meta?.workDir || !isCindyMakeWorktreePath(userData, meta.workDir)) {
+        if (!meta?.workDir || !isAIbertMakeWorktreePath(userData, meta.workDir)) {
           throw new Error('session working directory is not an AIbert Make worktree');
         }
         const env = await createMakeToolchainEnvironment(userData);
         return cindyMakeManager.withProject(makeSourceRoot(userData), () =>
-          collectCindyMakeChanges(
+          collectAIbertMakeChanges(
             (args, cwd, indexFile) =>
               runSourceGit(
                 { ...env.processEnvironment(), ...(indexFile ? { GIT_INDEX_FILE: indexFile } : {}) },

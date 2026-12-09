@@ -28,7 +28,7 @@ describe("declarative card forms", () => {
   // Both clients use this preview document. Rendering untrusted mail must not
   // contact a sender's tracking endpoint, nor rewrite the outgoing source.
   it('blocks remote images and CSS fetches while retaining managed inline images', () => {
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const source = '<p>Hello</p><img src="https://tracker.example.test/open" srcset="https://tracker.example.test/retina 2x"><img src="cid:photo"><img src="data:image/png;base64,YQ=="><div style="background:url(https://tracker.example.test/bg)">Footer</div>';
     const nodes = elements(parse(mailInlineDocument(source, [{ cid: 'photo', url }])));
     const images = nodes.filter(n => n.tagName === 'img');
@@ -36,7 +36,7 @@ describe("declarative card forms", () => {
     expect(images.some(n => n.attrs.some(a => a.name === 'srcset'))).toBe(false);
     expect(nodes.find(n => n.tagName === 'div')?.attrs.find(a => a.name === 'style')?.value).toBe('background:none');
     const csp = nodes.find(n => n.tagName === 'meta' && n.attrs.some(a => a.name === 'http-equiv' && a.value === 'Content-Security-Policy'))!;
-    expect(csp.attrs.find(a => a.name === 'content')?.value.split(';').map(s => s.trim())).toContain('img-src data: cindy-media:');
+    expect(csp.attrs.find(a => a.name === 'content')?.value.split(';').map(s => s.trim())).toContain('img-src data: aibert-media:');
     expect(applyMailInlineEdits(source, {})!.html).toBe(source);
   });
   // Unit: opt-in adds only validated image requests; it must not enable scripts,
@@ -53,7 +53,7 @@ describe("declarative card forms", () => {
     ]);
     expect(images.slice(0, 3).every(n => n.attrs.some(a => a.name === 'referrerpolicy' && a.value === 'no-referrer'))).toBe(true);
     const csp = nodes.find(n => n.tagName === 'meta' && n.attrs.some(a => a.name === 'http-equiv'))!.attrs.find(a => a.name === 'content')!.value;
-    expect(csp).toContain('img-src data: cindy-media: https: http:');
+    expect(csp).toContain('img-src data: aibert-media: https: http:');
     expect(csp).toContain("script-src 'none'");
     expect(csp).toContain("default-src 'none'");
     expect(mailInlineDocument(source, [], true)).not.toMatch(/evil|file:|@import|url\(|unsafe-url|password/);
@@ -121,7 +121,7 @@ describe("declarative card forms", () => {
     expect(next.bodyHtml).toContain('<img src="cid:photo" alt="photo.png"');
   });
   it('inserts existing image bytes with an unused CID and keeps preview addresses out of the authored HTML', () => {
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const values = { bodyHtml: '<html><head><style>img{width:200px}</style></head><body><p>Hi</p></body></html>', attachmentItems: JSON.stringify([
       { key: 'first', filename: 'first.png', mimeType: 'image/png', contentId: 'image-1@cindy.local' },
       { key: 'next', filename: '<next>.png', mimeType: 'image/png', previewUrl: url },
@@ -130,7 +130,7 @@ describe("declarative card forms", () => {
     const next = insertMailImage(values, 'attachmentItems', 'next');
     expect(next.bodyHtml).toContain('src="cid:image-2@cindy.local" alt="&lt;next&gt;.png"');
     expect(next.bodyHtml).toContain('<style>img{width:200px}</style>');
-    expect(next.bodyHtml).not.toContain('cindy-media:');
+    expect(next.bodyHtml).not.toContain('aibert-media:');
     expect(mailPreviewImages(next)).toEqual([{ cid: 'image-2@cindy.local', url }]);
     expect(visibleMailAttachments(next).map(f => f.key)).toEqual(['first', 'pdf']);
     expect(insertMailImage(next, 'attachmentItems', 'next')).toBe(next);

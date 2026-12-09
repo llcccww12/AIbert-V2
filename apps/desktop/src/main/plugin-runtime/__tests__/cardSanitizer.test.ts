@@ -1,6 +1,6 @@
 /**
  * cardSanitizer.test.ts — 意识聊天卡片 HTML 净化器单测(纯函数,无 Electron)。
- * 覆盖:脚本/事件属性/危险 URL 剥除、cindy-media 图片放行、CSS url/@import
+ * 覆盖:脚本/事件属性/危险 URL 剥除、aibert-media 图片放行、CSS url/@import
  * 过滤、未知标签拆壳、raw-text 标签连内容丢弃、文本转义、体积上限、畸形
  * 输入不抛异常且输出平衡闭合。
  */
@@ -12,7 +12,7 @@ import { GHOST_CARD_HTML_MAX_BYTES, ghostCardDeclaresModelSelect } from '../../.
 import { readGhostCardForm, readGhostCardSupersededBy } from '@aibert/maker-shared/ghost-card-form';
 
 const HASH = 'a'.repeat(64);
-const GOOD_IMG = `cindy-media://blobs/${HASH}.png`;
+const GOOD_IMG = `aibert-media://blobs/${HASH}.png`;
 
 function ok(html: string): string {
   const r = sanitizeGhostCardHtml(html);
@@ -52,7 +52,7 @@ describe('sanitizeGhostCardHtml', () => {
     expect(out).toContain('style="color:red"');
   });
 
-  it('img:cindy-media 地址放行,其它地址整元素丢弃', () => {
+  it('img:aibert-media 地址放行,其它地址整元素丢弃', () => {
     expect(ok(`<img src="${GOOD_IMG}" alt="猫">`)).toBe(
       `<img src="${GOOD_IMG}" alt="猫"/>`,
     );
@@ -68,7 +68,7 @@ describe('sanitizeGhostCardHtml', () => {
     expect(out).not.toContain('height');
   });
 
-  it('style 属性:外链 url 替换为 none,cindy-media url 放行', () => {
+  it('style 属性:外链 url 替换为 none,aibert-media url 放行', () => {
     const out = ok(
       `<div style="background:url(https://evil.com/x.png);color:blue">x</div>` +
         `<div style="background:url('${GOOD_IMG}')">y</div>`,
@@ -138,7 +138,7 @@ describe('sanitizeGhostCardHtml', () => {
   });
 });
 
-describe('内置意识 cindy-art 的卡片排版守卫(净化器与 builtin 供片不漂移)', () => {
+describe('内置意识 aibert-art 的卡片排版守卫(净化器与 builtin 供片不漂移)', () => {
   it('过程卡与终版卡的标签/样式全量存活', () => {
     const progress =
       '<div style="height:290px;box-sizing:border-box;padding-top:8px;font-family:system-ui;' +
@@ -363,12 +363,12 @@ describe('sanitizeGhostCardHtml · 交互卡按钮(v2,data-ghost-action)', () =>
   });
 
   it('img 的 data-ghost-model:合法 GLB 总仓地址保留,非法值只丢属性', () => {
-    const img = `cindy-media://blobs/${'a'.repeat(64)}.png`;
-    const glb = `cindy-media://blobs/${'b'.repeat(64)}.glb`;
+    const img = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+    const glb = `aibert-media://blobs/${'b'.repeat(64)}.glb`;
     const out = ok(`<img src="${img}" data-ghost-model="${glb}">`);
     expect(out).toContain(`data-ghost-model="${glb}"`);
     // 非法:外链 / 非 glb 后缀 / 指纹不合形 —— 属性丢,img 本体保留。
-    for (const bad of ['https://evil.com/x.glb', `cindy-media://blobs/${'c'.repeat(64)}.png`, 'cindy-media://blobs/short.glb']) {
+    for (const bad of ['https://evil.com/x.glb', `aibert-media://blobs/${'c'.repeat(64)}.png`, 'aibert-media://blobs/short.glb']) {
       const o = ok(`<img src="${img}" data-ghost-model="${bad}">`);
       expect(o, bad).not.toContain('data-ghost-model');
       expect(o, bad).toContain(`src="${img}"`);
@@ -519,7 +519,7 @@ describe('sanitizeGhostCardHtml · 位置与宽度声明(data-ghost-placement / 
 });
 
 describe('sanitizeGhostCardHtml · 卡内音频播放器插槽(data-ghost-audio)', () => {
-  const mp3 = `cindy-media://blobs/${'d'.repeat(64)}.mp3`;
+  const mp3 = `aibert-media://blobs/${'d'.repeat(64)}.mp3`;
 
   it('div 上的合法总仓音频地址保留;duration 数值合形随行', () => {
     const out = ok(`<div data-ghost-audio="${mp3}" data-ghost-audio-duration="176.5">占位</div>`);
@@ -530,8 +530,8 @@ describe('sanitizeGhostCardHtml · 卡内音频播放器插槽(data-ghost-audio)
   it('非法地址只丢属性(div 与子树保留);非 div 元素不放行', () => {
     for (const bad of [
       'https://evil.com/x.mp3',
-      `cindy-media://blobs/${'e'.repeat(64)}.glb`,
-      'cindy-media://blobs/short.mp3',
+      `aibert-media://blobs/${'e'.repeat(64)}.glb`,
+      'aibert-media://blobs/short.mp3',
       `xdt-audio://local/?path=x`,
     ]) {
       const o = ok(`<div data-ghost-audio="${bad}">文字</div>`);
@@ -583,7 +583,7 @@ describe('sanitizeGhostCardHtml · 卡内外链声明(v3,data-ghost-link)', () =
       'data:text/html,x',
       'ftp://a.com/f',
       'file:///etc/passwd',
-      `cindy-media://blobs/${HASH}.png`,
+      `aibert-media://blobs/${HASH}.png`,
       'https//missing-colon.com',
       '//protocol-relative.com',
     ]) {
@@ -611,7 +611,7 @@ describe('sanitizeGhostCardHtml · 卡内外链声明(v3,data-ghost-link)', () =
   });
 
   it('音频插槽上的 data-ghost-link 被忽略(插槽由宿主整体接管)', () => {
-    const mp3 = `cindy-media://blobs/${'c'.repeat(64)}.mp3`;
+    const mp3 = `aibert-media://blobs/${'c'.repeat(64)}.mp3`;
     const out = ok(`<div data-ghost-audio="${mp3}" data-ghost-link="https://a.com/">x</div>`);
     expect(out).toContain('data-ghost-audio=');
     expect(out).not.toContain('data-ghost-link');

@@ -596,7 +596,7 @@ async function visualMockInvoke<T = unknown>(
         if (isProjectImageDraft(changes.icon)) {
           visualProjectImages.set(request.projectKey, changes.icon);
           // Valid content address; bytes live only in this mock instance.
-          visualProjectIcons.set(request.projectKey, `cindy-media://blobs/${(++visualProjectImageRevision).toString(16).padStart(64, '0')}.png`);
+          visualProjectIcons.set(request.projectKey, `aibert-media://blobs/${(++visualProjectImageRevision).toString(16).padStart(64, '0')}.png`);
         } else if (changes.icon === null || validProjectIcon(changes.icon)) {
           if (changes.icon) visualProjectIcons.set(request.projectKey, changes.icon); else visualProjectIcons.delete(request.projectKey);
           visualProjectImages.delete(request.projectKey);

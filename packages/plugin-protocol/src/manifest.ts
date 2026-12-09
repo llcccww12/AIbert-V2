@@ -15,7 +15,7 @@ export { GHOST_LOCALES, type GhostLocale } from './locales.js';
 export const GHOST_MANIFEST_FILE = 'ghost.json';
 
 /** 意识文件扩展名。 */
-export const CINDY_FILE_EXT = '.cindy';
+export const AIBERT_FILE_EXT = '.aibert';
 
 /** 新建 ghost.json 使用的格式版本；与 Plugin HTTP API envelope 版本独立演进。 */
 export const GHOST_MANIFEST_SCHEMA_VERSION = 3 as const;
@@ -107,7 +107,7 @@ export const LEGACY_GHOST_SLOTS = [
   'panel',
   'main-view',
   'task-view',
-  'cindy',
+  'aibert',
   'agent',
   'node',
   'network',
@@ -213,7 +213,7 @@ export interface GhostTaskViewDecl {
   /**
    * 任务在本账号的另一台电脑上时也显示这个任务页（只接受字面量 true，且需同时声明
    * `liveScreen`）。页面此时多一个查询参数 `device`（那台电脑的设备 ID），逻辑页经
-   * `cindy.liveScreenView()` 查看并操作那台电脑上同一插件的设备画面。
+   * `aibert.liveScreenView()` 查看并操作那台电脑上同一插件的设备画面。
    */
   remote?: true;
 }
@@ -308,7 +308,7 @@ export function isGhostNodeMcpReservedMethod(method: string): boolean {
  *
  * 值由 settingsHtml 经 `/secrets` 一次性写入 safeStorage；浏览器沙箱
  * main.js 不能直接从保险库读取明文。宿主仅在 method 与 entry 同时命中
- * 本声明时，把值放进发往 Worker 的保留字段 `cindy.secrets[key]`；
+ * 本声明时，把值放进发往 Worker 的保留字段 `aibert.secrets[key]`；
  * Worker 获得明文后仍可能主动回传或泄露。未声明 entry 时只允许主入口。
  */
 export interface GhostNodeSecretBinding {
@@ -1023,7 +1023,7 @@ export interface GhostManifest {
   /**
    * 图标图片(包内相对路径,装入后位于安装目录)。仅允许白名单扩展名
    * (见 ghostIconMimeType);由 main 读盘转 data URL 随清单下发,
-   * renderer 直接 <img> 渲染——cindy-ghost:// 协议只挂沙箱分区,主窗口不走它。
+   * renderer 直接 <img> 渲染——aibert-ghost:// 协议只挂沙箱分区,主窗口不走它。
    */
   icon?: string;
   /**
@@ -1076,7 +1076,7 @@ export interface GhostManifest {
   /**
    * Cindy 代办能力。v2 的旧字段名 model 在兼容校验层收入本字段。
    */
-  cindy?: GhostAIbertNeeds;
+  aibert?: GhostAIbertNeeds;
   /**
    * 订阅能力与事件范围。
    * hooks 非空时 launch 必须为 'resident'(校验强制)。
@@ -1316,7 +1316,7 @@ const GHOST_MANIFEST_KNOWN_TOP_LEVEL_FIELDS = new Set([
   'version',
   'releaseNotes',
   'minHostVersion',
-  'minCindyVersion',
+  'minAIbertVersion',
   'author',
   'locales',
   'description',
@@ -1338,7 +1338,7 @@ const GHOST_MANIFEST_KNOWN_TOP_LEVEL_FIELDS = new Set([
   'mail',
   'mailReader',
   'tools',
-  'cindy',
+  'aibert',
   'model',
   'subscribe',
   'network',
@@ -1388,7 +1388,7 @@ const V3_DECLARATION_TO_LEGACY_SLOT = [
   ['taskView', 'task-view'],
   ['subscribe', 'subscribe'],
   ['skill', 'skill'],
-  ['cindy', 'cindy'],
+  ['aibert', 'aibert'],
   ['agent', 'agent'],
   ['node', 'node'],
   ['network', 'network'],
@@ -1454,7 +1454,7 @@ function prepareGhostManifestForValidation(
   if (value.slots !== undefined) {
     return { ok: false, reason: 'schemaVersion 3 不再支持 slots；请直接声明对应能力字段' };
   }
-  if (value.minHostVersion === undefined && value.minCindyVersion === undefined) {
+  if (value.minHostVersion === undefined && value.minAIbertVersion === undefined) {
     return { ok: false, reason: 'schemaVersion 3 必须声明 minHostVersion' };
   }
   for (const field of V3_BOOLEAN_CAPABILITY_FIELDS) {
@@ -1498,10 +1498,10 @@ function dropEmptyLegacyCapabilitySlots(
   slots: unknown[],
 ): unknown[] {
   return slots.filter((slot) => {
-    const normalized = slot === 'model' ? 'cindy' : slot;
+    const normalized = slot === 'model' ? 'aibert' : slot;
     if (normalized === 'tool') return value.tools !== undefined;
     if (normalized === 'panel') return value.panel !== undefined;
-    if (normalized === 'cindy') return value.cindy !== undefined || value.model !== undefined;
+    if (normalized === 'aibert') return value.aibert !== undefined || value.model !== undefined;
     if (normalized === 'subscribe') return value.subscribe !== undefined;
     if (normalized === 'node') return value.node !== undefined;
     if (normalized === 'network') return value.network !== undefined;
@@ -1564,11 +1564,11 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
     return { ok: false, reason: 'releaseNotes 必须是纯文本字符串' };
   }
   // Old signed manifests retain their original bytes; only the parsed projection uses the new key.
-  if (raw.minHostVersion !== undefined && raw.minCindyVersion !== undefined &&
-      raw.minHostVersion !== raw.minCindyVersion) {
+  if (raw.minHostVersion !== undefined && raw.minAIbertVersion !== undefined &&
+      raw.minHostVersion !== raw.minAIbertVersion) {
     return { ok: false, reason: 'minHostVersion 与旧版本字段的值不一致' };
   }
-  const minHostVersion = raw.minHostVersion === undefined ? raw.minCindyVersion : raw.minHostVersion;
+  const minHostVersion = raw.minHostVersion === undefined ? raw.minAIbertVersion : raw.minHostVersion;
   if (
     minHostVersion !== undefined &&
     (typeof minHostVersion !== 'string' || !isValidAIbertVersion(minHostVersion))
@@ -1959,7 +1959,7 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
   const slots: LegacyGhostSlot[] = [];
   for (const s of raw.slots) {
     // 旧名兼容:'model' 静默归一化为 'cindy'(2026-07-11 更名,已装老包不消失)。
-    const name = s === 'model' ? 'cindy' : s;
+    const name = s === 'model' ? 'aibert' : s;
     if (typeof name !== 'string' || !GHOST_SLOT_NAME_RE.test(name)) {
       return {
         ok: false,
@@ -2110,22 +2110,22 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
   // 允许装入但运行时零能力——老包不消失,只是代办被拒并提示作者更新)。
   // 字段旧名 model 作别名收入(两个都写以 cindy 为准)。
   const aibertRaw =
-    raw.cindy !== undefined ? raw.cindy : prepared.schemaVersion === 2 ? raw.model : undefined;
-  let cindy: GhostAIbertNeeds | undefined;
+    raw.aibert !== undefined ? raw.aibert : prepared.schemaVersion === 2 ? raw.model : undefined;
+  let aibert: GhostAIbertNeeds | undefined;
   if (aibertRaw !== undefined) {
     if (!isPlainObject(aibertRaw)) {
       return {
         ok: false,
-        reason: 'cindy 能力详单必须是对象(如 { "image": ["generate"] })',
+        reason: 'aibert 能力详单必须是对象(如 { "image": ["generate"] })',
       };
     }
-    if (!slots.includes('cindy')) {
+    if (!slots.includes('aibert')) {
       return {
         ok: false,
-        reason: '声明了 cindy 能力详单但 slots 未包含 "cindy"',
+        reason: '声明了 aibert 能力详单但 slots 未包含 "aibert"',
       };
     }
-    cindy = unknownDeclarationFields(aibertRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
+    aibert = unknownDeclarationFields(aibertRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
     // 类目 → 合法动作表(image / video / media / text / embed / search;动作集恰好
     // 同名,但按类目查表,未来某类目动作分叉时这里天然承接)。
     const actionTable: Record<string, readonly string[]> = {
@@ -2142,7 +2142,7 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
       if (!Object.hasOwn(actionTable, category)) continue;
       if (category === 'models' && preserveHistoricalParameterSize && !isGhostAIbertModelActionsDeclaration(actionsRaw)) {
         // Keep old opaque bytes for receipt comparisons/downgrades, but never grant them.
-        Object.assign(cindy, { models: actionsRaw });
+        Object.assign(aibert, { models: actionsRaw });
         continue;
       }
 
@@ -2165,21 +2165,21 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
         }
         actions.push(a);
       }
-      if (category === 'image') cindy.image = actions as GhostModelImageAction[];
-      else if (category === 'video') cindy.video = actions as GhostModelVideoAction[];
-      else if (category === 'media') cindy.media = actions as GhostAIbertMediaAction[];
-      else if (category === 'text') cindy.text = actions as GhostAIbertTextAction[];
-      else if (category === 'embed') cindy.embed = actions as GhostAIbertEmbedAction[];
-      else if (category === 'models') cindy.models = actions as GhostAIbertModelsAction[];
-      else if (category === 'search') cindy.search = actions as GhostAIbertSearchAction[];
+      if (category === 'image') aibert.image = actions as GhostModelImageAction[];
+      else if (category === 'video') aibert.video = actions as GhostModelVideoAction[];
+      else if (category === 'media') aibert.media = actions as GhostAIbertMediaAction[];
+      else if (category === 'text') aibert.text = actions as GhostAIbertTextAction[];
+      else if (category === 'embed') aibert.embed = actions as GhostAIbertEmbedAction[];
+      else if (category === 'models') aibert.models = actions as GhostAIbertModelsAction[];
+      else if (category === 'search') aibert.search = actions as GhostAIbertSearchAction[];
       else
         return {
           ok: false,
-          reason: `cindy 能力类目 ${JSON.stringify(category)} 尚未接线(协议缺陷)`,
+          reason: `aibert 能力类目 ${JSON.stringify(category)} 尚未接线(协议缺陷)`,
         };
     }
-    if (Object.keys(cindy).filter((key) => key !== 'oneshotModel').length === 0) {
-      return { ok: false, reason: 'cindy 能力详单不能是空对象' };
+    if (Object.keys(aibert).filter((key) => key !== 'oneshotModel').length === 0) {
+      return { ok: false, reason: 'aibert 能力详单不能是空对象' };
     }
     // oneshotModel(快问快答偏好模型)是标量意图键,不是类目:先摘出,不进类目循环。
     const oneshotModelRaw = aibertRaw.oneshotModel;
@@ -2191,21 +2191,21 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
       ) {
         return {
           ok: false,
-          reason: 'cindy.oneshotModel 必须是 1–128 字符的目录模型 id(如 "codex/gpt-5.5")',
+          reason: 'aibert.oneshotModel 必须是 1–128 字符的目录模型 id(如 "codex/gpt-5.5")',
         };
       }
-      if (!cindy.text?.includes('oneshot')) {
+      if (!aibert.text?.includes('oneshot')) {
         return {
           ok: false,
-          reason: 'cindy.oneshotModel 必须与 text 含 "oneshot" 成对声明(它是快问快答的偏好模型)',
+          reason: 'aibert.oneshotModel 必须与 text 含 "oneshot" 成对声明(它是快问快答的偏好模型)',
         };
       }
-      cindy.oneshotModel = oneshotModelRaw.trim();
+      aibert.oneshotModel = oneshotModelRaw.trim();
     }
-    if (cindy.search?.includes('web') && (!slots.includes('tool') || tools === undefined)) {
+    if (aibert.search?.includes('web') && (!slots.includes('tool') || tools === undefined)) {
       return {
         ok: false,
-        reason: 'cindy.search.web 只允许由真实 tool-call 触发，必须同时声明 "tool" 槽和 tools',
+        reason: 'aibert.search.web 只允许由真实 tool-call 触发，必须同时声明 "tool" 槽和 tools',
       };
     }
   }
@@ -4212,7 +4212,7 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
       ...(tools !== undefined ? { tools } : {}),
       ...(raw.mail === true ? { mail: true as const } : {}),
       ...(reader ? { mailReader: { ...reader, tool: reader.tool as string, hosts: [...new Set(reader.hosts as string[])] } } : {}),
-      ...(cindy !== undefined ? { cindy } : {}),
+      ...(aibert !== undefined ? { aibert } : {}),
       ...(subscribe !== undefined ? { subscribe } : {}),
       ...(routineEvents !== undefined ? { routineEvents } : {}),
       ...(models !== undefined ? { models } : {}),

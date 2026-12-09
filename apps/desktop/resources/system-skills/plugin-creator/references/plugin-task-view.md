@@ -32,7 +32,7 @@
   包内页面、不接收网址,所以没有 preview 那样的白名单与限速。错误码:
   `PERMISSION_DENIED`(未声明 taskView 或未启用)/ `INVALID_REQUEST` /
   `HOST_NOT_READY`(当前没有任务,或没有宿主窗口);
-- 用户点击主视图里的任务跳转按钮时，可调用 `cindy.taskView({ sessionId, focus: true })`：
+- 用户点击主视图里的任务跳转按钮时，可调用 `aibert.taskView({ sessionId, focus: true })`：
   打开该任务的插件页签，并通过宿主既有任务导航切到该任务；已分离的侧栏也按主动打开处理。
   缺省或 `focus: false` 仍只开页签、不抢前台，后台工具调用不应传 `focus: true`。
   Host 须观察到该插件实例最近 3 秒内的真实鼠标/键盘点击，且一次手势只能消费一次
@@ -40,7 +40,7 @@
   成功回执额外带 `focusRequested: true`，表示导航请求已投递，不表示目标任务一定存在；
   不存在的任务沿用任务导航的错误处理。旧宿主可能忽略 `focus`，缺该回执字段时应提示更新，
   不能声称已跳转。`peek: true` 始终只查询，即使同时传 `focus: true` 也不导航。
-- `cindy.taskView({ peek: true })` 只问"现在打开会落到哪个任务",不开页签:有台前任务
+- `aibert.taskView({ peek: true })` 只问"现在打开会落到哪个任务",不开页签:有台前任务
   回 `{ ok: true, sessionId }`,没有则 `HOST_NOT_READY`。用它决定自己的界面(如 mainView
   管理页)要不要出现"在当前任务中打开"一类入口——整页主视图里通常没有台前任务;
   台前任务会变,需要时重新问;
@@ -111,9 +111,9 @@
   不是本机)。带 `device` 时
   任务的 Agent 在另一台电脑上运行。插件可以在同一个页签里列出本机和那台电脑的设备,
   必须明确标识设备所在电脑,并将管理操作路由到该电脑;本机设备由用户操作。设备出现时宿主
-  自动打开页签一次;逻辑页此时调 `cindy.taskView()` 不会打开远程任务的页面。
-- **通道**:逻辑页调 `cindy.liveScreenView(req)`(等价于
-  `cindy.send({type:'live-screen-view-request', ...req})`,旧版 AIbert 没有这个方法),
+  自动打开页签一次;逻辑页此时调 `aibert.taskView()` 不会打开远程任务的页面。
+- **通道**:逻辑页调 `aibert.liveScreenView(req)`(等价于
+  `aibert.send({type:'live-screen-view-request', ...req})`,旧版 AIbert 没有这个方法),
   结果都是 `{ok, ...}`,失败带 `errorCode`:
 
 | `req` | 结果 |
@@ -142,4 +142,4 @@
   换账号、本机锁屏时地址失效,`stream` 以 `state: ended` 结束——页面应重新 `open`。页面不可见时
   请停止读取,让那台电脑的设备空出来。一台电脑同一时间只有一路远程连接。
 - 插件只能看到、打开那台电脑上**同一来源的同一个插件**的设备,拿不到远程桌面、其它插件的
-  设备或任何凭证;启动、关闭、新建设备仍由设备所在的电脑负责(需要时用 `cindy.deviceSync`)。
+  设备或任何凭证;启动、关闭、新建设备仍由设备所在的电脑负责(需要时用 `aibert.deviceSync`)。

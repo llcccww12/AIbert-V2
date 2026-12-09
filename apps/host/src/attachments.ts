@@ -117,7 +117,7 @@ export function createHostAttachments(deps: {
     if (isAttachmentOssRef(ref) || isPeerAttachmentRef(ref)) unsupportedRemote();
     let file = ref;
     let cachedImage = false;
-    if (ref.startsWith('cindy-media://')) {
+    if (ref.startsWith('aibert-media://')) {
       const resolved = blobs.resolveSafe(ref);
       if (!await ledger.getBlobInfo(resolved.hash, operation.owner.client.drizzle)) {
         throwIpcError('NOT_FOUND', 'Attachment is not available in this account');

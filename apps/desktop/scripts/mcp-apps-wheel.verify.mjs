@@ -87,7 +87,7 @@ const bundle = await buildPage(
   overlay,
 );
 const server = http.createServer((req, res) => {
-  const result = pageResponse('http://cindy-ui.test' + req.url, bundle, {
+  const result = pageResponse('http://aibert-ui.test' + req.url, bundle, {
     case: 'default',
     theme: 'light',
     locale: 'zh-CN',
@@ -129,12 +129,12 @@ try {
       const {mcpAppDirectSandboxDocument}=require(${JSON.stringify(sandbox)});
       app.setPath('userData',${JSON.stringify(path.join(temp, 'profile'))});
       app.commandLine.appendSwitch('site-per-process');
-      protocol.registerSchemesAsPrivileged([{scheme:'cindy-mcp-app',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
+      protocol.registerSchemesAsPrivileged([{scheme:'aibert-mcp-app',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
       app.whenReady().then(()=>{
         globalThis.wheelHeight=3000;
-        protocol.handle('cindy-mcp-app',request=>{
+        protocol.handle('aibert-mcp-app',request=>{
           const url=new URL(request.url); let text;
-          if(url.pathname==='/sandbox') text=mcpAppDirectSandboxDocument('cindy-mcp-app://wheel-view/resource','cindy-mcp-app://wheel/bridge');
+          if(url.pathname==='/sandbox') text=mcpAppDirectSandboxDocument('aibert-mcp-app://wheel-view/resource','aibert-mcp-app://wheel/bridge');
           else if(url.pathname==='/bridge') return new Response('[]',{headers:{'Content-Type':'application/json'}});
           else text='<!doctype html><style>html,body{margin:0}#content{height:'+globalThis.wheelHeight+'px;background:linear-gradient(white,gray)}</style><div id="content">App content</div><script>parent.postMessage({jsonrpc:"2.0",method:"ui/notifications/initialized"},"*");parent.postMessage({jsonrpc:"2.0",method:"ui/notifications/size-changed",params:{height:'+globalThis.wheelHeight+'}},"*");</script>';
           return new Response(text,{headers:{'Content-Type':'text/html'}});

@@ -16,7 +16,7 @@ import { startDeviceLinkFirstConnectionWatch } from '@/features/device-link/devi
 import { useCompanionCloud, companionCloudApi } from './companionCloudStore';
 import { parseRemoteBots, remoteBotCreatedTaskIds, type RemoteBot } from './remoteBotRoster';
 
-const CACHE_PREFIX = 'cindy.remoteBots.v1.';
+const CACHE_PREFIX = 'aibert.remoteBots.v1.';
 let owner: string | null = null;
 let snapshot: RemoteBot[] = [];
 let cindyIds = new Set<string>();

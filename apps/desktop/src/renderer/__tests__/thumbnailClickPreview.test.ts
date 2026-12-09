@@ -49,7 +49,7 @@ vi.mock('@/lib/remoteFileOpen', () => ({ openRemoteChatFile: vi.fn() }));
 
 const image: AttachedFile = {
   id: 'image', name: 'shot.png', path: 'clipboard://shot.png', ext: '.png',
-  size: 20, category: 'image', mimeType: 'image/png', url: 'cindy-media://blobs/shot.png',
+  size: 20, category: 'image', mimeType: 'image/png', url: 'aibert-media://blobs/shot.png',
 };
 const text: AttachedFile = {
   id: 'text', name: 'notes.txt', path: resolve('preview-fixture', 'notes.txt'), ext: '.txt',

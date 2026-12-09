@@ -65,7 +65,7 @@ vi.mock('../../security/trustedAppRenderer.js', () => ({ assertTrustedAppRendere
 vi.mock('../byokRuntime.js', () => ({ createByokRuntime: () => ({ setOwner: () => {}, sync: async () => {}, getStatus: () => ({}) }) }));
 vi.mock('../byokCache.js', () => ({ createByokCache: () => ({}) }));
 vi.mock('../credentialsStore.js', () => ({ getModelAccessCredentialsStore: () => ({}) }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../gatewayKeyRejection.js', () => ({ installCindyGatewayKeyRejectionReporter: () => {}, noteCindyGatewayKeyReplaced: () => {} }));
 vi.mock('../../plugin-runtime/ghostSetupChangeBus.js', () => ({ getGhostSetupChangeBus: () => ({ emitAll: () => {} }) }));
 vi.mock('../mediaModels.js', () => ({ listExecutableMediaModels: async () => ({ unavailable: [] }), resetExecutableMediaModelCache: () => {} }));

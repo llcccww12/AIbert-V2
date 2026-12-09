@@ -323,7 +323,7 @@ it('serves independent media after cache loss without refs across failure and re
       expect(params.isCache).toBe(true);
       if (fail) { fail = false; throw new Error('cache write failed'); }
       // A reclaimed managed blob is deliberately unavailable; HTTP must use dest.
-      return { url: 'cindy-media://blobs/unavailable.png', refIds: [] };
+      return { url: 'aibert-media://blobs/unavailable.png', refIds: [] };
     });
     registerHtmlPreviewIpc({
       stat: async (_args, _root, name) => ({

@@ -23,7 +23,7 @@ import { createAnthropicCompatProxy, type ProxyHandle } from '@aibert/anthropic-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: true }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: true }),
 }));
 
 vi.mock('../logger-adapter', () => ({

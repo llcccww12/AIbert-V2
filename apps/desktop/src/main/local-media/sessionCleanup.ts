@@ -4,7 +4,7 @@ import { sessions } from '../localDb/schema.js';
 import { createLogger } from '../logger.js';
 import { removeSessionRefsIfDeleted, type LedgerDb } from './ledger.js';
 
-const log = createLogger('cindy-media-session-cleanup');
+const log = createLogger('aibert-media-session-cleanup');
 
 export interface ReconcileDeletedSessionMediaOptions {
   db: LedgerDb;

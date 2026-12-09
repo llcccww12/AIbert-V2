@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { SessionPathAuthorization } from '@aibert/mcps';
 import { LOCAL_THEME_SUFFIX } from '../../shared/local-themes';
-import { CindyFileError } from '../../shared/aibertFile';
+import { AIbertFileError } from '../../shared/aibertFile';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState';
 import { manageAppPreferences } from '../app-settings/preferences';
 import { classifyLocalAttachmentPath } from '../plugin-runtime/ghostLocalPathGrant';
-import { inspectCindyFile } from '../managed-files/reader';
+import { inspectAIbertFile } from '../managed-files/reader';
 import { getLocalThemesDir, loadLocalThemesSync } from './loader';
 import { installThemePackage } from './packages';
 import { broadcastLocalThemes } from './register';
@@ -50,13 +50,13 @@ export async function importThemePackageFromTask(
   assertSource();
   let names: string[];
   try {
-    const inspected = await inspectCindyFile(source.absPath);
+    const inspected = await inspectAIbertFile(source.absPath);
     await revalidate();
     assertSource();
     if (inspected.type !== 'theme') return { ok: false, errorCode: 'NOT_THEME_PACKAGE', message: '这是插件包，请使用已有插件安装入口。' };
     names = await installThemePackage(inspected, getLocalThemesDir(), assertSource);
   } catch (error) {
-    if (!(error instanceof CindyFileError)) throw error;
+    if (!(error instanceof AIbertFileError)) throw error;
     return { ok: false, errorCode: error.code === 'unsupported' ? 'UNSUPPORTED_CINDY_FILE' : 'INVALID_THEME_PACKAGE',
       message: error.code === 'unsupported' ? '当前版本不支持此文件，请更新 AIbert 后重试。' : '主题包无效，原有主题保持不变。' };
   }

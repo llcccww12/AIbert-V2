@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
-import type { CindyMakeHistoryRecord, MakeFeatureReceipt } from '../../shared/aibertMakeHistory.js';
+import type { AIbertMakeHistoryRecord, MakeFeatureReceipt } from '../../shared/aibertMakeHistory.js';
 import type { ContentGit } from './sourceContent.js';
 
 const HASH = /^[a-f0-9]{40,64}$/i;
 /** Old build records are adopted only when Git proves the exact integration commit and both file trees. */
 export async function readLegacyFeatureReceipts(
-  record: CindyMakeHistoryRecord,
+  record: AIbertMakeHistoryRecord,
   git: ContentGit,
   source: string,
 ): Promise<MakeFeatureReceipt[]> {

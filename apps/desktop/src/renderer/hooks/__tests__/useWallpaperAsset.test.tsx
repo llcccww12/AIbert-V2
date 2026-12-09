@@ -19,8 +19,8 @@ const emit = (progress: WallpaperDownloadProgress) => {
 };
 beforeEach(() => {
   progressListeners.clear();
-  image.mockReset().mockResolvedValue('cindy-media://client-wallpaper/image.webp');
-  video.mockReset().mockResolvedValue('cindy-media://client-wallpaper/video.mp4');
+  image.mockReset().mockResolvedValue('aibert-media://client-wallpaper/image.webp');
+  video.mockReset().mockResolvedValue('aibert-media://client-wallpaper/video.mp4');
   decode.mockReset().mockResolvedValue(undefined);
   vi.stubGlobal('electronAPI', {
     appearanceSettings: {
@@ -50,7 +50,7 @@ describe('on-demand wallpaper assets', () => {
   // Regression: A -> B -> A used to discard A's ready original and briefly
   // expose its thumbnail and loading feedback again, even with a warm cache.
   it('returns an already decoded original immediately when switching back', async () => {
-    image.mockImplementation(async (id: string) => `cindy-media://client-wallpaper/${id}.webp`);
+    image.mockImplementation(async (id: string) => `aibert-media://client-wallpaper/${id}.webp`);
     const { result, rerender } = renderHook(
       ({ id }: { id: WallpaperId }) => useWallpaperAsset(id, 'image', true),
       { initialProps: { id: 'night-launch' as WallpaperId } },
@@ -59,7 +59,7 @@ describe('on-demand wallpaper assets', () => {
     rerender({ id: 'dune-dawn' });
     await waitFor(() => expect(result.current.url).toContain('dune-dawn.webp'));
     rerender({ id: 'night-launch' });
-    expect(result.current.url).toBe('cindy-media://client-wallpaper/night-launch.webp');
+    expect(result.current.url).toBe('aibert-media://client-wallpaper/night-launch.webp');
     expect(result.current.loading).toBe(false);
     expect(image).toHaveBeenCalledTimes(2);
     expect(decode).toHaveBeenCalledTimes(2);
@@ -104,7 +104,7 @@ describe('on-demand wallpaper assets', () => {
     expect(result.current.retryReason).toBe('slow');
     act(() => emit({ ...progress, download: initialDownloadProgress('downloading', total) }));
     expect(result.current.retryReason).toBeUndefined();
-    await act(async () => finish('cindy-media://client-wallpaper/image.webp'));
+    await act(async () => finish('aibert-media://client-wallpaper/image.webp'));
     expect(result.current.loaded).toBe(total);
     expect(progressListeners.size).toBe(0);
     rerender({ enabled: false });
@@ -158,7 +158,7 @@ describe('on-demand wallpaper assets', () => {
     );
     rerender({ id: 'cindy-dream' });
     await waitFor(() => expect(result.current.url).toContain('image.webp'));
-    await act(async () => finish('cindy-media://client-wallpaper/old.webp'));
+    await act(async () => finish('aibert-media://client-wallpaper/old.webp'));
     expect(result.current.url).toContain('image.webp');
   });
   it('keeps the preview until an image has decoded and permits retry after a decode failure', async () => {
@@ -181,7 +181,7 @@ describe('on-demand wallpaper assets', () => {
     await act(async () => vi.advanceTimersByTimeAsync(120_000));
     await act(async () => window.dispatchEvent(new Event('online')));
     expect(video).toHaveBeenCalledTimes(3);
-    video.mockResolvedValue('cindy-media://client-wallpaper/video.mp4');
+    video.mockResolvedValue('aibert-media://client-wallpaper/video.mp4');
     await act(async () => result.current.retry());
     expect(video).toHaveBeenCalledTimes(4);
     expect(result.current.url).toContain('video.mp4');

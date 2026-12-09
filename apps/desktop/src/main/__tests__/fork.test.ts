@@ -560,7 +560,7 @@ describe('recoverable fork requests', () => {
 });
 
 describe('disabled Cindy Make fork boundaries', () => {
-  const cases = ['cindy-make', 'cindy-make-merge'].flatMap((source) =>
+  const cases = ['aibert-make', 'aibert-make-merge'].flatMap((source) =>
     [MAKER_INVOKE.FORK, MAKER_INVOKE.FORK_STRIP_ENCRYPTED].flatMap((channel) =>
       ['orchestration', 'legacy IPC'].map((entryPoint) => ({ source, channel, entryPoint })),
     ),

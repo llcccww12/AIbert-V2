@@ -28,11 +28,11 @@
  *
  * Path resolution (local files go through the privileged `xdt-file://`
  * protocol — Chromium blocks plain file:// loads from the app origin):
- *   - data: / http(s):// / cindy-remote-media:// → pass through
- *   - xdt-image:// / cindy-media:// / xdt-file:// → pass through locally, or
+ *   - data: / http(s):// / aibert-remote-media:// → pass through
+ *   - xdt-image:// / aibert-media:// / xdt-file:// → pass through locally, or
  *     rewrite via `imageRemoteOriginFacet` in remote sessions
  *   - file://... / absolute / relative (against `imageBaseDirFacet`) →
- *     xdt-file:// locally, or `cindy-remote-media://` in remote sessions
+ *     xdt-file:// locally, or `aibert-remote-media://` in remote sessions
  *     (SSH fails closed for paths outside the remote workdir).
  *
  * Security note: HTML <img> handling parses out ONLY the src/alt/title/
@@ -82,7 +82,7 @@ export const imageBaseDirFacet = Facet.define<string, string>({
 });
 
 // Remote session origin (device-link / SSH) for rewriting resolved local image
-// URLs to `cindy-remote-media://`. Null = local workspace.
+// URLs to `aibert-remote-media://`. Null = local workspace.
 export const imageRemoteOriginFacet = Facet.define<RemoteMediaOrigin | null, RemoteMediaOrigin | null>({
   combine: (values) => values[0] ?? null,
 });
@@ -390,13 +390,13 @@ export function resolveImageSrcToUrl(
     src.startsWith('data:') ||
     src.startsWith('http://') ||
     src.startsWith('https://') ||
-    src.startsWith('cindy-remote-media://')
+    src.startsWith('aibert-remote-media://')
   ) {
     return src;
   }
   if (
     src.startsWith('xdt-image://') ||
-    src.startsWith('cindy-media://') ||
+    src.startsWith('aibert-media://') ||
     src.startsWith('xdt-file://')
   ) {
     return applyRemoteOriginToLocalMediaUrl(src, remoteOrigin);

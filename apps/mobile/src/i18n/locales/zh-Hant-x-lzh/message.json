@@ -627,7 +627,7 @@
     "explanation": "依模型與渠道彙之。訂閱之值乃估算，非另行扣費。唯含已錄之費，舊錄之明細或有不全。",
     "source": {
       "subscription": "訂閱名籍",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API 供方",
       "unknown": "未錄渠道"
     }

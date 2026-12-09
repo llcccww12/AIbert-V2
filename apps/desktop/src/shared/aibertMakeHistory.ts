@@ -1,7 +1,7 @@
 import type {
-  CindyMakeCompletionMeta,
-  CindyMakePersonalBuildState,
-  CindyMakeTestState,
+  AIbertMakeCompletionMeta,
+  AIbertMakePersonalBuildState,
+  AIbertMakeTestState,
 } from './aibertMakeSession';
 
 export type MakeFeatureAction = 'integrate' | 'revert' | 'reapply';
@@ -15,7 +15,7 @@ export interface MakeFeatureReceipt {
   tree: string;
   taskTree: string;
 }
-export interface MakeHistoryCompletion extends CindyMakeCompletionMeta {
+export interface MakeHistoryCompletion extends AIbertMakeCompletionMeta {
   id: string;
   /** The user prompt that led to this completed editing round. */
   prompt?: string;
@@ -27,7 +27,7 @@ export interface MakeHistoryVersion {
   versionId?: string;
 }
 /** Durable, owner-private facts; directory cleanup does not delete this record. */
-export interface CindyMakeHistoryRecord {
+export interface AIbertMakeHistoryRecord {
   schema: 1;
   runId: string;
   sessionId: string;
@@ -66,7 +66,7 @@ export type MakeHistoryActionReason =
   | 'completionUnavailable'
   | 'sourceUnavailable'
   | 'changedAfterCompletion';
-export interface CindyMakeHistoryItem extends CindyMakeHistoryRecord {
+export interface AIbertMakeHistoryItem extends AIbertMakeHistoryRecord {
   lifecycle: MakeHistoryLifecycle;
   integration: MakeHistoryIntegration;
   actions: MakeHistoryAction[];
@@ -76,9 +76,9 @@ export interface CindyMakeHistoryItem extends CindyMakeHistoryRecord {
   conflict?: boolean;
   operationError?: string;
   needsBuild?: boolean;
-  build?: CindyMakePersonalBuildState;
+  build?: AIbertMakePersonalBuildState;
   /** The current completion card's test receipt, reconciled by the same Main controller. */
-  test?: CindyMakeTestState;
+  test?: AIbertMakeTestState;
   /** Why the action area is empty; derived from Main facts, never guessed by Renderer. */
   actionReason?: MakeHistoryActionReason;
   /** Main-owned permission to hide this entry after its workspace is reclaimed. */
@@ -93,13 +93,13 @@ export interface MakeHistoryBuildSelection {
   commit: string;
   tree: string;
 }
-export interface CindyMakeHistoryState {
-  items: CindyMakeHistoryItem[];
+export interface AIbertMakeHistoryState {
+  items: AIbertMakeHistoryItem[];
   busy: boolean;
   /** Running work only; a retained source conflict does not block version switching. */
   activeWork?: boolean;
   canBuild: boolean;
-  build?: CindyMakePersonalBuildState;
+  build?: AIbertMakePersonalBuildState;
   batch?: { current: number; total: number; runId: string; title: string };
 }
 /** The last undo removes all preceding active changes; reapply starts a new effective delta. */
@@ -127,7 +127,7 @@ export function makeHistoryActions(facts: {
   /** A different task owns the global project lock, but this task can still be ended safely. */
   allowCleanupWhileBusy?: boolean;
   /** Use the completion controller's receipt for admission as well as presentation. */
-  test?: CindyMakeTestState;
+  test?: AIbertMakeTestState;
 }): MakeHistoryAction[] {
   const actions: MakeHistoryAction[] = facts.sessionAvailable ? ['open'] : [];
   if (facts.test?.status === 'starting') return actions;

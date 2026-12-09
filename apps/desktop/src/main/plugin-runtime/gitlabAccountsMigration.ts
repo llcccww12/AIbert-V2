@@ -12,7 +12,7 @@
  * 跳过。注:管理器公有面区分不了「清单键在但零连接」与「从未有清单」,这里
  * 按「零连接 = 可迁」处理,不为迁移绕过管理器直读派生键(耦合键名纪律)。
  *
- * 边界:意识出网(cindy.fetch)仅支持 https 且白名单是不带端口的裸域——老
+ * 边界:意识出网(aibert.fetch)仅支持 https 且白名单是不带端口的裸域——老
  * 集成允许 http 自建实例与带端口地址,这两类不迁(迁了也打不通),日志留痕,
  * 老存储保留;host 还要过 ghostConnections 的合法性校验(具体域名、非 IP)。
  *
@@ -92,7 +92,7 @@ function legacyBaseUrlToHost(
   log?: GitlabAccountsMigrationDeps['log'],
 ): string | null {
   const trimmed = baseUrl.trim();
-  // 老集成允许 http 自建实例;意识 cindy.fetch 仅 https,迁了也打不通。
+  // 老集成允许 http 自建实例;意识 aibert.fetch 仅 https,迁了也打不通。
   if (!/^https:\/\//i.test(trimmed)) {
     log?.info('aibert-gitlab 搬账跳过:老连接不是 https 实例(意识出网仅 https)');
     return null;

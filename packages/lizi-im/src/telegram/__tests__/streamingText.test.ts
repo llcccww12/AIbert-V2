@@ -192,7 +192,7 @@ describe('telegram streaming finalize — 新鲜终稿与 Rich 降级', () => {
 
   it('补送后受管图片锚定到新消息, 不挂在已删的过程消息上', async () => {
     const h = makeHarness({
-      extractImageUrls: () => ['cindy-media://blobs/a.png'],
+      extractImageUrls: () => ['aibert-media://blobs/a.png'],
     });
     const handle = await startTelegramStreaming(h.deps, '⚙️ 工作中 · 1m');
 
@@ -423,7 +423,7 @@ describe('telegram streaming finalize — 新鲜终稿与 Rich 降级', () => {
     // messageIdValue 这时还是过程载体 ID: 把图挂上去, 载体一旦被删图就没了。
     let broken = true;
     const h = makeHarness({
-      extractImageUrls: () => ['cindy-media://blobs/a.png'],
+      extractImageUrls: () => ['aibert-media://blobs/a.png'],
       sendImpl: async (markdown) => {
         if (markdown.startsWith('⚙️')) return 'carrier-msg';
         if (broken) throw new Error('socket hang up');
@@ -465,7 +465,7 @@ describe('telegram streaming finalize — 新鲜终稿与 Rich 降级', () => {
 
     // 未收口 ⇒ 状态没被锁死, 后续 finalize 仍会真正执行(而非被 final-sent 挡在
     // 第一行直接 return)。用一次会抛错的图片上传把"确实走进了主体"钉住。
-    h.deps.extractImageUrls = () => ['cindy-media://blobs/x.png'];
+    h.deps.extractImageUrls = () => ['aibert-media://blobs/x.png'];
     h.deps.uploadImages = async () => {
       throw new Error('probe: finalize body executed');
     };

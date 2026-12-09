@@ -18,7 +18,7 @@ function handleInteractivePage(msg) {
       result = requests.get(idempotencyKey).result;
     }
   } else result = { isError: true, content: [{ type: 'text', text: '工具或参数不正确。' }] };
-  cindy.send({ type: 'tool-result', callId: msg.callId, ok: true, result });
+  aibert.send({ type: 'tool-result', callId: msg.callId, ok: true, result });
   return true;
 }
-cindy.onHostMessage(handleInteractivePage);
+aibert.onHostMessage(handleInteractivePage);

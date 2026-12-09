@@ -1,11 +1,11 @@
-# 插件调用宿主工具 cindy.host.call
+# 插件调用宿主工具 aibert.host.call
 
 工具历史的显式 role、游标读取，以及自动化 Webhook / 插件 Node HTTP 的用法见
 [读取工具历史与接收 HTTP 事件](plugin-history-and-http.md)。
 
 运行中引擎的 MCP／active tools 原生入口见[原生工具目录](plugin-native-tool-catalog.md)。
 
-插件可直接调用普通任务中 Agent 使用的宿主工具。宿主复用相同的工具处理器、数据范围和业务约束；插件没有当前任务，不借用其它任务身份。此接口与仅管理本插件所建任务的 `cindy.tasks` 分别声明。
+插件可直接调用普通任务中 Agent 使用的宿主工具。宿主复用相同的工具处理器、数据范围和业务约束；插件没有当前任务，不借用其它任务身份。此接口与仅管理本插件所建任务的 `aibert.tasks` 分别声明。
 
 ## 只跑脚本读取宿主状态
 
@@ -64,10 +64,10 @@
 逻辑页与随包 Node 工作进程使用同名接口：
 
 ```js
-const result = await cindy.host.call('aibert_helper', 'list_sessions', { limit: 10 });
-const schedules = await cindy.host.call('aibert_scheduler', 'schedule_list', {});
+const result = await aibert.host.call('aibert_helper', 'list_sessions', { limit: 10 });
+const schedules = await aibert.host.call('aibert_scheduler', 'schedule_list', {});
 // archive_sessions 的参数与 Host 业务处理和 Agent 工具一致。
-const archived = await cindy.host.call('aibert_helper', 'archive_sessions', {
+const archived = await aibert.host.call('aibert_helper', 'archive_sessions', {
   session_ids: [selectedSessionId]
 });
 ```
@@ -89,7 +89,7 @@ const archived = await cindy.host.call('aibert_helper', 'archive_sessions', {
 整体安装批准有效且声明 `agent.hostTools:['discovery']` 后调用：
 
 ```js
-const result = await cindy.host.call('aibert_helper', 'host_services', {});
+const result = await aibert.host.call('aibert_helper', 'host_services', {});
 const { scope, services } = JSON.parse(result.content.find(item => item.type === 'text').text);
 ```
 
@@ -123,10 +123,10 @@ Node Worker 的自然退出与闲置回收继续沿用已有生命周期；宿�
 四个服务复用 Agent 的同一 registry、参数校验和宿主处理器，直接传具体工具名：
 
 ```js
-const status = await cindy.host.call('aibert_browser', 'browser', { action: 'status' });
-const windows = await cindy.host.call('aibert_computer', 'list_windows', {});
-const hosts = await cindy.host.call('aibert_ssh', 'ssh_list_hosts', {});
-const document = await cindy.host.call('aibert_docs', 'make_docx', {
+const status = await aibert.host.call('aibert_browser', 'browser', { action: 'status' });
+const windows = await aibert.host.call('aibert_computer', 'list_windows', {});
+const hosts = await aibert.host.call('aibert_ssh', 'ssh_list_hosts', {});
+const document = await aibert.host.call('aibert_docs', 'make_docx', {
   outPath: 'documents/report.docx', markdown: '# Report\n\nContent'
 });
 ```
@@ -162,10 +162,10 @@ Node Host 的插件 computer 调用与未装配的 scheduler、SSH 和文档服�
 仅声明 `settings` 不允许调用下面两个读取。订阅额度使用已有的 `get_subscription_usage`，字段与本机范围见下文「读取订阅用量」。
 
 ```js
-await cindy.host.call('aibert_helper', 'get_provider_usage_history', {
+await aibert.host.call('aibert_helper', 'get_provider_usage_history', {
   providerId: selectedProviderId, device: 'local'
 });
-await cindy.host.call('aibert_helper', 'get_provider_group', {
+await aibert.host.call('aibert_helper', 'get_provider_group', {
   providerId: selectedProviderId, device: selectedComputerId
 });
 ```
@@ -192,7 +192,7 @@ memberId/displayName/avatarUrl 和批准状态。分享来的电脑仍沿原匿�
 
 ### 读取任务额度
 
-声明 `agent.hostTools: ["usage"]` 后可调用 `cindy.host.call('aibert_helper', 'get_session_quota', { sessionId })`。
+声明 `agent.hostTools: ["usage"]` 后可调用 `aibert.host.call('aibert_helper', 'get_session_quota', { sessionId })`。
 宿主仅在当前 AIbert 账号的任务库中定位该 ID，根据实际执行路线查找额度。调用无需 `history`。
 本机和同账号电脑返回可确认归属的订阅账号额度；分享来源沿用「允许查看剩余额度」。
 现有分享数据无法确认多账号或供应商组具体归属时，返回 `{ok:true,status:'unavailable'}`。
@@ -212,14 +212,14 @@ memberId/displayName/avatarUrl 和批准状态。分享来的电脑仍沿原匿�
 `UNSUPPORTED_CAPABILITY`，不会反复退回完整读取。暂停/恢复仅需 memberId，模型范围需要 providerId 与 memberId。
 
 ```js
-await cindy.host.call('aibert_helper', 'set_provider_share_member_status', {
+await aibert.host.call('aibert_helper', 'set_provider_share_member_status', {
   memberId: selectedMemberId, status: 'pause' // 或 resume
 });
-const access = await cindy.host.call('aibert_helper', 'get_provider_share_model_access', {
+const access = await aibert.host.call('aibert_helper', 'get_provider_share_model_access', {
   providerId: 'anthropic', memberId: selectedMemberId
 });
 // 从 access 的工具结果读取准确型号 id，再提交完整名单。
-await cindy.host.call('aibert_helper', 'set_provider_share_model_access', {
+await aibert.host.call('aibert_helper', 'set_provider_share_model_access', {
   providerId: 'anthropic', memberId: selectedMemberId, models: selectedModelIds
 });
 ```
@@ -235,9 +235,9 @@ await cindy.host.call('aibert_helper', 'set_provider_share_model_access', {
 声明 `"agent": { "hostTools": ["usage"] }`，安装或扩权更新获准后调用：
 
 ```js
-const result = await cindy.host.call('aibert_helper', 'get_subscription_usage', {});
+const result = await aibert.host.call('aibert_helper', 'get_subscription_usage', {});
 // 也可按返回的 providerId 筛选；内置供应商为 anthropic / openai。
-const claude = await cindy.host.call('aibert_helper', 'get_subscription_usage', { providerId: 'anthropic' });
+const claude = await aibert.host.call('aibert_helper', 'get_subscription_usage', { providerId: 'anthropic' });
 ```
 
 结果沿用 MCP `content` / `isError`；成功文本 JSON 为 `{ok:true, scope:'local', accounts:[...]}`。
@@ -343,12 +343,12 @@ const unpack = result => {
   if (result.isError || !value.ok) throw new Error(value.errorCode || 'TERMINAL_FAILED');
   return value;
 };
-const { job } = unpack(await cindy.host.call('aibert_helper', 'terminal_start', {
+const { job } = unpack(await aibert.host.call('aibert_helper', 'terminal_start', {
   program: { command: '/bin/sh', args: ['-c', 'printf "ready\\n"'] }
 }));
 // Windows 请显式选用本机存在的程序；省略 program 则启动用户选定的交互 shell。
-let output = unpack(await cindy.host.call('aibert_helper', 'terminal_read', { id: job.id }));
-output = unpack(await cindy.host.call('aibert_helper', 'terminal_read', {
+let output = unpack(await aibert.host.call('aibert_helper', 'terminal_read', { id: job.id }));
+output = unpack(await aibert.host.call('aibert_helper', 'terminal_read', {
   id: job.id, cursor: output.cursor, generation: output.generation
 }));
 ```
@@ -414,7 +414,7 @@ Node Host 插件的 `computer` 在创建观察 runtime 或驱动执行之前返�
 `attachment_index` 从 0 开始，沿用先图片、后普通文件的历史位置；普通文件位置不能直接取源，须使用已有 `attachment_ref`：
 
 ```js
-const result = await cindy.host.call('aibert_helper', 'read_session_attachment', {
+const result = await aibert.host.call('aibert_helper', 'read_session_attachment', {
   session_id: selectedSessionId, message_id: selectedMessageId, attachment_index: 0
 });
 ```
@@ -429,11 +429,11 @@ const result = await cindy.host.call('aibert_helper', 'read_session_attachment',
 插件按整体安装授权调用已声明能力；Agent 运行时遵循自身权限流程。只处理本机；跨电脑仍使用原有任务迁移功能。
 
 ```js
-const exported = await cindy.host.call('aibert_helper', 'export_session', {
+const exported = await aibert.host.call('aibert_helper', 'export_session', {
   session_id: selectedSessionId, exclude_media: false
 });
 // 解析 MCP 文本结果中的 attachment_ref，再交给已有文件上传/读取流程，或原生导入：
-const imported = await cindy.host.call('aibert_helper', 'import_session', {
+const imported = await aibert.host.call('aibert_helper', 'import_session', {
   attachment_ref: selectedFileRef, overwrite: false
 });
 ```

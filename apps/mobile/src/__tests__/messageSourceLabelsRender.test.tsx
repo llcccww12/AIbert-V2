@@ -1096,7 +1096,7 @@ it('uses group link labels around and inside real rich answers, including image 
   const host = document.createElement('div');
   const root = createRoot(host);
   const repo = 'https://github.com/makecindy/cindy';
-  const rich = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'm', kind: 'markdown',
+  const rich = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'm', kind: 'markdown',
     props: { text: `${repo}/issues/2 [说明](${repo}/issues/4)` } }) + '\n```';
   const content = [`${repo}/pull/1`, rich, `${repo}/pull/3`].join('\n\n');
   try {
@@ -1146,7 +1146,7 @@ describe("message body selection actions", () => {
 describe("table-heavy assistant replies", () => {
   const table = (rows: number) => ["| a | b | c |", "| --- | --- | --- |",
     ...Array.from({ length: rows }, (_, i) => `| ${i === 0 ? '甲春风乙' : `r${i}`} | x | y |`)].join("\n");
-  const rich = "```cindy-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "h", kind: "heading", props: { text: "Mid" } }) + "\n```";
+  const rich = "```aibert-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "h", kind: "heading", props: { text: "Mid" } }) + "\n```";
 
   // Batfree feedback: native ranges stop at each table cell. The real message
   // must expose an independent whole-table copy action; existing tests only
@@ -1377,7 +1377,7 @@ it('opens cross-device source labels while redacted sources remain inert', () =>
 });
 
 it('opens managed audio on tap and reflects the viewer states on the message card', async () => {
-  const url = `cindy-media://blobs/${'a'.repeat(64)}.wav`;
+  const url = `aibert-media://blobs/${'a'.repeat(64)}.wav`;
   const tool = { ...msg('voice-tool', { toolName: 'mcp:cindy:ghost_call', toolUseId: 'voice-call' }, null), role: 'tool_use' as const };
   const result = { ...msg('voice-result', { xdt_audio_tracks: [{ title: 'Voice sample', xdt_audio_url: url }] }, null),
     role: 'tool_result' as const, toolUseId: 'voice-call' };
@@ -1430,7 +1430,7 @@ it.each([true, false])('aligns tool audio to the reply column when a Bot portrai
   const final = { ...msg('reply', 'Here is the audio.', { assistantPhase: 'final_answer', turnCompleted: true }), role: 'assistant' as const };
   const items = buildMobileMessageRenderItems([tool, result, final]).map(item => item.type === 'tool_media'
     ? { ...item, tools: item.tools.map(entry => ({ ...entry,
-      files: [{ kind: 'file' as const, title: 'Readme.pdf', url: `cindy-media://blobs/${'b'.repeat(64)}.pdf` }],
+      files: [{ kind: 'file' as const, title: 'Readme.pdf', url: `aibert-media://blobs/${'b'.repeat(64)}.pdf` }],
     })) }
     : item);
   const mounted = mount([], { items, companion, companionAvatar: <i data-testid="partner-portrait" /> });

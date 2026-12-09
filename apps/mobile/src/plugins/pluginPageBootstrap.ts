@@ -54,7 +54,7 @@ export function bootstrap(config: PageConfig) {
       localRequests.set(id, { resolve, reject, timeout });
       send({ type, id, key, value });
     });
-  Object.defineProperty(window, "cindyMobile", {
+  Object.defineProperty(window, "aibertMobile", {
     value: Object.freeze({
       version: 1,
       setNavigation: (canGoBack: boolean, title?: string) =>
@@ -93,7 +93,7 @@ export function bootstrap(config: PageConfig) {
       openTask: (taskId: string) =>
         send({
           type: "link",
-          url: `cindy://sessions/${encodeURIComponent(taskId)}`,
+          url: `aibert://sessions/${encodeURIComponent(taskId)}`,
         }),
       readDraft: (key: string) => localRequest("draft:get", key),
       writeDraft: (key: string, value: unknown) =>
@@ -106,7 +106,7 @@ export function bootstrap(config: PageConfig) {
     if (
       url.origin !== "https://plugin.invalid" &&
       !(
-        url.protocol === "cindy-ghost:" && url.host === config.document.pluginId
+        url.protocol === "aibert-ghost:" && url.host === config.document.pluginId
       )
     )
       throw new Error("PLUGIN_ORIGIN_DENIED");

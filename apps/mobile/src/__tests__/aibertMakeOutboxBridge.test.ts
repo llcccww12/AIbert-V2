@@ -177,7 +177,7 @@ describe('Cindy Make outbox bridge guards', () => {
       .rejects.toThrow('OUTBOX_OWNER_CHANGED');
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('selects a suspended hidden %s record for local cleanup even offline', async source => {
+  it.each(['aibert-make', 'aibert-make-merge'])('selects a suspended hidden %s record for local cleanup even offline', async source => {
     const { record, callbacks, invoke, latest } = harness([{ id: 'session', source, deviceLinkDeviceId: 'desktop' }]);
     record.suspended = true;
     latest.current.link.status = 'offline';
@@ -188,13 +188,13 @@ describe('Cindy Make outbox bridge guards', () => {
   });
 
   it('does not confuse the same session ID on another computer with a hidden task', async () => {
-    const { record, callbacks, invoke } = harness([{ id: 'session', source: 'cindy-make', deviceLinkDeviceId: 'other-desktop' }]);
+    const { record, callbacks, invoke } = harness([{ id: 'session', source: 'aibert-make', deviceLinkDeviceId: 'other-desktop' }]);
     expect(callbacks.hidden(record)).toBe(false);
     await expect(callbacks.sessionPolicy(record)).resolves.toBe('deliver');
     expect(invoke).toHaveBeenCalledWith('desktop', 'local-db:sessions:get', ['session'], expect.anything());
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('checks raw metadata again before enqueue when %s arrives late', async source => {
+  it.each(['aibert-make', 'aibert-make-merge'])('checks raw metadata again before enqueue when %s arrives late', async source => {
     const sessions = [{ id: 'session', source: 'cc', deviceLinkDeviceId: 'desktop' }];
     const { record, callbacks, invoke } = harness(sessions);
     await expect(callbacks.sessionPolicy(record)).resolves.toBe('deliver');

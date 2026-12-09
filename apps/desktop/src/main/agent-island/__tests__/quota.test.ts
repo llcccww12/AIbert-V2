@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { MenubarSourceCell, MenubarView } from '../../../shared/menubarQuota';
-import { MENUBAR_CINDY_LOGO } from '../../menubar/logos';
+import { MENUBAR_AIBERT_LOGO } from '../../menubar/logos';
 import { buildAgentIslandQuota } from '../quota';
 
 function cell(overrides: Partial<MenubarSourceCell> & Pick<MenubarSourceCell, 'id'>): MenubarSourceCell {
@@ -49,7 +49,7 @@ describe('buildAgentIslandQuota', () => {
       cell({ id: 'payg', kind: 'payg', fill: null, valueLabel: 'Pay per use' }),
       cell({ id: 'unread', valueLabel: '—', fill: null }),
       cell({ id: 'claude', value: '61.8K', valueUnit: 'credits', valueLabel: null, fill: 0, reserve: true }),
-      cell({ id: 'cindy', kind: 'balance', logoSvg: MENUBAR_CINDY_LOGO, value: '$12.30', fill: 0.6 }),
+      cell({ id: 'cindy', kind: 'balance', logoSvg: MENUBAR_AIBERT_LOGO, value: '$12.30', fill: 0.6 }),
     ]));
     expect(items.map(({ id, text, level, stale }) => ({ id, text, level, stale }))).toEqual([
       { id: 'codex', text: '9%', level: 'error', stale: true },

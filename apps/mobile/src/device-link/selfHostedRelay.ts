@@ -348,7 +348,7 @@ async function leaveRelayBestEffort(config: StoredRelayConfig, credential: strin
   try {
     await fetch(`${config.baseUrl}/api/device-link/devices/${encodeURIComponent(config.deviceId)}`, {
       method: 'DELETE',
-      headers: { Authorization: `CindyRelay ${credential}` },
+      headers: { Authorization: `AIbertRelay ${credential}` },
       signal: controller.signal,
     });
   } catch {

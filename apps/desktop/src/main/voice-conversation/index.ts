@@ -146,7 +146,7 @@ export function registerVoiceConversationIpc(deps: {
     if (isAppSessionBoundaryPending()) throw new Error('changing_account');
     return {
       catalog: getActiveCatalog(),
-      gatewayAllowed: getAppCapabilities().canUseCindyGateway,
+      gatewayAllowed: getAppCapabilities().canUseAIbertGateway,
       disabled: isProviderModelRouteDisabled,
       visibilityOverride: getModelVisibilityOverride,
       readKey: readCustomProviderKey,

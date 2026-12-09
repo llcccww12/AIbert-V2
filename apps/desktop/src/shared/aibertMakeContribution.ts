@@ -3,18 +3,18 @@
  * Only public facts cross to the renderer: PR number, URL, state, file paths.
  */
 
-export type CindyMakeContributionState = 'open' | 'merged' | 'closed';
+export type AIbertMakeContributionState = 'open' | 'merged' | 'closed';
 
-export interface CindyMakeContributionView {
+export interface AIbertMakeContributionView {
   runId: string;
   number: number;
   url: string;
-  state?: CindyMakeContributionState;
+  state?: AIbertMakeContributionState;
   submittedAt: number;
 }
 
 /** Prefilled pull request; the user reviews and edits every field before submitting. */
-export interface CindyMakeContributionDraft {
+export interface AIbertMakeContributionDraft {
   runId: string;
   /** Opaque Main-issued confirmation, bound to this source, account and fork. */
   snapshotId: string;
@@ -28,10 +28,10 @@ export interface CindyMakeContributionDraft {
   touchesUi: boolean;
   repository: string;
   /** An earlier submission of this change; submitting again updates it. */
-  existing?: CindyMakeContributionView;
+  existing?: AIbertMakeContributionView;
 }
 
-export type CindyMakeContributionRequest =
+export type AIbertMakeContributionRequest =
   | { action: 'status' }
   | { action: 'draft'; runId: string }
   | {
@@ -44,7 +44,7 @@ export type CindyMakeContributionRequest =
       email: string;
     };
 
-export const CINDY_MAKE_CONTRIBUTION_ERRORS = [
+export const AIBERT_MAKE_CONTRIBUTION_ERRORS = [
   /** The personal version is not saved to the user's GitHub yet. */
   'notBound',
   'github',
@@ -62,7 +62,7 @@ export const CINDY_MAKE_CONTRIBUTION_ERRORS = [
   'workflowScope',
   'failed',
 ] as const;
-export type CindyMakeContributionError = (typeof CINDY_MAKE_CONTRIBUTION_ERRORS)[number];
+export type AIbertMakeContributionError = (typeof AIBERT_MAKE_CONTRIBUTION_ERRORS)[number];
 
 export const CONTRIBUTION_LIMITS = { title: 200, body: 60_000, name: 100, email: 254 } as const;
 

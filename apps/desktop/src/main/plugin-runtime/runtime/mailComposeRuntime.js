@@ -64,7 +64,7 @@ var cindyMail = (function () {
           let id = value.slice(4);
           try { id = decodeURIComponent(id); } catch (_) { /* Literal CID. */ }
           if (!ids.includes(cid(id))) issue ||= 'missingImage';
-        } else if (/^(?:cindy-media|xdt-image|blob|file):/i.test(value)) issue ||= 'localImage';
+        } else if (/^(?:aibert-media|xdt-image|blob|file):/i.test(value)) issue ||= 'localImage';
         return value;
       };
       const checkCss = value => value.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi,
@@ -313,7 +313,7 @@ var cindyMail = (function () {
         resolvedState === "sending" && !pendingSend && cancelLabel
           ? targetEdit?.pendingSend
           : undefined;
-      const shown = await cindy.send({ type: "mail-draft-update", callId,
+      const shown = await aibert.send({ type: "mail-draft-update", callId,
         ...(sourceCallId ? { sourceCallId } : {}),
         statusOnly: { status: text, state: resolvedState, pendingSend,
           ...(cancelLabel ? { cancelLabel } : {}),
@@ -408,7 +408,7 @@ var cindyMail = (function () {
         if (mailEdits.has(key)) return true;
         const record = (await mailRecords())[key];
         if (!record || record.callId !== callId || record.state !== 'draft') return false;
-        const saved = await cindy.send({ type: 'mail-draft-read', callId, ...(sourceCallId ? { sourceCallId } : {}) });
+        const saved = await aibert.send({ type: 'mail-draft-read', callId, ...(sourceCallId ? { sourceCallId } : {}) });
         const card = saved?.ok && saved.draft;
         if (!card || card.key !== key || card.accountId !== record.account || card.draftId !== record.draftId) return false;
         const account = await adapter.selectAccount(record.account);
@@ -582,7 +582,7 @@ var cindyMail = (function () {
         renderOnly && sendView?.state === "sending" && !sendView.pendingSend && sendView.cancelLabel
           ? activeEdit?.pendingSend
           : undefined;
-      const presented = await cindy.send({ type: "mail-draft-update", callId: message.callId,
+      const presented = await aibert.send({ type: "mail-draft-update", callId: message.callId,
         ...(message.sourceCallId ? { sourceCallId: message.sourceCallId } : {}), draft });
       if (presented?.ok && renderOnly && activeEdit) activeEdit.preparingCard = preparingOwner;
       const created = !renderOnly && mailEdits.get(key);
@@ -595,10 +595,10 @@ var cindyMail = (function () {
       try {
         if (
           message.userActionToken &&
-          cindy.agent &&
-          typeof cindy.agent.run === "function"
+          aibert.agent &&
+          typeof aibert.agent.run === "function"
         )
-          result = await cindy.agent.run({
+          result = await aibert.agent.run({
             mode: "continue",
             userActionToken: message.userActionToken,
             // The card already shows the outcome. Reuse the shared synthetic
@@ -1425,7 +1425,7 @@ var cindyMail = (function () {
           // snapshot to the latest turn. Verify its task ownership with the host;
           // another task still gets its own card. Adopt fresh provider locators
           // even when the visible document did not change.
-          const saved = await cindy.send({ type: 'mail-draft-read', callId: record.callId, sourceCallId });
+          const saved = await aibert.send({ type: 'mail-draft-read', callId: record.callId, sourceCallId });
           const currentEdit = mailEdits.get(key);
           if (saved?.ok && saved.draft?.key === key && currentEdit &&
               currentEdit.revision === currentEdit.savedRevision &&
@@ -1449,7 +1449,7 @@ var cindyMail = (function () {
       }
       return operation === "send" || !result.ok ? result : null;
     }
-    cindy.onHostMessage(async function (message) {
+    aibert.onHostMessage(async function (message) {
       if (message?.type !== "event" || message.name !== "card-action" || !message.actionId?.startsWith("mail:")) return;
       try { await handleMailCard(message); }
       catch (_) { await mailStatus(message.callId, (await mailCopy()).failed); }

@@ -7,7 +7,7 @@ import type { WindowGeometry } from './windowGeometry';
 import { GeometryContext } from './AdaptiveWindowContext';
 // Android supplies fold bounds only; safe-area-context remains its inset source.
 type GeometrySnapshot = Pick<WindowGeometry, 'width' | 'height' | 'regions' | 'reservedRegionsSupported'> & Partial<WindowGeometry>;
-const moduleName = Platform.OS === 'ios' ? 'XdtIosActionSheet' : Platform.OS === 'android' ? 'CindyWindowLayout' : null;
+const moduleName = Platform.OS === 'ios' ? 'XdtIosActionSheet' : Platform.OS === 'android' ? 'AIbertWindowLayout' : null;
 const native = moduleName
   ? requireOptionalNativeModule<{ windowLayoutAvailable?: boolean }>(moduleName) : null;
 const Probe = native?.windowLayoutAvailable

@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from 'node:util';
 import {
   parseCindyMakeBuildDiagnostic,
-  type CindyMakeBuildDiagnostic,
+  type AIbertMakeBuildDiagnostic,
 } from '../../shared/aibertMakeBuildDiagnostic.js';
 
 const OUTPUT_LIMIT = 32_768;
@@ -30,7 +30,7 @@ export function createMakeBuildOutput() {
       tail = boundary < 0 ? '' : combined.slice(boundary + 1);
       discardingLine = boundary < 0;
     },
-    failure(exitCode?: number, timedOut = false): CindyMakeBuildDiagnostic {
+    failure(exitCode?: number, timedOut = false): AIbertMakeBuildDiagnostic {
       const text = stripVTControlCharacters(tail);
       const lines = text
         .split(/[\r\n]+/)
@@ -52,7 +52,7 @@ export function createMakeBuildOutput() {
   };
 }
 
-export function makeBuildErrorDiagnostic(error: unknown): CindyMakeBuildDiagnostic | undefined {
+export function makeBuildErrorDiagnostic(error: unknown): AIbertMakeBuildDiagnostic | undefined {
   if (!error || typeof error !== 'object') return;
   return parseCindyMakeBuildDiagnostic((error as { diagnostic?: unknown }).diagnostic);
 }

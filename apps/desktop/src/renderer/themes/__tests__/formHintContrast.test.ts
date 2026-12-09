@@ -29,12 +29,12 @@ describe('FormField reading help', () => {
     expect(contrastRatio(rgb(theme, 'form-field-hint', surface), surface)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(['cindy-light', 'cindy-dark'])('%s reads help text in the description ink tier', (id) => {
+  it.each(['aibert-light', 'aibert-dark'])('%s reads help text in the description ink tier', (id) => {
     const theme = builtinThemes[id];
     expect(resolve(theme, 'form-field-hint')).toBe(resolve(theme, 'text-secondary-mid'));
   });
 
   it('fails closed when a translucent hint has no surface to sit on', () => {
-    expect(() => rgb(builtinThemes['cindy-light'], 'form-field-hint')).toThrow('Unsupported color');
+    expect(() => rgb(builtinThemes['aibert-light'], 'form-field-hint')).toThrow('Unsupported color');
   });
 });

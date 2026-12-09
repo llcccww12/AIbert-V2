@@ -72,8 +72,8 @@ describe('sessionCreateToRow source', () => {
   it('Cindy Make 创建标题直接落库，不回到默认未命名标题', () => {
     expect(
       sessionCreateToRow(
-        'cindy-make-session',
-        { workingDir: '/repo', source: 'cindy-make', title: '[Cindy-Make] 修复构建' },
+        'aibert-make-session',
+        { workingDir: '/repo', source: 'aibert-make', title: '[Cindy-Make] 修复构建' },
         now,
       ).title,
     ).toBe('[Cindy-Make] 修复构建');

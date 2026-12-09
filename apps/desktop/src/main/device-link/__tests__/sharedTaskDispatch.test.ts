@@ -301,7 +301,7 @@ describe('sharedTask dispatch scope', () => {
       { trustedSessionReferenceContexts: [{ sessionId: 'other' }] },
       { agentReferences: [{ kind: 'bot', botId: 'private-bot' }] },
       { files: [{ path: 'private/other-task.png', pathOrigin: 'desktop-host' }] },
-      { persistedContent: JSON.stringify({ images: [{ url: 'cindy-media://blobs/private.png' }] }) },
+      { persistedContent: JSON.stringify({ images: [{ url: 'aibert-media://blobs/private.png' }] }) },
     ]) expect(() => assertSharedTaskReferences(value, 'task')).toThrow();
     expect(() => assertSharedTaskReferences({ agentReferences: [{ kind: 'message', sessionId: 'task' }] }, 'task')).not.toThrow();
   });

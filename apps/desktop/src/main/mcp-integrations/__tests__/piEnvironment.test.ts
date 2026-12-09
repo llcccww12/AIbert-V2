@@ -45,7 +45,7 @@ import {
   CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY,
   CODEX_DISABLED_BUILTIN_PLUGIN_IDS_KEY,
 } from '../codexBuiltinToolPolicy.js';
-import { CINDY_MAKE_VENDOR_OPTION_KEY } from '../../../shared/aibertMakeSession.js';
+import { AIBERT_MAKE_VENDOR_OPTION_KEY } from '../../../shared/aibertMakeSession.js';
 import { BOT_IM_CHANNELS_VENDOR_KEY } from '../../../shared/botImConnection.js';
 import {
   getPiExtraSpawnConfig,
@@ -603,8 +603,8 @@ describe('piEnvironment per-session identity', () => {
 
     const make = await getPiExtraSpawnConfig(providers, noopLogger(), {
       sessionId: 'pi-make',
-      workingDir: '/cindy-make/source',
-      vendorOptions: { [CINDY_MAKE_VENDOR_OPTION_KEY]: true },
+      workingDir: '/aibert-make/source',
+      vendorOptions: { [AIBERT_MAKE_VENDOR_OPTION_KEY]: true },
     });
     expect(make?.mcpBridge?.servers.map((server) => server.name)).toEqual([
       'cindy_make',

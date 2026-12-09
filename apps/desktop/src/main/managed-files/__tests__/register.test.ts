@@ -64,7 +64,7 @@ async function file(contents: Record<string, unknown>) {
   return source;
 }
 const themePackage = {
-  'cindy.json': { formatVersion: 1, type: 'theme', themes: ['light.json'] },
+  'aibert.json': { formatVersion: 1, type: 'theme', themes: ['light.json'] },
   'light.json': { id: 'mist', name: 'Mist', type: 'light', colors: { surface: '#ffffff' } },
 };
 
@@ -137,17 +137,17 @@ describe('Cindy file IPC', () => {
 
   it('delegates plugins and distinguishes unsupported from corrupted files without writes', async () => {
     expect(await invoke(await file({ 'ghost.json': { id: 'legacy' } }))).toEqual({ type: 'plugin' });
-    expect(await invoke(await file({ 'cindy.json': { formatVersion: 1, type: 'future' } }))).toEqual({ type: 'unsupported' });
-    expect(await invoke(await file({ 'cindy.json': null }))).toEqual({ type: 'invalid' });
+    expect(await invoke(await file({ 'aibert.json': { formatVersion: 1, type: 'future' } }))).toEqual({ type: 'unsupported' });
+    expect(await invoke(await file({ 'aibert.json': null }))).toEqual({ type: 'invalid' });
     expect(fs.existsSync(state.home)).toBe(false);
     expect(state.otherSend).not.toHaveBeenCalled();
   });
 
   it('drops a pending import when its application session changes', async () => {
     const source = await file(themePackage);
-    const inspected = await reader.inspectCindyFile(source);
+    const inspected = await reader.inspectAIbertFile(source);
     let finish!: (result: typeof inspected) => void;
-    vi.spyOn(reader, 'inspectCindyFile').mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    vi.spyOn(reader, 'inspectAIbertFile').mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
     const pending = invoke(source);
     state.generation++;
     finish(inspected);

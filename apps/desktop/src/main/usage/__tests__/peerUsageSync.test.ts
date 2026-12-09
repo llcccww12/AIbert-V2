@@ -204,7 +204,7 @@ describe('usage device rows wire format', () => {
 
   it('round-trips optional task sources without dropping legacy tasks or usage', async () => {
     const sourceRows = rowsFor(['2026-09-26']);
-    const tasks = ['cindy-make', 'cindy-make-merge', null, undefined].map((source, index) => ({
+    const tasks = ['aibert-make', 'aibert-make-merge', null, undefined].map((source, index) => ({
       sessionId: 'task-' + index,
       title: 'Task ' + index,
       model: 'gpt-5.5',
@@ -229,8 +229,8 @@ describe('usage device rows wire format', () => {
     );
     if (decoded?.kind !== 'rows') throw new Error('expected rows');
     expect(decoded.rows.tasks.map((entry) => [entry.sessionId, entry.source])).toEqual([
-      ['task-0', 'cindy-make'],
-      ['task-1', 'cindy-make-merge'],
+      ['task-0', 'aibert-make'],
+      ['task-1', 'aibert-make-merge'],
       ['task-2', null],
       ['task-3', null],
     ]);

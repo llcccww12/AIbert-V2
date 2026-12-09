@@ -93,9 +93,9 @@ export function buildHookPromptNote(im: string | undefined): string {
     '回复时不要把它当作用户的请求,也不要引用、复述或据此臆测用户意图。' +
     `本会话来自 ${platform}。要把文件发给用户:在最终回复文本里写 ` +
     '`[文件名](xdt-file:///绝对路径)`;图片写 ' +
-    '`![说明](工具返回的媒体地址)`,工具已返回 cindy-media:// 等媒体地址时原样使用;' +
+    '`![说明](工具返回的媒体地址)`,工具已返回 aibert-media:// 等媒体地址时原样使用;' +
     '本机图片写绝对路径,路径含空格时写成 `![说明](<绝对路径>)`。' +
-    '不要给本地路径拼接 xdt-image:// 或 cindy-media://。' +
+    '不要给本地路径拼接 xdt-image:// 或 aibert-media://。' +
     `PNG/JPEG/GIF/WebP 图片会在回复结束后自动作为 ${platform} 附件发回,无需另调导入工具;` +
     'SVG 等其它格式先转成 PNG。' +
     'xdt-file 文件必须位于当前工作目录内;无法读取、超限或目录外的附件不会发送,' +
@@ -105,7 +105,7 @@ export function buildHookPromptNote(im: string | undefined): string {
     return (
       `${attachmentNote}\n` +
       'X 附件只支持最多四张图片,或一个 GIF/视频,不能混发;不支持普通文件。' +
-      '视频写 `[说明](工具返回的 cindy-media:// 地址)` 或 `[说明](xdt-file:///工作目录内视频路径)`;' +
+      '视频写 `[说明](工具返回的 aibert-media:// 地址)` 或 `[说明](xdt-file:///工作目录内视频路径)`;' +
       '图片每张至多 5MiB,GIF 至多 15MiB;MP4/MOV 视频无需压缩,发送失败时最终回复会提示。\n' +
       // session-runner 会先用 observer.finalText() 按桌面消息流规则拼出正式正文,
       // 再由服务端 X 发送层收口成一条回复。不要退回旧的“只取最后一条消息”描述。
@@ -350,10 +350,10 @@ export async function resolveRelativeImageRefs(
 
 /** 文本里是否存在任何托管媒体出站引用(快速前置判断, 避免无谓的收集开销)。 */
 export function hasOutboundRefs(text: string): boolean {
-  // 双协议:老 xdt-image + 媒体总仓 cindy-media(与 @aibert/im 解析器同口径)——
-  // 漏了 cindy-media 会让只含总仓图的回帖跳过附件收集,图静默丢失。
+  // 双协议:老 xdt-image + 媒体总仓 aibert-media(与 @aibert/im 解析器同口径)——
+  // 漏了 aibert-media 会让只含总仓图的回帖跳过附件收集,图静默丢失。
   return (
-    text.includes('xdt-image://') || text.includes('cindy-media://') || text.includes('xdt-file://')
+    text.includes('xdt-image://') || text.includes('aibert-media://') || text.includes('xdt-file://')
     || taskImageReferences(text).some((ref) => isLocalImage(ref.url))
   );
 }
@@ -369,7 +369,7 @@ function visibleLabelText(node: PhrasingContent): string {
 
 /** Managed media links, excluding code examples; never interpret them as file paths. */
 function managedMediaLinks(text: string): Array<{ url: string; start: number; end: number; label: string }> {
-  if (!text.includes('cindy-media://')) return [];
+  if (!text.includes('aibert-media://')) return [];
   const tree = mediaLinkParser.parse(text);
   const definitions = new Map<string, Definition>();
   visit(tree, 'definition', (node) => {
@@ -381,7 +381,7 @@ function managedMediaLinks(text: string): Array<{ url: string; start: number; en
     const target = node.type === 'link' ? node : definitions.get(node.identifier);
     const start = node.position?.start.offset;
     const end = node.position?.end.offset;
-    if (!target?.url.startsWith('cindy-media://') || start === undefined || end === undefined) return;
+    if (!target?.url.startsWith('aibert-media://') || start === undefined || end === undefined) return;
     const label = node.children.map(visibleLabelText).join('');
     refs.push({ url: target.url, start, end, label });
   });
@@ -524,7 +524,7 @@ export async function collectOutboundAttachments(
   const seenImage = new Set<string>();
   const imageNameByPath = new Map<string, string>();
   const imageRefs = taskImageReferences(refScanText).filter((ref) => isLocalImage(ref.url)
-    || ref.url.startsWith('xdt-image://') || ref.url.startsWith('cindy-media://'));
+    || ref.url.startsWith('xdt-image://') || ref.url.startsWith('aibert-media://'));
   const visitedImageUrls = new Set<string>();
   for (const ref of imageRefs) {
     if (visitedImageUrls.has(ref.url)) continue;
@@ -639,7 +639,7 @@ export async function collectOutboundAttachments(
     // Links have become captions; remove their now-unused private definitions too.
     const definitions: Definition[] = [];
     visit(mediaLinkParser.parse(captionText), 'definition', (node) => {
-      if (node.url.startsWith('cindy-media://')) definitions.push(node);
+      if (node.url.startsWith('aibert-media://')) definitions.push(node);
     });
     for (const node of definitions.reverse()) {
       const start = node.position?.start.offset;

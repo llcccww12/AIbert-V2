@@ -2,7 +2,7 @@
  * ccAgentWriteGuard.test.ts — 历史媒体目录防回潮守门(规则 25)。
  * ---------------------------------------------------------------------------
  * `userData/cc-agent/` 是冻结的历史兼容层:历史协议只读服务历史地址,存量写入点已
- * 按迁移计划切到 cindy-media,**不许再有新增代码路径拼 cc-agent 目录**。
+ * 按迁移计划切到 aibert-media,**不许再有新增代码路径拼 cc-agent 目录**。
  *
  * 守门方式:静态扫描 main 源码里的 `'cc-agent'` 字符串字面量,持有文件必须
  * ⊆ 下面的白名单。新文件想引用 cc-agent(哪怕只读)会让本测试红灯——这是
@@ -73,7 +73,7 @@ describe('cc-agent 写入防回潮守门(规则 25)', () => {
     }
     expect(
       offenders,
-      `以下文件新引用了冻结的 cc-agent 历史目录。新媒体写入必须走 cindy-media 总仓` +
+      `以下文件新引用了冻结的 cc-agent 历史目录。新媒体写入必须走 aibert-media 总仓` +
         `(docs/dev-rules/media-storage-and-protocols.md);` +
         `确属只读服务老地址等豁免场景时,把文件加进本测试白名单并在 PR 里说明:\n  ` +
         offenders.join('\n  '),

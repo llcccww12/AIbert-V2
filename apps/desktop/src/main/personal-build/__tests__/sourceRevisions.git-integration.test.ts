@@ -32,18 +32,18 @@ it('reads real Git ancestry and divergence without moving personal or main branc
     await git(['init', '--initial-branch=main']);
     await writeFile(processEnvironment.GIT_CONFIG_GLOBAL!, '');
     const base = await commit('base');
-    await git(['checkout', '-b', 'cindy-personal']);
+    await git(['checkout', '-b', 'aibert-personal']);
     const personal = await commit('personal');
     await git(['checkout', 'main']);
     await commit('upstream one');
     const remote = await commit('upstream two');
     await git(['update-ref', 'refs/remotes/origin/main', remote]);
-    await git(['checkout', 'cindy-personal']);
+    await git(['checkout', 'aibert-personal']);
     await git(['branch', '--force', 'main', base]);
     const read = () => readSourceRevisions(env, root, personal, remote, signal);
     await expect(read()).resolves.toEqual({
       baseCommit: base,
-      currentBranch: 'cindy-personal',
+      currentBranch: 'aibert-personal',
       mainCommit: base,
       mainRemoteCommit: remote,
       mainAhead: 0,
@@ -54,7 +54,7 @@ it('reads real Git ancestry and divergence without moving personal or main branc
     await git(['checkout', 'main']);
     const local = await commit('local main only');
     await expect(read()).resolves.toMatchObject({ currentBranch: 'main' });
-    await git(['checkout', 'cindy-personal']);
+    await git(['checkout', 'aibert-personal']);
     await expect(read()).resolves.toMatchObject({
       baseCommit: base,
       mainCommit: local,
@@ -68,7 +68,7 @@ it('reads real Git ancestry and divergence without moving personal or main branc
     expect(await git(['rev-parse', 'main'])).toBe(local);
     await git(['checkout', '--detach', personal]);
     await expect(read()).resolves.toMatchObject({ currentBranch: null });
-    await git(['checkout', 'cindy-personal']);
+    await git(['checkout', 'aibert-personal']);
     await git(['branch', '--delete', '--force', 'main']);
     const withoutMain = await read();
     expect(withoutMain.baseCommit).toBe(base);

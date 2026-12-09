@@ -16,7 +16,7 @@ import { parseRemoteMediaUrl } from '../../../../shared/remoteMediaUrl';
 
 const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
-const managed = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+const managed = `aibert-media://blobs/${'a'.repeat(64)}.png`;
 // Logical remote paths and xdt-file URLs are platform-independent protocol values.
 const localFile = 'xdt-file://local/?path=%2Ffixture%2Fpreview.png';
 const nativeCopy = vi.fn();

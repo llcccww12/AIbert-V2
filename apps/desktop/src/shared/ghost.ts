@@ -67,20 +67,20 @@ export const GHOST_INSTALL_MANIFEST_MAX_BYTES = 256 * 1024;
 export { GHOST_MANIFEST_SUMMARY_MAX_CHARS };
 
 /** 意识文件扩展名。 */
-export const CINDY_FILE_EXT = '.cindy';
+export const AIBERT_FILE_EXT = '.aibert';
 
 /** 意识面板在布局树中的 panelKind 前缀。 */
 export const GHOST_PANEL_KIND_PREFIX = 'ghost:';
 
 /** 意识沙箱文件供片协议;特权注册见 bootstrap。 */
-export const GHOST_SCHEME = 'cindy-ghost';
+export const GHOST_SCHEME = 'aibert-ghost';
 
 /**
  * 意识沙箱的 session 分区前缀。无 `persist:` 前缀 = 纯内存分区,熄灯即蒸发。
  * Renderer 只用它声明待附加的意识 id；Main 验明当前 owner 后会覆盖成真正的
  * owner-scoped partition，不能把这里的 claim 当成最终 Electron session 边界。
  */
-export const GHOST_PARTITION_PREFIX = 'cindy-ghost-';
+export const GHOST_PARTITION_PREFIX = 'aibert-ghost-';
 
 /** Renderer 的意识 WebView attach claim；Main 放行前会覆盖成 owner 分区。 */
 export function ghostPartition(id: string): string {
@@ -179,7 +179,7 @@ const LEGACY_GHOST_SLOTS = [
   'panel',
   'main-view',
   'task-view',
-  'cindy',
+  'aibert',
   'agent',
   'node',
   'network',
@@ -244,7 +244,7 @@ export interface GhostAgentNeeds {
    * hiddenTasks = 「可创建不显示在任务列表里的后台任务」(2026-10)。
    *
    * 必须与 `tasks: true` 同时声明(清单校验强制)。任务默认仍对用户可见;只有声明
-   * 本项后,插件才能经 `cindy.tasks.create({hidden: true})` / `cindy.tasks.setHidden`
+   * 本项后,插件才能经 `aibert.tasks.create({hidden: true})` / `aibert.tasks.setHidden`
    * 把**自己创建的**普通任务放到后台:不进任务列表、搜索、未结束提示、新任务通知与
    * 灵动岛。透明性兜底(全部主机代码强制):用户始终能在插件详情页「后台任务」查看、
    * 打开并「显示到任务列表」;插件卸载时其后台任务自动恢复显示。不授予其它任务的
@@ -318,7 +318,7 @@ export function isGhostNodeMcpReservedMethod(method: string): boolean {
  *
  * 值由 settingsHtml 经 `/secrets` 一次性写入 safeStorage；浏览器沙箱
  * main.js 不能直接从保险库读取明文。宿主仅在 method 与 entry 同时命中
- * 本声明时，把值放进发往 Worker 的保留字段 `cindy.secrets[key]`；
+ * 本声明时，把值放进发往 Worker 的保留字段 `aibert.secrets[key]`；
  * Worker 获得明文后仍可能主动回传或泄露。未声明 entry 时只允许主入口。
  */
 export interface GhostNodeSecretBinding {
@@ -394,7 +394,7 @@ export const GHOST_NODE_CHILD_ID_RE = /^[A-Za-z0-9-]{1,64}$/;
  * 放 shared 是因为 broker(主进程)与引导层(worker 进程)都要认它,而引导层
  * 模块有 import 即执行的副作用,不能被 broker 直接 import。
  */
-export const GHOST_NODE_CHILD_MODE_FLAG = '__cindy-node-child__';
+export const GHOST_NODE_CHILD_MODE_FLAG = '__aibert-node-child__';
 
 /**
  * ── 宿主代启子进程的引导层控制协议(worker bootstrap ↔ 主机 broker)──
@@ -610,7 +610,7 @@ export interface GhostMainViewDecl {
 /**
  * 跟对话的任务页（taskView）：插件在每个任务右侧栏里的页面。页签存在该任务里，
  * 切换任务时随任务切换；页签头由 Cindy 绘制，没有地址栏。页面经 URL 查询参数
- * `session` 得知自己所在的任务，逻辑页经 `cindy.taskView({sessionId})` 打开或聚焦它。
+ * `session` 得知自己所在的任务，逻辑页经 `aibert.taskView({sessionId})` 打开或聚焦它。
  */
 export interface GhostTaskViewDecl {
   /** 页签标题；缺省回退插件 name。 */
@@ -620,7 +620,7 @@ export interface GhostTaskViewDecl {
   /**
    * 任务在本账号的另一台电脑上时也显示这个任务页（只接受字面量 true，且需同时声明
    * `liveScreen`）。页面此时多一个查询参数 `device`（那台电脑的设备 ID），逻辑页经
-   * `cindy.liveScreenView()` 查看并操作那台电脑上同一插件的设备画面。
+   * `aibert.liveScreenView()` 查看并操作那台电脑上同一插件的设备画面。
    */
   remote?: true;
 }
@@ -703,7 +703,7 @@ export const GHOST_AIBERT_MODELS_ACTIONS = ['decisions', 'rerank', 'media_reques
 export type GhostAIbertModelsAction = (typeof GHOST_AIBERT_MODELS_ACTIONS)[number];
 
 export function declaredGhostCindyModelActions(manifest: GhostManifest): GhostAIbertModelsAction[] {
-  const actions = manifest.cindy?.models;
+  const actions = manifest.aibert?.models;
   return isGhostAIbertModelActionsDeclaration(actions) ? GHOST_AIBERT_MODELS_ACTIONS.filter(action => actions.includes(action)) : [];
 }
 
@@ -1368,7 +1368,7 @@ export const GHOST_PREVIEW_LOOPBACK_HOSTS: ReadonlySet<string> = new Set([
 ]);
 
 /** browserExtension 槽:当前宿主实现的扩展线协议标识(协议 3,签名线合同 0.4.13)。 */
-export const GHOST_BROWSER_EXTENSION_PROTOCOL = 'cindy-browser-extension/3';
+export const GHOST_BROWSER_EXTENSION_PROTOCOL = 'aibert-browser-extension/3';
 /** browserExtension 槽:允许连接的扩展 id 条数上限(商店版、Edge 版、开发版各一条足矣)。 */
 export const GHOST_BROWSER_EXTENSION_MAX_IDS = 8;
 /** Chromium 扩展 id:32 位 a–p 字母(公钥 SHA-256 前 128 位的映射)。 */
@@ -1390,7 +1390,7 @@ export interface GhostBrowserExtensionNeeds {
   extensionIds: string[];
   /**
    * 首次配对用的 Native Messaging host(可选):name 为注册名,binary 为包内
-   * 平台二进制目录(`<binary>/<platform>-<arch>/cindy-browser-native[.exe]`),
+   * 平台二进制目录(`<binary>/<platform>-<arch>/aibert-browser-native[.exe]`),
    * 由宿主复制到本机私有目录并向各浏览器注册。
    */
   nativeHost?: { name: string; binary: string };
@@ -1836,7 +1836,7 @@ export interface GhostManifest {
   /**
    * 图标图片(包内相对路径,装入后位于安装目录)。仅允许白名单扩展名
    * (见 ghostIconMimeType);由 main 读盘转 data URL 随清单下发,
-   * renderer 直接 <img> 渲染——cindy-ghost:// 协议只挂沙箱分区,主窗口不走它。
+   * renderer 直接 <img> 渲染——aibert-ghost:// 协议只挂沙箱分区,主窗口不走它。
    */
   /**
    * 详细介绍(仅展示用):语言到包内 Markdown 文件的映射,必须提供 en。正本与解析
@@ -1898,7 +1898,7 @@ export interface GhostManifest {
   /**
    * Cindy 代办能力及范围。v2 清单里的旧字段名 model 在兼容校验层收入本字段。
    */
-  cindy?: GhostAIbertNeeds;
+  aibert?: GhostAIbertNeeds;
   /**
    * 订阅能力与事件范围。
    * hooks 非空时 launch 必须为 'resident'(校验强制)。
@@ -2161,7 +2161,7 @@ export interface InstalledGhost {
 /**
  * 插件包的来源与审核等级；用于 UI 徽标和历史兼容，不授予通用能力。
  */
-export type GhostTrustLevel = 'cindy-official' | 'reviewed' | 'verified-publisher' | 'unverified';
+export type GhostTrustLevel = 'aibert-official' | 'reviewed' | 'verified-publisher' | 'unverified';
 
 export interface GhostTrustInfo {
   level: GhostTrustLevel;
@@ -2178,7 +2178,7 @@ export interface GhostTrustInfo {
 /** Shared PC/mobile display label; only Host-owned trust facts affect this result. */
 export function ghostTrustLabelKey(trust: GhostTrustInfo | undefined):
   'official' | 'reviewed' | 'verifiedPublisher' | 'signedUnverified' | 'unsigned' {
-  return trust?.level === 'cindy-official' ? 'official'
+  return trust?.level === 'aibert-official' ? 'official'
     : trust?.level === 'reviewed' ? 'reviewed'
     : trust?.level === 'verified-publisher' ? 'verifiedPublisher'
     : trust?.publisherSigned ? 'signedUnverified' : 'unsigned';
@@ -2203,7 +2203,7 @@ export function ghostContentKeys(manifest: GhostManifest): string[] {
   if (manifest.panel) keys.push('panel');
   if (manifest.settingsHtml) keys.push('settingsUi');
   keys.push('code');
-  if (manifest.cindy) keys.push('slotCindy');
+  if (manifest.aibert) keys.push('slotCindy');
   if (manifest.agent) keys.push('slotAgent');
   if (manifest.node) keys.push('slotNode');
   if (manifest.tools) keys.push('slotTool');
@@ -2233,7 +2233,7 @@ export function isValidNewGhostId(id: unknown): id is string {
 }
 
 /** Historical naming facts for legacy recovery and enterprise compatibility only. */
-export const GHOST_OFFICIAL_ID_PREFIX = 'cindy-';
+export const GHOST_OFFICIAL_ID_PREFIX = 'aibert-';
 
 /** This list is not an installation gate or a capability grant. */
 export const GHOST_OFFICIAL_ID_PREFIXES: readonly string[] = [
@@ -2254,10 +2254,10 @@ export function isOfficialGhostId(id: string): boolean {
  * (GitHub, GitLab, Google, web search, Mermaid). These entries are hidden and
  * rejected by the main process unless a verified cloud session is active.
  */
-export function ghostRequiresCindyAccount(manifest: Pick<GhostManifest, 'network' | 'cindy'>): boolean {
+export function ghostRequiresAIbertAccount(manifest: Pick<GhostManifest, 'network' | 'aibert'>): boolean {
   return (manifest.network?.secrets ?? []).some(secret =>
     secret.source === 'login-email' || secret.source === 'oidc-token' || secret.oauth?.tokenBroker !== undefined) ||
-    Boolean(manifest.cindy?.image?.length || manifest.cindy?.video?.length);
+    Boolean(manifest.aibert?.image?.length || manifest.aibert?.video?.length);
 }
 
 /**
@@ -2271,7 +2271,7 @@ export interface GhostPermissionItem {
   key: string;
   /** 图标分组(renderer 按 kind 选图标)。 */
   kind:
-    | 'cindy'
+    | 'aibert'
     | 'agent'
     | 'node'
     | 'tool'
@@ -2471,7 +2471,7 @@ export function ghostPermissionItems(manifest: GhostManifest): GhostPermissionIt
       tools: (manifest.tools ?? []).filter(tool => pluginToolVisible(manifest, tool.name, 'app')).map(tool => tool.name).sort().join(', ') || '—',
     } });
 
-  for (const [category, actions] of Object.entries(manifest.cindy ?? {})) {
+  for (const [category, actions] of Object.entries(manifest.aibert ?? {})) {
     if (category === 'oneshotModel') continue; // 偏好模型是标量意图,不是能力键
     if (category === 'models' && !isGhostAIbertModelActionsDeclaration(actions)) continue;
     if (!Array.isArray(actions)) continue;
@@ -2481,7 +2481,7 @@ export function ghostPermissionItems(manifest: GhostManifest): GhostPermissionIt
       const labelKey = GHOST_CINDY_PERM_LABEL[cap];
       // 快问快答声明了偏好模型:说明行换带模型的版本(装入即知情,成本透明)。
       const declaredOneshotModel =
-        cap === 'text.oneshot' ? manifest.cindy?.oneshotModel : undefined;
+        cap === 'text.oneshot' ? manifest.aibert?.oneshotModel : undefined;
       const detailKey = declaredOneshotModel
         ? 'cindyTextOneshotModelDetail'
         : GHOST_CINDY_PERM_DETAIL[cap];
@@ -2489,7 +2489,7 @@ export function ghostPermissionItems(manifest: GhostManifest): GhostPermissionIt
       if (labelKey) {
         items.push({
           key: `cindy:${cap}`,
-          kind: 'cindy',
+          kind: 'aibert',
           labelKey,
           ...(detailKey ? { detailKey } : {}),
           // 寄存上限由常量单源插值进详情说明(媒体规则要求能力说明展示
@@ -3273,7 +3273,7 @@ export function diffInstalledGhostPermissionItems(
           host: undefined }
         : undefined,
       // 声明过但未确认的新能力不算旧权限，更新时作为新增项复核。
-      cindy: installed.manifest.cindy ? { ...installed.manifest.cindy,
+      aibert: installed.manifest.aibert ? { ...installed.manifest.aibert,
         models: declaredGhostCindyModelActions(installed.manifest).filter(action => installed.approvedCindyModelActions?.includes(action)),
       } : undefined,
       // 仅旧控制节点沿用分项批准；任务运行时节点以已安装 manifest 为比较基线。
@@ -3292,7 +3292,7 @@ export function diffInstalledGhostPermissionItems(
     // Only the historical official GitHub installation keeps its PAT -> gh fingerprint
     // compatibility. Other installations must explicitly approve using the shared login.
     const legacyGithub = installed.manifest.id === 'cindy-github' && installed.namespace == null &&
-      installed.trust?.level === 'cindy-official';
+      installed.trust?.level === 'aibert-official';
     if (!legacyGithub) {
       for (const secret of next.network?.secrets ?? []) {
         if (secret.source !== 'gh-cli' || previous.network?.secrets?.some(old =>
@@ -3821,7 +3821,7 @@ const GHOST_MANIFEST_KNOWN_TOP_LEVEL_FIELDS = new Set([
   'mail',
   'mailReader',
   'tools',
-  'cindy',
+  'aibert',
   'model',
   'subscribe',
   'network',
@@ -3873,7 +3873,7 @@ const V3_DECLARATION_TO_LEGACY_SLOT = [
   ['taskView', 'task-view'],
   ['subscribe', 'subscribe'],
   ['skill', 'skill'],
-  ['cindy', 'cindy'],
+  ['aibert', 'aibert'],
   ['agent', 'agent'],
   ['node', 'node'],
   ['network', 'network'],
@@ -3908,7 +3908,7 @@ function prepareGhostManifestForValidation(
   input: unknown,
 ): { ok: true; prepared: PreparedGhostManifest } | { ok: false; reason: string } {
   if (!isPlainObject(input)) return { ok: false, reason: '清单不是对象' };
-  const { minCindyVersion: legacyMinimum, ...value } = input;
+  const { minAIbertVersion: legacyMinimum, ...value } = input;
   if (legacyMinimum !== undefined) {
     if (value.minHostVersion !== undefined && value.minHostVersion !== legacyMinimum) {
       return { ok: false, reason: 'minHostVersion 与旧版字段值不一致' };
@@ -3925,7 +3925,7 @@ function prepareGhostManifestForValidation(
   if (value.schemaVersion === 2) {
     const sourceSlots = Array.isArray(value.slots) ? value.slots : [];
     const unsupportedLegacySlots = sourceSlots.flatMap((slot) => {
-      const normalized = slot === 'model' ? 'cindy' : slot;
+      const normalized = slot === 'model' ? 'aibert' : slot;
       return typeof normalized === 'string'
         && !(LEGACY_GHOST_SLOTS as readonly string[]).includes(normalized)
         ? [normalized]
@@ -3997,10 +3997,10 @@ function dropEmptyLegacyCapabilitySlots(
   slots: unknown[],
 ): unknown[] {
   return slots.filter((slot) => {
-    const normalized = slot === 'model' ? 'cindy' : slot;
+    const normalized = slot === 'model' ? 'aibert' : slot;
     if (normalized === 'tool') return value.tools !== undefined;
     if (normalized === 'panel') return value.panel !== undefined;
-    if (normalized === 'cindy') return value.cindy !== undefined || value.model !== undefined;
+    if (normalized === 'aibert') return value.aibert !== undefined || value.model !== undefined;
     if (normalized === 'subscribe') return value.subscribe !== undefined;
     if (normalized === 'node') return value.node !== undefined;
     if (normalized === 'network') return value.network !== undefined;
@@ -5132,7 +5132,7 @@ function validateGhostManifestInput(
   const slots: LegacyGhostSlot[] = [];
   for (const s of raw.slots) {
     // 旧名兼容:'model' 静默归一化为 'cindy'(2026-07-11 更名,已装老包不消失)。
-    const name = s === 'model' ? 'cindy' : s;
+    const name = s === 'model' ? 'aibert' : s;
     if (typeof name !== 'string' || !GHOST_SLOT_NAME_RE.test(name)) {
       return {
         ok: false,
@@ -5287,16 +5287,16 @@ function validateGhostManifestInput(
   // 允许装入但运行时零能力——老包不消失,只是代办被拒并提示作者更新)。
   // 字段旧名 model 作别名收入(两个都写以 cindy 为准)。
   const aibertRaw =
-    raw.cindy !== undefined ? raw.cindy : prepared.schemaVersion === 2 ? raw.model : undefined;
-  let cindy: GhostAIbertNeeds | undefined;
+    raw.aibert !== undefined ? raw.aibert : prepared.schemaVersion === 2 ? raw.model : undefined;
+  let aibert: GhostAIbertNeeds | undefined;
   if (aibertRaw !== undefined) {
     if (!isPlainObject(aibertRaw)) {
-      return { ok: false, reason: 'cindy 能力详单必须是对象(如 { "image": ["generate"] })' };
+      return { ok: false, reason: 'aibert 能力详单必须是对象(如 { "image": ["generate"] })' };
     }
-    if (!slots.includes('cindy')) {
-      return { ok: false, reason: '声明了 cindy 能力详单但 slots 未包含 "cindy"' };
+    if (!slots.includes('aibert')) {
+      return { ok: false, reason: '声明了 aibert 能力详单但 slots 未包含 "aibert"' };
     }
-    cindy = unknownDeclarationFields(aibertRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
+    aibert = unknownDeclarationFields(aibertRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
     // oneshotModel(快问快答偏好模型)是标量键不是类目:先摘出,不进类目循环。
     // 只验形态不验存在——目录随主机演进,声明式字段永不构成硬依赖。
     const oneshotModelRaw = aibertRaw.oneshotModel;
@@ -5308,7 +5308,7 @@ function validateGhostManifestInput(
     ) {
       return {
         ok: false,
-        reason: 'cindy.oneshotModel 必须是 1–128 字符的目录模型 id(如 "codex/gpt-5.5")',
+        reason: 'aibert.oneshotModel 必须是 1–128 字符的目录模型 id(如 "codex/gpt-5.5")',
       };
     }
     // 类目 → 合法动作表(image / video / media;image 与 video 的动作集恰好
@@ -5328,7 +5328,7 @@ function validateGhostManifestInput(
       if (!Object.hasOwn(actionTable, category)) continue;
       if (category === 'models' && preserveHistoricalParameterSize && !isGhostAIbertModelActionsDeclaration(actionsRaw)) {
         // Keep old opaque bytes for receipt comparisons/downgrades, but never grant them.
-        Object.assign(cindy, { models: actionsRaw });
+        Object.assign(aibert, { models: actionsRaw });
         continue;
       }
 
@@ -5348,39 +5348,39 @@ function validateGhostManifestInput(
         }
         actions.push(a);
       }
-      // 逐类目显式落位:不要写成 `else cindy.video = …` 的兜底分支——新增
+      // 逐类目显式落位:不要写成 `else aibert.video = …` 的兜底分支——新增
       // 类目时漏改这里会把新动作静默塞进 video(actionTable 已放行,校验不报错)。
-      if (category === 'image') cindy.image = actions as GhostModelImageAction[];
-      else if (category === 'video') cindy.video = actions as GhostModelVideoAction[];
-      else if (category === 'media') cindy.media = actions as GhostAIbertMediaAction[];
-      else if (category === 'text') cindy.text = actions as GhostAIbertTextAction[];
-      else if (category === 'embed') cindy.embed = actions as GhostAIbertEmbedAction[];
-      else if (category === 'models') cindy.models = actions as GhostAIbertModelsAction[];
-      else if (category === 'search') cindy.search = actions as GhostAIbertSearchAction[];
+      if (category === 'image') aibert.image = actions as GhostModelImageAction[];
+      else if (category === 'video') aibert.video = actions as GhostModelVideoAction[];
+      else if (category === 'media') aibert.media = actions as GhostAIbertMediaAction[];
+      else if (category === 'text') aibert.text = actions as GhostAIbertTextAction[];
+      else if (category === 'embed') aibert.embed = actions as GhostAIbertEmbedAction[];
+      else if (category === 'models') aibert.models = actions as GhostAIbertModelsAction[];
+      else if (category === 'search') aibert.search = actions as GhostAIbertSearchAction[];
       else
         return {
           ok: false,
-          reason: `cindy 能力类目 ${JSON.stringify(category)} 尚未接线(主机缺陷)`,
+          reason: `aibert 能力类目 ${JSON.stringify(category)} 尚未接线(主机缺陷)`,
         };
     }
     // 偏好模型只是快问快答的选型意图,必须挂在能力本体上(无能力单挂偏好 =
     // 清单自相矛盾,与"有详单必有槽"同一判据)。
     if (oneshotModelRaw !== undefined) {
-      if (!cindy.text?.includes('oneshot')) {
+      if (!aibert.text?.includes('oneshot')) {
         return {
           ok: false,
-          reason: 'cindy.oneshotModel 必须与 text 含 "oneshot" 成对声明(它是快问快答的偏好模型)',
+          reason: 'aibert.oneshotModel 必须与 text 含 "oneshot" 成对声明(它是快问快答的偏好模型)',
         };
       }
-      cindy.oneshotModel = (oneshotModelRaw as string).trim();
+      aibert.oneshotModel = (oneshotModelRaw as string).trim();
     }
-    if (Object.keys(cindy).filter((key) => key !== 'oneshotModel').length === 0) {
-      return { ok: false, reason: 'cindy 能力详单不能是空对象' };
+    if (Object.keys(aibert).filter((key) => key !== 'oneshotModel').length === 0) {
+      return { ok: false, reason: 'aibert 能力详单不能是空对象' };
     }
-    if (cindy.search?.includes('web') && (!slots.includes('tool') || tools === undefined)) {
+    if (aibert.search?.includes('web') && (!slots.includes('tool') || tools === undefined)) {
       return {
         ok: false,
-        reason: 'cindy.search.web 只允许由真实 tool-call 触发，必须同时声明 "tool" 槽和 tools',
+        reason: 'aibert.search.web 只允许由真实 tool-call 触发，必须同时声明 "tool" 槽和 tools',
       };
     }
   }
@@ -5784,7 +5784,7 @@ function validateGhostManifestInput(
   let browserExtension: GhostBrowserExtensionNeeds | undefined;
   if (raw.browserExtension !== undefined) {
     if (!isPlainObject(raw.browserExtension)) {
-      return { ok: false, reason: 'browserExtension 详单必须是对象(如 { "protocol": "cindy-browser-extension/3", "extensionIds": [...] })' };
+      return { ok: false, reason: 'browserExtension 详单必须是对象(如 { "protocol": "aibert-browser-extension/3", "extensionIds": [...] })' };
     }
     const needsRaw = raw.browserExtension as Record<string, unknown>;
     if (needsRaw.protocol !== GHOST_BROWSER_EXTENSION_PROTOCOL) {
@@ -7271,7 +7271,7 @@ function validateGhostManifestInput(
       ...(card !== undefined || prepared.v3BaseCard || slots.includes('card')
         ? { card: card ?? {} }
         : {}),
-      ...(cindy !== undefined ? { cindy } : {}),
+      ...(aibert !== undefined ? { aibert } : {}),
       ...(agent !== undefined || prepared.v3BaseAgent || slots.includes('agent')
         ? { agent: agent ?? {} }
         : {}),
@@ -7389,7 +7389,7 @@ export function ghostManifestToLegacyV2DigestFormat(
   ) {
     const legacy = withLegacyAuthorSlots({
       ...manifest,
-      slots: source.slots.map((slot) => (slot === 'model' ? 'cindy' : slot)),
+      slots: source.slots.map((slot) => (slot === 'model' ? 'aibert' : slot)),
     });
     // Reproduce the released v0.1.61 normalized output exactly. Its validator
     // omitted card unless externalLinks was true, and omitted false agent flags;
@@ -7440,12 +7440,12 @@ export function ghostManifestToAuthorFormat(manifest: GhostManifest): Record<str
  *   - tool-call:agent 经 ghost 总机派活。电子脑处理完必须用 send 上行
  *     tool-result 交卷(callId 配对;超时由主机掐,过期卷子作废)。
  *
- * 上行(电子脑 → 主机,cindy.send(payload) = ipcRenderer.invoke):
+ * 上行(电子脑 → 主机,aibert.send(payload) = ipcRenderer.invoke):
  *   - tool-result:交卷。
  *   - host-request:读取宿主只读信息：app-context、control-points、cindy-preference
  *     与 resource-usage（本机、调用插件自身进程及共用 GPU 进程用量）。
  *     不返回其它插件的配置、进程详情或凭证；未知 kind 明确拒绝。
- *   - cindy-request(旧名 model-request 兼容):cindy 槽代办(意识请 Cindy 本体干活;invoke 的返回值即结果,
+ *   - aibert-request(旧名 model-request 兼容):cindy 槽代办(意识请 Cindy 本体干活;invoke 的返回值即结果,
  *     无需另配对)。gen_image / edit_image / gen_video / edit_video /
  *     deposit_media / release_media / oneshot_text / embed_text;须声明
  *     'cindy' 卡槽与能力详单。
@@ -7482,7 +7482,7 @@ export type GhostPipeToolResult =
 /**
  * 上行:工具调用进度心跳(长任务续命)。在途 tool-call 每收到一次心跳,
  * 主机把该卷的超时窗口重新续满一个基础档(缺省 330s),从派发起算不超过
- * GHOST_PIPE_CALL_MAX_TOTAL_MS 天花板。经 cindy-request 请主机代办且带
+ * GHOST_PIPE_CALL_MAX_TOTAL_MS 天花板。经 aibert-request 请主机代办且带
  * callId 的署名单在途时主机自动续命,无需心跳;意识自己经 network 槽轮询
  * 外部长任务时才需要发。验身与交卷同纪律:callId 不是派给你的即丢弃。
  */
@@ -7504,7 +7504,7 @@ export interface GhostPipeToolProgress {
  */
 export const GHOST_PIPE_CALL_MAX_TOTAL_MS = 30 * 60_000;
 
-/** 主机公开给意识的构建区域。与 desktop CURRENT_CINDY_REGION 同口径。 */
+/** 主机公开给意识的构建区域。与 desktop CURRENT_AIBERT_REGION 同口径。 */
 export type GhostAppRegion = 'cn' | 'global';
 
 /**
@@ -7713,7 +7713,7 @@ export type GhostPipeAgentErrandRequest =
        * 的,推荐缺省异步 + 插件自己掌握轮询节奏。
        */
       mode?: 'wait';
-      /** 归因号(tool-call 触发时把 callId 原样带上;同 cindy-request 语义)。 */
+      /** 归因号(tool-call 触发时把 callId 原样带上;同 aibert-request 语义)。 */
       callId?: string;
       /**
        * 可选:把 `card-action` 事件里主机签发的点击票原样带上。
@@ -8057,7 +8057,7 @@ export type GhostPipeWorkspaceResult =
       message: string;
     };
 
-export const GHOST_MEDIA_HANDOVER_MIME = 'application/x-cindy-ghost-handover';
+export const GHOST_MEDIA_HANDOVER_MIME = 'application/x-aibert-ghost-handover';
 
 export interface GhostMediaHandover {
   uri: string;
@@ -8148,7 +8148,7 @@ export interface GhostPipeBrowserExtensionRelay {
 }
 
 /**
- * 任务页开页结果(`cindy.taskView`)。成功时带上实际落点任务:请求不指定任务时
+ * 任务页开页结果(`aibert.taskView`)。成功时带上实际落点任务:请求不指定任务时
  * 主机落到台前任务,插件据此把自己的业务状态(如设备)绑定到该任务。
  */
 export type GhostPipeTaskViewResult =
@@ -8384,7 +8384,7 @@ export type GhostMediaModelsResult =
  * 提供聊天流卡片内容:收到 tool-call 后即可发第一版(过程海报),执行中
  * 整版换稿(主机按 GHOST_CARD_MIN_INTERVAL_MS 限速),交卷前发最终版。
  * html 必须是纯静态 HTML+CSS——脚本/事件属性/外链会被主机 sanitizer 剥除,
- * 图片只认本意识名下的 cindy-media://blobs/<指纹>.<ext> 地址。
+ * 图片只认本意识名下的 aibert-media://blobs/<指纹>.<ext> 地址。
  * 不发 = 聊天流按今日默认渲染(通用图卡),卡片是每次调用的可选项。
  */
 export interface GhostPipeCardUpdate {
@@ -8956,7 +8956,7 @@ export const GHOST_CINDY_EMBED_TIMEOUT_MS = 60_000;
 
 /**
  * 上行:cindy 槽代办请求(请 Cindy 本体出图 / 改图)。协议 type 为
- * 'cindy-request'(2026-07-11 由 'model-request' 更名,主机对旧名保持
+ * 'aibert-request'(2026-07-11 由 'model-request' 更名,主机对旧名保持
  * 静默兼容)。选型双轨:
  * - tier(推荐):档位意图(draft 快省草稿 / standard 默认 / best 最好),
  *   主机按解析表翻译成当下的具体模型——意识代码永不腐烂;
@@ -8971,7 +8971,7 @@ export const GHOST_DIRECT_MEDIA_OPERATIONS = [
 export type GhostDirectMediaOperation = (typeof GHOST_DIRECT_MEDIA_OPERATIONS)[number];
 
 export type GhostDirectMediaRequest = {
-  type: 'cindy-request';
+  type: 'aibert-request';
   kind: 'media_request';
   model: string;
 } & (
@@ -8992,7 +8992,7 @@ export interface GhostDirectMediaResponse {
 export type GhostPipeCindyRequest =
   | GhostDirectMediaRequest
   | {
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'gen_image';
       prompt: string;
       tier?: GhostModelTier;
@@ -9012,7 +9012,7 @@ export type GhostPipeCindyRequest =
       callId?: string;
     }
   | {
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'edit_image';
       prompt: string;
       /**
@@ -9031,7 +9031,7 @@ export type GhostPipeCindyRequest =
       callId?: string;
     }
   | {
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'gen_video';
       prompt: string;
       tier?: GhostModelTier;
@@ -9076,7 +9076,7 @@ export type GhostPipeCindyRequest =
       mode?: 'submit';
     }
   | {
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'edit_video';
       prompt: string;
       /**
@@ -9115,9 +9115,9 @@ export type GhostPipeCindyRequest =
        * `provider` 固定为 cindy，用于与插件 network 槽的 BYO Brave/Tavily
        * 明确分账。
        *
-       * 须声明 'cindy' 卡槽 + `cindy.search: ["web"]`。
+       * 须声明 'cindy' 卡槽 + `aibert.search: ["web"]`。
        */
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'search_web';
       /** 用户原话查询，trim 后 1–2000 字符。 */
       query: string;
@@ -9130,11 +9130,11 @@ export type GhostPipeCindyRequest =
       /** 必须透传本次 tool-call 的 msg.tool，供宿主与 callId 事实表配对验身。 */
       callerTool: string;
     }
-  | { type: 'cindy-request'; kind: 'list_models'; api: 'decisions' | 'rerank' }
-  | { type: 'cindy-request'; kind: 'decisions' | 'rerank'; model?: string; providerId?: string;
+  | { type: 'aibert-request'; kind: 'list_models'; api: 'decisions' | 'rerank' }
+  | { type: 'aibert-request'; kind: 'decisions' | 'rerank'; model?: string; providerId?: string;
       questions?: Record<string, unknown>; state?: unknown; query?: string; documents?: string[]; top_n?: number; callId?: string }
   | {
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'query_job';
       /** mode:'submit' 受理时返回的任务号(仅本意识自己的任务可查)。 */
       jobId: string;
@@ -9151,9 +9151,9 @@ export type GhostPipeCindyRequest =
        * 自己粘的参考图被回推到 IM 会是隐私事故),也不进画廊(粘贴的参考图
        * 不是这个意识的"作品")。
        *
-       * 须声明 'cindy' 卡槽 + `cindy.media: ["deposit"]`。
+       * 须声明 'cindy' 卡槽 + `aibert.media: ["deposit"]`。
        */
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'deposit_media';
       /**
        * 媒体字节的 base64(不含 data: 前缀;解码后 ≤
@@ -9173,9 +9173,9 @@ export type GhostPipeCindyRequest =
        *
        * 只删**本意识自己的寄存引用**:别人的引用、画廊引用、聊天消息引用都
        * 不受影响;字节本身交回收器按"引用归零"统一处理,本请求删不掉字节。
-       * 与 deposit 共用 `cindy.media: ["deposit"]` 授权。
+       * 与 deposit 共用 `aibert.media: ["deposit"]` 授权。
        */
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'release_media';
       /** 要撤回的寄存指纹(sha256)。 */
       hash: string;
@@ -9185,14 +9185,14 @@ export type GhostPipeCindyRequest =
        * 快问快答(2026-07-31 开闸):把 prompt 交给主机的轻量任务模型链
        * 直答一次,答案文字随本次 invoke 的返回值递回。不拉起 agent、无
        * 工具、无用户权限、不进任何会话。须声明 'cindy' 卡槽 +
-       * `cindy.text: ["oneshot"]`。
+       * `aibert.text: ["oneshot"]`。
        *
        * 选型不在意识手里:走主机的轻量任务模型链(用户在设置里配置的
        * 快速通道,与会话起标题同一条),链上无可用候选时收到
        * errorCode:'NO_CANDIDATE' 的结构化失败——意识必须把它当正常失败面
        * 处理(典型场景:用户只登了订阅、没配可用的快速通道凭证)。
        */
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'oneshot_text';
       /** 要问的内容(1–32768 字符)。 */
       prompt: string;
@@ -9211,7 +9211,7 @@ export type GhostPipeCindyRequest =
       /**
        * 文本转向量(2026-08-04 开闸):把一批文字交给主机的统一 embedding
        * 通道,返回等长的向量数组。须声明 'cindy' 卡槽 +
-       * `cindy.embed: ["text"]`。
+       * `aibert.embed: ["text"]`。
        *
        * **只生成、不存储**:主机不代管向量,返回值即全部交付物——存哪儿、
        * 怎么建索引、什么时候重算,全在意识自己手里(面板 kv / 自带文件)。
@@ -9222,7 +9222,7 @@ export type GhostPipeCindyRequest =
        * 相似度失去意义。所以拿到 `model` 与 `dim` 后请一并存下,下次检索前
        * 比对——不一致就得重嵌,而不是接着用。
        */
-      type: 'cindy-request';
+      type: 'aibert-request';
       kind: 'embed_text';
       /**
        * 待嵌文本(1–32 条,单条 1–8192 字符,合计 ≤65536 字符)。
@@ -9334,7 +9334,7 @@ interface GhostCindyEmbedResultMeta {
   modelLabel: string;
 }
 
-/** cindy 槽代办的返回(cindy.send 的 resolve 值)。 */
+/** cindy 槽代办的返回(aibert.send 的 resolve 值)。 */
 export type GhostPipeModelResult =
   | GhostDirectMediaResponse
   | { ok: true; models: Array<{ model: string; providerId: string; name: string }> }
@@ -9343,9 +9343,9 @@ export type GhostPipeModelResult =
 
   | {
       ok: true;
-      /** 生成媒体的取件地址(cindy-media://…,聊天与面板皆可渲染)。 */
+      /** 生成媒体的取件地址(aibert-media://…,聊天与面板皆可渲染)。 */
       url: string;
-      /** 内容指纹(面板经 cindy-ghost://<id>/media/<指纹> 取件用)。 */
+      /** 内容指纹(面板经 aibert-ghost://<id>/media/<指纹> 取件用)。 */
       hash: string;
       /** 落盘扩展名(含点)。 */
       ext: string;
@@ -9393,7 +9393,7 @@ export type GhostPipeModelResult =
       /**
        * deposit_media 成功(独立成员:有 `bytes`、无 `model`/`status`,
        * 可与生成分支可靠判别)。指纹拿到手即可直接当 edit_image /
-       * edit_video 的源图,也可经 cindy-ghost://<id>/media/<指纹><后缀>
+       * edit_video 的源图,也可经 aibert-ghost://<id>/media/<指纹><后缀>
        * 在面板里取件。
        */
       ok: true;
@@ -9833,7 +9833,7 @@ export type GhostPipeEventPush =
     };
 
 /**
- * 上行:意识 → 主机的钩子裁决(cindy.send)。"停下来交给你做,做完继续"的
+ * 上行:意识 → 主机的钩子裁决(aibert.send)。"停下来交给你做,做完继续"的
  * 几种收尾(哪些动作合法按钩子分:will-user-message 用 allow/block/rewrite,
  * will-assistant-message 用 allow/rewrite/render——主机侧各自校验,不合法的
  * 动作按 allow 兜底):
@@ -9879,7 +9879,7 @@ export interface GhostPipeEventVerdict {
 }
 
 /* ── 主机代理 fetch 协议(2026-07-12)────────────────────────────────
- * 意识 cindy.send({type:'fetch-request',…}) → 主机调用上下文／白名单校验 +
+ * 意识 aibert.send({type:'fetch-request',…}) → 主机调用上下文／白名单校验 +
  * 按声明注入凭证 + 真实 HTTP → invoke resolve 值即 GhostPipeFetchResult。
  * Agent 在途调用凭严格 callId 复用 Agent 授权；自主调用仍按 network
  * 详单守门。硬边界都在主机侧代码强制,常量在此与手册/校验共用一份。 */
@@ -9904,7 +9904,7 @@ export const GHOST_FETCH_TIMEOUT_MAX_MS = 60_000;
 export const GHOST_FETCH_INFLIGHT_LIMIT = 4;
 
 /* ── 媒体模式(as:'media',mivo 迁移地基):字节不进沙箱 ──────────────
- * 意识声明"这个响应是媒体":主机把 2xx 的受支持媒体字节直接落 cindy-media
+ * 意识声明"这个响应是媒体":主机把 2xx 的受支持媒体字节直接落 aibert-media
  * 总仓、记到该意识名下(ghost-gallery 引用,与 cindy 槽产物同等待遇),
  * resolve 只回取件地址——沙箱全程摸不到媒体字节,比"递进去再交回来"更省
  * 也更安全。非 2xx / 文本类响应自动回落文本形态(错误 JSON 意识看得到)。 */
@@ -10035,7 +10035,7 @@ export const GHOST_FETCH_FILE_MAX_BYTES = 256 * 1024 * 1024;
 export const GHOST_FETCH_FILE_NAME_MAX_CHARS = 128;
 
 /* ── 主机文件操作(2026-07-14):字节由主机代办,沙箱仍零 fs ──────────
- * 意识 cindy.send({type:'fs-request', op, root, …}) → 按执行上下文与 root
+ * 意识 aibert.send({type:'fs-request', op, root, …}) → 按执行上下文与 root
  * 分档守门 → 主机代写/代读 → 结构化 GhostPipeFsResult。
  * 四个 root:
  * - 'data'    插件自主私有数据目录(userData/ghost-fs/<ghostId>);要求 fs:true,
@@ -10103,7 +10103,7 @@ export interface GhostFsListEntry {
   mtime: number;
 }
 
-/** 代写文件的返回(cindy.send 的 resolve 值;失败带人话原因,永不 reject)。 */
+/** 代写文件的返回(aibert.send 的 resolve 值;失败带人话原因,永不 reject)。 */
 export type GhostPipeFsResult =
   | {
       ok: true;
@@ -10242,7 +10242,7 @@ export type GhostPipeDeviceSyncRequest =
   | { type: 'device-sync-request'; op: 'request'; peer: string; data: unknown }
   | { type: 'device-sync-request'; op: 'reply'; requestId: string; data: unknown };
 
-/** 上行:library 请求(cindy.library(req) ≡ send({type:'library-request', …req}))。 */
+/** 上行:library 请求(aibert.library(req) ≡ send({type:'library-request', …req}))。 */
 export interface GhostPipeLibraryRequest {
   type: 'library-request';
   op: GhostLibraryOp;
@@ -10535,7 +10535,7 @@ export interface GhostPipeFetchRequest {
   mcpAppsManual?: boolean;
 }
 
-/** 代理 fetch 的返回(cindy.send 的 resolve 值)。 */
+/** 代理 fetch 的返回(aibert.send 的 resolve 值)。 */
 export type GhostPipeFetchResult =
   | { ok: true; status: number; headers: Record<string, string>; connectionId: string }
   | {
@@ -10688,7 +10688,7 @@ export const STARTUP_GHOST_TOOL_PREFIX = 'ghost_start_';
 
 /** Named calls use the same result card protocol without the ghost_call input envelope. */
 export function isGhostStartupToolCallName(name: string): boolean {
-  return ['aibert', 'aibert_ghosts', 'cindy', 'cindy_ghosts'].some(server =>
+  return ['aibert', 'aibert_ghosts', 'aibert', 'cindy_ghosts'].some(server =>
     name.startsWith(`mcp__${server}__${STARTUP_GHOST_TOOL_PREFIX}`) ||
     name.startsWith(`mcp:${server}:${STARTUP_GHOST_TOOL_PREFIX}`));
 }

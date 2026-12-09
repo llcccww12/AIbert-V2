@@ -171,8 +171,8 @@ describe("structured share fallback", () => {
         {
           clientId: "m",
           kind: "user",
-          body: "| A | B |\n|---|---|\n| ![a](cindy-media://same) | ![b](cindy-media://same) |",
-          images: new Map([["cindy-media://same", image]]),
+          body: "| A | B |\n|---|---|\n| ![a](aibert-media://same) | ![b](aibert-media://same) |",
+          images: new Map([["aibert-media://same", image]]),
         },
       ],
     });

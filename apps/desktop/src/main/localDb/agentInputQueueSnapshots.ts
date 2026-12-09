@@ -48,7 +48,7 @@ function readAttachmentReceipts(value: unknown): QueuedAttachmentReceipt[] {
   return Array.isArray(value) ? value.filter((entry): entry is QueuedAttachmentReceipt => {
     if (!entry || typeof entry !== 'object' || typeof entry.url !== 'string') return false;
     return entry.kind === 'cache' && entry.url.startsWith('xdt-image://')
-      || entry.kind === 'media' && entry.url.startsWith('cindy-media://blobs/')
+      || entry.kind === 'media' && entry.url.startsWith('aibert-media://blobs/')
         && typeof entry.refId === 'string' && /^[a-f\d-]{36}$/i.test(entry.refId);
   }) : [];
 }
@@ -359,7 +359,7 @@ export function saveAgentInputQueueSnapshot(
 
 /**
  * 媒体回收器活引用取证(recycler.ts 的崩溃恢复暂存区):全量快照 payload 原文。
- * 不解析形状——回收器只按文本正则抽取 cindy-media 指纹,坏 JSON 也能扫,
+ * 不解析形状——回收器只按文本正则抽取 aibert-media 指纹,坏 JSON 也能扫,
  * 比逐条恢复更保守(宁可多保护,不可漏保护)。
  */
 export async function loadAllQueueSnapshotPayloads(): Promise<string[]> {

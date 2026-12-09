@@ -241,7 +241,7 @@ function mount(child: React.ReactNode = <div>Composer</div>) {
 }
 
 describe('old Cindy Make links', () => {
-  it.each(['cindy-make', 'cindy-make-merge'])('redirects a mirrored %s task before mounting its composer', (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('redirects a mirrored %s task before mounting its composer', (source) => {
     state.remote = [{ id: 'old-task', source }];
     const Composer = vi.fn(() => <div>Composer</div>);
     mount(<Composer />);
@@ -256,7 +256,7 @@ describe('old Cindy Make links', () => {
     const Composer = vi.fn(() => <div>Composer</div>);
     mount(<Composer />);
     expect(Composer).not.toHaveBeenCalled();
-    await act(async () => resolve({ id: 'old-task', source: 'cindy-make' }));
+    await act(async () => resolve({ id: 'old-task', source: 'aibert-make' }));
     expect(screen.getByText('Task list')).toBeTruthy();
     expect(Composer).not.toHaveBeenCalled();
   });
@@ -314,7 +314,7 @@ describe('old Cindy Make links', () => {
     expect(screen.getByText('Composer')).toBeTruthy();
   });
 
-  it.each(['desktop', 'cindy-make', 'cindy-make-merge'])('recovers from a failed lookup when the mirror confirms %s', async (source) => {
+  it.each(['desktop', 'aibert-make', 'aibert-make-merge'])('recovers from a failed lookup when the mirror confirms %s', async (source) => {
     state.getSession.mockRejectedValue(new Error('offline'));
     const Composer = vi.fn(() => <div>Composer</div>);
     await act(async () => { mount(<Composer />); });

@@ -12,7 +12,7 @@ type Node = {
 const phrase = (locale: Locale, zh: string, en: string) =>
   locale === "zh" ? zh : en;
 const answer = (summary: string, nodes: Node[]) =>
-  `${summary}\n\n\`\`\`cindy-ui\n${nodes
+  `${summary}\n\n\`\`\`aibert-ui\n${nodes
     .map((node, index) =>
       JSON.stringify({
         seq: index + 1,

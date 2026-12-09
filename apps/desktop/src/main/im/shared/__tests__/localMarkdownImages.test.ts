@@ -38,7 +38,7 @@ describe('materializeLocalMarkdownImages', () => {
     const deps = makeDeps(media);
     const text = `完成\n![测试图片](${workingDir}/generated.png)`;
     deps.materialize.mockResolvedValue(
-      '完成\n![测试图片](cindy-media://blobs/test.png)\n![重复](cindy-media://blobs/test.png)',
+      '完成\n![测试图片](aibert-media://blobs/test.png)\n![重复](aibert-media://blobs/test.png)',
     );
     expect(
       await materializeLocalMarkdownImages({ text, workingDir, sessionId: 'session-1' }, deps),
@@ -75,7 +75,7 @@ describe('materializeLocalMarkdownImages', () => {
     }));
     const result = await materializeLocalMarkdownImages(
       {
-        text: '![first](cindy-media://blobs/first.png)\n![second](cindy-media://blobs/second.png)',
+        text: '![first](aibert-media://blobs/first.png)\n![second](aibert-media://blobs/second.png)',
         workingDir,
         sessionId: 's',
         maxImages: 1,
@@ -95,7 +95,7 @@ describe('materializeLocalMarkdownImages', () => {
     expect(
       await materializeLocalMarkdownImages(
         {
-          text: '![fake](cindy-media://blobs/test.png)',
+          text: '![fake](aibert-media://blobs/test.png)',
           workingDir,
           sessionId: 's',
         },
@@ -126,7 +126,7 @@ describe('materializeLocalMarkdownImages', () => {
     expect(
       await materializeLocalMarkdownImages(
         {
-          text: '![图片](cindy-media://blobs/test.png)',
+          text: '![图片](aibert-media://blobs/test.png)',
           workingDir: '/work',
           sessionId: 's',
           existingAbsPaths: [alias],
@@ -142,23 +142,23 @@ describe('materializeLocalMarkdownImages', () => {
 describe('materializeLocalMarkdownImageRefs', () => {
   it('keeps imported images in place for card channels and captions the rest', async () => {
     // Feishu / Telegram / Discord cards previously dropped local image paths entirely.
-    const materialize = vi.fn(async () => '前文\n![预览](cindy-media://blobs/a.png)\n![失败](/tmp/gone.png)\n后文');
+    const materialize = vi.fn(async () => '前文\n![预览](aibert-media://blobs/a.png)\n![失败](/tmp/gone.png)\n后文');
     expect(
       await materializeLocalMarkdownImageRefs(
         { text: '前文\n![预览](/tmp/a.png)\n![失败](/tmp/gone.png)\n后文', sessionId: 's' },
         { materialize },
       ),
-    ).toBe('前文\n![预览](cindy-media://blobs/a.png)\n失败\n后文\n\n有 1 张图片未能作为附件发送。');
+    ).toBe('前文\n![预览](aibert-media://blobs/a.png)\n失败\n后文\n\n有 1 张图片未能作为附件发送。');
     expect(materialize).toHaveBeenCalledWith('s', '前文\n![预览](/tmp/a.png)\n![失败](/tmp/gone.png)\n后文');
   });
 
   it('drops image titles so card uploaders receive a bare managed URL', async () => {
-    const materialize = vi.fn(async () => '![预览](cindy-media://blobs/a.png "预览图")');
+    const materialize = vi.fn(async () => '![预览](aibert-media://blobs/a.png "预览图")');
     expect(
       await materializeLocalMarkdownImageRefs(
         { text: '![预览](/tmp/a.png "预览图")', sessionId: 's' },
         { materialize },
       ),
-    ).toBe('![预览](cindy-media://blobs/a.png)');
+    ).toBe('![预览](aibert-media://blobs/a.png)');
   });
 });

@@ -164,7 +164,7 @@ export function normalizeMessages(input: readonly unknown[]): Record<string, unk
 /**
  * 剥掉 content 里的内联媒体字节(`base64` 字段、`data:…;base64,…` URI),其余**原样保留**。
  *
- * 为什么必须剥:那些字节是 cindy-media 托管的内容,把它们复制进镜像缓存目录等于在
+ * 为什么必须剥:那些字节是 aibert-media 托管的内容,把它们复制进镜像缓存目录等于在
  * 账本(ledger)与回收器之外多出一份未受管的明文副本(docs/dev-rules/media-storage-and-protocols.md);
  * 而渲染本来就优先用 url / 托管引用,剥掉不影响可见结果(手机端 mobileSessionMessageCache
  * 同款处理)(review: codex P1)。
@@ -176,7 +176,7 @@ const HEAVY_BLOB_KEYS = new Set(['base64']);
 /**
  * SDK 的媒体块形态是 `{ type: 'image', source: { type: 'base64', data: '…' } }` —— 字节在
  * `source.data` 里,键名不叫 base64。只剥"叫 base64 的键"会把这份字节原样复制进镜像目录,
- * 同样是 cindy-media 账本与回收器之外的未受管副本(review: codex P1)。
+ * 同样是 aibert-media 账本与回收器之外的未受管副本(review: codex P1)。
  * 规则:所在对象自称 `type: 'base64'` 时,连同它的 `data` 一起剥掉(保留 type / media_type
  * 这类元数据,渲染仍能看出"这里原本是一张图")。
  */
@@ -204,7 +204,7 @@ function stripInlineMediaString(value: string, depth: number): string {
   // data:...;base64,... 内联大块 → 丢弃(留空串占位),渲染走 url。
   if (value.startsWith('data:') && value.includes(';base64,')) return '';
   // 用户消息的 content 常是 JSON 字符串;**疑似内联了 base64** 就解析→剥→回写,不看长度 ——
-  // 一小段 `{"images":[{"base64":"…"}]}` 同样是 cindy-media 账本之外的未受管副本,几十 KB
+  // 一小段 `{"images":[{"base64":"…"}]}` 同样是 aibert-media 账本之外的未受管副本,几十 KB
   // 与几百字节在"是不是多出一份明文媒体"这件事上没有区别(review: codex P1)。
   // 不含 base64 的常规文本仍然原样返回(逐字节一致 → renderer 判等能短路)。
   if (value.includes('base64')) {

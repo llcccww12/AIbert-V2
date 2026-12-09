@@ -222,7 +222,7 @@ describe('buildAutoPermissionReviewPrompt', () => {
     });
 
     it('exposes exact managed attachment files in review_input without polluting referenced_content and drops them next turn', () => {
-      const videoBlob = '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/deadbeef1234.mp4';
+      const videoBlob = '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/deadbeef1234.mp4';
       const userIntent = appendAutoReviewUserIntent('', '这是什么动物', {
         [MAIN]: {
           origin: telegram,

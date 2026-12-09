@@ -1,7 +1,7 @@
 import { McpError } from '@modelcontextprotocol/sdk/types.js';
 
-export const VIEW_STATE_KEY = 'cindy/view-state';
-export const VIEW_STATE_METHOD = 'cindy/view-state/set';
+export const VIEW_STATE_KEY = 'aibert/view-state';
+export const VIEW_STATE_METHOD = 'aibert/view-state/set';
 export const VIEW_STATE_CAPABILITY = { version: 1, maxBytes: 65536, maxSessionBytes: 1048576 };
 export interface ViewStateSnapshot { json: string | null; bytes: number }
 export interface ViewStateStorage {
@@ -32,7 +32,7 @@ export function viewStateSnapshot(state: unknown): ViewStateSnapshot {
     if (Reflect.ownKeys(value).some(key => typeof key !== 'string')) invalid();
     const data = value as Record<string, unknown>;
     if (Object.values(descriptors).some(d => !('value' in d))) invalid();
-    if (data.type === 'resource_link' && typeof data.uri === 'string' && /^(cindy-media:|aibert-media:|library:|handoff:)/i.test(data.uri))
+    if (data.type === 'resource_link' && typeof data.uri === 'string' && /^(aibert-media:|aibert-media:|library:|handoff:)/i.test(data.uri))
       throw viewStateError('CINDY_VIEW_STATE_LOCAL_REFERENCE');
     if (array && (Object.keys(value).length !== value.length ||
         Object.keys(value).some((key, index) => key !== String(index)))) invalid();

@@ -24,7 +24,7 @@ const fixture = vi.hoisted(() => ({ root: '', gateway: '' }));
 vi.mock('electron', () => ({ app: {
   isPackaged: true, getPath: () => fixture.root, getAppPath: () => fixture.root,
 }, safeStorage: { isEncryptionAvailable: () => false } }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../../clientEndpointsService.js', async () => {
   const { TEST_CLIENT_ENDPOINTS } = await import('../../../test/vitest/clientEndpointsFixture');
   return { getClientEndpoint: (key: keyof typeof TEST_CLIENT_ENDPOINTS) => TEST_CLIENT_ENDPOINTS[key] };

@@ -100,7 +100,7 @@ beforeEach(() => {
   element = document.createElement('div'); root = createRoot(element);
 });
 afterEach(async () => { await act(async () => root.unmount()); clearSharedTaskInvitationIntent(); setMobileDebugSink(undefined); vi.useRealTimers(); });
-it.each(['cindy-make', 'cindy-make-merge'])('hides cold %s shares from both account management lists', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('hides cold %s shares from both account management lists', async source => {
   h.params = { mode: 'manage' };
   let shares = [owned('Legacy owned'), { ...owned('Legacy joined'), ownerAccountId: 'other' }];
   h.api.list.mockImplementation(async () => shares);
@@ -118,7 +118,7 @@ it.each(['cindy-make', 'cindy-make-merge'])('hides cold %s shares from both acco
   expect(h.api.leave).toHaveBeenCalledExactlyOnceWith('Legacy-joined');
   expect(h.api.close).not.toHaveBeenCalled();
 });
-it.each(['cindy-make', 'cindy-make-merge'])('publishes ordinary management rows when %s cleanup fails and retries on the next poll', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('publishes ordinary management rows when %s cleanup fails and retries on the next poll', async source => {
   h.params = { mode: 'manage' };
   const ordinaryOwned = owned('Ordinary owned');
   const ordinaryJoined = { ...owned('Ordinary joined'), ownerAccountId: 'other' };
@@ -168,8 +168,8 @@ it('does not show unknown offline shares and restores a confirmed ordinary share
 const invitationLink = 'https://relay.example.test/shared-task/join#' + 'A'.repeat(43);
 const invitationIntent = 'cindy://shared-session?invitation=' + 'A'.repeat(43) + '&server=https%3A%2F%2Frelay.example.test';
 it.each([
-  ['cindy-make', false], ['cindy-make-merge', false],
-  ['cindy-make', true], ['cindy-make-merge', true],
+  ['aibert-make', false], ['aibert-make-merge', false],
+  ['aibert-make', true], ['aibert-make-merge', true],
 ] as const)('undoes a legacy %s invitation before publishing success or navigating (link=%s)', async (source, automatic) => {
   h.store.getSessions.mockReturnValue([]);
   h.link.invoke.mockResolvedValue({ id: 'task', source });
@@ -195,13 +195,13 @@ it('does not revoke membership after an account change while confirming an invit
   await render(); await fill('sharedTask.invitation', invitationLink); await click('sharedTask.join');
   expect(finish).toBeTypeOf('function');
   setMobileAuthOwner('other'); h.generation++;
-  await render(); await act(async () => finish({ id: 'task', source: 'cindy-make' }));
+  await render(); await act(async () => finish({ id: 'task', source: 'aibert-make' }));
   expect(h.api.leave).not.toHaveBeenCalled();
   expect(h.link.closeLink).not.toHaveBeenCalled();
   expect(h.router.replace).not.toHaveBeenCalled();
 });
 it('retries failed Make membership rollback without exposing the task', async () => {
-  h.store.getSessions.mockReturnValue([]); h.link.invoke.mockResolvedValue({ id: 'task', source: 'cindy-make' });
+  h.store.getSessions.mockReturnValue([]); h.link.invoke.mockResolvedValue({ id: 'task', source: 'aibert-make' });
   h.api.leave.mockRejectedValueOnce(new Error('offline'));
   await render(); await fill('sharedTask.invitation', invitationLink); await click('sharedTask.join');
   expect(element.textContent).toContain('sharedTask.invitationUnavailable');

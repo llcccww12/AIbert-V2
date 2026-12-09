@@ -218,14 +218,14 @@ describe('companion conversation mirror', () => {
 
   it('sends the owner\'s files themselves when they upload, and only their names otherwise', async () => {
     const withFiles = user('look');
-    withFiles.content = JSON.stringify({ text: 'look', images: [{ url: 'cindy-media://blobs/a.png', mimeType: 'image/png', originalName: 'cat.png', size: 3 }],
+    withFiles.content = JSON.stringify({ text: 'look', images: [{ url: 'aibert-media://blobs/a.png', mimeType: 'image/png', originalName: 'cat.png', size: 3 }],
       files: [{ name: 'a.pdf', path: '/tmp/a.pdf' }] });
     const upload = vi.fn(async (_room: string, _source: string, files: Array<{ name: string }>) =>
       [{ type: 'media', mediaId: files[0]!.name === 'cat.png' ? 'm-1' : 'm-2', caption: files[0]!.name }]);
     const t = setup([withFiles], undefined, upload);
     await t.mirror.syncBot('bot', 'actor', 'Mia');
     expect(upload).toHaveBeenCalledWith(ROOM, expect.stringContaining(withFiles.id),
-      [expect.objectContaining({ category: 'image', url: 'cindy-media://blobs/a.png', name: 'cat.png' })], 'human');
+      [expect.objectContaining({ category: 'image', url: 'aibert-media://blobs/a.png', name: 'cat.png' })], 'human');
     expect(upload).toHaveBeenCalledWith(ROOM, expect.stringContaining(withFiles.id),
       [expect.objectContaining({ category: 'file', path: '/tmp/a.pdf', name: 'a.pdf' })], 'human');
     expect(t.imported()[0]![0]!.content).toEqual([{ type: 'text', text: 'look' },

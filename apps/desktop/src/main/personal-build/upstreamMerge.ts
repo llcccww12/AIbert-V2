@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { lstat, mkdir, readFile, realpath, rm } from 'node:fs/promises';
 import type {
-  CindyMakeMergeError,
-  CindyMakeMergeState,
+  AIbertMakeMergeError,
+  AIbertMakeMergeState,
   MakeFeatureMergePlan,
 } from '../../shared/aibertMakeMerge.js';
-import { CINDY_PERSONAL_BRANCH, makeSourceCheckoutPath, makeSourceRoot } from './sourcePaths.js';
+import { AIBERT_PERSONAL_BRANCH, makeSourceCheckoutPath, makeSourceRoot } from './sourcePaths.js';
 import { removeMergeWorktreeResidue } from './mergeCleanupResidue.js';
 import { PERSONAL_TRACKING_REF } from './personalRemote.js';
 import { uncarriedChanges } from './carriedChanges.js';
@@ -34,10 +34,10 @@ function ownedGit(git: MergeGit, isCurrent: () => boolean): MergeGit {
 }
 const COMMIT = /^[0-9a-f]{40}$/i;
 /** Both strategies replay commits with `git rebase` in the retained candidate. */
-const rebases = (state: CindyMakeMergeState) =>
+const rebases = (state: AIbertMakeMergeState) =>
   state.strategy === 'rebase' || state.strategy === 'combine';
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-export const mergeError = (code: CindyMakeMergeError) => Object.assign(new Error(code), { code });
+export const mergeError = (code: AIbertMakeMergeError) => Object.assign(new Error(code), { code });
 const samePath = (a: string, b: string) =>
   process.platform === 'win32'
     ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
@@ -57,7 +57,7 @@ async function assertSource(userData: string, git: MergeGit): Promise<string> {
   if (
     !samePath(await realpath(source), source) ||
     !samePath((await git(['rev-parse', '--show-toplevel'], source)).trim(), source) ||
-    (await git(['branch', '--show-current'], source)).trim() !== CINDY_PERSONAL_BRANCH
+    (await git(['branch', '--show-current'], source)).trim() !== AIBERT_PERSONAL_BRANCH
   ) {
     throw mergeError('unavailable');
   }
@@ -67,7 +67,7 @@ async function assertSource(userData: string, git: MergeGit): Promise<string> {
 /** The candidate must belong to this managed repository and its dedicated merge branch. */
 export async function verifyMergeWorktree(
   userData: string,
-  state: CindyMakeMergeState,
+  state: AIbertMakeMergeState,
   git: MergeGit,
 ): Promise<string> {
   const worktree = mergeWorktree(userData, state.id);
@@ -110,7 +110,7 @@ export async function verifyMergeWorktree(
 /** Remove a completed candidate worktree and its disposable branch ref. */
 export async function cleanupMergedCandidate(
   userData: string,
-  state: CindyMakeMergeState,
+  state: AIbertMakeMergeState,
   git: MergeGit,
   canCleanup: () => boolean = () => !state.sessionId,
 ): Promise<boolean> {
@@ -158,12 +158,12 @@ export async function cleanupMergedCandidate(
   if ((await git(['rev-parse', state.commit + '^{tree}'], source)).trim() !== state.tree)
     return false;
   try {
-    await git(['merge-base', '--is-ancestor', state.commit, CINDY_PERSONAL_BRANCH], source);
+    await git(['merge-base', '--is-ancestor', state.commit, AIBERT_PERSONAL_BRANCH], source);
   } catch (error) {
     if ((error as { exitCode?: number }).exitCode !== 1) throw error;
     // Packaging may already have restored the source while a Windows file lock deferred cleanup.
     const retained = (
-      await git(['rev-parse', '--verify', 'refs/cindy-make/failed-builds/' + state.commit], source)
+      await git(['rev-parse', '--verify', 'refs/aibert-make/failed-builds/' + state.commit], source)
     ).trim();
     if (retained !== state.commit) return false;
   }
@@ -172,7 +172,7 @@ export async function cleanupMergedCandidate(
   const retainLegacyTip = async () => {
     if (legacy && tip)
       await git(
-        ['update-ref', 'refs/cindy-make/backups/' + state.id + '/legacy-merge/' + tip, tip],
+        ['update-ref', 'refs/aibert-make/backups/' + state.id + '/legacy-merge/' + tip, tip],
         source,
       );
   };
@@ -230,7 +230,7 @@ export async function cleanupMergedCandidate(
 /** Discard only an unassigned update candidate, never the personal checkout or a task's work. */
 export async function cancelUpstreamMerge(
   userData: string,
-  state: CindyMakeMergeState,
+  state: AIbertMakeMergeState,
   git: MergeGit,
   isCurrent: () => boolean = () => true,
 ): Promise<void> {
@@ -282,7 +282,7 @@ export async function cancelUpstreamMerge(
 /** Discard a confirmed, stopped build candidate. Original task/source checkouts are never removed. */
 export async function discardFeatureMerge(
   userData: string,
-  state: CindyMakeMergeState,
+  state: AIbertMakeMergeState,
   git: MergeGit,
   canCleanup: () => boolean,
 ): Promise<boolean> {
@@ -341,7 +341,7 @@ export async function discardFeatureMerge(
 const MAX_NAMED_MISSING = 50;
 
 /** The side whose own commits a rebase replays: GitHub's when this computer's is kept. */
-function replayedSide(state: CindyMakeMergeState): string | undefined {
+function replayedSide(state: AIbertMakeMergeState): string | undefined {
   const github = state.remote?.commit;
   return github && github !== state.upstreamCommit ? github : state.baselineCommit;
 }
@@ -353,12 +353,12 @@ const missingError = (missing: string[], result: string) =>
   });
 
 /** Durably record the carried content's trust facts before the source moves. */
-export type MergeJournal = (merged: CindyMakeMergeState) => void;
+export type MergeJournal = (merged: AIbertMakeMergeState) => void;
 
 /** Rebase only in the retained candidate, then move the clean personal checkout to its result. */
 export async function applyUpstreamMerge(
   userData: string,
-  state: CindyMakeMergeState,
+  state: AIbertMakeMergeState,
   git: MergeGit,
   isCurrent: () => boolean = () => true,
   /** The user chose to use the result although some changes are not in it (see `uncarriedChanges`). */
@@ -367,7 +367,7 @@ export async function applyUpstreamMerge(
     /** Durably record the carried content's trust facts before the source moves (see `adoptedRewrite`). */
     journal?: MergeJournal;
   } = {},
-): Promise<CindyMakeMergeState> {
+): Promise<AIbertMakeMergeState> {
   if (!isCurrent()) throw mergeError('busy');
   const worktree = await verifyMergeWorktree(userData, state, git);
   if (state.feature) return applyFeatureMerge(userData, state, git, isCurrent);
@@ -423,7 +423,7 @@ export async function applyUpstreamMerge(
     )
       throw mergeError('baselineChanged');
     if (!isCurrent()) throw mergeError('busy');
-    const merged: CindyMakeMergeState = {
+    const merged: AIbertMakeMergeState = {
       ...state,
       status: 'merged',
       commit: result.commit,
@@ -506,10 +506,10 @@ export async function applyUpstreamMerge(
 /** Work through retained deltas. A conflict advances only after its resolved files are committed. */
 async function runFeatureSteps(
   userData: string,
-  initial: CindyMakeMergeState,
+  initial: AIbertMakeMergeState,
   git: MergeGit,
-  publish: (state: CindyMakeMergeState) => Promise<void>,
-): Promise<CindyMakeMergeState> {
+  publish: (state: AIbertMakeMergeState) => Promise<void>,
+): Promise<AIbertMakeMergeState> {
   let state = initial;
   const worktree = await verifyMergeWorktree(userData, state, git);
   let feature = { ...state.feature! };
@@ -567,12 +567,12 @@ async function runFeatureSteps(
 
 export async function prepareFeatureMerge(
   userData: string,
-  initial: CindyMakeMergeState,
+  initial: AIbertMakeMergeState,
   plan: MakeFeatureMergePlan,
   git: MergeGit,
-  publish: (state: CindyMakeMergeState) => Promise<void>,
+  publish: (state: AIbertMakeMergeState) => Promise<void>,
   isCurrent: () => boolean = () => true,
-): Promise<CindyMakeMergeState> {
+): Promise<AIbertMakeMergeState> {
   git = ownedGit(git, isCurrent);
   const source = await assertSource(userData, git);
   const baseline = await commitPersonalFiles(git, source);
@@ -587,11 +587,11 @@ export async function prepareFeatureMerge(
   ) {
     // Upgrade a file-only completion using its preserved creation baseline.
     const before = (
-      await git(['rev-parse', 'refs/cindy-make/tasks/' + feature.runId + '/base^{tree}'], source)
+      await git(['rev-parse', 'refs/aibert-make/tasks/' + feature.runId + '/base^{tree}'], source)
     ).trim();
     feature = { ...feature, mergeCommit: undefined, steps: [{ before, after: feature.taskTree }] };
   }
-  const state: CindyMakeMergeState = {
+  const state: AIbertMakeMergeState = {
     ...initial,
     upstreamCommit: baseline.commit,
     baselineCommit: baseline.commit,
@@ -603,11 +603,11 @@ export async function prepareFeatureMerge(
   };
   await publish(state);
   await git(
-    ['update-ref', 'refs/cindy-make/features/' + state.id + '/before', baseline.commit],
+    ['update-ref', 'refs/aibert-make/features/' + state.id + '/before', baseline.commit],
     source,
   );
   await git(
-    ['update-ref', 'refs/cindy-make/features/' + state.id + '/task', feature.taskTree],
+    ['update-ref', 'refs/aibert-make/features/' + state.id + '/task', feature.taskTree],
     source,
   );
   await git(['worktree', 'add', '-b', mergeBranch(state.id), worktree, baseline.commit], source);
@@ -620,11 +620,11 @@ export async function prepareFeatureMerge(
 /** Adopts only a complete candidate; source history is never rewound to undo one feature. */
 export async function applyFeatureMerge(
   userData: string,
-  initial: CindyMakeMergeState,
+  initial: AIbertMakeMergeState,
   git: MergeGit,
   isCurrent: () => boolean = () => true,
-  publish: (state: CindyMakeMergeState) => Promise<void> = async () => {},
-): Promise<CindyMakeMergeState> {
+  publish: (state: AIbertMakeMergeState) => Promise<void> = async () => {},
+): Promise<AIbertMakeMergeState> {
   git = ownedGit(git, isCurrent);
   const state = await runFeatureSteps(userData, initial, git, publish);
   if (state.status === 'conflict' && state.feature?.awaitingResolution) return state;
@@ -646,7 +646,7 @@ export async function applyFeatureMerge(
   await git(['diff', '--check', state.baselineTree!, candidate.tree], source);
   if (!isCurrent()) throw mergeError('busy');
   await git(
-    ['update-ref', 'refs/cindy-make/features/' + state.id + '/after', candidate.commit],
+    ['update-ref', 'refs/aibert-make/features/' + state.id + '/after', candidate.commit],
     source,
   );
   if (!applied) await git(['merge', '--ff-only', candidate.commit], source);
@@ -655,14 +655,14 @@ export async function applyFeatureMerge(
     await git(
       [
         'update-ref',
-        'refs/cindy-make/tasks/' + state.feature!.runId + '/integrated',
+        'refs/aibert-make/tasks/' + state.feature!.runId + '/integrated',
         state.feature!.taskTree,
       ],
       source,
     );
   else
     await git(
-      ['update-ref', '-d', 'refs/cindy-make/tasks/' + state.feature!.runId + '/integrated'],
+      ['update-ref', '-d', 'refs/aibert-make/tasks/' + state.feature!.runId + '/integrated'],
       source,
     );
   return {
@@ -684,13 +684,13 @@ export async function applyFeatureMerge(
  */
 export async function preparePersonalCombine(
   userData: string,
-  initial: CindyMakeMergeState,
+  initial: AIbertMakeMergeState,
   git: MergeGit,
-  publish: (state: CindyMakeMergeState) => Promise<void>,
+  publish: (state: AIbertMakeMergeState) => Promise<void>,
   isCurrent: () => boolean = () => true,
   /** Passed through to the clean fast path: its adoption needs the same journal. */
   options: { journal?: MergeJournal } = {},
-): Promise<CindyMakeMergeState> {
+): Promise<AIbertMakeMergeState> {
   git = ownedGit(git, isCurrent);
   const remote = initial.remote?.commit ?? initial.upstreamCommit;
   const remoteBase = initial.remote?.base;
@@ -735,7 +735,7 @@ export async function preparePersonalCombine(
   if (!(await isAncestor(ontoLocal ? remoteBase : localBase, fork))) throw mergeError('unavailable');
   // GitHub's version stays recoverable here even after the result replaces it there.
   if (!ID.test(initial.id)) throw mergeError('unavailable');
-  await git(['update-ref', `refs/cindy-make/backups/${initial.id}/github`, remote], source);
+  await git(['update-ref', `refs/aibert-make/backups/${initial.id}/github`, remote], source);
   return startRebaseCandidate(
     userData,
     {
@@ -760,13 +760,13 @@ export async function preparePersonalCombine(
 /** Fetch a pinned official commit and try the merge away from the user's personal checkout. */
 export async function prepareUpstreamMerge(
   userData: string,
-  initial: CindyMakeMergeState,
+  initial: AIbertMakeMergeState,
   git: MergeGit,
-  publish: (state: CindyMakeMergeState) => Promise<void>,
+  publish: (state: AIbertMakeMergeState) => Promise<void>,
   isCurrent: () => boolean = () => true,
   /** Passed through to the clean fast path: its adoption needs the same journal. */
   options: { journal?: MergeJournal } = {},
-): Promise<CindyMakeMergeState> {
+): Promise<AIbertMakeMergeState> {
   git = ownedGit(git, isCurrent);
   const worktree = mergeWorktree(userData, initial.id);
   if (!COMMIT.test(initial.upstreamCommit)) throw mergeError('unavailable');
@@ -798,7 +798,7 @@ export async function prepareUpstreamMerge(
       }
       throw mergeError('localMainAhead');
     }
-    await git(['update-ref', `refs/cindy-make/backups/${initial.id}/main`, main.trim()], source);
+    await git(['update-ref', `refs/aibert-make/backups/${initial.id}/main`, main.trim()], source);
   }
   await git(['branch', '--force', 'main', initial.upstreamCommit], source);
   const personal = await commitPersonalFiles(git, source);
@@ -831,9 +831,9 @@ export async function prepareUpstreamMerge(
  */
 async function startRebaseCandidate(
   userData: string,
-  initial: CindyMakeMergeState,
+  initial: AIbertMakeMergeState,
   git: MergeGit,
-  publish: (state: CindyMakeMergeState) => Promise<void>,
+  publish: (state: AIbertMakeMergeState) => Promise<void>,
   isCurrent: () => boolean,
   start: {
     source: string;
@@ -846,7 +846,7 @@ async function startRebaseCandidate(
     /** Durably record the carried content's trust facts before a clean adopt moves. */
     journal?: MergeJournal;
   },
-): Promise<CindyMakeMergeState> {
+): Promise<AIbertMakeMergeState> {
   const { source, baselineCommit, baselineTree } = start;
   const previousUpstream = start.rebaseBase;
   const replay = start.replay ?? baselineCommit;
@@ -860,13 +860,13 @@ async function startRebaseCandidate(
     merges.length > 0 &&
     !!(await git(['show', '--remerge-diff', '--format=', '--name-only', ...merges], source)).trim();
   await git(
-    ['update-ref', 'refs/cindy-make/backups/' + initial.id + '/personal', baselineCommit],
+    ['update-ref', 'refs/aibert-make/backups/' + initial.id + '/personal', baselineCommit],
     source,
   );
   await mkdir(path.dirname(worktree), { recursive: true });
   if (!samePath(await realpath(path.dirname(worktree)), path.dirname(worktree)))
     throw mergeError('unavailable');
-  const state: CindyMakeMergeState = {
+  const state: AIbertMakeMergeState = {
     ...initial,
     baselineCommit,
     baselineTree,
@@ -879,7 +879,7 @@ async function startRebaseCandidate(
   // Save intent before creating the worktree so a crash cannot lose its identity.
   await publish(state);
   await git(['worktree', 'add', '-b', mergeBranch(state.id), worktree, replay], source);
-  await git(['update-ref', 'refs/cindy-make/backups/' + state.id + '/files', baselineTree], source);
+  await git(['update-ref', 'refs/aibert-make/backups/' + state.id + '/files', baselineTree], source);
   try {
     await git(
       [
@@ -909,7 +909,7 @@ async function startRebaseCandidate(
   } catch (error) {
     // A clean rebase that still lost a change (for example a merge's own edits): its task
     // puts the named changes back before anything is adopted.
-    const missing = (error as { missing?: CindyMakeMergeState['missing'] }).missing;
+    const missing = (error as { missing?: AIbertMakeMergeState['missing'] }).missing;
     if (!missing) throw error;
     return { ...state, status: 'conflict', rebaseReview: true, missing };
   }

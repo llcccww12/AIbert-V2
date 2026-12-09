@@ -325,7 +325,7 @@
     "settingsOperationFailed": "Não foi possível concluir a operação de definições. Verifique a ligação e tente novamente.",
     "settingsReload": "Tentar novamente",
     "trust": {
-      "cindy-official": "Oficial",
+      "aibert-official": "Oficial",
       "reviewed": "Revisto",
       "verified-publisher": "Editor verificado",
       "unverified": "Não verificado"

@@ -1,7 +1,7 @@
 /**
  * /harnesses: where a plugin publishes whether its declared task engines can run right now.
  *
- * Same shape as /models: free of Electron, called from the cindy-ghost:// handler. The body replaces
+ * Same shape as /models: free of Electron, called from the aibert-ghost:// handler. The body replaces
  * the stored list as a whole; an unchanged list writes nothing and notifies nobody, so a plugin can
  * publish every time it starts or its settings page opens. Only metadata is stored — never a command.
  */

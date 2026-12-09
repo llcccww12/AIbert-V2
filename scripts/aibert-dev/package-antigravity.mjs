@@ -23,7 +23,7 @@ if (createHash('sha256').update(bytes).digest('hex') !== sourceSha256) {
 const require = createRequire(new URL('../../apps/desktop/package.json', import.meta.url));
 const JSZip = require('jszip');
 const source = await JSZip.loadAsync(bytes, { checkCRC32: true });
-const { minCindyVersion, ...manifest } = JSON.parse(await source.file('ghost.json').async('string'));
+const { minAIbertVersion, ...manifest } = JSON.parse(await source.file('ghost.json').async('string'));
 if (manifest.id !== 'cindy-antigravity-acp' || manifest.version !== sourceVersion) {
   throw new Error('Unexpected market release identity.');
 }
@@ -38,7 +38,7 @@ const packageManifest = {
   name,
   minHostVersion,
   // Older private markets still require this compatibility field on schema 3.
-  minCindyVersion: minHostVersion,
+  minAIbertVersion: minHostVersion,
   description: 'Run AIbert tasks through the Antigravity command-line agent installed on this computer.',
   whenToUse: 'Use this engine to run AIbert tasks through the local Antigravity CLI.',
   releaseNotes: 'Renamed the plugin to identify the Antigravity integration in the enterprise catalog.',

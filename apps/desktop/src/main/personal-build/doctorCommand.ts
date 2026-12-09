@@ -19,12 +19,12 @@ import {
 import { searchCindyUpstream } from './upstreamQuery.js';
 import {
   cindyMakeManager,
-  type CindyMakeOperationHandle,
-  type CindyMakeOperationKey,
+  type AIbertMakeOperationHandle,
+  type AIbertMakeOperationKey,
 } from './manager.js';
 
 export function createMakeDoctorCommand<T extends MakeDoctorEnvironment>(deps: {
-  name?: 'cindy-make-doctor' | 'cindy-make';
+  name?: 'aibert-make-doctor' | 'aibert-make';
   isVisible?: DesktopCommandDefinition['isVisible'];
   environment: (ctx: DesktopCommandContext) => T | Promise<T>;
   allowInstallTest?: () => boolean;
@@ -45,7 +45,7 @@ export function createMakeDoctorCommand<T extends MakeDoctorEnvironment>(deps: {
     options?: { clearOnly?: boolean },
   ) => Promise<MakeDoctorReport>;
 }): DesktopCommandDefinition {
-  const name = deps.name ?? 'cindy-make-doctor';
+  const name = deps.name ?? 'aibert-make-doctor';
   return {
     name,
     ...(deps.isVisible ? { isVisible: deps.isVisible } : {}),
@@ -69,8 +69,8 @@ export function createMakeDoctorCommand<T extends MakeDoctorEnvironment>(deps: {
         !['prepare-source', 'clear-source'].includes(ctx.makeAction)
       )
         throwIpcError('INVALID_PARAMS', 'Invalid Make action');
-      if (ctx.makeAction && name !== 'cindy-make')
-        throwIpcError('INVALID_PARAMS', 'Source preparation requires cindy-make');
+      if (ctx.makeAction && name !== 'aibert-make')
+        throwIpcError('INVALID_PARAMS', 'Source preparation requires aibert-make');
       // Source preparation can be started from Settings without a chat request.
       // The request is only required for the initial chat workflow that searches upstream.
       if (ctx.forceManagedTools && !deps.allowInstallTest?.())
@@ -95,10 +95,10 @@ export function createMakeDoctorCommand<T extends MakeDoctorEnvironment>(deps: {
       }
       const startedAt = Date.now();
       const owner = captureDataOwnerBroadcastScope();
-      const timeoutMs = name === 'cindy-make' ? 20 * 60_000 : 60_000;
+      const timeoutMs = name === 'aibert-make' ? 20 * 60_000 : 60_000;
       // Presence (including empty text) distinguishes the chat workflow from Settings preparation.
-      const workflow = name === 'cindy-make' && ctx.makeRequest !== undefined && !ctx.makeAction;
-      const operationKey: CindyMakeOperationKey = ctx.makeAction
+      const workflow = name === 'aibert-make' && ctx.makeRequest !== undefined && !ctx.makeAction;
+      const operationKey: AIbertMakeOperationKey = ctx.makeAction
         ? {
             resource: 'source',
             mode: ctx.makeAction === 'prepare-source' ? 'prepare' : 'clear',
@@ -106,12 +106,12 @@ export function createMakeDoctorCommand<T extends MakeDoctorEnvironment>(deps: {
           }
         : {
             resource: 'environment',
-            mode: name === 'cindy-make' ? 'prepare' : 'check',
+            mode: name === 'aibert-make' ? 'prepare' : 'check',
             forceManagedTools: ctx.forceManagedTools === true,
           };
       const initialReport: MakeDoctorReport = {
         ...initialDoctorReport(runId, '', ''),
-        mode: name === 'cindy-make' ? 'prepare' : 'check',
+        mode: name === 'aibert-make' ? 'prepare' : 'check',
         ...(ctx.makeAction ? { checks: [] } : {}),
       };
       let latest: MakeDoctorReport = {
@@ -131,7 +131,7 @@ export function createMakeDoctorCommand<T extends MakeDoctorEnvironment>(deps: {
         cindyMakeManager.setReport(latest, () => isDataOwnerBroadcastScopeCurrent(owner));
         if (isDataOwnerBroadcastScopeCurrent(owner)) deps.publish(ctx, latest);
       };
-      let managerOperation: CindyMakeOperationHandle<T>;
+      let managerOperation: AIbertMakeOperationHandle<T>;
       try {
         managerOperation = cindyMakeManager.claim<T>(
           operationKey,
@@ -182,7 +182,7 @@ export function createMakeDoctorCommand<T extends MakeDoctorEnvironment>(deps: {
             );
             publishShared(prepared);
           } else {
-            const run = name === 'cindy-make' ? deps.prepare : checkCindyMakeEnvironment;
+            const run = name === 'aibert-make' ? deps.prepare : checkCindyMakeEnvironment;
             if (!run) throwIpcError('UNSUPPORTED_CAPABILITY', 'Tool preparation is unavailable');
             const checked = await run(runId, env, controller.signal, (report) => {
               if (!controller.signal.aborted) publishShared(report);

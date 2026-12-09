@@ -48,7 +48,7 @@ export async function readSourceRevisions(
   const recordedUpstream = await readCommit([
     'rev-parse',
     '--verify',
-    'refs/cindy-make/personal-upstream^{commit}',
+    'refs/aibert-make/personal-upstream^{commit}',
   ]);
   // The recorded base must be the personal tip's ancestor: an interrupted move can
   // leave "old tip + new base", and no later step may trust that wrong base.

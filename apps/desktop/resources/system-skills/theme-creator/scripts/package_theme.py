@@ -32,13 +32,13 @@ def build_package(root: Path) -> bytes:
         files[relative] = content
         return content
 
-    manifest = validate_manifest(json.loads(read("cindy.json", 256 * 1024)))
+    manifest = validate_manifest(json.loads(read("aibert.json", 256 * 1024)))
     names = manifest["themes"]
     documents = [json.loads(read(name, 1024 * 1024)) for name in names]
     report = validate_themes([package_file(root, name) for name in names], root)
     if not report["ok"]:
         raise ValueError("\n".join(report["errors"]))
-    if package_file(root, "cindy.json").read_bytes() != files["cindy.json"]:
+    if package_file(root, "aibert.json").read_bytes() != files["aibert.json"]:
         raise ValueError("Manifest changed during validation.")
     for name, document in zip(names, documents):
         # Validation reads source files too; do not package a concurrently edited document.
@@ -74,7 +74,7 @@ def build_package(root: Path) -> bytes:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="Folder containing cindy.json and the theme sources.")
+    parser.add_argument("root", type=Path, help="Folder containing aibert.json and the theme sources.")
     parser.add_argument("output", type=Path, help="New .aibert output file; existing files are never overwritten.")
     args = parser.parse_args()
     try:

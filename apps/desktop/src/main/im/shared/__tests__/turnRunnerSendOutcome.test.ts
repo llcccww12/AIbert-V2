@@ -3428,7 +3428,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
   // plain text; one component fence used to reach the transport as protocol JSON.
   // Unit tier: in-memory session/transport, no external sends or database writes.
   describe('rich answers at the IM boundary', () => {
-    const rich = '```cindy-ui\n' + JSON.stringify({
+    const rich = '```aibert-ui\n' + JSON.stringify({
       version: 1, seq: 1, op: 'create', id: 'answer', kind: 'heading', props: { text: 'Readable answer' },
     }) + '\n```';
 
@@ -3464,7 +3464,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
             expect(text).toContain('### Readable answer');
             expect(text).toContain('Before');
             expect(text).toContain('After');
-            expect(text).not.toContain('cindy-ui');
+            expect(text).not.toContain('aibert-ui');
             expect(text).not.toContain('"op"');
             if (kind === 'terminal-error') expect(text).toContain('process exited');
           });
@@ -3485,13 +3485,13 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
       });
       const h = setupSession(async () => ({ accepted: true }));
       await runDefaultTurn();
-      h.emit({ type: 'text', data: { text: '```cindy-ui\n{"version":1,"seq":1', isFinal: false } });
+      h.emit({ type: 'text', data: { text: '```aibert-ui\n{"version":1,"seq":1', isFinal: false } });
       await waitForAssertion(() => expect(replace).toHaveBeenCalledWith(''));
       h.emit({ type: 'text', data: { text: rich, isFinal: true } });
       await waitForAssertion(() => expect(replace).toHaveBeenLastCalledWith('### Readable answer'));
       h.emit({ type: 'done', data: {} });
       await waitForAssertion(() => expect(finalize).toHaveBeenCalledWith('### Readable answer'));
-      expect(JSON.stringify(replace.mock.calls)).not.toContain('cindy-ui');
+      expect(JSON.stringify(replace.mock.calls)).not.toContain('aibert-ui');
     });
 
     it('keeps a machine-local image path out of live card updates', async () => {
@@ -3507,10 +3507,10 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
     });
 
     it.each([
-      ['```cindy-ui\n{"version":', 'Some content could not be displayed.', false],
-      ['```cindy-ui\ninvalid\n```', 'Some content could not be displayed.', false],
-      ['```cindy-ui\n{"version":', /Some content could not be displayed\.[\s\S]*process exited/, true],
-      ['Before\n\n```cindy-ui\ninvalid\n```\n\nAfter', /Before\s+After/, false],
+      ['```aibert-ui\n{"version":', 'Some content could not be displayed.', false],
+      ['```aibert-ui\ninvalid\n```', 'Some content could not be displayed.', false],
+      ['```aibert-ui\n{"version":', /Some content could not be displayed\.[\s\S]*process exited/, true],
+      ['Before\n\n```aibert-ui\ninvalid\n```\n\nAfter', /Before\s+After/, false],
       ['# Markdown\n\n```json\n{"op":"create"}\n```', '# Markdown\n\n```json\n{"op":"create"}\n```', false],
     ] as const)('keeps final output readable without changing ordinary code blocks (%s)', async (source, expected, failed) => {
       setMainLocale('en');
@@ -3616,7 +3616,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
       commitFinal,
     };
     mocks.materializeLocalMarkdownImages.mockResolvedValue({
-      absPaths: ['C:\\cindy-media\\generated.png'],
+      absPaths: ['C:\\aibert-media\\generated.png'],
       text: '测试图片',
     });
     try {
@@ -3625,7 +3625,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
       await turnPromise;
 
       const markdown = '![测试图片](F:\\XDMaker\\generated.png)';
-      const source = kind === 'markdown' ? markdown : '```cindy-ui\n' + JSON.stringify({
+      const source = kind === 'markdown' ? markdown : '```aibert-ui\n' + JSON.stringify({
         version: 1, seq: 1, op: 'create', id: 'image', kind: 'image',
         props: { src: 'F:\\XDMaker\\generated.png', alt: '测试图片' },
       }) + '\n```';
@@ -3651,7 +3651,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
         terminal: kind === 'component-error' ? 'error' : 'done',
         ...(kind === 'component-error' ? { errorCode: 'agent_turn_error' } : {}),
         threadTs: undefined,
-        mediaAbsPaths: ['C:\\cindy-media\\generated.png'],
+        mediaAbsPaths: ['C:\\aibert-media\\generated.png'],
         allowedFileRoots: ['F:\\XDMaker'],
       });
     } finally {

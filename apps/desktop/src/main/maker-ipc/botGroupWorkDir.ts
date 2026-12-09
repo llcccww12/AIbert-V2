@@ -4,7 +4,7 @@
  *
  * - No selected project: a regular dialogue workspace for this plan.
  * - A git project: one worktree per plan, from the same preparation as other Cindy
- *   worktree tasks (`.cindy-worktrees/<name>`, branch `cindy/<name>`).
+ *   worktree tasks (`.aibert-worktrees/<name>`, branch `cindy/<name>`).
  * - Any other folder: used directly.
  */
 

@@ -55,7 +55,7 @@ describe('matchDeepLinkPrefix / isDeepLinkUrl', () => {
   it('rejects other schemes, including in-process resource schemes', () => {
     expect(matchDeepLinkPrefix('https://example.com')).toBeNull();
     expect(matchDeepLinkPrefix('xdt-image://blobs/x.png')).toBeNull();
-    expect(matchDeepLinkPrefix('cindy-media://blobs/x.png')).toBeNull();
+    expect(matchDeepLinkPrefix('aibert-media://blobs/x.png')).toBeNull();
     expect(isDeepLinkUrl('')).toBe(false);
   });
 });

@@ -261,7 +261,7 @@ describe('media download approval and network recovery', () => {
     /** 文件操作全换成内存实现，时序只由假时钟决定；真实磁盘 I/O 跟不上时钟推进，负载高时会拉偏耗时。 */
     async function settle(ctx: MediaDownloadContext) {
       const written: Uint8Array[] = [];
-      vi.spyOn(fs, 'mkdtemp').mockResolvedValue('/nonexistent/cindy-media-download');
+      vi.spyOn(fs, 'mkdtemp').mockResolvedValue('/nonexistent/aibert-media-download');
       vi.spyOn(fs, 'rm').mockResolvedValue();
       vi.spyOn(fs, 'open').mockResolvedValue({
         writeFile: async (chunk: Uint8Array) => { written.push(chunk); }, close: async () => {},

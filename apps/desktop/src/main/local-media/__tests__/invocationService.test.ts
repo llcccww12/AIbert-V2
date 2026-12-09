@@ -72,7 +72,7 @@ vi.mock('../../authManager.js', () => ({
   }),
 }));
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: !mocks.localMode }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: !mocks.localMode }),
 }));
 vi.mock('../../model-access/effectiveEndpoint.js', () => ({
   effectiveXdGatewayBaseUrl: () => 'https://gateway.example.com',
@@ -146,7 +146,7 @@ vi.mock('../sharedImageCatalog.js', () => ({
 vi.mock('../blobStore.desktop.js', () => ({
   readFile: mocks.readBlob,
   parseBlobUrl: (url: string) => {
-    const match = /^cindy-media:\/\/blobs\/([0-9a-f]{64})(\.[a-z0-9]+)$/.exec(url);
+    const match = /^aibert-media:\/\/blobs\/([0-9a-f]{64})(\.[a-z0-9]+)$/.exec(url);
     return match ? { hash: match[1], ext: match[2] } : null;
   },
   resolveSafe: mocks.resolveBlob,
@@ -409,7 +409,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       );
 
     mocks.ingestMedia.mockReset().mockResolvedValue({
-      url: `cindy-media://blobs/${'a'.repeat(64)}.png`,
+      url: `aibert-media://blobs/${'a'.repeat(64)}.png`,
     });
     mocks.readBlob.mockReset();
     mocks.resolveBlob.mockReset().mockReturnValue({
@@ -559,7 +559,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     const prepared = await callCindyMedia({ action: 'prepare', providerId: model.providerId, sourceAgent: 'pi', modelId: model.id, capability });
     expect(await callCindyMedia({ action: 'request', invocationId: String(prepared.invocation_id), body })).toMatchObject({ ok: true, status: 'pending' });
     expect(await callCindyMedia({ action: 'poll', invocationId: String(prepared.invocation_id) }))
-      .toMatchObject({ ok: true, xdt_video_urls: expect.arrayContaining([expect.stringMatching(/^cindy-media:/)]) });
+      .toMatchObject({ ok: true, xdt_video_urls: expect.arrayContaining([expect.stringMatching(/^aibert-media:/)]) });
     expect(mocks.outboundFetch.mock.calls.map(call => call[0])).toEqual([
       'https://relay.example/v2/video_generation', 'https://relay.example/v2/query/video_generation/original-h3-task', 'https://cdn.hailuoai.com/result.mp4',
     ]);
@@ -628,7 +628,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     else mocks.ingestMedia.mockImplementationOnce(async ({ assertStillValid }: { assertStillValid: () => void }) => {
       connection.assertCurrent.mockImplementation(() => { throw new Error('source changed'); });
       assertStillValid();
-      return { url: `cindy-media://blobs/${'b'.repeat(64)}.png` };
+      return { url: `aibert-media://blobs/${'b'.repeat(64)}.png` };
     });
     expect(await callCindyMedia({ action: 'request', invocationId: String(next.invocation_id), body: {} }))
       .toMatchObject({ ok: false, errorCode: 'CONNECTION_CHANGED' });
@@ -875,7 +875,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     expect(prepared).toMatchObject({ ok: true, guide_source: 'custom' });
     mocks.outboundFetch.mockResolvedValueOnce(Response.json({ request_id: 'native-frames' }));
     mocks.readBlob.mockResolvedValue({ buffer: PNG, mimeType: 'image/png' });
-    const frame = { url: `cindy-media://blobs/${'a'.repeat(64)}.png` };
+    const frame = { url: `aibert-media://blobs/${'a'.repeat(64)}.png` };
     expect(await callCindyMedia({ action: 'request', invocationId: String(prepared.invocation_id),
       body: { image: frame, last_frame: frame, resolution: '720p' } })).toMatchObject({ ok: true, status: 'pending' });
     expect(mocks.outboundFetch).toHaveBeenCalledTimes(1);
@@ -1251,7 +1251,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     });
     if (boundary === 'claim') mocks.onClaim.mockImplementationOnce(stopSource);
     expect(await callCindyMedia({ action: 'request', invocationId, body: {
-      prompt: 'cat waves', image: { url: `cindy-media://blobs/${'a'.repeat(64)}.png` },
+      prompt: 'cat waves', image: { url: `aibert-media://blobs/${'a'.repeat(64)}.png` },
     } })).toMatchObject({ errorCode: 'MODEL_NOT_AVAILABLE', outcomeKnown: true });
     expect(mocks.outboundFetch).not.toHaveBeenCalled();
     expect(mocks.rows.get(invocationId)?.state).toBe('prepared');
@@ -1264,7 +1264,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     mocks.outboundFetch.mockResolvedValueOnce(Response.json({ request_id: 'paid-task' }))
       .mockResolvedValueOnce(Response.json({ status: 'done', video: { url: '/videos/paid-task/content' } }))
       .mockResolvedValueOnce(new Response(MP4, { headers: { 'content-type': 'video/mp4' } }));
-    mocks.ingestMedia.mockResolvedValue({ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4` });
+    mocks.ingestMedia.mockResolvedValue({ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4` });
     await callCindyMedia({ action: 'request', invocationId, body: { prompt: 'cat' } });
     mocks.providerModel.mockReturnValue(null);
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete' });
@@ -1277,7 +1277,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     const p = await callCindyMedia({ action: 'prepare', providerId: 'relay', modelId: 'private-video', capability: 'video.image_to_video' });
     const invocationId = p.invocation_id as string;
     expect(await callCindyMedia({ action: 'request', invocationId, body: {
-      prompt: 'cat waves', image: { url: `cindy-media://blobs/${'a'.repeat(64)}.png` },
+      prompt: 'cat waves', image: { url: `aibert-media://blobs/${'a'.repeat(64)}.png` },
     } })).toMatchObject({ errorCode: mimeType === 'image/gif' ? 'MEDIA_INPUT_INVALID' : 'REQUEST_INVALID' });
     expect(mocks.outboundFetch).not.toHaveBeenCalled();
     expect(mocks.rows.get(invocationId)?.state).toBe('prepared');
@@ -1286,7 +1286,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
   it.each([['video.generate', false], ['video.image_to_video', false], ['video.generate', true], ['video.image_to_video', true]] as const)('custom %s persists one paid task and ingests video (private content=%s)', async (capability, privateContent) => {
     setupCustomVideo();
     mocks.readBlob.mockResolvedValue({ buffer: PNG, mimeType: 'image/png' });
-    mocks.ingestMedia.mockResolvedValue({ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4` });
+    mocks.ingestMedia.mockResolvedValue({ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4` });
     const prepared = await callCindyMedia({ action: 'prepare', providerId: 'relay', modelId: 'private-video', capability });
     expect(prepared).toMatchObject({ ok: true, provider_id: 'relay' });
     const invocationId = prepared.invocation_id as string;
@@ -1295,7 +1295,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       .mockResolvedValueOnce(Response.json({ status: 'pending' }))
       .mockResolvedValueOnce(Response.json({ status: 'done', video: { url: privateContent ? '/videos/paid-task/content' : 'https://vidgen.x.ai/result.mp4' } }))
       .mockResolvedValueOnce(new Response(MP4, { headers: { 'content-type': 'video/mp4' } }));
-    const body = { prompt: 'cat waves', ...(capability === 'video.image_to_video' ? { image: { url: `cindy-media://blobs/${'a'.repeat(64)}.png` } } : {}) };
+    const body = { prompt: 'cat waves', ...(capability === 'video.image_to_video' ? { image: { url: `aibert-media://blobs/${'a'.repeat(64)}.png` } } : {}) };
     expect(await callCindyMedia({ action: 'request', invocationId, body })).toMatchObject({ ok: true, status: 'pending' });
     const request = mocks.outboundFetch.mock.calls[0]!;
     expect(request[0]).toBe('https://relay.example/v1/videos/generations');
@@ -1307,7 +1307,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     if (capability === 'video.image_to_video') expect(actualBody.image.url).toBe(`data:image/png;base64,${PNG.toString('base64')}`);
     expect(await callCindyMedia({ action: 'request', invocationId, body })).toMatchObject({ errorCode: 'INVOCATION_ALREADY_USED' });
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'pending' });
-    expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete', xdt_video_urls: [`cindy-media://blobs/${'a'.repeat(64)}.mp4`] });
+    expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete', xdt_video_urls: [`aibert-media://blobs/${'a'.repeat(64)}.mp4`] });
     expect(mocks.outboundFetch.mock.calls.filter(([, init]) => init.method === 'POST')).toHaveLength(1);
     expect(mocks.outboundFetch.mock.calls[1]![0]).toBe('https://relay.example/v1/videos/paid-task');
     if (privateContent) {
@@ -1324,12 +1324,12 @@ describe('Cindy Core media invocation state and security boundary', () => {
   it('custom MiniMax image-to-video submits one native task under /v2 and ingests the result', async () => {
     setupCustomVideo('minimax-videos');
     mocks.readBlob.mockResolvedValue({ buffer: PNG, mimeType: 'image/png' });
-    mocks.ingestMedia.mockResolvedValue({ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4` });
+    mocks.ingestMedia.mockResolvedValue({ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4` });
     const prepared = await callCindyMedia({ action: 'prepare', providerId: 'relay', modelId: 'private-video', capability: 'video.image_to_video' });
     const invocationId = prepared.invocation_id as string;
     expect(mocks.guide).toHaveBeenCalledWith('private-video', 'minimax-videos');
     expect(parsePreparedMediaInvocationGuide(JSON.parse(JSON.stringify(mocks.rows.get(invocationId)?.guide)))).toMatchObject({ ok: true });
-    const ref = { type: 'image_url', image_url: { url: `cindy-media://blobs/${'a'.repeat(64)}.png` } };
+    const ref = { type: 'image_url', image_url: { url: `aibert-media://blobs/${'a'.repeat(64)}.png` } };
     // Reference-to-video is outside this protocol: rejected before any paid request.
     expect(await callCindyMedia({ action: 'request', invocationId, body: {
       content: [{ type: 'text', text: 'cat waves' }, { ...ref, role: 'reference_image' }], resolution: '768P', duration: 6,
@@ -1351,7 +1351,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       content: [{ type: 'text', text: 'cat waves' }, { type: 'image_url', image_url: { url: `data:image/png;base64,${PNG.toString('base64')}` }, role: 'first_frame' }],
     });
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'pending' });
-    expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete', xdt_video_urls: [`cindy-media://blobs/${'a'.repeat(64)}.mp4`] });
+    expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete', xdt_video_urls: [`aibert-media://blobs/${'a'.repeat(64)}.mp4`] });
     expect(mocks.outboundFetch.mock.calls[1]![0]).toBe('https://relay.example/v2/query/video_generation/paid-task');
     expect(mocks.outboundFetch.mock.calls[3]![1].headers ?? {}).not.toHaveProperty('authorization');
     expect(mocks.outboundFetch.mock.calls.filter(([, call]) => call.method === 'POST')).toHaveLength(1);
@@ -1362,10 +1362,10 @@ describe('Cindy Core media invocation state and security boundary', () => {
   it.each([false, true])('relay image inputs reach the upstream and completed tasks use Guide contentPath (array=%s)', async array => {
     setupCustomVideo('openai-videos');
     mocks.readBlob.mockResolvedValue({ buffer: PNG, mimeType: 'image/png' });
-    mocks.ingestMedia.mockResolvedValue({ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4` });
+    mocks.ingestMedia.mockResolvedValue({ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4` });
     const prepared = await callCindyMedia({ action: 'prepare', providerId: 'relay', modelId: 'private-video', capability: 'video.image_to_video' });
     const invocationId = prepared.invocation_id as string;
-    const ref = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const ref = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const data = `data:image/png;base64,${PNG.toString('base64')}`;
     mocks.outboundFetch.mockResolvedValueOnce(Response.json({ id: 'paid-task', status: 'queued' }))
       .mockResolvedValueOnce(Response.json({ id: 'paid-task', status: 'completed' }))
@@ -1377,7 +1377,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       model: 'private-video', prompt: 'cat waves', input_reference: array ? [data, data] : data, seconds: '8',
     });
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete',
-      xdt_video_urls: [`cindy-media://blobs/${'a'.repeat(64)}.mp4`] });
+      xdt_video_urls: [`aibert-media://blobs/${'a'.repeat(64)}.mp4`] });
     const download = mocks.outboundFetch.mock.calls[2]!;
     expect(download[0]).toBe('https://relay.example/v1/videos/paid-task/content');
     expect(download[1]).toMatchObject({ method: 'GET', redirect: 'manual', headers: { authorization: 'Bearer test-relay-key' } });
@@ -1394,7 +1394,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     ['video_url', 'https://foreign.example/result.mp4', false],
   ] as const)('custom relay /v1/videos submits one task and ingests %s', async (field, resultUrl, privateContent) => {
     setupCustomVideo('openai-videos');
-    mocks.ingestMedia.mockResolvedValue({ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4` });
+    mocks.ingestMedia.mockResolvedValue({ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4` });
     const prepared = await callCindyMedia({ action: 'prepare', providerId: 'relay', modelId: 'private-video', capability: 'video.generate' });
     const invocationId = prepared.invocation_id as string;
     expect(mocks.guide).toHaveBeenCalledWith('private-video', 'openai-videos');
@@ -1415,7 +1415,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     expect(init.headers.authorization).toBe('Bearer test-relay-key');
     expect(JSON.parse(init.body)).toEqual({ ...body, model: 'private-video' });
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'pending' });
-    expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete', xdt_video_urls: [`cindy-media://blobs/${'a'.repeat(64)}.mp4`] });
+    expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete', xdt_video_urls: [`aibert-media://blobs/${'a'.repeat(64)}.mp4`] });
     expect(mocks.outboundFetch.mock.calls[1]![0]).toBe('https://relay.example/v1/videos/paid-task');
     const download = mocks.outboundFetch.mock.calls[3]!;
     if (privateContent) {
@@ -1455,7 +1455,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ errorCode: 'MEDIA_DOWNLOAD_FAILED' });
     expect(mocks.rows.get(invocationId)).toMatchObject({ state: 'pending', taskId: 'paid-task' });
     mocks.outboundFetch.mockResolvedValueOnce(new Response(MP4, { headers: { 'content-type': 'video/mp4' } }));
-    mocks.ingestMedia.mockResolvedValueOnce({ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4` });
+    mocks.ingestMedia.mockResolvedValueOnce({ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4` });
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete' });
     expect(mocks.outboundFetch.mock.calls.filter(([, init]) => init.method === 'POST')).toHaveLength(1);
     expect(mocks.outboundFetch.mock.calls.slice(2).map(([url]) => url)).toEqual(Array(4).fill('https://relay.example/v1/videos/paid-task/content'));
@@ -1519,7 +1519,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     expect(await callCindyMedia({ action: 'request', invocationId, body: { prompt: 'cat' } })).toMatchObject({ errorCode: 'INVOCATION_ALREADY_USED' });
     mocks.outboundFetch.mockResolvedValueOnce(Response.json({ status: 'done', video: { url: '/videos/paid-task/content' } }))
       .mockResolvedValueOnce(new Response(MP4, { headers: { 'content-type': 'video/mp4' } }));
-    mocks.ingestMedia.mockResolvedValueOnce({ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4` });
+    mocks.ingestMedia.mockResolvedValueOnce({ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4` });
     expect(await callCindyMedia({ action: 'poll', invocationId })).toMatchObject({ status: 'complete' });
     expect(mocks.outboundFetch.mock.calls.filter(([, init]) => init.method === 'POST')).toHaveLength(1);
     expect(mocks.outboundFetch.mock.calls.slice(1).map(([url]) => url)).toEqual([
@@ -1563,7 +1563,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
 
   it('把当前及历史受管媒体地址解析为本机文件路径', async () => {
     const cases = [
-      [`cindy-media://blobs/${'a'.repeat(64)}.png`, 'image/png'],
+      [`aibert-media://blobs/${'a'.repeat(64)}.png`, 'image/png'],
       ['xdt-image://session-1/image.jpg', 'image/jpeg'],
       ['xdt-video://lizi-art-media-videos/video.mp4', 'video/mp4'],
     ] as const;
@@ -1621,7 +1621,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     ).resolves.toMatchObject({
       ok: true,
       status: 'complete',
-      xdt_image_urls: [`cindy-media://blobs/${'a'.repeat(64)}.png`],
+      xdt_image_urls: [`aibert-media://blobs/${'a'.repeat(64)}.png`],
     });
     expect(mocks.outboundFetch).toHaveBeenCalledTimes(1);
     expect(mocks.ingestMedia).toHaveBeenCalledTimes(1);
@@ -1826,7 +1826,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     ).resolves.toMatchObject({
       ok: true,
       status: 'complete',
-      xdt_image_urls: [`cindy-media://blobs/${'a'.repeat(64)}.png`],
+      xdt_image_urls: [`aibert-media://blobs/${'a'.repeat(64)}.png`],
     });
     expect(mocks.providerInvoke).toHaveBeenCalledWith({
       providerId,
@@ -1896,7 +1896,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     mocks.outboundFetch.mockResolvedValue(new Response(PNG, { headers: { 'Content-Type': 'image/png' } }));
     expect(await callCindyMedia({
       action: 'request', invocationId, body: { prompt: 'ignored; already generated' },
-    })).toMatchObject({ ok: true, status: 'complete', xdt_image_urls: [`cindy-media://blobs/${'a'.repeat(64)}.png`] });
+    })).toMatchObject({ ok: true, status: 'complete', xdt_image_urls: [`aibert-media://blobs/${'a'.repeat(64)}.png`] });
     expect(mocks.providerInvoke).toHaveBeenCalledTimes(1);
     expect(mocks.outboundFetch).toHaveBeenCalledTimes(1);
     expect(mocks.outboundFetch.mock.calls[0]?.[1]?.headers).toBeUndefined();
@@ -2118,7 +2118,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
         invocationId: await prepare(),
         body: {
           prompt: 'add snow',
-          image: `cindy-media://blobs/${'b'.repeat(64)}.png`,
+          image: `aibert-media://blobs/${'b'.repeat(64)}.png`,
         },
       }),
     ).resolves.toMatchObject({ ok: true, status: 'complete' });
@@ -2166,7 +2166,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       callCindyMedia({
         action: 'request',
         invocationId: await prepare(capability),
-        body: { prompt: 'animate', image: `cindy-media://blobs/${'b'.repeat(64)}.png` },
+        body: { prompt: 'animate', image: `aibert-media://blobs/${'b'.repeat(64)}.png` },
       }),
     ).resolves.toMatchObject({ ok: true, status: 'complete' });
 
@@ -2573,7 +2573,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       downloadContext: { assertActive() {}, confirm: mocks.confirm, approvals: new Set<string>() },
     });
     if (allow) {
-      await expect(result).resolves.toMatchObject({ url: `cindy-media://blobs/${'a'.repeat(64)}.png` });
+      await expect(result).resolves.toMatchObject({ url: `aibert-media://blobs/${'a'.repeat(64)}.png` });
       expect(mocks.ingestMedia).toHaveBeenCalledOnce();
       expect(mocks.outboundFetch.mock.calls[1]?.[1]?.headers).toBeUndefined();
     } else {
@@ -2881,7 +2881,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
           new Response(MP4, { status: 200, headers: { 'content-type': 'video/mp4' } }),
         );
       mocks.ingestMedia.mockResolvedValue({
-        url: `cindy-media://blobs/${'e'.repeat(64)}.mp4`,
+        url: `aibert-media://blobs/${'e'.repeat(64)}.mp4`,
       });
 
       const prepared = await callCindyMedia({
@@ -2896,7 +2896,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       await expect(callCindyMedia({ action: 'poll', invocationId })).resolves.toMatchObject({
         ok: true,
         status: 'complete',
-        xdt_video_urls: [`cindy-media://blobs/${'e'.repeat(64)}.mp4`],
+        xdt_video_urls: [`aibert-media://blobs/${'e'.repeat(64)}.mp4`],
       });
       expect(mocks.outboundFetch.mock.calls[2][0]).toBe(
         'https://algeng-video-infer.oss-cn-shanghai.aliyuncs.com/generated.mp4',
@@ -3040,7 +3040,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
       expect(buffer).toBeUndefined();
       expect(mimeType).toBe('image/png');
       expect((await fs.stat(filePath)).size).toBe(33 * 1024 * 1024);
-      return { url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' };
+      return { url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' };
     });
     await expect(callCindyMedia({ action: 'request', invocationId: await prepare(), body: {} }))
       .resolves.toMatchObject({ ok: true, status: 'complete' });
@@ -3131,7 +3131,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
         ),
       );
     mocks.ingestMedia.mockResolvedValue({
-      url: `cindy-media://blobs/${'b'.repeat(64)}.mp4`,
+      url: `aibert-media://blobs/${'b'.repeat(64)}.mp4`,
     });
 
     const prepared = await callCindyMedia({
@@ -3147,7 +3147,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     expect(completed).toMatchObject({
       ok: true,
       status: 'complete',
-      xdt_video_urls: [`cindy-media://blobs/${'b'.repeat(64)}.mp4`],
+      xdt_video_urls: [`aibert-media://blobs/${'b'.repeat(64)}.mp4`],
     });
     expect(completed).not.toHaveProperty('_xdt_render_image');
     expect(mocks.outboundFetch.mock.calls[1][0]).toBe(
@@ -3199,7 +3199,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
         new Response(MP4, { status: 200, headers: { 'content-type': 'video/mp4' } }),
       );
     mocks.ingestMedia.mockResolvedValue({
-      url: `cindy-media://blobs/${'d'.repeat(64)}.mp4`,
+      url: `aibert-media://blobs/${'d'.repeat(64)}.mp4`,
     });
 
     const prepared = await callCindyMedia({
@@ -3224,7 +3224,7 @@ describe('Cindy Core media invocation state and security boundary', () => {
     const completed = {
       ok: true,
       status: 'complete',
-      xdt_video_urls: [`cindy-media://blobs/${'d'.repeat(64)}.mp4`],
+      xdt_video_urls: [`aibert-media://blobs/${'d'.repeat(64)}.mp4`],
     };
     await expect(callCindyMedia({ action: 'poll', invocationId })).resolves.toMatchObject(completed);
     expect(Number(mocks.rows.get(invocationId)!.updatedAt)).toBeGreaterThan(1);

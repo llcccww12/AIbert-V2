@@ -7,10 +7,10 @@ import {
   CONTRIBUTION_LIMITS,
   isContributionEmail,
   touchesUiPath,
-  type CindyMakeContributionDraft,
-  type CindyMakeContributionError,
-  type CindyMakeContributionState,
-  type CindyMakeContributionView,
+  type AIbertMakeContributionDraft,
+  type AIbertMakeContributionError,
+  type AIbertMakeContributionState,
+  type AIbertMakeContributionView,
 } from '../../shared/aibertMakeContribution.js';
 import { isGithubRepository, sameGithubLogin } from '../../shared/aibertMakePersonalRemote.js';
 import {
@@ -27,7 +27,7 @@ import {
 
 const API = 'https://api.github.com';
 const OFFICIAL_URL = `https://github.com/${OFFICIAL_GITHUB_REPOSITORY}.git`;
-const OFFICIAL_MAIN_REF = 'refs/cindy-make/contribution/main';
+const OFFICIAL_MAIN_REF = 'refs/aibert-make/contribution/main';
 const HASH = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
 const RUN_ID = /^[A-Za-z0-9-]{1,128}$/;
 
@@ -66,7 +66,7 @@ export function parseContributionStore(raw: string | null): Record<string, Contr
       typeof record.url === 'string' &&
       record.url.startsWith(`https://github.com/${OFFICIAL_GITHUB_REPOSITORY}/pull/`) &&
       typeof record.branch === 'string' &&
-      /^cindy-make-pr\/[A-Za-z0-9-]{1,64}$/.test(record.branch) &&
+      /^aibert-make-pr\/[A-Za-z0-9-]{1,64}$/.test(record.branch) &&
       typeof record.commit === 'string' &&
       HASH.test(record.commit) &&
       Number.isSafeInteger(record.submittedAt)
@@ -77,11 +77,11 @@ export function parseContributionStore(raw: string | null): Record<string, Contr
 }
 
 export class ContributionError extends Error {
-  constructor(readonly code: CindyMakeContributionError) {
+  constructor(readonly code: AIbertMakeContributionError) {
     super(code);
   }
 }
-const fail = (code: CindyMakeContributionError) => new ContributionError(code);
+const fail = (code: AIbertMakeContributionError) => new ContributionError(code);
 
 /** The change as this computer recorded it: the task's creation baseline and final content. */
 export interface ContributionChange {
@@ -218,7 +218,7 @@ export function contributionBody(input: {
  * Only this change is included; the author's other personal changes stay out.
  */
 export class PersonalContribution {
-  private statusCache: { at: number; states: Map<number, CindyMakeContributionState> } | undefined;
+  private statusCache: { at: number; states: Map<number, AIbertMakeContributionState> } | undefined;
   /** Only Main can issue a confirmation for the exact source shown in a draft. */
   private readonly snapshots = new Map<string, ContributionSnapshot>();
 
@@ -349,8 +349,8 @@ export class PersonalContribution {
 
   private view(
     record: ContributionRecord,
-    state?: CindyMakeContributionState,
-  ): CindyMakeContributionView {
+    state?: AIbertMakeContributionState,
+  ): AIbertMakeContributionView {
     return {
       runId: record.runId,
       number: record.number,
@@ -360,7 +360,7 @@ export class PersonalContribution {
     };
   }
 
-  async draft(runId: string): Promise<CindyMakeContributionDraft> {
+  async draft(runId: string): Promise<AIbertMakeContributionDraft> {
     const scope = this.deps.ownerScope();
     const ledger = this.deps.ledgerPath();
     const { repository, identity } = await this.requireBinding();
@@ -398,7 +398,7 @@ export class PersonalContribution {
   private async pullState(
     record: ContributionRecord,
     headers: Record<string, string>,
-  ): Promise<CindyMakeContributionState | undefined> {
+  ): Promise<AIbertMakeContributionState | undefined> {
     try {
       const response = await this.deps.fetch(
         `${API}/repos/${OFFICIAL_GITHUB_REPOSITORY}/pulls/${record.number}`,
@@ -417,11 +417,11 @@ export class PersonalContribution {
   }
 
   /** PR states for submitted changes; cached briefly so the history list stays cheap. */
-  async statuses(): Promise<CindyMakeContributionView[]> {
+  async statuses(): Promise<AIbertMakeContributionView[]> {
     const records = Object.values(this.deps.readStore(this.deps.ledgerPath()));
     if (!records.length) return [];
     if (!this.statusCache || this.deps.now() - this.statusCache.at > 5 * 60_000) {
-      const states = new Map<number, CindyMakeContributionState>();
+      const states = new Map<number, AIbertMakeContributionState>();
       const identity = await this.deps.identity().catch(() => undefined);
       const headers =
         identity?.status === 'connected'
@@ -445,7 +445,7 @@ export class PersonalContribution {
     body: string;
     name: string;
     email: string;
-  }): Promise<CindyMakeContributionView> {
+  }): Promise<AIbertMakeContributionView> {
     const title = input.title.trim();
     const name = input.name.trim();
     const email = input.email.trim();
@@ -549,7 +549,7 @@ export class PersonalContribution {
 
         // 5. Push the branch to the author's fork, never rewriting an earlier one.
         this.assertScope(scope);
-        const base = `cindy-make-pr/${input.runId.slice(0, 36)}`;
+        const base = `aibert-make-pr/${input.runId.slice(0, 36)}`;
         const push = (branch: string, lease: string) => {
           // A task can finish another round while this operation awaits Git or
           // GitHub, including while it waits for the source lock or retries a

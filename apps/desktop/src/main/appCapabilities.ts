@@ -15,7 +15,7 @@ import { throwIpcError } from './utils/ipcValidate.js';
 
 export interface AppCapabilities {
   canUseCindyAccountServices: boolean;
-  canUseCindyGateway: boolean;
+  canUseAIbertGateway: boolean;
   canUseDeviceLink: boolean;
   canUseSkillHubCloud: boolean;
   canUseCindyOAuthBroker: boolean;
@@ -29,7 +29,7 @@ export function deriveAppCapabilities(
   const cloud = mode === 'cloud' && !boundaryPending;
   return {
     canUseCindyAccountServices: cloud,
-    canUseCindyGateway: cloud,
+    canUseAIbertGateway: cloud,
     canUseDeviceLink: cloud,
     canUseSkillHubCloud: cloud,
     canUseCindyOAuthBroker: cloud,

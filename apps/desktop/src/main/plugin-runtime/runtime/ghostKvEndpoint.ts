@@ -2,7 +2,7 @@
  * /kv 协议端点的纯函数分派层(意识自定义参数存取,FORGE_GUIDE §4.8)。
  *
  * 与 ghostFiles.ts 同拓扑:与 Electron 解耦、单测直接覆盖(规范 14),
- * 唯一调用方是 electronSandboxAdapter 的 cindy-ghost:// 协议 handler。
+ * 唯一调用方是 electronSandboxAdapter 的 aibert-ghost:// 协议 handler。
  *
  * 协议(设置页 / 面板 / 电子脑同源共用,`fetch('/kv')`):
  * - GET            → 200 + 该意识 KV JSON(无数据 = {});

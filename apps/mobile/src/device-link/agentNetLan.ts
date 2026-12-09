@@ -5,7 +5,7 @@ import type { MobileAgentNetEngine } from './agentNetNative';
 import { mobileRelayAuthCrypto } from './relayAuthCrypto';
 
 interface Beacon { v: 2; network: string; device: string; key: string; port: number; at: number; nonce: string; signature: string; }
-const payload = (b: Omit<Beacon, 'signature'>) => JSON.stringify(['cindy-agent-net-lan/2', b.network, b.device, b.key, b.port, b.at, b.nonce]);
+const payload = (b: Omit<Beacon, 'signature'>) => JSON.stringify(['aibert-agent-net-lan/2', b.network, b.device, b.key, b.port, b.at, b.nonce]);
 /** The native DNS-SD module resolves addresses. A signed, time-bounded beacon
  * supplies identity only; it can never add a device to the approved roster. */
 export function mobileAgentNetDiscovery(options: DiscoveryOptions, signer: MobileAgentNetEngine, guard: () => void,

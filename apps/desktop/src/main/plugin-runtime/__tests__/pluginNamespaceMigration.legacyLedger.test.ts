@@ -43,7 +43,7 @@ describe('isCensusCandidate', () => {
 describe('classifyNamespaceMigration', () => {
   it('commits builtin and public/personal/custom market installs as root', () => {
     const cases: [Partial<ClassifyNamespaceMigrationInput> & { ghostId: string }, string][] = [
-      [{ ghostId: 'cindy-art', builtin: true }, 'builtin'],
+      [{ ghostId: 'aibert-art', builtin: true }, 'builtin'],
       [{ ghostId: 'helper', marketRecord: { scope: 'public', source: 'market', organizationId: null } }, 'market-public'],
       [{ ghostId: 'helper', marketRecord: { scope: 'personal', source: 'market', organizationId: 'user-1' } }, 'market-personal'],
       [{ ghostId: 'helper', marketRecord: { scope: 'public', source: 'git-market', organizationId: null } }, 'market-custom'],

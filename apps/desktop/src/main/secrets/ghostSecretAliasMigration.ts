@@ -6,7 +6,7 @@ export function migrateGhostSecretAliases(
   io: { isAvailable(): boolean; read(key: string): string | null; write(key: string, value: string): boolean },
 ): boolean {
   if (!target.eligible || target.instanceKey !== target.ghostId) return true;
-  const aliases = target.ghostId === 'cindy-web-search'
+  const aliases = target.ghostId === 'aibert-web-search'
     ? [['brave_api_key', providerSecretStorageKey('brave')], ['tavily_api_key', providerSecretStorageKey('tavily')]]
     : target.ghostId === 'xd-mivo' ? [['mivo_api_key', providerSecretStorageKey('mivo')]] : [];
   if (aliases.length === 0) return true;

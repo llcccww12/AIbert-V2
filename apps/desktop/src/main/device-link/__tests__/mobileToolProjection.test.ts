@@ -123,9 +123,9 @@ describe('mobile tool projection', () => {
 
   it('preserves media JSON, actions, audio and references beyond the preview boundary', () => {
     const content = JSON.stringify({
-      text: 'x'.repeat(50_000), xdt_image_url: 'cindy-media://blobs/a.png',
+      text: 'x'.repeat(50_000), xdt_image_url: 'aibert-media://blobs/a.png',
       _xdt_actions: { jobId: 'job', buttons: [{ label: 'U1', customId: 'u1' }] },
-      xdt_audio_tracks: [{ xdt_audio_url: 'cindy-media://blobs/a.mp3', title: 'track' }],
+      xdt_audio_tracks: [{ xdt_audio_url: 'aibert-media://blobs/a.mp3', title: 'track' }],
     });
     expect(new TextEncoder().encode(projectMobileToolResult(content) as string).byteLength).toBeLessThan(MOBILE_TOOL_RESULT_BYTES);
     expect(extractPayloadToolResultMedia(projectMobileToolResult(content) as string)).toEqual(extractPayloadToolResultMedia(content));
@@ -139,7 +139,7 @@ describe('mobile tool projection', () => {
   });
 
   it('preserves plugin fallback assets, nested card refs and summary after large provider output', () => {
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const content = JSON.stringify({ ok: true, result: { providerResponse: 'x'.repeat(50000), xdt_card_id: 'card', note: 'finished' }, xdt_media_produced: [url] });
     const projected = projectMobileToolResult(content) as string;
     expect(JSON.parse(projected)).toMatchObject({ xdt_card_id: 'card', note: 'finished', xdt_media_produced: [url] });
@@ -151,7 +151,7 @@ describe('mobile tool projection', () => {
   });
 
   it('bounds serialized media, tracks, files and actions without cutting references', () => {
-    const image = (i: number) => `cindy-media://blobs/${i.toString(16).padStart(64, 'a')}.png`;
+    const image = (i: number) => `aibert-media://blobs/${i.toString(16).padStart(64, 'a')}.png`;
     for (const refs of [
       { xdt_image_urls: Array.from({ length: 3000 }, (_, i) => image(i)) },
       { xdt_audio_tracks: Array.from({ length: 1000 }, () => ({ xdt_audio_url: 'xdt-audio://local?path=/tmp/a.mp3', title: '音乐'.repeat(150) })) },

@@ -123,10 +123,10 @@ async function main() {
       const id = `refresh-fixture-${n}`;
       if (installed.includes(id)) continue;
       const zip = new JSZip();
-      zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minCindyVersion: '0.1.0', id,
+      zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minAIbertVersion: '0.1.0', id,
         name: `Refresh fixture ${n}`, version: '1.0.0', entry: 'main.js',
         ...(n === 0 ? { subscribe: { topics: ['session'] } } : {}) }));
-      zip.file('main.js', 'globalThis.receivedEvents=[]; cindy.onHostMessage(m=>{if(m.type==="event")globalThis.receivedEvents.push(m);});');
+      zip.file('main.js', 'globalThis.receivedEvents=[]; aibert.onHostMessage(m=>{if(m.type==="event")globalThis.receivedEvents.push(m);});');
       const file = path.join(fixture, `${id}.cindy`);
       fs.writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }));
       const result = await inspector.evaluate(`__pluginBench.install(${JSON.stringify(file)}).then(r=>({ok:!!r.ghost, error:r.reason}))`, true);

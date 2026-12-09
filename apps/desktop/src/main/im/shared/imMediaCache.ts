@@ -74,7 +74,7 @@ export function createImMediaCache(ports: {
     },
     resolveMediaUrl: (url) => {
       try {
-        return url.startsWith('cindy-media://') || url.startsWith('xdt-image://')
+        return url.startsWith('aibert-media://') || url.startsWith('xdt-image://')
           ? ports.resolveImage(url)
           : null;
       } catch {

@@ -31,7 +31,7 @@ export function recognizeLinuxUserInstallation(
     const relative = path.relative(fs.realpathSync(home), prefix);
     if (!relative || relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return null;
     if (!['AIbert', 'Cindy'].includes(path.basename(exe)) || path.basename(path.dirname(release)) !== 'releases') return null;
-    const markerPath = path.join(prefix, '.cindy-user-install');
+    const markerPath = path.join(prefix, '.aibert-user-install');
     const marker = fs.lstatSync(markerPath);
     if (!marker.isFile() || marker.uid !== uid || fs.statSync(prefix).uid !== uid) return null;
     const identity = fs.readFileSync(markerPath, 'utf8').trim();
@@ -58,7 +58,7 @@ export async function recognizeLinuxUserInstallationAsync(
     const relative = path.relative(await fsp.realpath(home), prefix);
     if (!relative || relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return null;
     if (!['AIbert', 'Cindy'].includes(path.basename(exe)) || path.basename(path.dirname(release)) !== 'releases') return null;
-    const markerPath = path.join(prefix, '.cindy-user-install');
+    const markerPath = path.join(prefix, '.aibert-user-install');
     const marker = await fsp.lstat(markerPath);
     if (!marker.isFile() || marker.uid !== uid || (await fsp.stat(prefix)).uid !== uid) return null;
     const identity = (await fsp.readFile(markerPath, 'utf8')).trim();

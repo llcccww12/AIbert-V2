@@ -43,7 +43,7 @@ import {
   isTurnContinuationBoundaryEvent,
 } from '@aibert/maker-shared/turn-continuation';
 import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { EMPTY_INPUT_PROJECTION, normalizeInputProjection } from '@/session/inputProjection';
 import { sortPendingInteractions } from '@/session/interactionModel';
 import { clearAskUserDraft, clearIssueConfirmDraft, clearAllInteractionDrafts } from '@/session/interactionDraftStore';
@@ -1882,7 +1882,7 @@ function isDetailOnlySession(session: RemoteSession): boolean {
 function reconcileVisibleSessions(): void {
   const next = mergedSessions.filter((session) => !isDetailOnlySession(session)
     && sessionListRemovalPreviews.pendingFields(session.id).length === 0
-    && (CINDY_MAKE_ENABLED || !isAIbertMakeSource(session.source)));
+    && (AIBERT_MAKE_ENABLED || !isAIbertMakeSource(session.source)));
   if (!sameElementRefs(visibleSessions, next)) visibleSessions = next;
 }
 

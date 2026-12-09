@@ -47,7 +47,7 @@ describe('retired teammate avatar migration', () => {
     await migrateLegacyTeammateAvatar(client, original, () => {});
     const bytes = readFileSync(path.join(desktop, `resources/legacy-teammate-avatars/${name}.png`));
     const hash = createHash('sha256').update(bytes).digest('hex');
-    expect(read()).toEqual({ avatar: `cindy-media://blobs/${hash}.png`, current_version: 4, updated_at: 123 });
+    expect(read()).toEqual({ avatar: `aibert-media://blobs/${hash}.png`, current_version: 4, updated_at: 123 });
     const resolved = resolveSafe(read().avatar);
     expect(resolved).not.toBeNull();
     expect(readFileSync(resolved!.absPath)).toEqual(bytes);
@@ -56,7 +56,7 @@ describe('retired teammate avatar migration', () => {
     expect(raw.prepare('SELECT count(*) AS n FROM media_refs').get()).toEqual({ n: 1 });
   });
 
-  it.each(['cindy://avatar/preset/cindy', '🌸', `cindy-media://blobs/${'a'.repeat(64)}.png`, 'cindy://avatar/preset/unknown'])('leaves non-legacy address %s untouched', async avatar => {
+  it.each(['cindy://avatar/preset/cindy', '🌸', `aibert-media://blobs/${'a'.repeat(64)}.png`, 'cindy://avatar/preset/unknown'])('leaves non-legacy address %s untouched', async avatar => {
     const store = vi.spyOn(client, 'tx');
     expect(await migrateLegacyTeammateAvatar(client, snapshot(avatar), () => {})).toBe(false);
     expect(store).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ describe('retired teammate avatar migration', () => {
     expect(raw.prepare('SELECT * FROM media_refs').all()).toEqual([]);
     state.appPath = desktop;
     await migrateLegacyTeammateAvatar(client, snapshot(), () => {});
-    expect(read().avatar).toMatch(/^cindy-media:/);
+    expect(read().avatar).toMatch(/^aibert-media:/);
   });
 
   it('loads compatibility bytes from packaged resources rather than the source checkout', async () => {
@@ -80,7 +80,7 @@ describe('retired teammate avatar migration', () => {
     state.appPath = state.userData;
     try {
       await migrateLegacyTeammateAvatar(client, snapshot(), () => {});
-      expect(read().avatar).toMatch(/^cindy-media:/);
+      expect(read().avatar).toMatch(/^aibert-media:/);
     } finally {
       if (prior) Object.defineProperty(process, 'resourcesPath', prior);
       else Reflect.deleteProperty(process, 'resourcesPath');
@@ -105,7 +105,7 @@ describe('retired teammate avatar migration', () => {
       return originalTx(name as 'bots.updateProfile', args as never);
     }) as DbClient['tx'];
     await migrateLegacyTeammateAvatar(client, snapshot(), () => {});
-    expect(read().avatar).toMatch(/^cindy-media:/);
+    expect(read().avatar).toMatch(/^aibert-media:/);
     expect(read().updated_at).toBe(999);
   });
 

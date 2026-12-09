@@ -10,7 +10,7 @@ import { makeToolCatalog } from '../toolCatalog.js';
 let temp: string;
 let sequence = 0;
 beforeAll(async () => {
-  temp = await mkdtemp(path.join(os.tmpdir(), 'cindy-make-archive-test-'));
+  temp = await mkdtemp(path.join(os.tmpdir(), 'aibert-make-archive-test-'));
 });
 afterAll(async () => {
   await rm(temp, { recursive: true, force: true });

@@ -30,7 +30,7 @@ describe('Linux user installation preflight', () => {
     entries.clear();
     denied.clear();
     entries.set(prefix, stat('directory'));
-    entries.set(path.join(prefix, '.cindy-user-install'), stat('file'));
+    entries.set(path.join(prefix, '.aibert-user-install'), stat('file'));
     entries.set(path.join(prefix, 'releases'), stat('directory'));
     entries.set(path.join(prefix, '.install.lock'), stat('file'));
     const lookup = (input: fs.PathLike) => {
@@ -94,7 +94,7 @@ describe('Linux user installation preflight', () => {
 
   it.each(['marker contents', 'marker owner', 'current target'])('rejects invalid %s for both identity and update', (invalid) => {
     if (invalid === 'marker contents') vi.mocked(fs.readFileSync).mockReturnValue('not-cindy');
-    if (invalid === 'marker owner') entries.set(path.join(prefix, '.cindy-user-install'), stat('file', uid + 1));
+    if (invalid === 'marker owner') entries.set(path.join(prefix, '.aibert-user-install'), stat('file', uid + 1));
     if (invalid === 'current target') vi.mocked(fs.readlinkSync).mockReturnValue('releases/another-release');
     expect(recognize()).toBeNull();
     expect(find()).toBeNull();

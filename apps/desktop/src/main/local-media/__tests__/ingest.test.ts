@@ -1,5 +1,5 @@
 /**
- * ingest.test.ts — cindy-media 统一入库助手单测。
+ * ingest.test.ts — aibert-media 统一入库助手单测。
  * 覆盖:主路径(落盘+入账+挂引用)、全局去重(同内容多引用)、多 ref、
  * "先字节后记账"崩溃语义(记账失败字节仍在)、白名单外 mime 零副作用拒绝。
  * 文件落 os.tmpdir() 临时目录并收尾清理(规则 23);账本用内存 SQLite +
@@ -25,7 +25,7 @@ const OWNER_KEY = dataOwnerStorageKey(OWNER_ID);
 const OWNER_SCOPE_KEY = 'cloud:owner-a:1';
 
 const symlinkSupported = (() => {
-  const probeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-ingest-symlink-probe-'));
+  const probeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-ingest-symlink-probe-'));
   const target = path.join(probeRoot, 'target');
   const link = path.join(probeRoot, 'link');
   try {
@@ -81,7 +81,7 @@ let db: LedgerDb;
 
 beforeAll(async () => {
   // Use the store's native realpath so injected attacks also match Windows 8.3 aliases.
-  tmpUserData = await fsp.realpath(fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-ingest-test-')));
+  tmpUserData = await fsp.realpath(fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-ingest-test-')));
 });
 
 afterAll(() => {
@@ -90,7 +90,7 @@ afterAll(() => {
 
 beforeEach(() => {
   db = freshDb();
-  fs.rmSync(path.join(tmpUserData, 'owners', OWNER_KEY, 'cindy-media', 'ref-compensation-v1'), {
+  fs.rmSync(path.join(tmpUserData, 'owners', OWNER_KEY, 'aibert-media', 'ref-compensation-v1'), {
     recursive: true,
     force: true,
   });
@@ -127,7 +127,7 @@ function postCommitExpiringScope(
 }
 
 function blobPathOf(hash: string, ext: string): string {
-  return path.join(tmpUserData, 'cindy-media', 'blobs', hash.slice(0, 2), `${hash}${ext}`);
+  return path.join(tmpUserData, 'aibert-media', 'blobs', hash.slice(0, 2), `${hash}${ext}`);
 }
 
 describe('ingestMedia(主路径)', () => {
@@ -148,7 +148,7 @@ describe('ingestMedia(主路径)', () => {
       db,
     );
     expect(result.hash).toBe(PNG_HASH);
-    expect(result.url).toBe(`cindy-media://blobs/${PNG_HASH}.png`);
+    expect(result.url).toBe(`aibert-media://blobs/${PNG_HASH}.png`);
     expect(result.deduplicated).toBe(false);
     expect(result.refIds).toHaveLength(1);
     expect(fs.existsSync(blobPathOf(PNG_HASH, '.png'))).toBe(true);
@@ -264,7 +264,7 @@ describe('ingestMedia(全局去重)', () => {
     expect(again.deduplicated).toBe(true);
     expect(again.hash).toBe(PNG_HASH);
 
-    const shard = path.join(tmpUserData, 'cindy-media', 'blobs', PNG_HASH.slice(0, 2));
+    const shard = path.join(tmpUserData, 'aibert-media', 'blobs', PNG_HASH.slice(0, 2));
     expect(fs.readdirSync(shard)).toHaveLength(1);
     expect(db.select().from(schema.mediaBlobs).all()).toHaveLength(1);
     expect(db.select().from(schema.mediaRefs).all()).toHaveLength(2);
@@ -290,7 +290,7 @@ describe('ingestMedia(全局去重)', () => {
 
   symlinkIt('symlink 拒绝后账本零副作用,不追随链接改仓外文件', async () => {
     const dest = blobPathOf(PNG_HASH, '.png');
-    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-ingest-outside-'));
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-ingest-outside-'));
     const outside = path.join(outsideDir, 'leave-me-alone.bin');
     fs.writeFileSync(outside, Buffer.from('leave-me-alone'));
     let link: ReturnType<typeof fileSymlinkFixture> | undefined;

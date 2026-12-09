@@ -71,7 +71,7 @@ describe('isBotGroupMessageQuotable', () => {
 describe('quote card', () => {
   it('round-trips through the server content block', () => {
     const card = buildBotGroupQuoteCard(quote({ attachmentCount: 3, attachmentName: 'a.pdf' }));
-    expect(card).toMatchObject({ type: 'card', namespace: 'cindy.quote', schemaRevision: 1 });
+    expect(card).toMatchObject({ type: 'card', namespace: 'aibert.quote', schemaRevision: 1 });
     expect(card.fallback).toBe('> AIbert (Chris): 第一行 第二行 📎 a.pdf +2');
     expect(readBotGroupQuoteCard(JSON.parse(JSON.stringify(card)))).toEqual(quote({ attachmentCount: 3, attachmentName: 'a.pdf' }));
   });

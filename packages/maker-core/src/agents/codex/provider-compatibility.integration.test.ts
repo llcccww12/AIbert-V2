@@ -144,7 +144,7 @@ it.skipIf(!binaryPath)('keeps AIbert AI, subscription and custom routes usable a
     const cindy = await open('aibert', 'xd', 'codex/gpt-6.1-sol');
     const subscription = await open('subscription', 'openai', 'gpt-6.1-sol');
     const [original] = await Promise.all([
-      cindy.send('HISTORY_AIBERT_SENTINEL', 'aibert_codex'),
+      aibert.send('HISTORY_AIBERT_SENTINEL', 'aibert_codex'),
       subscription.send('SUBSCRIPTION_SENTINEL', 'aibert_openai'),
     ]);
     await cindy.close();

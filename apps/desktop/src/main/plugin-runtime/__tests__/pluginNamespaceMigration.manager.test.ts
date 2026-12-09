@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ghostInstallApprovalToken, type InstalledGhost } from '../../../shared/ghost.js';
 import { PluginMarketLedger } from '../../plugin-market/ledger.js';
 import { StableOwnerPostCommitCoordinator } from '../../stableOwnerPostCommit.js';
-import { GhostManager, CINDY_OFFICIAL_GHOST_TRUST, type GhostManagerOptions } from '../GhostManager.js';
+import { GhostManager, AIBERT_OFFICIAL_GHOST_TRUST, type GhostManagerOptions } from '../GhostManager.js';
 import { fingerprintDirContent } from '../builtinGhostProvisioner.js';
 import { resolveGhostFirstPartyPrivilege } from '../ghostFirstPartyPrivilege.js';
 import {
@@ -175,7 +175,7 @@ async function approveLegacySeed(id: string): Promise<void> {
   const store = receiptStore(mutateSnapshot);
   const approval = store.read(id);
   if (approval.state !== 'approved') throw new Error('expected legacy receipt');
-  await store.write({ ...approval.receipt, trust: CINDY_OFFICIAL_GHOST_TRUST,
+  await store.write({ ...approval.receipt, trust: AIBERT_OFFICIAL_GHOST_TRUST,
     packageSha256: (await fingerprintDirContent(path.join(rootDir, id))).hash }, { relId: id });
 }
 

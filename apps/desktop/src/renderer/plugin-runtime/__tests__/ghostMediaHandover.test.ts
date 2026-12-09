@@ -10,7 +10,7 @@ vi.mock('@/lib/toast', () => ({ toast: { success: mocks.success, error: mocks.er
 import { GHOST_MEDIA_HANDOVER_MIME } from '../../../shared/ghost';
 import { attachGhostMediaToSession, getGhostMediaHandoverFromDataTransfer } from '../ghostMediaHandover';
 
-const uri = 'cindy-ghost://helper/preview/' + 'a'.repeat(64) + '.png';
+const uri = 'aibert-ghost://helper/preview/' + 'a'.repeat(64) + '.png';
 const translate = ((key: string) => key) as TFunction;
 
 function transfer(entries: Record<string, string>): DataTransfer {
@@ -40,14 +40,14 @@ describe('Ghost media handover', () => {
   it('retains the old root API and the image cache attachment path', async () => {
     const source = getGhostMediaHandoverFromDataTransfer(transfer({ 'text/uri-list': '# comment' + String.fromCharCode(10) + uri }));
     expect(source).toEqual({ uri, sourceToken: '' });
-    const resolvePanelMedia = vi.fn().mockResolvedValue({ url: 'cindy-media://blobs/image.png' });
-    const cacheMediaForSession = vi.fn().mockResolvedValue({ name: 'image.png', ext: '.png', size: 42, mimeType: 'image/png', url: 'cindy-media://cache/image.png' });
+    const resolvePanelMedia = vi.fn().mockResolvedValue({ url: 'aibert-media://blobs/image.png' });
+    const cacheMediaForSession = vi.fn().mockResolvedValue({ name: 'image.png', ext: '.png', size: 42, mimeType: 'image/png', url: 'aibert-media://cache/image.png' });
     vi.stubGlobal('electronAPI', { ghosts: { resolvePanelMedia }, cacheMediaForSession });
     await attachGhostMediaToSession(uri, 'session', translate);
     expect(resolvePanelMedia).toHaveBeenCalledExactlyOnceWith(uri);
-    expect(cacheMediaForSession).toHaveBeenCalledExactlyOnceWith({ url: 'cindy-media://blobs/image.png', sessionId: 'session' });
+    expect(cacheMediaForSession).toHaveBeenCalledExactlyOnceWith({ url: 'aibert-media://blobs/image.png', sessionId: 'session' });
     expect(mocks.saveDraft).toHaveBeenCalledWith('session', expect.objectContaining({
-      attachments: [expect.objectContaining({ category: 'image', url: 'cindy-media://cache/image.png' })],
+      attachments: [expect.objectContaining({ category: 'image', url: 'aibert-media://cache/image.png' })],
     }), { preserveRemoteOptimisticRecovery: true });
   });
 

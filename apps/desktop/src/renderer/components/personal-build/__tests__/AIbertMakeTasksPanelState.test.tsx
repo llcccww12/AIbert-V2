@@ -3,12 +3,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { useCindyMakeState } from '@/lib/aibertMakeState';
-import type { CindyMakeGlobalState, MakeDoctorReport } from '../../../../shared/aibertMakeDoctor';
+import type { AIbertMakeGlobalState, MakeDoctorReport } from '../../../../shared/aibertMakeDoctor';
 import { AIbertMakeTasksPanel } from '../AIbertMakeTasksPanel';
 
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>()),
-  CINDY_MAKE_ENABLED: true,
+  AIBERT_MAKE_ENABLED: true,
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
@@ -53,11 +53,11 @@ describe('Cindy Make task list completion', () => {
   it.each(['end'] as const)(
     'removes a successful %s without waiting for another snapshot or reopening Settings',
     async (action) => {
-      let push!: (state: CindyMakeGlobalState) => void;
+      let push!: (state: AIbertMakeGlobalState) => void;
       let complete!: () => void;
-      const initial: CindyMakeGlobalState = { tasks: { 'run-1': report(1), 'run-2': report(2) } };
+      const initial: AIbertMakeGlobalState = { tasks: { 'run-1': report(1), 'run-2': report(2) } };
       const getState = vi
-        .fn(() => new Promise<CindyMakeGlobalState>(() => {}))
+        .fn(() => new Promise<AIbertMakeGlobalState>(() => {}))
         .mockResolvedValueOnce(initial);
       const manage = vi.fn(
         () =>

@@ -24,7 +24,7 @@ import {
  * Agent 发起安装时投给任务的宿主权限确认卡的工具名。桌面卡片据此把首行作为说明、
  * 其余权限清单放进可滚动区域。
  */
-export const GHOST_INSTALL_CONSENT_TOOL_NAME = 'cindy.plugin.install';
+export const GHOST_INSTALL_CONSENT_TOOL_NAME = 'aibert.plugin.install';
 
 /** 谁发起了这次安装（只决定确认卡的来源说明，不参与是否需要确认的判断）。 */
 export type GhostInstallConsentInitiator = 'user' | 'agent';

@@ -1,7 +1,7 @@
 /**
  * /oauth 协议端点的纯函数分派层(source:'oauth' 凭证的设置页通道)。
  * 与 ghostSecretsEndpoint 同拓扑:与 Electron 解耦、单测直接覆盖(规范 14),
- * 唯一调用方是 electronSandboxAdapter 的 cindy-ghost:// 协议 handler。
+ * 唯一调用方是 electronSandboxAdapter 的 aibert-ghost:// 协议 handler。
  *
  * 协议(意识 settingsHtml 页面用,`fetch('/oauth')`):
  * - GET  /oauth                          → 200 + [{ key, clientConfigured, accounts }]

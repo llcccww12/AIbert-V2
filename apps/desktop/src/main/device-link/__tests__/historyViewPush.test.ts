@@ -77,7 +77,7 @@ describe('per-controller deferred history', () => {
     const error = '<tool_use_error>Permission denied</tool_use_error>';
     expect(isDeferredHistoryPush('maker:event', push('tool_result_full', { toolUseId: 't', fullText: error }), names)).toBe(true);
     expect(isDeferredHistoryPush('local-db:messages:created', { sessionId: 's', message: { role: 'tool_result', toolUseId: 't', content: error } }, names)).toBe(true);
-    expect(isDeferredHistoryPush('maker:event', push('tool_result_full', { toolUseId: 't', fullText: 'cindy-media://result.png' }), names)).toBe(false);
+    expect(isDeferredHistoryPush('maker:event', push('tool_result_full', { toolUseId: 't', fullText: 'aibert-media://result.png' }), names)).toBe(false);
     const start = push('tool_use', { toolUseId: 't', toolName: 'Read', input: 'x'.repeat(100000) });
     expect(isDeferredHistoryPush('maker:event', start, names)).toBe(true);
     expect(deferredToolBoundary(start)).toEqual(push('tool_use', { toolUseId: 't', toolName: 'Read', input: null }));

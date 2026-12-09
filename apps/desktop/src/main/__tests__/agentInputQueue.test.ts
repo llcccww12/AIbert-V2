@@ -104,7 +104,7 @@ describe('agentInputQueue', () => {
 
   it.each([false, true])('preserves host-owned peer hiding through rewrite and persistence (attachments=%s)', attachments => {
     const body = '[UI_ACTION_TRIGGER]Original peer message';
-    const images = [{ url: 'cindy-media://fixture', mimeType: 'image/png' }];
+    const images = [{ url: 'aibert-media://fixture', mimeType: 'image/png' }];
     const entry = { ...queuedMessage([]), text: body,
       persistedContent: attachments ? JSON.stringify({ text: body, images }) : body,
       agentOmitsTriggerPrefix: true as const,

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { allUserDataDirNames } from '@aibert/maker-shared/brand-identity';
 
-import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion.js';
 import {
   buildChildrenByParent,
   buildPiPathMarkers,
@@ -104,7 +104,7 @@ describe('classifyMonitoredAgentCommandLine', () => {
     expect(piMarkers).toContain('appdata\\roaming\\cindy\\pi\\');
     // 品牌目录名随构建配置变化(如 Cindy / AIbertGlobal / 历史 xdt-maker),测试从真实
     // 品牌清单派生 probe,不写死品牌名。
-    const brandDir = allUserDataDirNames(CURRENT_CINDY_REGION)[0].toLowerCase();
+    const brandDir = allUserDataDirNames(CURRENT_AIBERT_REGION)[0].toLowerCase();
     expect(
       classifyMonitoredAgentCommandLine(
         `c:\\users\\u\\appdata\\roaming\\${brandDir}\\pi\\1.0\\pi.exe`,

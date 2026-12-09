@@ -9,13 +9,13 @@ import zhTW from '@/i18n/locales/zh-TW/common.json';
 import ja from '@/i18n/locales/ja/common.json';
 import ko from '@/i18n/locales/ko/common.json';
 import {
-  CindyMakeContributionDialog,
-  CindyMakeContributionStatus,
+  AIbertMakeContributionDialog,
+  AIbertMakeContributionStatus,
   contributionActionKey,
 } from '../AIbertMakeContribution';
 import {
-  CINDY_MAKE_CONTRIBUTION_ERRORS,
-  type CindyMakeContributionDraft,
+  AIBERT_MAKE_CONTRIBUTION_ERRORS,
+  type AIbertMakeContributionDraft,
 } from '../../../../shared/aibertMakeContribution';
 
 vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -33,7 +33,7 @@ async function i18nFor(locale: string, resource: object) {
   return i18n;
 }
 
-const draft: CindyMakeContributionDraft = {
+const draft: AIbertMakeContributionDraft = {
   runId: 'run-1',
   snapshotId: 'confirmed-snapshot',
   title: 'feat: 加一个按钮',
@@ -54,7 +54,7 @@ async function renderDialog(invoke: ReturnType<typeof vi.fn>) {
   const onSubmitted = vi.fn();
   render(
     <I18nextProvider i18n={await i18nFor('zh-CN', zhCN)}>
-      <CindyMakeContributionDialog
+      <AIbertMakeContributionDialog
         runId="run-1"
         onOpenChange={onOpenChange}
         onSubmitted={onSubmitted}
@@ -72,7 +72,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('CindyMakeContributionDialog', () => {
+describe('AIbertMakeContributionDialog', () => {
   it('submits only after the author fills in a real email and confirms the DCO sign-off', async () => {
     const view = {
       runId: 'run-1',
@@ -204,14 +204,14 @@ describe('CindyMakeContributionDialog', () => {
   });
 });
 
-describe('CindyMakeContributionStatus', () => {
+describe('AIbertMakeContributionStatus', () => {
   it('shows the review state in plain words and opens the pull request', async () => {
     const openExternal = vi.fn(async () => ({ success: true }));
     vi.stubGlobal('electronAPI', { openExternal });
     const url = 'https://github.com/makecindy/cindy/pull/9';
     render(
       <I18nextProvider i18n={await i18nFor('zh-CN', zhCN)}>
-        <CindyMakeContributionStatus
+        <AIbertMakeContributionStatus
           view={{ runId: 'r', number: 9, url, state: 'merged', submittedAt: 1 }}
         />
       </I18nextProvider>,
@@ -241,7 +241,7 @@ describe('contribution copy', () => {
     ['ko', ko],
   ] as const)('covers every error and state in %s', (_locale, resource) => {
     const strings = resource.aibertMake.contribution;
-    for (const code of CINDY_MAKE_CONTRIBUTION_ERRORS)
+    for (const code of AIBERT_MAKE_CONTRIBUTION_ERRORS)
       expect(strings.errors[code], code).toBeTruthy();
     for (const state of ['submitted', 'open', 'merged', 'closed'] as const)
       expect(strings.state[state]).toContain('{{number}}');

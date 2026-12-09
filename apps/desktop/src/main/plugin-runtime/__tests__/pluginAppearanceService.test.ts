@@ -57,7 +57,7 @@ describe('plugin appearance calls', () => {
   // existing wallpaper lock must survive an older compare-and-set request.
   it('checks the expected revision before publishing a prepared wallpaper', async () => {
     const h = fixture(['wallpaper']);
-    const url = (hash: string) => `cindy-media://client-wallpaper/${hash.repeat(64)}.webp`;
+    const url = (hash: string) => `aibert-media://client-wallpaper/${hash.repeat(64)}.webp`;
     h.replace({ wallpaperId: 'custom', customWallpaperUrl: url('a') });
     const expected = h.service.read('example').revision;
     vi.spyOn(appearanceResources, 'loadPluginAppearanceResource').mockResolvedValueOnce({
@@ -83,7 +83,7 @@ describe('plugin appearance calls', () => {
   });
   it('rejects a newer appearance value before the prepared wallpaper reference is published', async () => {
     const h = fixture(['wallpaper']);
-    const oldUrl = `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`;
+    const oldUrl = `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`;
     h.replace({ wallpaperId: 'custom', customWallpaperUrl: oldUrl });
     const expected = h.service.read('example').revision, publish = vi.fn();
     vi.spyOn(appearanceResources, 'loadPluginAppearanceResource').mockResolvedValueOnce({

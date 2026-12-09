@@ -84,7 +84,7 @@ describe('shared worktree recycling', () => {
   beforeEach(async () => {
     state.root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-recycle-test-'));
     state.userData = '';
-    meta = { sessionId: 'owner', generation: 'generation-one', name: 'one', path: path.join(state.root, 'repo', '.cindy-worktrees', 'one'), baseRepo: path.join(state.root, 'repo'), branch: 'cindy/one', sourceBranch: 'main', createdAt: '2026-09-08T00:00:00Z' };
+    meta = { sessionId: 'owner', generation: 'generation-one', name: 'one', path: path.join(state.root, 'repo', '.aibert-worktrees', 'one'), baseRepo: path.join(state.root, 'repo'), branch: 'cindy/one', sourceBranch: 'main', createdAt: '2026-09-08T00:00:00Z' };
     await fs.mkdir(meta.path, { recursive: true });
     await createLinkedWorktreeMetadata(meta.path);
     await fs.writeFile(path.join(meta.path, 'draft.txt'), 'uncommitted contents');
@@ -232,7 +232,7 @@ describe('shared worktree recycling', () => {
     await fs.writeFile(path.join(journal, sharedEnc), 'shared encrypted bytes');
     await fs.writeFile(path.join(journal, soloDeletedEnc), 'deleted encrypted bytes');
 
-    const secondPath = path.join(meta.baseRepo, '.cindy-worktrees', 'two');
+    const secondPath = path.join(meta.baseRepo, '.aibert-worktrees', 'two');
     await fs.mkdir(secondPath, { recursive: true });
     await requestWorktreeRecycle(meta.sessionId, [secondPath]);
     const secondMeta = { ...meta, sessionId: 'second-owner', name: 'two', path: secondPath };
@@ -263,7 +263,7 @@ describe('shared worktree recycling', () => {
     });
 
     // Third resource solely owned by a deleted task, unless another DB disagrees.
-    const thirdPath = path.join(meta.baseRepo, '.cindy-worktrees', 'three');
+    const thirdPath = path.join(meta.baseRepo, '.aibert-worktrees', 'three');
     await fs.mkdir(thirdPath, { recursive: true });
     const thirdRecord = {
       ...baseRecord,

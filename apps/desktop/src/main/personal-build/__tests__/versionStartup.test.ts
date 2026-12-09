@@ -65,9 +65,9 @@ vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
 }));
 vi.mock('../../i18n.desktop.js', () => ({ t: (key: string) => key }));
-vi.mock('../../../shared/brandRegion.js', () => ({ CURRENT_CINDY_REGION: 'global' }));
+vi.mock('../../../shared/brandRegion.js', () => ({ CURRENT_AIBERT_REGION: 'global' }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', () => ({
-  get CINDY_MAKE_ENABLED() {
+  get AIBERT_MAKE_ENABLED() {
     return h.makeEnabled;
   },
 }));

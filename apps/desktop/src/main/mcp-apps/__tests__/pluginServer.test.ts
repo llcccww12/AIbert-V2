@@ -256,7 +256,7 @@ it('issues opaque per-View file URLs and rejects other plugin references and sta
   const result = await files.project(input);
   const link = result.content[0] as typeof input.content[0] & { _meta: Record<string, { url: string }> };
   const url = link._meta['cindy/file'].url;
-  expect(url).toMatch(/^cindy-mcp-app:\/\/card-a-view\/__cindy\/files\/[a-f0-9-]+$/);
+  expect(url).toMatch(/^aibert-mcp-app:\/\/card-a-view\/__cindy\/files\/[a-f0-9-]+$/);
   expect(input.content[0]).not.toHaveProperty('_meta');
   const token = url.split('/').pop()!;
   expect((await another.read(token, new Request(url))).status).toBe(404);

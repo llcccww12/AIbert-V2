@@ -59,7 +59,7 @@ async function entry(name, source) {
 }
 
 before(async () => {
-  dir = await realpath(await mkdtemp(path.join(os.tmpdir(), 'cindy-ui-selftest-')));
+  dir = await realpath(await mkdtemp(path.join(os.tmpdir(), 'aibert-ui-selftest-')));
 });
 after(async () => {
   await rm(dir, { recursive: true, force: true });
@@ -605,8 +605,8 @@ test(
 // Integration tier: sweepScratch must preserve an old legacy directory and a live runner.
 test('scratch sweep preserves legacy previews and live runners', async () => {
   const tmp = await mkdtemp(path.join(dir, 'scratch-sweep-'));
-  const legacy = path.join(tmp, 'cindy-ui-check-AbCdEf');
-  const live = path.join(tmp, `cindy-ui-check-${process.pid}-AbCdEf`);
+  const legacy = path.join(tmp, 'aibert-ui-check-AbCdEf');
+  const live = path.join(tmp, `aibert-ui-check-${process.pid}-AbCdEf`);
   for (const folder of [legacy, live]) {
     await mkdir(folder);
     await writeFile(path.join(folder, 'preview.html'), 'still open');
@@ -661,7 +661,7 @@ test(
       const deadline = Date.now() + 5000;
       while ([...electron].some(alive) && Date.now() < deadline) await delay(50);
       for (const name of await readdir(os.tmpdir()))
-        if (name.startsWith(`cindy-ui-check-${child.pid}-`))
+        if (name.startsWith(`aibert-ui-check-${child.pid}-`))
           await rm(path.join(os.tmpdir(), name), { recursive: true, force: true, maxRetries: 3 });
     });
     const alive = (pid) => {
@@ -684,7 +684,7 @@ test(
     assert.ok(electron.size, 'the runner owns an Electron process');
     const tmp = os.tmpdir();
     const scratch = (await readdir(tmp))
-      .filter((name) => name.startsWith(`cindy-ui-check-${child.pid}-`))
+      .filter((name) => name.startsWith(`aibert-ui-check-${child.pid}-`))
       .map((name) => path.join(tmp, name));
     assert.equal(scratch.length, 1, 'the scratch folder names its runner');
     child.kill('SIGKILL');

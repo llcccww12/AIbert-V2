@@ -77,7 +77,7 @@ vi.mock('../host.js', () => ({
     }
   },
 }));
-vi.mock('../../local-media/chatAttachments.js', () => ({ ingestChatImageBuffer: async () => ({ url: 'cindy-media://blobs/preview' }) }));
+vi.mock('../../local-media/chatAttachments.js', () => ({ ingestChatImageBuffer: async () => ({ url: 'aibert-media://blobs/preview' }) }));
 vi.mock('../../mcp-integrations/plugin-app-registry.js', () => ({ readPluginHostUi: () => state.plugin, runPluginSurfaceTool: vi.fn() }));
 vi.mock('../runtime.js', () => ({ setMcpAppsHost: vi.fn(), readAppServer: vi.fn(), replacePluginAppServers: vi.fn() }));
 vi.mock('../../secrets/providerSecretStore.js', () => ({ getMcpAppRevisionKey: state.revisionKey }));
@@ -803,7 +803,7 @@ describe('plugin page ghost_call approval policy', () => {
   // 4420282600, unit: the real page authorizer must observe the independent plan toggle.
   // Existing coverage only used permissionMode; a remembered grant and an in-flight approval missed it.
   it.each(['default', 'auto', 'bypassPermissions', 'media'] as const)('denies a page call in plan mode before %s policy can allow it', async mode => {
-    bind(mode === 'media' ? 'cindy-art' : 'notes');
+    bind(mode === 'media' ? 'aibert-art' : 'notes');
     state.session.permissionMode = mode === 'media' ? 'default' : mode;
     state.session.planModeEnabled = true;
     await expect(call(mode === 'media' ? { ...tool, name: 'gen_image' } : tool)).rejects.toThrow('MCP_APP_TOOL_DENIED');
@@ -835,7 +835,7 @@ describe('plugin page ghost_call approval policy', () => {
     expect(mode === 'auto' ? review : prompt).toHaveBeenCalledOnce();
   });
   it.each(['bypassPermissions', 'media', 'media-auto'] as const)('uses session approval for undeclared plugin tools (%s)', async mode => {
-    bind(mode === 'bypassPermissions' ? 'notes' : 'cindy-art');
+    bind(mode === 'bypassPermissions' ? 'notes' : 'aibert-art');
     state.session.permissionMode = mode === 'media-auto' ? 'auto' : mode === 'media' ? 'default' : mode;
     const review = vi.fn(async () => ({ verdict: 'ask' as const }));
     registerMcpAppsIpc(async () => {}, request, review);

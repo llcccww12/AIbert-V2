@@ -1,12 +1,12 @@
 import type {
-  CindyMakeGlobalState,
-  CindyMakeTaskStart,
+  AIbertMakeGlobalState,
+  AIbertMakeTaskStart,
   MakeDoctorReport,
   MakeSourceStatus,
-  CindyMakeTaskActionState,
-  CindyMakeTaskError,
+  AIbertMakeTaskActionState,
+  AIbertMakeTaskError,
 } from '../../shared/aibertMakeDoctor.js';
-import { CINDY_MAKE_TASK_ERROR_CODES } from '../../shared/aibertMakeDoctor.js';
+import { AIBERT_MAKE_TASK_ERROR_CODES } from '../../shared/aibertMakeDoctor.js';
 import type { SourcePreparationProgress, SourcePreparationResult } from './sourcePreparation.js';
 import { untilAborted } from './doctor.js';
 
@@ -19,7 +19,7 @@ interface SharedSourceJob {
   promise: Promise<SourcePreparationResult>;
 }
 
-export interface CindyMakeTaskLifecycle {
+export interface AIbertMakeTaskLifecycle {
   create: (previous?: MakeDoctorReport) => Promise<MakeDoctorReport>;
   onCreated?: () => void;
   prepare: (signal: AbortSignal, publish: (report: MakeDoctorReport) => void) => Promise<void>;
@@ -30,33 +30,33 @@ export interface CindyMakeTaskLifecycle {
 }
 
 interface ActiveTask {
-  input: CindyMakeTaskStart;
+  input: AIbertMakeTaskStart;
   controller: AbortController;
   report?: MakeDoctorReport;
   created: Promise<string>;
   done?: Promise<void>;
-  lifecycle: CindyMakeTaskLifecycle;
+  lifecycle: AIbertMakeTaskLifecycle;
 }
 
 interface TaskAction {
-  state: CindyMakeTaskActionState;
+  state: AIbertMakeTaskActionState;
   isCurrent: () => boolean;
   promise: Promise<void>;
   recycleOnly: boolean;
 }
 
-export type CindyMakeOperationKey =
+export type AIbertMakeOperationKey =
   | { resource: 'environment'; mode: 'check' | 'prepare'; forceManagedTools: boolean }
   | { resource: 'source'; mode: 'prepare' | 'clear'; forceManagedTools: boolean };
 
-export type CindyMakeStateListener = (state: CindyMakeGlobalState) => void;
+export type AIbertMakeStateListener = (state: AIbertMakeGlobalState) => void;
 
-function keyId(key: CindyMakeOperationKey): string {
+function keyId(key: AIbertMakeOperationKey): string {
   return [key.resource, key.mode, key.forceManagedTools ? 'managed' : 'system'].join(':');
 }
 
 function stateSlot(
-  key: CindyMakeOperationKey,
+  key: AIbertMakeOperationKey,
 ): 'environmentCheck' | 'environmentPrepare' | 'sourcePrepare' | 'sourceClear' {
   if (key.resource === 'environment')
     return key.mode === 'check' ? 'environmentCheck' : 'environmentPrepare';
@@ -65,7 +65,7 @@ function stateSlot(
 
 interface ActiveOperation {
   controller: AbortController;
-  key: CindyMakeOperationKey;
+  key: AIbertMakeOperationKey;
   keyId: string;
   operationId: string;
   participants: Set<number>;
@@ -77,7 +77,7 @@ interface ActiveOperation {
   promise: Promise<MakeDoctorReport>;
 }
 
-export interface CindyMakeOperationHandle<T = unknown> {
+export interface AIbertMakeOperationHandle<T = unknown> {
   controller: AbortController;
   operationId: string;
   attached: boolean;
@@ -89,12 +89,12 @@ export interface CindyMakeOperationHandle<T = unknown> {
 }
 
 /** Main-owned lifecycle for Cindy Make operations; renderer lifetime is never part of it. */
-export class CindyMakeManager {
+export class AIbertMakeManager {
   private readonly active = new Map<string, ActiveOperation>();
   private readonly aliases = new Map<string, ActiveOperation>();
   private readonly workflows = new Map<string, { sender: number; controller: AbortController }>();
-  private readonly states: CindyMakeGlobalState = {};
-  private readonly stateListeners = new Set<CindyMakeStateListener>();
+  private readonly states: AIbertMakeGlobalState = {};
+  private readonly stateListeners = new Set<AIbertMakeStateListener>();
   private readonly sourceJobs = new Map<string, SharedSourceJob>();
   private readonly projectJobs = new Map<string, Promise<unknown>>();
   private readonly projectUsers = new Map<string, number>();
@@ -170,7 +170,7 @@ export class CindyMakeManager {
     return !!this.personalBuild;
   }
 
-  /** Nothing else may move `cindy-personal`: no build, manual sync, open merge or source job. */
+  /** Nothing else may move `aibert-personal`: no build, manual sync, open merge or source job. */
   /** `ownManualSync`: the caller runs inside the manual source sync that holds the reservation. */
   isSourceSettled(root: string, ownManualSync = false): boolean {
     return (
@@ -243,7 +243,7 @@ export class CindyMakeManager {
   }
 
   setUpstreamMerge(
-    state: CindyMakeGlobalState['upstreamMerge'],
+    state: AIbertMakeGlobalState['upstreamMerge'],
     isCurrent: () => boolean = () => true,
   ): void {
     this.states.upstreamMerge = state;
@@ -251,12 +251,12 @@ export class CindyMakeManager {
     this.notify();
   }
 
-  setPersonalRemote(state: CindyMakeGlobalState['personalRemote']): void {
+  setPersonalRemote(state: AIbertMakeGlobalState['personalRemote']): void {
     this.states.personalRemote = state;
     this.notify();
   }
 
-  setPersonalSync(state: CindyMakeGlobalState['personalSync']): void {
+  setPersonalSync(state: AIbertMakeGlobalState['personalSync']): void {
     this.states.personalSync = state;
     this.notify();
   }
@@ -464,7 +464,7 @@ export class CindyMakeManager {
     }
   }
 
-  startTask(input: CindyMakeTaskStart, lifecycle: CindyMakeTaskLifecycle): Promise<string> {
+  startTask(input: AIbertMakeTaskStart, lifecycle: AIbertMakeTaskLifecycle): Promise<string> {
     this.restoredTasks.delete(input.runId);
     const previous = this.tasks.get(input.runId);
     const existing = previous?.lifecycle.isCurrent() ? previous : undefined;
@@ -549,7 +549,7 @@ export class CindyMakeManager {
   /** Owns cleanup from dispatch through completion, including when every view unmounts. */
   runTaskAction(
     sessionId: string,
-    action: CindyMakeTaskActionState['action'],
+    action: AIbertMakeTaskActionState['action'],
     isCurrent: () => boolean,
     run: () => Promise<void>,
     nestedRecycle = false,
@@ -587,11 +587,11 @@ export class CindyMakeManager {
           if (this.taskActions.get(sessionId) === entry) this.taskActions.delete(sessionId);
         },
         (error) => {
-          const code = (error as { code?: CindyMakeTaskError })?.code;
+          const code = (error as { code?: AIbertMakeTaskError })?.code;
           entry.state = {
             action,
             status: 'failed',
-            error: code && CINDY_MAKE_TASK_ERROR_CODES.includes(code) ? code : 'cleanupFailed',
+            error: code && AIBERT_MAKE_TASK_ERROR_CODES.includes(code) ? code : 'cleanupFailed',
           };
           throw error;
         },
@@ -725,13 +725,13 @@ export class CindyMakeManager {
     }
   }
 
-  subscribe(listener: CindyMakeStateListener): () => void {
+  subscribe(listener: AIbertMakeStateListener): () => void {
     this.stateListeners.add(listener);
     listener(this.getState());
     return () => this.stateListeners.delete(listener);
   }
 
-  getState(): CindyMakeGlobalState {
+  getState(): AIbertMakeGlobalState {
     const restored = Object.fromEntries(
       [...this.restoredTasks].flatMap(([runId, task]) =>
         task.isCurrent() ? [[runId, task.report]] : [],
@@ -774,11 +774,11 @@ export class CindyMakeManager {
   }
 
   claim<T = unknown>(
-    key: CindyMakeOperationKey,
+    key: AIbertMakeOperationKey,
     operationId: string,
     sender: number,
     listener: (report: MakeDoctorReport) => void,
-  ): CindyMakeOperationHandle<T> {
+  ): AIbertMakeOperationHandle<T> {
     if (this.aliases.has(operationId) || this.workflows.has(operationId))
       throw Object.assign(new Error('already running'), { code: 'busy' });
     const id = keyId(key);
@@ -900,7 +900,7 @@ export class CindyMakeManager {
     return 'cancelled';
   }
 
-  snapshot(key: CindyMakeOperationKey): MakeDoctorReport | undefined {
+  snapshot(key: AIbertMakeOperationKey): MakeDoctorReport | undefined {
     return this.active.get(keyId(key))?.latest ?? this.states[stateSlot(key)]?.report;
   }
 
@@ -914,4 +914,4 @@ export class CindyMakeManager {
   }
 }
 
-export const cindyMakeManager = new CindyMakeManager();
+export const cindyMakeManager = new AIbertMakeManager();

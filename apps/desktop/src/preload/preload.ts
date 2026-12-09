@@ -833,7 +833,7 @@ const fanOutGhostInstallRequested = createIpcFanOut('ghosts:install-requested');
 const fanOutGhostRuntimeChanged = createIpcFanOut('ghosts:runtime-changed');
 // 设置页接回旧作品库后，对应插件面板从磁盘重新加载。
 const fanOutGhostLibraryReplaced = createIpcFanOut('ghosts:library-replaced');
-// 意识面板「点图看大图」推送(main 拦下 /preview/ 导航并过闸后推 cindy-media 地址)。
+// 意识面板「点图看大图」推送(main 拦下 /preview/ 导航并过闸后推 aibert-media 地址)。
 const fanOutGhostPreviewMedia = createIpcFanOut('ghosts:preview-media');
 // 意识聊天卡片更新推送(卡槽③:card-update 过闸后带 html 全量推,renderer 免回查)。
 const fanOutGhostCardUpdated = createIpcFanOut('ghosts:card-updated');
@@ -4786,7 +4786,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     limitMb?: number;
   }> => ipcRenderer.invoke('text-file:read-preview', params),
 
-  // Open a local absolute path or a main-resolved cindy-media reference with
+  // Open a local absolute path or a main-resolved aibert-media reference with
   // the OS default application (the renderer never receives the blob path).
   openPath: (filePathOrUrl: string) =>
     invokeOpenPath(ipcRenderer.invoke.bind(ipcRenderer), filePathOrUrl),
@@ -4850,58 +4850,58 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openLogsDir: (): Promise<{ success: boolean; error?: string }> =>
     ipcRenderer.invoke('app:open-logs-dir'),
 
-  // Open <userData>/cindy-make/tools in the OS file manager (Settings → Cindy Make).
+  // Open <userData>/aibert-make/tools in the OS file manager (Settings → Cindy Make).
   openCindyMakeToolsDir: (): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:open-cindy-make-tools-dir'),
+    ipcRenderer.invoke('app:open-aibert-make-tools-dir'),
 
   getCindyMakeSourceStatus: (): Promise<import('../shared/aibertMakeDoctor').MakeSourceStatus> =>
-    ipcRenderer.invoke('app:get-cindy-make-source-status'),
+    ipcRenderer.invoke('app:get-aibert-make-source-status'),
   aibertMakeMerge: (
-    input: import('../shared/aibertMakeMerge').CindyMakeMergeRequest,
-  ): Promise<import('../shared/aibertMakeMerge').CindyMakeMergeState | undefined> =>
-    ipcRenderer.invoke('app:cindy-make-merge', input),
+    input: import('../shared/aibertMakeMerge').AIbertMakeMergeRequest,
+  ): Promise<import('../shared/aibertMakeMerge').AIbertMakeMergeState | undefined> =>
+    ipcRenderer.invoke('app:aibert-make-merge', input),
   aibertMakePersonalRemote: (
-    action: import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteAction,
-  ): Promise<import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteState> =>
-    ipcRenderer.invoke('app:cindy-make-personal-remote', action),
+    action: import('../shared/aibertMakePersonalRemote').AIbertMakePersonalRemoteAction,
+  ): Promise<import('../shared/aibertMakePersonalRemote').AIbertMakePersonalRemoteState> =>
+    ipcRenderer.invoke('app:aibert-make-personal-remote', action),
   aibertMakeContribution: (
-    request: import('../shared/aibertMakeContribution').CindyMakeContributionRequest,
-  ): Promise<unknown> => ipcRenderer.invoke('app:cindy-make-contribution', request),
+    request: import('../shared/aibertMakeContribution').AIbertMakeContributionRequest,
+  ): Promise<unknown> => ipcRenderer.invoke('app:aibert-make-contribution', request),
   aibertMakeSync: (
-    request: import('../shared/aibertMakeSync').CindyMakeSyncRequest,
-  ): Promise<import('../shared/aibertMakeSync').CindyMakeSyncState> =>
-    ipcRenderer.invoke('app:cindy-make-sync', request),
-  getCindyMakeSettings: (): Promise<import('../shared/aibertMakeSettings').CindyMakeSettings> =>
-    ipcRenderer.invoke('app:get-cindy-make-settings'),
+    request: import('../shared/aibertMakeSync').AIbertMakeSyncRequest,
+  ): Promise<import('../shared/aibertMakeSync').AIbertMakeSyncState> =>
+    ipcRenderer.invoke('app:aibert-make-sync', request),
+  getCindyMakeSettings: (): Promise<import('../shared/aibertMakeSettings').AIbertMakeSettings> =>
+    ipcRenderer.invoke('app:get-aibert-make-settings'),
   setCindyMakeSyncLatestBeforeBuild: (
     enabled: boolean,
-  ): Promise<import('../shared/aibertMakeSettings').CindyMakeSettings> =>
-    ipcRenderer.invoke('app:set-cindy-make-sync-latest-before-build', enabled),
+  ): Promise<import('../shared/aibertMakeSettings').AIbertMakeSettings> =>
+    ipcRenderer.invoke('app:set-aibert-make-sync-latest-before-build', enabled),
   getCindyMakeHistory: (
     selected?: string,
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history', selected),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history', selected),
   actCindyMakeHistory: (
     runId: string,
     action: import('../shared/aibertMakeHistory').MakeHistoryAction,
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history-action', runId, action),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history-action', runId, action),
   generateCindyMakePersonal: (
     selection?: import('../shared/aibertMakeHistory').MakeHistoryBuildSelection[],
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history-build', selection),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history-build', selection),
   cancelCindyMakePersonal: (
     buildId: string,
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history-cancel-build', buildId),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history-cancel-build', buildId),
   openCindyMakeHistoryBuild: (): Promise<void> =>
-    ipcRenderer.invoke('app:cindy-make-history-open-build'),
+    ipcRenderer.invoke('app:aibert-make-history-open-build'),
   cindyMakeTest: (
     sessionId: string,
     completionId: string,
-    action: import('../shared/aibertMakeSession').CindyMakeTestAction,
-  ): Promise<import('../shared/aibertMakeSession').CindyMakeCompletionMeta> =>
-    ipcRenderer.invoke('app:cindy-make-test', sessionId, completionId, action),
+    action: import('../shared/aibertMakeSession').AIbertMakeTestAction,
+  ): Promise<import('../shared/aibertMakeSession').AIbertMakeCompletionMeta> =>
+    ipcRenderer.invoke('app:aibert-make-test', sessionId, completionId, action),
   getCindyVersions: (): Promise<import('../shared/personalVersions').PersonalVersionsState> =>
     ipcRenderer.invoke('app:cindy-versions-state'),
   actCindyVersion: (
@@ -4910,20 +4910,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
   ): Promise<import('../shared/personalVersions').PersonalVersionsState> =>
     ipcRenderer.invoke('app:cindy-versions-action', action, id),
 
-  getCindyMakeState: (): Promise<import('../shared/aibertMakeDoctor').CindyMakeGlobalState> =>
-    ipcRenderer.invoke('app:get-cindy-make-state'),
+  getCindyMakeState: (): Promise<import('../shared/aibertMakeDoctor').AIbertMakeGlobalState> =>
+    ipcRenderer.invoke('app:get-aibert-make-state'),
   manageCindyMakeTask: (sessionId: string, action: 'end' | 'finish' | 'delete'): Promise<void> =>
-    ipcRenderer.invoke('app:manage-cindy-make-task', sessionId, action),
+    ipcRenderer.invoke('app:manage-aibert-make-task', sessionId, action),
 
   onCindyMakeState: (
-    listener: (state: import('../shared/aibertMakeDoctor').CindyMakeGlobalState) => void,
+    listener: (state: import('../shared/aibertMakeDoctor').AIbertMakeGlobalState) => void,
   ): (() => void) => {
     const wrapped = (
       _event: Electron.IpcRendererEvent,
-      state: import('../shared/aibertMakeDoctor').CindyMakeGlobalState,
+      state: import('../shared/aibertMakeDoctor').AIbertMakeGlobalState,
     ) => listener(state);
-    ipcRenderer.on('maker:cindy-make:state-changed', wrapped);
-    return () => ipcRenderer.removeListener('maker:cindy-make:state-changed', wrapped);
+    ipcRenderer.on('maker:aibert-make:state-changed', wrapped);
+    return () => ipcRenderer.removeListener('maker:aibert-make:state-changed', wrapped);
   },
   onCindyMakeHistoryChanged: (
     listener: (ownerStamp?: DataOwnerPushStamp) => void,
@@ -4931,12 +4931,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     const wrapped = (_event: Electron.IpcRendererEvent, ownerStamp: unknown) => {
       if (ownerStamp === undefined || isDataOwnerPushStamp(ownerStamp)) listener(ownerStamp);
     };
-    ipcRenderer.on('cindy-make:history-changed', wrapped);
-    return () => ipcRenderer.removeListener('cindy-make:history-changed', wrapped);
+    ipcRenderer.on('aibert-make:history-changed', wrapped);
+    return () => ipcRenderer.removeListener('aibert-make:history-changed', wrapped);
   },
 
   openCindyMakeSourceDir: (): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:open-cindy-make-source-dir'),
+    ipcRenderer.invoke('app:open-aibert-make-source-dir'),
 
   // Global source preparation state: pushed to every window, whoever started it.
   onCindyMakeSourceStatus: (
@@ -4946,22 +4946,22 @@ contextBridge.exposeInMainWorld('electronAPI', {
       _event: Electron.IpcRendererEvent,
       status: import('../shared/aibertMakeDoctor').MakeSourceStatus,
     ) => listener(status);
-    ipcRenderer.on('cindy-make:source-status', wrapped);
-    return () => ipcRenderer.removeListener('cindy-make:source-status', wrapped);
+    ipcRenderer.on('aibert-make:source-status', wrapped);
+    return () => ipcRenderer.removeListener('aibert-make:source-status', wrapped);
   },
   cancelCindyMakeSource: (): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:cancel-cindy-make-source'),
+    ipcRenderer.invoke('app:cancel-aibert-make-source'),
 
   // Compatibility entry point: prepare a worktree and its dependencies.
   prepareCindyMakeWorkspace: (
     runId: string,
   ): Promise<import('../shared/aibertMakeDoctor').MakeTaskWorkspace> =>
-    ipcRenderer.invoke('app:prepare-cindy-make-workspace', runId),
+    ipcRenderer.invoke('app:prepare-aibert-make-workspace', runId),
   startCindyMakeTask: (
-    input: import('../shared/aibertMakeDoctor').CindyMakeTaskStart,
-  ): Promise<string> => ipcRenderer.invoke('app:start-cindy-make-task', input),
+    input: import('../shared/aibertMakeDoctor').AIbertMakeTaskStart,
+  ): Promise<string> => ipcRenderer.invoke('app:start-aibert-make-task', input),
   cancelCindyMakeTask: (runId: string): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:cancel-cindy-make-task', runId),
+    ipcRenderer.invoke('app:cancel-aibert-make-task', runId),
 
   // 本机重启诊断：只预填草稿，不上传或发送。
   getCrashDiagnosis: (): Promise<import('../shared/crashDiagnosis').CrashDiagnosisSummary | null> =>
@@ -5270,20 +5270,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
      * fire-and-forget)。多窗口时回收器取全窗口并集豁免,防误删。
      */
     reportDraftUrls: (urls: string[]): void => {
-      ipcRenderer.send('cindy-media:report-draft-urls', urls);
+      ipcRenderer.send('aibert-media:report-draft-urls', urls);
     },
 
     openLegacyImagesDir: (): Promise<{ opened: boolean }> =>
-      ipcRenderer.invoke('cindy-media:legacy-images-open-dir'),
+      ipcRenderer.invoke('aibert-media:legacy-images-open-dir'),
 
     clearLegacyImagesDir: (): Promise<{ cleared: boolean }> =>
-      ipcRenderer.invoke('cindy-media:legacy-images-clear'),
+      ipcRenderer.invoke('aibert-media:legacy-images-clear'),
 
     openChatAttachmentsDir: (): Promise<{ opened: boolean }> =>
-      ipcRenderer.invoke('cindy-media:chat-attachments-open-dir'),
+      ipcRenderer.invoke('aibert-media:chat-attachments-open-dir'),
 
     clearChatAttachmentsDir: (): Promise<{ cleared: boolean }> =>
-      ipcRenderer.invoke('cindy-media:chat-attachments-clear'),
+      ipcRenderer.invoke('aibert-media:chat-attachments-clear'),
 
     stats: (): Promise<{
       success: boolean;
@@ -5303,7 +5303,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         newestMtimeMs: number;
         eligible: boolean;
       }>;
-    }> => ipcRenderer.invoke('cindy-media:storage-stats'),
+    }> => ipcRenderer.invoke('aibert-media:storage-stats'),
 
     scan: (params: {
       draftUrls: string[];
@@ -5328,7 +5328,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         newestMtimeMs: number;
         eligible: boolean;
       }>;
-    }> => ipcRenderer.invoke('cindy-media:storage-scan', params),
+    }> => ipcRenderer.invoke('aibert-media:storage-scan', params),
 
     cleanup: (params: {
       draftUrls: string[];
@@ -5343,7 +5343,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       deadDirs: { removed: string[]; skipped: string[]; freedBytes: number };
       tmpFilesRemoved: number;
       freedBytes: number;
-    }> => ipcRenderer.invoke('cindy-media:storage-cleanup', params),
+    }> => ipcRenderer.invoke('aibert-media:storage-cleanup', params),
 
     reconcile: (): Promise<{
       success: boolean;
@@ -5355,7 +5355,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       tmpFileCount: number;
       orphanSamples: string[];
       missingSamples: string[];
-    }> => ipcRenderer.invoke('cindy-media:storage-reconcile'),
+    }> => ipcRenderer.invoke('aibert-media:storage-reconcile'),
   },
 
   // ── CC Agent SDK old IPC (Stage 2 C1 退役) ──

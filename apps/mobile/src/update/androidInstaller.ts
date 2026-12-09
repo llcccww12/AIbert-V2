@@ -14,7 +14,7 @@ interface NativeInstaller {
   install(file: string, version: string): Promise<void>;
 }
 const native = Platform.OS === 'android'
-  ? requireOptionalNativeModule<NativeInstaller>('CindyAppInstaller') : null;
+  ? requireOptionalNativeModule<NativeInstaller>('AIbertAppInstaller') : null;
 
 function abortError(): Error { return new Error('Update download cancelled'); }
 

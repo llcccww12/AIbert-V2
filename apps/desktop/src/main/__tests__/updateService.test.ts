@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { TEST_CDN_BASE_URL as CDN_EXTERNAL_BASE_URL } from '../../test/vitest/clientEndpointsFixture';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion';
 
 const originalPlatform = process.platform;
 const originalArch = process.arch;
@@ -988,7 +988,7 @@ describe('binary version checks after an applied update', () => {
       expect(updaterOptions).toMatchObject({ detached: true, stdio: 'ignore', windowsHide: false });
       const { AIBERT_BRAND_IDENTITY, brandAppId } = await import('@aibert/maker-shared/brand-identity');
       const { windowsInstallKey } = await import('../windowsInstallationVersion');
-      const expectedAppId = brandAppId(CURRENT_CINDY_REGION, aibert ? AIBERT_BRAND_IDENTITY : undefined);
+      const expectedAppId = brandAppId(CURRENT_AIBERT_REGION, aibert ? AIBERT_BRAND_IDENTITY : undefined);
       expect(updaterOptions.env.CINDY_VERSION_SYNC_KEY).toBe(windowsInstallKey(expectedAppId));
       expect(exitSpy).not.toHaveBeenCalled();
 
@@ -1273,7 +1273,7 @@ describe('checkForUpdate Linux installer flow', () => {
   // .deb whose pkexec polkit already authorizes (cloud desktop images).
   // Mocked Electron and layout probes; unit.
   // A user install only carries the global/cn markers; the test build runs as one of them.
-  const currentRegion: TestLinuxInstallation['region'] = CURRENT_CINDY_REGION === 'cn' ? 'cn' : 'global';
+  const currentRegion: TestLinuxInstallation['region'] = CURRENT_AIBERT_REGION === 'cn' ? 'cn' : 'global';
   const otherRegion: TestLinuxInstallation['region'] = currentRegion === 'cn' ? 'global' : 'cn';
   const userInstall: TestLinuxInstallation = {
     prefix: '/home/u/.local/opt/cindy', current: 'releases/0.0.64', region: currentRegion,

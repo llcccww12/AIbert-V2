@@ -12,7 +12,7 @@ import {
   settlePendingBuilds,
 } from '../pendingBuild';
 import { hasUnbuiltPersonalChanges } from '../buildRollback';
-import { CindyMakeHistoryStore } from '../historyStore';
+import { AIbertMakeHistoryStore } from '../historyStore';
 import type { MakeFeatureReceipt } from '../../../shared/aibertMakeHistory';
 
 const roots: string[] = [];
@@ -30,7 +30,7 @@ const C = { commit: 'c'.repeat(40), tree: '3'.repeat(40) };
 
 /** The account that integrated `changes`, as `recordAppliedMerge` records them. */
 function account(directory: string, changes: Array<{ id: string; head: typeof A }>) {
-  const store = new CindyMakeHistoryStore(path.join(directory, 'history'));
+  const store = new AIbertMakeHistoryStore(path.join(directory, 'history'));
   store.seed({
     runId: 'task',
     sessionId: 'task',
@@ -101,7 +101,7 @@ it.each(['integration', 'rewrite'] as const)(
     for (const snapshot of readPendingBuilds(dir)!) dropPendingBuild(dir, snapshot);
     expect(readPendingBuilds(dir)).toEqual([]);
     expect(hasPendingBuild(dir, A)).toBeUndefined();
-    const otherAccount = new CindyMakeHistoryStore(path.join(dir, 'other-owner'));
+    const otherAccount = new AIbertMakeHistoryStore(path.join(dir, 'other-owner'));
     expect(hasUnbuiltPersonalChanges(otherAccount, dir, A, () => false)).toBe(true);
     settlePendingBuilds(dir);
     expect(hasPendingBuild(dir, A)).toBe(false);
@@ -116,7 +116,7 @@ it('treats a missing or unreadable record as unknown until a generation settles 
   writeFileSync(path.join(dir, 'pending-build.json'), '{ not json');
   expect(readPendingBuilds(dir)).toBeUndefined();
   expect(hasPendingBuild(dir, A)).toBeUndefined();
-  const empty = new CindyMakeHistoryStore(path.join(dir, 'empty-history'));
+  const empty = new AIbertMakeHistoryStore(path.join(dir, 'empty-history'));
   expect(hasUnbuiltPersonalChanges(empty, dir, A, () => false)).toBe(true);
   settlePendingBuilds(dir);
   expect(readPendingBuilds(dir)).toEqual([]);
@@ -149,7 +149,7 @@ it.each(['missing', 'corrupt'] as const)(
   (state) => {
     const dir = root();
     if (state === 'corrupt') writeFileSync(path.join(dir, 'pending-build.json'), 'broken');
-    const otherAccount = new CindyMakeHistoryStore(path.join(dir, 'other-owner'));
+    const otherAccount = new AIbertMakeHistoryStore(path.join(dir, 'other-owner'));
     expect(hasUnbuiltPersonalChanges(otherAccount, dir, A, () => false)).toBe(true);
     expect(hasUnbuiltPersonalChanges(otherAccount, dir, A, (commit) => commit === A.commit)).toBe(
       false,
@@ -230,7 +230,7 @@ describe('the unbuilt-changes decision', () => {
     const dir = root();
     // Account A integrated `A`; the source carries it and no version covers it.
     const accountA = account(dir, [{ id: 'first', head: A }]);
-    const accountB = new CindyMakeHistoryStore(path.join(dir, 'other-owner'));
+    const accountB = new AIbertMakeHistoryStore(path.join(dir, 'other-owner'));
     // The account that made the change sees it through its own receipts…
     expect(hasUnbuiltPersonalChanges(accountA, dir, A, () => false)).toBe(true);
     // …and another account of the same device must not conclude "nothing is
@@ -243,7 +243,7 @@ describe('the unbuilt-changes decision', () => {
     // The adoption hook records the fetched snapshot (see `recordUnbuilt`): the
     // device has no build history for it at all.
     recordPendingBuild(dir, B);
-    const empty = new CindyMakeHistoryStore(path.join(dir, 'history'));
+    const empty = new AIbertMakeHistoryStore(path.join(dir, 'history'));
     expect(hasUnbuiltPersonalChanges(empty, dir, B, () => false)).toBe(true);
     // This computer generated its own application from it: settled.
     expect(hasUnbuiltPersonalChanges(empty, dir, B, (commit) => commit === B.commit)).toBe(false);
@@ -282,14 +282,14 @@ describe('the unbuilt-changes decision', () => {
     const dir = root();
     mkdirSync(path.join(dir), { recursive: true });
     writeFileSync(path.join(dir, 'pending-build.json'), 'broken');
-    const empty = new CindyMakeHistoryStore(path.join(dir, 'history'));
+    const empty = new AIbertMakeHistoryStore(path.join(dir, 'history'));
     expect(hasUnbuiltPersonalChanges(empty, dir, A, () => false)).toBe(true);
     expect(hasUnbuiltPersonalChanges(empty, dir, A, (commit) => commit === A.commit)).toBe(false);
   });
 
   it('a missing record fails closed even when no history fact exists', () => {
     const dir = root();
-    const empty = new CindyMakeHistoryStore(path.join(dir, 'history'));
+    const empty = new AIbertMakeHistoryStore(path.join(dir, 'history'));
     expect(hasUnbuiltPersonalChanges(empty, dir, A, () => false)).toBe(true);
   });
 });

@@ -54,7 +54,7 @@ const MAX_TEXT = 4000;
  * that resolves to bundled artwork (see
  * `renderer/features/bots/botAvatarIdentity.ts`). The longest sentinel shipped
  * today is `cindy://avatar/preset/whitecat` (30 chars). Custom images are strict
- * `cindy-media://blobs/<sha>.<image-ext>` addresses produced by main; arbitrary
+ * `aibert-media://blobs/<sha>.<image-ext>` addresses produced by main; arbitrary
  * URLs, file paths and inline blobs remain outside this field's contract.
  */
 const MAX_AVATAR_TEXT = 128;

@@ -92,7 +92,7 @@ export function projectGhostCardBlocks(html: string, options: { inlineLinks?: bo
   const source = stripStyleAndScript(html);
   const blocks: RemoteResourceBlock[] = [];
   const urls = new Set<string>();
-  for (const match of source.matchAll(/(?:src|data-ghost-audio|data-ghost-model)="(cindy-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+)"/g)) urls.add(match[1]);
+  for (const match of source.matchAll(/(?:src|data-ghost-audio|data-ghost-model)="(aibert-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+)"/g)) urls.add(match[1]);
   const text = cardText(source, options.inlineLinks === true);
   if (text) blocks.push({ id: 'text', primitive: 'markdown', fallbackMarkdown: text.replace(/[\\`*_{}\[\]()<>#+.!|~-]/g, '\\$&') });
   for (const url of urls) {

@@ -7,7 +7,7 @@ import { getGatewayModelPricing, getGatewayModelPricingForModel } from './turnUs
 import { getReferenceModelPricing, getCodexProviderSubscriptionValuePrice } from '../usage/referenceModelPricingCore.js';
 import { getSubscriptionValuePriceFor, piSubscriptionUsageModelKey } from '../usage/usageModelKeys.js';
 import { computePriceQuoteTurnMoney, normalizeTurnUsageSegments, normalizeModelIdForPricing, resolveTurnCost } from '../usage/turnCostCalculator.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { captureDataOwnerBroadcastScope, isDataOwnerBroadcastScopeCurrent } from '../device-link/broadcast-tap.js';
 import { rebroadcastTodaySpend } from './turnUsagePorts.js';
 import { broadcastSessionSpend, broadcastSessionTokens } from './turnUsagePorts.js';
@@ -155,7 +155,7 @@ async function persistPiUsageReceipts(owner: PiUsageOwner, sessionId: string, us
       : resolveTurnCost({ rawModel: model, agent: 'pi', tokens: row,
         sdkCostDelta: route === 'provider-api' || unpriced ? undefined : segment.costUsd,
         pricing, context: { providerId: context.providerId, billingRoute: route,
-          region: CURRENT_CINDY_REGION, accessKind: context.accessKind,
+          region: CURRENT_AIBERT_REGION, accessKind: context.accessKind,
           ...(isMainRequest && normalizedContextModel && normalizedContextModel !== 'unknown'
             ? { selectedModel: normalizedContextModel }
             : {}),

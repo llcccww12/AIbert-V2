@@ -628,7 +628,7 @@
     "explanation": "Agrupados por modelo e canal. O valor da assinatura é uma estimativa, não uma cobrança adicional. Apenas os custos registrados são incluídos; registros mais antigos podem ter detalhes incompletos.",
     "source": {
       "subscription": "Assinatura",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "Provedor de API",
       "unknown": "Canal não registrado"
     }

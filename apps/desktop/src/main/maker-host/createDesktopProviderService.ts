@@ -891,7 +891,7 @@ export function getDesktopSelectableCatalog(): Catalog {
 
 function getDesktopSelectableBaseCatalog(): Catalog {
   return filterProviderCatalogForAccount(getActiveCatalog(), {
-    canUseCindyGateway: getAppCapabilities().canUseCindyGateway,
+    canUseAIbertGateway: getAppCapabilities().canUseAIbertGateway,
   });
 }
 
@@ -1005,7 +1005,7 @@ export function getDesktopProviderService(options: { allowSideEffects?: boolean 
       return routingCatalog ? projected : filterLegacyGptContextProfiles(projected);
     },
     connection: {
-      xd: () => getAppCapabilities().canUseCindyGateway && readClaudeApiKey() != null,
+      xd: () => getAppCapabilities().canUseAIbertGateway && readClaudeApiKey() != null,
       // Claude/Codex 是原生 Harness，可继承本机 CLI 凭证；xAI 是下游 provider，
       // 只能读取已经由 Cindy OAuth 明确绑定的 token，禁止在连接态读取时自动认领。
       anthropic: async ({ allowSideEffects, waitForDiscovery, snapshotOnly, includeBoundAccounts, pickerPoolsReady }) => {
@@ -1128,7 +1128,7 @@ export function getDesktopProviderService(options: { allowSideEffects?: boolean 
       // policy as companion voice; list visibility never grants execution access.
       ...speechModels({
         catalog: getActiveCatalog(),
-        gatewayAllowed: getAppCapabilities().canUseCindyGateway,
+        gatewayAllowed: getAppCapabilities().canUseAIbertGateway,
         disabled: (providerId, modelId) => {
           const access = readModelDisableOverrides();
           return isProviderDisabled(access, providerId) || isModelDisabled(access, providerId, modelId);
@@ -1139,7 +1139,7 @@ export function getDesktopProviderService(options: { allowSideEffects?: boolean 
           apiKey: getProviderSecretStore().get('xd') ?? '',
         }),
       }).map((model) => ({ providerId: model.providerId ?? 'xd', id: model.id })),
-      ...(getAppCapabilities().canUseCindyGateway && readClaudeApiKey() != null
+      ...(getAppCapabilities().canUseAIbertGateway && readClaudeApiKey() != null
         ? filterEnabledGatewayMediaModels(
             getXdGatewayModels(),
             undefined,

@@ -20,7 +20,7 @@ describe('local publishing availability shared by details and selection', () => 
     const market = { scope: 'public' as const, organizationId: null, sourceType: 'server' as const, publisherKind: 'official' as const };
     expect(localPublishingUnavailableKey(installed, market)).toBe('officialGithubRequired');
     const trusted: InstalledGhost = { ...installed, publishingSource: { kind: 'public-market', pluginId: 'official-id' },
-      trust: { level: 'cindy-official', publisherSigned: true, publisherVerified: true, reviewed: true } };
+      trust: { level: 'aibert-official', publisherSigned: true, publisherVerified: true, reviewed: true } };
     expect(localPublishingUnavailableKey(trusted, null)).toBe('officialGithubRequired');
     expect(localPublishingUnavailableKey(installed, { ...market, sourceType: 'local-market' })).toBeNull();
     expect(localPublishingUnavailableKey({ ...installed, manifest: { ...installed.manifest, author: 'Cindy' } }, { ...market, publisherKind: 'personal' })).toBeNull();
@@ -33,7 +33,7 @@ describe('local publishing availability shared by details and selection', () => 
   });
   it.each([
     { ghost: null, reason: 'installationUnavailable' },
-    { ghost: { ...installed, namespace: 'local', manifest: { ...installed.manifest, id: 'cindy-art' } }, reason: null },
+    { ghost: { ...installed, namespace: 'local', manifest: { ...installed.manifest, id: 'aibert-art' } }, reason: null },
     { ghost: { ...installed, builtin: true }, reason: 'reservedId' },
     { ghost: { ...installed, namespace: 'org' }, reason: 'privatePlugin' },
     { ghost: { ...installed, namespace: undefined }, reason: 'privatePlugin' },

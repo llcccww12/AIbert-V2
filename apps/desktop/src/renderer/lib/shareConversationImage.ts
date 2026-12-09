@@ -7,7 +7,7 @@
  * 风险和代码量都高得多。被勾选的消息一定是用户当时看得见的,所以它的 DOM 必然在
  * MessageStream 的 render-window 内。
  *
- * 关键一步是**图片必须先转 data URL**:自定义协议(cindy-media:// 等)的图打进
+ * 关键一步是**图片必须先转 data URL**:自定义协议(aibert-media:// 等)的图打进
  * canvas 会 taint,随后 toBlob 被跨源拦截 —— 这条教训已记录在 annotationBurnIn.ts
  * 文件头,那里的 `loadImageSourceBase64` 正是为此存在,这里直接复用。
  *

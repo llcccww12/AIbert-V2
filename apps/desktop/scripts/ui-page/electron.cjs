@@ -17,7 +17,7 @@ app.setPath('sessionData', profile);
 app.setName('Cindy UI Check');
 // Fixed 2x density regardless of the attached display, matching a Retina Mac.
 app.commandLine.appendSwitch('force-device-scale-factor', '2');
-const origin = 'http://cindy-ui.test';
+const origin = 'http://aibert-ui.test';
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',

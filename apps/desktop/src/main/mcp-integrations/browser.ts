@@ -328,7 +328,7 @@ const initialKind = readBrowserBackendSettings().kind;
 /**
  * Page-control provider for the user's own browser: the browserExtension plugin
  * slot owns the bridge; bootstrap wires the accessor so this module never
- * imports cindy-brain. Default = no page-control plugin installed.
+ * imports aibert-brain. Default = no page-control plugin installed.
  */
 let userBrowserPageControlProvider: () => UserBrowserPageControl | null = () => null;
 

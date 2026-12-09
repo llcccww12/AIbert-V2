@@ -3,10 +3,10 @@ import originalFs from 'original-fs';
 import path from 'node:path';
 import { contentRef, snapshotContent, taskContentRef } from './sourceContent.js';
 import { runSourceGit } from './sourceGit.js';
-import type { CindyMakeTaskError } from '../../shared/aibertMakeDoctor.js';
+import type { AIbertMakeTaskError } from '../../shared/aibertMakeDoctor.js';
 import {
-  CINDY_MAKE_RUN_ID_PATTERN,
-  CINDY_PERSONAL_BRANCH,
+  AIBERT_MAKE_RUN_ID_PATTERN,
+  AIBERT_PERSONAL_BRANCH,
   makeSourceCheckoutPath,
   makeTaskBranch,
   makeTaskWorktreePath,
@@ -14,7 +14,7 @@ import {
 } from './sourcePaths.js';
 
 export type MakeTaskAction = 'end' | 'finish' | 'delete';
-export type MakeTaskError = CindyMakeTaskError;
+export type MakeTaskError = AIbertMakeTaskError;
 export function taskError(code: MakeTaskError): Error & { code: MakeTaskError } {
   return Object.assign(new Error('Cindy Make task ' + code), { code });
 }
@@ -44,7 +44,7 @@ export async function manageCindyMakeWorkspace(
     preparedWorkspace?: { path: string; branch: string };
   } = {},
 ): Promise<boolean> {
-  if (!CINDY_MAKE_RUN_ID_PATTERN.test(runId)) throw taskError('unavailable');
+  if (!AIBERT_MAKE_RUN_ID_PATTERN.test(runId)) throw taskError('unavailable');
   // Archiving alone never authorizes deleting a working directory.
   if (action === 'archive') return false;
   const discard = action === 'delete' || action === 'end';
@@ -156,7 +156,7 @@ export async function manageCindyMakeWorkspace(
       )
         return false;
       try {
-        await git(['merge-base', '--is-ancestor', branch, CINDY_PERSONAL_BRANCH]);
+        await git(['merge-base', '--is-ancestor', branch, AIBERT_PERSONAL_BRANCH]);
       } catch (error) {
         if ((error as { exitCode?: number }).exitCode === 1) return false;
         throw error;
@@ -172,10 +172,10 @@ export async function manageCindyMakeWorkspace(
     )
       throw taskError('dirty');
     if (integrated)
-      await git(['update-ref', 'refs/cindy-make/tasks/' + runId + '/history', branch]);
+      await git(['update-ref', 'refs/aibert-make/tasks/' + runId + '/history', branch]);
   }
   if (action === 'end' && branchExists)
-    await git(['update-ref', 'refs/cindy-make/tasks/' + runId + '/history', branch]);
+    await git(['update-ref', 'refs/aibert-make/tasks/' + runId + '/history', branch]);
   if (targetExists && registered) {
     try {
       // pnpm paths routinely exceed Win32's legacy MAX_PATH.

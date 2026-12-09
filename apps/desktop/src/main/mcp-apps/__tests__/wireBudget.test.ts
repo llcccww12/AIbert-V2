@@ -107,7 +107,7 @@ async function initialized(host: McpAppsHost, caller: string) {
 
 // Contract: size is measured on the actual shipped asset, not source spelling.
 it('keeps the two shipped helper modules within the fixed raw and gzip budget', () => {
-  const addon = hostAppSdkAsset.addons['cindy/view-state'];
+  const addon = hostAppSdkAsset.addons['aibert/view-state'];
   const modules = [addon.source, addon.reactSource];
   expect(modules.reduce((n, source) => n + Buffer.byteLength(source), 0)).toBeLessThanOrEqual(16 * 1024);
   expect(modules.reduce((n, source) => n + gzipSync(source).length, 0)).toBeLessThanOrEqual(6 * 1024);
@@ -130,8 +130,8 @@ describe('MCP Apps serialized remote result budgets', () => {
     expect(() => encodeReliableFrames(wire(document), 'stream', 1)).not.toThrow();
     // Even the small reference must not reduce the legacy SDK-less page limit.
     const hash = createHash('sha256').update(JSON.stringify([empty.sdk!.source,
-      empty.sdk!.addons?.['cindy/view-state']?.source ?? null,
-      empty.sdk!.addons?.['cindy/view-state']?.reactSource ?? null])).digest('hex');
+      empty.sdk!.addons?.['aibert/view-state']?.source ?? null,
+      empty.sdk!.addons?.['aibert/view-state']?.reactSource ?? null])).digest('hex');
     const referenced = await handleMcpAppOperation(f.host, 'device:phone', 'task', {
       op: 'open', clientId: 'card', sdkCacheHashes: [hash],
     }) as McpAppDocument;
@@ -222,7 +222,7 @@ describe('MCP Apps serialized remote result budgets', () => {
     expect(second.html).toBe(html);
     f.resource.mockResolvedValue({ result: f.contents('small') });
     const next = await f.host.open('device:phone', 'task', 'card', {});
-    expect(next.sdk?.addons?.['cindy/view-state']).toEqual(local.sdk?.addons?.['cindy/view-state']);
+    expect(next.sdk?.addons?.['aibert/view-state']).toEqual(local.sdk?.addons?.['aibert/view-state']);
   });
 
   it('supplies the environment for custom MCP pages without an initial SDK import', async () => {

@@ -290,7 +290,7 @@ describe('moveSession host', () => {
     expect(h.saved).not.toHaveBeenCalled();
   });
   it.for(
-    ['.cindy-worktrees', '.xdt-worktrees', 'dialogues'].flatMap((name) =>
+    ['.aibert-worktrees', '.xdt-worktrees', 'dialogues'].flatMap((name) =>
       ['lock', 'commit'].map((phase) => [name, phase] as const),
     ),
   )('rejects a %s alias retargeted before %s', async ([managedName, phase], ctx) => {

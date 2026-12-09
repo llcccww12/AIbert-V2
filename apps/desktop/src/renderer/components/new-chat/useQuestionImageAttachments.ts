@@ -2,7 +2,7 @@
  * useQuestionImageAttachments
  * ---------------------------------------------------------------------------
  * Scoped image-only attachment helper for local Desktop async AskUserQuestion
- * cards. Reuses the same file-type detection, image-cache IPC (cindy-media://
+ * cards. Reuses the same file-type detection, image-cache IPC (aibert-media://
  * with base64 F6 fallback) and inline rejection UX as ChatInput's useAttachments,
  * while keeping attachments bound to a single question requestId.
  */

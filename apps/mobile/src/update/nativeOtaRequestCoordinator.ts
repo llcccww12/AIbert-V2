@@ -2,14 +2,14 @@ import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 import type { OtaRequestClient, OtaRequestTimeouts } from './otaRequestCoordinator';
 
 export interface NativeOtaBridge {
-  cindySelfHostOtaCapabilities: () => {
+  aibertSelfHostOtaCapabilities: () => {
     version: number;
     runtimeVersion: string;
     updateUrl: string;
     available: boolean;
   };
-  cindyBeginSelfHostOtaRequest: (channel: UpdateChannel) => string;
-  cindyFinishSelfHostOtaRequest: (token: string) => void;
+  aibertBeginSelfHostOtaRequest: (channel: UpdateChannel) => string;
+  aibertFinishSelfHostOtaRequest: (token: string) => void;
 }
 
 interface RunOptions extends OtaRequestTimeouts {
@@ -39,7 +39,7 @@ export function createNativeOtaRequestCoordinator(bridge: NativeOtaBridge, clien
   return {
     run<T>(options: RunOptions, operation: (client: OtaRequestClient) => Promise<T>): Promise<T> {
       const transaction = queue.then(() => {
-        const capability = bridge.cindySelfHostOtaCapabilities();
+        const capability = bridge.aibertSelfHostOtaCapabilities();
         if (capability.version !== 1 || !capability.available ||
           !options.runtimeVersion || capability.runtimeVersion !== options.runtimeVersion ||
           !capability.updateUrl.startsWith('https://')) {
@@ -47,12 +47,12 @@ export function createNativeOtaRequestCoordinator(bridge: NativeOtaBridge, clien
           // or unavailable native adapter: anti-bricking intentionally forbids it.
           throw new Error('native-ota-contract-unavailable');
         }
-        const token = bridge.cindyBeginSelfHostOtaRequest(options.channel);
+        const token = bridge.aibertBeginSelfHostOtaRequest(options.channel);
         const requests: Promise<unknown>[] = [];
         let finished = false;
         const finish = () => {
           if (finished) return;
-          bridge.cindyFinishSelfHostOtaRequest(token);
+          bridge.aibertFinishSelfHostOtaRequest(token);
           finished = true;
         };
         const track = <R>(promise: Promise<R>, budget: number) => {

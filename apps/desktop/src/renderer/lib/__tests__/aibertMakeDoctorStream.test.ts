@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
   /** Main creates the per-task worktree; tests only need a deterministic path per run. */
   prepareWorkspace: vi.fn(async (runId: string) => ({
     path: `/Users/test/Cindy/worktrees/${runId}`,
-    branch: `cindy-make/${runId}`,
+    branch: `aibert-make/${runId}`,
     baseCommit: '0123456789ab',
   })),
 }));
@@ -95,7 +95,7 @@ function report(runId: string, status: MakeDoctorReport['status'] = 'completed')
 function mainApi() {
   const listeners = new Set<Listener>();
   const runs = new Map<string, ReturnType<typeof deferred<Result>>>();
-  const commands = new Map<string, 'cindy-make' | 'cindy-make-doctor'>();
+  const commands = new Map<string, 'aibert-make' | 'aibert-make-doctor'>();
   const api: DoctorApi = {
     onDesktopCommandTriggered: (listener) => {
       listeners.add(listener);
@@ -104,7 +104,7 @@ function mainApi() {
       };
     },
     executeDesktopCommand: vi.fn((_name, ctx) => {
-      commands.set(ctx.doctorRunId!, _name as 'cindy-make' | 'cindy-make-doctor');
+      commands.set(ctx.doctorRunId!, _name as 'aibert-make' | 'aibert-make-doctor');
       const run = deferred<Result>();
       runs.set(ctx.doctorRunId!, run);
       return run.promise;
@@ -147,7 +147,7 @@ function sid() {
 }
 const messages = (sessionId: string) => makerChatStore.getSnapshot(sessionId).messages;
 const cardReport = (sessionId: string) =>
-  messages(sessionId).find((message) => message.systemCardType === 'cindy-make-doctor')
+  messages(sessionId).find((message) => message.systemCardType === 'aibert-make-doctor')
     ?.systemCardData?.report as MakeDoctorReport | undefined;
 
 beforeEach(() => {
@@ -197,8 +197,8 @@ describe('doctor cards in the message stream', () => {
       h.create.mockResolvedValue(created);
       h.update.mockResolvedValue(created);
       const result = await tryStartCindyMakeCommand({
-        text: '/cindy-make fix scrolling',
-        commands: [{ name: 'cindy-make', kind: 'desktop', description: 'Make' }],
+        text: '/aibert-make fix scrolling',
+        commands: [{ name: 'aibert-make', kind: 'desktop', description: 'Make' }],
         sessionId: entry === 'home' ? undefined : sessionId,
         deviceId: null,
         hasUnsupportedContent: false,
@@ -227,7 +227,7 @@ describe('doctor cards in the message stream', () => {
         role: 'assistant',
         content: {
           __cindyMakeCard: {
-            type: 'cindy-make',
+            type: 'aibert-make',
             data: { request: 'fix the build', decision: 'wait' },
           },
         },
@@ -237,7 +237,7 @@ describe('doctor cards in the message stream', () => {
     ] as never);
     expect(restored).toMatchObject({
       clientId: 'card-client',
-      systemCardType: 'cindy-make',
+      systemCardType: 'aibert-make',
       systemCardData: { request: 'fix the build', decision: 'wait' },
     });
   });
@@ -246,7 +246,7 @@ describe('doctor cards in the message stream', () => {
     const id = sid();
     const runId = startMakeDoctorInStream(
       id,
-      { command: 'cindy-make', request: 'fix the build' },
+      { command: 'aibert-make', request: 'fix the build' },
       main.api,
     )!;
 
@@ -254,14 +254,14 @@ describe('doctor cards in the message stream', () => {
     const card = messages(id)[0];
     expect(card).toMatchObject({
       clientId: expect.any(String),
-      systemCardType: 'cindy-make',
+      systemCardType: 'aibert-make',
     });
     expect(messageService.create).toHaveBeenCalledWith(id, {
       clientId: card.clientId,
       role: 'assistant',
       content: {
         __cindyMakeCard: {
-          type: 'cindy-make',
+          type: 'aibert-make',
           data: expect.objectContaining({ request: 'fix the build' }),
         },
       },
@@ -276,7 +276,7 @@ describe('doctor cards in the message stream', () => {
       id,
       card.clientId,
       expect.objectContaining({
-        __cindyMakeCard: expect.objectContaining({ type: 'cindy-make' }),
+        __cindyMakeCard: expect.objectContaining({ type: 'aibert-make' }),
       }),
     );
   });
@@ -285,7 +285,7 @@ describe('doctor cards in the message stream', () => {
     const id = sid();
     const runId = startMakeDoctorInStream(
       id,
-      { command: 'cindy-make', request: 'scrolling' },
+      { command: 'aibert-make', request: 'scrolling' },
       main.api,
     )!;
     const upstream = { status: 'notFound' as const, items: [] };
@@ -303,7 +303,7 @@ describe('doctor cards in the message stream', () => {
     const id = sid();
     const runId = 'source-run';
     const upstream = { status: 'found' as const, items: [] };
-    makerChatStore.insertSystemCard(id, 'cindy-make', {
+    makerChatStore.insertSystemCard(id, 'aibert-make', {
       request: '修复消息流闪烁',
       report: { ...report(runId), upstream },
     });
@@ -320,7 +320,7 @@ describe('doctor cards in the message stream', () => {
   it('does not create a card for a bare Make request', () => {
     const id = sid();
     expect(
-      startMakeDoctorInStream(id, { command: 'cindy-make', request: '' }, main.api),
+      startMakeDoctorInStream(id, { command: 'aibert-make', request: '' }, main.api),
     ).toBeNull();
     expect(messages(id)).toHaveLength(0);
     expect(main.api.executeDesktopCommand).not.toHaveBeenCalled();
@@ -328,7 +328,7 @@ describe('doctor cards in the message stream', () => {
   });
   it('records one choice only for a finished search; stale and duplicate choices do nothing', () => {
     const id = sid();
-    const clientId = makerChatStore.insertSystemCard(id, 'cindy-make', {
+    const clientId = makerChatStore.insertSystemCard(id, 'aibert-make', {
       report: { ...report('choice'), upstream: { status: 'found', items: [] } },
       request: 'scrolling',
     });
@@ -349,10 +349,10 @@ describe('doctor cards in the message stream', () => {
   it('keeps the Make request and card type through progress, cancellation and an in-place retry', async () => {
     const id = sid();
     const request = '  修复滚动\n支持 <b>原文</b>  ';
-    const oldRun = startMakeDoctorInStream(id, { command: 'cindy-make', request }, main.api)!;
+    const oldRun = startMakeDoctorInStream(id, { command: 'aibert-make', request }, main.api)!;
     const original = messages(id)[0];
     const nextRow = makerChatStore.insertSystemCard(id, 'help');
-    expect(original).toMatchObject({ systemCardType: 'cindy-make', systemCardData: { request } });
+    expect(original).toMatchObject({ systemCardType: 'aibert-make', systemCardData: { request } });
     main.push(oldRun);
     expect(messages(id)[0].systemCardData).toMatchObject({
       request,
@@ -368,13 +368,13 @@ describe('doctor cards in the message stream', () => {
     await main.complete(newRun);
     expect(messages(id)[0]).toMatchObject({
       clientId: original.clientId,
-      systemCardType: 'cindy-make',
+      systemCardType: 'aibert-make',
       systemCardData: { request, report: { runId: newRun, status: 'completed' } },
     });
     expect(messages(id).map((message) => message.clientId)).toEqual([original.clientId, nextRow]);
     expect(makerChatStore.sendMessage).not.toHaveBeenCalled();
     expect(messageService.create).toHaveBeenCalled();
-    expect(main.api.executeDesktopCommand).toHaveBeenCalledWith('cindy-make', {
+    expect(main.api.executeDesktopCommand).toHaveBeenCalledWith('aibert-make', {
       doctorRunId: newRun,
       makeRequest: request,
     });
@@ -385,7 +385,7 @@ describe('doctor cards in the message stream', () => {
     const before = makerChatStore.insertSystemCard(id, 'help');
     const runId = startMakeDoctorInStream(id, undefined, main.api)!;
     const original = messages(id)[1];
-    expect(original).toMatchObject({ role: 'assistant', systemCardType: 'cindy-make-doctor' });
+    expect(original).toMatchObject({ role: 'assistant', systemCardType: 'aibert-make-doctor' });
     expect(cardReport(id)).toMatchObject({ runId, status: 'running' });
     const after = makerChatStore.insertSystemCard(id, 'status');
     const rowOrder = [before, original.clientId, after];
@@ -567,7 +567,7 @@ describe('personal code task handoff', () => {
   const request = '  修复滚动\n保留 <b>原文</b>  ';
   function readyCard(extra: Record<string, unknown> = {}) {
     const id = sid();
-    makerChatStore.insertSystemCard(id, 'cindy-make', {
+    makerChatStore.insertSystemCard(id, 'aibert-make', {
       request,
       decision: 'personal',
       report: { ...report(runId), source: { status: 'ready', path: '/source' } },
@@ -578,7 +578,7 @@ describe('personal code task handoff', () => {
 
   it('hands off only after the personal choice; Main owns preparation and first dispatch', async () => {
     const id = sid();
-    const workflowRun = startMakeDoctorInStream(id, { command: 'cindy-make', request }, main.api)!;
+    const workflowRun = startMakeDoctorInStream(id, { command: 'aibert-make', request }, main.api)!;
     main.push(workflowRun, 'running', { upstream: { status: 'searching', items: [] } });
     expect(await chooseMakeUpstream(id, workflowRun, 'personal')).toBeNull();
     expect(h.startTask).not.toHaveBeenCalled();

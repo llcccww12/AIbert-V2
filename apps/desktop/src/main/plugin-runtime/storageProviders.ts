@@ -83,7 +83,7 @@ export function createHostStorageProviders(ports: Ports): HostStorageProvider[] 
       } },
     { id: 'media', operations: ['read'], available: () => true,
       async call(id, request, check) {
-        if (typeof request.ref !== 'string' || !request.ref.startsWith('cindy-media:')) return { ok: false, errorCode: 'INVALID_REQUEST' };
+        if (typeof request.ref !== 'string' || !request.ref.startsWith('aibert-media:')) return { ok: false, errorCode: 'INVALID_REQUEST' };
         const offset = request.offset ?? 0;
         if (!Number.isSafeInteger(offset) || (offset as number) < 0) return { ok: false, errorCode: 'INVALID_REQUEST' };
         check();
@@ -98,7 +98,7 @@ export function createHostStorageProviders(ports: Ports): HostStorageProvider[] 
         return { ok: true, ...info, base64: bytes.toString('base64'), nextOffset: (offset as number) + bytes.length < info.size ? (offset as number) + bytes.length : null };
       },
       async snapshot(id, source, check) {
-        if (typeof source.ref !== 'string' || !source.ref.startsWith('cindy-media:')) return unavailable();
+        if (typeof source.ref !== 'string' || !source.ref.startsWith('aibert-media:')) return unavailable();
         check(); const info = await ports.media.describe(id, source.ref);
         if (!info || info.size > 64 * 1024 * 1024) return unavailable();
         const response = await ports.media.read(id, source.ref, new Request('https://cindy.invalid/'));

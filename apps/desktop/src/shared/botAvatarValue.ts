@@ -5,7 +5,7 @@ export const BOT_AVATAR_MAX_BYTES = 5 * 1024 * 1024;
  * arbitrary URL or local path. Keep this parser asset-free so main, renderer
  * and Mobile boundary code can share the exact same shape check.
  */
-const MANAGED_BOT_AVATAR_RE = /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|webp)$/;
+const MANAGED_BOT_AVATAR_RE = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|webp)$/;
 const CINDY_BOT_AVATAR_RE = /^cindy:\/\/avatar\/[a-z0-9](?:[a-z0-9/-]{0,79})$/;
 
 export function isManagedBotAvatarUrl(value: unknown): value is string {

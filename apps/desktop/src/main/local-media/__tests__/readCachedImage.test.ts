@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { extractIpcError } from '../../../shared/ipcError';
 import { readCachedImage } from '../readCachedImage';
 
-it.each(['cindy-media://blobs/image.png', 'xdt-image://images/image.png'])(
+it.each(['aibert-media://blobs/image.png', 'xdt-image://images/image.png'])(
   'preserves the existing reader routing and bytes for %s',
   async (url) => {
     const expected = { base64: 'aW1hZ2U=', mimeType: 'image/png' };
@@ -11,7 +11,7 @@ it.each(['cindy-media://blobs/image.png', 'xdt-image://images/image.png'])(
       readLegacy: vi.fn().mockResolvedValue(expected),
     };
     await expect(readCachedImage({ url }, deps)).resolves.toEqual(expected);
-    expect(deps.readBlob).toHaveBeenCalledTimes(url.startsWith('cindy-media:') ? 1 : 0);
+    expect(deps.readBlob).toHaveBeenCalledTimes(url.startsWith('aibert-media:') ? 1 : 0);
     expect(deps.readLegacy).toHaveBeenCalledTimes(url.startsWith('xdt-image:') ? 1 : 0);
   },
 );
@@ -22,7 +22,7 @@ it.each(['ENOENT', 'EACCES', 'EIO', 'invalid-url'])(
     const read = vi
       .fn()
       .mockRejectedValue(Object.assign(new Error('/private/secret/image.png'), { code }));
-    for (const url of ['cindy-media://blobs/image.png', 'xdt-image:///private/secret/image.png']) {
+    for (const url of ['aibert-media://blobs/image.png', 'xdt-image:///private/secret/image.png']) {
       const error = await readCachedImage({ url }, { readBlob: read, readLegacy: read }).catch(
         (e) => e,
       );

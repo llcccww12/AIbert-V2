@@ -10,14 +10,14 @@ const options = () => ({
   onHiddenTaskError: vi.fn<(candidate: typeof task, error: unknown) => void>(),
 });
 
-it.each(['cindy-make', 'cindy-make-merge'])('hides a legacy share confirmed as %s by the old host', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('hides a legacy share confirmed as %s by the old host', async source => {
   const reader = options();
   reader.readSession.mockResolvedValue({ id: task.sessionId, source });
   expect(await filterAIbertMakeSharedTasks([task], reader)).toEqual([]);
   expect(reader.onHiddenTask).toHaveBeenCalledExactlyOnceWith(task);
 });
 
-it.each(['cindy-make', 'cindy-make-merge'])('uses the unfiltered cached %s source even with an offline host', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('uses the unfiltered cached %s source even with an offline host', async source => {
   const reader = options();
   reader.knownSession.mockReturnValue({ id: task.sessionId, source });
   expect(await filterAIbertMakeSharedTasks([task], reader)).toEqual([]);
@@ -60,7 +60,7 @@ it('does not publish an old account response or start new reads after invalidati
 it('does not let a delayed read override newly arrived hidden source metadata', async () => {
   const reader = options();
   reader.readSession.mockImplementation(async () => {
-    reader.knownSession.mockReturnValue({ id: task.sessionId, source: 'cindy-make' });
+    reader.knownSession.mockReturnValue({ id: task.sessionId, source: 'aibert-make' });
     return { id: task.sessionId, source: 'desktop' };
   });
   expect(await filterAIbertMakeSharedTasks([task], reader)).toEqual([]);
@@ -68,7 +68,7 @@ it('does not let a delayed read override newly arrived hidden source metadata', 
 });
 
 it.each(['cached', 'remote'].flatMap(origin =>
-  ['cindy-make', 'cindy-make-merge'].map(source => ({ origin, source })),
+  ['aibert-make', 'aibert-make-merge'].map(source => ({ origin, source })),
 ))('isolates $source cleanup failure from ordinary shares and retries it ($origin)', async ({ origin, source }) => {
   const reader = options();
   const ordinary = { ...task, sessionId: 'ordinary', title: 'Ordinary share' };
@@ -89,7 +89,7 @@ it.each(['cached', 'remote'].flatMap(origin =>
 
 it('keeps a failed hidden cleanup isolated even when diagnostics fail', async () => {
   const reader = options();
-  reader.knownSession.mockReturnValue({ id: task.sessionId, source: 'cindy-make' });
+  reader.knownSession.mockReturnValue({ id: task.sessionId, source: 'aibert-make' });
   reader.onHiddenTask.mockRejectedValue(new Error('leave failed'));
   reader.onHiddenTaskError.mockImplementation(() => { throw new Error('diagnostics failed'); });
   expect(await filterAIbertMakeSharedTasks([task], reader)).toEqual([]);
@@ -98,7 +98,7 @@ it('keeps a failed hidden cleanup isolated even when diagnostics fail', async ()
 
 it('does not report cleanup failures for an invalidated account', async () => {
   const reader = options();
-  reader.knownSession.mockReturnValue({ id: task.sessionId, source: 'cindy-make' });
+  reader.knownSession.mockReturnValue({ id: task.sessionId, source: 'aibert-make' });
   reader.onHiddenTask.mockImplementation(async () => {
     reader.isCurrent.mockReturnValue(false);
     throw new Error('leave failed');
@@ -111,7 +111,7 @@ it('does not revoke a membership identified after an account change', async () =
   const reader = options();
   reader.readSession.mockImplementation(async () => {
     reader.isCurrent.mockReturnValue(false);
-    return { id: task.sessionId, source: 'cindy-make' };
+    return { id: task.sessionId, source: 'aibert-make' };
   });
   expect(await filterAIbertMakeSharedTasks([task], reader)).toEqual([]);
   expect(reader.onHiddenTask).not.toHaveBeenCalled();
@@ -123,7 +123,7 @@ it('uses server-provided sessionSource without probing the host', async () => {
   const reader = options();
   const desktopTask = { ...task, sessionId: 'desktop-task', sessionSource: 'desktop' as string | null };
   const nullSourceTask = { ...task, sessionId: 'null-task', sessionSource: null as string | null };
-  const hiddenTask = { ...task, sessionId: 'hidden-task', sessionSource: 'cindy-make' as string | null };
+  const hiddenTask = { ...task, sessionId: 'hidden-task', sessionSource: 'aibert-make' as string | null };
   const visible = await filterAIbertMakeSharedTasks([desktopTask, nullSourceTask, hiddenTask], reader);
   expect(visible).toEqual([
     { ...desktopTask, source: 'desktop' },

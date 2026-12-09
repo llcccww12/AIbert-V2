@@ -1455,7 +1455,7 @@ export function collectSessionImageSrcs(
   ghostCards?: GhostCardSnapshot,
   isSessionStreaming = false,
 ): GalleryImage[] {
-  // 远程会话:画廊 src 必须与渲染出的 <img data-gallery-src> 同样改写到 cindy-remote-media://,
+  // 远程会话:画廊 src 必须与渲染出的 <img data-gallery-src> 同样改写到 aibert-remote-media://,
   // 否则 ImageLightbox 的画廊 src 匹配对不上、退化成仅当前窗口翻图 + 计数错。
   const push = (url: string, meta?: Omit<GalleryImage, 'src'>): void =>
     void out.push({ src: rewriteToRemoteMediaOrigin(url, mediaOrigin), ...meta });
@@ -1559,7 +1559,7 @@ export function collectReplyGalleryImages(
   if (message.role !== 'assistant' || message.isStreaming || message.systemCardType) return [];
   if (ghostCards?.byCallId.get(message.clientId)?.status === 'ready') return [];
   const content = message.content;
-  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('cindy-ui')) return [];
+  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('aibert-ui')) return [];
   // Only what the reply shows: the same text AssistantMessage renders, so stripped
   // blocks add no images and section offsets match the renderer.
   return replyGalleryImages(
@@ -1709,8 +1709,8 @@ function isRenderTurnBoundary(message: ChatMessage): boolean {
   }
   return (
     message.role === 'assistant' &&
-    (message.systemCardType === 'cindy-make' ||
-      message.systemCardType === 'cindy-make-doctor' ||
+    (message.systemCardType === 'aibert-make' ||
+      message.systemCardType === 'aibert-make-doctor' ||
       message.systemCardType === 'review')
   );
 }
@@ -2496,7 +2496,7 @@ export function buildRenderItems(
           // 确实 ready 且 html 真含对应 data-ghost-audio 插槽(播放器已由卡内
           // 受信桥渲染)才压掉基座音频卡,防同一首歌双播放器;验证不过(远程
           // 控制端无卡、card-update 被静默拒、老历史)保留基座渲染,音频永不
-          // 消失。URL 在净化器输出里是 escapeAttr 原样(cindy-media 地址无需
+          // 消失。URL 在净化器输出里是 escapeAttr 原样(aibert-media 地址无需
           // 转义字符),字面量包含判定成立。
           if (media.some((m) => m.audioInCard || m.imageInCard)) {
             const anchorEntry = anchor ? ghostCards?.byCallId.get(anchor) : undefined;
@@ -2510,7 +2510,7 @@ export function buildRenderItems(
                   cardHtml.includes(`data-ghost-audio="${m.url}"`)
                 ) &&
                 // 图片入卡令牌同款验证:锚到的同意识卡 html 真含该图片地址
-                // (卡内 <img src> 就是 cindy-media 地址原文)才压基座。
+                // (卡内 <img src> 就是 aibert-media 地址原文)才压基座。
                 !(m.kind === 'image' && m.imageInCard && cardHtml.includes(m.url)),
             );
             if (media.length === 0) return;
@@ -7711,7 +7711,7 @@ const MessageItem = memo(function MessageItem({
     case 'plan_review':
       // 计划正文是会话消息内容,解析上下文与 AssistantMessage 保持一致
       // (currentSessionId 缺失会让远程会话里计划内的媒体链接绕过
-      // cindy-remote-media:// 改写而坏图)。
+      // aibert-remote-media:// 改写而坏图)。
       return (
         <PlanReviewBubble
           message={message}

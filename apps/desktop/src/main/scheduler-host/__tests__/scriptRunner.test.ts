@@ -1242,7 +1242,7 @@ describe('ScriptScheduleRunner', () => {
       );
 
       const repoDir = path.join(tempRoot, 'repo');
-      const goneWorktree = path.join(repoDir, '.cindy-worktrees', 'gone-task');
+      const goneWorktree = path.join(repoDir, '.aibert-worktrees', 'gone-task');
       const scriptWorkingDir =
         relation === 'separate-project'
           ? repoDir

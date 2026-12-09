@@ -1,9 +1,9 @@
 /**
  * Images of a mail card whose task runs on another computer.
  *
- * Mail previews only load `data:` and this computer's `cindy-media:` images, and a remote card's
- * images (`cindy-media://blobs/…`) exist only on the task's computer. Their bytes come through the
- * existing remote media path (`cindy-remote-media://`, with its own persistent cache) and are shown
+ * Mail previews only load `data:` and this computer's `aibert-media:` images, and a remote card's
+ * images (`aibert-media://blobs/…`) exist only on the task's computer. Their bytes come through the
+ * existing remote media path (`aibert-remote-media://`, with its own persistent cache) and are shown
  * as `data:` URLs. Only the content addresses already validated in the card's mail data are asked
  * for; the saved draft keeps its `cid:` references (the editor restores them by CID).
  */
@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent, type DataOwnerGeneration } from '../contexts/dataOwnerGeneration';
 import { buildRemoteMediaUrl } from '../../shared/remoteMediaUrl';
 
-const MAIL_IMAGE = /^cindy-media:\/\/blobs\/[a-f0-9]{64}\.(png|jpg|jpeg|gif|webp)$/;
+const MAIL_IMAGE = /^aibert-media:\/\/blobs\/[a-f0-9]{64}\.(png|jpg|jpeg|gif|webp)$/;
 const MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
 /** Same bound as a mail attachment; larger images stay unshown rather than held in memory. */
 const MAX_IMAGE_BYTES = 16 * 1024 * 1024;

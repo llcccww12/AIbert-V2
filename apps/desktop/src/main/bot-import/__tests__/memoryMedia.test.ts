@@ -40,7 +40,7 @@ it('keeps original image bytes, retries without duplicate refs, and removes only
   const [blob] = db.select().from(schema.mediaBlobs).all();
   expect(blob.isCache).toBe(false);
   const hash = url.match(/blobs\/(.+)\.png/)![1];
-  expect(fs.readFileSync(path.join(root, 'cindy-media', 'blobs', hash.slice(0, 2), `${hash}.png`))).toEqual(bytes);
+  expect(fs.readFileSync(path.join(root, 'aibert-media', 'blobs', hash.slice(0, 2), `${hash}.png`))).toEqual(bytes);
   expect(db.select().from(schema.mediaRefs).all()).toHaveLength(2);
   await removeImportedMemoryMedia('first', () => {});
   const refs = db.select().from(schema.mediaRefs).all();

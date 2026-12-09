@@ -13,7 +13,7 @@ v2 清单继续忽略此扩展字段；运行时更新始终严格校验，不�
 ```
 
 运行中的电子脑可调用 `await cindy.recommendations(items)`，等价于
-`cindy.send({type:'recommendations-update',items})`。Host 从真实沙箱绑定取得身份，
+`aibert.send({type:'recommendations-update',items})`。Host 从真实沙箱绑定取得身份，
 只替换调用插件自己的完整推荐任务列表；返回 `{ok:true}` 或 `{ok:false,errorCode}`。
 这不是能力 slot，不执行任务、不授予新权限。面板仍为零桥，需要更新时经同源通信
 交给电子脑。Node 子程序同样由自己的 main.js 代转管子。

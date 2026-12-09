@@ -59,7 +59,7 @@ afterAll(() => {
 
 beforeEach(() => {
   db = freshDb();
-  fs.rmSync(path.join(tmpUserData, 'cindy-media'), { recursive: true, force: true });
+  fs.rmSync(path.join(tmpUserData, 'aibert-media'), { recursive: true, force: true });
   legacyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-storage-legacy-'));
 });
 
@@ -292,7 +292,7 @@ describe('reconcile(体检只报不删)', () => {
     fs.rmSync(
       path.join(
         tmpUserData,
-        'cindy-media',
+        'aibert-media',
         'blobs',
         missing.hash.slice(0, 2),
         `${missing.hash}${missing.ext}`,

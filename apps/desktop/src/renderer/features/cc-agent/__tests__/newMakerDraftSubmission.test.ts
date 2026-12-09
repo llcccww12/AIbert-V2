@@ -329,7 +329,7 @@ async function submit(options: {
   // side runs Main's production admission. No real database or user profile is opened.
   // Synthetic IPC paths; no filesystem is touched by these renderer fixtures.
   const baseRepo = '/fixture/repo';
-  const worktreePath = '/fixture/repo/.cindy-worktrees/creator';
+  const worktreePath = '/fixture/repo/.aibert-worktrees/creator';
   const hasWorktree = options.worktree?.enabled ?? options.worktreeSkills !== undefined;
   const detectCwd = vi.fn(async () => {
     if (options.detectFailure) throw new Error('fixture probe failed');
@@ -1046,7 +1046,7 @@ describe('homepage submission to Main admission and first-message handoff', () =
       }));
     } else {
       expect(result.sendMessage).toHaveBeenCalledWith('created', `/${after} Make a plugin`,
-        modelId, 'medium', 'default', '/fixture/repo/.cindy-worktrees/creator', [], [],
+        modelId, 'medium', 'default', '/fixture/repo/.aibert-worktrees/creator', [], [],
         expect.objectContaining({ slashCommandRanges: [{ start: 0, end: after.length + 1 }] }));
     }
   });
@@ -1655,7 +1655,7 @@ describe('local plugin engine worktree submission', () => {
     });
     expect(result.sendMessage).toHaveBeenCalledExactlyOnceWith(
       created.id, 'Read marker.txt', syntheticPluginEngine.modelId, '', 'default',
-      '/fixture/repo/.cindy-worktrees/creator', [], [], expect.any(Object),
+      '/fixture/repo/.aibert-worktrees/creator', [], [], expect.any(Object),
     );
     expect(result.clearDraft).toHaveBeenCalledOnce();
     expect(result.environment.rememberCreatedWorkspace).toHaveBeenCalledOnce();
@@ -1749,7 +1749,7 @@ describe('local plugin engine worktree submission', () => {
     const createArgs = result.invokeRemote.mock.calls[createIndex][2][0];
     expect(worktreeRequest).toMatchObject({ baseRepo: '/fixture/repo', sourceBranch: 'main', sessionId: createArgs.id });
     expect(createArgs).toMatchObject({ agentKind: 'acp', providerId: syntheticPluginEngine.engine.providerId,
-      workingDir: '/fixture/repo/.cindy-worktrees/creator' });
+      workingDir: '/fixture/repo/.aibert-worktrees/creator' });
     expect(result.toastError).not.toHaveBeenCalled();
     expect(result.ipcCreate).not.toHaveBeenCalled();
   });
@@ -1764,7 +1764,7 @@ describe('local plugin engine worktree submission', () => {
       localPluginWorktree: { name: 'creator', sourceBranch: 'main' } });
     expect(result.sendMessage).toHaveBeenCalledExactlyOnceWith(
       created.id, 'hello', syntheticPluginEngine.modelId, '', 'default',
-      '/fixture/repo/.cindy-worktrees/creator', [], [], expect.any(Object),
+      '/fixture/repo/.aibert-worktrees/creator', [], [], expect.any(Object),
     );
     expect(result.environment.rememberCreatedWorkspace).toHaveBeenCalledOnce();
     expect(result.toastError).not.toHaveBeenCalled();

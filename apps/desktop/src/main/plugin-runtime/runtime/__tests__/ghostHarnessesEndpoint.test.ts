@@ -4,7 +4,7 @@ import { handleGhostHarnessesRequest } from '../ghostHarnessesEndpoint.js';
 
 /*
  * 测试价值
- * - 生产入口与可观察结果：handleGhostHarnessesRequest（cindy-ghost:// 的 /harnesses 与远程设置页共用）的
+ * - 生产入口与可观察结果：handleGhostHarnessesRequest（aibert-ghost:// 的 /harnesses 与远程设置页共用）的
  *   状态码、读回内容、落盘与通知次数。
  * - Bug／规则依据：docs/plans/acp-plugin-bridge.md「可用状态」（整体覆盖、内容不变无副作用、未声明 403、
  *   格式错误 400 且不改原状态、只收元数据）；plugin-security-and-authoring.md §3（自主能力按声明守门）。

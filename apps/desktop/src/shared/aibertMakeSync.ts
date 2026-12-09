@@ -4,7 +4,7 @@
  * GitHub the same pipeline runs with the sharing steps skipped.
  */
 
-export const CINDY_MAKE_SYNC_STEPS = [
+export const AIBERT_MAKE_SYNC_STEPS = [
   /** Finishing an earlier conflict before anything else. */
   'resuming',
   /** Fetching and taking over changes saved by other computers. */
@@ -16,9 +16,9 @@ export const CINDY_MAKE_SYNC_STEPS = [
   /** Uploading the result to the user's GitHub. */
   'upload',
 ] as const;
-export type CindyMakeSyncStep = (typeof CINDY_MAKE_SYNC_STEPS)[number];
+export type AIbertMakeSyncStep = (typeof AIBERT_MAKE_SYNC_STEPS)[number];
 
-export const CINDY_MAKE_SYNC_ERRORS = [
+export const AIBERT_MAKE_SYNC_ERRORS = [
   'busy',
   /** The managed source is missing or not ready. */
   'source',
@@ -43,10 +43,10 @@ export const CINDY_MAKE_SYNC_ERRORS = [
   'forkArchived',
   'failed',
 ] as const;
-export type CindyMakeSyncError = (typeof CINDY_MAKE_SYNC_ERRORS)[number];
+export type AIbertMakeSyncError = (typeof AIBERT_MAKE_SYNC_ERRORS)[number];
 
 /** Why Sync stopped at a source operation, from the user's point of view. */
-export type CindyMakeSyncWaitReason =
+export type AIbertMakeSyncWaitReason =
   /** Its task is resolving the conflict; Sync continues by itself once it is adopted. */
   | 'working'
   /** The task asked the user something and waits for the answer. */
@@ -63,9 +63,9 @@ export type CindyMakeSyncWaitReason =
   | 'otherAccount'
   | 'failed';
 
-export interface CindyMakeSyncWaiting {
+export interface AIbertMakeSyncWaiting {
   kind: 'combine' | 'official';
-  reason: CindyMakeSyncWaitReason;
+  reason: AIbertMakeSyncWaitReason;
   sessionId?: string;
   /** For `missing`: how many changes are not in the result. */
   missing?: number;
@@ -73,7 +73,7 @@ export interface CindyMakeSyncWaiting {
   abandoning?: boolean;
 }
 
-export interface CindyMakeSyncDone {
+export interface AIbertMakeSyncDone {
   at: number;
   /** Official version the personal version is on now. */
   ref?: string;
@@ -89,22 +89,22 @@ export interface CindyMakeSyncDone {
   generateFirst?: string;
 }
 
-export interface CindyMakeSyncState {
+export interface AIbertMakeSyncState {
   running?: boolean;
-  step?: CindyMakeSyncStep;
+  step?: AIbertMakeSyncStep;
   /** A source operation Sync waits for (a conflict being resolved, or a decision). */
-  waiting?: CindyMakeSyncWaiting;
-  error?: CindyMakeSyncError;
+  waiting?: AIbertMakeSyncWaiting;
+  error?: AIbertMakeSyncError;
   /**
    * With `cancelled`: what was given up. After a combine (or with `diverged`) the user
    * can keep one side instead.
    */
   abandoned?: 'combine' | 'official';
   /** The last completed Sync (also kept when its GitHub step failed). */
-  done?: CindyMakeSyncDone;
+  done?: AIbertMakeSyncDone;
 }
 
-export interface CindyMakeSyncRequest {
+export interface AIbertMakeSyncRequest {
   /**
    * `abandon` gives up the operation Sync waits for (nothing is adopted); `accept` uses
    * a result that lost changes the user agreed to leave out.
@@ -113,5 +113,5 @@ export interface CindyMakeSyncRequest {
   /** For `keep`: which personal version stays when the two cannot be combined. */
   side?: 'github' | 'local';
   /** Agent preferences for a conflict task, chosen like a new Cindy Make task. */
-  createOptions?: import('./aibertMakeDoctor').CindyMakeTaskOptions;
+  createOptions?: import('./aibertMakeDoctor').AIbertMakeTaskOptions;
 }

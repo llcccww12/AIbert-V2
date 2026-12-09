@@ -25,7 +25,7 @@ import {
   updateAppearanceSettingsAtomic,
   readSelectedThemeFont,
 } from '../appearance-settings-store';
-import { inspectCindyFile } from '../managed-files/reader';
+import { inspectAIbertFile } from '../managed-files/reader';
 import { installThemePackage } from '../local-themes/packages';
 import { getLocalThemesDir, loadLocalThemesSync } from '../local-themes/loader';
 import { appearanceDefinitionToOverrides, appearanceResetPatch } from '../appearance/definition';
@@ -148,7 +148,7 @@ describe('terminal appearance overrides', () => {
   // defaults, fixed writes supply only named overrides, reset follows the theme.
   it('composes theme defaults and fixed writes without freezing inherited values', async () => {
     const zip = new JSZip();
-    zip.file('cindy.json', JSON.stringify({ formatVersion: 2, type: 'theme', themes: ['light.json', 'dark.json'],
+    zip.file('aibert.json', JSON.stringify({ formatVersion: 2, type: 'theme', themes: ['light.json', 'dark.json'],
       resources: [{ id: 'body', kind: 'font', path: 'body.ttf' }, { id: 'bg', kind: 'image', path: 'bg.png' }, { id: 'video', kind: 'video', path: 'bg.mp4' }] }));
     const font = fs.readFileSync(new URL('../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf', import.meta.url));
     const background = await sharp({ create: { width: 1, height: 1, channels: 4, background: '#808080' } }).png().toBuffer();
@@ -164,7 +164,7 @@ describe('terminal appearance overrides', () => {
     }));
     const source = path.join(fixture.userData, 'paper.cindy');
     fs.writeFileSync(source, await zip.generateAsync({ type: 'nodebuffer' }));
-    const inspected = await inspectCindyFile(source);
+    const inspected = await inspectAIbertFile(source);
     if (inspected.type !== 'theme') throw new Error('Expected theme');
     await installThemePackage(inspected, getLocalThemesDir());
     await writeAppearanceSettingsPatch({ uiSize: 17, terminalFamily: 'Menlo', wallpaperId: 'cindy-night-glance' });

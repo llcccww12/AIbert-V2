@@ -9,7 +9,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
-  get CINDY_MAKE_ENABLED() { return state.enabled; },
+  get AIBERT_MAKE_ENABLED() { return state.enabled; },
 }));
 vi.mock('../localDb/client/current.js', () => ({ getDbClient: state.getDbClient }));
 vi.mock('../logger.js', () => ({ createLogger: () => ({ warn: vi.fn() }) }));
@@ -71,7 +71,7 @@ describe('Cindy Make pending-alert recovery', () => {
       nativeResult('make-build-failed', { reportedAt: 100, lastAction: 'build', personal: { status: 'failed' } }),
       nativeResult('make-test-failed', { reportedAt: 100, lastAction: 'test', test: { status: 'failed' } }),
       nativeResult('make-interrupted', { reportedAt: 100, lastAction: 'test', test: { status: 'stopped', error: 'interrupted' } }),
-      nativeResult('make-preparation', null, { __cindyMakeCard: { type: 'cindy-make', data: { report: { runId: 'run', status: 'failed' } } } }),
+      nativeResult('make-preparation', null, { __cindyMakeCard: { type: 'aibert-make', data: { report: { runId: 'run', status: 'failed' } } } }),
       nativeResult('make-continued', { reportedAt: 100, continuedAt: 101, personal: { status: 'failed' } }),
       nativeResult('make-cancelled', { reportedAt: 100, personal: { status: 'failed', error: 'cancelled' } }),
       nativeResult('make-retried', { reportedAt: 100, personal: { status: 'checking' } }),

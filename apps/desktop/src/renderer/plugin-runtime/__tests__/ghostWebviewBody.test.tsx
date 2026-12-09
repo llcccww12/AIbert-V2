@@ -60,7 +60,7 @@ describe('GhostWebviewBody', () => {
     const replacement = container.querySelector('webview');
     expect(replacement).not.toBe(original);
     expect(original?.isConnected).toBe(false);
-    expect(replacement?.getAttribute('src')).toBe('cindy-ghost://workspace/' + html);
+    expect(replacement?.getAttribute('src')).toBe('aibert-ghost://workspace/' + html);
     rerender(<GhostWebviewBody ghost={{ ...ghost, approval: { state: 'approved', revision: 'receipt-b' } }} html={html} />);
     expect(container.querySelector('webview')).toBe(replacement);
   });
@@ -77,7 +77,7 @@ describe('GhostWebviewBody', () => {
       <GhostWebviewBody ghost={{ manifest, dir, ...(namespace === undefined ? {} : { namespace }) }} html={manifest.mainView?.html} />,
     );
     const webview = container.querySelector('webview') as HTMLElement;
-    const uri = 'cindy-ghost://workspace/media/' + 'a'.repeat(64) + '.png';
+    const uri = 'aibert-ghost://workspace/media/' + 'a'.repeat(64) + '.png';
     const event = new Event('context-menu');
     Object.defineProperty(event, 'params', { value: { mediaType: 'image', srcURL: uri, x: 10, y: 20 } });
     fireEvent(webview, event);
@@ -91,8 +91,8 @@ describe('GhostWebviewBody', () => {
 
     await waitFor(() => expect(container.querySelector('webview')).not.toBeNull());
     const webview = container.querySelector('webview');
-    expect(webview?.getAttribute('partition')).toBe('cindy-ghost-workspace');
-    expect(webview?.getAttribute('src')).toBe('cindy-ghost://workspace/main-view.html');
+    expect(webview?.getAttribute('partition')).toBe('aibert-ghost-workspace');
+    expect(webview?.getAttribute('src')).toBe('aibert-ghost://workspace/main-view.html');
     expect(webview?.hasAttribute('preload')).toBe(false);
   });
 
@@ -151,7 +151,7 @@ describe('GhostWebviewBody', () => {
     } satisfies GhostManifest;
     const { container } = render(
       <GhostWebviewBody
-        ghost={{ manifest: inPlace, namespace: 'xd', dir: '/userData/cindy-brain/xd-feishu' }}
+        ghost={{ manifest: inPlace, namespace: 'xd', dir: '/userData/aibert-brain/xd-feishu' }}
         html={inPlace.settingsHtml}
       />,
     );
@@ -160,8 +160,8 @@ describe('GhostWebviewBody', () => {
       expect(node).not.toBeNull();
       return node as HTMLElement;
     });
-    expect(webview.getAttribute('partition')).toBe('cindy-ghost-xd-feishu');
-    expect(webview.getAttribute('src')).toBe('cindy-ghost://xd-feishu/settings.html');
+    expect(webview.getAttribute('partition')).toBe('aibert-ghost-xd-feishu');
+    expect(webview.getAttribute('src')).toBe('aibert-ghost://xd-feishu/settings.html');
   });
 
   it('keeps the physical partition when an in-place install gains a namespace', async () => {
@@ -170,20 +170,20 @@ describe('GhostWebviewBody', () => {
       <GhostWebviewBody ghost={root} html={manifest.mainView?.html} />,
     );
     const previous = container.querySelector('webview');
-    expect(previous?.getAttribute('partition')).toBe('cindy-ghost-workspace');
+    expect(previous?.getAttribute('partition')).toBe('aibert-ghost-workspace');
 
     rerender(<GhostWebviewBody ghost={{ ...root, namespace: 'acme' }} html={manifest.mainView?.html} />);
     const current = container.querySelector('webview');
     expect(current).toBe(previous);
-    expect(current?.getAttribute('partition')).toBe('cindy-ghost-workspace');
-    expect(current?.getAttribute('src')).toBe('cindy-ghost://workspace/main-view.html');
+    expect(current?.getAttribute('partition')).toBe('aibert-ghost-workspace');
+    expect(current?.getAttribute('src')).toBe('aibert-ghost://workspace/main-view.html');
   });
 
   it('uses the namespaced storage part when the install directory is under _ns', async () => {
     const orgManifest = { ...manifest, id: 'helper' } satisfies GhostManifest;
     const { container } = render(
       <GhostWebviewBody
-        ghost={{ manifest: orgManifest, namespace: 'acme', dir: '/userData/cindy-brain/_ns/acme/helper' }}
+        ghost={{ manifest: orgManifest, namespace: 'acme', dir: '/userData/aibert-brain/_ns/acme/helper' }}
         html={orgManifest.mainView?.html}
       />,
     );
@@ -192,7 +192,7 @@ describe('GhostWebviewBody', () => {
       expect(node).not.toBeNull();
       return node as HTMLElement;
     });
-    expect(webview.getAttribute('partition')).toBe('cindy-ghost-_ns__acme__helper');
-    expect(webview.getAttribute('src')).toBe('cindy-ghost://helper/main-view.html');
+    expect(webview.getAttribute('partition')).toBe('aibert-ghost-_ns__acme__helper');
+    expect(webview.getAttribute('src')).toBe('aibert-ghost://helper/main-view.html');
   });
 });

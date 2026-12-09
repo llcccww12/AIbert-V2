@@ -32,24 +32,14 @@ JSON 报告列出旧名命中的文件与行号。扫描覆盖桌面和手机语
 
 ## 兼容标识
 
-| 保留标识 | 保留依据 | 实现入口 |
+本仓与企业后端（`aibert-platform/AIbertCode`）已同步完成单品牌彻底切换：插件包后缀（`.aibert`）、插件清单与运行时 SDK（`aibert.json`、`minAIbertVersion`、`aibert` 能力声明、`window.aibert` / `window.aibertUI` / `window.aibertMobile`、`aibert-ui`）、本地协议（`aibert-media://`、`aibert-ghost://`、`aibert-remote-media://`、`aibert-mcp-app://`）、定时脚本协议（`aibert-script/1` / `AIBERT_PRECHECK_OK`）、群聊卡片命名空间（`aibert.quote`、`aibert.work-record`、`aibert.membership`）、请求头（`x-aibert-*`）、Agent-Net 加密域（`aibert-agent-net/*`）以及 Windows 远程桌面宿主二进制（`aibert-windows-desktop-host`）均已统一为 AIbert，并由 [源码品牌检查](../scripts/check-source-brand.mjs) 永久锁定防回流。
+
+仍按来源与合规要求保留的内容仅限下方两类：
+
+| 保留项 | 保留依据 | 实现入口 |
 | --- | --- | --- |
-| `minCindyVersion`、现有插件 manifest 的 `cindy` 能力字段、插件消息的 `cindy.*` 与 `cindy/…` | 已发布插件和跨设备插件宿主的版本协商、授权和消息格式。 | [插件协议](../packages/plugin-protocol/src/manifest.ts) · [兼容规则](dev-rules/plugin-security-and-authoring.md) |
-| `cindy-ui`、`window.cindy` 与原发行渠道的插件信任记录 | 既有插件运行时接口和批准记录仍保留各自的身份。新企业包使用 `aibert-github`、`aibert-gitlab`、`aibert-notion`、`aibert-mermaid`。 | [插件兼容规则](dev-rules/plugin-security-and-authoring.md) · [私有部署联调](../scripts/aibert-dev/README.md#四个企业插件的包与身份) |
-| `cindy://`、`cindy-media://`、`cindy-ghost://` | 本地数据及旧任务中已保存的地址。继续解析这些标识可以保留已有附件、头像、插件内容和会话链接。 | [桌面](../apps/desktop/src/main) · [共享协议](../packages/maker-shared/src) |
-| 历史邀请链接的 `app=cindy` 等应用标记 | 旧链接继续使用原有深链接路由，邀请页面统一显示 AIbert。 | [任务邀请](../packages/device-link-sharing/src/publicTaskPage.ts) · [供应商邀请](../packages/device-link-sharing/src/publicProviderPage.ts) |
-| `.cindy/`、`.cindy-worktrees/`、`.cindy-memory-migration-v1.json` | 定位旧安装留下的项目设置、工作树和记忆迁移回执。伙伴项目的新设置和记忆使用 `.aibert/`。 | [项目迁移](../apps/desktop/src/main/utils/legacyXdmakerMigration.ts) · [工作树路径](../packages/maker-shared/src/worktreePaths.ts) |
-| `cindy-host`、`cindy-host-login` | 存量自动化和运维脚本的旧命令入口。交付文档使用 `aibert-host`、`aibert-host-login`。 | [Host 命令入口](../apps/host/package.json) |
-| `CINDY_HOST_*`、`cindy-<owner>.db`、`cindy-host-runtime-<owner>.lock.db` | 读取旧配置及账户数据库，与仍在运行的 Host 使用相同的互斥锁。新配置优先读取 `AIBERT_HOST_*`，新建数据库使用 `aibert-<owner>.db`。桌面与 Host 按当前 AIbert profile 身份访问系统凭据。 | [运行环境](../apps/host/src/operator-env.mjs) · [数据目录](../apps/host/src/profile-path.mjs) · [运行锁](../apps/host/src/runtime-lock.ts) · [凭据存储](../apps/host/src/credentials/) |
-| `EXPO_PUBLIC_CINDY_*` 已有的登录、诊断配置别名，及移动发布自动化使用的旧环境变量 | 兼容存量打包机的输入和发布流程。登录、Google、微信及诊断配置可以使用 `EXPO_PUBLIC_AIBERT_*`。 | [移动配置示例](../apps/mobile/.env.example) · [配置读取](../apps/mobile/src/config/env.ts) |
-| `CINDY_XAI_ACCESS_TOKEN` | 旧部署的环境变量别名。模型目录工具优先读取 `AIBERT_XAI_ACCESS_TOKEN`，目录基准通过 `--catalog FILE` 显式提供。 | [模型目录工具](../tools/model-catalog/sync-xai.mts) |
-| `x-cindy-*` 请求头、`cindy-host` 状态响应值、`cindySkillHubApiBaseUrl` 等既有字段 | 客户端、运行网关和 Host 使用的接口约定。私有地址由部署方填写。 | [跨端兼容规则](dev-rules/protocol-compatibility.md) · [端点格式](../packages/maker-shared/src/clientEndpointSchema.ts) |
-| 群聊消息卡片 `cindy.membership`、`cindy.quote`、`cindy.work-record` | 协议中的卡片命名空间用于读取服务器历史和既有客户端回写。保留标识可以继续渲染入群提示、引用、任务定位。 | [桌面群聊投影](../apps/desktop/src/main/maker-ipc/chatServerGroupCore.ts) · [协议类型](../packages/maker-shared/src/botGroupChat.ts) · [任务定位卡](../packages/maker-shared/src/botGroupProcess.ts) |
-| `chat-server-dev.json` 中 `auth` 字段的 `cindy` 枚举值 | 旧的独立群聊联调配置。桌面仅在未打包、启用隔离配置且地址为指定回环地址时读取。企业私有群聊使用账号绑定的后台地址。 | [桌面群聊端点选择](../apps/desktop/src/main/maker-ipc/chatServer.ts) |
-| 浏览器调试协议的 `Cindy.begin` 等消息、`cindy.remote.identity.*` 钥匙串标识、`cindy.remote-desktop.offer.v1` | 已发布浏览器运行时的消息名、既有远程设备密钥和经过签名的协议标识固定。 | [浏览器运行时](../packages/browser-control-runtime/) · [远程凭据](../packages/remote-credentials-native/) · [跨端兼容规则](dev-rules/protocol-compatibility.md) |
-| `com.xd.cindy*` 应用 ID、旧资料目录及更新器名称 | 保持已发布构建的安装身份、旧进程识别和存量更新链路。私有构建以 AIbert 身份分发。 | [身份配置](../packages/maker-shared/src/brandIdentity.ts) · [桌面更新器](dev-rules/desktop-updater.md) |
-| `cindy-linux-v1`、`.cindy-user-install`、旧可执行文件与 DEB 路径 | 旧 Linux 托管安装脚本用这些值校验已安装的产品和升级包。私有版 `.deb` 沿用各自的发行流程。 | [旧 Linux 安装兼容](linux.md) |
-| 已发布陪伴 Agent 包的版本和校验值 | 已发布版本及安装回执与哈希关联。新版包使用新的版本和校验值交付。 | [伴侣市场版本规则](product-rules/bot-market-native.md) · [包目录](../apps/desktop/resources/bot-packages/) |
+| 历史数据库迁移 SQL 与外部依赖锁文件 | 已冻结的迁移记录和外部依赖锁文件不可改写历史字节。 | [迁移目录](../apps/desktop/drizzle/) |
+| 开源许可署名与上游来源引用 | 仓库许可证与第三方合规声明保留原作者版权信息。 | [LICENSE](../LICENSE) · [NOTICE](../NOTICE) · [第三方许可](legal/notices/) |
 
 ## 历史与来源记录
 

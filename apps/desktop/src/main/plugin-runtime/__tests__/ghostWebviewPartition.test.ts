@@ -27,7 +27,7 @@ describe('ghost WebView Main partition', () => {
     const partitionA = ownerScopedGhostPartition('same-ghost', ownerA);
     const partitionB = ownerScopedGhostPartition('same-ghost', ownerB);
 
-    expect(partitionA).toBe('cindy-ghost-owner:cloud:opaque-owner-a:same-ghost');
+    expect(partitionA).toBe('aibert-ghost-owner:cloud:opaque-owner-a:same-ghost');
     expect(ownerScopedGhostPartition('same-ghost', ownerA)).toBe(partitionA);
     expect(partitionB).not.toBe(partitionA);
   });
@@ -37,10 +37,10 @@ describe('ghost WebView Main partition', () => {
 
     expect(resolveGhostWebviewPartitionClaim(claim, ownerA)).toEqual({
       ghostId: 'same-ghost',
-      partition: 'cindy-ghost-owner:cloud:opaque-owner-a:same-ghost',
+      partition: 'aibert-ghost-owner:cloud:opaque-owner-a:same-ghost',
     });
     expect(resolveGhostWebviewPartitionClaim(claim, ownerB)?.partition).toBe(
-      'cindy-ghost-owner:cloud:opaque-owner-b:same-ghost',
+      'aibert-ghost-owner:cloud:opaque-owner-b:same-ghost',
     );
   });
 
@@ -51,10 +51,10 @@ describe('ghost WebView Main partition', () => {
         dataOwnerId: null,
       }),
     ).toBeNull();
-    expect(resolveGhostWebviewPartitionClaim('cindy-ghost-BAD_ID', ownerA)).toBeNull();
+    expect(resolveGhostWebviewPartitionClaim('aibert-ghost-BAD_ID', ownerA)).toBeNull();
     expect(
       resolveGhostWebviewPartitionClaim(
-        'cindy-ghost-owner:cloud:opaque-owner-b:same-ghost',
+        'aibert-ghost-owner:cloud:opaque-owner-b:same-ghost',
         ownerA,
       ),
     ).toBeNull();
@@ -63,11 +63,11 @@ describe('ghost WebView Main partition', () => {
 
   it('企业实例使用 storage part 作为 session 分区后缀', () => {
     expect(ownerScopedGhostPartition('_ns__acme__helper', ownerA)).toBe(
-      'cindy-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
+      'aibert-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
     );
     expect(resolveGhostWebviewPartitionClaim(ghostPartition('_ns__acme__helper'), ownerA)).toEqual({
       ghostId: '_ns__acme__helper',
-      partition: 'cindy-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
+      partition: 'aibert-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
     });
     expect(ownerScopedGhostPartition('_ns/acme/helper', ownerA)).toBeNull();
   });
@@ -77,10 +77,10 @@ describe('ghost WebView Main partition', () => {
     const organization = { manifest: { id: 'helper' }, namespace: 'acme' };
     const root = { manifest: { id: 'helper' }, namespace: null };
     expect(ownerScopedGhostPartitionForInstalledGhost(legacy, ownerA))
-      .toBe('cindy-ghost-owner:cloud:opaque-owner-a:helper');
+      .toBe('aibert-ghost-owner:cloud:opaque-owner-a:helper');
     expect(ownerScopedGhostPartitionForInstalledGhost(organization, ownerA))
-      .toBe('cindy-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper:ns:acme');
+      .toBe('aibert-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper:ns:acme');
     expect(ownerScopedGhostPartitionForInstalledGhost(root, ownerA))
-      .toBe('cindy-ghost-owner:cloud:opaque-owner-a:helper:root');
+      .toBe('aibert-ghost-owner:cloud:opaque-owner-a:helper:root');
   });
 });

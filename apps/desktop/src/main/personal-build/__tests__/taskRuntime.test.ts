@@ -44,7 +44,7 @@ vi.mock('../sourcePreparation.js', () => ({
   readCurrentCindySourceStatus: harness.source,
 }));
 vi.mock('../taskWorkspace.js', () => ({
-  createCindyMakeWorktree: harness.workspace,
+  createAIbertMakeWorktree: harness.workspace,
   installCindyMakeWorktree: harness.install,
 }));
 vi.mock('../upstreamMergeRuntime.js', () => ({
@@ -72,7 +72,7 @@ vi.mock('../../maker-ipc/sessionRuntimeControl.js', () => ({
 import { cindyMakeManager } from '../manager.js';
 import {
   assertCindyMakeTaskReady,
-  CINDY_MAKE_TASK_DISPATCH,
+  AIBERT_MAKE_TASK_DISPATCH,
   configureCindyMakeTaskSender,
   configureCindyMakeEditingGuard,
   restoreCindyMakeTaskState,
@@ -129,7 +129,7 @@ beforeEach(() => {
   harness.rows = [];
   harness.reads = [];
   harness.cards.clear();
-  harness.userData = path.join(os.tmpdir(), 'cindy-make-runtime-unit');
+  harness.userData = path.join(os.tmpdir(), 'aibert-make-runtime-unit');
   harness.readBoundary.mockImplementation(async () => [{ clearedAt: harness.dbClearBoundary }]);
   harness.select.mockImplementation((selection) => {
     const builder: Record<string, unknown> = {};
@@ -173,11 +173,11 @@ beforeEach(() => {
     publish(report);
     return report;
   });
-  harness.source.mockResolvedValue({ status: 'ready', path: '/source', branch: 'cindy-personal' });
+  harness.source.mockResolvedValue({ status: 'ready', path: '/source', branch: 'aibert-personal' });
   harness.syncSource.mockResolvedValue(undefined);
   harness.workspace.mockImplementation(async (userData, runId) => ({
     path: sourcePaths.makeTaskWorktreePath(userData, runId),
-    branch: 'cindy-make/' + runId,
+    branch: 'aibert-make/' + runId,
     baseCommit: 'base',
   }));
   harness.install.mockResolvedValue(undefined);
@@ -264,7 +264,7 @@ describe('Cindy Make task runtime', () => {
       harness.send.mockResolvedValueOnce({ accepted: false, reason: 'unavailable' });
       const sessionId = await startCindyMakeTask(start, 1);
       await cindyMakeManager.waitForTask(start.runId);
-      const content = harness.cards.get('cindy-make-preparation-' + start.runId);
+      const content = harness.cards.get('aibert-make-preparation-' + start.runId);
       if (restart) cindyMakeManager.forgetTask(start.runId);
       harness.reads.push(
         [
@@ -296,7 +296,7 @@ describe('Cindy Make task runtime', () => {
       harness.send.mockResolvedValueOnce({ accepted: false, reason: 'unavailable' });
       const sessionId = await startCindyMakeTask(start, 1);
       await cindyMakeManager.waitForTask(start.runId);
-      const content = harness.cards.get('cindy-make-preparation-' + start.runId);
+      const content = harness.cards.get('aibert-make-preparation-' + start.runId);
       if (restart) cindyMakeManager.forgetTask(start.runId);
       harness.reads.push(
         [],
@@ -344,7 +344,7 @@ describe('Cindy Make task runtime', () => {
     expect(harness.rows[0]).toMatchObject({
       ...start.createOptions,
       id: sessionId,
-      source: 'cindy-make',
+      source: 'aibert-make',
     });
     expect(harness.emit).toHaveBeenCalledWith(sessionId);
     expect(harness.send).not.toHaveBeenCalled();
@@ -365,13 +365,13 @@ describe('Cindy Make task runtime', () => {
   ])('rejects malformed home preferences before creating a task: %j', (createOptions) => {
     expect(() =>
       validateCindyMakeTaskStart({ ...input(), originSessionId: undefined, createOptions }),
-    ).toThrow('Invalid Cindy Make preferences');
+    ).toThrow('Invalid AIbert Make preferences');
   });
   it.each([false, true])(
     'dispatches with the real mapper and Windows paths after initial persistence failure=%s',
     async (failInitialPersistence) => {
       const start = input();
-      harness.userData = path.win32.resolve('C:/', 'cindy-make-runtime-unit');
+      harness.userData = path.win32.resolve('C:/', 'aibert-make-runtime-unit');
       vi.spyOn(sourcePaths, 'makeTaskWorktreePath').mockImplementation((userData, runId) =>
         path.win32.resolve(userData, 'personal-build', 'worktrees', runId),
       );
@@ -472,7 +472,7 @@ describe('Cindy Make task runtime', () => {
     await expect(startCindyMakeTask(start, 1)).rejects.toThrow('Task preparation was cleared');
     expect(harness.createMessage).toHaveBeenCalledWith(
       harness.rows[0].id,
-      expect.objectContaining({ clientId: 'cindy-make-preparation-' + start.runId }),
+      expect.objectContaining({ clientId: 'aibert-make-preparation-' + start.runId }),
       expect.objectContaining({
         expectedClearBoundaryMs: null,
         shouldBroadcast: expect.any(Function),
@@ -489,7 +489,7 @@ describe('Cindy Make task runtime', () => {
     harness.reads.push([
       {
         sessionId: 'cleared-task',
-        clientId: 'cindy-make-preparation-' + start.runId,
+        clientId: 'aibert-make-preparation-' + start.runId,
         clearedAt: null,
         content: JSON.stringify({
           __cindyMakeCard: {
@@ -525,7 +525,7 @@ describe('Cindy Make task runtime', () => {
       harness.reads.push([
         {
           sessionId,
-          clientId: 'cindy-make-preparation-' + start.runId,
+          clientId: 'aibert-make-preparation-' + start.runId,
           clearedAt: null,
           content: JSON.stringify({
             __cindyMakeCard: { data: { request: start.request, report } },
@@ -555,7 +555,7 @@ describe('Cindy Make task runtime', () => {
         sessionId,
         sessionStatus,
         clearedAt: null,
-        clientId: 'cindy-make-preparation-' + start.runId,
+        clientId: 'aibert-make-preparation-' + start.runId,
         content: JSON.stringify({ __cindyMakeCard: { data: { report } } }),
       };
       harness.reads.push([row]);
@@ -590,7 +590,7 @@ describe('Cindy Make task runtime', () => {
         { content: JSON.stringify({ __cindyMakeCard: { data: { report: { status } } } }) },
       ]);
       await expect(assertCindyMakeTaskReady('created')).rejects.toThrow(
-        'Retry Cindy Make preparation',
+        'Retry AIbert Make preparation',
       );
     },
   );
@@ -633,7 +633,7 @@ describe('Cindy Make task runtime', () => {
           .prepare('INSERT INTO messages VALUES (?, ?, ?, ?, ?)')
           .run(
             sid,
-            'cindy-make-preparation-' + id,
+            'aibert-make-preparation-' + id,
             JSON.stringify({ __cindyMakeCard: { data: { report: { status } } } }),
             createdAt,
             rewindAt,
@@ -647,7 +647,7 @@ describe('Cindy Make task runtime', () => {
 
       add('visible', 'failed', 110);
       await expect(assertCindyMakeTaskReady('created')).rejects.toThrow(
-        'Retry Cindy Make preparation',
+        'Retry AIbert Make preparation',
       );
       sqlite.prepare('UPDATE messages SET rewind_at = 111 WHERE created_at = 110').run();
       await expect(assertCindyMakeTaskReady('created')).resolves.toBeUndefined();
@@ -656,7 +656,7 @@ describe('Cindy Make task runtime', () => {
       await expect(assertCindyMakeTaskReady('created')).resolves.toBeUndefined();
       add('latest', 'cancelled', 121);
       await expect(assertCindyMakeTaskReady('created')).rejects.toThrow(
-        'Retry Cindy Make preparation',
+        'Retry AIbert Make preparation',
       );
     } finally {
       sqlite.close();
@@ -701,7 +701,7 @@ describe('Cindy Make task runtime', () => {
     expect(harness.send).not.toHaveBeenCalled();
     expect(harness.rows[0]).toMatchObject({
       title: start.title,
-      source: 'cindy-make',
+      source: 'aibert-make',
       workingDir: normalizeWorkingDirForStorage(
         sourcePaths.makeTaskWorktreePath(harness.userData, start.runId),
       ),
@@ -725,11 +725,11 @@ describe('Cindy Make task runtime', () => {
         fastMode: true,
       }),
       expect.objectContaining({
-        [CINDY_MAKE_TASK_DISPATCH]: true,
+        [AIBERT_MAKE_TASK_DISPATCH]: true,
         signal: expect.any(AbortSignal),
         expectedClearBoundaryMs: null,
         persistUserMessage: expect.objectContaining({
-          clientId: 'cindy-make-first-' + start.runId,
+          clientId: 'aibert-make-first-' + start.runId,
           content: start.request,
           expectedClearBoundaryMs: null,
         }),
@@ -796,7 +796,7 @@ describe('Cindy Make task runtime', () => {
       const sessionId = await startCindyMakeTask(start, 1);
       await cindyMakeManager.waitForTask(start.runId);
       expect(cindyMakeManager.taskReport(start.runId)?.status).toBe('failed');
-      const content = harness.cards.get('cindy-make-preparation-' + start.runId);
+      const content = harness.cards.get('aibert-make-preparation-' + start.runId);
       harness.reads.push(
         originStatus === 'missing' ? [] : [{ ...origin, status: originStatus }],
         [
@@ -833,7 +833,7 @@ describe('Cindy Make task runtime', () => {
           {
             ...origin,
             workingDir: sourcePaths.makeTaskWorktreePath(harness.userData, start.runId),
-            source: 'cindy-make',
+            source: 'aibert-make',
           },
           createdAt,
         ),
@@ -884,7 +884,7 @@ describe('Cindy Make task runtime', () => {
           signal: expect.any(AbortSignal),
           expectedClearBoundaryMs: harness.clearBoundary,
           persistUserMessage: expect.objectContaining({
-            clientId: 'cindy-make-first-' + start.runId,
+            clientId: 'aibert-make-first-' + start.runId,
             content: start.request,
             expectedClearBoundaryMs: harness.clearBoundary,
           }),

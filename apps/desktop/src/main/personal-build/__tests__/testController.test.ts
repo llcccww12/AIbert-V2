@@ -6,7 +6,7 @@ import {
 } from '../testController';
 import { makeTestError } from '../testRunner';
 import type { PersonalArtifact } from '../personalBuild';
-import type { CindyMakeCompletionMeta } from '../../../shared/aibertMakeSession';
+import type { AIbertMakeCompletionMeta } from '../../../shared/aibertMakeSession';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -17,8 +17,8 @@ function deferred<T>() {
   });
   return { promise, resolve, reject };
 }
-function harness(initial: Partial<CindyMakeCompletionMeta> = {}) {
-  let meta: CindyMakeCompletionMeta = { reportedAt: 1, commit: 'a'.repeat(40), ...initial };
+function harness(initial: Partial<AIbertMakeCompletionMeta> = {}) {
+  let meta: AIbertMakeCompletionMeta = { reportedAt: 1, commit: 'a'.repeat(40), ...initial };
   let current = true;
   let leased = false;
   const ready = deferred<void>();

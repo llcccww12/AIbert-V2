@@ -82,7 +82,7 @@ export function preparePersonalInput(root, app, run) {
   const input = fs.readFileSync(path.join(root, 'apps/desktop/native/remote-desktop/macos-input.swift'), 'utf8');
   const directory = path.join(app, 'Contents/Resources/tools/remote-desktop');
   fs.mkdirSync(directory, {recursive:true});
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-personal-input-'));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-personal-input-'));
   try {
     const main = path.join(temporary, 'main.swift');
     fs.writeFileSync(main, caller + '\n' + input);

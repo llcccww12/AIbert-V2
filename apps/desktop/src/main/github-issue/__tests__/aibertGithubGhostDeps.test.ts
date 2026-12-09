@@ -63,7 +63,7 @@ const personal = { ...platformOnly, githubUser: { kind: 'github-user', login: 's
 function installed(over: Partial<InstalledGhost> = {}): InstalledGhost {
   return {
     manifest: { id: 'aibert-github', network: { secrets: [{ key: 'github_pat', source: 'gh-cli' }] } },
-    dir: path.join('/virtual', 'cindy-brain', '_ns', '_root', 'aibert-github'),
+    dir: path.join('/virtual', 'aibert-brain', '_ns', '_root', 'aibert-github'),
     namespace: null,
     namespaceState: 'confirmed',
     approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
@@ -86,7 +86,7 @@ beforeEach(() => {
 describe('GitHub identity wiring', () => {
   it.each([
     ['root', '_root__aibert-github', installed()],
-    ['legacy flat', 'aibert-github', installed({ dir: path.join('/virtual', 'cindy-brain', 'aibert-github') })],
+    ['legacy flat', 'aibert-github', installed({ dir: path.join('/virtual', 'aibert-brain', 'aibert-github') })],
   ] as const)('%s PAT offers personal identity and dispatches to its physical instance', async (_label, key, ghost) => {
     h.ghosts = [ghost];
     h.saved.add(key);

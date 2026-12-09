@@ -14,7 +14,7 @@ function asciiAt(bytes: Uint8Array, offset: number, value: string): boolean {
   return true;
 }
 
-/** ISO BMFF ftyp brand → the subset accepted by cindy-media. */
+/** ISO BMFF ftyp brand → the subset accepted by aibert-media. */
 function sniffIsoBmffMime(bytes: Uint8Array): string | null {
   if (bytes.byteLength < 16 || !asciiAt(bytes, 4, 'ftyp')) return null;
   const declaredSize =

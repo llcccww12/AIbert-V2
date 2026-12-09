@@ -90,11 +90,11 @@ try {
     window.testController=controller;
     window.addEventListener('message',event=>{
       if(event.source!==frame?.contentWindow)return;
-      if(event.data?.method==='ui/notifications/sandbox-proxy-ready')controller.sandboxReady('cindy-mcp-app://'+controller.document.viewId+'-view/resource');
+      if(event.data?.method==='ui/notifications/sandbox-proxy-ready')controller.sandboxReady('aibert-mcp-app://'+controller.document.viewId+'-view/resource');
       else controller.receive(event.data);
     });
     controller.open({platform:'desktop',theme:'light',styles:{variables:{'--color-background-primary':'rgb(248,248,246)','--color-text-primary':'rgb(0,0,0)','--color-background-secondary':'rgb(238,238,235)','--color-border-primary':'rgb(160,160,158)'}}}).then(doc=>{
-      frame=document.createElement('iframe');frame.sandbox='allow-scripts allow-same-origin allow-forms';frame.src='cindy-mcp-app://'+doc.viewId+'/sandbox';frame.style='width:700px;height:550px';document.body.appendChild(frame);
+      frame=document.createElement('iframe');frame.sandbox='allow-scripts allow-same-origin allow-forms';frame.src='aibert-mcp-app://'+doc.viewId+'/sandbox';frame.style='width:700px;height:550px';document.body.appendChild(frame);
     });
   `,
     },
@@ -177,7 +177,7 @@ try {
       let config={id:'example',url:process.env.CINDY_MCP_APP_TEST_URL,transport:'http'};
       const pluginMode=process.env.CINDY_MCP_APP_TEST_PLUGIN==='1';let executePlugin;
       let authorVault; const loaderCalls=[], sdkDispatched=[]; let loaderResultOverride;
-      const loaderImageUri='cindy-media://blobs/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png', loaderImage=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==','base64');
+      const loaderImageUri='aibert-media://blobs/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png', loaderImage=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4z8AAQQxwFgBB0gX7h/C5SAAAAABJRU5ErkJggg==','base64');
       const authorLibraryRoot=process.env.CINDY_MCP_APP_TEST_DIR+'/author-library';
       const handoffMode=process.env.CINDY_MCP_APP_TEST_HANDOFF==='1';
       const handoffStore=handoffMode?new GhostHandoffStore({root:()=>process.env.CINDY_MCP_APP_TEST_DIR+'/handoff'}):undefined;
@@ -248,7 +248,7 @@ try {
         }):undefined,
         downloadFile:pluginMode?input=>saveAppDownload({...input,showSaveDialog:async name=>process.env.CINDY_MCP_APP_TEST_DIR+'/saved-'+name}):undefined,pluginFiles:handoffMode?createPluginFileAccess({libraryPath:async()=>null,libraryMime:()=>'application/octet-stream',
         openHandoff:async(instance,ref)=>{const opened=await handoffStore.open(instance,ref);return opened&&{file:opened.file,size:opened.info.size,mimeType:opened.info.mimeType};}}):pluginMode?{
-        describe:async(_instance,uri)=>{if(authorVault&&uri.startsWith('library:')){const file=await authorVault.stat({path:uri.slice('library:'.length)});return file.ok&&file.kind==='file'?{mimeType:'text/plain',size:file.bytes}:null;}if(uri===loaderImageUri)return {mimeType:'image/png',size:loaderImage.length};return uri==='library:fixture.txt'?{mimeType:'text/plain',size:14}:uri==='cindy-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png'?{mimeType:'image/png',size:8}:null;},
+        describe:async(_instance,uri)=>{if(authorVault&&uri.startsWith('library:')){const file=await authorVault.stat({path:uri.slice('library:'.length)});return file.ok&&file.kind==='file'?{mimeType:'text/plain',size:file.bytes}:null;}if(uri===loaderImageUri)return {mimeType:'image/png',size:loaderImage.length};return uri==='library:fixture.txt'?{mimeType:'text/plain',size:14}:uri==='aibert-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png'?{mimeType:'image/png',size:8}:null;},
         read:async(_instance,uri,request)=>{
           if(uri===loaderImageUri)return new Response(loaderImage,{headers:{'Content-Type':'image/png','Content-Length':String(loaderImage.length)}});
           if(uri!=='library:fixture.txt')return new Response(null,{status:404});
@@ -343,8 +343,8 @@ try {
         };
         stage='view state save receipt';
         const initial=await ready();
-        assert.equal(initial.capabilities.experimental['cindy/view-state'].maxBytes,65536);
-        assert.equal(initial.context['cindy/view-state'],null);
+        assert.equal(initial.capabilities.experimental['aibert/view-state'].maxBytes,65536);
+        assert.equal(initial.context['aibert/view-state'],null);
         let saved={version:1,page:3,filter:'unread'};
         assert.deepEqual(await inner().executeJavaScript('window.stateProbe.save('+JSON.stringify(saved)+')'),{});
         assert.deepEqual(savedState,saved,'success must follow storage commit');
@@ -359,15 +359,15 @@ try {
         stage='view state first render after remount';
         await reopen();
         const restored=await ready();
-        assert.deepEqual(restored.context['cindy/view-state'],saved);
+        assert.deepEqual(restored.context['aibert/view-state'],saved);
         assert.equal(await inner().executeJavaScript('document.querySelector("output").textContent'),JSON.stringify(saved));
         assert.equal(await inner().executeJavaScript('window.stateProbe.renders.every(value=>value==='+JSON.stringify(JSON.stringify(saved))+')'),true,'no default render before restoration');
         stage='view state failed read';
         readFails=true;
         await reopen();
         const unavailable=await ready();
-        assert.equal(Object.hasOwn(unavailable.capabilities.experimental??{},'cindy/view-state'),false);
-        assert.equal(Object.hasOwn(unavailable.context,'cindy/view-state'),false);
+        assert.equal(Object.hasOwn(unavailable.capabilities.experimental??{},'aibert/view-state'),false);
+        assert.equal(Object.hasOwn(unavailable.context,'aibert/view-state'),false);
         assert.deepEqual(savedState,saved,'failed read must preserve saved bytes');
         if(helperMode){
           stage='helper unsupported host';
@@ -509,8 +509,8 @@ try {
         const previous=inner(), viewId=await window.webContents.executeJavaScript('window.testController.document.viewId');
         await window.webContents.executeJavaScript('window.testController.close()');
         assert.equal(await previous.executeJavaScript('window.pageState.tornDown'),true);
-        assert.equal((await net.fetch('cindy-mcp-app://'+viewId+'-view/resource')).status,404);
-        assert.equal((await net.fetch('cindy-mcp-app://'+viewId+'-view/__cindy/sdk/ext-apps/app.js')).status,404);
+        assert.equal((await net.fetch('aibert-mcp-app://'+viewId+'-view/resource')).status,404);
+        assert.equal((await net.fetch('aibert-mcp-app://'+viewId+'-view/__cindy/sdk/ext-apps/app.js')).status,404);
         if(attachment)assert.equal((await net.fetch(attachment)).status,404);
         await new Promise(resolve=>{window.webContents.once('did-finish-load',resolve);window.reload();});
         await wait(()=>inner()?.executeJavaScript('window.pageState?.page===1&&window.pageState.ready'));
@@ -628,7 +628,7 @@ try {
         await inner().executeJavaScript("document.querySelector('#denied button[data-action]').click()");
         stage='author visibility result';
         await wait(()=>inner().executeJavaScript("document.querySelector('#denied pre').textContent.includes('MCP_APP_TOOL_NOT_VISIBLE')"));
-        assert.equal(await inner().executeJavaScript('typeof window.cindy'),'undefined');
+        assert.equal(await inner().executeJavaScript('typeof window.aibert'),'undefined');
         // Integration: fixed template -> real page tools/call -> shipped main.js -> private HTML
         // plus structured data. Existing form coverage cannot detect a missing dynamic renderer.
         // Minimal input: overview then details; each must replace the visible content without networking.
@@ -719,7 +719,7 @@ try {
         await inner().executeJavaScript("document.querySelector('#title').value='已核对的记录';document.querySelector('#save').click()");
         await wait(()=>inner().executeJavaScript("document.querySelector('#status').textContent.includes('已保存 1 次')"));
         assert.equal(await inner().executeJavaScript("document.querySelector('#title').value"),'已核对的记录');
-        assert.equal(await inner().executeJavaScript('typeof window.cindy'),'undefined');
+        assert.equal(await inner().executeJavaScript('typeof window.aibert'),'undefined');
         console.log('AUTHOR_APP_VERDICT=passed ('+authorMode+'; real Electron, standard RPC, main.js, size, Light/Dark)');
         return;
       }
@@ -738,7 +738,7 @@ try {
         const probe=await inner().executeJavaScript("new Promise(resolve=>{let progress;const listener=e=>{if(e.data.method==='notifications/progress'&&e.data.params.progressToken==='file-probe')progress=e.data.params;if(e.data.id==='file-probe-call'){removeEventListener('message',listener);resolve({progress,result:e.data.result});}};addEventListener('message',listener);parent.postMessage({jsonrpc:'2.0',id:'file-probe-call',method:'tools/call',params:{name:'file_probe',_meta:{progressToken:'file-probe'}}},'*');})");
         assert.deepEqual(probe.progress,{progress:1,total:2,message:'Reading',progressToken:'file-probe'});
         const fileUrl=probe.result.content[0]._meta['cindy/file'].url;
-        assert.ok(fileUrl.startsWith('cindy-mcp-app://'));
+        assert.ok(fileUrl.startsWith('aibert-mcp-app://'));
         assert.deepEqual(await inner().executeJavaScript('fetch('+JSON.stringify(fileUrl)+',{headers:{Range:"bytes=0-3"}}).then(async r=>[r.status,await r.text()])'),[206,'host']);
         assert.equal(await window.webContents.executeJavaScript('fetch('+JSON.stringify(fileUrl)+').then(r=>r.ok).catch(()=>false)'),false);
         const forged=fileUrl.slice(0,fileUrl.lastIndexOf('/')+1)+'forged';
@@ -843,11 +843,11 @@ try {
       const viewId=await window.webContents.executeJavaScript('window.testController.document.viewId');
       await window.webContents.executeJavaScript('window.testController.close()');
       if(independent)assert.equal(await appFrame.executeJavaScript('window.rawApp.teardown'),true);
-      assert.equal((await net.fetch('cindy-mcp-app://'+viewId+'-view/resource')).status,404);
+      assert.equal((await net.fetch('aibert-mcp-app://'+viewId+'-view/resource')).status,404);
       await appFrame.executeJavaScript('location.href='+JSON.stringify(denied));
       await new Promise(resolve=>setTimeout(resolve,150));assert.equal(requests,0);
       const doc={viewId,html:'<!doctype html><body>owner test',csp:appCsp().header,prefersBorder:true};supplyMcpAppDocument(doc);globalThis.mcpTestOwner={};
-      assert.equal((await net.fetch('cindy-mcp-app://'+viewId+'-view/resource')).status,404);
+      assert.equal((await net.fetch('aibert-mcp-app://'+viewId+'-view/resource')).status,404);
       if(process.env.CINDY_MCP_APP_TEST_REMOTE==='1')console.log('MCP_APPS_REMOTE_FRAME_VERDICT=passed (Main-bound remote View, authenticated frame RPC, rejected Renderer forgery, remote teardown)');
       if(pluginMode)console.log('PLUGIN_UI_VERDICT=passed (virtual MCP, real dispatcher, main.js handler, '+(independent?'raw JSON-RPC':'official App SDK')+')');
       console.log(independent?'MCP_APPS_RAW_SANDBOX_VERDICT=passed (SDK-free dashboard, blob/list, tool/message/context, display/size, Light/Dark, declared CSP domains, teardown, owner)':'MCP_APPS_SANDBOX_VERDICT=passed (official App, edit/create, Light/Dark, origins, preload, CSP, navigation, teardown, owner)');

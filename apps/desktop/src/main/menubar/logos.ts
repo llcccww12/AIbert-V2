@@ -25,7 +25,7 @@ import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../shared/albertServerUrl.js
 import type { MenubarFamily, MenubarHarness } from './snapshot.js';
 
 /** Sentinel the helper resolves to the built-in Cindy mark, so the long path crosses once. */
-export const MENUBAR_CINDY_LOGO = 'cindy:mark';
+export const MENUBAR_AIBERT_LOGO = 'cindy:mark';
 
 const svg = (body: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">${body}</svg>`;
@@ -63,13 +63,13 @@ export function logoForKind(kind: ProviderLogoKind | null, fallbackName: string)
 }
 
 export function providerLogo(providerId: string, name: string, routing?: ProviderLogoRouting): string {
-  if (providerId === ALBERT_SERVER_MODEL_PROVIDER_ID) return MENUBAR_CINDY_LOGO;
+  if (providerId === ALBERT_SERVER_MODEL_PROVIDER_ID) return MENUBAR_AIBERT_LOGO;
   return logoForKind(resolveProviderLogoKind(providerId, routing), name);
 }
 
 /** Subscription logos follow the model maker: Anthropic for Claude, OpenAI for Codex, xAI for Grok. */
 export function familyLogo(family: MenubarFamily): string {
-  if (family === 'shared') return MENUBAR_CINDY_LOGO;
+  if (family === 'shared') return MENUBAR_AIBERT_LOGO;
   if (family === 'claude') return logoForKind('anthropic', 'Claude');
   if (family === 'kimi') return providerLogo('kimi-coding', 'Kimi Code');
   if (family === 'codex') return logoForKind('openai', 'Codex');
@@ -80,7 +80,7 @@ export function familyLogo(family: MenubarFamily): string {
 
 /** Agent identity marks for task rows and the usage chart legend. */
 export const MENUBAR_HARNESS_LOGOS: Record<MenubarHarness, string> = {
-  acp: MENUBAR_CINDY_LOGO,
+  acp: MENUBAR_AIBERT_LOGO,
   'claude-code': filled(CLAUDE_CODE_MARK_PATH, true),
   codex: svg(
     '<g transform="translate(12 12) scale(1.1) translate(-12 -12)">' +

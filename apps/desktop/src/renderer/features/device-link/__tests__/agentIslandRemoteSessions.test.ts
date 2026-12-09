@@ -264,7 +264,7 @@ describe('buildAgentIslandRemoteSessionInputs', () => {
   it('shows a remote companion chat as the companion, whatever the task scope', () => {
     const bot = {
       id: 'opus', deviceId: 'device-a', deviceName: 'Mac Studio', name: 'Opus',
-      avatar: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png', avatarColor: 'teal',
+      avatar: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png', avatarColor: 'teal',
       description: '', preview: '', activityAt: 1, sessionId: 'a-1', online: true,
     };
     const offline = { ...bot, id: 'away', sessionId: 'b-2', online: false };

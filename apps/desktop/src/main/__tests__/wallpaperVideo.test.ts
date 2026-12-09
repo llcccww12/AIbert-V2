@@ -46,7 +46,7 @@ vi.mock('../local-media/ingest.js', async () => {
 vi.mock('../local-media/recycler.js', () => ({ recycleClientWallpapers: m.recycle }));
 vi.mock('../custom-wallpaper-settings.js', () => ({
   readReferencedClientWallpaperUrls: () =>
-    ['.mp4', '.webp'].map((ext) => `cindy-media://client-wallpaper/${m.hash}${ext}`),
+    ['.mp4', '.webp'].map((ext) => `aibert-media://client-wallpaper/${m.hash}${ext}`),
 }));
 import { ensureWallpaperVideo, ensureWallpaperImage, __testing } from '../wallpaper-video';
 import { resolveHashRef, readClientWallpaperFile } from '../local-media/blobStore.desktop';
@@ -66,7 +66,7 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(m.dir, { recursive: true, force: true }));
 
 function url(ext: string) {
-  return `cindy-media://client-wallpaper/${m.hash}${ext}`;
+  return `aibert-media://client-wallpaper/${m.hash}${ext}`;
 }
 
 describe('official wallpaper downloads', () => {

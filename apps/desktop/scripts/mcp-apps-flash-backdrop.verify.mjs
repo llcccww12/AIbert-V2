@@ -33,7 +33,7 @@ function hostPage(host) {
   const cards = pages.flatMap(page => versions.map(version => {
     const query = version === 'after' ? '?scheme=' + host : '';
     return `<div class="card ${page}"><iframe id="${version}-${page}" sandbox="allow-scripts allow-same-origin allow-forms"
-      src="cindy-mcp-app://${version}-${page}/sandbox${query}"></iframe></div>`;
+      src="aibert-mcp-app://${version}-${page}/sandbox${query}"></iframe></div>`;
   }));
   return `<!doctype html><html style="color-scheme:${host}"><style>
     body{margin:0;display:grid;grid-template-columns:130px 130px}
@@ -51,19 +51,19 @@ async function verify(directory) {
   app.setPath('userData', path.join(directory, 'profile'));
   app.commandLine.appendSwitch('site-per-process');
   app.commandLine.appendSwitch('force-color-profile', 'srgb');
-  protocol.registerSchemesAsPrivileged([{ scheme: 'cindy-mcp-app',
+  protocol.registerSchemesAsPrivileged([{ scheme: 'aibert-mcp-app',
     privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
   await app.whenReady();
   const renderer = await readFile(path.join(directory, 'renderer.js'), 'utf8');
   let host;
-  protocol.handle('cindy-mcp-app', request => {
+  protocol.handle('aibert-mcp-app', request => {
     const url = new URL(request.url);
     const [version, page] = url.hostname.split('-');
     if (url.pathname === '/bridge') return Response.json([]);
     let html;
     if (url.pathname === '/sandbox') {
-      html = mcpAppDirectSandboxDocument(`cindy-mcp-app://${url.hostname}-view/resource`,
-        `cindy-mcp-app://${url.hostname}/bridge`, url.searchParams.get('scheme'));
+      html = mcpAppDirectSandboxDocument(`aibert-mcp-app://${url.hostname}-view/resource`,
+        `aibert-mcp-app://${url.hostname}/bridge`, url.searchParams.get('scheme'));
       // Hold the App and transport constant. This is the complete wrapper
       // stylesheet at fb88e2a754; CI shallow checkouts need no historical refs.
       if (version === 'before') html = html.replace(/<style>[^<]*<\/style>/,
@@ -110,7 +110,7 @@ async function verify(directory) {
         // Remove only the nested App surface for the simulated gap. The real
         // cross-origin wrapper stays visible and retains its own canvas.
         for (const version of versions) {
-          const gap = contents.mainFrame.framesInSubtree.find(f => f.url.startsWith(`cindy-mcp-app://${version}-gap/sandbox`));
+          const gap = contents.mainFrame.framesInSubtree.find(f => f.url.startsWith(`aibert-mcp-app://${version}-gap/sandbox`));
           assert.ok(gap, 'missing production wrapper for the gap');
           await gap.executeJavaScript('document.querySelector("iframe").style.visibility="hidden";' + settle);
         }
@@ -154,7 +154,7 @@ async function verify(directory) {
               `${host}/${system} page ${page}: ${before} -> ${after}, card ${card}`);
           }
         }
-        const wrapper = contents.mainFrame.framesInSubtree.find(f => f.url.startsWith('cindy-mcp-app://after-gap/sandbox'));
+        const wrapper = contents.mainFrame.framesInSubtree.find(f => f.url.startsWith('aibert-mcp-app://after-gap/sandbox'));
         assert.equal(await wrapper.executeJavaScript('getComputedStyle(document.documentElement).colorScheme'), host);
         // Chromium versions can resolve "light dark" differently in an embedded document.
         // Recreate the reviewer's failing condition by selecting the system scheme explicitly.
@@ -170,7 +170,7 @@ async function verify(directory) {
           document.documentElement.style.colorScheme='${opposite}';
           paintBackdrops();
           document.getElementById('after-gap').contentWindow.postMessage(
-            {type:'cindy:sandbox-color-scheme',scheme:'${opposite}'}, 'cindy-mcp-app://after-gap');
+            {type:'cindy:sandbox-color-scheme',scheme:'${opposite}'}, 'aibert-mcp-app://after-gap');
           ${settle}`);
         assert.equal(await wrapper.executeJavaScript('document.documentElement.style.colorScheme'), opposite);
         const switched = await captureChange(gapY, (gap, nextCard) => !equalRgb(nextCard, card) && equalRgb(gap, nextCard),

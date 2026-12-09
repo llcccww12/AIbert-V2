@@ -21,16 +21,16 @@
   (兼容旧包,当前不生效;`position:"tab"` 由插件页自绘头,声明本字段拒装);
   面板宽度随页签组,请把界面做成自适应宽度;
 - 与电子脑同源,用 `BroadcastChannel('<自定名>')` 通信(电子脑发,面板收);
-- 取自己的媒体:`cindy-ghost://<id>/media/<指纹><后缀>`(主机查账验归属,别人的图 404);
-- 重启回放:`fetch('cindy-ghost://<id>/gallery')` 返回本插件作品清单 `[{src, caption}]`;
-- 唤醒电子脑:`fetch('cindy-ghost://<id>/wake')`(幂等,已在跑立即返回,回
+- 取自己的媒体:`aibert-ghost://<id>/media/<指纹><后缀>`(主机查账验归属,别人的图 404);
+- 重启回放:`fetch('aibert-ghost://<id>/gallery')` 返回本插件作品清单 `[{src, caption}]`;
+- 唤醒电子脑:`fetch('aibert-ghost://<id>/wake')`(幂等,已在跑立即返回,回
   `{state}`)。电子脑是按需拉起的,面板刚打开时它多半没在跑、广播没人听;
-  面板交互要经电子脑干活(BroadcastChannel 递活再转 cindy-request)时,先
+  面板交互要经电子脑干活(BroadcastChannel 递活再转 aibert-request)时,先
   fetch 一次 /wake 叫醒,再广播请求,并按 reqId 每几百毫秒重发直到收到电子脑
   回执(电子脑侧记得按 reqId 去重)。只能叫醒自己;沉睡/熔断态叫不醒;
 - 点开看大图/播放:把 `<img>` 或视频缩略(`<video muted>` 记得配
   `style="pointer-events:none"` 让点击落在链接上)包进
-  `<a href="cindy-ghost://<id>/preview/<指纹><后缀>">`(即把 /media/ 换成
+  `<a href="aibert-ghost://<id>/preview/<指纹><后缀>">`(即把 /media/ 换成
   /preview/),用户点击时主机按媒体类型弹统一 lightbox:图片(缩放/标注/另存)
   或视频播放器。主机查账验归属;需用户真点击(面板持焦点)才弹,脚本自动跳转
   会被静默忽略,不要用它做任何"主动弹窗"。按此写法的媒体 cell 主机还免费送

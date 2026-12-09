@@ -1,13 +1,13 @@
 /// <reference path="../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/ext-apps.d.ts" />
 import { McpUiResourceTeardownResultSchema } from '@modelcontextprotocol/ext-apps';
 
-const key = 'cindy/view-state';
+const key = 'aibert/view-state';
 const controllers = new WeakMap();
 const failure = code => Object.assign(new Error(code), { code });
 const channel = app => {
   const caps = app?.getHostCapabilities();
   return caps?.viewState ? { key: 'viewState', method: 'ui/set-view-state' }
-    : caps?.experimental?.[key] ? { key, method: 'cindy/view-state/set' } : undefined;
+    : caps?.experimental?.[key] ? { key, method: 'aibert/view-state/set' } : undefined;
 };
 
 // Reject values JSON.stringify would silently change; never invoke state accessors.
@@ -26,7 +26,7 @@ function snapshot(value) {
     const descriptors = Object.getOwnPropertyDescriptors(item);
     if (Reflect.ownKeys(item).some(k => typeof k !== 'string') ||
         Object.values(descriptors).some(d => !('value' in d))) invalid();
-    if (item.type === 'resource_link' && typeof item.uri === 'string' && /^(cindy-media:|aibert-media:|library:|handoff:)/i.test(item.uri)) invalid();
+    if (item.type === 'resource_link' && typeof item.uri === 'string' && /^(aibert-media:|aibert-media:|library:|handoff:)/i.test(item.uri)) invalid();
     if (array && (Object.keys(item).length !== item.length || Object.keys(item).some((k, i) => k !== String(i)))) invalid();
     seen.add(item);
     for (const [k, d] of Object.entries(descriptors)) {

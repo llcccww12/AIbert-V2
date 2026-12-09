@@ -1865,7 +1865,7 @@ export class LibraryVault {
   }
 
   /**
-   * 面板投影路由(cindy-ghost://<id>/library/<relPath>)的宿主侧解析:
+   * 面板投影路由(aibert-ghost://<id>/library/<relPath>)的宿主侧解析:
    * 相对路径 → 已存在普通文件的绝对路径。路径纪律与 read 同源;任何校验
    * 不过(越界/symlink/不存在/是目录)返回 null,调用方统一折叠 404。
    */

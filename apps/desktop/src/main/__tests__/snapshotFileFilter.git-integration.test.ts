@@ -335,12 +335,12 @@ describe('buildSnapshotFilePlan', () => {
     await git(repoPath, ['init', '--separate-git-dir', gitDir]);
     const exclude = path.join(gitDir, 'info', 'exclude');
     await fs.writeFile(exclude, '# local rule\ncache/\n');
-    await writeRepoFile(repoPath, '.cindy-worktrees/tracked.txt', 'before');
-    await git(repoPath, ['add', '.cindy-worktrees/tracked.txt']);
-    await writeRepoFile(repoPath, '.cindy-worktrees/tracked.txt', 'after');
-    await writeRepoFile(repoPath, '.cindy-worktrees/managed/noise.txt', 'noise');
+    await writeRepoFile(repoPath, '.aibert-worktrees/tracked.txt', 'before');
+    await git(repoPath, ['add', '.aibert-worktrees/tracked.txt']);
+    await writeRepoFile(repoPath, '.aibert-worktrees/tracked.txt', 'after');
+    await writeRepoFile(repoPath, '.aibert-worktrees/managed/noise.txt', 'noise');
     await writeRepoFile(repoPath, '.xdt-worktrees/legacy/noise.txt', 'noise');
-    await writeRepoFile(repoPath, 'src/.cindy-worktrees/user.txt', 'keep');
+    await writeRepoFile(repoPath, 'src/.aibert-worktrees/user.txt', 'keep');
     await writeRepoFile(repoPath, 'ordinary/user.txt', 'keep');
     await writeRepoFile(repoPath, 'cache/cache.txt', 'noise');
 
@@ -348,13 +348,13 @@ describe('buildSnapshotFilePlan', () => {
     await ensureManagedWorktreeExcluded(repoPath, path.join(repoPath, 'ordinary', 'example'));
     expect(await fs.readFile(exclude, 'utf8')).toBe('# local rule\ncache/\n');
     await Promise.all([
-      ensureManagedWorktreeExcluded(repoPath, path.join(repoPath, '.cindy-worktrees', 'managed')),
+      ensureManagedWorktreeExcluded(repoPath, path.join(repoPath, '.aibert-worktrees', 'managed')),
       ensureManagedWorktreeExcluded(repoPath, path.join(repoPath, '.xdt-worktrees', 'legacy')),
     ]);
     const plan = await buildSnapshotFilePlan(repoPath);
     expect(plan.skippedFiles).toEqual([]);
     expect(plan.includedFiles.map((file) => file.path).sort()).toEqual([
-      '.cindy-worktrees/tracked.txt', 'ordinary/user.txt', 'src/.cindy-worktrees/user.txt',
+      '.aibert-worktrees/tracked.txt', 'ordinary/user.txt', 'src/.aibert-worktrees/user.txt',
     ]);
     expect(await fs.readFile(exclude, 'utf8')).toContain('# local rule\ncache/\n');
     await expect(fs.access(path.join(repoPath, '.gitignore'))).rejects.toMatchObject({ code: 'ENOENT' });

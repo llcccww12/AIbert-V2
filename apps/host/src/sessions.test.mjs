@@ -150,7 +150,7 @@ test('Host input queue enforces worktree-provisioning lock, blocks direct send, 
   assert.deepEqual(sent, []);
 
   // Host updates workingDir on completion and lifts the provisioning lock cleanly.
-  workingDir = '/repo/.cindy-worktrees/fresh-wt';
+  workingDir = '/repo/.aibert-worktrees/fresh-wt';
   queue.updateQueuedWorkingDir('prov-task', workingDir);
   const afterRewrite = queue.projection('prov-task');
   assert.equal(afterRewrite.pendingQueue[0].workingDir, workingDir);
@@ -376,7 +376,7 @@ for (const discard of [false, true]) {
     const hash = 'a'.repeat(64);
     sqlite.exec("INSERT INTO sessions(id,status,created_at,updated_at,list_preview,list_message_count) VALUES ('task','active',0,1,'stale',2)");
     const insert = sqlite.prepare("INSERT INTO messages(id,session_id,client_id,role,content,created_at) VALUES (?, 'task', ?, 'user', ?, 100)");
-    insert.run('row-a', 'user-a', `cindy-media://blobs/${hash}.png`);
+    insert.run('row-a', 'user-a', `aibert-media://blobs/${hash}.png`);
     insert.run('row-b', 'user-b', 'unrelated');
     const ref = sqlite.prepare('INSERT INTO media_refs(id,hash,ref_kind,ref_id) VALUES (?,?,?,?)');
     ref.run('ref-row', hash, 'message', 'row-a');
@@ -659,7 +659,7 @@ test('a Host reply correction releases the images it no longer shows, as the des
   const attached = () => db.sqlite.prepare("SELECT hash FROM media_refs WHERE ref_kind='session-attachment' AND ref_id='task' ORDER BY hash").all()
     .map(row => row.hash);
 
-  emit('text', { text: `![a](cindy-media://blobs/${kept}.png) ![b](cindy-media://blobs/${dropped}.png)`, agentMessageId: 'reply-1' });
+  emit('text', { text: `![a](aibert-media://blobs/${kept}.png) ![b](aibert-media://blobs/${dropped}.png)`, agentMessageId: 'reply-1' });
   emit('tool_use', { toolUseId: 'read-1', toolName: 'Read', input: { path: 'file.txt' } });
   emit('tool_result', { toolUseIds: ['read-1'], summary: 'done' });
   await history.drain();
@@ -667,7 +667,7 @@ test('a Host reply correction releases the images it no longer shows, as the des
   for (const hash of [kept, dropped]) if (!attached().includes(hash)) ref.run(`ref-${hash[0]}`, hash);
   assert.deepEqual(attached(), [kept, dropped]);
 
-  emit('text', { text: `![a](cindy-media://blobs/${kept}.png) only`, isFinal: true, isFullText: true, agentMessageId: 'reply-1' });
+  emit('text', { text: `![a](aibert-media://blobs/${kept}.png) only`, isFinal: true, isFullText: true, agentMessageId: 'reply-1' });
   await history.drain();
   assert.equal(history.hasFailedWrites(), false);
   assert.deepEqual(attached(), [kept]);

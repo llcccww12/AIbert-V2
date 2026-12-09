@@ -33,7 +33,7 @@ import { resolve } from 'node:path';
 
 import type { Session } from '@/lib/ccAgent.types';
 import { aibertMakeState } from '@/lib/aibertMakeState';
-import type { CindyMakeGlobalState, MakeDoctorReport } from '../../../../../shared/aibertMakeDoctor';
+import type { AIbertMakeGlobalState, MakeDoctorReport } from '../../../../../shared/aibertMakeDoctor';
 import { addSessionAttention, clearSessionAttention } from '@/lib/sessionAttentionStore';
 import { SessionAttentionUrgencyProvider } from '../../contexts/SessionAttentionUrgencyContext';
 import { SPLIT_GROUP_SESSION_MIME } from '../../splitGroupDnd';
@@ -195,20 +195,20 @@ afterEach(() => {
 
 describe('SessionItem — Cindy Make preparation', () => {
   it('keeps a personal build running outside an Agent turn without waking unrelated rows', () => {
-    let state: CindyMakeGlobalState = {};
+    let state: AIbertMakeGlobalState = {};
     const listeners = new Set<() => void>();
     vi.spyOn(aibertMakeState, 'getSnapshot').mockImplementation(() => state);
     vi.spyOn(aibertMakeState, 'subscribe').mockImplementation((listener) => {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     });
-    const makeA = { ...sessionA, source: 'cindy-make' as const };
-    const makeB = { ...sessionB, source: 'cindy-make' as const };
-    const remote = { ...makeSession('remote-build'), source: 'cindy-make' as const, deviceLinkDeviceId: 'other-device' };
+    const makeA = { ...sessionA, source: 'aibert-make' as const };
+    const makeB = { ...sessionB, source: 'aibert-make' as const };
+    const remote = { ...makeSession('remote-build'), source: 'aibert-make' as const, deviceLinkDeviceId: 'other-device' };
     render(rowsElement([makeA, makeB, remote], new Set()));
     const baselineB = renderCounts.get(makeB.id);
     const baselineRemote = renderCounts.get(remote.id);
-    const publish = (next: CindyMakeGlobalState) => act(() => {
+    const publish = (next: AIbertMakeGlobalState) => act(() => {
       state = next;
       listeners.forEach((listener) => listener());
     });
@@ -226,7 +226,7 @@ describe('SessionItem — Cindy Make preparation', () => {
     expect(screen.getByTestId(makeA.id).getAttribute('data-running')).toBe('false');
   });
   it('shows preparation as activity and redraws only when this task changes phase', () => {
-    let state: CindyMakeGlobalState = {};
+    let state: AIbertMakeGlobalState = {};
     const listeners = new Set<() => void>();
     vi.spyOn(aibertMakeState, 'getSnapshot').mockImplementation(() => state);
     const subscribe = vi.spyOn(aibertMakeState, 'subscribe').mockImplementation((listener) => {
@@ -235,12 +235,12 @@ describe('SessionItem — Cindy Make preparation', () => {
         listeners.delete(listener);
       };
     });
-    const makeA = { ...sessionA, source: 'cindy-make' as const };
-    const makeB = { ...sessionB, source: 'cindy-make' as const };
+    const makeA = { ...sessionA, source: 'aibert-make' as const };
+    const makeB = { ...sessionB, source: 'aibert-make' as const };
     const ordinary = makeSession('ordinary');
     const remote = {
       ...makeSession('remote'),
-      source: 'cindy-make' as const,
+      source: 'aibert-make' as const,
       deviceLinkDeviceId: 'device',
     };
     render(rowsElement([makeA, makeB, ordinary, remote], new Set()));

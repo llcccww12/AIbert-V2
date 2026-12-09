@@ -76,7 +76,7 @@ describe('sentAttachmentThumbStore', () => {
   // Unit: cache ownership must survive restart without exposing another account's pixels.
   // Previously the global exact-ref and content-hash indices both ignored the owner.
   it('isolates exact and content-address reads by account, realm and logout', async () => {
-    const finalRef = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const finalRef = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const ref = buildAttachmentOssRef({ ossKey: 'uploads/alice', sha256: 'a'.repeat(64), size: 1000, mimeType: 'image/png' });
     const { deps } = makeFsDeps();
     await registerSentAttachmentThumb(ref, 'file:///alice.png', deps);
@@ -132,14 +132,14 @@ describe('sentAttachmentThumbStore', () => {
     expect(copies).toHaveLength(1);
     expect(copies[0].to.endsWith('.png')).toBe(true);
     __testing.reset();
-    await expect(resolveSentAttachmentThumb(`cindy-media://blobs/${sha256}.png`, deps)).resolves.toEqual({
+    await expect(resolveSentAttachmentThumb(`aibert-media://blobs/${sha256}.png`, deps)).resolves.toEqual({
       uri: copies[0].to, size: 1000, mimeType: 'image/png',
     });
-    expect(getSentAttachmentThumbUri(`cindy-media://blobs/${sha256}.png`)).toBe(copies[0].to);
+    expect(getSentAttachmentThumbUri(`aibert-media://blobs/${sha256}.png`)).toBe(copies[0].to);
     // Unit, mobile-development: an alias must find the restored offline
     // attachment by its fingerprint, including when the Host is unreachable.
     expect(getSentAttachmentThumbUri(`aibert-media://blobs/${sha256}.png`)).toBe(copies[0].to);
-    expect(getSentAttachmentThumbUri(`cindy-media://blobs/${'b'.repeat(64)}.png`)).toBeNull();
+    expect(getSentAttachmentThumbUri(`aibert-media://blobs/${'b'.repeat(64)}.png`)).toBeNull();
     expect(applySentAttachmentThumbOverlay({ kind: 'image', uri: ref, previewable: false }).uri).toBe(copies[0].to);
     const fetchRemoteMedia = vi.fn(async () => { throw new Error('NOT_CONNECTED'); });
     await expect(resolveMobileRemoteMedia({ kind: 'image', url: `aibert-media://blobs/${sha256}.png` }, {
@@ -186,9 +186,9 @@ describe('sentAttachmentThumbStore', () => {
   });
 
   it('桌面本地媒体引用(粘贴先进媒体总仓)同样留底,不必等远端取件', async () => {
-    // 粘贴图片的字节会先进媒体总仓,附件 url 是 cindy-media://blobs/<指纹>,手机本地没有
+    // 粘贴图片的字节会先进媒体总仓,附件 url 是 aibert-media://blobs/<指纹>,手机本地没有
     // 对应文件。原先只认 xdt-oss-attach://,这类图一律不留底 → 发出后气泡只能画空占位格。
-    const mediaRef = 'cindy-media://blobs/8ae715a364e0f5ab.png';
+    const mediaRef = 'aibert-media://blobs/8ae715a364e0f5ab.png';
     const { deps, copies } = makeFsDeps();
     await registerSentAttachmentThumb(mediaRef, 'file:///cache/pasted.png', deps);
     expect(copies).toHaveLength(1);

@@ -185,7 +185,7 @@ describe('runtime-configs', () => {
         expect(config.systemPrompt).toContain('aibert_helper');
         expect(config.answerDeliveryPrompt).toContain('AIbert');
         expect(config.answerDeliveryPrompt).not.toMatch(/\bCindy\b/);
-        expect(config.answerDeliveryPrompt).toContain('cindy-ui');
+        expect(config.answerDeliveryPrompt).toContain('aibert-ui');
       }
       expect(claude.systemPrompt).toContain('`aibert-plugin-*`');
       expect(pi.systemPrompt).toContain('server="aibert"');

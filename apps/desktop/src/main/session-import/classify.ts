@@ -77,7 +77,7 @@ function isInside(child: string, parent: string, platform: NodeJS.Platform): boo
 }
 
 /** 工作目录在 AIbert 数据目录（正式版、测试版、隔离档案）下。 */
-export function isCindyAppDataPath(cwd: string, env: ClassifyEnv): boolean {
+export function isAIbertAppDataPath(cwd: string, env: ClassifyEnv): boolean {
   if (env.dialogueRoots.some((root) => isInside(cwd, root, env.platform))) return true;
   if (!env.appDataDir) return false;
   if (!isInside(cwd, env.appDataDir, env.platform)) return false;
@@ -95,7 +95,7 @@ export function isTempPath(cwd: string, env: ClassifyEnv): boolean {
 
 export function hiddenCategoryFor(cwd: string | null, env: ClassifyEnv): HiddenCategory | null {
   if (!cwd) return null;
-  if (isCindyAppDataPath(cwd, env)) return 'cindy';
+  if (isAIbertAppDataPath(cwd, env)) return 'cindy';
   if (isTempPath(cwd, env)) return 'temp';
   return null;
 }

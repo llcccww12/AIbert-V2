@@ -10,7 +10,7 @@ import { replyImages } from '../replyGalleryImages';
 
 describe('extractRenderedMarkdownImageTargets', () => {
   it('collects rendered images and ignores Markdown literals that render as code or raw HTML', () => {
-    const url = 'cindy-media://blobs/abc.png';
+    const url = 'aibert-media://blobs/abc.png';
     expect(
       extractRenderedMarkdownImageTargets([
         `![result](<${url}>)`,
@@ -78,23 +78,23 @@ describe('extractRenderedMarkdownImageTargets', () => {
   it('reuses completed-message results and invalidates them when content changes', () => {
     const cache: MarkdownImageTargetCache = new Map();
     const first = extractCachedRenderedMarkdownImageTargets(
-      '![one](cindy-media://one.png)',
+      '![one](aibert-media://one.png)',
       cache,
       'assistant-1',
     );
     const same = extractCachedRenderedMarkdownImageTargets(
-      '![one](cindy-media://one.png)',
+      '![one](aibert-media://one.png)',
       cache,
       'assistant-1',
     );
     expect(same).toBe(first);
 
     const changed = extractCachedRenderedMarkdownImageTargets(
-      '![two](cindy-media://two.png)',
+      '![two](aibert-media://two.png)',
       cache,
       'assistant-1',
     );
-    expect(changed).toEqual(['cindy-media://two.png']);
+    expect(changed).toEqual(['aibert-media://two.png']);
     expect(changed).not.toBe(first);
 
     const empty = extractCachedRenderedMarkdownImageTargets('plain text', cache, 'assistant-2');
@@ -107,7 +107,7 @@ describe('extractRenderedMarkdownImageTargets', () => {
   it('does not count managed video Markdown targets as images', () => {
     expect(
       extractRenderedMarkdownImageTargets(
-        '![video](cindy-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4)',
+        '![video](aibert-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4)',
       ),
     ).toEqual([]);
   });

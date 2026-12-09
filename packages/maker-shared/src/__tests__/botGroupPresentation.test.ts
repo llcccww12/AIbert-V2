@@ -397,7 +397,7 @@ describe('queue lanes', () => {
 
 // #6550: display-only projection. Existing presentation tests had no component bodies.
 describe('group body component display', () => {
-  const rich = (...nodes: Array<Record<string, unknown>>) => '```cindy-ui\n' + nodes.map((node, i) => JSON.stringify({ version: 1, seq: i + 1, op: 'create', id: `n${i}`, ...node })).join('\n') + '\n```';
+  const rich = (...nodes: Array<Record<string, unknown>>) => '```aibert-ui\n' + nodes.map((node, i) => JSON.stringify({ version: 1, seq: i + 1, op: 'create', id: `n${i}`, ...node })).join('\n') + '\n```';
   it('preserves a code caption as literal text after the code', () => {
     const content = rich({ kind: 'code', props: { text: 'const x = 1;', language: 'js', caption: '<name> *literal*' } });
     expect(botGroupBodyParts(content, 'bot')).toEqual([
@@ -430,18 +430,18 @@ describe('group body component display', () => {
       { kind: 'markdown', content: 'After' },
     ]);
   });
-  it.each(['', 'Normal **text**', '```json\n{"op":"create"}\n```', '````md\n```cindy-ui\nexample\n```\n````'])('preserves ordinary or example body %s', content => {
+  it.each(['', 'Normal **text**', '```json\n{"op":"create"}\n```', '````md\n```aibert-ui\nexample\n```\n````'])('preserves ordinary or example body %s', content => {
     expect(botGroupBodyParts(content, 'bot')).toEqual(content ? [{ kind: 'markdown', content }] : []);
   });
   it.each(['user', 'system'] as const)('does not convert %s authors', authorKind => {
     const content = rich({ kind: 'text', props: { text: 'Example' } });
     expect(botGroupBodyParts(content, authorKind)).toEqual([{ kind: 'markdown', content }]);
   });
-  it.each([rich({ kind: 'text', props: { text: '' } }), rich({ kind: 'range' }), '```cindy-ui\ninvalid\n```'])('retains unreadable source %s', content => {
+  it.each([rich({ kind: 'text', props: { text: '' } }), rich({ kind: 'range' }), '```aibert-ui\ninvalid\n```'])('retains unreadable source %s', content => {
     expect(botGroupBodyParts(content, 'bot')).toEqual([{ kind: 'markdown', content }]);
   });
   it.each(['image', 'video', 'audio', 'svg'])('keeps %s descriptions but never an internal source or an attachment promise', kind => {
-    for (const src of ['cindy-media://blobs/example.png', 'file:///private/image.png', 'xdt-file:///image.png', '/private/image.png', 'javascript:alert(1)', 'data:image/png;base64,AA==']) {
+    for (const src of ['aibert-media://blobs/example.png', 'file:///private/image.png', 'xdt-file:///image.png', '/private/image.png', 'javascript:alert(1)', 'data:image/png;base64,AA==']) {
       expect(botGroupBodyParts(rich({ kind, props: { label: 'Title', alt: 'Description', caption: 'Caption', src } }), 'bot'))
         .toEqual([{ kind: 'text', content: 'Title\nDescription\nCaption' }]);
     }
@@ -465,12 +465,12 @@ describe('group body component display', () => {
     ]);
   });
   it('keeps an undescribed image visible as a placeholder without exposing protocol source', () => {
-    expect(botGroupBodyParts(rich({ kind: 'image', props: { src: 'cindy-media://blobs/example.png' } }), 'bot'))
+    expect(botGroupBodyParts(rich({ kind: 'image', props: { src: 'aibert-media://blobs/example.png' } }), 'bot'))
       .toEqual([{ kind: 'text', content: '🖼' }]);
   });
   it('uses final tree content and exposes media descriptions without requesting local media', () => {
     const content = rich({ kind: 'stack', props: { label: 'Summary' } }, { parent: 'n0', kind: 'text', props: { text: 'Old' } },
-      { op: 'patch', id: 'n1', props: { text: 'Updated' } }, { kind: 'image', props: { alt: 'Diagram', src: 'cindy-media://blobs/example.png' } });
+      { op: 'patch', id: 'n1', props: { text: 'Updated' } }, { kind: 'image', props: { alt: 'Diagram', src: 'aibert-media://blobs/example.png' } });
     expect(botGroupBodyParts(content, 'bot')).toEqual([
       { kind: 'text', content: 'Summary' }, { kind: 'text', content: 'Updated' },
       { kind: 'text', content: 'Diagram' },

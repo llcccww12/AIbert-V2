@@ -22,7 +22,7 @@ vi.mock('@aibert/maker-core', async () => {
   return { standardSpeedRequest };
 });
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: true }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: true }),
 }));
 vi.mock('../runtime-configs', () => ({ claudeUpstreamEndpoint: () => 'https://gateway.invalid' }));
 vi.mock('../silent-encrypted-retry-store', () => ({

@@ -222,7 +222,7 @@ func quoteBlock(ctx context.Context, q *sqlc.Queries, groupID string, b contentB
 	if original.Author.Kind == "bot" {
 		kind = "bot"
 	}
-	return contentBlock{Type: "card", Namespace: "cindy.quote", SchemaRevision: 1, Fallback: "> " + string(name) + ": " + string(excerpt),
+	return contentBlock{Type: "card", Namespace: "aibert.quote", SchemaRevision: 1, Fallback: "> " + string(name) + ": " + string(excerpt),
 		Data: map[string]any{"messageId": original.ID, "authorName": string(name), "authorKind": kind, "excerpt": string(excerpt),
 			"attachmentCount": attachmentCount, "attachmentName": attachmentName, "seq": original.Sequence}}, nil
 }
@@ -249,7 +249,7 @@ func (s *service) sendMessage(r *http.Request, user identity.User) (any, error) 
 		switch {
 		case b.Type == "text":
 			n += utf8.RuneCountInString(b.Text)
-		case b.Type == "card" && b.Namespace == "cindy.quote":
+		case b.Type == "card" && b.Namespace == "aibert.quote":
 		case b.Type == "media" && s.storage != nil && uuidPattern.MatchString(b.MediaID):
 			attachments = append(attachments, strings.ToLower(b.MediaID))
 		default:

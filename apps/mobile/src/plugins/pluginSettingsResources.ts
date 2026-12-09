@@ -80,7 +80,7 @@ export async function preparePluginSettingsResources(
             if (/^(text\/|application\/(javascript|json))/.test(mediaType)) {
               let text = new TextDecoder("utf-8", { fatal: true })
                 .decode(bytes)
-                .split("cindy-ghost://" + document.manifestId + "/")
+                .split("aibert-ghost://" + document.manifestId + "/")
                 .join("/");
               if (mediaType === "text/html")
                 text = prepareSettingsHtml(text, bridge.path);

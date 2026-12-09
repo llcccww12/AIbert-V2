@@ -1,5 +1,5 @@
 /** Cindy Chrome extension action-light-small.svg; shared geometry for Desktop/Mobile.
- * Source: cindy-official-plugins/my-browser/assets/icon-source (2026-10-29).
+ * Source: aibert-official-plugins/my-browser/assets/icon-source (2026-10-29).
  * Foreground follows the theme; the earring retains the source artwork's brand red.
  */
 export const CINDY_MARK_TRANSFORM =

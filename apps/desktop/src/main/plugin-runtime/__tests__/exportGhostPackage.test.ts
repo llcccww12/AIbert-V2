@@ -17,7 +17,7 @@ const { privateKey: publisherKey } = crypto.generateKeyPairSync('ed25519');
 // Windows 未开启开发者模式且进程无特权时创建 symlink 会 EPERM。精确探测本用例
 // 需要的目录/文件两种链接能力,不可用时只跳过 symlink 专属覆盖。
 const canSymlink = (() => {
-  const probeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-ghost-export-symlink-probe-'));
+  const probeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-ghost-export-symlink-probe-'));
   try {
     const targetDir = path.join(probeDir, 'target-dir');
     const targetFile = path.join(targetDir, 'target.txt');
@@ -40,7 +40,7 @@ let ghostDir: string;
 const FILE_WRITE_BATCH_SIZE = 16;
 
 beforeEach(async () => {
-  workDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-ghost-export-test-'));
+  workDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-ghost-export-test-'));
   ghostDir = path.join(workDir, 'hello');
   await fs.promises.mkdir(path.join(ghostDir, 'locales'), { recursive: true });
   await fs.promises.writeFile(path.join(ghostDir, 'ghost.json'), JSON.stringify({

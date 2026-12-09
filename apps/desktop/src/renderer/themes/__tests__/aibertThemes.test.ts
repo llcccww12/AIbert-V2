@@ -183,19 +183,19 @@ function inkLadderViolations(colors: Record<string, string>, mode: 'light' | 'da
 const BRAND_RED_HEX = '#DF0C27';
 type CindyTheme = { colors: Record<string, string> };
 const THEMES: ReadonlyArray<readonly [string, CindyTheme]> = [
-  ['cindy-light', { colors: cindyLight.colors as unknown as Record<string, string> }],
-  ['cindy-dark', { colors: cindyDark.colors as unknown as Record<string, string> }],
+  ['aibert-light', { colors: cindyLight.colors as unknown as Record<string, string> }],
+  ['aibert-dark', { colors: cindyDark.colors as unknown as Record<string, string> }],
 ];
 
 // 决策表生成后已有的字面 override 债务；这里只冻结 ID 边界，不把其值另立为权威。
 // 新 ID 不得扩充这份 baseline，而应进入决策表或引用已治理 token。
 const PREEXISTING_UNFROZEN_LITERAL_IDS: Record<string, ReadonlySet<string>> = {
-  'cindy-light': new Set([
+  'aibert-light': new Set([
     'ask-option-list-bg',
     'model-item-hover',
     'update-btn-bg',
   ]),
-  'cindy-dark': new Set([
+  'aibert-dark': new Set([
     'ask-header-chip-bg',
     'ask-option-hover',
     'ask-option-list-bg',
@@ -283,7 +283,7 @@ describe('CINDY · ③ 值格式按消费契约', () => {
     for (const [name, theme] of THEMES) {
       for (const [id, expected] of Object.entries(CINDY_EXPECTED_VALUES)) {
         const actual = theme.colors[id];
-        const exp = name === 'cindy-light' ? expected.light : expected.dark;
+        const exp = name === 'aibert-light' ? expected.light : expected.dark;
         expect(actual, `${name}.${id} 期望 ${exp}`).toBe(exp);
       }
     }
@@ -313,7 +313,7 @@ describe('CINDY · ⑤ E1D 红色体系重构(中性 exact map + 红例外白名
     for (const [name, theme] of THEMES) {
       for (const [id, expected] of Object.entries(NEUTRAL_PRIMARY_EXPECTED_BY_ID)) {
         const actual = theme.colors[id];
-        const exp = name === 'cindy-light' ? expected.light : expected.dark;
+        const exp = name === 'aibert-light' ? expected.light : expected.dark;
         expect(rgbEqual(toRgb(actual), toRgb(exp), 1), `${name}.${id} 应中性,实际 ${actual}`).toBe(true);
       }
     }
@@ -351,7 +351,7 @@ describe('CINDY · ⑤ E1D 红色体系重构(中性 exact map + 红例外白名
 
   it('NEUTRAL_PRIMARY_FOREGROUND_BY_ID 前景必须中性字(light #FCFCFC/dark #151515,非全局白)', () => {
     for (const [name, theme] of THEMES) {
-      const expFg = name === 'cindy-light' ? '#FCFCFC' : '#151515' /* 2026-08 色阶改版: 反相深字随暗色平移 */;
+      const expFg = name === 'aibert-light' ? '#FCFCFC' : '#151515' /* 2026-08 色阶改版: 反相深字随暗色平移 */;
       for (const id of NEUTRAL_PRIMARY_FOREGROUND_BY_ID) {
         expect(rgbEqual(toRgb(theme.colors[id]), toRgb(expFg), 1), `${name}.${id} 前景应中性字`).toBe(true);
       }
@@ -395,8 +395,8 @@ describe('CINDY · ⑤ E1D 红色体系重构(中性 exact map + 红例外白名
       expect(rgbEqual(toRgb(dv), toRgb(hex), 1), `${id} dark = 定稿 ${hex}`).toBe(true);
     }
     // ring:CINDY override HSL(固定蓝),定稿 #417CDD;resolveDefault 为 text-primary-hsl 故查 CINDY 值
-    expect(rgbEqual(toRgb(cindyLight.colors['ring'] ?? ''), toRgb('#417CDD'), 1), 'cindy-light ring = #417CDD').toBe(true);
-    expect(rgbEqual(toRgb(cindyDark.colors['ring'] ?? ''), toRgb('#417CDD'), 1), 'cindy-dark ring = #417CDD').toBe(true);
+    expect(rgbEqual(toRgb(cindyLight.colors['ring'] ?? ''), toRgb('#417CDD'), 1), 'aibert-light ring = #417CDD').toBe(true);
+    expect(rgbEqual(toRgb(cindyDark.colors['ring'] ?? ''), toRgb('#417CDD'), 1), 'aibert-dark ring = #417CDD').toBe(true);
   });
 });
 
@@ -407,8 +407,8 @@ describe('CINDY · ⑥ family(cindy 默认且置顶 / Classic 文案 / 9 主题�
     const fam = families.find((f) => f.id === 'cindy');
     expect(fam, 'cindy family 未注册').toBeTruthy();
     expect(fam?.name).toBe('AIbert');
-    expect(fam?.light?.id).toBe('cindy-light');
-    expect(fam?.dark?.id).toBe('cindy-dark');
+    expect(fam?.light?.id).toBe('aibert-light');
+    expect(fam?.dark?.id).toBe('aibert-dark');
     expect(families[0]?.id).toBe('cindy');
   });
 
@@ -422,8 +422,8 @@ describe('CINDY · ⑥ family(cindy 默认且置顶 / Classic 文案 / 9 主题�
     expect(ids).toEqual(
       [
         'atom-one-light',
-        'cindy-dark',
-        'cindy-light',
+        'aibert-dark',
+        'aibert-light',
         'default-dark',
         'default-light',
         'eclipse',
@@ -509,7 +509,7 @@ describe('CINDY · ⑦ WCAG 复算 + 文字墨水阶梯反向冻结', () => {
   // The existing text contrast assertion cannot detect orange disappearing into a selected fill.
   it('CINDY 运行图标×选中行底色对比度 ≥3:1', () => {
     for (const [name, theme] of THEMES) {
-      const mode = name === 'cindy-dark' ? 'dark' : 'light';
+      const mode = name === 'aibert-dark' ? 'dark' : 'light';
       const running = resolveIn(theme.colors, 'status-bar-accent', mode);
       expect(contrast(running, theme.colors['sidebar-item-active']), `${mode} 运行橙×选中底`).toBeGreaterThanOrEqual(3);
     }

@@ -87,7 +87,7 @@ function printList(label: string, manager: GhostManager): void {
 
 async function main(): Promise<void> {
   const workDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-legacy-migration-demo-'));
-  const installRoot = path.join(workDir, 'cindy-brain');
+  const installRoot = path.join(workDir, 'aibert-brain');
   const stateRoot = path.join(workDir, 'ghost-install-state');
   await fs.promises.mkdir(installRoot, { recursive: true });
 

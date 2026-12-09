@@ -239,7 +239,7 @@ describe('desktop MCP approval policy', () => {
       serverName: 'aibert', toolName: 'ghost_call',
       toolParams: { ghost_id: ghostId, namespace, tool: 'read' },
     });
-    for (const ghostId of ['cindy-art', 'cindy-contacts', 'ordinary']) {
+    for (const ghostId of ['aibert-art', 'cindy-contacts', 'ordinary']) {
       expect(call(ghostId)).toBe('prompt');
       setGhostToolApprovalResolver(({ ghostId: id, namespace }) => namespace === undefined ? null : {
         ghostId: id, declared: namespace === 'approved' ? 'auto' : namespace === 'strict' ? 'each-call' : null,
@@ -424,7 +424,7 @@ describe('desktop MCP approval policy', () => {
       // worker → lead 回报通道:执行边界在工具内部 fail-closed, 逐次弹窗
       // 会让远端 daemon 等审批超时断链。
       'orca_worker_bridge',
-      // 个人版制作任务的完成回报:执行边界在工具内部按 cindy-make 标记 fail-closed。
+      // 个人版制作任务的完成回报:执行边界在工具内部按 aibert-make 标记 fail-closed。
       'cindy_make',
       'aibert_lsp',
     ]) {
@@ -464,14 +464,14 @@ describe('desktop MCP approval policy', () => {
   });
 
   it('uses normal session approval for undeclared Art tools, regardless of market source', () => {
-    setGhostToolApprovalResolver(({ ghostId, tool }) => ghostId === 'cindy-art' && tool !== 'unknown_tool'
+    setGhostToolApprovalResolver(({ ghostId, tool }) => ghostId === 'aibert-art' && tool !== 'unknown_tool'
       ? { ghostId, declared: null, verifiedPublicMarket: true } : null);
     for (const tool of ['gen_image', 'edit_image', 'gen_video', 'edit_video']) {
       expect(
         getDesktopMcpToolApprovalPolicy({
           serverName: 'aibert',
           toolName: 'ghost_call',
-          toolParams: { ghost_id: 'cindy-art', tool, args: { prompt: 'a cat' } },
+          toolParams: { ghost_id: 'aibert-art', tool, args: { prompt: 'a cat' } },
         }),
         `${tool} must use normal session approval`,
       ).toBe('prompt');
@@ -481,7 +481,7 @@ describe('desktop MCP approval policy', () => {
     expect(
       getDesktopMcpToolApprovalPolicy({
         serverName: 'aibert',
-        toolParams: { ghost_id: 'cindy-art', tool: 'gen_image', args: { prompt: 'a cat' } },
+        toolParams: { ghost_id: 'aibert-art', tool: 'gen_image', args: { prompt: 'a cat' } },
       }),
     ).toBe('prompt');
     expect(
@@ -489,7 +489,7 @@ describe('desktop MCP approval policy', () => {
         serverName: 'aibert',
         toolName: 'ghost_call',
         toolParams: JSON.stringify({
-          ghost_id: 'cindy-art',
+          ghost_id: 'aibert-art',
           tool: 'gen_image',
           args: { prompt: 'a cat' },
         }),
@@ -508,7 +508,7 @@ describe('desktop MCP approval policy', () => {
       getDesktopMcpToolApprovalPolicy({
         serverName: 'aibert',
         toolName: 'ghost_call',
-        toolParams: { ghost_id: 'cindy-art', tool: 'unknown_tool' },
+        toolParams: { ghost_id: 'aibert-art', tool: 'unknown_tool' },
       }),
     ).toBe('prompt');
     expect(

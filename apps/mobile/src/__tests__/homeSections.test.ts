@@ -576,7 +576,7 @@ it('builds inbox sections and recomputes snooze expiry without losing collapsed 
   const done = listItem('done', new Date(now).toISOString());
   done.session.status = 'archived';
   const home = presentation({ pinned: [listItem('pin', '')], chats: [idle, running, waiting, later, done], projects: [
-    { ...projectGroup('make', '', [listItem('make-task', '')]), kind: 'cindy-make' },
+    { ...projectGroup('make', '', [listItem('make-task', '')]), kind: 'aibert-make' },
   ] });
   const signals = { runningSessionIds: new Set(['run', 'wait']), waitingSessionIds: new Set(['wait']), unreadSessionIds: new Set<string>() };
   const sections = buildInboxHomeSections(home, new Set(['inbox-working']), signals, now);

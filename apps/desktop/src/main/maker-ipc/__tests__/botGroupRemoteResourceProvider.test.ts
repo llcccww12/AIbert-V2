@@ -75,7 +75,7 @@ function detail(overrides: Partial<BotGroupDetail> = {}): BotGroupDetail {
     plans: [{
       id: 'p1', status: 'done', organizerBotId: 'mimi', organizerName: '咪咪',
       steps: [{ position: 0, botId: 'abu', botName: '阿布', task: '写代码', status: 'done' }],
-      currentStep: 0, workDir: '/Users/me/site/.cindy-worktrees/brave', branch: 'cindy/brave', createdAt: 1, updatedAt: 2,
+      currentStep: 0, workDir: '/Users/me/site/.aibert-worktrees/brave', branch: 'cindy/brave', createdAt: 1, updatedAt: 2,
     }],
     ...overrides,
   };
@@ -607,7 +607,7 @@ describe('bot group remote resources', () => {
         id: 'm1', sequence: 1, kind: 'message', authorKind: 'user', authorBotId: null, authorName: '', content: '',
         mentions: { all: false, botIds: [] }, noticeCode: null, planId: null, files: [], createdAt: 10,
         attachments: [
-          { id: 'a1', name: 'photo.png', category: 'image', mimeType: 'image/png', size: 3, url: `cindy-media://blobs/${'a'.repeat(64)}.png`, path: null },
+          { id: 'a1', name: 'photo.png', category: 'image', mimeType: 'image/png', size: 3, url: `aibert-media://blobs/${'a'.repeat(64)}.png`, path: null },
           { id: 'a2', name: '需求.pdf', category: 'pdf', mimeType: 'application/pdf', size: 4, url: null, path: '/Users/me/Desktop/需求.pdf' },
         ],
       }],
@@ -617,7 +617,7 @@ describe('bot group remote resources', () => {
     const data = rich.blocks![0]!.data as ReturnType<typeof botGroupRemoteChatData>;
     expect(data.supportsAttachments).toBe(true);
     expect(data.messages[0]!.attachments.map((attachment) => [attachment.name, attachment.url, attachment.path])).toEqual([
-      ['photo.png', `cindy-media://blobs/${'a'.repeat(64)}.png`, null],
+      ['photo.png', `aibert-media://blobs/${'a'.repeat(64)}.png`, null],
       ['需求.pdf', null, null],
     ]);
     expect(JSON.stringify(rich)).not.toContain('/Users/me');

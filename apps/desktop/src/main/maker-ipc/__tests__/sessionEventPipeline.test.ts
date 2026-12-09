@@ -3050,7 +3050,7 @@ describe('usage through the production event pipeline', () => {
         expect(effects.fn('recordSchedulerTurnCost')).toHaveBeenCalledWith(expect.objectContaining({
           turnUsageDetails: expect.objectContaining({
             providerId: subscription ? 'openai' : 'xd',
-            billingSource: subscription ? 'subscription' : 'cindy-ai',
+            billingSource: subscription ? 'subscription' : 'aibert-ai',
           }),
         }));
         expect(effects.fn('triggerClaudeAccountUsageRefresh')).toHaveBeenCalledTimes(subscription ? 0 : 1);
@@ -4475,7 +4475,7 @@ describe('Codex generated images through the production event pipeline', () => {
     event('tool_use', { toolUseId: 'codex-image-1', toolName: 'imagegen', input: {} }),
     event('tool_result_full', {
       toolUseId: 'codex-image-1',
-      fullText: JSON.stringify({ ok: true, xdt_image_url: 'cindy-media://blobs/a.png' }),
+      fullText: JSON.stringify({ ok: true, xdt_image_url: 'aibert-media://blobs/a.png' }),
       isError: false,
     }),
     event('tool_result', { toolUseIds: ['codex-image-1'], summary: 'stored' }),
@@ -4495,7 +4495,7 @@ describe('Codex generated images through the production event pipeline', () => {
       await vi.waitFor(() => expect(im.map((value) => value.type)).toContain('done'));
 
       expect(im.map((value) => value.type)).toEqual(['image', 'tool_use', 'tool_result_full', 'tool_result', 'done']);
-      expect(im[2].data).toMatchObject({ fullText: expect.stringContaining('cindy-media://blobs/a.png') });
+      expect(im[2].data).toMatchObject({ fullText: expect.stringContaining('aibert-media://blobs/a.png') });
       expect(h.deps.deliverCodexGeneratedImage).toHaveBeenCalledExactlyOnceWith('task', expect.objectContaining({ type: 'image' }));
       expect(effects.fn('onToolUseEvent')).not.toHaveBeenCalled();
       expect(effects.fn('onToolResultFullEvent')).not.toHaveBeenCalled();

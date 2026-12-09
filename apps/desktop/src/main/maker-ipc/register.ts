@@ -1075,12 +1075,12 @@ import { onCodexAutoResetRestored, readXaiSubscriptionUsageSnapshotForDeviceLink
 import { requireEnum, requireObject, throwIpcError } from '../utils/ipcValidate.js';
 import { applyPersistedCindyMakeMarker } from './aibertMakeSessionStart.js';
 import { createLocalRouteAdmission } from './localRouteAdmission.js';
-import { assertCindyMakeEnabled, assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession.js';
+import { assertAIbertMakeEnabled, assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
+import { AIBERT_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession.js';
 import { cindyMakeManager } from '../personal-build/manager.js';
 import { assertCindyMakeWorkspace, withCindyMakeProjectUse } from '../personal-build/projectAccess.js';
-import { isCindyMakeWorktreePath, isCindyMakeManagedWorktreePath } from '../personal-build/sourcePaths.js';
-import { assertCindyMakeTaskReady, configureCindyMakeTaskSender, CINDY_MAKE_TASK_DISPATCH } from '../personal-build/taskRuntime.js';
+import { isAIbertMakeWorktreePath, isAIbertMakeManagedWorktreePath } from '../personal-build/sourcePaths.js';
+import { assertCindyMakeTaskReady, configureCindyMakeTaskSender, AIBERT_MAKE_TASK_DISPATCH } from '../personal-build/taskRuntime.js';
 import {
   finishUpstreamMergeTurn,
   interruptUpstreamMergeTurn,
@@ -3648,7 +3648,7 @@ async function prepareUserMessageForAgent(
       });
     }
   }
-  // cindy-media 晋升必须跟 durable user message 同步发生(createMessage 的
+  // aibert-media 晋升必须跟 durable user message 同步发生(createMessage 的
   // commitMessageMediaRefs)。这里仍可能在消息行落库前被 /clear 或 steer 取消；
   // 若提前挂 session-attachment 粗引用，取消路径没有 owner token 可补偿，清空后
   // 会把无主 blob 永久 pin 在 session 上。排队物化的本地副本由自身 ownership
@@ -3731,7 +3731,7 @@ export async function confirmTaskAction(
 
 /**
  * ghost_call 过户 workdir 外文件的确认桥(kind='ghost_grant_confirm')。
- * 单例挂在 cindy-brain 模块里(ghost.ts 经 getGhostGrantConfirmBridge 消费),
+ * 单例挂在 aibert-brain 模块里(ghost.ts 经 getGhostGrantConfirmBridge 消费),
  * 这里只负责注入 broadcast;pending 语义与 issue 确认卡一致。
  */
 const ghostGrantConfirmBridge = initGhostGrantConfirmBridge({
@@ -8578,9 +8578,9 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   });
 
   ipcMain.handle(MAKER_INVOKE.EXECUTE_DESKTOP_COMMAND, async (e, name: unknown, ctx: unknown) => {
-    if (name === 'cindy-make-doctor' || name === 'cindy-make') {
+    if (name === 'aibert-make-doctor' || name === 'aibert-make') {
       assertTrustedAppRendererEvent(e);
-      assertCindyMakeEnabled();
+      assertAIbertMakeEnabled();
       if (ctx != null && (typeof ctx !== 'object' || Array.isArray(ctx)))
         throwIpcError('INVALID_PARAMS', 'Invalid Make context');
     }
@@ -13047,7 +13047,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     const sessionSource = await readSessionSource(session.id);
     assertCindyMakeSessionAvailable(sessionSource);
     const dispatchMergeTurn = prepareUpstreamMergeTurn(session.id);
-    if (!session.remoteHostId && isCindyMakeWorktreePath(app.getPath('userData'), session.workDir)) {
+    if (!session.remoteHostId && isAIbertMakeWorktreePath(app.getPath('userData'), session.workDir)) {
       if (cindyMakeManager.isTaskPreparing(session.id))
         throwIpcError('PRECONDITION_FAILED', 'AIbert Make is still preparing this task');
       await assertCindyMakeTaskReady(session.id);
@@ -15725,7 +15725,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   // Ghost 的 Agent 槽只负责验证权限和整理 prompt；真正的新回合仍走
   // sendToSessionInternal 这一条主机通路，因此会话恢复、繁忙排队、消息落库与
   // 费用行为都和用户亲自在聊天框发送一致。runner 通过回调注入，避免
-  // cindy-brain 反向依赖 maker-ipc 形成模块环。
+  // aibert-brain 反向依赖 maker-ipc 形成模块环。
   const schedulePluginAutoTitle = (pluginId: string, taskId: string, text: string, placeholderText: string) => {
     const snapshot = getCurrentDbClientSnapshot();
     const revision = pluginTaskAuthorizationRevision(pluginId);
@@ -17184,7 +17184,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   // Ghost 的 workspace 槽:判重/创建走 localDb 服务,创建后广播与 scheduler
   // 同一条 `local-db:sessions:created` 通道让侧边栏刷新;focus 复用 deep link
   // 的会话聚焦通道。注入方式与 setGhostAgentTurnRunner 同款倒置,避免
-  // cindy-brain 反向依赖 maker-ipc / localDb 形成模块环。
+  // aibert-brain 反向依赖 maker-ipc / localDb 形成模块环。
   setGhostLibraryExtraDirSync(syncLibraryReadonlyExtraDir);
   setPluginModelPickerPluginEnginesProvider(listPluginEngineViews);
   setGhostAgentModelLocationSources({
@@ -17490,14 +17490,14 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
       return true;
     },
     validateImageAttachments: async (paths) => {
-      // 图片来源两类: 会话受管地址(cindy-media:// / xdt-image://)与任意本机绝对路径。
+      // 图片来源两类: 会话受管地址(aibert-media:// / xdt-image://)与任意本机绝对路径。
       const images: Array<{ path: string; name: string; ext: string; size: number; mimeType: string }> = [];
       for (const input of paths) {
         const resolved = resolveOrcaImageAttachmentInput(input);
         if (!resolved) {
           return {
             ok: false,
-            message: `image not resolvable (accepts cindy-media:// / xdt-image:// URIs or local image files: png/jpeg/gif/webp): ${input}`,
+            message: `image not resolvable (accepts aibert-media:// / xdt-image:// URIs or local image files: png/jpeg/gif/webp): ${input}`,
           };
         }
         let size: number;
@@ -20658,7 +20658,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     agentPrewarmer.markUsed(sessionId);
     // 新建页的未发送任务第一次发送：renderer 通常已先转正，这里兜底。
     if (isProvisionalSession(sessionId)) await commitProvisionalSession(sessionId);
-    if (cindyMakeManager.isTaskPreparing(sessionId) && (args[3] as Record<PropertyKey, unknown> | undefined)?.[CINDY_MAKE_TASK_DISPATCH] !== true) {
+    if (cindyMakeManager.isTaskPreparing(sessionId) && (args[3] as Record<PropertyKey, unknown> | undefined)?.[AIBERT_MAKE_TASK_DISPATCH] !== true) {
       throwIpcError('PRECONDITION_FAILED', 'AIbert Make is still preparing this task');
     }
     await assertReviewExternalInputAllowed(sessionId);
@@ -20719,7 +20719,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
           botFallbackInputs.delete(args[2]);
         }
       }
-      if (botInput?.source === CINDY_MAKE_SESSION_SOURCE && (args[3] as Record<PropertyKey, unknown> | undefined)?.[CINDY_MAKE_TASK_DISPATCH] !== true) {
+      if (botInput?.source === AIBERT_MAKE_SESSION_SOURCE && (args[3] as Record<PropertyKey, unknown> | undefined)?.[AIBERT_MAKE_TASK_DISPATCH] !== true) {
         await assertCindyMakeTaskReady(sessionId);
       }
       if (isDeviceLinkInvoke() && botInput?.source === 'bot' && (botInput.hiddenAt || botInput.profileStatus === 'archived')) {
@@ -26021,7 +26021,7 @@ const generatedImageDelivery = createDesktopGeneratedImageDelivery({
       if (!result.ok) throw new Error('REMOTE_SOURCE_REQUIRED');
       return readGeneratedImageFile(result.cachePath);
     }
-    const managed = image.url?.startsWith('cindy-media://') ? resolveCindyMediaUrl(image.url)
+    const managed = image.url?.startsWith('aibert-media://') ? resolveCindyMediaUrl(image.url)
       : image.url?.startsWith('xdt-image://') ? imageCacheStore.resolveSafe(image.url) : undefined;
     if (managed) {
       try { return await readGeneratedImageFile(managed.absPath); }
@@ -26088,7 +26088,7 @@ const checkWorkDirExists = createWorkingDirectoryPreflight({
     return [liveWorkingDir, persistedWorkingDir];
   },
   getUserDataPath: () => app.getPath('userData'),
-  isCindyMakeWorktreePath: isCindyMakeManagedWorktreePath,
+  isAIbertMakeWorktreePath: isAIbertMakeManagedWorktreePath,
   assertCindyMakeWorkspace,
   getManagedWorktreeBasePath,
   getManagedWorktreeReadinessForSession,

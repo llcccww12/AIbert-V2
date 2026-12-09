@@ -21,7 +21,6 @@
  *     cwd's separator style.
  */
 
-import { isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
 import { stripTrailingPathSeparators, stripWindowsDriveUriSlash } from '../../shared/pathText';
 import { isWindowsPathLike } from '../../shared/workingDir';
 import { isSshRewritableMediaUrl, type RemoteMediaOrigin } from '../../shared/remoteMediaUrl';
@@ -869,9 +868,6 @@ export function normalizeMarkdownImageSrc(
   if (!allowPrivilegedLinks) {
     return /^https?:\/\//i.test(src) ? src : undefined;
   }
-  if (/^aibert-media:/i.test(src)) {
-    return isAibertMediaBlobUrl(src) ? src : undefined;
-  }
   // Direct audio uses its own local-file reader, but has the same source
   // ownership boundary as bridged images. Preserve its encoded query verbatim.
   if (src.startsWith('xdt-audio://')) {
@@ -901,8 +897,8 @@ export function normalizeMarkdownImageSrc(
     src.startsWith('https://') ||
     src.startsWith('xdt-image://') ||
     src.startsWith('xdt-video://') ||
-    src.startsWith('cindy-media://') ||
-    src.startsWith('cindy-remote-media://')
+    src.startsWith('aibert-media://') ||
+    src.startsWith('aibert-remote-media://')
   ) {
     return src;
   }

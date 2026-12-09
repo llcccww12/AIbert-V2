@@ -22,7 +22,7 @@ describe.each(['helper', '_ns__acme__helper'])('Main-injected Ghost drag source 
     new Function('window', ghostMediaHandoverDragScript(token))({ addEventListener });
     expect(addEventListener).toHaveBeenCalledWith('dragstart', expect.any(Function), true);
     const listener = addEventListener.mock.calls[0][1] as (event: unknown) => void;
-    const uri = 'cindy-ghost://helper/' + shape + '/' + 'a'.repeat(64) + ext;
+    const uri = 'aibert-ghost://helper/' + shape + '/' + 'a'.repeat(64) + ext;
     const target = document.createElement(tag);
     target.setAttribute(attribute, uri);
     const values: Record<string, string> = tag === 'div' ? { 'text/uri-list': uri } : {};

@@ -27,7 +27,7 @@ import {
 
 const DEVICE_ID = 'device-1';
 const SESSION_ID = 'session-1';
-const WORKTREE_PATH = '/repo/.cindy-worktrees/session-1';
+const WORKTREE_PATH = '/repo/.aibert-worktrees/session-1';
 const RECOVERY_KEY = 'recovery-key-123456';
 const CREATE_ARGS = { id: SESSION_ID, workingDir: WORKTREE_PATH };
 let ledgerRecords: PendingRemotePrecreatedWorktree[] = [];
@@ -909,7 +909,7 @@ describe('createRemoteSessionWithPrecreatedWorktree', () => {
       records: Array.from({ length: 33 }, (_, index) => ({
         deviceId: `device-${index}`,
         sessionId: `session-${index}`,
-        path: `/repo/.cindy-worktrees/${index}`,
+        path: `/repo/.aibert-worktrees/${index}`,
         createdAt: Date.now(),
         phase: 'precreated',
       })),

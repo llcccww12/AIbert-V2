@@ -434,7 +434,7 @@ describe('SelectionQuoteButton — message body selection actions', () => {
       { version: 1, seq: 1, op: 'create', id: 'details', kind: 'details', props: { label: 'Visible summary', default: open } },
       { seq: 2, op: 'create', id: 'inside', kind: 'text', parent: 'details', props: { text: 'Disclosure body' } },
     ];
-    await renderMessages(onAskInSideChat, `\`\`\`cindy-ui\n${operations.map(op => JSON.stringify(op)).join('\n')}\n\`\`\``, nextUser);
+    await renderMessages(onAskInSideChat, `\`\`\`aibert-ui\n${operations.map(op => JSON.stringify(op)).join('\n')}\n\`\`\``, nextUser);
     expect(document.querySelector('details')!.open).toBe(open);
     selectText(screen.getByText(userText), screen.getByText(nextUser));
     const expected = `${userText}\nVisible summary${open ? '\n\nDisclosure body\n\n' : '\n'}${nextUser}`;
@@ -479,7 +479,7 @@ describe('SelectionQuoteButton — message body selection actions', () => {
       } },
       { seq: 2, op: 'create', id: 'body', kind: 'text', props: { text: 'Following body' } },
     ];
-    await renderMessages(undefined, `\`\`\`cindy-ui\n${operations.map(op => JSON.stringify(op)).join('\n')}\n\`\`\``, nextUser);
+    await renderMessages(undefined, `\`\`\`aibert-ui\n${operations.map(op => JSON.stringify(op)).join('\n')}\n\`\`\``, nextUser);
     const select = screen.getByRole('combobox', { name: 'Choose a fruit' });
     fireEvent.change(select, { target: { value: 'pear' } });
     expect((select as HTMLSelectElement).value).toBe('pear');
@@ -505,7 +505,7 @@ describe('SelectionQuoteButton — message body selection actions', () => {
         { seq: 2, op: 'create', id: 'name', kind: 'input', props: { label: 'Name', default: 'Private draft' } },
         { seq: 3, op: 'create', id: 'email', kind: 'input', props: { label: 'Email' } },
       ];
-      await renderMessages(onAskInSideChat, `\`\`\`cindy-ui\n${operations.map(op => JSON.stringify(op)).join('\n')}\n\`\`\``, nextUser);
+      await renderMessages(onAskInSideChat, `\`\`\`aibert-ui\n${operations.map(op => JSON.stringify(op)).join('\n')}\n\`\`\``, nextUser);
       selectText(screen.getByText(userText), partial ? screen.getByText('50%') : screen.getByText(nextUser), 0, partial ? 1 : undefined);
       const expected = `${userText}\nBudget ${partial ? '5' : `50%\nName\nEmail\n${nextUser}`}`;
       if (partial) {

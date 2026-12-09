@@ -75,8 +75,8 @@ func TestPublishReviewedArchive(t *testing.T) {
 		zipWriter := zip.NewWriter(&buf)
 		entries := map[string]string{
 			"main.js": source,
-			"ghost.json": `{"schemaVersion":3,"minCindyVersion":"0.1.64","id":"example-tool","name":"Example Tool","version":"` + version +
-				`","description":"Cindy 内置的 Example Tool for Cindy (cindy-github, Cindy.begin, https://cindy.app/Cindy)","author":"Original Vendor","entry":"main.js","releaseNotes":"Latest improvements"}`,
+			"ghost.json": `{"schemaVersion":3,"minAIbertVersion":"0.1.64","id":"example-tool","name":"Example Tool","version":"` + version +
+				`","description":"AIbert 内置的 Example Tool for AIbertAI (aibert-github, AIbert.begin, https://aibert.local/AIbertAI)","author":"Original Vendor","entry":"main.js","releaseNotes":"Latest improvements"}`,
 		}
 		if len(includeIcon) != 0 && includeIcon[0] {
 			picture, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3uQAAAAASUVORK5CYII=")
@@ -105,7 +105,7 @@ func TestPublishReviewedArchive(t *testing.T) {
 	request(content, digest, "", "member", origin, http.StatusForbidden)
 	request(content, digest, "", "admin", "https://other.example", http.StatusForbidden)
 	request([]byte("not an archive"), "", "/preview", "admin", origin, http.StatusBadRequest)
-	request(content, "", "/preview", "admin", origin, http.StatusBadRequest, "reviewed.cindy")
+	request(content, "", "/preview", "admin", origin, http.StatusBadRequest, "reviewed.zip")
 	preview := request(content, "", "/preview", "admin", origin, http.StatusOK)
 	var reviewed struct {
 		GhostID, Name, Author, Description, Version, ReleaseNotes, SHA256 string
@@ -113,7 +113,7 @@ func TestPublishReviewedArchive(t *testing.T) {
 		SizeBytes                                                         int
 	}
 	if err := json.Unmarshal(preview.Body.Bytes(), &reviewed); err != nil || reviewed.GhostID != "example-tool" ||
-		reviewed.Name != "Example Tool" || reviewed.Description != "Example Tool for AIbert (cindy-github, Cindy.begin, https://cindy.app/Cindy)" || reviewed.Author != "Original Vendor" ||
+		reviewed.Name != "Example Tool" || reviewed.Description != "Example Tool for AIbert (aibert-github, AIbert.begin, https://aibert.local/AIbertAI)" || reviewed.Author != "Original Vendor" ||
 		reviewed.Version != "1.0.0" || reviewed.ReleaseNotes != "Latest improvements" ||
 		reviewed.SHA256 != digest || reviewed.SizeBytes != len(content) {
 		t.Fatalf("preview must be derived from the submitted package: %s", preview.Body)
@@ -146,7 +146,7 @@ func TestPublishReviewedArchive(t *testing.T) {
 	if err := json.Unmarshal(released.Body.Bytes(), &result); err != nil || !resourceID.MatchString(result.ID) || !result.Enabled {
 		t.Fatalf("invalid result: %s", released.Body)
 	}
-	if stored, err := os.ReadFile(filepath.Join(dir, digest+".cindy")); err != nil || !bytes.Equal(stored, content) {
+	if stored, err := os.ReadFile(filepath.Join(dir, digest+".aibert")); err != nil || !bytes.Equal(stored, content) {
 		t.Fatal("publication must store the original package bytes")
 	}
 	if retry := request(content, digest, "", "admin", origin, http.StatusCreated); !bytes.Equal(retry.Body.Bytes(), released.Body.Bytes()) {

@@ -63,7 +63,7 @@ function fixture() {
         'worktree ' +
         (state.registered ? target : source) +
         '\0branch refs/heads/' +
-        (state.registered ? branch : 'cindy-personal') +
+        (state.registered ? branch : 'aibert-personal') +
         '\0\0'
       );
     if (args[0] === 'worktree' && args[1] === 'remove') {
@@ -71,7 +71,7 @@ function fixture() {
       return '';
     }
     if (args.includes('--git-common-dir')) return path.join(source, '.git');
-    if (args.includes('--abbrev-ref')) return cwd === target ? branch : 'cindy-personal';
+    if (args.includes('--abbrev-ref')) return cwd === target ? branch : 'aibert-personal';
     if (args[0] === 'rev-parse') return state.head;
     if (args[0] === 'status') return state.dirty ? ' M code.ts' : '';
     if (args[0] === 'merge-base') {

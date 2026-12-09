@@ -28,8 +28,8 @@ import {
   writeAppearanceSettingsPatch,
 } from '../appearance-settings-store';
 
-const urlA = `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`;
-const urlB = `cindy-media://client-wallpaper/${'b'.repeat(64)}.webp`;
+const urlA = `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`;
+const urlB = `aibert-media://client-wallpaper/${'b'.repeat(64)}.webp`;
 beforeEach(() => {
   h.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wallpaper-shared-'));
   h.owner = 'a';

@@ -8,7 +8,7 @@ active 会话直接复用(created:false),没有才创建一个空会话,创建/�
 面板里由用户点击发起(推荐,用户在系统窗口亲选目录即授权):
 
 ```js
-const ensured = await cindy.workspace({
+const ensured = await aibert.workspace({
   kind: 'ensure-session',
   mode: 'pick',                    // 主机弹系统选文件夹窗口
   title: '选择要打开的项目目录',    // 用途说明(≤100 字),也用作新会话标题
@@ -25,7 +25,7 @@ if (ensured.ok) {
 
 ```js
 // main.js 的 tool-call 处理器里(msg.callId 是主机随单下发的)
-const ensured = await cindy.workspace({
+const ensured = await aibert.workspace({
   kind: 'ensure-session',
   mode: 'dir',
   dir: '/Users/me/projects/demo',  // 本机绝对路径

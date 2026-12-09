@@ -1353,7 +1353,7 @@ type RestoredMedia =
   | { kind: 'session-image'; newUrl: string; viaBlob?: boolean }
   | { kind: 'reserved' }
   | { kind: 'loose'; newUrl: string; viaBlob?: boolean }
-  /** cindy-media blob:内容寻址,URL 不重写;引用行已挂到导入会话名下。 */
+  /** aibert-media blob:内容寻址,URL 不重写;引用行已挂到导入会话名下。 */
   | { kind: 'blob' };
 
 /**
@@ -1396,7 +1396,7 @@ function rewritePiAgentMetaForImport(
  * 还原一个媒体文件到 B 机对应位置。
  * - session 图片(老包里的 xdt-image per-session 地址)→ **入媒体总仓**(导入
  *   是新写入,不再往 cc-agent/images 添字节),URL 重写为
- *   cindy-media://(消息 content 本来就要重写);入仓失败回落老目录写法;
+ *   aibert-media://(消息 content 本来就要重写);入仓失败回落老目录写法;
  * - reserved 缓存(feishu/art/confluence/jira 图、video、model)→ 写回同名位置
  *   (目标路径同样来自 resolveSafe 验证过的 URL),已存在则跳过复用,URL 不变
  *   (这些 URL 不重写,文件必须在老位置才解析得到——服务老地址属存量豁免);
@@ -1455,7 +1455,7 @@ async function restoreMediaEntry(params: {
         // per-session 图片:文件名从已验证 URL 解析(resolveSafe 已保证单段),
         // 双保险再过一次单段校验。
         if (!isSafePathSegment(parsed.filename)) return null;
-        // 老包 xdt-image 图入总仓,消息里的地址重写为 cindy-media。
+        // 老包 xdt-image 图入总仓,消息里的地址重写为 aibert-media。
         const ingested = await ingestLegacyMedia(path.extname(parsed.filename));
         if (ingested) {
           return { kind: 'session-image', newUrl: ingested.url, viaBlob: true };
@@ -1479,7 +1479,7 @@ async function restoreMediaEntry(params: {
       return { kind: 'reserved' };
     }
     if (entry.kind === 'blob') {
-      // cindy-media 内容寻址 blob:不信包内文件名/指纹,**先**按字节重算指纹与
+      // aibert-media 内容寻址 blob:不信包内文件名/指纹,**先**按字节重算指纹与
       // URL 声称的指纹比对,不符直接按缺失处理(渲染端占位)——损坏/恶意包
       // 连字节仓和账本都不进,不给"塞垃圾账"留门(review P1)。
       // mime 从**已验证的 URL** 扩展名反查(parseBlobUrl 白名单外返回 null)。

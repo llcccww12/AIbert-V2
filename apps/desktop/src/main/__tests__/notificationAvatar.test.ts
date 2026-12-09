@@ -17,7 +17,7 @@ describe('notification avatars', () => {
 
   it('keeps a reply deliverable when the managed avatar is unavailable', async () => {
     readAvatarFile.mockRejectedValueOnce(new Error('Missing media'));
-    expect(await notificationAvatar(`cindy-media://blobs/${'a'.repeat(64)}.png`)).toBeUndefined();
+    expect(await notificationAvatar(`aibert-media://blobs/${'a'.repeat(64)}.png`)).toBeUndefined();
   });
 
   it('aborts slow avatar reads before they consume the reply preview window', async () => {
@@ -26,7 +26,7 @@ describe('notification avatars', () => {
       readAvatarFile.mockImplementationOnce((_path, { signal }) => new Promise((_resolve, reject) => {
         signal.addEventListener('abort', () => reject(new Error('Aborted')), { once: true });
       }));
-      const result = notificationAvatar(`cindy-media://blobs/${'b'.repeat(64)}.png`);
+      const result = notificationAvatar(`aibert-media://blobs/${'b'.repeat(64)}.png`);
       await vi.advanceTimersByTimeAsync(150);
       expect(await result).toBeUndefined();
       expect(readAvatarFile.mock.lastCall?.[1].signal.aborted).toBe(true);

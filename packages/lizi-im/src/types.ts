@@ -86,7 +86,7 @@ export interface IMHost {
   };
 
   /**
-   * host 托管的媒体缓存(cindy-media 媒体总仓)。可选——注入后入站图片及
+   * host 托管的媒体缓存(aibert-media 媒体总仓)。可选——注入后入站图片及
    * host 明确支持的其它媒体改走内容寻址仓。包侧只摸字节和字符串,落盘/记账
    * 细节全在 host。
    */
@@ -125,7 +125,7 @@ export interface IMHostFileStaging {
 
 /** host 托管媒体缓存回调组(见 IMHost.media)。 */
 export interface IMHostMediaCache {
-  /** 图片字节入 host 总仓;返回仓内绝对路径(喂 agent)+ 渲染 URL(cindy-media://)。 */
+  /** 图片字节入 host 总仓;返回仓内绝对路径(喂 agent)+ 渲染 URL(aibert-media://)。 */
   cacheImage(params: {
     integration: 'imessage' | 'feishu' | 'discord' | 'telegram' | 'dingtalk' | 'wecom';
     /** 平台侧稳定 token(feishu image_key / discord attachment id / telegram file_id),host 据此免重下。 */
@@ -168,7 +168,7 @@ export interface IMHostMediaCache {
       staging?: boolean;
     },
   ): Promise<{ absPath: string; url: string; mimeType: string } | null>;
-  /** host 托管媒体 URL(cindy-media://)→ 绝对路径;认不出返回 null(出站上传用)。 */
+  /** host 托管媒体 URL(aibert-media://)→ 绝对路径;认不出返回 null(出站上传用)。 */
   resolveMediaUrl(url: string): string | null;
   /**
    * 下载公开 HTTPS 图片供 IM 出站上传或拉取平台签发的临时媒体 URL。
@@ -183,13 +183,13 @@ export interface IMHostMediaCache {
 
 export interface IMAttachment {
   kind: 'image' | 'file';
-  /** 下载副本的绝对路径: host 媒体总仓(cindy-media)或 host 文件暂存/任务附件目录; 历史消息可能仍指向老目录。 */
+  /** 下载副本的绝对路径: host 媒体总仓(aibert-media)或 host 文件暂存/任务附件目录; 历史消息可能仍指向老目录。 */
   absPath: string;
   /** Original filename from the IM platform. */
   originalName: string;
   /** Detected MIME type. */
   mimeType: string;
-  /** host 媒体总仓地址(cindy-media://,经 media.cacheImage 提升后才有);host 落库时据此挂会话引用。 */
+  /** host 媒体总仓地址(aibert-media://,经 media.cacheImage 提升后才有);host 落库时据此挂会话引用。 */
   url?: string;
 }
 

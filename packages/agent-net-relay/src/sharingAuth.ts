@@ -57,7 +57,7 @@ export function createAgentNetSharingAuth(config: SharingAuthConfig, testKeys?: 
         const root = context.rootPublicKey(networkId);
         const expected = createHash('sha256').update(sharingIdentityPayload(networkId, root, deviceId, signingKey)).digest('hex');
         const authority = forCard(card);
-        const { payload } = await jwtVerify(card, authority.keys, { issuer: authority.issuer, audience: 'cindy-agent-net-sharing', algorithms: [authority.peer ? 'RS256' : config.accountAlgorithm ?? 'RS256'],
+        const { payload } = await jwtVerify(card, authority.keys, { issuer: authority.issuer, audience: 'aibert-agent-net-sharing', algorithms: [authority.peer ? 'RS256' : config.accountAlgorithm ?? 'RS256'],
           clockTolerance: 5, maxTokenAge: 300, requiredClaims: ['sub', 'iat', 'exp'] });
         if (payload.typ !== 'identity-card' || payload.purpose !== 'network-session' || payload.nonce !== expected
           || payload.device !== deviceId || typeof payload.sub !== 'string' || !ID_PATTERN.test(payload.sub)

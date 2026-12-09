@@ -2123,7 +2123,7 @@ describe('Bot canonical Session lifecycle', () => {
   it('creates a real gallery portrait when the shared tool entry receives only a name', async () => {
     const { createBotProfile } = await import('../bots');
     const created = await createBotProfile({ name: 'Name only' });
-    expect(created.avatar).toMatch(/^cindy-media:\/\/blobs\/[a-f0-9]{64}\.png$/);
+    expect(created.avatar).toMatch(/^aibert-media:\/\/blobs\/[a-f0-9]{64}\.png$/);
     const sharp = (await import('sharp')).default;
     const stored = readFileSync(resolveSafe(created.avatar).absPath);
     expect(await sharp(stored).metadata()).toMatchObject({ width: 256, height: 256 });
@@ -2965,7 +2965,7 @@ describe('Bot canonical Session lifecycle', () => {
     // A blob visible to this account needs a grant from the selected original session.
     const { recordBlob } = await import('../../../local-media/ledger');
     const hash = 'f'.repeat(64);
-    const managedUrl = `cindy-media://blobs/${hash}.png`;
+    const managedUrl = `aibert-media://blobs/${hash}.png`;
     const context = { ...imageOnly!, imageUrls: [managedUrl] };
     expect(await prependPrivateChatContext('why?', context, chatId, prepare)).toContain('部分背景图片未随本轮送达');
     expect(prepare).not.toHaveBeenCalled();

@@ -6,7 +6,7 @@
  * 不放开),所有请求都只能经管子上行。授权分两类：当前 Agent tool-call
  * 凭严格在途 callId 复用 Agent 授权；插件自主调用按 network 详单守门。
  *
- *   电子脑 cindy.send({type:'fetch-request', url, method?, headers?, body?, …})
+ *   电子脑 aibert.send({type:'fetch-request', url, method?, headers?, body?, …})
  *     → 调用上下文审(Agent 在途，或已声明自主 network 详单)
  *     → URL 硬校验(旧域名只代表 HTTPS:443;自定义端口/HTTP/内网须精确 origin)
  *     → 意识自带 headers 消毒(协议关键头/凭证类头一律剥除)
@@ -189,7 +189,7 @@ export interface NetworkSlotDeps {
   ): Promise<{ fileName: string } | null>;
   /**
    * 媒体模式(as:'media')落仓 + 记账(ghost-gallery,出生=该意识;生产为
-   * cindy-media 的 ingestMedia)。字节从响应流直达此处,不进沙箱。
+   * aibert-media 的 ingestMedia)。字节从响应流直达此处,不进沙箱。
    */
   saveGhostMedia(params: {
     ghostId: string;
@@ -201,7 +201,7 @@ export interface NetworkSlotDeps {
     callId?: string;
     assertStillValid?: () => void;
   }): Promise<{ url: string; hash: string; ext: string }>;
-  /** 归一化后的 mime 是否可入总仓(生产为 cindy-media 的 supportedMime)。 */
+  /** 归一化后的 mime 是否可入总仓(生产为 aibert-media 的 supportedMime)。 */
   isSupportedMediaMime(mime: string): boolean;
   /**
    * OAuth 凭证通道(source:'oauth';生产注入 GhostOauthAccountManager)。
@@ -1282,7 +1282,7 @@ export class GhostNetworkSlot {
           (connectionDecls.length > 0 ? ';如是自建服务地址,请先在意识设置页添加该连接' : ''),
       };
     }
-    // 手册头只在沙箱 cindy.fetch 上生效；Node 工作进程的请求只剥除插件自带的同名头。
+    // 手册头只在沙箱 aibert.fetch 上生效；Node 工作进程的请求只剥除插件自带的同名头。
     const mcpAppsManual = nodeAuth ? null : this.selectMcpAppsManual(instanceKey, ghost, requestCallId, p.mcpAppsManual);
 
     // ── 凭证注入:命中本次目标域名的每条声明凭证,保险库现读明文拼头
@@ -2257,7 +2257,7 @@ export class GhostNetworkSlot {
     signal: AbortSignal, assertCurrent: () => void,
     progress?: (bytes: number | undefined, total: number | undefined, message: string) => void,
   ): Promise<{ body: Uint8Array; boundary: string } | { error: string; limitBytes?: number; errorCode?: string }> {
-    const boundary = `----cindy-ghost-${randomUUID()}`;
+    const boundary = `----aibert-ghost-${randomUUID()}`;
     const encoder = new TextEncoder();
     const chunks: Uint8Array[] = [];
     let total = 0;
@@ -2397,7 +2397,7 @@ export class GhostNetworkSlot {
     if (uploadDir.fileField !== undefined && deposit.files.length !== 1) {
       return { error: `uploadDir.fileField 要求票据恰含 1 个文件(实际 ${deposit.files.length} 个)——请让主 agent 用 ghost_call 的 dir 参数过户单个文件` };
     }
-    const boundary = `----cindy-ghost-${randomUUID()}`;
+    const boundary = `----aibert-ghost-${randomUUID()}`;
     const encoder = new TextEncoder();
     const chunks: Uint8Array[] = [];
     // 普通字段在文件段之前;值里的 "{bytes}" 替换成全部文件的总字节数

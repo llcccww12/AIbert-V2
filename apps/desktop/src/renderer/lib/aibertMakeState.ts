@@ -1,14 +1,14 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
   isDataOwnerPushCurrent,
 } from '@/contexts/dataOwnerGeneration';
-import type { CindyMakeGlobalState, MakeDoctorReport } from '../../shared/aibertMakeDoctor';
+import type { AIbertMakeGlobalState, MakeDoctorReport } from '../../shared/aibertMakeDoctor';
 
-const empty: CindyMakeGlobalState = {};
-let state: CindyMakeGlobalState = empty;
+const empty: AIbertMakeGlobalState = {};
+let state: AIbertMakeGlobalState = empty;
 let owner = getDataOwnerGeneration();
 let loaded = false;
 let unsubscribe: (() => void) | undefined;
@@ -24,13 +24,13 @@ function connect(): void {
     loaded = false;
     owner = getDataOwnerGeneration();
   }
-  if (!CINDY_MAKE_ENABLED || unsubscribe || typeof window === 'undefined' || !window.electronAPI)
+  if (!AIBERT_MAKE_ENABLED || unsubscribe || typeof window === 'undefined' || !window.electronAPI)
     return;
   const generation = owner;
   const connectionId = ++connection;
   const previous = state;
   let pushed = false;
-  const apply = (next: CindyMakeGlobalState) => {
+  const apply = (next: AIbertMakeGlobalState) => {
     if (
       connectionId !== connection ||
       !isDataOwnerGenerationCurrent(generation) ||
@@ -71,7 +71,7 @@ export const aibertMakeState = {
     for (const listener of listeners) listener();
   },
   async refresh(): Promise<void> {
-    if (!CINDY_MAKE_ENABLED) return;
+    if (!AIBERT_MAKE_ENABLED) return;
     const generation = getDataOwnerGeneration();
     const previous = state;
     const next = await window.electronAPI.getCindyMakeState?.();
@@ -98,7 +98,7 @@ export const aibertMakeState = {
       }
     };
   },
-  getSnapshot(): CindyMakeGlobalState {
+  getSnapshot(): AIbertMakeGlobalState {
     return isDataOwnerGenerationCurrent(owner) ? state : empty;
   },
   isLoaded(): boolean {
@@ -134,7 +134,7 @@ export function useCindyMakeRunningSessionIds(): ReadonlySet<string> {
   return useSyncExternalStore(subscribe, aibertMakeState.getRunningSessionIds);
 }
 
-export function useCindyMakeState(): CindyMakeGlobalState {
+export function useCindyMakeState(): AIbertMakeGlobalState {
   const generation = getDataOwnerGeneration();
   const subscribe = useCallback(
     (listener: () => void) => aibertMakeState.subscribe(listener),

@@ -6,20 +6,20 @@ import {
   type PersonalSyncRecord,
   type PersonalSyncRemote,
 } from '../personalSync';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
-import type { CindyMakeSyncState } from '../../../shared/aibertMakeSync';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeSyncState } from '../../../shared/aibertMakeSync';
 
 const BASE = 'b'.repeat(40);
 const TARGET = 'c'.repeat(40);
 const REMOTE = 'd'.repeat(40);
-const merged = (id: string, extra: Partial<CindyMakeMergeState> = {}): CindyMakeMergeState => ({
+const merged = (id: string, extra: Partial<AIbertMakeMergeState> = {}): AIbertMakeMergeState => ({
   id,
   status: 'merged',
   ref: 'v1.2.0',
   upstreamCommit: TARGET,
   ...extra,
 });
-const conflict = (id: string, extra: Partial<CindyMakeMergeState> = {}): CindyMakeMergeState => ({
+const conflict = (id: string, extra: Partial<AIbertMakeMergeState> = {}): AIbertMakeMergeState => ({
   id,
   status: 'resolving',
   ref: 'v1.2.0',
@@ -35,16 +35,16 @@ function harness(
     base?: string;
     held?: boolean;
     record?: PersonalSyncRecord;
-    operation?: CindyMakeMergeState;
+    operation?: AIbertMakeMergeState;
   } = {},
 ) {
   let base: string | undefined = 'base' in options ? options.base : BASE;
   let record: PersonalSyncRecord = options.record ?? {};
   let operation = options.operation;
   const release = vi.fn();
-  const states: CindyMakeSyncState[] = [];
+  const states: AIbertMakeSyncState[] = [];
   // The shared lifecycle keeps the latest operation; every mock result becomes it.
-  const track = (state: CindyMakeMergeState | undefined) => {
+  const track = (state: AIbertMakeMergeState | undefined) => {
     operation = state;
     return state;
   };
@@ -89,7 +89,7 @@ function harness(
     states,
     release,
     record: () => record,
-    setOperation: (state: CindyMakeMergeState | undefined) => {
+    setOperation: (state: AIbertMakeMergeState | undefined) => {
       operation = state;
       sync.operationChanged(state);
     },

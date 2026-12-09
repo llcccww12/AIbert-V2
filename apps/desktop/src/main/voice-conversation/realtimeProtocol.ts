@@ -68,7 +68,7 @@ export function realtimeHeaders(key: string, overrides?: Record<string, string>,
 const handoff = {
   name: 'handoff_task',
   description:
-    'Ask the companion\'s main task on this computer to run work requiring tools, deeper inspection (devices, tasks, logs, files, installed plugins, web lookup), or sending instructions/messages to another Cindy task. Put the user\'s faithful request in `request` (preserving exact entity names, projects, task names, PR numbers, and time ranges), and optional extra clues in `supplement`. Do not call again for an identical in-flight request that was already accepted.',
+    'Ask the companion\'s main task on this computer to run work requiring tools, deeper inspection (devices, tasks, logs, files, installed plugins, web lookup), or sending instructions/messages to another AIbert task. Put the user\'s faithful request in `request` (preserving exact entity names, projects, task names, PR numbers, and time ranges), and optional extra clues in `supplement`. Do not call again for an identical in-flight request that was already accepted.',
   parameters: {
     type: 'object',
     properties: {

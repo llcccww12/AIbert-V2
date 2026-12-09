@@ -2580,7 +2580,7 @@ describe('AgentIslandService native publishing', () => {
       const input = {
         sessionId: 'r1', deviceId: 'd1', deviceName: 'Studio', title: 'Opus', workingDir: null, workspaceKind: null,
         agentKind: null, phase: 'running' as const, detail: 'x',
-        companion: { name: 'Opus', avatar: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png', avatarColor: 'teal' },
+        companion: { name: 'Opus', avatar: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png', avatarColor: 'teal' },
       };
       service.setDeviceSessions([input]);
       await vi.advanceTimersByTimeAsync(0);

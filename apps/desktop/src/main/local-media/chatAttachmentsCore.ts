@@ -27,7 +27,7 @@ import { getDbClient } from '../localDb/client/current';
 import { createLogger } from '../logger';
 
 export interface IngestedChatImage {
-  /** `cindy-media://blobs/<hash>.<ext>`——renderer chip / 消息落库共用的永久地址。 */
+  /** `aibert-media://blobs/<hash>.<ext>`——renderer chip / 消息落库共用的永久地址。 */
   url: string;
   /** 展示用文件名(指纹 + 后缀;原始名由调用方自行保留在 originalName 字段)。 */
   filename: string;
@@ -40,7 +40,7 @@ export function createChatAttachments(ports: ChatAttachmentPorts) {
   const { blobStore } = ports;
 
 
-  const log = createLogger('cindy-media/chat');
+  const log = createLogger('aibert-media/chat');
 
   /** 聊天附件支持的图片扩展名 → mime(与老 imageCacheStore / blobStore 图片集一致)。 */
   const IMAGE_MIME_BY_EXT: Record<string, string> = {
@@ -96,12 +96,12 @@ export function createChatAttachments(ports: ChatAttachmentPorts) {
   }
 
   /**
-   * 从任意消息结构里收集 cindy-media blob 地址(发送时 commit 用)。
+   * 从任意消息结构里收集 aibert-media blob 地址(发送时 commit 用)。
    * JSON.stringify 后整串正则:blob URL 字符集([0-9a-f].ext)不含任何会被
    * JSON 转义的字符,序列化后子串原样出现,天然穿透嵌套 JSON 字符串
    * (persistedContent 等二次编码场景),比递归遍历简单且无遗漏。
    */
-  const CINDY_BLOB_URL_RE = /\bcindy-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+/g;
+  const CINDY_BLOB_URL_RE = /\baibert-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+/g;
 
   function collectCindyMediaUrls(value: unknown): string[] {
     let serialized = '';

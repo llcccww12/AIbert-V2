@@ -14,7 +14,7 @@ import {
 
 describe('personal sync record', () => {
   beforeEach(() => {
-    paths.userData = mkdtempSync(path.join(os.tmpdir(), 'cindy-make-sync-record-'));
+    paths.userData = mkdtempSync(path.join(os.tmpdir(), 'aibert-make-sync-record-'));
     mkdirSync(path.join(paths.userData, 'personal-build'), { recursive: true });
   });
   afterEach(() => {

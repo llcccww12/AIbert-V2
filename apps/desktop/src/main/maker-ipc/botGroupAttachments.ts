@@ -4,7 +4,7 @@ export { safeAttachmentFileName } from './chatAttachmentName.js';
  * Attachments on group chat messages (docs/product-rules/bot-group-chat.md §3.1,
  * docs/dev-rules/media-storage-and-protocols.md).
  *
- * - Images live in cindy-media with a `bot-group-attachment` reference on the group, dropped
+ * - Images live in aibert-media with a `bot-group-attachment` reference on the group, dropped
  *   in the same transaction that deletes the group. Each member's Session adds its usual
  *   `session-attachment` reference when the turn is saved.
  * - A file picked on this computer stays where it is, exactly as in a task message.
@@ -130,7 +130,7 @@ export function createBotGroupAttachmentStore(deps: {
 
     /** Picked on this computer: images are already in the media store, files stay in place. */
     const local = async (entry: AttachmentEntry): Promise<BotGroupAttachment | null> => {
-      if (entry.category === 'image' && entry.url?.startsWith('cindy-media://')) {
+      if (entry.category === 'image' && entry.url?.startsWith('aibert-media://')) {
         const blob = blobStore.parseBlobUrl(entry.url);
         if (!blob) return null;
         const size = await isRegularFile(blobStore.resolveSafe(entry.url).absPath);

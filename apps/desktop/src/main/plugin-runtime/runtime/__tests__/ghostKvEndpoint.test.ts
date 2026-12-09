@@ -28,7 +28,7 @@ function call(args: {
   });
 }
 
-describe('cindy-brain · ghostKvEndpoint(/kv 分派纯函数)', () => {
+describe('aibert-brain · ghostKvEndpoint(/kv 分派纯函数)', () => {
   it.each(['PUT', 'POST'])('rejects a late %s body after its install target changes', async (method) => {
     const store = memStore({ source: 'replacement' });
     let current = true;
@@ -217,7 +217,7 @@ function fakeBodySource(args: { contentLength?: string; chunks?: Uint8Array[] })
   };
 }
 
-describe('cindy-brain · readBoundedBodyText(不受信 body 有界读取,防主进程 OOM)', () => {
+describe('aibert-brain · readBoundedBodyText(不受信 body 有界读取,防主进程 OOM)', () => {
   it('content-length 声明超限 → 不碰 body 直接抛 TOO_LARGE', async () => {
     const f = fakeBodySource({
       contentLength: String(GHOST_KV_MAX_BYTES + 1),

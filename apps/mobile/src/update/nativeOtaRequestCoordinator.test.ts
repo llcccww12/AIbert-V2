@@ -4,10 +4,10 @@ import { createNativeOtaRequestCoordinator, type NativeOtaBridge } from './nativ
 function harness() {
   const events: string[] = [];
   const bridge: NativeOtaBridge = {
-    cindySelfHostOtaCapabilities: vi.fn(() => ({ version: 1, runtimeVersion: 'native-r1',
+    aibertSelfHostOtaCapabilities: vi.fn(() => ({ version: 1, runtimeVersion: 'native-r1',
       updateUrl: 'https://native.example.invalid/manifest', available: true })),
-    cindyBeginSelfHostOtaRequest: vi.fn((channel) => { events.push('begin:' + channel); return 'token'; }),
-    cindyFinishSelfHostOtaRequest: vi.fn(() => { events.push('finish'); }),
+    aibertBeginSelfHostOtaRequest: vi.fn((channel) => { events.push('begin:' + channel); return 'token'; }),
+    aibertFinishSelfHostOtaRequest: vi.fn(() => { events.push('finish'); }),
   };
   const client = {
     checkForUpdateAsync: vi.fn(async () => ({ isAvailable: true, manifest: { id: 'u2' } })),
@@ -34,11 +34,11 @@ describe('native self-host OTA scheduling', () => {
     { version: 2 }, { available: false }, { runtimeVersion: 'other-runtime' }, { updateUrl: '' },
   ])('fails closed for a mismatched native contract: %j', async (override) => {
     const h = harness();
-    const capability = h.bridge.cindySelfHostOtaCapabilities();
-    vi.mocked(h.bridge.cindySelfHostOtaCapabilities).mockReturnValue({ ...capability, ...override });
+    const capability = h.bridge.aibertSelfHostOtaCapabilities();
+    vi.mocked(h.bridge.aibertSelfHostOtaCapabilities).mockReturnValue({ ...capability, ...override });
     await expect(h.coordinator.run(options, (client) => client.checkForUpdateAsync()))
       .rejects.toThrow('native-ota-contract-unavailable');
-    expect(h.bridge.cindyBeginSelfHostOtaRequest).not.toHaveBeenCalled();
+    expect(h.bridge.aibertBeginSelfHostOtaRequest).not.toHaveBeenCalled();
     expect(h.client.checkForUpdateAsync).not.toHaveBeenCalled();
   });
 
@@ -80,7 +80,7 @@ describe('native self-host OTA scheduling', () => {
 
   it('does not hide native restoration failures on a normally completed request', async () => {
     const h = harness();
-    vi.mocked(h.bridge.cindyFinishSelfHostOtaRequest).mockImplementation(() => { throw new Error('disk-full'); });
+    vi.mocked(h.bridge.aibertFinishSelfHostOtaRequest).mockImplementation(() => { throw new Error('disk-full'); });
     await expect(h.coordinator.run(options, async () => true)).rejects.toThrow('disk-full');
   });
 });

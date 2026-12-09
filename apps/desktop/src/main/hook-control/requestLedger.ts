@@ -174,7 +174,7 @@ function isTerminalRecord(value: unknown): value is HookTerminalRecord {
   if (value.mediaReleased !== undefined && value.mediaReleased !== true) return false;
   if (value.media !== undefined && (!Array.isArray(value.media) || value.media.length > 8
     || value.media.some((ref) => !isRecord(ref)
-      || typeof ref.url !== 'string' || !/^cindy-media:\/\/blobs\/[a-f0-9]{64}\.[a-z0-9]+$/.test(ref.url)
+      || typeof ref.url !== 'string' || !/^aibert-media:\/\/blobs\/[a-f0-9]{64}\.[a-z0-9]+$/.test(ref.url)
       || typeof ref.refId !== 'string' || (ref.name !== null && typeof ref.name !== 'string') || typeof ref.mimeType !== 'string'
       || typeof ref.bytes !== 'number' || !Number.isInteger(ref.bytes) || ref.bytes <= 0 || ref.bytes > 15 * 1024 * 1024)
     || value.media.reduce((sum, ref) => sum + ref.bytes, 0) > 30 * 1024 * 1024)) return false;

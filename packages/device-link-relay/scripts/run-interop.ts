@@ -4,7 +4,7 @@
  * 1. 在临时目录初始化一个中转,主人电脑凭证在本进程生成;
  * 2. 在本机回环地址启动中转;
  * 3. 走真实的加入流程(加入码 → 申请 → 主人同意 → 取回凭证)拿到第二台设备的凭证;
- * 4. 以 `CindyRelay` 方案把两份凭证交给互通测试,由正式 DeviceLinkClient 与 Mobile 恢复核心连接;
+ * 4. 以 `AIbertRelay` 方案把两份凭证交给互通测试,由正式 DeviceLinkClient 与 Mobile 恢复核心连接;
  *    同时交出两台设备的签名密钥与中转上的证书,互通测试全程开启设备签名(主机核对每一条对端消息);
  * 5. 结束后关闭中转、删除临时目录。
  *
@@ -37,7 +37,7 @@ const OWNER_USER = 'interop-account';
 
 async function call(base: string, method: string, pathname: string, init: { credential?: string; body?: unknown; pollToken?: string } = {}) {
   const headers: Record<string, string> = {};
-  if (init.credential) headers.authorization = `CindyRelay ${init.credential}`;
+  if (init.credential) headers.authorization = `AIbertRelay ${init.credential}`;
   if (init.pollToken) headers['x-aibert-relay-poll-token'] = init.pollToken;
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(`${base}${pathname}`, {
@@ -127,7 +127,7 @@ async function main(): Promise<number> {
           CINDY_TEST_HOST_TOKEN: owner.credential,
           CINDY_TEST_CONTROLLER_TOKEN: admitted.credential,
           CINDY_TEST_OBSERVER_TOKEN: observer.admitted.credential,
-          CINDY_TEST_AUTH_SCHEME: 'CindyRelay',
+          CINDY_TEST_AUTH_SCHEME: 'AIbertRelay',
           CINDY_TEST_FRAME_AUTH: JSON.stringify({
             relayId,
             ownerPublicKey: ownerKey.publicKey,

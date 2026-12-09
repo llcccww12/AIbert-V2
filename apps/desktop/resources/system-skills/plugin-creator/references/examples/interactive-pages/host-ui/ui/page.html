@@ -28,7 +28,7 @@ const regions = ['workspace','sidebar','header','messages','composer','tools','w
 for (const region of regions) {
   const button = document.createElement('button'); button.textContent = `隐藏 ${region}`;
   button.dataset.region = region; button.disabled = true;
-  button.onclick = () => call('cindy.ui.visibility', { regions: { [region]: false } });
+  button.onclick = () => call('aibert.ui.visibility', { regions: { [region]: false } });
   document.querySelector('#regions').append(button);
 }
 function update() {
@@ -54,20 +54,20 @@ async function call(name, args) {
 }
 app.onhostcontextchanged = update;
 app.onteardown = async () => ({});
-document.querySelector('#append').onclick = () => call('cindy.ui.draft', { mode: 'append', text: document.querySelector('#draft').value });
-document.querySelector('#replace').onclick = () => call('cindy.ui.draft', { mode: 'replace-selection',
+document.querySelector('#append').onclick = () => call('aibert.ui.draft', { mode: 'append', text: document.querySelector('#draft').value });
+document.querySelector('#replace').onclick = () => call('aibert.ui.draft', { mode: 'replace-selection',
   text: document.querySelector('#draft').value, revision: app.getHostContext()?.cindy?.draft?.revision });
 document.querySelector('#refresh').onclick = () => call('refresh', {});
-document.querySelector('#appearance').onclick = () => call('cindy.ui.appearance', {});
-document.querySelector('#style').onclick = () => call('cindy.ui.appearance', { patch: {
+document.querySelector('#appearance').onclick = () => call('aibert.ui.appearance', {});
+document.querySelector('#style').onclick = () => call('aibert.ui.appearance', { patch: {
   codeFont: { resource: 'asset:mono', size: 15 }, bodyFont: { size: 17 }, reading: { bodyLineHeight: 1.8 },
   contentStyle: { messagePadding: 12, messageRadius: 18, messageGap: 10 },
   theme: { light: { userBubble: '#edf3ff', userText: '#18365c' }, dark: { userBubble: '#24334a', userText: '#edf3ff' } }
 } });
-document.querySelector('#wallpaper').onclick = () => call('cindy.ui.appearance', { patch: { wallpaper: { resource: 'asset:art', visibility: 0.2 } } });
-document.querySelector('#reset').onclick = () => call('cindy.ui.appearance', { reset: ['uiFont','codeFont','bodyFont','wallpaper','theme','reading','contentStyle'] });
-document.querySelector('#regions-reset').onclick = () => call('cindy.ui.visibility', { regions: Object.fromEntries(regions.map(region => [region,true])) });
-document.querySelector('#settings-read').onclick = () => call('cindy.ui.settings', { operation: 'get' });
+document.querySelector('#wallpaper').onclick = () => call('aibert.ui.appearance', { patch: { wallpaper: { resource: 'asset:art', visibility: 0.2 } } });
+document.querySelector('#reset').onclick = () => call('aibert.ui.appearance', { reset: ['uiFont','codeFont','bodyFont','wallpaper','theme','reading','contentStyle'] });
+document.querySelector('#regions-reset').onclick = () => call('aibert.ui.visibility', { regions: Object.fromEntries(regions.map(region => [region,true])) });
+document.querySelector('#settings-read').onclick = () => call('aibert.ui.settings', { operation: 'get' });
 try { await app.connect(); update(); document.querySelector('#refresh').disabled = false; document.querySelector('#settings-read').disabled = false; status.textContent = '可以操作。'; }
 catch { status.textContent = '页面未连接，请重新打开。'; }
 </script>

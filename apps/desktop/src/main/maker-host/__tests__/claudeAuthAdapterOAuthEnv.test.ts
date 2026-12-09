@@ -48,7 +48,7 @@ vi.mock('../managed-skills.js', () => ({
 vi.mock('@aibert/maker-core', () => ({}));
 
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: h.canUseGateway }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: h.canUseGateway }),
 }));
 
 vi.mock('../nativeProviderAuthBinding.js', async (original) => ({

@@ -2,14 +2,14 @@ import type { AgentEvent } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  collectCindyMakeChanges,
+  collectAIbertMakeChanges,
   createCindyMakeCompletionTracker,
-  type CindyMakeCompletionSession,
+  type AIbertMakeCompletionSession,
 } from '../completion';
 
 function fakeSession(running = true) {
   const listeners = new Set<(event: AgentEvent) => void>();
-  const session: CindyMakeCompletionSession = {
+  const session: AIbertMakeCompletionSession = {
     isTurnRunning: () => running,
     onEvent: (listener) => {
       listeners.add(listener);
@@ -32,7 +32,7 @@ describe('cindy_make completion tracker', () => {
     const collectFacts = vi.fn(async () => ({
       changedFiles: 3,
       commit: 'abcdef1234',
-      branch: 'cindy-make/run-1',
+      branch: 'aibert-make/run-1',
     }));
     const tracker = createCindyMakeCompletionTracker({
       getSession: () => session,
@@ -58,7 +58,7 @@ describe('cindy_make completion tracker', () => {
     expect(persist).toHaveBeenCalledWith('make-1', {
       changedFiles: 3,
       commit: 'abcdef1234',
-      branch: 'cindy-make/run-1',
+      branch: 'aibert-make/run-1',
       reportedAt: 1234,
     });
     expect(tracker.isPending('make-1')).toBe(false);
@@ -140,12 +140,12 @@ describe('cindy_make completion tracker', () => {
 });
 
 describe('completion branch protection', () => {
-  it.each(['main', 'cindy-personal', 'HEAD', 'cindy-make/another'])(
+  it.each(['main', 'aibert-personal', 'HEAD', 'aibert-make/another'])(
     'refuses to snapshot an unexpected branch: %s',
     async (branch) => {
       const git = vi.fn(async () => branch);
       await expect(
-        collectCindyMakeChanges(git, 'profile', 'profile/personal-build/worktrees/run'),
+        collectAIbertMakeChanges(git, 'profile', 'profile/personal-build/worktrees/run'),
       ).rejects.toThrow('Unexpected AIbert Make worktree');
       expect(git).toHaveBeenCalledTimes(1);
     },

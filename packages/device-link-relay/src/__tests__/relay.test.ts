@@ -118,7 +118,7 @@ async function api(
   options: { credential?: string; body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<{ status: number; json: any }> {
   const headers: Record<string, string> = { ...options.headers };
-  if (options.credential) headers.authorization = `CindyRelay ${options.credential}`;
+  if (options.credential) headers.authorization = `AIbertRelay ${options.credential}`;
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(`${base}${pathname}`, {
     method,
@@ -207,7 +207,7 @@ function openSocket(base: string, authorization?: string): { ws: WebSocket; peer
 }
 
 async function connect(h: Harness, credential: string, remoteControlEnabled: boolean): Promise<Peer> {
-  const { ws, peer } = openSocket(h.base, `CindyRelay ${credential}`);
+  const { ws, peer } = openSocket(h.base, `AIbertRelay ${credential}`);
   await new Promise<void>((resolve, reject) => {
     ws.once('open', () => resolve());
     ws.once('unexpected-response', (_req, res) => reject(new Error(`upgrade rejected ${res.statusCode}`)));
@@ -316,11 +316,11 @@ describe('device-link relay wire contract', () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('test-answer');
   });
-  it('authenticates with CindyRelay credentials only and binds identity to the credential', async () => {
+  it('authenticates with AIbertRelay credentials only and binds identity to the credential', async () => {
     const h = await setup();
     // 没有凭证、凭证错误、用 Bearer 方案(可能是误发的账号 token)都在升级阶段 401。
     expect(await upgradeStatus(h.base)).toBe(401);
-    expect(await upgradeStatus(h.base, `CindyRelay ${'x'.repeat(43)}`)).toBe(401);
+    expect(await upgradeStatus(h.base, `AIbertRelay ${'x'.repeat(43)}`)).toBe(401);
     expect(await upgradeStatus(h.base, `Bearer ${h.ownerCredential}`)).toBe(401);
 
     const owner = await connect(h, h.ownerCredential, true);
@@ -403,7 +403,7 @@ describe('device-link relay wire contract', () => {
 
   it('closes on protocol version mismatch with a reason clients classify as version', async () => {
     const h = await setup();
-    const { ws, peer } = openSocket(h.base, `CindyRelay ${h.ownerCredential}`);
+    const { ws, peer } = openSocket(h.base, `AIbertRelay ${h.ownerCredential}`);
     await new Promise((resolve) => ws.once('open', resolve));
     peer.send({ v: 2, kind: 'hello', payload: {} });
     const closed = await peer.closed;
@@ -524,7 +524,7 @@ describe('pairing and administration', () => {
     const removed = await api(h.base, 'DELETE', '/api/device-link/devices/member-b', { credential: h.ownerCredential });
     expect(removed.json).toEqual({ deviceId: 'member-b', deleted: true });
     expect((await socketB.closed).code).toBe(4410);
-    expect(await upgradeStatus(h.base, `CindyRelay ${memberB}`)).toBe(401);
+    expect(await upgradeStatus(h.base, `AIbertRelay ${memberB}`)).toBe(401);
     // 成员可以让自己退出。
     expect((await api(h.base, 'DELETE', '/api/device-link/devices/member-a', { credential: memberA })).status).toBe(200);
   });
@@ -694,7 +694,7 @@ interface AgentNetPeer {
 }
 
 async function openAgentNet(h: Harness, credential: string): Promise<AgentNetPeer> {
-  const ws = new WebSocket(`${h.base.replace(/^http/, 'ws')}/api/device-link/agent-net`, { headers: { authorization: `CindyRelay ${credential}` } });
+  const ws = new WebSocket(`${h.base.replace(/^http/, 'ws')}/api/device-link/agent-net`, { headers: { authorization: `AIbertRelay ${credential}` } });
   ws.on('error', () => undefined);
   const frames: Buffer[] = [];
   const waiters: Array<(frame: Buffer) => void> = [];
@@ -737,7 +737,7 @@ describe('agent-net datagram relay (experimental)', () => {
     const h = await setup();
     const info = await api(h.base, 'GET', '/api/device-link/relay/info');
     expect(info.json.features).toEqual(['pairing-v1', 'device-signatures-v1']);
-    expect(await agentNetUpgradeStatus(h.base, `CindyRelay ${h.ownerCredential}`)).toBe(404);
+    expect(await agentNetUpgradeStatus(h.base, `AIbertRelay ${h.ownerCredential}`)).toBe(404);
   });
 
   it('forwards datagram batches with the relay-assigned sender and drops what it cannot deliver', async () => {
@@ -778,7 +778,7 @@ describe('agent-net datagram relay (experimental)', () => {
     const removed = await api(h.base, 'DELETE', '/api/device-link/devices/member-laptop', { credential: h.ownerCredential });
     expect(removed.status).toBe(200);
     expect(await laptop.closed).toBe(4410);
-    expect(await agentNetUpgradeStatus(h.base, `CindyRelay ${member}`)).toBe(401);
+    expect(await agentNetUpgradeStatus(h.base, `AIbertRelay ${member}`)).toBe(401);
   });
 
   // 测试价值：验证自建 Device Link 中转同步透传可选 remoteDesktopEnabled（hello、presence-set、
@@ -787,7 +787,7 @@ describe('agent-net datagram relay (experimental)', () => {
     const h = await setup();
     const member = await pair(h, 'member-desktop');
     const owner = await connect(h, h.ownerCredential, false);
-    const { ws, peer: target } = openSocket(h.base, `CindyRelay ${member}`);
+    const { ws, peer: target } = openSocket(h.base, `AIbertRelay ${member}`);
     await new Promise<void>((resolve, reject) => {
       ws.once('open', () => resolve());
       ws.once('unexpected-response', (_req, res) => reject(new Error(`upgrade rejected ${res.statusCode}`)));

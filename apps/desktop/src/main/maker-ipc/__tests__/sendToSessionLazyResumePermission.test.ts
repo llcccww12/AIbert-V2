@@ -226,7 +226,7 @@ function botTaskDispatchHarness(
     assertCindyMakeSessionAvailable: noop,
     readSessionSource: asyncNoop,
     prepareUpstreamMergeTurn: noop,
-    isCindyMakeWorktreePath: () => false,
+    isAIbertMakeWorktreePath: () => false,
     app: { getPath: () => '/fixture' },
     agentHandoffPending: { peek: asyncNoop },
     wireNoteMemory: createWireNoteMemory(),
@@ -873,7 +873,7 @@ it.each([
   { projectDir: null, workingDir: '/tmp/checkout', useWorktree: true },
   { projectDir: null, workingDir: undefined, useWorktree: false },
 ])('preserves resolved membership during creation ($projectDir, cwd=$workingDir, worktree=$useWorktree)', async ({ projectDir, workingDir, useWorktree }) => {
-  const executionDir = useWorktree ? '/repo/.cindy-worktrees/child' : workingDir ?? '/managed/dialogues/new-child';
+  const executionDir = useWorktree ? '/repo/.aibert-worktrees/child' : workingDir ?? '/managed/dialogues/new-child';
   const workspaceKind = projectDir === null ? 'dialogue' : 'project';
   const row = { id: 'new-child', permissionMode: 'auto', planModeEnabled: false, workingDir: executionDir, workspaceKind };
   const open = vi.fn(async (_input: unknown, create: (row: object, guard: () => Promise<void>) => Promise<unknown>) =>
@@ -910,7 +910,7 @@ it.each([
     options?.sourceRef === 'origin/gone'
       ? { ok: false as const, message: 'no such ref' }
       : { ok: true as const, sessionId: 'new-child', staleBaseReason: options?.sourceRef ? 'fetch-failed' : undefined,
-        meta: { path: '/repo/.cindy-worktrees/child',
+        meta: { path: '/repo/.aibert-worktrees/child',
           sourceBranch: options?.sourceRef ? `refs/remotes/${options.sourceRef}` : 'refs/remotes/origin/main' } });
   const open = vi.fn(async (input: { body: Record<string, unknown> }, create: (row: object, guard: () => Promise<void>) => Promise<unknown>) => {
     const row = { ...input.body, id: 'new-child', workspaceKind: 'project' };
@@ -932,7 +932,7 @@ it.each([
   }
   const explicit = label === 'explicit base';
   expect(prepare.mock.calls[0]?.[3]).toEqual(explicit ? { sourceRef: 'origin/release/2.x' } : undefined);
-  expect(result).toMatchObject({ ok: true, wakeKind: 'created', worktreePath: '/repo/.cindy-worktrees/child',
+  expect(result).toMatchObject({ ok: true, wakeKind: 'created', worktreePath: '/repo/.aibert-worktrees/child',
     worktreeBaseRef: explicit ? 'refs/remotes/origin/release/2.x' : 'refs/remotes/origin/main',
     // The source task runs on this computer's own provider, so the new task does too.
     providerDeviceId: null });
@@ -955,7 +955,7 @@ it('creates a plugin-engine standalone task through sendToSessionInternal and re
     permissionModes: [{ id: 'default', displayName: 'Default' }, { id: 'bypassPermissions', displayName: 'Full access' }],
     defaultPermissionMode: 'default',
   };
-  const prepareWorktree = vi.fn(async () => ({ ok: true, sessionId: 'acp-child', meta: { path: '/repo/.cindy-worktrees/acp-child' } }));
+  const prepareWorktree = vi.fn(async () => ({ ok: true, sessionId: 'acp-child', meta: { path: '/repo/.aibert-worktrees/acp-child' } }));
   const open = vi.fn(async (input: { id?: string; body: Record<string, unknown> }, create: (row: object, guard: () => Promise<void>) => Promise<unknown>) => {
     const row = { ...input.body, id: input.id ?? 'acp-child', workspaceKind: 'project', workingDir: input.body.workingDir ?? '/tmp/fixture/source' };
     return { row, value: await create(row, async () => {}) };
@@ -1635,8 +1635,8 @@ describe('sendToSessionInternal two-phase worktree provisioning wiring', () => {
       const holder = {
         beginProvisioning: vi.fn(async ({ sessionId }: { sessionId: string }) => {
           const r = dbRows.get(sessionId);
-          if (r) r.workingDir = '/repo/.cindy-worktrees/fast-wt';
-          return { state: 'ready' as const, meta: { path: '/repo/.cindy-worktrees/fast-wt' } };
+          if (r) r.workingDir = '/repo/.aibert-worktrees/fast-wt';
+          return { state: 'ready' as const, meta: { path: '/repo/.aibert-worktrees/fast-wt' } };
         }),
         cancelProvisioning: vi.fn(),
         enforceLockIfBlocked: vi.fn(),
@@ -1647,8 +1647,8 @@ describe('sendToSessionInternal two-phase worktree provisioning wiring', () => {
       expect(res).toMatchObject({
         ok: true,
         wakeKind: 'created',
-        worktreePath: '/repo/.cindy-worktrees/fast-wt',
-        workingDir: '/repo/.cindy-worktrees/fast-wt',
+        worktreePath: '/repo/.aibert-worktrees/fast-wt',
+        workingDir: '/repo/.aibert-worktrees/fast-wt',
       });
       expect(enqueue).toHaveBeenCalledTimes(1);
       expect(broadcasted).toHaveLength(1);

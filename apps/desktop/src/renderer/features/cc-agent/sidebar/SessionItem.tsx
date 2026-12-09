@@ -121,7 +121,7 @@ import {
 } from '../splitGroupDnd';
 import { shouldPrefetchSessionOnPointerDown } from './sessionSwitchPrefetch';
 import { useAIbertMakeActivity } from './useAIbertMakeActivity';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
+import { AIBERT_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
 
 // Module-level dedup cache for loadScheduleSidebarIndexRuns.
 // When many ungrouped automation rows mount simultaneously they all need the
@@ -562,7 +562,7 @@ export const SessionItem = withSidebarNavigation<SessionItemProps>(function Sess
   const displayTitle = getSessionDisplayTitle(
     session,
     t(
-      session.source === CINDY_MAKE_SESSION_SOURCE
+      session.source === AIBERT_MAKE_SESSION_SOURCE
         ? 'aibertMake.code.taskName'
         : 'ccAgent.common.unnamedSession',
     ),

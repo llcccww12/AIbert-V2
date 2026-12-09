@@ -120,8 +120,8 @@ const SESSION_SOURCES = [
   'plugin',
   'plugin-page',
   'bot',
-  'cindy-make',
-  'cindy-make-merge',
+  'aibert-make',
+  'aibert-make-merge',
 ] as const satisfies readonly SessionSource[];
 
 export const sessions = sqliteTable(
@@ -2364,9 +2364,9 @@ export const deviceLinkOwnership = sqliteTable('device_link_ownership', {
 });
 
 /**
- * ── cindy-media 媒体总仓账本(契约:docs/dev-rules/media-storage-and-protocols.md)─────────────────────
+ * ── aibert-media 媒体总仓账本(契约:docs/dev-rules/media-storage-and-protocols.md)─────────────────────
  *
- * 字节与含义分家:硬盘上的字节仓(userData/cindy-media/blobs,内容寻址,
+ * 字节与含义分家:硬盘上的字节仓(userData/aibert-media/blobs,内容寻址,
  * 文件名=SHA-256 指纹)不含任何归属信息;文件的出生、性质、引用全部是
  * 下面两张表的行。生命周期 = 引用计数:blob 无任何 ref → 回收候选
  * (回收器在后续切片实现,本切片只做写入与归属查询)。
@@ -2471,7 +2471,7 @@ export const mediaInvocations = sqliteTable(
  * 覆盖)。html 是主机 sanitizer 的净化产物,renderer 直接装入沙箱 iframe;
  * tool_result 里的 xdt_card_id(= callId)是配对令牌。行数由插入时的
  * GC 上限控制(保最新 N 行);被 GC 的历史卡在 renderer 侧降级为通用媒体
- * 渲染,消息不裂。卡内引用的 cindy-media 图片其引用计数走消息挂账钩子
+ * 渲染,消息不裂。卡内引用的 aibert-media 图片其引用计数走消息挂账钩子
  * (卡片令牌落在 tool_result 消息内容里,媒体地址也在),本表不重复记账。
  */
 export const ghostCards = sqliteTable(

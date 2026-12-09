@@ -64,7 +64,7 @@ vi.mock('@/components/chat/MarkdownRenderer', () => ({ MarkdownRenderer: () => n
 vi.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => true }));
 
 const render = (ui: ReactElement) => renderUI(ui, { wrapper: MemoryRouter });
-it.each(['cindy-make', 'cindy-make-doctor'] as const)('hides %s cards in the message stream while Make is disabled', (cardType) => {
+it.each(['aibert-make', 'aibert-make-doctor'] as const)('hides %s cards in the message stream while Make is disabled', (cardType) => {
   const view = render(<SystemCard cardType={cardType} sessionId="origin-task" data={{}} />);
   expect(view.container.childElementCount).toBe(0);
   expect(startMakeDoctorInStream).not.toHaveBeenCalled();
@@ -503,7 +503,7 @@ describe('Make upstream step', () => {
       <MakeDoctorReportCard
         report={{
           ...found,
-          source: { status: 'ready', path: 'C:\\cindy-make\\source' },
+          source: { status: 'ready', path: 'C:\\aibert-make\\source' },
         }}
         decision="personal"
         onStop={vi.fn()}
@@ -522,7 +522,7 @@ describe('Make upstream step', () => {
             status: 'ready',
             path: 'managed-source',
             ref: 'main',
-            branch: 'cindy-personal',
+            branch: 'aibert-personal',
             currentBranch: 'feature/current',
             commit: 'a'.repeat(40),
             baseCommit: 'b'.repeat(40),
@@ -537,7 +537,7 @@ describe('Make upstream step', () => {
       />,
     );
     expect(screen.getByText('aibertMake.source.ready')).toBeTruthy();
-    expect(screen.queryByText('cindy-personal')).toBeNull();
+    expect(screen.queryByText('aibert-personal')).toBeNull();
     expect(screen.queryByText('managed-source')).toBeNull();
     for (const prefix of ['b', 'c']) {
       expect(screen.queryByText(prefix.repeat(12))).toBeNull();
@@ -582,7 +582,7 @@ describe('Make upstream step', () => {
           source: {
             status: 'preparing',
             phase: 'fetching',
-            path: 'C:\\cindy-make\\source',
+            path: 'C:\\aibert-make\\source',
             progress: { stage: 'receiving', percent: 43 },
           },
         }}
@@ -739,7 +739,7 @@ describe('Main-owned report recovery', () => {
             clientId: 'original-card',
             role: 'assistant' as const,
             content: '',
-            systemCardType: 'cindy-make' as const,
+            systemCardType: 'aibert-make' as const,
             systemCardData: { report: persisted, request },
           },
         ],
@@ -828,7 +828,7 @@ describe('doctor card interactions', () => {
             checks: [],
             source: {
               status: 'ready',
-              branch: 'cindy-make/task-run',
+              branch: 'aibert-make/task-run',
               path: 'C:/Cindy/worktrees/task-run',
             },
           },

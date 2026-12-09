@@ -9,7 +9,7 @@ import { z } from 'zod';
 export const CLOUD_STORAGE_USAGE_CHANNEL = 'cloud:storage-usage:v1';
 /** The instance's own handlers behind this channel (closed cloud management calls). */
 export const CLOUD_STORAGE_USAGE_CALLS = [
-  'cindy-media:storage-stats',
+  'aibert-media:storage-stats',
   'database-size-warning:measure',
 ] as const;
 

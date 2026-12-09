@@ -6930,7 +6930,7 @@ describe('Scheduler preRunHook results', () => {
   // - 最小失败输入：一条带 intervalMs + 旧式 GitHub PR hook 的周期任务分别经 pr-status runNow 与到期 tick 执行跳过。
   // - tier：unit（FakeClock + InMemoryStorage）。
   it('suppresses redundant changed on recurring skipped runs, resets intervalMs after automatic watch runs, and tags legacy PR hooks as pr-check', async () => {
-    const url = 'https://github.com/makecindy/cindy-official-plugins/pull/324';
+    const url = 'https://github.com/makecindy/aibert-official-plugins/pull/324';
     const h = makeHarness({
       runnerImpl: async (_s, ctx) => {
         await ctx.onPreRunHookCompleted?.({

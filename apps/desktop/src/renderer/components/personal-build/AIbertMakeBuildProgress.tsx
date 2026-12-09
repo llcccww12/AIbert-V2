@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import type { CindyMakePersonalBuildState } from '../../../shared/aibertMakeSession';
+import type { AIbertMakePersonalBuildState } from '../../../shared/aibertMakeSession';
 import { parseCindyMakeBuildOutput } from '../../../shared/aibertMakeBuildDiagnostic';
 import { cindyMakeBuildStatusKey } from './aibertMakeBuildStatus';
 
 /** Shared build-stage presentation for the session card and Make history. */
-export function AIbertMakeBuildProgress({ build }: { build?: CindyMakePersonalBuildState }) {
+export function AIbertMakeBuildProgress({ build }: { build?: AIbertMakePersonalBuildState }) {
   const { t } = useTranslation();
   if (!build || build.status === 'ready' || build.status === 'failed') return null;
   const outputLine = build.stopping

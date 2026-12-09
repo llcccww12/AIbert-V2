@@ -200,7 +200,7 @@ it('keeps table columns aligned across short, long and empty cells, with horizon
 // existing group tests only exercise code-block copy and individual cell text.
 it.each(['markdown', 'rich-answer'])('copies an entire %s group table and hides the action in noninteractive bodies', async kind => {
   const table = '| A | B |\n| --- | --- |\n| **1** | 2 |\n| 3 | |';
-  const content = kind === 'markdown' ? table : '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'm', kind: 'markdown', props: { text: table } }) + '\n```';
+  const content = kind === 'markdown' ? table : '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'm', kind: 'markdown', props: { text: table } }) + '\n```';
   const props = { content, richContent: true, authorKind: 'bot' as const };
   await act(async () => root.render(createElement(BotGroupMarkdownText, props)));
   await act(async () => node.querySelector<HTMLButtonElement>('[data-testid="message.markdownTableCopyButton"]')!.click());
@@ -263,7 +263,7 @@ it('群聊不打开链接:段落和表格链接不加下划线,强调样式仍�
 
 // #6550: real group-body renderer must not reinterpret literal component text as markup.
 it('keeps component literal punctuation and Markdown formatting distinct', async () => {
-  const content = '```cindy-ui\n' + [
+  const content = '```aibert-ui\n' + [
     { seq: 1, version: 1, op: 'create', id: 'literal', kind: 'text', props: { text: '<name> *literal* & \n    indented' } },
     { seq: 2, op: 'create', id: 'md', kind: 'markdown', props: { text: '**authored bold**' } },
   ].map(item => JSON.stringify(item)).join('\n') + '\n```';
@@ -276,14 +276,14 @@ it('keeps component literal punctuation and Markdown formatting distinct', async
 // #7492: media src filtering removed the only visible access path for public URLs.
 it('keeps public component media URLs readable without exposing internal sources', async () => {
   const sources = ['https://example.test/image.png', 'https://example.test/video.mp4', 'https://example.test/audio.mp3'];
-  const content = '```cindy-ui\n' + [
+  const content = '```aibert-ui\n' + [
     ...sources.map((src, i) => ({ seq: i + 1, version: 1, op: 'create', id: `public${i}`, kind: ['image', 'video', 'audio'][i], props: { src } })),
-    { seq: 4, op: 'create', id: 'local', kind: 'image', props: { src: 'cindy-media://blobs/private.png', alt: 'Local description' } },
+    { seq: 4, op: 'create', id: 'local', kind: 'image', props: { src: 'aibert-media://blobs/private.png', alt: 'Local description' } },
   ].map(item => JSON.stringify(item)).join('\n') + '\n```';
   await act(async () => root.render(createElement(BotGroupMarkdownText, { content, authorKind: 'bot' })));
   for (const src of sources) expect(node.textContent).toContain(src);
   expect(node.textContent).toContain('Local description');
-  expect(node.textContent).not.toContain('cindy-media://');
+  expect(node.textContent).not.toContain('aibert-media://');
 });
 
 // #6716 review: group images render as alt text, not 150px native previews.
@@ -471,7 +471,7 @@ it.each(['ios', 'android'])('matches complete rendered words across formatting o
 it('retains a group control value after remount and sends only on explicit click', async () => {
   const { SessionQuickSendProvider } = await import('@/session/SessionQuickSendContext');
   const send = vi.fn().mockResolvedValue(true);
-  const content = '```cindy-ui\n' + [
+  const content = '```aibert-ui\n' + [
     { seq: 1, version: 1, op: 'create', id: 'destination', kind: 'input', props: { label: 'Destination', default: 'Hangzhou' } },
     { seq: 2, op: 'create', id: 'submit', kind: 'button', props: { label: 'Submit', send: { ref: 'destination' } } },
   ].map(op => JSON.stringify(op)).join('\n') + '\n```';

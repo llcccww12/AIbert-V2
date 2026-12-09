@@ -16,7 +16,7 @@ import {
   isFrozenMcpServerAllowed,
 } from './codexBuiltinToolPolicy.js';
 import {
-  CINDY_MAKE_MCP_SERVER_NAME,
+  AIBERT_MAKE_MCP_SERVER_NAME,
   isCindyMakeVendorOptions,
 } from '../../shared/aibertMakeSession.js';
 import type { CodexHttpBridge } from './codexHttpBridge.js';
@@ -465,9 +465,9 @@ async function doStart(
             // Cindy Make 个人版工具:app-server 共享一份 spawn 级 transport,只能按
             // 线程关。transport 与本 config 同源(上面刚写了 url),所以 enabled=false
             // 不会落成"只有 enabled 没有 transport"的非法条目(codex 先解析 transport)。
-            ...(bridgeServerNames.includes(CINDY_MAKE_MCP_SERVER_NAME)
+            ...(bridgeServerNames.includes(AIBERT_MAKE_MCP_SERVER_NAME)
               && !isCindyMakeVendorOptions(session?.vendorOptions)
-              ? { [`mcp_servers.${CINDY_MAKE_MCP_SERVER_NAME}.enabled`]: false }
+              ? { [`mcp_servers.${AIBERT_MAKE_MCP_SERVER_NAME}.enabled`]: false }
               : {}),
             // Telegram Bot API 直通同理: 只有带 Telegram 渠道标记(专线 chat / 伙伴绑了 Telegram)
             // 的线程看得到, 普通桌面任务按线程关掉。工具本身没有租约也 fail closed, 这里是让

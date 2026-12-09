@@ -15,9 +15,9 @@ describe('notification plain text', () => {
     ['**日本語** / _한국어_ / [繁體中文](url)', '日本語 / 한국어 / 繁體中文'],
   ])('converts %s', (markdown, expected) => expect(notificationPreview(markdown)).toBe(expected));
   // Reported notification bug: a rich reply leaked renderer operations instead of visible text.
-  // Existing plain Markdown cases did not exercise the real cindy-ui stream (unit tier).
+  // Existing plain Markdown cases did not exercise the real aibert-ui stream (unit tier).
   it('projects the final rich reply instead of component JSON', () => {
-    expect(notificationPreview('```cindy-ui\n' + [
+    expect(notificationPreview('```aibert-ui\n' + [
       { version: 1, seq: 1, op: 'create', id: 'answer', kind: 'text', props: { text: '会议' } },
       { seq: 2, op: 'append', id: 'answer', text: '改到十点' },
     ].map(value => JSON.stringify(value)).join('\n') + '\n```')).toBe('会议改到十点');

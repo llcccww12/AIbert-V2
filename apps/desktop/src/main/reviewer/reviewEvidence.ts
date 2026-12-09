@@ -649,7 +649,7 @@ export async function resolveReviewArtifactPath(
     if (rawPath.startsWith('xdt-image://')) {
       const resolved = imageCacheStore.resolveSafe(rawPath);
       candidate = { absPath: resolved.absPath, mimeType: resolved.mimeType, managed: true };
-    } else if (rawPath.startsWith('cindy-media://')) {
+    } else if (rawPath.startsWith('aibert-media://')) {
       const resolved = cindyMediaBlobStore.resolveSafe(rawPath);
       candidate = { absPath: resolved.absPath, mimeType: resolved.mimeType, managed: true };
     } else {

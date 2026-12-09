@@ -3,7 +3,7 @@
  *
  * 引用是主时间线上的一条新消息，带着被引用消息的作者与摘要；它不是 Thread（话题），
  * 发送端会把被引用的在群伙伴加入点名。服务器的 `replyToId` 只允许指向同一 Thread 内的消息，所以主时间线的
- * 引用以版本化卡片块持久化：与 `cindy.plan`、`cindy.membership` 同一扩展机制，由
+ * 引用以版本化卡片块持久化：与 `cindy.plan`、`aibert.membership` 同一扩展机制，由
  * Chat Server 保存与同步；不认识它的旧端读到 `fallback` 里可读的 Markdown 引用行。
  *
  * 摘要只是发送时的快照：原消息仍在已加载的时间线里时一律以原消息为准（含已删除），
@@ -13,7 +13,7 @@
 import { botGroupMessageSummaryText } from './botGroupTask';
 import type { BotGroupAttachment, BotGroupMessageView } from './botGroupChat';
 
-export const BOT_GROUP_QUOTE_NAMESPACE = 'cindy.quote';
+export const BOT_GROUP_QUOTE_NAMESPACE = 'aibert.quote';
 export const BOT_GROUP_QUOTE_SCHEMA_REVISION = 1;
 /** Characters kept in a snapshot; the UI clamps further to one or two lines. */
 export const BOT_GROUP_QUOTE_EXCERPT_MAX = 280;

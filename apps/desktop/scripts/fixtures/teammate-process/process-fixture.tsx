@@ -117,7 +117,7 @@ function ReplyColumns({ ordinary }: { ordinary: boolean }) {
     { ...text('columns-media', ''), role: 'tool_use', toolName: 'imagegen', toolUseId: 'columns-media' },
     { ...text('columns-media-result', JSON.stringify({
       xdt_image_urls: ['xdt-image://fixture/model.png', 'xdt-image://fixture/poster.png'],
-      _xdt_model_files: [{ provider: 'cindy', url: `cindy-media://blobs/${'a'.repeat(64)}.glb`, format: 'GLB' }],
+      _xdt_model_files: [{ provider: 'cindy', url: `aibert-media://blobs/${'a'.repeat(64)}.glb`, format: 'GLB' }],
       xdt_video_url: 'xdt-video://fixture/clip.webm',
       xdt_audio_tracks: [
         { kind: 'music', xdt_audio_url: 'xdt-audio://fixture/music.wav', title: 'Fixture music' },

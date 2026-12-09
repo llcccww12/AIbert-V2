@@ -7,7 +7,7 @@
  *     ssh JSON 往返 / legacy 裸 deviceId 兼容 / 畸形 JSON 对象拒绝
  *   - build/parse 往返,且 **deviceId 大小写不被破坏**(放路径段而非 host 的核心原因)
  *   - parse 对畸形 / 非远程 / 错 host / 错段数 一律 null
- *   - isRewritableMediaUrl 只认 5 个本机媒体 scheme(4 个 xdt 系 + cindy-media)
+ *   - isRewritableMediaUrl 只认 5 个本机媒体 scheme(4 个 xdt 系 + aibert-media)
  *   - ssh 白名单:仅 workdir 内带路径的 xdt-file / xdt-audio(cache-id / workdir
  *     外 / `..` 逃逸一律不改写)
  *   - rewriteToRemoteMedia(Origin):本地会话 / 已远程 / http(s) 一律不改写
@@ -36,8 +36,8 @@ const SSH: RemoteMediaOrigin = { kind: 'ssh', remoteHostId: 'host-1', workdir: '
 // Unit, protocol-compatibility: wrapping a new alias must emit the same
 // locator an older Host accepts. Existing round trips cover only old schemes.
 it('routes an AIbert blob to an older device with the existing locator', () => {
-  const legacy = `cindy-media://blobs/${'a'.repeat(64)}.png`;
-  const alias = legacy.replace('cindy-media:', 'aibert-media:');
+  const legacy = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+  const alias = legacy.replace('aibert-media:', 'aibert-media:');
   const remote = rewriteToRemoteMediaOrigin(alias, DEV);
   expect(remote).toBe(buildRemoteMediaUrl(DEV, legacy));
   expect(parseRemoteMediaUrl(remote)).toEqual({ origin: DEV, origUrl: legacy });
@@ -118,12 +118,12 @@ describe('build / parse 往返', () => {
 });
 
 describe('isRewritableMediaUrl', () => {
-  it('只认 5 个本机媒体 scheme(4 个 xdt 系 + 媒体总仓 cindy-media)', () => {
+  it('只认 5 个本机媒体 scheme(4 个 xdt 系 + 媒体总仓 aibert-media)', () => {
     expect(isRewritableMediaUrl('xdt-image://s/x.png')).toBe(true);
     expect(isRewritableMediaUrl('xdt-video://s/x.mp4')).toBe(true);
     expect(isRewritableMediaUrl('xdt-file://local/?path=/x')).toBe(true);
     expect(isRewritableMediaUrl('xdt-audio://local/?path=/x')).toBe(true);
-    expect(isRewritableMediaUrl('cindy-media://blobs/aa11bb22.png')).toBe(true);
+    expect(isRewritableMediaUrl('aibert-media://blobs/aa11bb22.png')).toBe(true);
     expect(isRewritableMediaUrl('xdt-model://s/x.glb')).toBe(false); // 3D 不在范围
     expect(isRewritableMediaUrl('https://x/y.png')).toBe(false);
     expect(isRewritableMediaUrl('data:image/png;base64,AAAA')).toBe(false);

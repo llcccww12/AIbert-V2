@@ -11,7 +11,7 @@ import {
 } from '../../shared/subscriptionAccounts.js';
 import { providerWeeklyQuotaSource } from '../../shared/providerQuotaSource.js';
 import { pluginEngineKeyFromProviderId } from '../../shared/pluginEngines.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { getAuthState } from '../authManager.js';
 import { projectModelAccessCreditUsage } from '../billing/projection.js';
@@ -229,7 +229,7 @@ async function readAccount(provider: ProviderView): Promise<ProviderShareQuotaAc
         total: pools.every((pool) => pool.total !== null)
           ? pools.reduce((sum, pool) => sum + pool.total!, 0)
           : null,
-        currency: CURRENT_CINDY_REGION === 'cn' ? 'CNY' : 'USD',
+        currency: CURRENT_AIBERT_REGION === 'cn' ? 'CNY' : 'USD',
         resetsAt: null,
         pools,
       },

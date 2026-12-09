@@ -9,7 +9,7 @@
 import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { app } from 'electron';
 
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { getCurrentMembershipDisplayName } from '../authManager';
 import { createLogger } from '../logger.js';
@@ -107,7 +107,7 @@ export async function submitGithubIssueForSession(
       getOsInfo: getIssueOsInfo,
       getTurnModelId,
       isAcpSession,
-      getRegion: () => CURRENT_CINDY_REGION,
+      getRegion: () => CURRENT_AIBERT_REGION,
       getFallbackLocale: () => app.getLocale(),
       getSubmitterName: getCurrentMembershipDisplayName,
       collectRelatedLogs: async () => {

@@ -7,7 +7,7 @@ function fixture() {
   const ghost = {
     manifest: {
       id: 'sample',
-      cindy: { text: ['oneshot'] },
+      aibert: { text: ['oneshot'] },
       agent: { tasks: true },
       mainView: { html: 'main.html' },
     },
@@ -73,7 +73,7 @@ describe('target-owned plugin preferences', () => {
     const f = fixture();
     f.ghost.manifest.agent = undefined;
     expect(f.service.read('sample', f.ghost).tasks).toBeDefined();
-    f.ghost.manifest.cindy = { image: ['generate'] };
+    f.ghost.manifest.aibert = { image: ['generate'] };
     expect(f.service.read('sample', f.ghost).tasks).toBeUndefined();
   });
   it('rejects stale revisions before writing', async () => {
@@ -119,7 +119,7 @@ describe('target-owned plugin preferences', () => {
     const f = fixture();
     f.ghost.manifest = {
       ...f.ghost.manifest,
-      cindy: undefined,
+      aibert: undefined,
       agent: undefined,
       mainView: undefined,
     };
@@ -129,7 +129,7 @@ describe('target-owned plugin preferences', () => {
     for (const input of [
       { kind: 'sidebar', visible: true },
       { kind: 'tasks', patch: { model: null } },
-      { kind: 'cindy', capability: 'image.generate', model: 'target-model' },
+      { kind: 'aibert', capability: 'image.generate', model: 'target-model' },
     ]) {
       await expect(
         f.service.update(

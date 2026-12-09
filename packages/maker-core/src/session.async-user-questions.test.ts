@@ -297,7 +297,7 @@ describe.each(['claude-code', 'pi', 'codex'] as const)('%s terminal-aligned asyn
         category: 'image' as const,
         mimeType: 'image/png',
         pathOrigin: 'desktop-host' as const,
-        url: `cindy-media://blobs/${'a'.repeat(64)}.png`,
+        url: `aibert-media://blobs/${'a'.repeat(64)}.png`,
         originalName: 'shot.png',
       };
       const dispatch = vi.fn().mockResolvedValue(undefined);

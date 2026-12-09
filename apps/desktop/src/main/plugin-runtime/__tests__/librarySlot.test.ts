@@ -2034,12 +2034,12 @@ describe('GhostLibrarySlot', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'apps/desktop/src/main/plugin-runtime/libraryConfirmed.ts'))).toBe(false);
   });
 
-  it('available 引用:授权相对键,未授权 cindy-media,SVG 未授权不可读', () => {
+  it('available 引用:授权相对键,未授权 aibert-media,SVG 未授权不可读', () => {
     const hash = 'c'.repeat(64);
     expect(libraryAvailableRef({ authorized: true, hash, ext: 'png', confirmed: true }))
       .toBe(`library:assets/${hash.slice(0, 2)}/${hash}/blob.png`);
     expect(libraryAvailableRef({ authorized: false, hash, ext: 'png', confirmed: true }))
-      .toBe(`cindy-media://blobs/${hash}.png`);
+      .toBe(`aibert-media://blobs/${hash}.png`);
     expect(libraryAvailableRef({ authorized: false, hash, ext: 'svg', confirmed: true })).toBeNull();
     expect(libraryAvailableRef({ authorized: true, hash, ext: 'png', confirmed: false })).toBeNull();
   });
@@ -2189,7 +2189,7 @@ describe('GhostLibrarySlot', () => {
     }
   });
 
-  it('host-owned 相对键解析用最新根,拒绝 sidecar / cindy-media / 绝对路径', () => {
+  it('host-owned 相对键解析用最新根,拒绝 sidecar / aibert-media / 绝对路径', () => {
     const hash = 'd'.repeat(64);
     const rel = `assets/${hash.slice(0, 2)}/${hash}/blob.png`;
     const ref = `library:${rel}`;
@@ -2199,7 +2199,7 @@ describe('GhostLibrarySlot', () => {
     expect(resolveLibraryAssetPath(rootA, ref)).toBe(path.join(rootA, ...rel.split('/')));
     expect(resolveLibraryAssetPath(rootB, ref)).toBe(path.join(rootB, ...rel.split('/')));
     expect(resolveLibraryAssetPath(rootA, `library:assets/${hash.slice(0, 2)}/${hash}/preview.webp`)).toBeNull();
-    expect(resolveLibraryAssetPath(rootA, `cindy-media://blobs/${hash}.png`)).toBeNull();
+    expect(resolveLibraryAssetPath(rootA, `aibert-media://blobs/${hash}.png`)).toBeNull();
     expect(resolveLibraryAssetPath(rootA, path.join(rootA, rel))).toBeNull();
     expect(resolveLibraryAssetPath('relative-root', ref)).toBeNull();
   });

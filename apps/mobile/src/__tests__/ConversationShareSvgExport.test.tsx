@@ -161,12 +161,12 @@ const message: ConversationShareMessage = {
   clientId: "m",
   kind: "assistant",
   attachments: [
-    { kind: "image", uri: "cindy-media://bad", name: "broken attachment" },
+    { kind: "image", uri: "aibert-media://bad", name: "broken attachment" },
   ],
-  body: "before ![broken inline](cindy-media://bad) middle ![good](cindy-media://good) after ![repeat](cindy-media://good)",
+  body: "before ![broken inline](aibert-media://bad) middle ![good](aibert-media://good) after ![repeat](aibert-media://good)",
   images: new Map([
-    ["cindy-media://good", { uri: good, width: 40, height: 20 }],
-    ["cindy-media://bad", { uri: bad, width: 40, height: 20 }],
+    ["aibert-media://good", { uri: good, width: 40, height: 20 }],
+    ["aibert-media://bad", { uri: bad, width: 40, height: 20 }],
   ]),
 };
 let root: Root;
@@ -311,7 +311,7 @@ describe("SVG export lifecycle", () => {
     expect(host.textContent?.replace(/\u00a0/g, " ")).toContain(
       "broken inline",
     );
-    expect(host.textContent).not.toContain("cindy-media://bad");
+    expect(host.textContent).not.toContain("aibert-media://bad");
     await act(async () => {
       lateLoads.forEach((load) => load());
       render(420);

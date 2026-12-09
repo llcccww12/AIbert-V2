@@ -103,7 +103,7 @@ export function companionAvatarHasArtwork(avatar: string): boolean {
 
 /**
  * Bounded JPEG of the companion's artwork. `deviceId` names the computer that holds a
- * `cindy-media://` avatar of a companion running elsewhere; it is read through this
+ * `aibert-media://` avatar of a companion running elsewhere; it is read through this
  * computer's companion avatar copy, the same one the roster shows.
  */
 export function companionAvatarThumbnail(avatar: string, deviceId?: string | null): Promise<string | undefined> {

@@ -222,7 +222,7 @@ for (const link of ['hard', 'symbolic']) {
           fs.symlinkSync(target, p.authPath, 'file');
         } catch (error) {
           if (process.platform !== 'win32' || !['EPERM', 'EACCES'].includes(error.code)) throw error;
-          // Same real external-file alias fallback as cindy-media's fileSymlinkFixture.
+          // Same real external-file alias fallback as aibert-media's fileSymlinkFixture.
           // This entry checks unlink/write-through safety, not target replacement or
           // lstat type bits: keep every content/identity/removal assertion on real IO.
           // Native file-symlink semantics still run wherever the OS permits them.

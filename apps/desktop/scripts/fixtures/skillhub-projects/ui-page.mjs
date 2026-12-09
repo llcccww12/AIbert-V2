@@ -29,7 +29,7 @@ export default {
     } },
     default: { about: 'Drive-path casing aliases merge on Windows and remain distinct on POSIX', data: { sessions: sessions(['D:/Projects/hf-parent', 'd:/projects/hf-parent']), count: 2, windowsCount: 1 } },
     unc: { about: 'UNC casing aliases merge on Windows and remain distinct on POSIX', data: { sessions: sessions(['//Server/Share/hf-parent', '//server/share/hf-parent']), count: 2, windowsCount: 1 } },
-    worktrees: { about: 'Separate working directories retain separate Skill sections', data: { sessions: sessions(['D:/Projects/hf-parent', 'D:/Projects/hf-parent/.cindy-worktrees/task']), count: 2 } },
+    worktrees: { about: 'Separate working directories retain separate Skill sections', data: { sessions: sessions(['D:/Projects/hf-parent', 'D:/Projects/hf-parent/.aibert-worktrees/task']), count: 2 } },
   },
   async ready(page) {
     const picker = await page.evaluate(() => window.__uiPage.ctx.data.picker);

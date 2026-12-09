@@ -4,7 +4,7 @@
  * I-1 修复: 不再仅靠托管目录名启发式; 改用
  *   git rev-parse --git-dir   vs   git rev-parse --git-common-dir
  * 不一致即 linked worktree。两种 worktree 都能识别:
- *   1) Cindy 自己创建的 worktree (路径含 .cindy-worktrees；兼容历史目录)
+ *   1) Cindy 自己创建的 worktree (路径含 .aibert-worktrees；兼容历史目录)
  *   2) 外部工具 (CC Desktop / 手工 git worktree add) 创建的 worktree (路径不含)
  */
 
@@ -333,7 +333,7 @@ describe('detectCwd → isInsideWorktree (I-1 fix)', () => {
 
   it('returns isInsideWorktree=true for a Cindy-created worktree', async () => {
     const baseRepo = path.resolve('/tmp/repo');
-    const wtPath = path.join(baseRepo, '.cindy-worktrees', 'jolly-turing');
+    const wtPath = path.join(baseRepo, '.aibert-worktrees', 'jolly-turing');
     setupGitMock({
       toplevel: wtPath,
       // 在 linked worktree 里, --git-dir 指向主仓库 .git/worktrees/<name>
@@ -348,7 +348,7 @@ describe('detectCwd → isInsideWorktree (I-1 fix)', () => {
 
   it('falls back to current managed directory detection when git metadata lookup fails', async () => {
     const baseRepo = path.resolve('/tmp/repo');
-    const wtPath = path.join(baseRepo, '.cindy-worktrees', 'jolly-turing');
+    const wtPath = path.join(baseRepo, '.aibert-worktrees', 'jolly-turing');
     gitExecMock.mockImplementation(async (args: readonly string[]) => {
       const a = args.join(' ');
       if (a === '--version') return { stdout: 'git version 2.45.0\n', stderr: '' };

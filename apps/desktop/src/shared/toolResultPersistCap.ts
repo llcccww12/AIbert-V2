@@ -8,13 +8,13 @@
  * 避免截断破坏卡片配对。当前 turn 的完整内容继续走内存
  * resolvedContent,Agent 续跑走 SDK transcript,不依赖这张表。
  *
- * 媒体挂账契约:截断丢弃的尾部可能含首次出现的 cindy-media blob URL,调用方
+ * 媒体挂账契约:截断丢弃的尾部可能含首次出现的 aibert-media blob URL,调用方
  * 必须**先对原文扫 URL 挂账、再截断**(见 messagePersistBroadcaster 的
  * persistableToolResultContent),否则生成产物会被 recycler 判零引用回收。
  *
  * 纯函数:main 侧 broadcaster、Claude 导入准备层与 DB worker importer
  * (tx.ts / inline worker fallback)共用同一份,保证所有写入口一个口径。
- * 导入路径的媒体挂账在 main 侧对原文执行(worker 碰不到 cindy-media ledger)。
+ * 导入路径的媒体挂账在 main 侧对原文执行(worker 碰不到 aibert-media ledger)。
  */
 
 import { extractToolResultDiagnostics, type ToolResultDiagnostics } from '@aibert/maker-shared/tool-result-compaction';

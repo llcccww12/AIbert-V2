@@ -1243,7 +1243,7 @@ export function createChatExecutionCore(ports: ChatExecutionCorePorts) {
         }),
       };
       const hasQuote = Boolean(quotedMessage) || readMessages.some(m => !m.deleted && Boolean(readBotGroupQuote(m.content)));
-      const hasSystemHistory = readMessages.some(m => m.origin === 'system' || m.content.some(b => b.namespace === 'cindy.membership'));
+      const hasSystemHistory = readMessages.some(m => m.origin === 'system' || m.content.some(b => b.namespace === 'aibert.membership'));
       const hasSharedThreadReply = readMessages.some(m => readBotGroupThreadShareCard(m));
       const hasAttachmentDetails = (thread ? [...focusMessages, ...threadBackground(textHistory)] : focusMessages)
         .some(message => !message.deleted && message.content.some(block => block.type === 'media' && block.mediaId));

@@ -20,7 +20,7 @@ describe('ghostSetupNavigationForAction', () => {
 
   it('keeps client settings on the fixed providers tab', () => {
     expect(
-      ghostSetupNavigationForAction('cindy-art', {
+      ghostSetupNavigationForAction('aibert-art', {
         id: 'open_client_settings:client_config:image-provider',
         kind: 'open_client_settings',
       }),

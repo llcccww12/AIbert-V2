@@ -2,7 +2,7 @@ import {
   listMcpManagement,
   listMemoryManagement,
 } from './managementData.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { peekCommittedAuthIdentity } from '../authManager.js';
 import type { SettingsWebEnvelope } from '../../shared/settingsWeb.js';
 import { getCloudSettingsSnapshotContext } from './snapshotRuntime.js';
@@ -21,11 +21,11 @@ const management = createSettingsManagement({
     if (section === 'bots') {
       const identity = peekCommittedAuthIdentity();
       const cnPersonal =
-        CURRENT_CINDY_REGION !== 'global' && identity?.membershipKind === 'personal';
+        CURRENT_AIBERT_REGION !== 'global' && identity?.membershipKind === 'personal';
       const personal = await listPersonalBotManagement(
         caller,
         (id) => !cnPersonal || !['discord', 'telegram'].includes(id),
-        CURRENT_CINDY_REGION === 'global' || identity?.membershipKind === 'org',
+        CURRENT_AIBERT_REGION === 'global' || identity?.membershipKind === 'org',
       );
       return [
         ...listWechatManagement(caller),

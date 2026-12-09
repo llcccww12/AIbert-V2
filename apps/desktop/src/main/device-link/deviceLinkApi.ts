@@ -2,7 +2,7 @@
  * device-link 中转的 REST 入口:按当前选择发往 Cindy 官方中转或自建中转。
  *
  * - 官方中转:原样走 serverApiFetch(Bearer 账号 token、401 刷新)。
- * - 自建中转:`Authorization: CindyRelay <设备凭证>`,绝不携带账号 token;跳过刷新与会话失效,
+ * - 自建中转:`Authorization: AIbertRelay <设备凭证>`,绝不携带账号 token;跳过刷新与会话失效,
  *   自建中转的 401 只表示中转凭证失效,不能把 Cindy 账号登出。
  * - 只走 V2 的网络(别人分享的中转,§5.5):设备目录、改名、移除走 V2 的签名请求;没有旧版 REST。
  */
@@ -305,7 +305,7 @@ async function deviceLinkApiFetch<T>(
   if (apiPath === DEVICE_DIRECTORY_PATH && (opts.method ?? 'GET') === 'GET') {
     return readCurrentDeviceDirectory(
       () => throttledDirectoryRead(relay.baseUrl, (extra) => serverApiFetch(apiPath, {
-        ...opts, ...extra, baseUrl: relay.baseUrl, authorization: `CindyRelay ${relay.credential}`,
+        ...opts, ...extra, baseUrl: relay.baseUrl, authorization: `AIbertRelay ${relay.credential}`,
         skipAutoRefresh: true, skipSessionInvalidation: true,
       })),
       assertRoute,
@@ -344,7 +344,7 @@ async function deviceLinkApiFetch<T>(
   return await serverApiFetch<T>(apiPath, {
     ...opts,
     baseUrl: relay.baseUrl,
-    authorization: `CindyRelay ${relay.credential}`,
+    authorization: `AIbertRelay ${relay.credential}`,
     skipAutoRefresh: true,
     skipSessionInvalidation: true,
   });

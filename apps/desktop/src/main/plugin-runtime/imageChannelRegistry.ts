@@ -47,7 +47,7 @@ export interface ImageChannelResult {
 /**
  * 图片通道响应 → 字节 + mime(所有来源 gen / edit 的统一解码口径)。
  * mime 由字节魔数(sniffMediaMime)决定,不信任上游声明的 output_format:
- * 上游或出站代理返回非图片字节时在此拒绝,不落 cindy-media、不挂作品账本
+ * 上游或出站代理返回非图片字节时在此拒绝,不落 aibert-media、不挂作品账本
  * (媒体规则:自报格式不能单独作为可信依据)。
  */
 export function decodeImageResponse(res: ImageChannelResult): { buffer: Buffer; mimeType: string } {

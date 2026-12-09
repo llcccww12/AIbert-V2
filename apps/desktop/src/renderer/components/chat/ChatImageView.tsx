@@ -65,13 +65,13 @@ interface ChatImageViewProps {
    * 当这张图是一个 3D 模型任务的预览缩略图时,把对应模型文件的元数据传过来。
    * 设置后点击路由到 ModelLightbox(3D 查看器),右键菜单从默认的"复制图片 /
    * 打开图片所在目录"换成"打开模型 / 打开模型所在目录" — 操作的是模型文件
-   * 本体(mivo fileId 懒下载 / cindy-media 总仓 GLB),不是预览图本身。
+   * 本体(mivo fileId 懒下载 / aibert-media 总仓 GLB),不是预览图本身。
    * undefined 时菜单/行为完全不变,跟未引入这个 prop 之前等价。
    */
   modelFile?: ToolMediaModelFile;
   /**
    * 所在会话 id。远程(device-link)会话里图片字节在被控端,需把 src 改写成
-   * cindy-remote-media:// 经 OSS 中转取;本地会话 / 不传 → 原样渲染。
+   * aibert-remote-media:// 经 OSS 中转取;本地会话 / 不传 → 原样渲染。
    */
   sessionId?: string;
   /**
@@ -128,7 +128,7 @@ export function ChatImageView({
   galleryOccurrence,
 }: ChatImageViewProps) {
   const { t } = useTranslation();
-  // 远程会话改写到 cindy-remote-media://;本地会话原样。下游一律用 displaySrc(渲染 +
+  // 远程会话改写到 aibert-remote-media://;本地会话原样。下游一律用 displaySrc(渲染 +
   // gallery + lightbox + 动作判定),保留远端归属。
   const displaySrc = useRemoteMediaUrl(src, sessionId);
   // 'image' = 2D 预览图 lightbox; 'model' = `<model-viewer>` 3D lightbox。

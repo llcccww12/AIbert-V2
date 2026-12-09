@@ -89,7 +89,7 @@ try {
     source: 'desktop', status: 'active', createdAt: Date.now(), updatedAt: Date.now() });
   manager = makeManager();
   const zip = new JSZip();
-  zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minCindyVersion: '0.1.61', id: 'installed-fixture',
+  zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minAIbertVersion: '0.1.61', id: 'installed-fixture',
     name: 'Installed fixture', kind: 'chip', version: '1.0.0', entry: 'main.js', settingsHtml: 'panel.html',
     tools: [{ name: 'test', description: 'isolated compatibility test', parameters: { type: 'object' } }], fs: true, library: true,
     mcpApps: { ui: { resources: [{ uri: 'ui://installed-fixture', file: 'panel.html' }],
@@ -97,12 +97,12 @@ try {
     node: { entry: 'worker.cjs', protocol: 'json-rpc-stdio' },
     network: { hosts: ['example.invalid'], secrets: [{ key: 'api_key', label: 'Fixture key', inject: { header: 'X-Api-Key', format: '{value}', hosts: ['example.invalid'] } }] },
   }));
-  zip.file('main.js', `cindy.onHostMessage(async message => {
+  zip.file('main.js', `aibert.onHostMessage(async message => {
     if (message.type !== 'tool-call') return;
     let result;
-    if (message.args.kind === 'node') result = await cindy.node.request({ method: 'echo', params: message.args.value });
-    else result = await cindy.send(message.args.request);
-    await cindy.send({ type: 'tool-result', callId: message.callId, ok: true, result });
+    if (message.args.kind === 'node') result = await aibert.node.request({ method: 'echo', params: message.args.value });
+    else result = await aibert.send(message.args.request);
+    await aibert.send({ type: 'tool-result', callId: message.callId, ok: true, result });
   });`);
   zip.file('panel.html', '<!doctype html><html><body>isolated plugin</body></html>');
   zip.file('worker.cjs', String.raw`require('node:readline').createInterface({ input: process.stdin }).on('line', line => {

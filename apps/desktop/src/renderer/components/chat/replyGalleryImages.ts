@@ -45,7 +45,7 @@ const SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
 const WINDOWS_ABSOLUTE_RE = /^[A-Za-z]:[\\/]/;
 // The schemes the reply renderer lets through to <img>; anything else renders empty.
 const RENDERED_SCHEME_RE =
-  /^(?:https?:|data:|file:|xdt-(?:image|video|file|audio):|cindy-media:|cindy-remote-media:)/i;
+  /^(?:https?:|data:|file:|xdt-(?:image|video|file|audio):|aibert-media:|aibert-remote-media:)/i;
 
 function rendersAsImage(target: string): boolean {
   return !SCHEME_RE.test(target) || WINDOWS_ABSOLUTE_RE.test(target) || RENDERED_SCHEME_RE.test(target);
@@ -59,7 +59,7 @@ function richImageMarkdown(doc: RichDocument): { id: string; markdown: string }[
     const node = doc.nodes.get(id);
     if (!node || seen.has(id)) return;
     seen.add(id);
-    // An invalid cindy-media image renders as a status line, not an image.
+    // An invalid aibert-media image renders as a status line, not an image.
     const invalidImage = node.kind === 'image' && isInvalidRichImageSource(richString(node, 'src').trim());
     if ((node.kind === 'image' && !invalidImage) || node.kind === 'markdown') {
       const markdown = richMarkdown(node);
@@ -77,7 +77,7 @@ function sectionImages(markdown: string, section: string): ReplyImageRef[] {
 
 /** Images a completed reply renders, in order, with their destinations as written. */
 export function replyImages(content: string, messageKey: string): ReplyImageRef[] {
-  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('cindy-ui')) return [];
+  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('aibert-ui')) return [];
   const images: ReplyImageRef[] = [];
   for (const part of splitRichAnswer(content)) {
     if (part.kind === 'markdown') {

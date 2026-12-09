@@ -5,11 +5,11 @@ import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { AIbertMakeEditingActions } from '../AIbertMakeEditingActions';
 import { getCindyMakePendingTest, getCindyMakeTestRecovery } from '@/lib/aibertMakeComposer';
 import type { ChatMessage } from '@/lib/makerChatStore';
-import type { CindyMakeMergeState } from '../../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState } from '../../../../shared/aibertMakeMerge';
 
 const h = vi.hoisted(() => ({
   api: vi.fn(),
-  merge: undefined as CindyMakeMergeState | undefined,
+  merge: undefined as AIbertMakeMergeState | undefined,
   remote: undefined as string | undefined,
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -104,7 +104,7 @@ describe('on-demand Cindy Make checks', () => {
 describe('continued editing retains input', () => {
   const session = {
     id: 'make-task',
-    source: 'cindy-make' as const,
+    source: 'aibert-make' as const,
     status: 'active' as const,
     clearedAt: null,
   };
@@ -112,7 +112,7 @@ describe('continued editing retains input', () => {
     clientId: 'done',
     role: 'assistant',
     content: '',
-    systemCardType: 'cindy-make-complete',
+    systemCardType: 'aibert-make-complete',
     systemCardData: { reportedAt: 1, continuedAt: 2 },
   };
   function Composer({ messages }: { messages: ChatMessage[] }) {

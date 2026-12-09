@@ -27,7 +27,7 @@ const outbound = vi.hoisted(() => vi.fn<typeof fetch>());
 vi.mock('../outbound-fetch.desktop.js', () => ({ outboundFetch: outbound }));
 
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: true }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: true }),
 }));
 
 vi.mock('../logger-adapter', () => ({

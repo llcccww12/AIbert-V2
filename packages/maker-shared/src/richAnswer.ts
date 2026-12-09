@@ -1,7 +1,7 @@
 export { RICH_COLOR_ROLES, richColor, richVisualStyle, richVector, type RichColorRole, type RichPalette } from "./richAnswerVisual";
 export { youtubeVideo } from "./youtubeVideo";
 /** Model-neutral, declarative answer components. No code evaluation or I/O. */
-export const RICH_ANSWER_LANGUAGE = "cindy-ui";
+export const RICH_ANSWER_LANGUAGE = "aibert-ui";
 export const RICH_ANSWER_KINDS = [
   "text",
   "markdown",
@@ -111,7 +111,7 @@ export function richData(input: unknown, depth = 0): RichData | undefined {
 const isList = (v: unknown): v is readonly RichData[] => Array.isArray(v);
 const isObject = (v: unknown): v is { readonly [key: string]: RichData } => record(v);
 
-/** Split only explicit answer fences, never a cindy-ui example inside another fence. */
+/** Split only explicit answer fences, never a aibert-ui example inside another fence. */
 export function splitRichAnswer(source: string): RichPart[] {
   const parts: RichPart[] = [];
   let cursor = 0,
@@ -1776,7 +1776,7 @@ export function compactRichAnswer(source: string): string {
         node.children.forEach((child) => visit(child, id));
       };
       doc.roots.forEach((id) => visit(id));
-      return "```cindy-ui\n" + events.join("\n") + "\n```\n";
+      return "```aibert-ui\n" + events.join("\n") + "\n```\n";
     })
     .join("");
 }
@@ -1785,7 +1785,7 @@ export function richMediaSource(node: RichNode, values?: RichValues): string | n
   const raw = record(node.props.src) && values ? richEvaluate(node.props.src, values) : node.props.src;
   const src = (typeof raw === "string" ? raw : "").trim();
   if (!src || /[\r\n]/.test(src)) return null;
-  const allowed = /^(https?|file|xdt-(?:file|image|video|audio)|cindy-(?:remote-)?media):\/\//i.exec(src);
+  const allowed = /^(https?|file|xdt-(?:file|image|video|audio)|aibert-(?:remote-)?media):\/\//i.exec(src);
   if (
     /^[a-zA-Z][\w+.-]*:/.test(src) &&
     !/^[a-zA-Z]:[\\/]/.test(src) &&

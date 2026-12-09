@@ -27,7 +27,7 @@ vi.mock('@/lib/makerChatStore', () => {
 const route = (model: string) => ({ harness: 'pi' as const, model, providerId: 'xd', effort: '', fastMode: false });
 const saved = { modelChain: [route('saved')], isCustomized: true };
 const defaults = { modelChain: [route('current-default')], isCustomized: false };
-const legacyKey = 'cindy.bots.global-model-chain.v2';
+const legacyKey = 'aibert.bots.global-model-chain.v2';
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((r) => { resolve = r; });

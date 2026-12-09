@@ -34,7 +34,7 @@ async function fixture(official = false) {
     const receipt = createGhostInstallReceipt({
       manifest, localeResources: {}, enabled: true, skillContentSha256: {}, packageSha256,
       trust: {
-        level: official ? 'cindy-official' : 'unverified',
+        level: official ? 'aibert-official' : 'unverified',
         publisherSigned: false, publisherVerified: false, reviewed: false,
       },
     });

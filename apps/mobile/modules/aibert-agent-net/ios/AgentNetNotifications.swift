@@ -64,7 +64,7 @@ enum AgentNetNotifications {
         ["session-done", "session-error", "session-needs-reply"].contains(payload["category"] as? String ?? ""),
         let title = payload["title"] as? String, title.utf8.count <= 512,
         let target = payload["deepLink"] as? String, target.utf8.count <= 512,
-        target.hasPrefix("/") || target.hasPrefix("cindy://")
+        target.hasPrefix("/") || target.hasPrefix("aibert://") || target.hasPrefix("aibertcn://") || target.hasPrefix("aibertdev://")
       else { return nil }
       if version == 3 {
         guard let deadlines = config["peerExpiresAt"] as? [String: Double],

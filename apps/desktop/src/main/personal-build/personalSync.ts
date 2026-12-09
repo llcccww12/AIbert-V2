@@ -1,12 +1,12 @@
-import type { CindyMakeTaskOptions } from '../../shared/aibertMakeDoctor.js';
-import type { CindyMakeMergeState } from '../../shared/aibertMakeMerge.js';
-import type { CindyMakeRemoteSync } from '../../shared/aibertMakePersonalRemote.js';
+import type { AIbertMakeTaskOptions } from '../../shared/aibertMakeDoctor.js';
+import type { AIbertMakeMergeState } from '../../shared/aibertMakeMerge.js';
+import type { AIbertMakeRemoteSync } from '../../shared/aibertMakePersonalRemote.js';
 import type {
-  CindyMakeSyncDone,
-  CindyMakeSyncError,
-  CindyMakeSyncState,
-  CindyMakeSyncStep,
-  CindyMakeSyncWaiting,
+  AIbertMakeSyncDone,
+  AIbertMakeSyncError,
+  AIbertMakeSyncState,
+  AIbertMakeSyncStep,
+  AIbertMakeSyncWaiting,
 } from '../../shared/aibertMakeSync.js';
 import type { SyncTarget } from './syncTarget.js';
 import { resumable } from './upstreamMergeController.js';
@@ -14,17 +14,17 @@ import { resumable } from './upstreamMergeController.js';
 /** Sharing through the user's GitHub; absent when the personal version stays on this computer. */
 export interface PersonalSyncRemote {
   /** Fetch, take over what is safe and upload established changes; the resulting state. */
-  sync(): Promise<CindyMakeRemoteSync | undefined>;
+  sync(): Promise<AIbertMakeRemoteSync | undefined>;
   /** The GitHub version the last fetch saw, with its official base. */
   tips(): Promise<{ commit: string; base: string } | undefined>;
   /** Keep one side when the two cannot be combined; the other stays backed up. */
-  keep(side: 'github' | 'local'): Promise<CindyMakeRemoteSync | undefined>;
+  keep(side: 'github' | 'local'): Promise<AIbertMakeRemoteSync | undefined>;
 }
 
 /** What survives a restart: the operation Sync waits for, and the last result. */
 export interface PersonalSyncRecord {
   waiting?: string;
-  done?: CindyMakeSyncDone;
+  done?: AIbertMakeSyncDone;
 }
 
 export interface PersonalSyncDeps {
@@ -42,33 +42,33 @@ export interface PersonalSyncDeps {
    */
   unbuilt(): Promise<boolean>;
   /** The retained source operation, if any. */
-  operation(): CindyMakeMergeState | undefined;
+  operation(): AIbertMakeMergeState | undefined;
   /** Finish a retained source operation first; opens its conflict task when it has none. */
-  resume(options?: CindyMakeTaskOptions): Promise<CindyMakeMergeState | undefined>;
+  resume(options?: AIbertMakeTaskOptions): Promise<AIbertMakeMergeState | undefined>;
   combine(
     remote: { commit: string; base: string },
-    options?: CindyMakeTaskOptions,
-  ): Promise<CindyMakeMergeState | undefined>;
+    options?: AIbertMakeTaskOptions,
+  ): Promise<AIbertMakeMergeState | undefined>;
   update(
     target: { ref: string; commit: string },
-    options?: CindyMakeTaskOptions,
-  ): Promise<CindyMakeMergeState | undefined>;
+    options?: AIbertMakeTaskOptions,
+  ): Promise<AIbertMakeMergeState | undefined>;
   /** Stop the conflict task and discard its candidate; nothing is adopted. */
-  abandon(operationId: string): Promise<CindyMakeMergeState | undefined>;
+  abandon(operationId: string): Promise<AIbertMakeMergeState | undefined>;
   /** Use a checked result although some changes are missing from it (the user's decision). */
-  accept(operationId: string): Promise<CindyMakeMergeState | undefined>;
+  accept(operationId: string): Promise<AIbertMakeMergeState | undefined>;
   /** Keep builds from starting while Sync moves the source; returns the release. */
   reserve(): () => void;
   load(): PersonalSyncRecord;
   save(record: PersonalSyncRecord): void;
-  publish(state: CindyMakeSyncState): void;
+  publish(state: AIbertMakeSyncState): void;
   now(): number;
   log?: { warn(message: string, data?: Record<string, unknown>): void };
 }
 
-const syncError = (code: CindyMakeSyncError) => Object.assign(new Error(code), { syncCode: code });
-function classify(error: unknown): CindyMakeSyncError {
-  const own = (error as { syncCode?: CindyMakeSyncError })?.syncCode;
+const syncError = (code: AIbertMakeSyncError) => Object.assign(new Error(code), { syncCode: code });
+function classify(error: unknown): AIbertMakeSyncError {
+  const own = (error as { syncCode?: AIbertMakeSyncError })?.syncCode;
   if (own) return own;
   const code = (error as { code?: string })?.code;
   if (code === 'busy') return 'busy';
@@ -87,7 +87,7 @@ function classify(error: unknown): CindyMakeSyncError {
  * when it is not Sync's to show (finished, a change-history operation, or another
  * account's).
  */
-export function syncWaiting(state: CindyMakeMergeState | undefined): CindyMakeSyncWaiting | undefined {
+export function syncWaiting(state: AIbertMakeMergeState | undefined): AIbertMakeSyncWaiting | undefined {
   if (
     !state ||
     state.feature ||
@@ -100,7 +100,7 @@ export function syncWaiting(state: CindyMakeMergeState | undefined): CindyMakeSy
     return { kind: state.remote ? 'combine' : 'official', reason: 'otherAccount' };
   // A cancellation that failed is offered again through Abandon, not shown as progress.
   const abandoning = !!state.cancellationRequested && state.status !== 'failed';
-  const reason: CindyMakeSyncWaiting['reason'] = abandoning
+  const reason: AIbertMakeSyncWaiting['reason'] = abandoning
     ? 'working'
     : state.needsInput
       ? 'input'
@@ -124,7 +124,7 @@ export function syncWaiting(state: CindyMakeMergeState | undefined): CindyMakeSy
   };
 }
 
-const sameWaiting = (a?: CindyMakeSyncWaiting, b?: CindyMakeSyncWaiting) =>
+const sameWaiting = (a?: AIbertMakeSyncWaiting, b?: AIbertMakeSyncWaiting) =>
   JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /**
@@ -135,11 +135,11 @@ const sameWaiting = (a?: CindyMakeSyncWaiting, b?: CindyMakeSyncWaiting) =>
  * which operation it waits for and its last result.
  */
 export class PersonalSync {
-  private current: CindyMakeSyncState = {};
+  private current: AIbertMakeSyncState = {};
   private active?: Promise<void>;
   /** The operation this Sync waits for, and the preferences to continue with. */
-  private waitingFor?: { operationId: string; options?: CindyMakeTaskOptions };
-  private done?: CindyMakeSyncDone;
+  private waitingFor?: { operationId: string; options?: AIbertMakeTaskOptions };
+  private done?: AIbertMakeSyncDone;
 
   constructor(private readonly deps: PersonalSyncDeps) {
     let record: PersonalSyncRecord = {};
@@ -154,12 +154,12 @@ export class PersonalSync {
     this.operationChanged(deps.operation(), true);
   }
 
-  state(): CindyMakeSyncState {
+  state(): AIbertMakeSyncState {
     return this.current;
   }
 
   /** Start Sync (a no-op while one runs); progress arrives through `publish`. */
-  sync(options?: CindyMakeTaskOptions, keep?: 'github' | 'local'): CindyMakeSyncState {
+  sync(options?: AIbertMakeTaskOptions, keep?: 'github' | 'local'): AIbertMakeSyncState {
     if (!this.active) {
       this.active = this.run(options, keep).finally(() => {
         this.active = undefined;
@@ -175,7 +175,7 @@ export class PersonalSync {
   }
 
   /** Give up the operation Sync waits for; both versions stay as they were. */
-  async abandon(): Promise<CindyMakeSyncState> {
+  async abandon(): Promise<AIbertMakeSyncState> {
     const operation = this.deps.operation();
     const line = syncWaiting(operation);
     if (this.active || !operation || !line || line.reason === 'otherAccount') return this.current;
@@ -192,7 +192,7 @@ export class PersonalSync {
    * The two personal versions cannot be combined, or the user gave up combining them:
    * keep one side as chosen, then continue like Sync. Only offered with GitHub.
    */
-  keep(side: 'github' | 'local', options?: CindyMakeTaskOptions): CindyMakeSyncState {
+  keep(side: 'github' | 'local', options?: AIbertMakeTaskOptions): AIbertMakeSyncState {
     const choosable =
       this.current.error === 'diverged' ||
       (this.current.error === 'cancelled' && this.current.abandoned === 'combine');
@@ -201,7 +201,7 @@ export class PersonalSync {
   }
 
   /** Use the result although the named changes are missing; Sync then continues. */
-  async accept(): Promise<CindyMakeSyncState> {
+  async accept(): Promise<AIbertMakeSyncState> {
     const operation = this.deps.operation();
     if (this.active || !operation || syncWaiting(operation)?.reason !== 'missing')
       return this.current;
@@ -218,7 +218,7 @@ export class PersonalSync {
    * The shared source operation changed: continue a Sync that waited for it, or show it.
    * At startup an operation adopted before the restart is not continued unasked.
    */
-  operationChanged(state: CindyMakeMergeState | undefined, restoring = false): void {
+  operationChanged(state: AIbertMakeMergeState | undefined, restoring = false): void {
     const waiting = this.waitingFor;
     if (waiting && state?.id === waiting.operationId) {
       if (state.status === 'merged') {
@@ -250,12 +250,12 @@ export class PersonalSync {
     }
   }
 
-  private set(next: CindyMakeSyncState): void {
+  private set(next: AIbertMakeSyncState): void {
     this.current = next;
     this.deps.publish(next);
   }
 
-  private kept(): Pick<CindyMakeSyncState, 'done'> {
+  private kept(): Pick<AIbertMakeSyncState, 'done'> {
     return this.done ? { done: this.done } : {};
   }
 
@@ -281,15 +281,15 @@ export class PersonalSync {
       this.wait({ operationId, options: this.waitingFor?.options });
   }
 
-  private step(step: CindyMakeSyncStep): void {
+  private step(step: AIbertMakeSyncStep): void {
     if (this.current.running && this.current.step === step) return;
     this.set({ running: true, step, ...this.kept() });
   }
 
   /** The operation needs its task or the user: remember it and stop until it is adopted. */
   private waits(
-    result: CindyMakeMergeState | undefined,
-    options: CindyMakeTaskOptions | undefined,
+    result: AIbertMakeMergeState | undefined,
+    options: AIbertMakeTaskOptions | undefined,
   ): boolean {
     const line = syncWaiting(result);
     if (!line) return false;
@@ -298,13 +298,13 @@ export class PersonalSync {
     return true;
   }
 
-  private adopted(result: CindyMakeMergeState | undefined): void {
+  private adopted(result: AIbertMakeMergeState | undefined): void {
     if (result?.status === 'merged') return;
     if (result?.status === 'cancelled') throw syncError('cancelled');
     throw Object.assign(new Error(result?.error ?? 'failed'), { code: result?.error });
   }
 
-  private async run(options?: CindyMakeTaskOptions, keep?: 'github' | 'local'): Promise<void> {
+  private async run(options?: AIbertMakeTaskOptions, keep?: 'github' | 'local'): Promise<void> {
     let release: (() => void) | undefined;
     try {
       release = this.deps.reserve();
@@ -328,8 +328,8 @@ export class PersonalSync {
         await remote.keep(keep);
       }
 
-      let done: Omit<CindyMakeSyncDone, 'at'> = {};
-      let sharing: CindyMakeSyncError | undefined;
+      let done: Omit<AIbertMakeSyncDone, 'at'> = {};
+      let sharing: AIbertMakeSyncError | undefined;
       // Another computer may upload while this one combines: take that in once more.
       for (let round = 0; round < 2; round += 1) {
         const outcome = await this.round(options);
@@ -342,7 +342,7 @@ export class PersonalSync {
       this.set(sharing ? { error: sharing, done: this.done } : { done: this.done });
     } catch (error) {
       const code = classify(error);
-      this.deps.log?.warn('cindy-make sync stopped', { code });
+      this.deps.log?.warn('aibert-make sync stopped', { code });
       this.set({ error: code, ...this.kept() });
     } finally {
       release?.();
@@ -351,13 +351,13 @@ export class PersonalSync {
 
   /** Take in GitHub's changes, move to the official version and upload once. */
   private async round(
-    options: CindyMakeTaskOptions | undefined,
-  ): Promise<'waiting' | { done: Omit<CindyMakeSyncDone, 'at'>; sharing?: CindyMakeSyncError }> {
+    options: AIbertMakeTaskOptions | undefined,
+  ): Promise<'waiting' | { done: Omit<AIbertMakeSyncDone, 'at'>; sharing?: AIbertMakeSyncError }> {
     // 2. Changes saved by other computers. Safe cases are taken over by the binding;
     //    overlapping ones are combined in the shared lifecycle. A GitHub problem never
     //    stops the official update on this computer; it is reported at the end.
     const remote = this.deps.remote();
-    let sharing: CindyMakeSyncError | undefined;
+    let sharing: AIbertMakeSyncError | undefined;
     let buildFirst = false;
     let tips: { commit: string; base: string } | undefined;
     if (remote) {

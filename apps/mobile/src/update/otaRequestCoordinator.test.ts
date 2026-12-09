@@ -136,11 +136,11 @@ describe('sharedOtaRequestHeaders', () => {
       [EAS_CLIENT_ID_HEADER]: SHARED_OTA_CLIENT_ID,
     });
     expect(sharedOtaRequestHeaders('canary')).toEqual({
-      'x-cindy-update-channel': 'canary',
+      'x-aibert-update-channel': 'canary',
       [EAS_CLIENT_ID_HEADER]: SHARED_OTA_CLIENT_ID,
     });
     expect(sharedOtaRequestHeaders('beta')).toEqual({
-      'x-cindy-update-channel': 'beta',
+      'x-aibert-update-channel': 'beta',
       [EAS_CLIENT_ID_HEADER]: SHARED_OTA_CLIENT_ID,
     });
   });
@@ -156,13 +156,13 @@ describe('createOtaRequestCoordinator', () => {
       {
         updateUrl: UPDATE_URL,
         requestHeaders: {
-          'x-cindy-update-channel': 'canary',
+          'x-aibert-update-channel': 'canary',
           [EAS_CLIENT_ID_HEADER]: SHARED_OTA_CLIENT_ID,
         },
       },
       {
         updateUrl: UPDATE_URL,
-        requestHeaders: { 'x-cindy-update-channel': 'canary' },
+        requestHeaders: { 'x-aibert-update-channel': 'canary' },
       },
     ]);
     expect(JSON.parse(h.getStored()!)).toEqual({
@@ -188,7 +188,7 @@ describe('createOtaRequestCoordinator', () => {
 
     expect(result).toMatchObject({ isAvailable: false, manifest: undefined });
     expect(h.client.fetchUpdateAsync).not.toHaveBeenCalled();
-    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-cindy-update-channel': 'canary' });
+    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-aibert-update-channel': 'canary' });
   });
 
   it('SSO + consent=false + Canary 可用共享 UUID 下载不同 ID 的 U2 并提交新基线', async () => {
@@ -221,7 +221,7 @@ describe('createOtaRequestCoordinator', () => {
       channel: 'canary',
     });
     expect(h.configs.at(-1)?.requestHeaders).toEqual({
-      'x-cindy-update-channel': 'canary',
+      'x-aibert-update-channel': 'canary',
       [EAS_CLIENT_ID_HEADER]: SHARED_OTA_CLIENT_ID,
     });
     expect(h.events.indexOf('write:shared')).toBeGreaterThan(h.events.indexOf('fetch'));
@@ -268,10 +268,10 @@ describe('createOtaRequestCoordinator', () => {
     await h.run((client) => client.checkForUpdateAsync(), 'beta');
 
     expect(h.configs[0]?.requestHeaders).toEqual({
-      'x-cindy-update-channel': 'beta',
+      'x-aibert-update-channel': 'beta',
       [EAS_CLIENT_ID_HEADER]: SHARED_OTA_CLIENT_ID,
     });
-    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-cindy-update-channel': 'canary' });
+    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-aibert-update-channel': 'canary' });
   });
 
   it('更新服务地址变化但没有新 bundle 时，仍恢复 U1 下载时的地址', async () => {
@@ -292,7 +292,7 @@ describe('createOtaRequestCoordinator', () => {
     expect(h.configs[0]?.updateUrl).toBe(UPDATE_URL);
     expect(h.configs.at(-1)).toEqual({
       updateUrl: previousUrl,
-      requestHeaders: { 'x-cindy-update-channel': 'canary' },
+      requestHeaders: { 'x-aibert-update-channel': 'canary' },
     });
   });
 
@@ -329,7 +329,7 @@ describe('createOtaRequestCoordinator', () => {
 
     await expect(h.run((client) => client.checkForUpdateAsync())).rejects.toThrow('offline');
 
-    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-cindy-update-channel': 'canary' });
+    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-aibert-update-channel': 'canary' });
   });
 
   it('U2 marker 写入失败时中止迁移并恢复旧基线', async () => {
@@ -353,7 +353,7 @@ describe('createOtaRequestCoordinator', () => {
       await client.fetchUpdateAsync();
     })).rejects.toThrow('storage unavailable');
 
-    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-cindy-update-channel': 'canary' });
+    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-aibert-update-channel': 'canary' });
     expect(JSON.parse(h.getStored()!)).toMatchObject({ mode: 'legacy', updateId: 'u1' });
   });
 
@@ -370,7 +370,7 @@ describe('createOtaRequestCoordinator', () => {
       { fetchTimeoutMs: 10 },
     );
     await expect(first).rejects.toThrow('ota-request-timeout(10ms)');
-    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-cindy-update-channel': 'canary' });
+    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-aibert-update-channel': 'canary' });
 
     const secondOperation = vi.fn((client: OtaRequestClient) => client.checkForUpdateAsync());
     const second = h.run(secondOperation);
@@ -402,7 +402,7 @@ describe('createOtaRequestCoordinator', () => {
       { checkTimeoutMs: 10 },
     );
     await expect(first).rejects.toThrow('ota-request-timeout(10ms)');
-    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-cindy-update-channel': 'canary' });
+    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-aibert-update-channel': 'canary' });
 
     const secondOperation = vi.fn((client: OtaRequestClient) => client.checkForUpdateAsync());
     const second = h.run(secondOperation);
@@ -412,7 +412,7 @@ describe('createOtaRequestCoordinator', () => {
     finishNativeCheck({ isAvailable: false });
     await expect(second).resolves.toMatchObject({ isAvailable: false });
     expect(secondOperation).toHaveBeenCalledOnce();
-    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-cindy-update-channel': 'canary' });
+    expect(h.configs.at(-1)?.requestHeaders).toEqual({ 'x-aibert-update-channel': 'canary' });
   });
 
   it('首次 legacy baseline 写入失败时不改原生配置，也不发 OTA 请求', async () => {
@@ -439,7 +439,7 @@ describe('createOtaRequestCoordinator', () => {
     expect(h.client.checkForUpdateAsync).not.toHaveBeenCalled();
     expect(h.configs.at(-1)).toEqual({
       updateUrl: UPDATE_URL,
-      requestHeaders: { 'x-cindy-update-channel': 'canary' },
+      requestHeaders: { 'x-aibert-update-channel': 'canary' },
     });
   });
 

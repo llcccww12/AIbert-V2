@@ -12,7 +12,7 @@ import { readCachedMobileVoiceDictionary } from '@/session/mobileVoiceDictionary
 import { getMobileVoiceInputHistoryForHost } from '@/session/mobileVoiceHistoryStore';
 import { isMobileVoiceRateLimited } from '@/session/mobileVoiceInput';
 import {
-  CINDY_MANAGED_REFINER_PROVIDER,
+  AIBERT_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
 } from '@/session/mobileAIbertVoiceSession';
@@ -129,7 +129,7 @@ async function buildPrewarm(
       auth.refreshAccessToken,
       auth.apiFetch,
       credential.settings?.language,
-      CINDY_MANAGED_REFINER_PROVIDER,
+      AIBERT_MANAGED_REFINER_PROVIDER,
     );
     const recentHistory = await getMobileVoiceInputHistoryForHost(
       deviceId,

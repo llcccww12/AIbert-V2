@@ -145,7 +145,7 @@ export const PEER_ACTIVE_DELIVERY_PATIENCE_MS = 90_000;
  * 不打标记就双记 strike,三批阈值退化(review P2 ×2 收敛检查点:标记是「单次
  * 物理失败恰好结算一次」不变量的唯一判据,所有 guard 共用)。
  */
-const BREAKER_OBSERVED_MARKER = Symbol.for('cindy.deviceLink.breakerObserved');
+const BREAKER_OBSERVED_MARKER = Symbol.for('aibert.deviceLink.breakerObserved');
 
 export function markBreakerObserved(err: unknown): void {
   if (err instanceof Error) {

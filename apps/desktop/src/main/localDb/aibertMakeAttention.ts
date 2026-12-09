@@ -1,12 +1,12 @@
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { getCindyMakeMessageAttention } from '../../shared/aibertMakeAttention.js';
 import { getDbClient } from './client/current.js';
 import { messages, sessions } from './schema.js';
 
 /** Restore unresolved native Make failures even when their task has never been opened. */
 export async function listCindyMakePendingFailureSessionIds(): Promise<string[]> {
-  if (!CINDY_MAKE_ENABLED) return [];
+  if (!AIBERT_MAKE_ENABLED) return [];
   const rows = await getDbClient()
     .drizzle.select({
       sessionId: messages.sessionId,
@@ -18,7 +18,7 @@ export async function listCindyMakePendingFailureSessionIds(): Promise<string[]>
     .innerJoin(sessions, eq(sessions.id, messages.sessionId))
     .where(
       and(
-        eq(sessions.source, 'cindy-make'),
+        eq(sessions.source, 'aibert-make'),
         eq(sessions.status, 'active'),
         eq(messages.role, 'assistant'),
         isNull(messages.rewindAt),

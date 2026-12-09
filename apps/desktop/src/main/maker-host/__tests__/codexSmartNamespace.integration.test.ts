@@ -14,7 +14,7 @@ const fixture = vi.hoisted(() => ({ root: '' }));
 vi.mock('electron', () => ({ app: {
   isPackaged: true, getPath: () => fixture.root, getAppPath: () => fixture.root,
 }, safeStorage: { isEncryptionAvailable: () => false } }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 
 const binary = process.env.CINDY_TEST_CODEX_BINARY;
 const diagnostics: string[] = [];

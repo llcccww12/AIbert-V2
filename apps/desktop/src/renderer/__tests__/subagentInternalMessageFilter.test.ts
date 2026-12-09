@@ -138,7 +138,7 @@ describe('buildRenderItems — subagent internal messages', () => {
       {
         clientId: 'sub-img-result',
         role: 'tool_result',
-        content: JSON.stringify({ xdt_image_url: 'cindy-media://blobs/abc.png' }),
+        content: JSON.stringify({ xdt_image_url: 'aibert-media://blobs/abc.png' }),
         toolUseId: 'toolu_img',
         parentToolUseId: 'toolu_AGENT',
       },
@@ -150,7 +150,7 @@ describe('buildRenderItems — subagent internal messages', () => {
     const media = items.filter((it) => it.type === 'tool_media');
     expect(media).toHaveLength(1);
     expect(media[0].type === 'tool_media' ? media[0].items.map((m) => m.url) : []).toEqual([
-      'cindy-media://blobs/abc.png',
+      'aibert-media://blobs/abc.png',
     ]);
     // 承载媒体的子代理工具行本身仍然不渲染。
     expect(messageIds(items)).toEqual(['u1', 'a1', 'u2']);

@@ -16,8 +16,8 @@ import { AskUserQuestionBubble } from '../components/chat/AskUserQuestionBubble'
 import { AskUserQuestionPrompt } from '../components/new-chat/AskUserQuestionPrompt';
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const BLOB_URL_1 = `cindy-media://blobs/${'1'.repeat(64)}.png`;
-const BLOB_URL_2 = `cindy-media://blobs/${'2'.repeat(64)}.png`;
+const BLOB_URL_1 = `aibert-media://blobs/${'1'.repeat(64)}.png`;
+const BLOB_URL_2 = `aibert-media://blobs/${'2'.repeat(64)}.png`;
 
 function makeImageFile(name: string, path?: string, type = 'image/png'): File {
   const file = new File([PNG_BYTES], name, { type });

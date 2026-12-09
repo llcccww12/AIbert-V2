@@ -27,11 +27,11 @@
 用户打开命中的文件时,逻辑页(`main.js`)收到事件;没在运行的插件会先被唤醒:
 
 ```js
-cindy.onHostMessage(async (msg) => {
+aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'event' || msg.name !== 'open-file') return;
   // msg.requestId、msg.deadline(ms epoch)、msg.data.path(本机绝对路径)
-  const r = await cindy.node.request({ method: 'open', params: { path: msg.data.path } });
-  await cindy.send({ type: 'file-open-result', requestId: msg.requestId, ok: Boolean(r.ok && r.result?.opened) });
+  const r = await aibert.node.request({ method: 'open', params: { path: msg.data.path } });
+  await aibert.send({ type: 'file-open-result', requestId: msg.requestId, ok: Boolean(r.ok && r.result?.opened) });
 });
 ```
 

@@ -232,7 +232,7 @@ describe("DS-8 production source", () => {
     }, /Invalid color range/);
     mutate((t) => {
       t["component.defaults.panel-bg.light"].$extensions![
-        "com.cindy.desktop"
+        "com.aibert.desktop"
       ].cssAlias = "text-primary";
     }, /Symbolic alias disconnected/);
     mutate((t) => {
@@ -250,12 +250,12 @@ describe("DS-8 production source", () => {
     // (defaults). The generator must reject it instead.
     mutate((t) => {
       t["semantic.foundations.text-13"].$extensions = {
-        "com.cindy.desktop": { cssAlias: "font-size-13", wrapper: "var" },
+        "com.aibert.desktop": { cssAlias: "font-size-13", wrapper: "var" },
       };
     }, /Runtime pixel binding cannot use a CSS alias/);
     mutate((t) => {
       t["semantic.foundations.app-ui-font-size"].$extensions = {
-        "com.cindy.desktop": { cssAlias: "app-ui-font-size", wrapper: "var" },
+        "com.aibert.desktop": { cssAlias: "app-ui-font-size", wrapper: "var" },
       };
     }, /Runtime pixel binding cannot use a CSS alias/);
     const badTheme = structuredClone(bindings);

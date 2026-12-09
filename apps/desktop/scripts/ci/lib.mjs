@@ -128,7 +128,7 @@ export function releaseArtifactBasename(region = 'global') {
  * 在任何 desktop 发布/上传动作前调用;新渠道 bucket 就绪并把 OSS 前缀切走
  * 之前,发布一律拒绝。确需覆盖(如演练)显式设 XDT_ALLOW_LEGACY_CHANNEL_RELEASE=1。
  */
-export function assertNotPublishingCindyToLegacyChannel(ossPrefix) {
+export function assertNotPublishingAIbertToLegacyChannel(ossPrefix) {
   if (process.env.XDT_ALLOW_LEGACY_CHANNEL_RELEASE === '1') return;
   if ((PACKAGED_APP_NAME === 'AIbert' || PACKAGED_APP_NAME === 'Cindy') && ossPrefix === 'xdt-maker') {
     throw new Error(

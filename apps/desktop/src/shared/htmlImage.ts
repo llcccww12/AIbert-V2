@@ -57,9 +57,9 @@ function isSafeHtmlImageSrc(src: string): boolean {
   if (
     SAFE_HTML_IMAGE_SRC_RE.test(src) ||
     src.startsWith('xdt-image://') ||
-    src.startsWith('cindy-media://') ||
+    src.startsWith('aibert-media://') ||
     src.startsWith('xdt-file://') ||
-    src.startsWith('cindy-remote-media://')
+    src.startsWith('aibert-remote-media://')
   ) {
     return true;
   }

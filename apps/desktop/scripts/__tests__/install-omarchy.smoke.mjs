@@ -152,7 +152,7 @@ esac`);
     fs.writeFileSync(path.join(home, 'os-release'), 'ID=omarchy\nID_LIKE=arch\n');
     ok(run(home, cn, { args: ['--region', 'cn'] }));
     const prefix = `${prefixFor(home)}-cn`;
-    assert.equal(fs.readFileSync(path.join(prefix, '.cindy-user-install'), 'utf8').trim(), 'cindy-user-install-v1:cn');
+    assert.equal(fs.readFileSync(path.join(prefix, '.aibert-user-install'), 'utf8').trim(), 'cindy-user-install-v1:cn');
     assert.ok(fs.readFileSync(path.join(home, 'downloads'), 'utf8').trim().split('\n').every((url) => url.startsWith(configuredCnReleaseBase + '/')));
     fs.renameSync(prefix, prefixFor(home));
     ok(run(home, cn, { args: ['--region', 'cn'] }));

@@ -16,7 +16,7 @@ import {
 import { PERSONAL_UPSTREAM_REF } from '../sourceContent';
 import { makeSourceCheckoutPath } from '../sourcePaths';
 import { runSourceGit } from '../sourceGit';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
 
 async function fixture(conflict: boolean) {
   const userData = await mkdtemp(path.join(os.tmpdir(), 'cindy-upstream-merge-'));
@@ -68,14 +68,14 @@ async function fixture(conflict: boolean) {
     await writeFile(path.join(remote, 'feature.txt'), 'base\n');
     await commit(remote, 'base');
     await git(['clone', remote, source], userData);
-    await git(['checkout', '-b', 'cindy-personal'], source);
+    await git(['checkout', '-b', 'aibert-personal'], source);
     await writeFile(path.join(source, 'feature.txt'), 'local feature\n');
 
     const baselineCommit = (await git(['rev-parse', 'HEAD'], source)).trim();
     await writeFile(path.join(remote, conflict ? 'feature.txt' : 'upstream.txt'), 'upstream fix\n');
     await commit(remote, 'official update');
     const upstreamCommit = (await git(['rev-parse', 'HEAD'], remote)).trim();
-    const state: CindyMakeMergeState = {
+    const state: AIbertMakeMergeState = {
       id: randomUUID(),
       status: 'fetching',
       ref: 'main',
@@ -103,7 +103,7 @@ it.each(['ahead', 'diverged'] as const)(
         await writeFile(path.join(h.source, 'feature.txt'), 'keep uncommitted edits\n');
       }
       const beforeMain = await h.git(['rev-parse', 'main'], h.source);
-      const beforePersonal = await h.git(['rev-parse', 'cindy-personal'], h.source);
+      const beforePersonal = await h.git(['rev-parse', 'aibert-personal'], h.source);
       const beforeFiles = await readFile(path.join(h.source, 'feature.txt'), 'utf8');
       await expect(
         prepareUpstreamMerge(
@@ -117,7 +117,7 @@ it.each(['ahead', 'diverged'] as const)(
         ),
       ).rejects.toMatchObject({ code: relation === 'ahead' ? 'localMainAhead' : 'localMain' });
       expect(await h.git(['rev-parse', 'main'], h.source)).toBe(beforeMain);
-      expect(await h.git(['rev-parse', 'cindy-personal'], h.source)).toBe(beforePersonal);
+      expect(await h.git(['rev-parse', 'aibert-personal'], h.source)).toBe(beforePersonal);
       expect(await readFile(path.join(h.source, 'feature.txt'), 'utf8')).toBe(beforeFiles);
       expect(await h.git(['branch', '--list', mergeBranch(h.state.id)], h.source)).toBe('');
     } finally {
@@ -279,29 +279,29 @@ it('rebases locally committed personal changes onto the latest official main and
     expect(await readFile(path.join(h.source, 'feature.txt'), 'utf8')).toBe('local feature\n');
     expect(await readFile(path.join(h.source, 'upstream.txt'), 'utf8')).toBe('upstream fix\n');
     expect(result.commit).not.toBe(h.baselineCommit);
-    expect(await h.git(['merge-base', 'main', 'cindy-personal'], h.source)).toBe(
+    expect(await h.git(['merge-base', 'main', 'aibert-personal'], h.source)).toBe(
       h.state.upstreamCommit,
     );
-    expect(await h.git(['diff', '--name-only', 'main..cindy-personal'], h.source)).toBe(
+    expect(await h.git(['diff', '--name-only', 'main..aibert-personal'], h.source)).toBe(
       'feature.txt',
     );
-    expect(await h.git(['rev-list', 'main..cindy-personal', '--count'], h.source)).toBe('1');
-    expect(await h.git(['rev-list', 'main..cindy-personal', '--merges'], h.source)).toBe('');
+    expect(await h.git(['rev-list', 'main..aibert-personal', '--count'], h.source)).toBe('1');
+    expect(await h.git(['rev-list', 'main..aibert-personal', '--merges'], h.source)).toBe('');
     expect(await h.git(['status', '--porcelain'], h.source)).toBe('');
     expect(await h.git(['log', '-1', '--format=%B'], h.source)).toContain(
-      'Signed-off-by: Cindy Make <cindy-make@localhost.invalid>',
+      'Signed-off-by: Cindy Make <aibert-make@localhost.invalid>',
     );
     expect(
-      await h.git(['rev-parse', 'refs/cindy-make/backups/' + h.state.id + '/personal'], h.source),
+      await h.git(['rev-parse', 'refs/aibert-make/backups/' + h.state.id + '/personal'], h.source),
     ).toBe(result.baselineCommit);
     expect(await cleanupMergedCandidate(h.userData, result, h.git)).toBe(true);
     await expect(h.git(['rev-parse', mergeBranch(h.state.id)], h.source)).rejects.toBeTruthy();
     await expect(stat(mergeWorktree(h.userData, h.state.id))).rejects.toMatchObject({
       code: 'ENOENT',
     });
-    expect(await h.git(['rev-parse', 'cindy-personal'], h.source)).toBe(result.commit);
+    expect(await h.git(['rev-parse', 'aibert-personal'], h.source)).toBe(result.commit);
     expect(
-      await h.git(['rev-parse', 'refs/cindy-make/backups/' + h.state.id + '/personal'], h.source),
+      await h.git(['rev-parse', 'refs/aibert-make/backups/' + h.state.id + '/personal'], h.source),
     ).toBe(result.baselineCommit);
   } finally {
     await h.clean();
@@ -313,7 +313,7 @@ it('records the new official baseline before moving the personal source so an in
   try {
     // The process dies right where the source would move: the baseline write
     // has already happened and the tip has not.
-    const saved: CindyMakeMergeState[] = [];
+    const saved: AIbertMakeMergeState[] = [];
     const crashOnReset: typeof h.git = async (args, cwd, indexFile) => {
       if (args[0] === 'reset')
         throw Object.assign(new Error('simulated crash'), { code: 'gitFailed' });
@@ -332,10 +332,10 @@ it('records the new official baseline before moving the personal source so an in
     // recorded base is not the tip's ancestor, and clamping to the shared
     // history recovers the base the tip really sits on.
     await expect(
-      h.git(['merge-base', '--is-ancestor', h.state.upstreamCommit, 'cindy-personal'], h.source),
+      h.git(['merge-base', '--is-ancestor', h.state.upstreamCommit, 'aibert-personal'], h.source),
     ).rejects.toMatchObject({ code: 'gitFailed' });
     expect(
-      (await h.git(['merge-base', 'cindy-personal', PERSONAL_UPSTREAM_REF], h.source)).trim(),
+      (await h.git(['merge-base', 'aibert-personal', PERSONAL_UPSTREAM_REF], h.source)).trim(),
     ).toBe(h.baselineCommit);
     // The retained operation completes the move the crash interrupted.
     const result = await applyUpstreamMerge(h.userData, saved.at(-1)!, h.git);
@@ -387,7 +387,7 @@ it('reclaims an adopted resolution task and its ignored dependencies only after 
     expect(await cleanupMergedCandidate(h.userData, result, h.git, () => true)).toBe(true);
     await expect(stat(worktree)).rejects.toMatchObject({ code: 'ENOENT' });
     expect(await h.git(['branch', '--list', mergeBranch(result.id)], h.source)).toBe('');
-    expect(await h.git(['rev-parse', 'cindy-personal'], h.source)).toBe(result.commit);
+    expect(await h.git(['rev-parse', 'aibert-personal'], h.source)).toBe(result.commit);
     expect(await cleanupMergedCandidate(h.userData, result, h.git, () => true)).toBe(true);
   } finally {
     await h.clean();
@@ -398,12 +398,12 @@ it('finishes deferred cleanup after packaging rolled back while retaining the ad
   const h = await fixture(false);
   try {
     const result = await prepareUpstreamMerge(h.userData, h.state, h.git, async () => {});
-    const recoveryRef = 'refs/cindy-make/failed-builds/' + result.commit;
+    const recoveryRef = 'refs/aibert-make/failed-builds/' + result.commit;
     await h.git(['update-ref', recoveryRef, result.commit!], h.source);
     await h.git(['reset', '--hard', result.baselineCommit!], h.source);
     expect(await cleanupMergedCandidate(h.userData, result, h.git)).toBe(true);
     expect(await h.git(['rev-parse', recoveryRef], h.source)).toBe(result.commit);
-    expect(await h.git(['rev-parse', 'cindy-personal'], h.source)).toBe(result.baselineCommit);
+    expect(await h.git(['rev-parse', 'aibert-personal'], h.source)).toBe(result.baselineCommit);
   } finally {
     await h.clean();
   }
@@ -469,7 +469,7 @@ it('recovers old cleanup residue after ref deletion and rollback, preserving any
       ['update-ref', '-d', 'refs/heads/' + mergeBranch(result.id), result.commit!],
       h.source,
     );
-    const recoveryRef = 'refs/cindy-make/failed-builds/' + result.commit;
+    const recoveryRef = 'refs/aibert-make/failed-builds/' + result.commit;
     await h.git(['update-ref', recoveryRef, result.commit!], h.source);
     await h.git(['reset', '--hard', result.baselineCommit!], h.source);
     await mkdir(path.join(worktree, 'apps', 'desktop', 'node_modules'), { recursive: true });
@@ -482,7 +482,7 @@ it('recovers old cleanup residue after ref deletion and rollback, preserving any
     await expect(stat(worktree)).rejects.toMatchObject({ code: 'ENOENT' });
     expect(await cleanupMergedCandidate(h.userData, result, h.git)).toBe(true);
     expect(await h.git(['rev-parse', recoveryRef], h.source)).toBe(result.commit);
-    expect(await h.git(['rev-parse', 'cindy-personal'], h.source)).toBe(result.baselineCommit);
+    expect(await h.git(['rev-parse', 'aibert-personal'], h.source)).toBe(result.baselineCommit);
   } finally {
     await h.clean();
   }
@@ -523,7 +523,7 @@ it('refuses to delete a branch moved between cleanup verification and ref deleti
     };
     await expect(cleanupMergedCandidate(h.userData, result, racingGit)).rejects.toBeTruthy();
     expect(await h.git(['rev-parse', ref], h.source)).toBe(h.baselineCommit);
-    expect(await h.git(['rev-parse', 'cindy-personal'], h.source)).toBe(result.commit);
+    expect(await h.git(['rev-parse', 'aibert-personal'], h.source)).toBe(result.commit);
   } finally {
     await h.clean();
   }
@@ -537,7 +537,7 @@ it('moves a personal branch with no custom changes exactly to the official commi
     expect(result.status).toBe('merged');
     expect(result.commit).toBe(h.state.upstreamCommit);
     expect(await h.git(['rev-parse', 'main'], h.source)).toBe(h.state.upstreamCommit);
-    expect(await h.git(['rev-parse', 'cindy-personal'], h.source)).toBe(h.state.upstreamCommit);
+    expect(await h.git(['rev-parse', 'aibert-personal'], h.source)).toBe(h.state.upstreamCommit);
     expect(await h.git(['status', '--porcelain'], h.source)).toBe('');
     expect(await readFile(path.join(h.source, 'upstream.txt'), 'utf8')).toBe('upstream fix\n');
   } finally {
@@ -567,7 +567,7 @@ it('cancels a conflicting update without merging or losing personal edits and ca
     );
     expect(await h.git(['rev-parse', 'main'], h.source)).toBe(result.upstreamCommit);
     expect(
-      await h.git(['rev-parse', 'refs/cindy-make/backups/' + result.id + '/personal'], h.source),
+      await h.git(['rev-parse', 'refs/aibert-make/backups/' + result.id + '/personal'], h.source),
     ).toBe(result.baselineCommit);
     // A retry after a crash between deletion and saving the cancelled state is harmless.
     await cancelUpstreamMerge(h.userData, result, h.git);
@@ -624,7 +624,7 @@ it('isolates conflicts, preserves personal files, and applies a resolved merge i
     expect(
       await applyUpstreamMerge(h.userData, confirmed, h.git, () => true, { acceptMissing: true }),
     ).toEqual(applied);
-    expect(await h.git(['merge-base', 'main', 'cindy-personal'], h.source)).toBe(
+    expect(await h.git(['merge-base', 'main', 'aibert-personal'], h.source)).toBe(
       h.state.upstreamCommit,
     );
     expect(await h.git(['status', '--porcelain'], h.source)).toBe('');
@@ -728,7 +728,7 @@ it.each([false, true])(
         [
           'for-each-ref',
           '--format=%(objectname)',
-          'refs/cindy-make/backups/' + state.id + '/legacy-merge/',
+          'refs/aibert-make/backups/' + state.id + '/legacy-merge/',
         ],
         h.source,
       );
@@ -760,10 +760,10 @@ it('migrates old applied-but-uncommitted official files and keeps only personal 
     const first = await prepareUpstreamMerge(h.userData, h.state, h.git, async () => {});
     expect(first.status).toBe('merged');
     expect(await h.git(['status', '--porcelain'], h.source)).toBe('');
-    expect(await h.git(['diff', '--name-only', 'main..cindy-personal'], h.source)).toBe(
+    expect(await h.git(['diff', '--name-only', 'main..aibert-personal'], h.source)).toBe(
       'feature.txt',
     );
-    expect(await h.git(['rev-list', 'main..cindy-personal', '--count'], h.source)).toBe('1');
+    expect(await h.git(['rev-list', 'main..aibert-personal', '--count'], h.source)).toBe('1');
     await writeFile(path.join(h.remote, 'another.txt'), 'next official fix');
     await h.commit(h.remote, 'another official update');
     const upstreamCommit = await h.git(['rev-parse', 'HEAD'], h.remote);
@@ -773,11 +773,11 @@ it('migrates old applied-but-uncommitted official files and keeps only personal 
       h.git,
       async () => {},
     );
-    expect(await h.git(['merge-base', 'main', 'cindy-personal'], h.source)).toBe(upstreamCommit);
-    expect(await h.git(['diff', '--name-only', 'main..cindy-personal'], h.source)).toBe(
+    expect(await h.git(['merge-base', 'main', 'aibert-personal'], h.source)).toBe(upstreamCommit);
+    expect(await h.git(['diff', '--name-only', 'main..aibert-personal'], h.source)).toBe(
       'feature.txt',
     );
-    expect(await h.git(['rev-list', 'main..cindy-personal', '--count'], h.source)).toBe('1');
+    expect(await h.git(['rev-list', 'main..aibert-personal', '--count'], h.source)).toBe('1');
     expect(await h.git(['status', '--porcelain'], h.source)).toBe('');
     expect(await h.git(['rev-parse', 'HEAD'], h.source)).toBe(second.commit);
   } finally {

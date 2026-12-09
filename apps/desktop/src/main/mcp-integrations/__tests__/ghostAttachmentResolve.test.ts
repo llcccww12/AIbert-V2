@@ -32,7 +32,7 @@ const sessionId = 'sess-ghost-att';
 const cachedFilename = 'bbbb2222-cccc-3333-dddd-4444eeee5555-1700000000001.png';
 const resizedFilename = `${'a'.repeat(64)}.webp`;
 // 媒体总仓 blob:图片与视频各一枚(规范分桶)。
-const blobsRoot = path.join(userDataDir, 'cindy-media', 'blobs');
+const blobsRoot = path.join(userDataDir, 'aibert-media', 'blobs');
 const imageBlobHash = 'c'.repeat(64);
 const imageBlobPath = path.join(blobsRoot, 'cc', `${imageBlobHash}.jpg`);
 const videoBlobHash = 'd'.repeat(64);
@@ -96,9 +96,9 @@ describe('resolveGhostAttachmentUrl', () => {
     expect(blobHash).toBe(imageBlobHash); // 接线层据此加账本出生闸
   });
 
-  it('cindy-media://blobs/ URL 形同样解析成功', () => {
+  it('aibert-media://blobs/ URL 形同样解析成功', () => {
     const { absPath, mimeType, blobHash } = resolveGhostAttachmentUrl(
-      `cindy-media://blobs/${imageBlobHash}.jpg`,
+      `aibert-media://blobs/${imageBlobHash}.jpg`,
     );
     expect(absPath).toBe(imageBlobPath);
     expect(mimeType).toBe('image/jpeg');
@@ -124,7 +124,7 @@ describe('resolveGhostAttachmentUrl', () => {
       mimeType: 'video/mp4',
       blobHash: videoBlobHash,
     });
-    expect(resolveGhostAttachmentUrl(`cindy-media://blobs/${videoBlobHash}.mp4`)).toEqual({
+    expect(resolveGhostAttachmentUrl(`aibert-media://blobs/${videoBlobHash}.mp4`)).toEqual({
       absPath: videoBlobPath,
       mimeType: 'video/mp4',
       blobHash: videoBlobHash,

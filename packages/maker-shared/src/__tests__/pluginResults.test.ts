@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { extractPayloadToolResultMedia as media, extractPayloadToolResultFiles as files, extractPayloadToolCardIds as cards } from '../payloadSummary.js';
 import { hasVisibleHistoryResult } from '../historyViewProjection.js';
-const blob = (ext: string) => `cindy-media://blobs/${'a'.repeat(64)}.${ext}`;
+const blob = (ext: string) => `aibert-media://blobs/${'a'.repeat(64)}.${ext}`;
 
 describe('portable plugin results', () => {
   it.each(["'", '"'])('recognizes triple-quoted source strings using %s', (quote) => {
@@ -170,7 +170,7 @@ describe('portable plugin results', () => {
     }
   });
   it('reads host ledger images, video and audio and deduplicates declarations', () => {
-    const result = JSON.stringify({ xdt_image_urls: [blob('png')], xdt_media_produced: [blob('png'), blob('mp4'), blob('mp3'), blob('glb'), 'file:///secret.png', 'https://external/p.png', 'cindy-media://other/p.png'] });
+    const result = JSON.stringify({ xdt_image_urls: [blob('png')], xdt_media_produced: [blob('png'), blob('mp4'), blob('mp3'), blob('glb'), 'file:///secret.png', 'https://external/p.png', 'aibert-media://other/p.png'] });
     expect(media(result).map(({ kind, url }) => [kind, url])).toEqual([['image', blob('png')], ['video', blob('mp4')], ['audio', blob('mp3')]]);
     expect(files(result)).toEqual([{ url: blob('glb'), title: `${'a'.repeat(64)}.glb` }]);
     expect(hasVisibleHistoryResult(result)).toBe(true);

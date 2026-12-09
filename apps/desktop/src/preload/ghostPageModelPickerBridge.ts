@@ -7,7 +7,7 @@ import type {
 // Installed only by Main on approved plugin page guests. No general IPC or host data access.
 export function exposePluginPageModelPicker(): void {
   if (!process.isMainFrame) return;
-  contextBridge.exposeInMainWorld('cindyUI', {
+  contextBridge.exposeInMainWorld('aibertUI', {
     pickModel: async (options: PluginPageModelPickerOptions): Promise<PluginModelPickerResult> => {
       const cancel = () => ipcRenderer.send('ghost-page:cancel-model-picker');
       const hidden = () => {

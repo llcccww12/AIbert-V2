@@ -6,7 +6,7 @@
 2. 当前 Agent 执行插件能力时，使用永久注册的 AIbert Core `media` 工具发起调用。
 
 设置页 / panel 没有 preload 桥，直接走同源只读端点。插件必须声明 `cindy` 顶层字段，
-并在 `cindy.image` 或 `cindy.video` 中声明至少一个动作：
+并在 `aibert.image` 或 `cindy.video` 中声明至少一个动作：
 
 ```js
 const result = await (await fetch('/media-models?type=image')).json();
@@ -25,7 +25,7 @@ const result = await (await fetch('/media-models?type=image')).json();
 ```
 
 `type` 只接受 `image` / `video`。Host 按模型 `mode` 切大类，并结合插件在
-`cindy.image/video` 声明的动作、模型 `modalities`、Guide operation 与当前客户端
+`aibert.image/video` 声明的动作、模型 `modalities`、Guide operation 与当前客户端
 协议支持度，只返回当前真正可执行的模型。单个模型的 Guide 缺失、损坏或版本过新只隔离
 该模型，不拖垮整个目录。
 
@@ -49,7 +49,7 @@ const result = await (await fetch('/media-models?type=image')).json();
 
 ```js
 const prefs = await (await fetch('/kv')).json();
-await cindy.send({
+await aibert.send({
   type: 'tool-result',
   callId: msg.callId,
   ok: true,
@@ -64,8 +64,8 @@ await cindy.send({
 走 Agent 媒体流程时，Agent 自己决定如何把插件的普通结果转换为 `media` 调用，并根据
 Guide 组装请求。Core 负责鉴权、任务状态与结果入库。插件可以提供业务参数、模型偏好和 UI。
 
-插件也可在 `cindy.models` 声明 `media_request`，经安装或更新审批后，走
-[AIbert AI 媒体直调](#cindy-ai-媒体直调)自行提交和查询。两条路径的网关地址、
+插件也可在 `aibert.models` 声明 `media_request`，经安装或更新审批后，走
+[AIbert AI 媒体直调](#aibert-ai-媒体直调)自行提交和查询。两条路径的网关地址、
 凭证和路由都由 Host 管理。直调由插件管理业务状态和查询时机，使用同一模型和返回的 `jobRef`
 查询或下载视频。旧客户端不支持时，提示用户更新，或在插件已实现 Agent 流程时使用该流程。
 
@@ -74,7 +74,7 @@ Guide 组装请求。Core 负责鉴权、任务状态与结果入库。插件可
 ```js
 // Agent 侧：Core media 成功后通过通用附件参数交给插件
 ghost_call({
-  ghost_id: 'cindy-art',
+  ghost_id: 'aibert-art',
   tool: 'receive_media',
   args: { caption: prompt },
   attachments: [resultUrl]
@@ -87,12 +87,12 @@ Host 不理解“画廊”或其它插件业务，也不会因为一次 `media` 
 
 ### AIbert AI 媒体直调
 
-在 `cindy.models` 声明 `media_request` 并完成安装或更新审批后，插件可以用当前账号的
+在 `aibert.models` 声明 `media_request` 并完成安装或更新审批后，插件可以用当前账号的
 AIbert AI 模型额度。Host 校验模型与操作。插件传入模型 ID 和业务参数，无需 Agent 会话。
 
 ```js
-const result = await cindy.send({
-  type: 'cindy-request', kind: 'media_request',
+const result = await aibert.send({
+  type: 'aibert-request', kind: 'media_request',
   operation: 'image.generate', model, body: { prompt: '一只纸鹤' },
 });
 ```

@@ -67,7 +67,7 @@ describe('project aliases in controller presentations', () => {
 
   it('applies a host base-project alias to its worktree and supports detail rows without source metadata', () => {
     const projectAliases = new Map([['computer-a', snapshot('Project')]]);
-    const row = session('worktree', { workingDir: '/repo/Slack对话/.cindy-worktrees/example' });
+    const row = session('worktree', { workingDir: '/repo/Slack对话/.aibert-worktrees/example' });
     expect(buildMobileHomePresentation({ sessions: [row], projectAliases }).projects[0].title).toBe('Project');
     expect(buildRemoteSessionSections([{ ...row, deviceLinkDeviceId: undefined }], 0, {
       projectAliases, projectAliasDeviceId: 'computer-a',
@@ -111,7 +111,7 @@ describe('project aliases in controller presentations', () => {
         remoteHostId: 'ssh-a',
         ...(filter === 'status' ? { status: 'archived' } : {}),
         ...(filter === 'pinned' ? { pinnedAt: '2026-10-23T00:00:00.000Z' } : {}),
-        ...(filter === 'worktree' ? { workingDir: '/repo/Slack对话/.cindy-worktrees/example' } : {}),
+        ...(filter === 'worktree' ? { workingDir: '/repo/Slack对话/.aibert-worktrees/example' } : {}),
       })];
       const options = filter === 'status' ? { statusFilter: 'active' as const }
         : filter === 'pinned' ? {} : { searchQuery: 'Task one' };

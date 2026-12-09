@@ -53,7 +53,7 @@ function start(guard = () => undefined) {
 function event(patch: object = {}) {
   const b = { v: 2, network: plain.networkId, device: 'remote', key: plain.transportKey, port: 4444,
     at: Date.now(), nonce: 'B'.repeat(16), ...patch };
-  const payload = JSON.stringify(['cindy-agent-net-lan/2', b.network, b.device, b.key, b.port, b.at, b.nonce]);
+  const payload = JSON.stringify(['aibert-agent-net-lan/2', b.network, b.device, b.key, b.port, b.at, b.nonce]);
   const raw = toBase64Url(utf8(JSON.stringify({ ...b, signature: toBase64Url(crypto.ed25519Sign(seed, utf8(payload))) })));
   const txt: Record<string, string> = {};
   for (let i = 0; i * 200 < raw.length; i++) txt['b' + i] = raw.slice(i * 200, (i + 1) * 200);

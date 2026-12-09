@@ -263,7 +263,7 @@ describe('host validates portable task actions', () => {
     const invoke = (actionId: string) =>
       registry.invoke(context, {
         client,
-        collectionId: 'cindy-make',
+        collectionId: 'aibert-make',
         resourceRef: makeRemoteRef('task'),
         actionId,
       });
@@ -317,7 +317,7 @@ describe('host validates portable task actions', () => {
     await expect(
       h.registry.invoke(context, {
         client,
-        collectionId: 'cindy-make',
+        collectionId: 'aibert-make',
         resourceRef: { ...makeRemoteRef('task'), kind: 'bot' },
         actionId: 'test:done:start',
       }),

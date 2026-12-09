@@ -239,7 +239,7 @@ func publishPackage(root *os.Root, stage string, pkg inspectedPackage, file io.R
 		return err
 	}
 	defer root.Remove(stage)
-	if err := storeObject(root, stage, pkg.sha256+".cindy", pkg.sha256, pkg.size, file); err != nil {
+	if err := storeObject(root, stage, pkg.sha256+".aibert", pkg.sha256, pkg.size, file); err != nil {
 		return err
 	}
 	if pkg.icon != nil {

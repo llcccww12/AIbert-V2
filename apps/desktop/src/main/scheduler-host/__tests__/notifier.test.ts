@@ -273,14 +273,14 @@ describe('DesktopNotifier desktop status mapping', () => {
       resultText: [
         '检查完成',
         '[报告](xdt-file:///C:/private/report.txt)',
-        '![截图](cindy-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)',
+        '![截图](aibert-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png)',
       ].join('\n'),
     });
 
     const published = String(publishMarkdown.mock.calls[0]?.[0]);
     expect(published).toContain('检查完成');
     expect(published).not.toContain('xdt-file://');
-    expect(published).not.toContain('cindy-media://');
+    expect(published).not.toContain('aibert-media://');
     expect(published).not.toContain('C:/private/report.txt');
   });
 });

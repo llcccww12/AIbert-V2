@@ -9,7 +9,7 @@ describe('streaming answer documents', () => {
     const first = line(1, { op: 'create', id: 'title', kind: 'heading', props: { text: '你好' } });
     const second = line(2, { op: 'append', id: 'title', text: '，世界' });
     const parser = new RichAnswerStream();
-    const input = 'Introduction\n```cindy-ui\n' + first + second;
+    const input = 'Introduction\n```aibert-ui\n' + first + second;
     for (let length = 0; length <= input.length; length++) {
       const parts = splitRichAnswer(input.slice(0, length));
       const part = parts.find(p => p.kind === 'rich');
@@ -19,8 +19,8 @@ describe('streaming answer documents', () => {
       expect(doc.nodes.get('title')?.props.text).toBe(expected);
       expect(doc.issues).toBe(0);
     }
-    expect(hasRichAnswer('```cindy-ui')).toBe(true);
-    expect(hasRichAnswer('````markdown\n```cindy-ui\n{}\n```\n````')).toBe(false);
+    expect(hasRichAnswer('```aibert-ui')).toBe(true);
+    expect(hasRichAnswer('````markdown\n```aibert-ui\n{}\n```\n````')).toBe(false);
   });
   it('replays source snapshots, ignores duplicate operations and never mutates earlier snapshots', () => {
     const create = line(1, { op: 'create', id: 'a', kind: 'text', props: { text: 'one' } });
@@ -295,7 +295,7 @@ it("keeps small-valued axes distinguishable and dense dates on the same coordina
 // case normalization; only the scheme may change, and unsafe schemes stay denied.
 it.each([
   ['HTTPS://Example.test/Media/Image.PNG?Token=Aa%2Bb#Preview', 'https://Example.test/Media/Image.PNG?Token=Aa%2Bb#Preview'],
-  ['CINDY-MEDIA://blobs/AbC123.PNG?Token=Aa%2Bb#Preview', 'cindy-media://blobs/AbC123.PNG?Token=Aa%2Bb#Preview'],
+  ['AIBERT-MEDIA://blobs/AbC123.PNG?Token=Aa%2Bb#Preview', 'aibert-media://blobs/AbC123.PNG?Token=Aa%2Bb#Preview'],
 ])('normalizes only the allowed scheme in %s', (src, expected) => {
   expect(richMediaSource({ id: 'media', kind: 'image', props: { src }, children: [] })).toBe(expected);
 });
@@ -410,7 +410,7 @@ describe('malformed node drafts stay readable', () => {
 });
 
 // 测试价值
-// - 生产入口与可观察结果：RichAnswerStream 重放 cindy-ui 围栏；用户看到容器卡片里的
+// - 生产入口与可观察结果：RichAnswerStream 重放 aibert-ui 围栏；用户看到容器卡片里的
 //   正文，而不是空卡片加「部分内容未能显示」。
 // - Bug／规则依据：会话 66065272 实录（details 写 children:["kind:stack"]，另有 5 条
 //   append 直接打到 stack/details 容器，正文全部丢失）；#7627 同族的第三类笔误。
@@ -760,7 +760,7 @@ describe('plugin data, tables and call actions', () => {
 
   it('projects tables, steps and badges into readable text for channels without components', async () => {
     const { richAnswerText } = await import('../richAnswer');
-    const source = '```cindy-ui\n' + [
+    const source = '```aibert-ui\n' + [
       line(1, { op: 'create', id: 't', kind: 'table', props: { label: 'Budget', columns: [{ key: 'd', label: 'Dept' }, { key: 'v', label: 'Left' }], rows: [{ d: 'R&D', v: 117600 }] } }),
       line(2, { op: 'create', id: 's', kind: 'steps', props: { items: [{ label: 'Submit', status: 'done' }, { label: 'Finance', status: 'current' }] } }),
       line(3, { op: 'create', id: 'b', kind: 'badge', props: { text: 'Pending' } }),
@@ -789,7 +789,7 @@ describe('repeat, filtering, links and annotations', () => {
 
   it('draws one block per item and projects it to text with each item\'s fields', async () => {
     const { richAnswerText } = await import('../richAnswer');
-    const source = '```cindy-ui\n' + [
+    const source = '```aibert-ui\n' + [
       line(1, { version: 1, op: 'create', id: 'dept', kind: 'select', props: { label: 'Dept', default: '', options: [{ label: 'All', value: '' }, { label: 'Design', value: 'Design' }] } }),
       line(2, { op: 'create', id: 'list', kind: 'repeat', props: { items: { op: 'filter', args: [requests, 'dept', { ref: 'dept' }] } } }),
       line(3, { op: 'create', id: 'title', kind: 'text', parent: 'list', props: { text: { op: 'concat', args: [{ ref: 'item.id' }, ' ', { ref: 'item.title' }] } } }),
@@ -898,7 +898,7 @@ it('lays out answers from their live width and hides parts the answer chooses to
   expect(at(820)).toEqual({ columns: 4, gap: 16, tabs: false, pick: true });
   expect(at(undefined)).toEqual({ columns: undefined, gap: undefined, tabs: false, pick: false }); // defaults apply
   // Copied text follows the wide layout, so it carries one version, not both.
-  const text = richAnswerText('```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'wide', kind: 'text', props: { text: 'Wide', hidden: narrow } }) + '\n'
+  const text = richAnswerText('```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'wide', kind: 'text', props: { text: 'Wide', hidden: narrow } }) + '\n'
     + JSON.stringify({ seq: 2, op: 'create', id: 'slim', kind: 'text', props: { text: 'Slim', hidden: { op: 'if', args: [narrow, false, true] } } }) + '\n```');
   expect(text).toContain('Wide');
   expect(text).not.toContain('Slim');
@@ -920,7 +920,7 @@ describe('limits and layout found in review', () => {
       { id: 'd', kind: 'repeat', parent: 'c', props: { items: hundred, as: 'd' } },
       { id: 'leaf', kind: 'text', parent: 'd', props: { text: 'x' } },
     ];
-    const source = '```cindy-ui\n' + lines.map((n, i) => JSON.stringify({ seq: i + 1, ...(i ? {} : { version: 1 }), op: 'create', ...n })).join('\n') + '\n```';
+    const source = '```aibert-ui\n' + lines.map((n, i) => JSON.stringify({ seq: i + 1, ...(i ? {} : { version: 1 }), op: 'create', ...n })).join('\n') + '\n```';
     const started = Date.now();
     const copies = (richAnswerText(source).match(/^x$/gm) ?? []).length;
     expect(copies).toBeGreaterThan(0);

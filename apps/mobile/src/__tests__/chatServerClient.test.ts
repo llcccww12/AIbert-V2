@@ -416,7 +416,7 @@ describe('group list activity', () => {
   it('localizes shared joins for every reader without adding unread replies, then yields to a new message', () => {
     const reply = { ...message(20), createdAt: '2026-10-10T12:00:00Z' };
     const joined: ChatMessage = { ...message(21), origin: 'system', createdAt: '2026-10-11T12:00:00Z',
-      content: [{ type: 'card', namespace: 'cindy.membership', schemaRevision: 1, fallback: 'Taylor joined the group',
+      content: [{ type: 'card', namespace: 'aibert.membership', schemaRevision: 1, fallback: 'Taylor joined the group',
         data: { type: 'member.joined', actorId: id(12), displayName: 'Taylor' } }] };
     const value = { ...snapshot(), messages: [reply, joined] };
     for (const self of [id(11), id(12)]) {
@@ -762,7 +762,7 @@ describe('direct Chat Server client', () => {
   it('preserves public, preset and emoji avatars while rejecting private or credentialed addresses', () => {
     const data = snapshot();
     const avatars = ['https://avatars.example.invalid/a.png', 'cindy://avatar/preset/cindy', '🐱',
-      'http://avatars.example.invalid/a.png', 'https://user:secret@avatars.example.invalid/a.png', 'cindy-media://avatar/a.png'];
+      'http://avatars.example.invalid/a.png', 'https://user:secret@avatars.example.invalid/a.png', 'aibert-media://avatar/a.png'];
     data.members = avatars.map((avatar, index) => ({ ...data.members[0], id: id(index + 10), avatar }));
     const members = chatGroupView({ snapshot: data, messages: [], before: null }, id(1)).members;
     expect(chatRoomRow(data.room, data, id(1)).groupMembers).toEqual(members.map(({ botId, name, avatar, avatarUrl, avatarColor }) => ({ botId, name, avatar, avatarUrl, avatarColor })));
@@ -1530,7 +1530,7 @@ it('projects group thread summaries with participation and persistent @mention t
     replyCount: 1,
     content: [{
       type: 'card',
-      namespace: 'cindy.task',
+      namespace: 'aibert.task',
       schemaRevision: 2,
       fallback: '[任务] 修复 Windows 提示 · 空闲',
       data: { taskId: 't-1', deviceId: null, title: '修复 Windows 提示', state: 'idle', requesterName: 'Peer', botName: 'Helper' },

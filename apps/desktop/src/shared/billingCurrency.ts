@@ -1,4 +1,4 @@
-import { CURRENT_CINDY_REGION } from './brandRegion.js';
+import { CURRENT_AIBERT_REGION } from './brandRegion.js';
 
 /**
  * 计费面的币种由发行区域决定（服务端下发的金额本身不带币种）。所有展示余额 /
@@ -6,4 +6,4 @@ import { CURRENT_CINDY_REGION } from './brandRegion.js';
  * （见 TodaySpendChip 的「与账单页 BILLING_CURRENCY 同一笔钱、必须同口径」注释）。
  * 主进程读礼品卡响应时也用它校验币种，与界面展示同一口径。
  */
-export const BILLING_CURRENCY = CURRENT_CINDY_REGION === 'global' ? 'usd' : 'cny';
+export const BILLING_CURRENCY = CURRENT_AIBERT_REGION === 'global' ? 'usd' : 'cny';

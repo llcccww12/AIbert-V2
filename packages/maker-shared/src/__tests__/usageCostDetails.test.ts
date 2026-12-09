@@ -25,7 +25,7 @@ const money = (
 const row = (patch: Partial<UsageCostRow> = {}): UsageCostRow => ({
   model: "model-a",
   category: "conversation",
-  billingSource: "cindy-ai",
+  billingSource: "aibert-ai",
   money: money(1),
   ...patch,
 });

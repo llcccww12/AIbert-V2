@@ -1006,7 +1006,7 @@ it('starts over when the same request replaces its questions', async () => {
 
 // Regression: expanding a long plugin update used to scroll both decisions out of the dock.
 it('keeps plugin update decisions outside the scrollable permission details', async () => {
-  const request = { kind: 'permission', requestId, toolName: 'cindy.plugin.install',
+  const request = { kind: 'permission', requestId, toolName: 'aibert.plugin.install',
     description: 'Update Art Plus\n' + 'Permission detail\n'.repeat(80) + 'Final permission',
     input: { operation: 'update', ghost_id: 'art-plus' },
   };

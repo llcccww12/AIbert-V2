@@ -333,7 +333,7 @@ describe('setSessionsStatusInDb', () => {
   });
 
   it('persists shared resource intent before the terminal transaction', async () => {
-    const worktree = path.join(h.userDataPath, 'repo', '.cindy-worktrees', 'one');
+    const worktree = path.join(h.userDataPath, 'repo', '.aibert-worktrees', 'one');
     h.readBindings.mockResolvedValue([
       { workingDir: path.join(worktree, 'src'), worktreePath: null, remoteHostId: null },
     ]);

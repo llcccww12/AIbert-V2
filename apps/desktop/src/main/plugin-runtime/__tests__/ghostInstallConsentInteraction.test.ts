@@ -145,7 +145,7 @@ describe('plugin install confirmation card', () => {
     expect(request).toMatchObject({
       kind: 'permission',
       requestId: 'req-1',
-      toolName: 'cindy.plugin.install',
+      toolName: 'aibert.plugin.install',
       input: { ghost_id: 'weather-chip', version: '1.0.0' },
       metadata: { hostOwnedConfirmation: 'plugin_install' },
     });
@@ -171,7 +171,7 @@ describe('createTaskInstallConsentPrompt', () => {
     expect(requester).toHaveBeenCalledWith(
       'session-1',
       'instance-1',
-      expect.objectContaining({ toolName: 'cindy.plugin.install' }),
+      expect.objectContaining({ toolName: 'aibert.plugin.install' }),
       expect.any(AbortSignal),
     );
   });

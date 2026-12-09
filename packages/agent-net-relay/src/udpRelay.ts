@@ -64,7 +64,7 @@ export interface UdpRelayCredentials { session: Uint8Array; key: Uint8Array; pro
 
 /** 设备号的 8 字节摘要；中继按它查同一网络里的目标会话，设备按它认来源。 */
 export function udpRelayPeerHash(deviceId: string): Buffer {
-  return createHash('sha256').update('cindy-agent-net/udp-relay/1\0' + deviceId).digest().subarray(0, HASH_BYTES);
+  return createHash('sha256').update('aibert-agent-net/udp-relay/1\0' + deviceId).digest().subarray(0, HASH_BYTES);
 }
 
 export function isUdpRelayPacket(packet: Uint8Array): boolean {
@@ -225,7 +225,7 @@ export function verifyUdpProbeAck(packet: Uint8Array, credentials: UdpRelayCrede
  * 别的地址（包括伪造的来源地址）算不出来。
  */
 export function udpRelayAddressCookie(secret: Uint8Array, session: Uint8Array, address: string, port: number, epoch: number): Buffer {
-  return createHmac('sha256', secret).update('cindy-agent-net/udp-relay/cookie/2\0').update(session)
+  return createHmac('sha256', secret).update('aibert-agent-net/udp-relay/cookie/2\0').update(session)
     .update(`${epoch}|${address}|${port}`).digest().subarray(0, UDP_RELAY_COOKIE_BYTES);
 }
 

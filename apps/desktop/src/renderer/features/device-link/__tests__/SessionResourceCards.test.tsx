@@ -210,10 +210,10 @@ it('validates resource identity, preserves unknown block fallback, and never dro
         collections: [
           { id: 'other', resourceKind: 'bot', placement: 'home-scope' },
           { unrecognized: true },
-          { id: 'make', resourceKind: 'session', placement: 'session:cindy-make' },
+          { id: 'make', resourceKind: 'session', placement: 'session:aibert-make' },
         ],
       },
-      'cindy-make',
+      'aibert-make',
     ),
-  ).toEqual([{ id: 'make', resourceKind: 'session', placement: 'session:cindy-make' }]);
+  ).toEqual([{ id: 'make', resourceKind: 'session', placement: 'session:aibert-make' }]);
 });

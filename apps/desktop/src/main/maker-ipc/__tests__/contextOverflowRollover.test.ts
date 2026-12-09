@@ -1404,7 +1404,7 @@ describe('createContextOverflowRollover', () => {
 
   // L337 / unit: handoff has committed; dropping the entire accepted turn strands recovery.
   it('replays surviving text once after a cached history image has been cleaned', async () => {
-    const url = 'cindy-media://blobs/' + 'a'.repeat(64) + '.png';
+    const url = 'aibert-media://blobs/' + 'a'.repeat(64) + '.png';
     const deps = makeDeps([msg('user', JSON.stringify({ text: 'retained text', images: [{ url }] }), 'accepted')]);
     const engine = vi.fn();
     const { replayPorts } = recoveryReplayPorts(engine);
@@ -1531,7 +1531,7 @@ describe('createContextOverflowRollover', () => {
 
     // L337 / unit: Pi retains its input and history permissions after cache compatibility repair.
     it('replays accepted Pi history with a cleaned image after a provider compatibility repair', async () => {
-      const source = JSON.stringify({ text: 'retained text', images: [{ url: 'cindy-media://blobs/' + 'd'.repeat(64) + '.png' }] });
+      const source = JSON.stringify({ text: 'retained text', images: [{ url: 'aibert-media://blobs/' + 'd'.repeat(64) + '.png' }] });
       const deps = makePiDeps([msg('user', source, 'accepted', 1)]);
       const engine = vi.fn();
       const { replayPorts, restoredIntent } = recoveryReplayPorts(engine, true);

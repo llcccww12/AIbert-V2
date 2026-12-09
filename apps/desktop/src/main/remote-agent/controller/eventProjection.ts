@@ -280,7 +280,7 @@ function pendingPrefixes(workspace: ExecutorWorkspace): PendingPrefix[] {
     return [forward, backward, backward.replace(/\\/g, '\\\\')];
   });
   // 完整 URL 出现前保留 scheme，才能在后续 delta 中判断文件 URL 或外部 URL。
-  if (prefixes.length) prefixes.push('file://', 'xdt-file://', 'xdt-audio://', 'xdt-image://', 'http://', 'https://', 'cindy-media://');
+  if (prefixes.length) prefixes.push('file://', 'xdt-file://', 'xdt-audio://', 'xdt-image://', 'http://', 'https://', 'aibert-media://');
   cached = prefixes.map((prefix) => {
     const insensitive = /^[A-Za-z]:|^[a-z-]+:\/\//i.test(prefix);
     return { prefix, insensitive, target: insensitive ? prefix.toLowerCase() : prefix };

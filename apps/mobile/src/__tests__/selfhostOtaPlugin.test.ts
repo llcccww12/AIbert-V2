@@ -14,8 +14,8 @@ afterEach(() => { for (const directory of directories.splice(0)) rmSync(director
 describe('self-host native OTA build contract', () => {
   it('uses one canonical header identity including release', () => {
     expect(contract.requestHeaders()).toEqual({ 'EAS-Client-ID': '00000000-0000-4000-8000-000000000000',
-      'x-cindy-update-channel': '' });
-    expect(contract.requestHeaders('beta')['x-cindy-update-channel']).toBe('beta');
+      'x-aibert-update-channel': '' });
+    expect(contract.requestHeaders('beta')['x-aibert-update-channel']).toBe('beta');
     expect(() => contract.requestHeaders('unknown')).toThrow();
   });
   it.each(['', 'http://updates.example.invalid', 'https://user:pass@example.invalid',

@@ -6,7 +6,7 @@ import { installedGhostStoragePart } from '../../../shared/pluginIdentity.js';
 import { migrateAtlassianAccountsWithResult, XD_ATLASSIAN_GHOST_ID, XD_ATLASSIAN_SECRET_KEY } from '../atlassianAccountsMigration.js';
 const FILO_GOOGLE_GHOST_ID = 'filo-google';
 const FILO_GOOGLE_SECRET_KEY = 'google_account';
-import { isCindyOfficialTrustInfo, CINDY_OFFICIAL_GHOST_TRUST } from '../GhostManager.js';
+import { isAIbertOfficialTrustInfo, AIBERT_OFFICIAL_GHOST_TRUST } from '../GhostManager.js';
 import { GhostOauthAccountManager } from '../ghostOauthAccounts.js';
 import { createGhostProductionCallbacks } from './ghostProductionCallbacksFixture.js';
 
@@ -41,7 +41,7 @@ function legacyAccountsFixture(id: string) {
       ghost.approval?.state === 'approved' && ghost.approval.revision === revision
       ? { legacyFirstPartyEligible: qualified, trust: ghost.trust } : null,
   };
-  const api = loadActivation({ manager, installedGhostStoragePart, isCindyOfficialTrustInfo,
+  const api = loadActivation({ manager, installedGhostStoragePart, isAIbertOfficialTrustInfo,
     findGhostForPhysicalStoragePart: (targetId: string) => installedGhostStoragePart(ghost) === targetId ? ghost : null,
     spawnIfResident: vi.fn(), getActiveAppSession: () => ({ dataOwnerId: 'owner' }),
     getAppCapabilities: () => ({ canUseCindyAccountServices: true }), hasLegacyOwnerNamespaceClaim: () => true,
@@ -111,7 +111,7 @@ describe('legacy account activation source boundaries', () => {
   it('does not import legacy Google accounts into a trusted bundled Filo install', () => {
     const fixture = legacyAccountsFixture(FILO_GOOGLE_GHOST_ID);
     fixture.ghost.builtin = true;
-    fixture.ghost.trust = CINDY_OFFICIAL_GHOST_TRUST;
+    fixture.ghost.trust = AIBERT_OFFICIAL_GHOST_TRUST;
     fixture.activateGhostsAndMigrateLegacyAccounts();
     expect(fixture.readLegacyEncryptedSecret).not.toHaveBeenCalled();
     expect(fixture.data.size).toBe(0);

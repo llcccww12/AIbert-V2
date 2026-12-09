@@ -6,7 +6,7 @@
  * apply 回去，一键恢复到回收前的状态。
  *
  * 数据来源：sessions.worktree_path（回收时刻意不清，见 worktreeStore.del 注释）。
- * 路径必须能解析为 `<baseRepo>/.cindy-worktrees/<name>` 或历史
+ * 路径必须能解析为 `<baseRepo>/.aibert-worktrees/<name>` 或历史
  * `<baseRepo>/.xdt-worktrees/<name>` 托管形态，其它一律按 no-worktree
  * 处理——绝不对非托管路径做 git 写操作。
  */

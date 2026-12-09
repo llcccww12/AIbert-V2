@@ -370,7 +370,7 @@ describe('mobile composer rich input HTML', () => {
     };
     const windowStub: {
       ReactNativeWebView: { postMessage(payload: string): void };
-      cindyComposer?: {
+      aibertComposer?: {
         applyDocument(value: unknown, focusAfter?: boolean, caret?: { nodeIndex: number; offset: number }): void;
         commitPaste(requestId: string, nodes: unknown[]): void;
         snapshot(requestId: number): void;
@@ -427,9 +427,9 @@ describe('mobile composer rich input HTML', () => {
     // Replacing the draft can reset scrollTop without a scroll event or a resize.
     const beforeReplace = messages.length;
     root.scrollTop = 0;
-    windowStub.cindyComposer?.applyDocument({ version: 1, nodes: [{ type: 'text', text: 'replaced' }] }, false);
+    windowStub.aibertComposer?.applyDocument({ version: 1, nodes: [{ type: 'text', text: 'replaced' }] }, false);
     expect(messages.slice(beforeReplace)).toContainEqual({ type: 'scroll-edge', atTop: true, atBottom: false });
-    windowStub.cindyComposer?.setConfig({ maxHeight: 400 });
+    windowStub.aibertComposer?.setConfig({ maxHeight: 400 });
     expect(messages.at(-1)).toEqual({ type: 'height', height: 400 });
     root.scrollHeight = 80;
     root.scrollTop = 0;
@@ -454,7 +454,7 @@ describe('mobile composer rich input HTML', () => {
       type: 'change',
       document: { version: 1, nodes: [{ type: 'text', text: 'hello world composing' }] },
     });
-    windowStub.cindyComposer?.applyDocument({
+    windowStub.aibertComposer?.applyDocument({
       version: 1,
       nodes: [{ type: 'text', text: 'hello world' }],
     }, true);
@@ -464,7 +464,7 @@ describe('mobile composer rich input HTML', () => {
       type: 'change',
       document: { version: 1, nodes: [{ type: 'text', text: 'hello world after chip' }] },
     });
-    windowStub.cindyComposer?.applyDocument({
+    windowStub.aibertComposer?.applyDocument({
       version: 1,
       nodes: [{ type: 'text', text: 'hello world' }],
     }, true);
@@ -488,7 +488,7 @@ describe('mobile composer rich input HTML', () => {
     // input has not fired yet, without committing/cancelling the IME's DOM.
     listeners.get('compositionstart')?.();
     children[0].nodeValue = '자동완성 껐';
-    windowStub.cindyComposer?.snapshot(77);
+    windowStub.aibertComposer?.snapshot(77);
     expect(messages.at(-1)).toEqual({ type: 'snapshot', requestId: 77, documentId: 0,
       document: textComposerDocument('자동완성 껐'), pendingPaste: false });
     expect(children[0].nodeValue).toBe('자동완성 껐');
@@ -500,7 +500,7 @@ describe('mobile composer rich input HTML', () => {
     // draft must follow the visible preedit and then the final DOM in both cases.
     for (const completion of ['compositionend', 'compositioncancel']) {
       for (const blurFirst of [false, true]) {
-        windowStub.cindyComposer?.applyDocument({
+        windowStub.aibertComposer?.applyDocument({
           version: 1,
           nodes: [{ type: 'text', text: '草稿' }],
         }, true);
@@ -539,7 +539,7 @@ describe('mobile composer rich input HTML', () => {
         });
       }
     }
-    windowStub.cindyComposer?.applyDocument({
+    windowStub.aibertComposer?.applyDocument({
       version: 1,
       nodes: [{ type: 'text', text: 'hello world' }],
     }, true);
@@ -559,7 +559,7 @@ describe('mobile composer rich input HTML', () => {
       requestId: '1',
       text: ' pasted',
     });
-    windowStub.cindyComposer?.commitPaste('1', [
+    windowStub.aibertComposer?.commitPaste('1', [
       { type: 'text', text: ' pasted' },
       { type: 'pasted-text', text: 'full pasted text', display: 'Pasted text' },
     ]);
@@ -581,7 +581,7 @@ describe('mobile composer rich input HTML', () => {
     });
     expect(legacyHtml).not.toContain('replaceChildren');
     for (const finish of ['commit', 'replace-document']) {
-      windowStub.cindyComposer?.applyDocument({
+      windowStub.aibertComposer?.applyDocument({
         version: 1,
         nodes: [{ type: 'text', text: 'hello world' }],
       }, true);
@@ -603,7 +603,7 @@ describe('mobile composer rich input HTML', () => {
       expect(messages.slice(beforePaste)).toEqual([pasteRequest, { type: 'blur' }]);
 
       if (finish === 'commit') {
-        windowStub.cindyComposer?.commitPaste(requestId, [{ type: 'text', text: ' replacement' }]);
+        windowStub.aibertComposer?.commitPaste(requestId, [{ type: 'text', text: ' replacement' }]);
         expect(messages.slice(beforePaste)).toEqual([
           pasteRequest,
           { type: 'blur' },
@@ -615,7 +615,7 @@ describe('mobile composer rich input HTML', () => {
       } else {
         // Replacing the document detaches the pending marker. Its late reply
         // must neither overwrite the new draft nor block a later blur flush.
-        windowStub.cindyComposer?.applyDocument({
+        windowStub.aibertComposer?.applyDocument({
           version: 1,
           nodes: [{ type: 'text', text: 'new draft' }],
         }, true);
@@ -630,12 +630,12 @@ describe('mobile composer rich input HTML', () => {
           { type: 'blur' },
         ]);
         const beforeLatePaste = messages.length;
-        windowStub.cindyComposer?.commitPaste(requestId, [{ type: 'text', text: ' replacement' }]);
+        windowStub.aibertComposer?.commitPaste(requestId, [{ type: 'text', text: ' replacement' }]);
         expect(messages).toHaveLength(beforeLatePaste);
         expect(children[0].nodeValue).toBe('new draft edited');
       }
     }
-    windowStub.cindyComposer?.applyDocument({
+    windowStub.aibertComposer?.applyDocument({
       version: 1,
       nodes: [
         { type: 'pasted-text', text: 'long raw text', display: 'chip' },
@@ -653,10 +653,10 @@ describe('mobile composer rich input HTML', () => {
     };
     // Replacing the DOM drops the live selection, as a real contenteditable does.
     selection.removeAllRanges();
-    windowStub.cindyComposer?.applyDocument(dictated, false, { nodeIndex: 0, offset: 4 });
+    windowStub.aibertComposer?.applyDocument(dictated, false, { nodeIndex: 0, offset: 4 });
     expect(selection.anchorNode).toBeNull();
     Object.assign(documentStub, { activeElement: root });
-    windowStub.cindyComposer?.applyDocument(dictated, false, { nodeIndex: 0, offset: 4 });
+    windowStub.aibertComposer?.applyDocument(dictated, false, { nodeIndex: 0, offset: 4 });
     expect(selection.anchorNode).toBe(children[0]);
     expect(selection.anchorOffset).toBe(4);
     expect(focusCalls).toBe(0);

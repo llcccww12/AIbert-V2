@@ -35,7 +35,7 @@ async function choices() {
   const previous = getHostWorkspacePrefsStore().inspect();
   const historical = previous.status === 'ready' ? previous.value.entries.filter(meaningful).filter(row => !targets.some(target => idFor(target) === idFor(row))) : [];
   const result: Record<string, Array<{ value: SettingsEditableValue; label: string; efforts?: string[] }>> = {
-    entries: [...targets.map(target => ({ value: { workspaceId: idFor(target) }, label: target.label })), ...historical.map(row => ({ value: { workspaceId: idFor(row) }, label: row.workspace === HOOK_CHAT_WORKSPACE_ALIAS ? 'Cindy' : row.workspace }))],
+    entries: [...targets.map(target => ({ value: { workspaceId: idFor(target) }, label: target.label })), ...historical.map(row => ({ value: { workspaceId: idFor(row) }, label: row.workspace === HOOK_CHAT_WORKSPACE_ALIAS ? 'AIbert' : row.workspace }))],
   };
   if (!targets.length) return result;
   const catalog = await readSettingsModelCatalog();

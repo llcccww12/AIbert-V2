@@ -86,7 +86,7 @@ describe('host project alias display', () => {
   it.each([undefined, 'remote-device'])('keeps execution directories under the selected project (%s)', deviceLinkDeviceId => {
     const sessions = [
       s({ id: 'one', projectDir: '/product', workingDir: '/tmp/checkout-one', deviceLinkDeviceId }),
-      s({ id: 'two', projectDir: '/product', workingDir: '/repo/.cindy-worktrees/two', deviceLinkDeviceId }),
+      s({ id: 'two', projectDir: '/product', workingDir: '/repo/.aibert-worktrees/two', deviceLinkDeviceId }),
       s({ id: 'legacy', workingDir: '/product', deviceLinkDeviceId }),
     ];
     const key = deviceLinkDeviceId ? `device:${deviceLinkDeviceId}:/product` : 'local:/product';
@@ -200,7 +200,7 @@ describe('normalizeWorkingDir', () => {
     expect(normalizeWorkingDir('\\\\?\\D:\\AI\\tl_web_agent\\.worktrees\\cx-20260526-104440')).toBe(
       'D:/AI/tl_web_agent',
     );
-    expect(normalizeWorkingDir('/repo/.cindy-worktrees/auto-kypf0e/server')).toBe('/repo');
+    expect(normalizeWorkingDir('/repo/.aibert-worktrees/auto-kypf0e/server')).toBe('/repo');
     expect(normalizeWorkingDir('/repo/.xdt-worktrees/auto-kypf0e/server')).toBe('/repo');
     expect(normalizeWorkingDir('/repo/.claude/worktrees/agent-a123/server')).toBe('/repo');
   });

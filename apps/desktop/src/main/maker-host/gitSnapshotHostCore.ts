@@ -15,7 +15,7 @@ import { currentOperationBudget, operationCheckpoint, operationWait } from '../u
 import { getActiveAppSession, ownerScopedUserDataPath } from '../appSessionState';
 import { SnapshotAttemptStore } from '../git-snapshot/snapshotAttemptStore';
 import {
-  isCindyMakeManagedWorktreePath,
+  isAIbertMakeManagedWorktreePath,
   makeSourceCheckoutPath,
 } from '../personal-build/sourcePaths.js';
 import { and, desc, eq, isNull } from 'drizzle-orm';
@@ -159,7 +159,7 @@ export function createGitSnapshotCoordinatorWithRouteGuard(
           ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
           : path.resolve(a) === path.resolve(b);
       if (
-        isCindyMakeManagedWorktreePath(userData, meta.workDir) ||
+        isAIbertMakeManagedWorktreePath(userData, meta.workDir) ||
         samePath(meta.workDir, makeSourceCheckoutPath(userData))
       )
         return null;

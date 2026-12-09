@@ -5,7 +5,7 @@
  */
 import { useCallback, useSyncExternalStore } from 'react';
 
-const STORAGE_KEY = 'cindy.modelGroups.map.collapsed';
+const STORAGE_KEY = 'aibert.modelGroups.map.collapsed';
 const LIMIT = 300;
 const NONE: ReadonlySet<string> = new Set();
 

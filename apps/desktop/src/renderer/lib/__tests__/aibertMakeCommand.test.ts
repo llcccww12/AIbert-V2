@@ -16,16 +16,16 @@ vi.mock('@/lib/slashCommands', async (importOriginal) => ({
 import {
   classifyCindyMakeCommand,
   tryStartCindyMakeCommand,
-  type CindyMakeCommandInput,
+  type AIbertMakeCommandInput,
 } from '../aibertMakeCommand';
 
 const commands: UnifiedCommand[] = [
-  { name: 'cindy-make', kind: 'desktop', description: 'Start a personal build' },
-  { name: 'cindy-make-doctor', kind: 'desktop', description: 'Check tools' },
+  { name: 'aibert-make', kind: 'desktop', description: 'Start a personal build' },
+  { name: 'aibert-make-doctor', kind: 'desktop', description: 'Check tools' },
 ];
-function input(overrides: Partial<CindyMakeCommandInput> = {}): CindyMakeCommandInput {
+function input(overrides: Partial<AIbertMakeCommandInput> = {}): AIbertMakeCommandInput {
   return {
-    text: '/cindy-make fix scrolling',
+    text: '/aibert-make fix scrolling',
     commands,
     sessionId: 'source-task',
     deviceId: null,
@@ -52,16 +52,16 @@ describe('explicit Make command ownership', () => {
   it.each([
     'fix Cindy and build my version',
     '请检查环境',
-    'cindy-make',
-    'cindy-make-doctor',
-    'explain /cindy-make',
+    'aibert-make',
+    'aibert-make-doctor',
+    'explain /aibert-make',
     '/cindy-maker',
-    '/cindy-make-extra',
-    '/cindy-make-doctor-extra',
-    '`/cindy-make`',
-    ' /cindy-make',
-    '> /cindy-make',
-    '```\n/cindy-make\n```',
+    '/aibert-make-extra',
+    '/aibert-make-doctor-extra',
+    '`/aibert-make`',
+    ' /aibert-make',
+    '> /aibert-make',
+    '```\n/aibert-make\n```',
   ])('leaves ordinary input untouched: %s', async (text) => {
     expect(classifyCindyMakeCommand(text, null)).toEqual({ kind: 'none' });
     expect(await tryStartCindyMakeCommand(input({ text, commands: null }))).toEqual({
@@ -71,36 +71,36 @@ describe('explicit Make command ownership', () => {
     expect(h.start).not.toHaveBeenCalled();
   });
 
-  it.each(['/cindy-make', '/CINDY-MAKE\n', '/cindy-make  \t '])(
+  it.each(['/aibert-make', '/AIBERT-MAKE\n', '/aibert-make  \t '])(
     'requires a request before starting Make: %s',
     (text) => {
       expect(classifyCindyMakeCommand(text, commands)).toEqual({
         kind: 'usage',
-        command: 'cindy-make',
+        command: 'aibert-make',
       });
     },
   );
 
   it('preserves a multiline request verbatim, including spacing and slash text', () => {
     const request = '  修复跳动\n保留 /help 示例与 <b>文本</b>  ';
-    expect(classifyCindyMakeCommand(`/CINDY-MAKE ${request}`, commands)).toEqual({
+    expect(classifyCindyMakeCommand(`/AIBERT-MAKE ${request}`, commands)).toEqual({
       kind: 'start',
-      invocation: { command: 'cindy-make', request },
+      invocation: { command: 'aibert-make', request },
     });
   });
 
   it('allows whitespace but no request after standalone Doctor', () => {
-    expect(classifyCindyMakeCommand('/CINDY-MAKE-DOCTOR\n', commands)).toEqual({
+    expect(classifyCindyMakeCommand('/AIBERT-MAKE-DOCTOR\n', commands)).toEqual({
       kind: 'start',
-      invocation: { command: 'cindy-make-doctor' },
+      invocation: { command: 'aibert-make-doctor' },
     });
-    expect(classifyCindyMakeCommand('/cindy-make-doctor fix a bug', commands)).toEqual({
+    expect(classifyCindyMakeCommand('/aibert-make-doctor fix a bug', commands)).toEqual({
       kind: 'usage',
-      command: 'cindy-make-doctor',
+      command: 'aibert-make-doctor',
     });
   });
 
-  it.each(['cindy-make', 'cindy-make-doctor'])(
+  it.each(['aibert-make', 'aibert-make-doctor'])(
     'preserves same-name Skill priority for %s',
     async (name) => {
       const skill: UnifiedCommand = { name, kind: 'agent-skill', source: 'skill' };
@@ -120,7 +120,7 @@ describe('explicit Make command ownership', () => {
     expect(h.start).not.toHaveBeenCalled();
   });
 
-  it.each(['cindy-make', 'cindy-make-doctor'])(
+  it.each(['aibert-make', 'aibert-make-doctor'])(
     'reconciles a late Pi Skill before starting %s',
     async (name) => {
       h.load.mockResolvedValue([
@@ -147,19 +147,19 @@ describe('explicit Make command ownership', () => {
 describe('native environment-check entry', () => {
   it.each([
     {
-      text: '/cindy-make fix scrolling',
-      invocation: { command: 'cindy-make', request: 'fix scrolling' },
+      text: '/aibert-make fix scrolling',
+      invocation: { command: 'aibert-make', request: 'fix scrolling' },
     },
     {
-      text: '/cindy-make fix scrolling',
-      invocation: { command: 'cindy-make', request: 'fix scrolling' },
+      text: '/aibert-make fix scrolling',
+      invocation: { command: 'aibert-make', request: 'fix scrolling' },
     },
-    { text: '/cindy-make-doctor', invocation: { command: 'cindy-make-doctor' } },
+    { text: '/aibert-make-doctor', invocation: { command: 'aibert-make-doctor' } },
   ])(
     'starts the same diagnostics without a connected model: $text',
     async ({ text, invocation }) => {
       const result = await tryStartCindyMakeCommand(input({ text, agentKind: null }));
-      if (invocation.command === 'cindy-make') {
+      if (invocation.command === 'aibert-make') {
         expect(result).toMatchObject({
           kind: 'preflight',
           request: 'fix scrolling',
@@ -182,9 +182,9 @@ describe('native environment-check entry', () => {
     ['ko', 'AIbert Make · 환경 검사'],
   ])('uses the selected language for a new Doctor title, keeping AIbert Make fixed: %s', async (locale, title) => {
     await i18n.changeLanguage(locale);
-    await tryStartCindyMakeCommand(input({ text: '/cindy-make-doctor', sessionId: undefined }));
+    await tryStartCindyMakeCommand(input({ text: '/aibert-make-doctor', sessionId: undefined }));
     expect(h.ensureTask).toHaveBeenCalledWith(expect.objectContaining({ title, sessionId: undefined }));
-    expect(h.start).toHaveBeenCalledExactlyOnceWith('source-task', { command: 'cindy-make-doctor' });
+    expect(h.start).toHaveBeenCalledExactlyOnceWith('source-task', { command: 'aibert-make-doctor' });
   });
 
   it('returns home preferences for the preflight without creating a task', async () => {
@@ -209,14 +209,14 @@ describe('native environment-check entry', () => {
     expect(h.start).not.toHaveBeenCalled();
   });
 
-  it.each(['cindy-make', 'cindy-make-doctor'])(
+  it.each(['aibert-make', 'aibert-make-doctor'])(
     'rejects unsupported content without starting or creating a task: %s',
     async (name) => {
       expect(
         await tryStartCindyMakeCommand(input({ text: `/${name}`, hasUnsupportedContent: true })),
       ).toEqual({
         kind: 'blocked',
-        messageKey: `${name === 'cindy-make' ? 'aibertMake' : 'aibertMakeDoctor'}.usage`,
+        messageKey: `${name === 'aibert-make' ? 'aibertMake' : 'aibertMakeDoctor'}.usage`,
       });
       expect(h.ensureTask).not.toHaveBeenCalled();
       expect(h.start).not.toHaveBeenCalled();
@@ -224,7 +224,7 @@ describe('native environment-check entry', () => {
   );
 
   it('rejects Doctor arguments without losing them to a normal send', async () => {
-    expect(await tryStartCindyMakeCommand(input({ text: '/cindy-make-doctor fix it' }))).toEqual({
+    expect(await tryStartCindyMakeCommand(input({ text: '/aibert-make-doctor fix it' }))).toEqual({
       kind: 'blocked',
       messageKey: 'aibertMakeDoctor.usage',
     });
@@ -261,7 +261,7 @@ describe('native environment-check entry', () => {
       });
       expect(
         await tryStartCindyMakeCommand(
-          input({ text: '/cindy-make-doctor', isCurrent: () => current }),
+          input({ text: '/aibert-make-doctor', isCurrent: () => current }),
         ),
       ).toEqual({
         kind: 'stale',
@@ -272,7 +272,7 @@ describe('native environment-check entry', () => {
 
   it('returns a sanitized failure if task creation fails', async () => {
     h.ensureTask.mockRejectedValue(new Error('private error details'));
-    expect(await tryStartCindyMakeCommand(input({ text: '/cindy-make-doctor' }))).toEqual({
+    expect(await tryStartCindyMakeCommand(input({ text: '/aibert-make-doctor' }))).toEqual({
       kind: 'failed',
     });
     expect(h.start).not.toHaveBeenCalled();

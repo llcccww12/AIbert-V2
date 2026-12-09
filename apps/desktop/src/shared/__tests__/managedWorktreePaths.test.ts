@@ -13,14 +13,14 @@ describe('managed worktree paths', () => {
 
   it('resolves current and legacy managed worktrees to the base repo', () => {
     expect(getManagedWorktreeBasePath('/repo/.aibert-worktrees/new-one/src')).toBe('/repo');
-    expect(getManagedWorktreeBasePath('/repo/.cindy-worktrees/old-one/src')).toBe('/repo');
+    expect(getManagedWorktreeBasePath('/repo/.aibert-worktrees/old-one/src')).toBe('/repo');
     expect(getManagedWorktreeBasePath('/repo/.xdt-worktrees/old-one/src')).toBe('/repo');
-    expect(getManagedWorktreeBasePath('D:/.cindy-worktrees/new-one')).toBe('D:/');
+    expect(getManagedWorktreeBasePath('D:/.aibert-worktrees/new-one')).toBe('D:/');
   });
 
   it('does not claim user-managed worktree directory conventions', () => {
     expect(getManagedWorktreeBasePath('/repo/.worktrees/user-one')).toBeNull();
-    expect(isManagedWorktreeDirectoryName('.cindy-worktrees')).toBe(true);
+    expect(isManagedWorktreeDirectoryName('.aibert-worktrees')).toBe(true);
     expect(isManagedWorktreeDirectoryName('.xdt-worktrees')).toBe(true);
     expect(isManagedWorktreeDirectoryName('.worktrees')).toBe(false);
   });

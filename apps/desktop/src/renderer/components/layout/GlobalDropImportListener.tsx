@@ -34,14 +34,14 @@ import { useTranslation } from 'react-i18next';
 
 import { isComposerAttachmentDrag } from '@/lib/composerDrop';
 import { isSessionLinkDropTarget } from '@/lib/sessionLinkDrop';
-import { importCindyFile } from '@/plugin-runtime/importAIbertFile';
+import { importAIbertFile } from '@/plugin-runtime/importAIbertFile';
 import {
   classifyGlobalDropPath,
   markGlobalDropIntercepted,
 } from '@/lib/globalDropIntercept';
 import { createLogger } from '@/lib/logger';
 import { patchDraft } from '@/state/newMakerDraft';
-import { CINDY_MIME_TYPE, SHARE_MIME_TYPE, isProductPackagePath } from '../../../shared/fileTypes';
+import { AIBERT_MIME_TYPE, SHARE_MIME_TYPE, isProductPackagePath } from '../../../shared/fileTypes';
 
 const log = createLogger('GlobalDropImportListener');
 
@@ -75,7 +75,7 @@ export function GlobalDropImportListener({
     const consumePending = async () => {
       const { filePath } = await window.electronAPI.ghosts.takePendingInstall();
       if (filePath) {
-        await importCindyFile(filePath, {
+        await importAIbertFile(filePath, {
           t,
           openPluginPanel,
           openThemes,
@@ -94,7 +94,7 @@ export function GlobalDropImportListener({
       if (!dt || dt.items.length !== 1) return null;
       const item = dt.items[0];
       if (item.kind !== 'file') return null;
-      if (item.type === CINDY_MIME_TYPE) return 'cindy';
+      if (item.type === AIBERT_MIME_TYPE) return 'cindy';
       if (item.type === SHARE_MIME_TYPE) return 'share';
       return null;
     };
@@ -159,7 +159,7 @@ export function GlobalDropImportListener({
       e.preventDefault();
       markGlobalDropIntercepted(e);
       if (kind === 'cindy') {
-        void importCindyFile(path, {
+        void importAIbertFile(path, {
           t,
           openPluginPanel,
           openThemes,

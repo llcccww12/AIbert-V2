@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { startParentWatchdog } from './pi-subagent-parent-watchdog.cjs';
 
-// The desktop entry (desktop cindy-brain/piSubagentRunnerProcess.ts) for a Node child_process.fork:
+// The desktop entry (desktop aibert-brain/piSubagentRunnerProcess.ts) for a Node child_process.fork:
 // Node's IPC channel replaces Electron's parentPort. The same single ready frame is sent, and the
 // channel is closed (the desktop entry clears parentPort) before the runner loads.
 const send = process.send?.bind(process);

@@ -16,7 +16,7 @@ import {
 } from '../../../src/renderer/features/cc-agent/hooks/helpers/sidebarFilterCore';
 import {
   AUTOMATIONS_GROUP_KEY,
-  CINDY_MAKE_GROUP_KEY,
+  AIBERT_MAKE_GROUP_KEY,
 } from '../../../src/renderer/features/cc-agent/lib/mainListModel';
 import type { Session } from '../../../src/renderer/lib/ccAgent.types';
 import type { AutomationScheduleSessionInfo } from '../../../src/renderer/features/cc-agent/lib/automationSidebarGrouping';
@@ -48,7 +48,7 @@ function seedSidebarStorage() {
     new Set([
       scopeKey,
       `${AUTOMATIONS_GROUP_KEY}:${scopeKey}`,
-      `${CINDY_MAKE_GROUP_KEY}:${scopeKey}`,
+      `${AIBERT_MAKE_GROUP_KEY}:${scopeKey}`,
       'remote-open',
       `${AUTOMATIONS_GROUP_KEY}:remote-open`,
     ]),
@@ -127,7 +127,7 @@ const dialogueSessions = [
     updatedAt: new Date(now - 30_000).toISOString(),
   }),
   makeSession('make-done', '交互原型页面', {
-    source: 'cindy-make',
+    source: 'aibert-make',
     workspaceKind: 'dialogue',
     workingDir: '/dialogues/make-1',
     updatedAt: new Date(now - 25_000).toISOString(),

@@ -8,10 +8,10 @@
 最安全、也是默认的用法，是消费 `card-action` 事件里的真实用户点击票：
 
 ```js
-cindy.onHostMessage(async function (msg) {
+aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'event' || msg.name !== 'card-action') return;
 
-  const result = await cindy.agent.run({
+  const result = await aibert.agent.run({
     mode: 'continue', // continue = 继续原会话；fork = 从最新回复分叉；new = 新建会话
     promptTemplate: '用户要求：{{user_message}}\n插件事件：{{event_json}}\n请继续处理。',
     userMessage: msg.prompt || '继续',
@@ -43,7 +43,7 @@ cindy.onHostMessage(async function (msg) {
 只有清单额外声明 `"agent": { "background": true }` 时，才可不用当次票据：
 
 ```js
-await cindy.agent.run({
+await aibert.agent.run({
   mode: 'continue',
   trigger: 'background',
   sessionId: rememberedSessionId,
@@ -65,7 +65,7 @@ await cindy.agent.run({
 
 ```js
 // 提交(默认异步:先拿单号,再轮询取件——Agent 干活是分钟级的):
-const r = await cindy.agent.errand({
+const r = await aibert.agent.errand({
   task: '阅读工作目录下的 README 并总结要点(200 字以内)',
   // context: { anything: '结构化上下文,主机 JSON 化后附在任务消息尾部' },
   // title: '我的插件任务',   // 仅首次创建对应 errand 会话时用作标题
@@ -80,7 +80,7 @@ const r = await cindy.agent.errand({
 });
 // 受理:{ ok:true, jobId, status:'running', sessionId }
 // 轮询取件(建议间隔 ≥5s;做成"提交 + 查询"两个工具让 AI 自己掌握节奏):
-const q = await cindy.agent.queryErrand({ jobId: r.jobId });
+const q = await aibert.agent.queryErrand({ jobId: r.jobId });
 // 进行中:{ ok:true, jobId, status:'running', sessionId, elapsedSeconds }
 // 完成:  { ok:true, jobId, status:'done', sessionId, text, agentKind, model }
 // 失败:  { ok:false, errorCode, message }
@@ -131,7 +131,7 @@ const q = await cindy.agent.queryErrand({ jobId: r.jobId });
 完整回路(以「Codex 重置提醒」为例):
 
 1. 用户在你的面板上点一个选项,比如「重置时间快到了提醒我」;
-2. 你调 `cindy.agent.requestSchedule(...)`,请主机**打开预填好的新建自动化面板**;
+2. 你调 `aibert.agent.requestSchedule(...)`,请主机**打开预填好的新建自动化面板**;
 3. 用户在面板上选个模型(或就用默认)→ **亲手点保存**。任务这才存在;
 4. 到点了,AIbert 起一轮 AI 去干活:查本机重置时间、看 X 上的相关发帖、**判断**要不要
    提醒——这些判断是 AI 做的,不是你做的;
@@ -148,7 +148,7 @@ const q = await cindy.agent.queryErrand({ jobId: r.jobId });
 
 ```js
 // 用户在面板上点了「提醒我」之后:
-const r = await cindy.agent.requestSchedule({
+const r = await aibert.agent.requestSchedule({
   name: 'Codex 重置提醒',            // 预填的自动化名称(≤60 字)
   prompt: [                          // 到点了让 AI 干什么——用自然语言写清楚,
     '检查本机 Codex 的限额重置时间。',  // 包含"什么情况下才值得提醒我"
@@ -197,7 +197,7 @@ const r = await cindy.agent.requestSchedule({
 ```js
 const role = await cindy.deviceSync({ op: 'automationHost' });
 if (role.ok && role.isPrimary && role.localSchedule === 'none') {
-  await cindy.agent.requestSchedule({
+  await aibert.agent.requestSchedule({
     name: '整理资料', prompt: '调用本插件的整理工具。', primaryDeviceOnly: true
   });
 }
@@ -207,7 +207,7 @@ if (role.ok && role.isPrimary && role.localSchedule === 'none') {
 
 ## 4.11.2a 新建插件页面任务
 
-声明 `agent.tasks`，并在 `mcpApps.host.views` 中为同一插件声明 `scope: "task"` 的具名页面。页面资源从 `mcpApps.ui.resources` 取得。插件批准后，先用 `cindy.tasks.capabilities()` 检查 `operations` 是否含 `createPage` 和 `updatePage`。
+声明 `agent.tasks`，并在 `mcpApps.host.views` 中为同一插件声明 `scope: "task"` 的具名页面。页面资源从 `mcpApps.ui.resources` 取得。插件批准后，先用 `aibert.tasks.capabilities()` 检查 `operations` 是否含 `createPage` 和 `updatePage`。
 
 - `createPage({ requestKey, title, viewId })` 登记一个原生任务条目。请求键最多 128 字符，标题最多 100 字符，`viewId` 引用获准的任务视图。用同一组字段和请求键重试会返回同一任务。用同一个模板登记不同对象时，每个对象使用自己的请求键。
 - `updatePage({ taskId, title?, hoverText?, preview?, phase?, unread?: true })` 至少提供一个更新字段。只能更新同一插件所属的页面任务。省略的字段保留现值，`hoverText: null` 和 `preview: null` 清除对应文字。两种操作均返回 `{ taskId, title, status, viewId }`，状态为 `active` 或 `archived`。更新保留归档与置顶结果，已移除任务按任务找不到处理。
@@ -227,7 +227,7 @@ await cindy.tasks.updatePage({ taskId, phase: 'completed', preview: '已检查 3
 
 ### 作为任务主页面
 
-使用 [插件页面任务](plugin-agent-tasks.md#4112a-新建插件页面任务) 中的 `cindy.tasks.createPage` 把已获准的 `scope: "task"` 视图绑定到任务。宿主会在已打开任务的页面上下文中提供 `cindy.source.{instanceId,viewId,sessionId}` 和 `cindy.context.{sessionId,task}`，`task` 包含 `title` 与 `status`。标题与归档变化按现有 SDK host-context 事件更新。业务参数请由插件按 Session ID 读取。
+使用 [插件页面任务](plugin-agent-tasks.md#4112a-新建插件页面任务) 中的 `aibert.tasks.createPage` 把已获准的 `scope: "task"` 视图绑定到任务。宿主会在已打开任务的页面上下文中提供 `cindy.source.{instanceId,viewId,sessionId}` 和 `cindy.context.{sessionId,task}`，`task` 包含 `title` 与 `status`。标题与归档变化按现有 SDK host-context 事件更新。业务参数请由插件按 Session ID 读取。
 
 纯静态 HTML 可以在该具名视图声明中设置 `readyWhen: "document-load"`。此时实际文档加载完成即就绪，页面无需接入 SDK。省略此字段时，任务主页面以 MCP Apps SDK 初始化成功为就绪，包括加载后稍晚才启动 SDK 的页面。宿主仅在就绪页面处于前台时自动标读。该字段只接受 `scope: "task"` 的视图声明，且只影响任务主页面。
 
@@ -237,14 +237,14 @@ await cindy.tasks.updatePage({ taskId, phase: 'completed', preview: '已检查 3
 
 先按业务选择：
 - 当前 Agent 已在处理你的工具：返回数据让它继续，不新建任务。
-- 用户在稿件面板提交修改：`cindy.agent.run({mode: 'continue', ...})` 继续已关联原任务。OpenDesign 当前采用这一方式。
-- 独立完成一项工作：`cindy.tasks.create` 新建普通任务，再用 `send` 开始执行。保存 taskId 后可继续同一任务。
+- 用户在稿件面板提交修改：`aibert.agent.run({mode: 'continue', ...})` 继续已关联原任务。OpenDesign 当前采用这一方式。
+- 独立完成一项工作：`aibert.tasks.create` 新建普通任务，再用 `send` 开始执行。保存 taskId 后可继续同一任务。
 - 需要更新插件页面：查询 `getRun/listRuns` 与 `readMessages`；没有默认回叫，不自动唤醒伙伴或 Agent。
 
 用户界面统一叫「新建任务」「打开任务」「继续任务」。任务能使用什么模型、工具和权限，由普通任务配置与用户授权决定。
 插件身份／业务关联在调用方保存，不把普通任务做成另一种产品对象。伙伴的完成回叫只属于伙伴自己的流程。
 
-声明 `"agent": { "tasks": true }` 后，逻辑页可使用 `cindy.tasks`。它是独立权限，
+声明 `"agent": { "tasks": true }` 后，逻辑页可使用 `aibert.tasks`。它是独立权限，
 旧 `errand` 声明不自动取得该权限。任务默认可见：出现在任务列表，用户可查看和接手。
 安装时已明确展示并确认的任务能力不重复询问；否则首次使用时通过现有宿主权限界面确认并记录独立批准。旧版保存的未知字段不会自动授权。
 用户拒绝或确认界面不可用时返回 `PERMISSION_DENIED`，不影响插件其它功能；不得自动循环重试确认。
@@ -258,7 +258,7 @@ await cindy.tasks.updatePage({ taskId, phase: 'completed', preview: '已检查 3
 - `send({target:{kind,id},requestKey,text,context?,title?,autoTitle?,route?,permissionMode?,delivery?,attachments?})`：直接指定目标，Host 当次复核。project 在目录中新建普通任务，可传统一模型目录的 route 和已授权范围内的 permissionMode；task/bot 沿用接收方模型、权限、目录，不接受 route 或 permissionMode。`delivery` 为 `queue | steer`，缺省 queue；project 不接受 steer。steer 尝试同轮注入，不停止当前轮，空闲或插话暂不可用时入队。返回 `{taskId,accepted:true,delivery:"queue"|"steer"}` 表示实际接受路径，不表示执行完成。筛查拒绝返回 DELIVERY_REJECTED，不入队重试；ACK 未知返回 DELIVERY_UNCERTAIN，不得换键重发。不开放读取任意任务历史或改模。
 - 同一次 send 重试沿用相同 requestKey、target、内容和 delivery（缺省与 queue 等价）；同键参数变化返回 REQUEST_KEY_CONFLICT。Host 在执行前持久保留投递回执，重启后已接受的请求返回原结果，未确定结果的请求返回 DELIVERY_UNCERTAIN，不再次创建或投递。普通投递回执不保存正文或附件字节；显式委派另保存下述有界执行范围。不要通过更换 requestKey 绕过未知结果，应先让用户在 AIbert 检查。
 - `cancel({requestKey})`：使本次请求及迟到的发送失效，仅撤回本插件该请求尚未执行的输入；不会停止接收方其他输入，也不保证撤销已经开始的工作。新操作使用新的 requestKey。
-- `tasks.send` 和 `targets.send` 均支持可选 `attachments:[{base64,name?}]`：只接收插件提供的字节，不接受本机路径、URL、媒体 URI 或自报 MIME。去处由 Host 按真实字节判定，与 AIbert 自己的 IM 渠道一致：图片（PNG/JPEG/GIF/WebP）和音视频（MP4/MOV/WebM、MP3/WAV/M4A/OGG）进既有 cindy-media；其余字节（PDF、文档、压缩包、Host 不认识的音视频格式等）按普通文件放进该任务自己的附件目录，`name` 决定显示名和扩展名，请务必传。都作为消息附件展示并交给 Agent；不需要额外声明 media.deposit。附件内容及名称参与幂等签名，更换附件不能复用同键。
+- `tasks.send` 和 `targets.send` 均支持可选 `attachments:[{base64,name?}]`：只接收插件提供的字节，不接受本机路径、URL、媒体 URI 或自报 MIME。去处由 Host 按真实字节判定，与 AIbert 自己的 IM 渠道一致：图片（PNG/JPEG/GIF/WebP）和音视频（MP4/MOV/WebM、MP3/WAV/M4A/OGG）进既有 aibert-media；其余字节（PDF、文档、压缩包、Host 不认识的音视频格式等）按普通文件放进该任务自己的附件目录，`name` 决定显示名和扩展名，请务必传。都作为消息附件展示并交给 Agent；不需要额外声明 media.deposit。附件内容及名称参与幂等签名，更换附件不能复用同键。
 - 能力与上限看 `tasks.capabilities().messageAttachments`：`kinds` 列出可收的种类（旧客户端只有 `['image']`，只收 PNG/JPEG/WebP、最多 4 张、合计 20 MiB；此时只发图片，其余如实告诉用户未转交，不静默丢弃或改投临时路径），`maxCount` 条、单个不超过 `maxItemBytes`、一次发送合计不超过 `maxBytes`（当前 10 个、单个 30 MiB、合计 50 MiB）。
 - `attachmentOnly === true` 时，`tasks.send` 的 `text` 可传空字符串 `''`，前提是带了 `attachments`（例如转发一张没有配文的照片）；不带附件时仍需非空 text。
 - `contextMaxCount` 存在时，`tasks.send` 另可传 `contextAttachments:[{base64,name?}]`（最多 `contextMaxCount` 个，与 attachments 共用 `maxBytes`）：只给 Agent 参考、不显示也不随消息保存的附件，用于转发群聊记录或被引用消息里的图片和文件，相当于 AIbert 频道机器人的「群历史附件」。媒体以可回收缓存保存、文件留在会按时清理的暂存区，任务长时间排队后可能已被回收。它参与幂等签名；不传时签名与旧版相同。`targets.send` 不接受该字段。
@@ -364,14 +364,14 @@ IM 里的一个提问，Agent 常常用 `send_to_session` 开一件任务去做�
 既有 requestWriteAccess 仅支持 acceptEdits/auto；启用卡片保留原写回规则，隐藏时只改目标 Session。
 不接受自报 confirmed。权限参与幂等摘要，同键修改返回冲突；缺省旧请求可重放，旧 Host 未声明支持时不发新参数。
 
-原有 `cindy.tasks` 的归属限制不变。先调用 `capabilities()` 获取实际支持操作。当前仅支持本插件创建的本机普通任务：
+原有 `aibert.tasks` 的归属限制不变。先调用 `capabilities()` 获取实际支持操作。当前仅支持本插件创建的本机普通任务：
 `models`、`create`、`get`、`setModel`、`list`、`send`、`getRun`、`listRuns`、`readMessages`、`cancel`、`setHidden`、`archive`。
 `archive({taskId})` 归档自有的空闲任务（忙时 `TASK_BUSY`），用户可恢复，没有删除接口；按视频等开新任务的插件，切换时归档上一条。
 可对自有任务调用 `startTeam({taskId})` 启用 Orca 主任务，并用 `getTeam({taskId})` 读取实际协同状态。通过此插件 API 启用团队需经用户授权 Auto；开启团队不创建 Worker，也不改写全局 Worker 权限偏好，后续 Worker 使用普通 Orca 创建权限流程。
-插件直接调用的 `cindy.tasks` 仍只能管理本插件创建的任务；这些任务及其 Worker 中的 Agent 则按普通任务权限使用 `aibert_helper`、`aibert_memory` 等已连接工具，包括账号级历史、跨任务操作和个人插件投稿。协调仍可使用独立 Orca 工具，插件通过 `readMessages/getTeam` 读取自己的结果。任务创建来源不参与 Agent 工具授权；插件消息标签不额外收窄任务权限，原本要求用户当场输入的操作仍按通用规则判断。卸载撤销归属后，插件不能继续管理旧任务；保留任务中的 Agent 仍按任务权限工作。撤销不保证停止已接受执行，也不构成通用执行沙箱。
+插件直接调用的 `aibert.tasks` 仍只能管理本插件创建的任务；这些任务及其 Worker 中的 Agent 则按普通任务权限使用 `aibert_helper`、`aibert_memory` 等已连接工具，包括账号级历史、跨任务操作和个人插件投稿。协调仍可使用独立 Orca 工具，插件通过 `readMessages/getTeam` 读取自己的结果。任务创建来源不参与 Agent 工具授权；插件消息标签不额外收窄任务权限，原本要求用户当场输入的操作仍按通用规则判断。卸载撤销归属后，插件不能继续管理旧任务；保留任务中的 Agent 仍按任务权限工作。撤销不保证停止已接受执行，也不构成通用执行沙箱。
 若插件需要记录批次，可在首次派发前调用 `setTeamPlan({taskId,plan:{concurrency,task,items}})`；每项包含 `label, workingDir, route, task`。`task` 是插件自己的说明，不是用户原话，也不会改变 Agent 的 Auto 审阅或工具权限。计划登记后不可改写。`releaseWorker({taskId,workerId,completedAt})` 按 Worker ID 和成功完成凭据归档自有团队中的空闲 Worker，改名不影响释放；插件按 Worker ID 保存自己的结果和批次进度。没有计划的任务及 Worker 照常使用普通任务权限。
 
-插件直接调用 `cindy.tasks` 时仍需当前插件批准和自有任务归属。Agent 使用公共 Orca 工具创建、调度或管理 Worker 时，按普通任务的账号、权限档、团队成员关系和操作凭证检查；任务创建来源、插件输入标签、插件计划与卸载状态不额外设限。Worker 目录、模型和运行位置沿普通 Orca 规则，目录不是持续的 OS 隔离保证。
+插件直接调用 `aibert.tasks` 时仍需当前插件批准和自有任务归属。Agent 使用公共 Orca 工具创建、调度或管理 Worker 时，按普通任务的账号、权限档、团队成员关系和操作凭证检查；任务创建来源、插件输入标签、插件计划与卸载状态不额外设限。Worker 目录、模型和运行位置沿普通 Orca 规则，目录不是持续的 OS 隔离保证。
 
 `models()` 返回统一目录可选项的完整 route、efforts 和 supportsFastMode。用户明确选择后将 route 原样传给 create，或用 `setModel({taskId, expectedRevision, route})` 修改已有自有任务。运行中按普通任务的安全边界切换，不修改应用默认。两方法使用前检查 capabilities.operations。
 
@@ -442,7 +442,7 @@ const task = await cindy.tasks.create({ requestKey, title, route: selection.rout
 **后台任务（可选，需声明 `hiddenTasks`）**。任务默认可见。只有身份卡写了
 `"agent": { "tasks": true, "hiddenTasks": true }`（详情页与安装/更新确认中单列一项权限），
 插件才能把**自己创建的**任务放到后台：不进任务列表、会话搜索、未结束提示、新任务通知与灵动岛，
-手机任务列表同样不显示。它不改变任务权限、模型或执行方式，也不扩大插件直接调用 `cindy.tasks` 的任务范围。
+手机任务列表同样不显示。它不改变任务权限、模型或执行方式，也不扩大插件直接调用 `aibert.tasks` 的任务范围。
 未声明时 `create({hidden:true})` 与 `setHidden` 返回 `PERMISSION_DENIED`；
 `capabilities().hiddenTasks` 表示当前插件是否已声明。用户始终可以在插件详情页「后台任务」
 看到这些任务、打开查看，或「显示到任务列表」接手；插件被卸载时它们会自动恢复显示。
@@ -572,7 +572,7 @@ instanceId、generation、outcome（completed/failed/cancelled/interrupted）及
   用户拒绝首次确认后，可在插件详情页点「确认任务查看权限」重新允许；插件不要反复调用来触发确认。
   不含消息、计划、文件或费用；不含对话、伙伴、Worker、隐藏、SSH 远程及记录在其他电脑上的任务。只把 Agent 执行来源换到其他电脑或供应商分享的本机任务照常列出。未登记或已删除的项目返回 `TARGET_UNAVAILABLE`。
 - `openTask({taskId})`：在主窗口打开该任务；AIbert 未在前台时不抢焦点。只接受 `projectTasks` 能列出的任务，否则返回 `TARGET_UNAVAILABLE`。返回 `{opened:true}`。
-- 只读，不能发送消息、修改、归档或停止任务；需要这些操作请改用 `cindy.tasks` / `cindy.targets` 并声明对应权限。状态变化不推送，插件自行按需刷新。
+- 只读，不能发送消息、修改、归档或停止任务；需要这些操作请改用 `aibert.tasks` / `cindy.targets` 并声明对应权限。状态变化不推送，插件自行按需刷新。
 
 `openSession({sessionId, deviceId?})` 可在桌面主窗口打开本机或同账号其他电脑上的可见普通会话，包括独立对话。除 `agent.observe` 外，还需声明并获批 `agent.hostTools: ['history']`。先检测 `typeof cindy.observe?.openSession === 'function'`。远程目标传设备 ID 和原始会话 ID 两个字段。如 `list_sessions` 返回 `deviceId::sessionId`，取该设备组的 ID 并移除会话 ID 的设备前缀。省略设备或传 `local` 表示本机。宿主按指定设备核验目标，返回 `{opened:true}` 表示已交给原生导航；不可见或不存在返回 `TARGET_UNAVAILABLE`，远程连接不可用返回 `REMOTE_UNAVAILABLE`。本方法只导航，不返回会话数据。
 
@@ -611,7 +611,7 @@ instanceId、generation、outcome（completed/failed/cancelled/interrupted）及
   - 允许：`{kind:'permission', decision:'allow'}` / `{kind:'plan', decision:'allow'}` 只用于 `allowHere` 为 true 的请求，会弹出 AIbert 自己的确认框，完整显示真实请求；主人在框里点允许才生效，取消时返回 `{answered:false}`。`allowHere` 为 false 时返回 `ALLOW_IN_CINDY`，请用 `open` 让主人在 AIbert 里允许。插件页面画不出、也点不到这个框，不要自己再做一层「确认允许」。同一时间只开一个框，再请求返回 `TASK_BUSY`；框打开期间请求变了或已在别处处理，返回 `TARGET_UNAVAILABLE`。
   - 只能回答 `interaction` 给出的内容，不能改写工具输入，也不能「本会话一直允许」。其他电脑上的伙伴经它的主力电脑作答（需那台电脑在线并开启远程控制）。
   - 回答后请求会从 `interactions` 里消失；主人在 AIbert、手机或其他插件里先处理了，同样消失，插件据此关掉自己的界面。
-- `watch()` / `unwatch({subscriptionId})`：每插件一个订阅，再次 `watch` 会替换旧订阅。伙伴活动、新回复和用户阅读后提交的已读变化沿用 `cindy.onHostMessage` 的 `{type:'companions-changed', subscriptionId, seq}` 通知。插件收到后重新 `list` 即可读取 `unread`。其他电脑上伙伴的变化也会通知。每插件最快 1 秒一次，订阅期间另有约 5 秒一次的心跳。逻辑页关闭、撤权或卸载后订阅自动结束。
+- `watch()` / `unwatch({subscriptionId})`：每插件一个订阅，再次 `watch` 会替换旧订阅。伙伴活动、新回复和用户阅读后提交的已读变化沿用 `aibert.onHostMessage` 的 `{type:'companions-changed', subscriptionId, seq}` 通知。插件收到后重新 `list` 即可读取 `unread`。其他电脑上伙伴的变化也会通知。每插件最快 1 秒一次，订阅期间另有约 5 秒一次的心跳。逻辑页关闭、撤权或卸载后订阅自动结束。
 - 不存在、已归档、不可见、请求已不在等待，或主力电脑当前连不上的伙伴返回 `TARGET_UNAVAILABLE`；参数或回答不对返回 `INVALID_PARAMS`；要允许确认框显示不全的请求返回 `ALLOW_IN_CINDY`；宿主未就绪返回 `HOST_NOT_READY`。不能发消息、改伙伴设置或停止伙伴；派活请改用 `cindy.targets` 并声明对应权限。
 
 ```js
@@ -630,7 +630,7 @@ if (typeof cindy.companions?.list === 'function') {
     draw(companions);
   };
   const { subscriptionId } = await cindy.companions.watch();
-  cindy.onHostMessage(msg => { if (msg?.type === 'companions-changed' && msg.subscriptionId === subscriptionId) render(); });
+  aibert.onHostMessage(msg => { if (msg?.type === 'companions-changed' && msg.subscriptionId === subscriptionId) render(); });
   await render();
 }
 

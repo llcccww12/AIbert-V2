@@ -78,15 +78,15 @@ describe('cloud companion rows', () => {
     const reply = (n: number, text: string, authorId = id(1)): ChatMessage => ({ ...base, id: id(n), seq: String(n), authorId, content: [{ type: 'text', text }] });
     const hash = 'a'.repeat(64);
     const view = cloudCompanionMessages([
-      reply(1, `Here is the frog.\n\n![绿色小青蛙](cindy-media://blobs/${hash}.png)\n\nEnjoy`),
-      reply(2, `![x](cindy-media://blobs/${hash}.png)`),
-      reply(3, `![web](https://example.com/a.png) [link](cindy-media://x) \`![c](cindy-media://y)\`\n\n\`\`\`\n![d](xdt-image://s/f.png)\n\`\`\``),
-      reply(4, `![mine](cindy-media://blobs/${hash}.png)`, id(9)),
+      reply(1, `Here is the frog.\n\n![绿色小青蛙](aibert-media://blobs/${hash}.png)\n\nEnjoy`),
+      reply(2, `![x](aibert-media://blobs/${hash}.png)`),
+      reply(3, `![web](https://example.com/a.png) [link](aibert-media://x) \`![c](aibert-media://y)\`\n\n\`\`\`\n![d](xdt-image://s/f.png)\n\`\`\``),
+      reply(4, `![mine](aibert-media://blobs/${hash}.png)`, id(9)),
     ], id(1));
     expect(view.map(item => item.text)).toEqual([
       'Here is the frog.\n\nEnjoy',
-      `![web](https://example.com/a.png) [link](cindy-media://x) \`![c](cindy-media://y)\`\n\n\`\`\`\n![d](xdt-image://s/f.png)\n\`\`\``,
-      `![mine](cindy-media://blobs/${hash}.png)`,
+      `![web](https://example.com/a.png) [link](aibert-media://x) \`![c](aibert-media://y)\`\n\n\`\`\`\n![d](xdt-image://s/f.png)\n\`\`\``,
+      `![mine](aibert-media://blobs/${hash}.png)`,
     ]);
   });
   it('orders by message time, so older history uploaded later still appears first', () => {

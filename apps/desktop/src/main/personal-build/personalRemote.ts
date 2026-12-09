@@ -2,14 +2,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import type {
-  CindyMakePersonalRemoteState,
-  CindyMakeRemoteError,
-  CindyMakeRemoteStep,
-  CindyMakeRemoteSync,
+  AIbertMakePersonalRemoteState,
+  AIbertMakeRemoteError,
+  AIbertMakeRemoteStep,
+  AIbertMakeRemoteSync,
 } from '../../shared/aibertMakePersonalRemote.js';
 import {
-  CINDY_MAKE_REMOTE_ERRORS,
-  CINDY_MAKE_REMOTE_SYNC,
+  AIBERT_MAKE_REMOTE_ERRORS,
+  AIBERT_MAKE_REMOTE_SYNC,
   isGithubLogin,
   isGithubRepository,
   sameGithubLogin,
@@ -17,27 +17,27 @@ import {
 import { assertNoGitOperation, commitPersonalFiles } from './localHistory.js';
 import { PERSONAL_UPSTREAM_REF, type ContentGit } from './sourceContent.js';
 import { uncarriedChanges } from './carriedChanges.js';
-import { CINDY_PERSONAL_BRANCH } from './sourcePaths.js';
+import { AIBERT_PERSONAL_BRANCH } from './sourcePaths.js';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 
 export const OFFICIAL_GITHUB_REPOSITORY = 'makecindy/cindy';
 /** Remote name for the user's fork; `origin` keeps pointing at the official repository. */
 export const PERSONAL_REMOTE_NAME = 'personal';
-const BRANCH_REF = `refs/heads/${CINDY_PERSONAL_BRANCH}`;
+const BRANCH_REF = `refs/heads/${AIBERT_PERSONAL_BRANCH}`;
 /** The fork's personal version as last fetched by a sync. */
-export const PERSONAL_TRACKING_REF = `refs/remotes/${PERSONAL_REMOTE_NAME}/${CINDY_PERSONAL_BRANCH}`;
+export const PERSONAL_TRACKING_REF = `refs/remotes/${PERSONAL_REMOTE_NAME}/${AIBERT_PERSONAL_BRANCH}`;
 const TRACKING_REF = PERSONAL_TRACKING_REF;
 /** The official commit the shared personal version is based on, published next to it. */
-export const PERSONAL_BASE_BRANCH = `${CINDY_PERSONAL_BRANCH}-base`;
+export const PERSONAL_BASE_BRANCH = `${AIBERT_PERSONAL_BRANCH}-base`;
 const BASE_BRANCH_REF = `refs/heads/${PERSONAL_BASE_BRANCH}`;
 const BASE_TRACKING_REF = `refs/remotes/${PERSONAL_REMOTE_NAME}/${PERSONAL_BASE_BRANCH}`;
 const COMMIT = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
 /** Same identity as `MAKE_GIT_IDENTITY`, for commits written through the environment. */
-const MAKE_IDENTITY = { name: 'Cindy Make', email: 'cindy-make@localhost.invalid' };
+const MAKE_IDENTITY = { name: 'Cindy Make', email: 'aibert-make@localhost.invalid' };
 const FORK_WAIT_MS = 5 * 60_000;
 const API = 'https://api.github.com';
 
-type RemoteRunKind = NonNullable<CindyMakePersonalRemoteState['running']>;
+type RemoteRunKind = NonNullable<AIbertMakePersonalRemoteState['running']>;
 
 /**
  * Persisted binding. It lives beside the managed checkout rather than inside it,
@@ -62,7 +62,7 @@ export interface PersonalRemoteRecord {
   login?: string;
   repository?: string;
   confirmedAt?: number;
-  sync?: CindyMakeRemoteSync;
+  sync?: AIbertMakeRemoteSync;
   syncedAt?: number;
   /** Local commit this computer last confirmed on the fork; it may replace only its own upload. */
   syncedCommit?: string;
@@ -80,7 +80,7 @@ export interface PersonalRemoteRecord {
   unverifiedRemote?: string[];
   /** True when an older source tip could not fit in the bounded list; this is fail-closed. */
   unverifiedRemoteOverflow?: boolean;
-  error?: CindyMakeRemoteError;
+  error?: AIbertMakeRemoteError;
   /** Present only while an operation runs; a restart turns it into `interrupted`. */
   running?: RemoteRunKind;
 }
@@ -112,7 +112,7 @@ export function parsePersonalRemoteRecord(raw: string | null): PersonalRemoteRec
     record.login = input.login;
     record.repository = input.repository;
     if (isTimestamp(input.confirmedAt)) record.confirmedAt = input.confirmedAt;
-    if (oneOf(CINDY_MAKE_REMOTE_SYNC, input.sync)) record.sync = input.sync;
+    if (oneOf(AIBERT_MAKE_REMOTE_SYNC, input.sync)) record.sync = input.sync;
     if (isTimestamp(input.syncedAt)) record.syncedAt = input.syncedAt;
     if (typeof input.syncedCommit === 'string' && COMMIT.test(input.syncedCommit))
       record.syncedCommit = input.syncedCommit;
@@ -143,7 +143,7 @@ export function parsePersonalRemoteRecord(raw: string | null): PersonalRemoteRec
     );
     if (rewrites.length) record.rewrites = rewrites.slice(-MAX_REWRITES);
   }
-  if (oneOf(CINDY_MAKE_REMOTE_ERRORS, input.error)) record.error = input.error;
+  if (oneOf(AIBERT_MAKE_REMOTE_ERRORS, input.error)) record.error = input.error;
   if (input.running === 'save' || input.running === 'sync' || input.running === 'disconnect')
     record.running = input.running;
   return record;
@@ -220,14 +220,14 @@ export function writePersonalRemoteRecord(file: string, record: PersonalRemoteRe
 }
 
 export class PersonalRemoteError extends Error {
-  constructor(readonly code: CindyMakeRemoteError) {
+  constructor(readonly code: AIbertMakeRemoteError) {
     super(code);
   }
 }
-const remoteError = (code: CindyMakeRemoteError) => new PersonalRemoteError(code);
+const remoteError = (code: AIbertMakeRemoteError) => new PersonalRemoteError(code);
 
 /** Map a redacted Git failure to a user-facing reason without keeping its output. */
-export function classifyRemoteGitError(error: unknown): CindyMakeRemoteError {
+export function classifyRemoteGitError(error: unknown): AIbertMakeRemoteError {
   if (error instanceof PersonalRemoteError) return error.code;
   const failure = error as { code?: unknown; stderr?: unknown } | undefined;
   if (failure?.code === 'cancelled') return 'network';
@@ -561,7 +561,7 @@ export async function findPersonalFork(
     !(official(data.parent?.full_name) || official(data.source?.full_name))
   )
     return undefined;
-  const branch = await read(`${API}/repos/${data.full_name}/branches/${CINDY_PERSONAL_BRANCH}`);
+  const branch = await read(`${API}/repos/${data.full_name}/branches/${AIBERT_PERSONAL_BRANCH}`);
   await branch?.body?.cancel();
   return branch?.ok ? data.full_name : undefined;
 }
@@ -649,7 +649,7 @@ export function personalGitEnv(
 }
 
 export interface PersonalRemoteDeps {
-  /** The managed checkout that owns `cindy-personal`. */
+  /** The managed checkout that owns `aibert-personal`. */
   source: string;
   read(): PersonalRemoteRecord;
   /** Refuse to rewrite the record while trust-bearing fields are malformed. */
@@ -678,21 +678,21 @@ export interface PersonalRemoteDeps {
   recordUnbuilt?(snapshot: { commit: string; tree: string }): void;
   /** A generated personal version was built from this commit. */
   isBuilt(commit: string): boolean;
-  /** No generation, unresolved official update or manual source sync owns `cindy-personal`. */
+  /** No generation, unresolved official update or manual source sync owns `aibert-personal`. */
   /** `withinSync`: Sync holds the source reservation itself, which does not count as busy. */
   sourceSettled(withinSync: boolean): boolean;
   /** The official commit the local personal version is based on, as shown in Settings. */
   officialBase(): Promise<string | undefined>;
-  /** `cindy-personal` changed; refresh the Settings source summary. */
+  /** `aibert-personal` changed; refresh the Settings source summary. */
   sourceChanged(): void;
-  publish(state: CindyMakePersonalRemoteState): void;
+  publish(state: AIbertMakePersonalRemoteState): void;
   sleep(ms: number): Promise<void>;
   now(): number;
   log?: { info(message: string, meta?: object): void; warn(message: string, meta?: object): void };
 }
 
 type UploadDecision =
-  | { local: string; sync: CindyMakeRemoteSync }
+  | { local: string; sync: AIbertMakeRemoteSync }
   | { local: string; push: true; replace?: boolean; base?: string }
   | { local: string; adopt: true; base: string }
   /** This computer's own changes replayed on top of the fork's version (`local` is the result). */
@@ -702,7 +702,7 @@ type UploadDecision =
  * Main-owned binding between the local personal version and the user's GitHub fork.
  *
  * Only established content is uploaded: the fork either receives the exact local
- * `cindy-personal` commit (never a commit that a failed generation could still
+ * `aibert-personal` commit (never a commit that a failed generation could still
  * undo) or nothing. Every upload uses explicit refspecs with leases, so content
  * pushed by another computer is never overwritten. A newer version on GitHub is
  * retrieved only when every local change is already in it. Network commands run
@@ -712,7 +712,7 @@ type UploadDecision =
 export class PersonalRemoteController {
   private identityResult: GithubIdentityResult | undefined;
   private sourceAvailable = false;
-  /** Local `cindy-personal` tip at the last refresh, to show content still awaiting upload. */
+  /** Local `aibert-personal` tip at the last refresh, to show content still awaiting upload. */
   private localTip: string | undefined;
   /** Repository of an existing personal version on the account, shown before binding. */
   private existingPersonal: string | undefined;
@@ -723,7 +723,7 @@ export class PersonalRemoteController {
   private canReplay = false;
   private lastAutomaticSync = 0;
   private runningKind: RemoteRunKind | undefined;
-  private step: CindyMakeRemoteStep | undefined;
+  private step: AIbertMakeRemoteStep | undefined;
   private current: Promise<void> | undefined;
 
   constructor(private readonly deps: PersonalRemoteDeps) {
@@ -735,7 +735,7 @@ export class PersonalRemoteController {
         this.write({ ...rest, error: 'interrupted' });
       }
     } catch (error) {
-      deps.log?.warn('cindy-make personal remote record unavailable', {
+      deps.log?.warn('aibert-make personal remote record unavailable', {
         code: (error as { code?: unknown })?.code,
       });
     }
@@ -746,7 +746,7 @@ export class PersonalRemoteController {
     return this.current ?? Promise.resolve();
   }
 
-  state(): CindyMakePersonalRemoteState {
+  state(): AIbertMakePersonalRemoteState {
     const record = this.deps.read();
     const identity = this.identityResult;
     const githubLogin = identity?.status === 'connected' ? identity.identity.login : undefined;
@@ -779,7 +779,7 @@ export class PersonalRemoteController {
   }
 
   /** Re-read the GitHub connection and local source; cheap enough per Settings visit. */
-  async refresh(): Promise<CindyMakePersonalRemoteState> {
+  async refresh(): Promise<AIbertMakePersonalRemoteState> {
     const [identity, tip] = await Promise.all([this.deps.identity(), this.readLocalTip()]);
     this.identityResult = identity;
     this.localTip = tip;
@@ -817,12 +817,12 @@ export class PersonalRemoteController {
     return state;
   }
 
-  async status(): Promise<CindyMakePersonalRemoteState> {
+  async status(): Promise<AIbertMakePersonalRemoteState> {
     return this.identityResult ? this.state() : this.refresh();
   }
 
   /** The user's one-time consent: create or reuse the fork, bind it and synchronize. */
-  save(): CindyMakePersonalRemoteState {
+  save(): AIbertMakePersonalRemoteState {
     if (this.runningKind) return this.state();
     return this.start('save', async (setStep) => {
       const identity = await this.requireIdentity();
@@ -845,13 +845,13 @@ export class PersonalRemoteController {
         confirmedAt: this.deps.now(),
       });
       this.existingPersonal = undefined;
-      this.deps.log?.info('cindy-make personal remote bound', { step: 'bound' });
+      this.deps.log?.info('aibert-make personal remote bound', { step: 'bound' });
       await this.upload(repository, identity, setStep);
     });
   }
 
   /** Explicit retry for a bound repository ("立即同步"); also retrieves newer GitHub content. */
-  sync(): CindyMakePersonalRemoteState {
+  sync(): AIbertMakePersonalRemoteState {
     if (this.runningKind) return this.state();
     const record = this.deps.read();
     if (!record.repository) throw remoteError('source');
@@ -876,7 +876,7 @@ export class PersonalRemoteController {
   }
 
   /**
-   * Before a new task branches from `cindy-personal`, so it starts from changes made on
+   * Before a new task branches from `aibert-personal`, so it starts from changes made on
    * other computers too. Failures never block the task; the Settings row reports them.
    */
   async syncBeforeTask(timeoutMs = 120_000): Promise<void> {
@@ -902,7 +902,7 @@ export class PersonalRemoteController {
    * One sync, awaited; its result for the single Sync pipeline, which holds the source
    * reservation for this run. Errors are thrown as their code.
    */
-  async syncNow(): Promise<CindyMakeRemoteSync | undefined> {
+  async syncNow(): Promise<AIbertMakeRemoteSync | undefined> {
     // A run already in progress started before this Sync moved the source: let it end,
     // then decide again on the current facts.
     while (this.runningKind) await this.settled();
@@ -925,7 +925,7 @@ export class PersonalRemoteController {
     return commit && base ? { commit, base } : undefined;
   }
 
-  keepLocal(): CindyMakePersonalRemoteState {
+  keepLocal(): AIbertMakePersonalRemoteState {
     const record = this.deps.read();
     if (this.runningKind || record.repository) return this.state();
     // Stopping the sharing keeps the content trust facts of what was already taken
@@ -941,7 +941,7 @@ export class PersonalRemoteController {
   }
 
   /** Stop synchronizing: remove the local remote only; the fork and local source stay. */
-  async disconnect(): Promise<CindyMakePersonalRemoteState> {
+  async disconnect(): Promise<AIbertMakePersonalRemoteState> {
     if (this.runningKind) throw Object.assign(new Error('busy'), { code: 'busy' });
     this.start('disconnect', async () => {
       await this.deps.withProject(async () => {
@@ -961,7 +961,7 @@ export class PersonalRemoteController {
     return this.state();
   }
 
-  private publish(): CindyMakePersonalRemoteState {
+  private publish(): AIbertMakePersonalRemoteState {
     const state = this.state();
     this.deps.publish(state);
     return state;
@@ -978,19 +978,19 @@ export class PersonalRemoteController {
 
   private start(
     kind: RemoteRunKind,
-    body: (setStep: (step: CindyMakeRemoteStep) => void) => Promise<void>,
-  ): CindyMakePersonalRemoteState {
+    body: (setStep: (step: AIbertMakeRemoteStep) => void) => Promise<void>,
+  ): AIbertMakePersonalRemoteState {
     // Persist the run marker first: if that fails nothing has started.
     const { error: _previous, ...record } = this.deps.read();
     this.write({ ...record, running: kind });
     this.runningKind = kind;
     this.step = 'waiting';
-    const setStep = (step: CindyMakeRemoteStep) => {
+    const setStep = (step: AIbertMakeRemoteStep) => {
       this.step = step;
       this.publish();
     };
     this.current = (async () => {
-      let failure: CindyMakeRemoteError | undefined;
+      let failure: AIbertMakeRemoteError | undefined;
       try {
         await this.deps.withSourceUse(async () => {
           try {
@@ -1002,7 +1002,7 @@ export class PersonalRemoteController {
         });
       } catch (error) {
         failure = classifyRemoteGitError(error);
-        this.deps.log?.warn('cindy-make personal remote failed', {
+        this.deps.log?.warn('aibert-make personal remote failed', {
           operation: kind,
           step: this.step,
           code: failure,
@@ -1065,7 +1065,7 @@ export class PersonalRemoteController {
   private async normalizeSource(): Promise<void> {
     const git: ContentGit = (args, cwd, indexFile) =>
       this.deps.git(args, cwd, indexFile ? { indexFile } : undefined);
-    if ((await this.git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() !== CINDY_PERSONAL_BRANCH)
+    if ((await this.git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() !== AIBERT_PERSONAL_BRANCH)
       throw remoteError('source');
     await assertNoGitOperation(git, this.deps.source);
     if ((await this.git(['status', '--porcelain'])).trim())
@@ -1341,7 +1341,7 @@ export class PersonalRemoteController {
     return (
       this.deps.sourceSettled(this.withinSync) &&
       !(await this.git(['status', '--porcelain'])).trim() &&
-      (await this.git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() === CINDY_PERSONAL_BRANCH
+      (await this.git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() === AIBERT_PERSONAL_BRANCH
     );
   }
 
@@ -1360,7 +1360,7 @@ export class PersonalRemoteController {
         'show-ref',
         '--verify',
         '--quiet',
-        `refs/cindy-make/failed-builds/${local}`,
+        `refs/aibert-make/failed-builds/${local}`,
       ]))
     );
     if (remote === local)
@@ -1373,7 +1373,7 @@ export class PersonalRemoteController {
      * is reported as it is (not generated yet, or busy), never as unrelated versions,
      * which would offer replacing the GitHub version.
      */
-    const retrieve = async (blocked: CindyMakeRemoteSync): Promise<UploadDecision> => {
+    const retrieve = async (blocked: AIbertMakeRemoteSync): Promise<UploadDecision> => {
       if (!remote) return { local, sync: blocked };
       if (!established) return { local, sync: 'buildFirst' };
       if (!(await this.movable())) return { local, sync: 'pending' };
@@ -1442,7 +1442,7 @@ export class PersonalRemoteController {
   private async connect(
     repository: string,
     identity: GithubIdentity,
-    setStep: (step: CindyMakeRemoteStep) => void,
+    setStep: (step: AIbertMakeRemoteStep) => void,
   ): Promise<{
     auth: { repository: string; token: string };
     remote?: string;
@@ -1514,7 +1514,7 @@ export class PersonalRemoteController {
    * GitHub version in a local backup ref and, when it is replaced, in a backup branch
    * on the user's repository. Called under Sync's source reservation.
    */
-  async keepSide(side: 'github' | 'local'): Promise<CindyMakeRemoteSync | undefined> {
+  async keepSide(side: 'github' | 'local'): Promise<AIbertMakeRemoteSync | undefined> {
     const record = this.deps.read();
     if (!record.repository) throw remoteError('source');
     const repository = record.repository;
@@ -1533,10 +1533,10 @@ export class PersonalRemoteController {
           setStep(side === 'github' ? 'retrieving' : 'uploading');
           const local = await this.readLocalTip();
           if (!local) throw remoteError('source');
-          await this.git(['update-ref', `refs/cindy-make/backups/personal-remote/${remote}`, remote]);
+          await this.git(['update-ref', `refs/aibert-make/backups/personal-remote/${remote}`, remote]);
           await this.git([
             'update-ref',
-            `refs/cindy-make/backups/personal-remote-local/${local}`,
+            `refs/aibert-make/backups/personal-remote-local/${local}`,
             local,
           ]);
           // A failed generation could still need to roll back what is here: generate first.
@@ -1575,7 +1575,7 @@ export class PersonalRemoteController {
             return;
           }
           const base = await this.publishableBase(local);
-          const backup = `refs/heads/cindy-personal-backup/${remote.slice(0, 12)}`;
+          const backup = `refs/heads/aibert-personal-backup/${remote.slice(0, 12)}`;
           await this.git(
             [
               'push',
@@ -1610,7 +1610,7 @@ export class PersonalRemoteController {
   private async upload(
     repository: string,
     identity: GithubIdentity,
-    setStep: (step: CindyMakeRemoteStep) => void,
+    setStep: (step: AIbertMakeRemoteStep) => void,
   ): Promise<void> {
     const { auth, remote, remoteBase } = await this.connect(repository, identity, setStep);
 
@@ -1624,7 +1624,7 @@ export class PersonalRemoteController {
       setStep('retrieving');
       await this.git([
         'update-ref',
-        `refs/cindy-make/backups/personal-remote-local/${decided.local}`,
+        `refs/aibert-make/backups/personal-remote-local/${decided.local}`,
         decided.local,
       ]);
       // Recorded before the move: an interrupted run must never lose the provenance
@@ -1642,7 +1642,7 @@ export class PersonalRemoteController {
       return decided;
     });
 
-    let sync: CindyMakeRemoteSync;
+    let sync: AIbertMakeRemoteSync;
     let confirmed = decision.local;
     let uploaded = false;
     const { rewrites } = this.deps.read();
@@ -1654,7 +1654,7 @@ export class PersonalRemoteController {
     } else {
       setStep('uploading');
       if ('replace' in decision && decision.replace && remote)
-        await this.git(['update-ref', `refs/cindy-make/backups/personal-remote/${remote}`, remote]);
+        await this.git(['update-ref', `refs/aibert-make/backups/personal-remote/${remote}`, remote]);
       try {
         await this.git(
           [
@@ -1695,7 +1695,7 @@ export class PersonalRemoteController {
           if ((await this.readLocalTip()) !== previous || !(await this.movable())) return false;
           await this.git([
             'update-ref',
-            `refs/cindy-make/backups/personal-remote-local/${previous}`,
+            `refs/aibert-make/backups/personal-remote-local/${previous}`,
             previous,
           ]);
           // Recorded before the move (over-marking after a failed move is safe).
@@ -1725,6 +1725,6 @@ export class PersonalRemoteController {
         ? { syncedAt: this.deps.now(), syncedCommit: confirmed }
         : {}),
     });
-    this.deps.log?.info('cindy-make personal remote checked', { sync });
+    this.deps.log?.info('aibert-make personal remote checked', { sync });
   }
 }

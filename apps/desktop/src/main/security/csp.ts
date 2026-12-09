@@ -51,8 +51,8 @@ const CUSTOM_IMG_SCHEMES = [
   'xdt-file:',
   'xdt-video:',
   'xdt-model:',
-  'cindy-remote-media:',
-  'cindy-media:',
+  'aibert-remote-media:',
+  'aibert-media:',
   'aibert-media:',
 ];
 const CUSTOM_MEDIA_SCHEMES = [
@@ -61,8 +61,8 @@ const CUSTOM_MEDIA_SCHEMES = [
   'xdt-audio:',
   'xdt-video:',
   'xdt-image:',
-  'cindy-remote-media:',
-  'cindy-media:',
+  'aibert-remote-media:',
+  'aibert-media:',
   'aibert-media:',
 ];
 
@@ -130,7 +130,7 @@ export function buildContentSecurityPolicy(ctx: CspContext): string {
   // renderer DOES make a few direct exits — TapDB analytics XHR to
   // https://e.tapdb.com (cn) / https://e.tapdb.ap-sg.tapapis.com (global),
   // model-viewer decoder fetches to https://www.gstatic.com,
-  // and <model-viewer> fetch()-ing models over the xdt-model: / cindy-media:
+  // and <model-viewer> fetch()-ing models over the xdt-model: / aibert-media:
   // schemes (mivo 老缓存与媒体总仓 GLB 各走各的协议). https: covers the first
   // two; the privileged schemes are listed explicitly (a privileged scheme
   // is its own origin and does not match https:/'self'). Allowing https:/wss:
@@ -147,7 +147,7 @@ export function buildContentSecurityPolicy(ctx: CspContext): string {
   // the texture failure (`.catch(() => null)`), and every textured GLB renders
   // as an untextured white model. blob: URLs can only reference objects the
   // renderer itself created, so this grants no new network egress.
-  const connectSrc = ["'self'", 'blob:', 'xdt-model:', 'cindy-media:', 'aibert-media:'];
+  const connectSrc = ["'self'", 'blob:', 'xdt-model:', 'aibert-media:', 'aibert-media:'];
   if (isDev) {
     // Dev is not the attack surface (remote-debugging-port is already open in
     // dev); be permissive so HMR / dev tooling never breaks.
@@ -175,7 +175,7 @@ export function buildContentSecurityPolicy(ctx: CspContext): string {
     'object-src': ["'none'"],
     // MCP Apps frames use only the isolated custom scheme; other frame sources
     // remain blocked. The RSB <webview> is not governed by frame-src.
-    'frame-src': ['cindy-mcp-app:'],
+    'frame-src': ['aibert-mcp-app:'],
     'frame-ancestors': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

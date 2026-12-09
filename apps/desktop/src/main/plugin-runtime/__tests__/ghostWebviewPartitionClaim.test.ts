@@ -61,6 +61,6 @@ describe('renderer webview claim matches the physical instance', () => {
     const inPlace = ghosts[2]!;
     expect(installedGhostStoragePart(inPlace)).toBe('xd-feishu');
     expect(pluginStoragePart(installedGhostLogicalIdentity(inPlace))).toBe('_ns__xd__xd-feishu');
-    expect(installedGhostWebviewPartitionClaim(inPlace)).toBe('cindy-ghost-xd-feishu');
+    expect(installedGhostWebviewPartitionClaim(inPlace)).toBe('aibert-ghost-xd-feishu');
   });
 });

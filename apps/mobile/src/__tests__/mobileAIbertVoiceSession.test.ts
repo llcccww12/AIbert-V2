@@ -19,7 +19,7 @@ vi.mock('@/auth/secureStorage', () => ({
 import { ApiError } from '@/api/client';
 import { i18n } from '@/i18n';
 import {
-  CINDY_MANAGED_REFINER_PROVIDER,
+  AIBERT_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
 } from '@/session/mobileAIbertVoiceSession';
@@ -52,7 +52,7 @@ function sessionResponse(overrides: Partial<{
   };
 }
 
-function makeContext(apiFetch: unknown, refinerProvider: string | undefined = CINDY_MANAGED_REFINER_PROVIDER) {
+function makeContext(apiFetch: unknown, refinerProvider: string | undefined = AIBERT_MANAGED_REFINER_PROVIDER) {
   return new MobileCindyVoiceRunContext(
     vi.fn(async () => 'access-token'),
     vi.fn(async () => 'fresh-access-token'),
@@ -114,12 +114,12 @@ describe('MobileCindyVoiceRunContext', () => {
       vi.fn(async () => 'fresh-access-token'),
       apiFetch as ConstructorParameters<typeof MobileCindyVoiceRunContext>[2],
       'zh-CN',
-      CINDY_MANAGED_REFINER_PROVIDER,
+      AIBERT_MANAGED_REFINER_PROVIDER,
     );
     await context.createAsrConnection('qwen-asr-flash-realtime');
     expect(context.refineRequestBudget().sessionKey).toBe('session-1');
 
-    const target = context.createRefinerTarget(CINDY_MANAGED_REFINER_PROVIDER);
+    const target = context.createRefinerTarget(AIBERT_MANAGED_REFINER_PROVIDER);
     // A reconnect lands while the access token is still being read.
     await context.createAsrConnection('qwen-asr-flash-realtime');
     releaseToken('access-token');
@@ -139,7 +139,7 @@ describe('MobileCindyVoiceRunContext', () => {
       vi.fn(async () => 'fresh-access-token'),
       apiFetch as ConstructorParameters<typeof MobileCindyVoiceRunContext>[2],
       'auto',
-      CINDY_MANAGED_REFINER_PROVIDER,
+      AIBERT_MANAGED_REFINER_PROVIDER,
     );
 
     await context.createAsrConnection('qwen-asr-flash-realtime');

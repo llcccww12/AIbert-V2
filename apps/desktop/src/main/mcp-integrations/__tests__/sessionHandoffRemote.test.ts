@@ -204,7 +204,7 @@ describe('cross-device send_to_session sender', () => {
       issued.push(wire.taskActionReceipt);
       expect(wire.create).toEqual(create);
       return { ok: true, result: { ...accepted, wakeKind: 'created', targetSessionId: 'new-id', model: 'selected',
-        workingDir: '/remote/repo/.cindy-worktrees/task', worktreePath: '/remote/repo/.cindy-worktrees/task',
+        workingDir: '/remote/repo/.aibert-worktrees/task', worktreePath: '/remote/repo/.aibert-worktrees/task',
         worktreeBaseRef: 'refs/remotes/origin/release/2.x', worktreeBaseStaleReason: 'fetch-failed', agentDeviceId: null } };
     });
     const send = createRemoteSessionHandoff({ invoke, captureAccess: () => () => {} });

@@ -7,7 +7,7 @@
  * `videoStorage.saveVideo`),替换 `createArtMediaStore/createArtVideoStore`
  * 的文件目录实现——mivo 与 MJ 按钮链路复用 art 注入的同一套存储,换这一处
  * 三条链全切。返回字段名(`xdtImageUrl`/`xdtVideoUrl`)保持不变,值变为
- * `cindy-media://blobs/<hash>.<ext>`;tool result JSON 的 `xdt_image_url(s)`
+ * `aibert-media://blobs/<hash>.<ext>`;tool result JSON 的 `xdt_image_url(s)`
  * 等**字段名**由 @aibert/mcps 拼装,不受影响(renderer 按字段名提取)。
  *
  * 记账口径:生成时**零引用入仓**(art service 是无会话上下文的单例,拿不到
@@ -91,7 +91,7 @@ export function createBlobImageStorage(
     if (typeof ref !== 'string' || ref.length === 0) {
       throw new Error('art: empty image reference');
     }
-    if (ref.startsWith('cindy-media://')) {
+    if (ref.startsWith('aibert-media://')) {
       const { absPath } = blobStore.resolveSafe(ref);
       await assertOnDisk(absPath, ref);
       return absPath;
@@ -169,7 +169,7 @@ export {
 export function safeGeneratedImageFilename(raw: string): string {
   try {
     const parsed =
-      raw.startsWith('xdt-image://') || raw.startsWith('cindy-media://')
+      raw.startsWith('xdt-image://') || raw.startsWith('aibert-media://')
         ? new URL(raw).pathname
         : raw;
     const base = path.basename(decodeURIComponent(parsed));
@@ -198,7 +198,7 @@ export async function materializeGeneratedImage(
   if (bytes) return deps.ingestBuffer(bytes);
   // A remote path is recovery metadata, never permission to read this Host's filesystem.
   if (data.pathOrigin === 'remote-agent') throw new Error('REMOTE_SOURCE_REQUIRED');
-  if (data.url?.startsWith('xdt-image://') || data.url?.startsWith('cindy-media://')) {
+  if (data.url?.startsWith('xdt-image://') || data.url?.startsWith('aibert-media://')) {
     try {
       await deps.verifyManagedUrl(data.url);
     } catch (error) {

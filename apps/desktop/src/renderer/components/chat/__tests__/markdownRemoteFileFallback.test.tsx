@@ -13,7 +13,7 @@
  *
  * 最小失败输入:
  *   - `![截图](/remote/outside/design.png)`(ssh origin,workingDir=/remote/project);
- *   - `![preview](cindy-media://blobs/<64 hex>.png)`(device origin,远程取回失败);
+ *   - `![preview](aibert-media://blobs/<64 hex>.png)`(device origin,远程取回失败);
  *   - `[查看报告](/remote/outside/report.md)`(ssh origin,stat 回 nonfile)。
  *
  * tier: DOM/单测(真实 MarkdownRenderer 入口 + 合成 IPC),不触网络与真实设备。
@@ -94,12 +94,12 @@ describe('remote references that cannot be fetched', () => {
 
   it('explains that a device image lives on another device when the fetch fails', async () => {
     renderMarkdown(
-      `![preview](cindy-media://blobs/${'a'.repeat(64)}.png)`,
+      `![preview](aibert-media://blobs/${'a'.repeat(64)}.png)`,
       { kind: 'device', deviceId: 'dev-1' },
       '/work',
     );
     const img = await screen.findByAltText('preview');
-    expect(img.getAttribute('src')).toMatch(/^cindy-remote-media:/);
+    expect(img.getAttribute('src')).toMatch(/^aibert-remote-media:/);
     fireEvent.error(img);
     expect(await screen.findByText(label('chat.imageMissing.remote'))).toBeTruthy();
   });
@@ -122,7 +122,7 @@ describe('remote references that cannot be fetched', () => {
     // 回复还在输出时图片可能只是没写完:此时界面仍在自动重试,结论还没定,
     // 不能先说「在远程设备上,本端无法显示」。
     renderStreamingMarkdown(
-      `![preview](cindy-media://blobs/${'b'.repeat(64)}.png)`,
+      `![preview](aibert-media://blobs/${'b'.repeat(64)}.png)`,
       { kind: 'device', deviceId: 'dev-1' },
       '/work',
     );

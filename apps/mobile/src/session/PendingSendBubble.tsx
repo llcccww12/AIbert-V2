@@ -120,7 +120,7 @@ export interface PendingSendBubbleActions {
  *  1. sentAttachmentThumbStore 的持久拷贝 —— 手机上传的图,活得比粘贴源文件久;
  *  2. 发送时刻记下的本地预览 file://;
  *  3. 远端媒体解析 —— 粘贴时图片已经先传到媒体总仓的场景,附件 url 是
- *     `cindy-media://blobs/<指纹>`,本地根本没有这个文件,只能经 device-link 取缩略图
+ *     `aibert-media://blobs/<指纹>`,本地根本没有这个文件,只能经 device-link 取缩略图
  *     (正式消息就是走这条路;不走的话排队气泡只能画空占位格)。
  */
 function useThumbCellUri(

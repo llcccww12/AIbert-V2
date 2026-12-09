@@ -306,7 +306,7 @@
           "$type": "color",
           "$value": "{reference.defaults.text-secondary.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "protected": {
                 "family": "u2-secondary-info",
                 "owner": "DESIGN.md §15.16",
@@ -320,7 +320,7 @@
           "$type": "color",
           "$value": "{reference.defaults.text-secondary.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "protected": {
                 "family": "u2-secondary-info",
                 "owner": "DESIGN.md §15.16",
@@ -336,7 +336,7 @@
           "$type": "color",
           "$value": "{reference.defaults.text-secondary-cross.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "protected": {
                 "family": "u2-secondary-info",
                 "owner": "DESIGN.md §15.16",
@@ -350,7 +350,7 @@
           "$type": "color",
           "$value": "{reference.defaults.text-secondary-cross.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "protected": {
                 "family": "u2-secondary-info",
                 "owner": "DESIGN.md §15.16",
@@ -506,7 +506,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-flat.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -519,7 +519,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-flat.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -534,7 +534,7 @@
           "$type": "color",
           "$value": "{reference.defaults.warning-accent.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -547,7 +547,7 @@
           "$type": "color",
           "$value": "{reference.defaults.warning-accent.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -840,7 +840,7 @@
           "$type": "color",
           "$value": "{reference.defaults.destructive.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -853,7 +853,7 @@
           "$type": "color",
           "$value": "{reference.defaults.destructive.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2198,7 +2198,7 @@
           "$type": "color",
           "$value": "{reference.defaults.warning-fg.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2211,7 +2211,7 @@
           "$type": "color",
           "$value": "{reference.defaults.warning-fg.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2482,7 +2482,7 @@
           "$type": "color",
           "$value": "{reference.defaults.focus-ring.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2495,7 +2495,7 @@
           "$type": "color",
           "$value": "{reference.defaults.focus-ring.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2510,7 +2510,7 @@
           "$type": "color",
           "$value": "{reference.defaults.focus-ring-soft.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2523,7 +2523,7 @@
           "$type": "color",
           "$value": "{reference.defaults.focus-ring-soft.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2608,7 +2608,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-bg.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2621,7 +2621,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-bg.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2636,7 +2636,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-border.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2649,7 +2649,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-border.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2664,7 +2664,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-fg.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2677,7 +2677,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-fg.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2692,7 +2692,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-fg-strong.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2705,7 +2705,7 @@
           "$type": "color",
           "$value": "{reference.defaults.error-fg-strong.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2720,7 +2720,7 @@
           "$type": "color",
           "$value": "{reference.defaults.warning-bg-soft.light}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",
@@ -2733,7 +2733,7 @@
           "$type": "color",
           "$value": "{reference.defaults.warning-bg-soft.dark}",
           "$extensions": {
-            "com.cindy.governance": {
+            "com.aibert.governance": {
               "exemption": {
                 "family": "semantic-exemption",
                 "owner": "DESIGN.md §10",

@@ -316,7 +316,7 @@ test("restart kill scope only targets the checkout that runs the script", () => 
 function makeLauncherFixture(ownDirName = "cindy-src") {
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), "restart-launcher-"));
 	const ownRoot = path.join(base, ownDirName);
-	const otherRoot = path.join(base, "cindy-personal");
+	const otherRoot = path.join(base, "aibert-personal");
 	const binDir = path.join(ownRoot, ".tooling/node-v22/bin");
 	fs.mkdirSync(binDir, { recursive: true });
 	const borrowedNode = path.join(binDir, "node");
@@ -384,7 +384,7 @@ test("restart kill scope keeps a checkout whose directory name looks like a laun
 
 test("restart from the main checkout keeps dev instances of nested managed worktrees", () => {
 	const mainRoot = path.resolve("/repo/cindy-src");
-	const nestedRoot = path.join(mainRoot, ".cindy-worktrees", "fierce-newton");
+	const nestedRoot = path.join(mainRoot, ".aibert-worktrees", "fierce-newton");
 	const checkoutPaths = [mainRoot, nestedRoot];
 	const processes = [
 		{ pid: 1, command: `${path.join(mainRoot, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron")} .` },

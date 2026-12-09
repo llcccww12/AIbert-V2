@@ -1,7 +1,7 @@
 /**
- * remoteMediaProtocol.test.ts — 控制端 cindy-remote-media:// handler 编排:
+ * remoteMediaProtocol.test.ts — 控制端 aibert-remote-media:// handler 编排:
  *   - 畸形 URL → 400
- *   - cindy-media:// 且本机字节仓命中 → 本地直接服务,不触发远程取件
+ *   - aibert-media:// 且本机字节仓命中 → 本地直接服务,不触发远程取件
  *   - 缓存命中 local → 内存切片 200 / range 206
  *   - 未命中 + 图片 → media:fetch → 整下 → 删 OSS(用后删)→ recordLocal → 200
  *   - 未命中 + 视频 → media:fetch → recordStream → OSS range 206 透传(不整下、不删 OSS)
@@ -63,7 +63,7 @@ vi.mock('../../logger', () => ({
 const serveSshRemoteMedia = vi.hoisted(() => vi.fn());
 vi.mock('../../file-browser/ssh-media', () => ({ serveSshRemoteMedia }));
 
-// cindy-media 本地优先短路的依赖:blobStore 解析、ledger LRU 刷新、fs 读盘。
+// aibert-media 本地优先短路的依赖:blobStore 解析、ledger LRU 刷新、fs 读盘。
 // 默认(beforeEach)设为「本机无此 blob」,既有远程管线用例语义不变。
 const blobResolveSafe = vi.hoisted(() => vi.fn());
 const openBlobFile = vi.hoisted(() => vi.fn());
@@ -99,7 +99,7 @@ beforeEach(() => {
   tryPeerFile.mockResolvedValue(null);
   lookup.mockReturnValue(undefined);
   evictEntry.mockReturnValue(true); // 默认无 in-flight 消费者,可逐出
-  // 默认:本机字节仓不命中(readFile ENOENT)→ cindy-media 用例照走远程管线
+  // 默认:本机字节仓不命中(readFile ENOENT)→ aibert-media 用例照走远程管线
   blobResolveSafe.mockImplementation((url: string) => ({
     absPath: `/tmp/blobs/${url.slice(-8)}`,
     mimeType: 'image/png',
@@ -216,7 +216,7 @@ describe('handleRemoteMedia', () => {
       totalSize: 32, mimeType: 'video/mp4',
     });
     const url = buildRemoteMediaUrl({ kind: 'device', deviceId: 'dev-1' },
-      `cindy-media://blobs/${'a'.repeat(64)}.mp4`);
+      `aibert-media://blobs/${'a'.repeat(64)}.mp4`);
     const response = await openRemoteMediaForSave(url, new AbortController().signal);
     expect((await response.arrayBuffer()).byteLength).toBe(32);
     expect(openBlobFile).toHaveBeenCalledOnce();
@@ -365,8 +365,8 @@ describe('handleRemoteMedia', () => {
     expect(r.status).toBe(200);
   });
 
-  describe('cindy-media 本地优先', () => {
-    const BLOB_URL = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  describe('aibert-media 本地优先', () => {
+    const BLOB_URL = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const URL_BLOB = buildRemoteMediaUrl({ kind: 'device', deviceId: 'dev-1' }, BLOB_URL);
 
     it('本机字节仓命中 → 直接本地服务 200 + immutable,不触发远程取件', async () => {
@@ -659,11 +659,11 @@ describe('handleRemoteMedia', () => {
     expect(r.status).toBe(200);
   });
 
-  it('cindy-media 大图流式条目首开失败(悬空 key)→ 同 xdt-image 自愈(也进被控端去重缓存)', async () => {
+  it('aibert-media 大图流式条目首开失败(悬空 key)→ 同 xdt-image 自愈(也进被控端去重缓存)', async () => {
     const BIG = 100 * 1024 * 1024;
     const URL_CINDY = buildRemoteMediaUrl(
       { kind: 'device', deviceId: 'dev-1' },
-      'cindy-media://blobs/abcdef1234567890.png',
+      'aibert-media://blobs/abcdef1234567890.png',
     );
     remoteInvoke
       .mockResolvedValueOnce({
@@ -695,11 +695,11 @@ describe('handleRemoteMedia', () => {
 
     const r = await handleRemoteMedia(URL_CINDY, null);
     expect(remoteInvoke).toHaveBeenNthCalledWith(2, 'dev-1', 'device-link:media:fetch', [
-      { url: 'cindy-media://blobs/abcdef1234567890.png', skipCache: true },
+      { url: 'aibert-media://blobs/abcdef1234567890.png', skipCache: true },
     ]);
     expect(evictEntry).toHaveBeenCalledWith(
       'dev-1',
-      'cindy-media://blobs/abcdef1234567890.png',
+      'aibert-media://blobs/abcdef1234567890.png',
       'oss/stale.png',
     );
     expect(r.status).toBe(200);

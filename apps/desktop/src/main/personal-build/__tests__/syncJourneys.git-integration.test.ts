@@ -30,10 +30,10 @@ import {
   rewritePendingBuilds,
   settlePendingBuilds,
 } from '../pendingBuild';
-import { CindyMakeHistoryStore } from '../historyStore';
-import { CINDY_PERSONAL_BRANCH, makeSourceCheckoutPath, makeSourceRoot } from '../sourcePaths';
+import { AIbertMakeHistoryStore } from '../historyStore';
+import { AIBERT_PERSONAL_BRANCH, makeSourceCheckoutPath, makeSourceRoot } from '../sourcePaths';
 import { runSourceGit } from '../sourceGit';
-import type { CindyMakeSyncState } from '../../../shared/aibertMakeSync';
+import type { AIbertMakeSyncState } from '../../../shared/aibertMakeSync';
 
 /**
  * End-to-end journeys of the single Sync with real Git and the real controllers: an
@@ -48,7 +48,7 @@ const TASK_IDENTITY = [
   '-c',
   'user.name=Cindy Make',
   '-c',
-  'user.email=cindy-make@localhost.invalid',
+  'user.email=aibert-make@localhost.invalid',
   '-c',
   'commit.gpgSign=false',
   '-c',
@@ -94,7 +94,7 @@ async function world() {
     );
     return { ref, commit: await head(official) };
   };
-  const forkTip = (ref = 'refs/heads/cindy-personal') =>
+  const forkTip = (ref = 'refs/heads/aibert-personal') =>
     head(fork, ref).catch(() => undefined);
   return {
     root,
@@ -120,14 +120,14 @@ async function computer(w: World, name: string, options: { realGeneration?: bool
   const userData = path.join(w.root, name);
   const source = makeSourceCheckoutPath(userData);
   const recordRoot = makeSourceRoot(userData);
-  const history = new CindyMakeHistoryStore(path.join(userData, 'history-owner'));
+  const history = new AIbertMakeHistoryStore(path.join(userData, 'history-owner'));
   const generated = new Set<string>();
   const isPublished = (commit: string) => generated.has(commit);
   const unbuiltChanges = (commit: string, tree: string) =>
     hasUnbuiltPersonalChanges(history, recordRoot, { commit, tree }, isPublished);
   await mkdir(path.dirname(source), { recursive: true });
   await w.raw(['clone', w.official, source], w.root);
-  await w.raw(['checkout', '-b', 'cindy-personal'], source);
+  await w.raw(['checkout', '-b', 'aibert-personal'], source);
   await w.raw(['update-ref', PERSONAL_UPSTREAM_REF, await w.head(source)], source);
   initializePendingBuilds(recordRoot);
   const timeout = () => AbortSignal.timeout(60_000);
@@ -166,7 +166,7 @@ async function computer(w: World, name: string, options: { realGeneration?: bool
   let target = { ref: 'v1', commit: await w.head(source) };
   const sessions: string[] = [];
   const reminders: string[] = [];
-  const states: CindyMakeSyncState[] = [];
+  const states: AIbertMakeSyncState[] = [];
   let remote!: PersonalRemoteController;
   let merge!: UpstreamMergeController;
   let sync: PersonalSync | undefined;
@@ -269,7 +269,7 @@ async function computer(w: World, name: string, options: { realGeneration?: bool
       isAncestor,
       unbuilt: options.realGeneration
         ? async () => {
-            const commit = await readRef(`refs/heads/${CINDY_PERSONAL_BRANCH}`);
+            const commit = await readRef(`refs/heads/${AIBERT_PERSONAL_BRANCH}`);
             if (!commit) return false;
             const tree = (await w.raw(['rev-parse', `${commit}^{tree}`], source)).trim();
             return unbuiltChanges(commit, tree);
@@ -522,7 +522,7 @@ journey('a second computer uses the personal version saved on GitHub', async (w)
   await a.change('personal.txt', ['from a']);
   expect(await a.save()).toMatchObject({ repository: 'octo/cindy', sync: 'synced' });
   expect(await w.forkTip()).toBe(await a.tip());
-  expect(await w.forkTip('refs/heads/cindy-personal-base')).toBe(await a.base());
+  expect(await w.forkTip('refs/heads/aibert-personal-base')).toBe(await a.base());
 
   const b = await computer(w, 'b');
   expect(await b.save()).toMatchObject({ repository: 'octo/cindy', sync: 'retrieved' });
@@ -664,7 +664,7 @@ journey('a combine that cannot be settled: give it up, then keep one side (backe
   // B keeps its own version; the version on GitHub is backed up there first.
   expect(await b.keep('local')).toEqual({ done: { at: 1, ref: 'v1' } });
   expect(await w.forkTip()).toBe(fromB);
-  expect(await w.forkTip(`refs/heads/cindy-personal-backup/${fromA.slice(0, 12)}`)).toBe(fromA);
+  expect(await w.forkTip(`refs/heads/aibert-personal-backup/${fromA.slice(0, 12)}`)).toBe(fromA);
 
   // A, with a new change of its own, meets the conflict too, gives it up and keeps the
   // GitHub version instead; its own version stays in a local backup.
@@ -675,7 +675,7 @@ journey('a combine that cannot be settled: give it up, then keep one side (backe
   expect(await a.keep('github')).toEqual({ done: { at: 1, ref: 'v1' } });
   expect(await a.tip()).toBe(fromB);
   expect(await a.read('feature.txt')).toBe(text(set(4, 'from b')));
-  expect(await w.head(a.source, `refs/cindy-make/backups/personal-remote-local/${a2}`)).toBe(a2);
+  expect(await w.head(a.source, `refs/aibert-make/backups/personal-remote-local/${a2}`)).toBe(a2);
 });
 
 journey('a computer with nothing new follows the version the other computer chose', async (w) => {
@@ -692,7 +692,7 @@ journey('a computer with nothing new follows the version the other computer chos
   // A changed nothing since it uploaded: it takes the chosen version, keeping a backup.
   expect(await a.sync()).toEqual({ done: { at: 1, ref: 'v1' } });
   expect(await a.tip()).toBe(fromB);
-  expect(await w.head(a.source, `refs/cindy-make/backups/personal-remote-local/${fromA}`)).toBe(
+  expect(await w.head(a.source, `refs/aibert-make/backups/personal-remote-local/${fromA}`)).toBe(
     fromA,
   );
 });
@@ -709,7 +709,7 @@ journey('an official release reaches both computers through one update and GitHu
   expect(await a.sync()).toEqual({ done: { at: 1, ref: 'v2' } });
   // The rewritten version replaces the old one on GitHub, with its new official base.
   expect(await w.forkTip()).toBe(await a.tip());
-  expect(await w.forkTip('refs/heads/cindy-personal-base')).toBe(v2.commit);
+  expect(await w.forkTip('refs/heads/aibert-personal-base')).toBe(v2.commit);
   // The other computer takes it in instead of updating again.
   expect(await b.sync()).toEqual({ done: { at: 1, ref: 'v2' } });
   expect(await b.tip()).toBe(await a.tip());

@@ -365,7 +365,7 @@ describe('apiFetchRaw with a self-hosted relay', () => {
       await expect(apiFetchRaw('/api/device-link/devices', { baseUrl: RELAY, token: 'account-token' }))
         .rejects.toMatchObject({ code: 'RELAY_CREDENTIAL_INVALID', status: 401 });
       const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Record<string, string>;
-      expect(headers.Authorization).toBe('CindyRelay relay-credential');
+      expect(headers.Authorization).toBe('AIbertRelay relay-credential');
       expect(JSON.stringify(headers)).not.toContain('account-token');
       expect(terminal).not.toHaveBeenCalled();
     } finally { dispose(); }

@@ -18,7 +18,7 @@ const MAIN = 'c'.repeat(40);
 const source: MakeSourcePreparation = {
   status: 'ready',
   path: 'managed-source',
-  branch: 'cindy-personal',
+  branch: 'aibert-personal',
   channel: 'release',
   ref: 'v0.9.3',
   commit: 'a'.repeat(40),
@@ -71,7 +71,7 @@ describe('Cindy Make version summary', () => {
     expect(screen.getByRole('status').textContent).toBe('个人版已包含');
     expect(screen.getByRole('status').className).toContain('--status-success');
     const text = container.textContent ?? '';
-    for (const technical of ['cindy-personal', 'main', MAIN.slice(0, 12), 'SHA'])
+    for (const technical of ['aibert-personal', 'main', MAIN.slice(0, 12), 'SHA'])
       expect(text).not.toContain(technical);
   });
 

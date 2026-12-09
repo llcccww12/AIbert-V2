@@ -1,7 +1,7 @@
 import { sumUsageAmounts, supplementalConversationAmounts } from '@aibert/maker-shared/usage-cost-details';
 import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
-import { CURRENT_CINDY_REGION } from './brandRegion.js';
+import { CURRENT_AIBERT_REGION } from './brandRegion.js';
 
 export type MoneyCurrency = 'CNY' | 'USD';
 export type MoneyKind = 'actual-cost' | 'value-estimate';
@@ -83,7 +83,7 @@ export function gatewayCurrencyForRegion(region: AppRegion): MoneyCurrency {
 }
 
 /** 当前构建的本地 usage 账本币种。 */
-export const DEFAULT_USAGE_CURRENCY: MoneyCurrency = gatewayCurrencyForRegion(CURRENT_CINDY_REGION);
+export const DEFAULT_USAGE_CURRENCY: MoneyCurrency = gatewayCurrencyForRegion(CURRENT_AIBERT_REGION);
 
 function assertAmount(amount: number): void {
   if (!Number.isFinite(amount) || amount < 0) {

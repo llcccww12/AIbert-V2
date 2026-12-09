@@ -24,7 +24,7 @@ import {
 } from '../collect';
 import { readRemoteSubscriptions, retainRemoteSubscriptions, REMOTE_RETAIN_MS, type RemoteSeen, type RemoteSubscriptionDeps } from '../remoteSubscriptions';
 import { buildMenubarView, topModels, type MenubarSubscriptionInput } from '../snapshot';
-import { ANTIGRAVITY_LOGO, MENUBAR_CINDY_LOGO, MENUBAR_HARNESS_LOGOS, monogramLogo } from '../logos';
+import { ANTIGRAVITY_LOGO, MENUBAR_AIBERT_LOGO, MENUBAR_HARNESS_LOGOS, monogramLogo } from '../logos';
 import { ALBERT_SERVER_MODEL_PROVIDER_ID } from '../../../shared/albertServerUrl';
 import { buildMenubarUiStrings, createMenubarTranslate } from '../strings';
 import { mainStringKeysUnder, rawMainString } from '../../i18n.desktop';
@@ -116,7 +116,7 @@ describe('source mapping', () => {
     expect(paygSource(provider({
       id: ALBERT_SERVER_MODEL_PROVIDER_ID,
       auth: { method: 'apiKey' },
-    }))).toMatchObject({ logoSvg: MENUBAR_CINDY_LOGO });
+    }))).toMatchObject({ logoSvg: MENUBAR_AIBERT_LOGO });
   });
 
   it('lists calendar days across a month boundary', () => {
@@ -723,7 +723,7 @@ describe('collectMenubarInputs', () => {
     expect(view.tasks).toMatchObject([{ sessionId: 's1', logoSvg: ANTIGRAVITY_LOGO }]);
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('hides %s usage tasks without changing accounting totals', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('hides %s usage tasks without changing accounting totals', async (source) => {
     const input = usage([task('hidden', source), task('ordinary', null)]);
     const collected = await collectMenubarInputs(deps({ readUsage: async () => input }));
 
@@ -734,7 +734,7 @@ describe('collectMenubarInputs', () => {
     expect(input.tasks).toHaveLength(2);
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('checks live %s sources for legacy usage and running-only tasks', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('checks live %s sources for legacy usage and running-only tasks', async (source) => {
     const input = usage([task('legacy'), task('ordinary')]);
     const collected = await collectMenubarInputs(deps({
       readUsage: async () => input,
@@ -801,7 +801,7 @@ describe('collectMenubarInputs', () => {
     const ordinaryIds = Array.from({ length: 31 }, (_, index) => 'ordinary-' + index);
     const collected = await collectMenubarInputs(deps({
       activities: () => [...hiddenIds, ...ordinaryIds].map((sessionId) => ({ sessionId, phase: 'running', startedAtMs: NOW - 1000 } as never)),
-      sessionRow: async (sessionId) => ({ title: sessionId, model: 'gpt-5.5', agentKind: 'codex', source: sessionId.startsWith('hidden-') ? 'cindy-make' : null }),
+      sessionRow: async (sessionId) => ({ title: sessionId, model: 'gpt-5.5', agentKind: 'codex', source: sessionId.startsWith('hidden-') ? 'aibert-make' : null }),
     }));
 
     expect(collected.tasks.map((entry) => entry.sessionId)).toEqual(ordinaryIds.slice(0, 30));

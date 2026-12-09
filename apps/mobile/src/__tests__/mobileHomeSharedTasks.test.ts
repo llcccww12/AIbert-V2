@@ -94,7 +94,7 @@ describe('shared Home group', () => {
     expect(split([], []).rows).toEqual([]);
   });
 
-  it.each([undefined, 'cindy-make', 'cindy-make-merge'])('does not synthesize a share row with source %s', source => {
+  it.each([undefined, 'aibert-make', 'aibert-make-merge'])('does not synthesize a share row with source %s', source => {
     expect(split([], [{ ...own, source }]).rows).toEqual([]);
     expect(split([], [{ ...own, source: null }]).rows).toHaveLength(1);
   });

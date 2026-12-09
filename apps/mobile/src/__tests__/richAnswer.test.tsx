@@ -68,7 +68,7 @@ it('prepares videos only in visible tabs/details, including nested layout contai
     { id: 'pending-video', kind: 'video', parent: 'more' },
   ];
   const source = nodes.map((node, index) => JSON.stringify({ version: 1, seq: index + 1, op: 'create', ...node,
-    props: node.kind === 'video' ? { src: `cindy-media://blobs/${node.id}.mp4` } : node.props,
+    props: node.kind === 'video' ? { src: `aibert-media://blobs/${node.id}.mp4` } : node.props,
   })).join('\n');
   const resolve = vi.fn((media: { url: string }, _options?: { signal?: AbortSignal }) => media.url.includes('pending-video')
     ? new Promise<any>(() => {})
@@ -157,7 +157,7 @@ it.each([null, { deviceId: 'desktop', sessionId: 'task' }])(
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Suzhou');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    const body = `\n\`\`\`cindy-ui\n${source}\n\`\`\``;
+    const body = `\n\`\`\`aibert-ui\n${source}\n\`\`\``;
     const scope = { userId: 'mobile-rich-test', origin, messageKey };
     const richValues = snapshotRichAnswerValues(body, scope);
     expect(richValues[1]?.name).toBe('Suzhou');

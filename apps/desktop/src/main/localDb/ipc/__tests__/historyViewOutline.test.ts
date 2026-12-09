@@ -93,7 +93,7 @@ describe('SQLite history outline', () => {
     const body = 'Checking original UI image catalogs: 55\n'.repeat(50000);
     expect(outline('tool_result', body, null, true)).toBe('');
     expect(outline('tool_result', `<tool_use_error>${body}`, null, true)).toBe('<tool_use_error>');
-    expect(outline('tool_result', 'saved cindy-media://blobs/a.png', null, true)).toBe('saved cindy-media://blobs/a.png');
+    expect(outline('tool_result', 'saved aibert-media://blobs/a.png', null, true)).toBe('saved aibert-media://blobs/a.png');
     expect(outline('tool_result', 'xdt-file:///work/report.pdf', null, true)).toBe('xdt-file:///work/report.pdf');
     // Incidental mentions in long output must not keep the whole body.
     expect(outline('tool_result', `const xdt_helper = 1;\n${body}`, null, true)).toBe('');
@@ -102,7 +102,7 @@ describe('SQLite history outline', () => {
   it('keeps visible prose, artifacts and malformed legacy bodies intact', () => {
     expect(outline('assistant', 'Final answer')).toBe('Final answer');
     expect(outline('assistant', 'Internal prose', { parentUuid: 'agent' })).toBe('');
-    const media = JSON.stringify({ xdt_image_url: 'cindy-media://blobs/test.png' });
+    const media = JSON.stringify({ xdt_image_url: 'aibert-media://blobs/test.png' });
     expect(outline('tool_result', media)).toBe(media);
     expect(outline('tool_result', 'xdt-file://report.pdf')).toBe('xdt-file://report.pdf');
     expect(outline('tool_use', '{broken', null, true)).toBe('{broken');

@@ -9,7 +9,7 @@ import zhCN from '@/i18n/locales/zh-CN/common.json';
 import zhTW from '@/i18n/locales/zh-TW/common.json';
 import ja from '@/i18n/locales/ja/common.json';
 import ko from '@/i18n/locales/ko/common.json';
-import type { CindyMakeCompletionMeta } from '../../../../shared/aibertMakeSession';
+import type { AIbertMakeCompletionMeta } from '../../../../shared/aibertMakeSession';
 import type { PersonalVersionsState } from '../../../../shared/personalVersions';
 import { AIbertMakeTestCard } from '../AIbertMakeTestCard';
 
@@ -53,7 +53,7 @@ describe.each(cases)('Cindy Make completion actions in $locale', ({ locale, reso
           { id: 'personal', kind: 'personal', available: true, compatible: true },
         ],
       };
-      const meta: CindyMakeCompletionMeta = {
+      const meta: AIbertMakeCompletionMeta = {
         reportedAt: 123,
         commit: 'a'.repeat(40),
         changedFiles: 2,

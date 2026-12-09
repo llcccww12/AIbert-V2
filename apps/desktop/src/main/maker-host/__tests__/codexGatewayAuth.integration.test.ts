@@ -16,7 +16,7 @@ vi.mock('electron', () => ({ app: {
   getPath: (name: string) => name === 'home' ? fixture.home : fixture.userData,
   getAppPath: () => fixture.userData,
 }, safeStorage: { isEncryptionAvailable: () => false } }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../../secrets/providerSecretStore.js', () => ({ getProviderSecretStore: () => ({ get: () => fixture.gatewayKey }) }));
 vi.mock('../../appSessionState.js', async (original) => ({
   ...await original<typeof import('../../appSessionState.js')>(),

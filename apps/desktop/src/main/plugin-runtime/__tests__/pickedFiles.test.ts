@@ -18,7 +18,7 @@ async function fixture() {
   const progress = vi.fn();
   const deposit = vi.fn(async (_id: string, file: string) => {
     expect(await fs.readFile(file)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-    return { url: 'cindy-media://blobs/fixture.png' };
+    return { url: 'aibert-media://blobs/fixture.png' };
   });
   const deps: PickedFilesDeps = { tempRoot: root, usageBytes: async () => 0, deposit,
     importLibrary: async (_id, input) => {
@@ -67,7 +67,7 @@ it('uses the shared bounded MP3 probe for a picked audio file with embedded artw
   bytes.set([0x49, 0x44, 0x33, 4, 0, 0, (tagSize >>> 21) & 127, (tagSize >>> 14) & 127, (tagSize >>> 7) & 127, tagSize & 127]);
   bytes.set([0xff, 0xfb, 0x90, 0x64], tagSize + 10);
   const file = path.join(root, 'audio.mp3'); await fs.writeFile(file, bytes);
-  deps.deposit = async (_id, staged, mime) => { expect(mime).toBe('audio/mpeg'); expect(await fs.readFile(staged)).toEqual(bytes); return { url: 'cindy-media://blobs/audio.mp3' }; };
+  deps.deposit = async (_id, staged, mime) => { expect(mime).toBe('audio/mpeg'); expect(await fs.readFile(staged)).toEqual(bytes); return { url: 'aibert-media://blobs/audio.mp3' }; };
   expect(await importPickedFiles(deps, 'plugin', [file], { into: 'media', assertCurrent() {} })).toMatchObject({ ok: true, files: [{ mimeType: 'audio/mpeg' }] });
 });
 

@@ -2,7 +2,7 @@ import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
 } from '@/contexts/dataOwnerGeneration';
-import type { CindyMakeGlobalState, MakeDoctorReport } from '../../shared/aibertMakeDoctor';
+import type { AIbertMakeGlobalState, MakeDoctorReport } from '../../shared/aibertMakeDoctor';
 import { MAKE_DOCTOR_CHECK_IDS } from '../../shared/aibertMakeDoctor';
 import { extractIpcError } from '@/utils/ipcError';
 import { isCindyMakeForceManagedToolsEnabled } from './aibertMakeSettings';
@@ -11,13 +11,13 @@ type DoctorApi = Pick<
   Window['electronAPI']['maker'],
   'executeDesktopCommand' | 'onDesktopCommandTriggered'
 > & {
-  onCindyMakeState?: (listener: (state: CindyMakeGlobalState) => void) => () => void;
+  onCindyMakeState?: (listener: (state: AIbertMakeGlobalState) => void) => () => void;
 };
 /** Runs Main-owned diagnostics; the caller owns their placement in chat or Settings. */
 export function startMakeDoctor(
   onReport: (report: MakeDoctorReport) => void,
   api: DoctorApi = window.electronAPI.maker,
-  command: 'cindy-make-doctor' | 'cindy-make' = 'cindy-make-doctor',
+  command: 'aibert-make-doctor' | 'aibert-make' = 'aibert-make-doctor',
   options: {
     forceManagedTools?: boolean;
     signal?: AbortSignal;
@@ -28,18 +28,18 @@ export function startMakeDoctor(
   const owner = getDataOwnerGeneration();
   const runId = crypto.randomUUID();
   const forceManagedTools = options.forceManagedTools ?? isCindyMakeForceManagedToolsEnabled();
-  const workflow = command === 'cindy-make' && options.request !== undefined && !options.makeAction;
+  const workflow = command === 'aibert-make' && options.request !== undefined && !options.makeAction;
   let latest: MakeDoctorReport = {
     runId,
     platform: '',
     arch: '',
     status: 'running',
-    mode: command === 'cindy-make' ? 'prepare' : 'check',
+    mode: command === 'aibert-make' ? 'prepare' : 'check',
     ...(forceManagedTools ? { forceManagedTools: true } : {}),
     checks: options.makeAction
       ? []
       : MAKE_DOCTOR_CHECK_IDS.map((id) => ({ id, status: 'pending' })),
-    ...(command === 'cindy-make' && options.request !== undefined
+    ...(command === 'aibert-make' && options.request !== undefined
       ? { upstream: { status: 'pending' as const, items: [] } }
       : {}),
   };
@@ -108,7 +108,7 @@ export function startMakeDoctor(
       ? options.makeAction === 'prepare-source'
         ? 'sourcePrepare'
         : 'sourceClear'
-      : command === 'cindy-make-doctor'
+      : command === 'aibert-make-doctor'
         ? 'environmentCheck'
         : 'environmentPrepare';
     const stateSubscriber =
@@ -162,7 +162,7 @@ export async function cancelMakeDoctor(
   mode?: MakeDoctorReport['mode'],
 ): Promise<void> {
   await window.electronAPI.maker.executeDesktopCommand(
-    mode === 'prepare' ? 'cindy-make' : 'cindy-make-doctor',
+    mode === 'prepare' ? 'aibert-make' : 'aibert-make-doctor',
     {
       doctorRunId: runId,
       doctorAction: 'cancel',

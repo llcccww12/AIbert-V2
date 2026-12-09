@@ -283,15 +283,15 @@ describe('Worker project IPC cross-device boundary', () => {
 describe('Worker project read cost', () => {
   it('builds 100 recent rows with bounded stat work and no Git, retaining order and current-worktree deduplication', async () => {
     const inherited = {
-      directory: '/repo/.cindy-worktrees/lead',
+      directory: '/repo/.aibert-worktrees/lead',
       baseRepo: '/repo',
       branch: 'feature',
       exists: true,
       dirty: false,
       isWorktree: true,
-      checkoutRoot: '/repo/.cindy-worktrees/lead',
+      checkoutRoot: '/repo/.aibert-worktrees/lead',
       commonDir: '/repo/.git',
-      realDirectory: '/repo/.cindy-worktrees/lead',
+      realDirectory: '/repo/.aibert-worktrees/lead',
     };
     const inherit = vi.fn(async () => inherited);
     const recent = Array.from({ length: 100 }, (_, index) => `/projects/project-${index}`);
@@ -366,7 +366,7 @@ describe('Worker project filesystem aliases', () => {
   const base = path.join(directory, 'alias-fixture');
   const linked = path.join(directory, 'linked-projects');
   const projectA = path.join(base, 'proj-a');
-  const checkout = path.join(projectA, '.cindy-worktrees', 'worker');
+  const checkout = path.join(projectA, '.aibert-worktrees', 'worker');
   const projectB = path.join(base, 'proj-b');
   const projectC = path.join(base, 'proj-c');
   const aliasB = path.join(linked, 'proj-b');
@@ -401,7 +401,7 @@ describe('Worker project filesystem aliases', () => {
         recentDirectories: async () => [
           path.join(linked, 'proj-a'),
           projectA,
-          path.join(linked, 'proj-a/.cindy-worktrees/worker'),
+          path.join(linked, 'proj-a/.aibert-worktrees/worker'),
           // Worker history can retain both spellings; the list must show one row.
           aliasB,
           projectB,
@@ -582,11 +582,11 @@ describe('Worker worktree source resolution', () => {
       });
       const sameRepo = scenario.startsWith('same');
       const directory = scenario === 'same-subdir' ? '/repo/apps/api'
-        : scenario === 'same-worktree' ? '/repo/.cindy-worktrees/other' : '/repo';
+        : scenario === 'same-worktree' ? '/repo/.aibert-worktrees/other' : '/repo';
       const leadDirectory = scenario === 'same' ? directory
         : scenario === 'same-subdir' ? '/repo/apps/web'
         : scenario === 'same-worktree' ? '/repo'
-        : scenario === 'same-main' ? '/repo/.cindy-worktrees/lead' : '/lead';
+        : scenario === 'same-main' ? '/repo/.aibert-worktrees/lead' : '/lead';
       const probe = async (dir: string) => ({ ...target, directory: dir,
         baseRepo: dir === '/lead' ? '/lead' : dir === leadDirectory ? '/repo/' : '/repo' });
       await vi.mocked(gitExec).withImplementation(async () => {

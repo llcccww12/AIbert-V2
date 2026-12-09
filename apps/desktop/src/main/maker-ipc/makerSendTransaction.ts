@@ -60,7 +60,7 @@ import {
   shouldPrependMobileClientPromptNote,
 } from './mobileClientPromptNote.js';
 import { buildWireMessageSourceNote, readWireSourceDevice, readWireSourcePlugin } from './messageSourceNote.js';
-import { buildCindyMakeTaskNote } from '../personal-build/taskNote.js';
+import { buildAIbertMakeTaskNote } from '../personal-build/taskNote.js';
 import { SIDE_CHAT_CONTEXT } from './sideChatContext.js';
 import type { ClassicalReplyStyleId } from '@aibert/maker-shared/classical-reply';
 import type { SupportedLocale } from '../../shared/locale.js';
@@ -1802,9 +1802,9 @@ export function createMakerSendTransaction(deps: MakerSendTransactionDeps): Make
       // 个人版制作任务说明:与手机说明同层、同占位规则(原生命令必须留在消息开头)。
       const taskSource = await deps.readTaskSource?.(sessionId);
       const cindyMakeNote =
-        taskSource === 'cindy-make' &&
+        taskSource === 'aibert-make' &&
         allowsEnvironmentNotes
-          ? buildCindyMakeTaskNote()
+          ? buildAIbertMakeTaskNote()
           : null;
       const uiLanguage = allowsEnvironmentNotes
         ? turnUiLanguageFromSendOpts(so, deps.getResolvedMainLocale()) : null;
@@ -1825,7 +1825,7 @@ export function createMakerSendTransaction(deps: MakerSendTransactionDeps): Make
         // Use both text and image identity to detect edits to a topic root.
         'bot-thread': botThreadNote ? JSON.stringify([botThreadNote.text, botThreadNote.imageUrls]) : null,
         'client-environment': mobileClientNote,
-        'cindy-make': cindyMakeNote,
+        'aibert-make': cindyMakeNote,
       };
       const wireNotePlan = allowsEnvironmentNotes
         ? (deps.planRepeatableWireNotes?.(sessionId, repeatableNotes, { force: pendingHandoff !== null }) ?? null)
@@ -1834,8 +1834,8 @@ export function createMakerSendTransaction(deps: MakerSendTransactionDeps): Make
       const withMobileNote = plannedNotes['client-environment']
         ? prependNoteToWireUserMessage(withSourceNote as HandoffWireMessage, plannedNotes['client-environment'])
         : withSourceNote;
-      const withCindyMakeNote = plannedNotes['cindy-make']
-        ? prependNoteToWireUserMessage(withMobileNote as HandoffWireMessage, plannedNotes['cindy-make'])
+      const withCindyMakeNote = plannedNotes['aibert-make']
+        ? prependNoteToWireUserMessage(withMobileNote as HandoffWireMessage, plannedNotes['aibert-make'])
         : withMobileNote;
       // Literary styles apply to this input only; do not deduplicate them across turns.
       let outgoing = uiLanguageNote

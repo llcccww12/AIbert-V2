@@ -214,8 +214,8 @@ it("selects an equivalent remote Windows path and sends the original workspace p
 });
 
 it.each([
-  ["/repo", "/repo/.cindy-worktrees/branch"],
-  ["D:/repo", "d:\\repo\\.cindy-worktrees\\branch"],
+  ["/repo", "/repo/.aibert-worktrees/branch"],
+  ["D:/repo", "d:\\repo\\.aibert-worktrees\\branch"],
 ])("does not mark %s selected when the draft uses a worktree", (base, worktree) => {
   render({ page: "workspace", workingDir: worktree, workspaces: [{ title: "repo", workingDir: base }] });
   const row = container.querySelector('[data-testid="newSession.workspaceProjectOption"]')!;

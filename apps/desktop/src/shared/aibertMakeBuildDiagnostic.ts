@@ -1,7 +1,7 @@
 import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 
 /** Optional, bounded failure context. Old receipts/clients keep the broad failure code. */
-export interface CindyMakeBuildDiagnostic {
+export interface AIbertMakeBuildDiagnostic {
   kind: 'process' | 'outOfMemory' | 'timeout';
   exitCode?: number;
   message?: string;
@@ -38,7 +38,7 @@ export function parseCindyMakeBuildOutput(value: unknown): string | undefined {
 /** Revalidate both saved receipts and thrown diagnostics before displaying or forwarding them. */
 export function parseCindyMakeBuildDiagnostic(
   value: unknown,
-): CindyMakeBuildDiagnostic | undefined {
+): AIbertMakeBuildDiagnostic | undefined {
   if (!value || typeof value !== 'object') return;
   const data = value as Record<string, unknown>;
   if (data.kind !== 'process' && data.kind !== 'outOfMemory' && data.kind !== 'timeout') return;

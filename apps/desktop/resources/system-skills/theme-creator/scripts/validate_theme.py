@@ -51,7 +51,7 @@ def package_file(root: Path, relative: str) -> Path:
 
 def validate_manifest(value: object) -> dict:
     if not isinstance(value, dict) or type(value.get("formatVersion")) is not int or value["formatVersion"] not in (1, 2) or value.get("type") != "theme":
-        raise ValueError("Expected cindy.json with formatVersion: 1 or 2 and type: theme.")
+        raise ValueError("Expected aibert.json with formatVersion: 1 or 2 and type: theme.")
     names = value.get("themes")
     if not isinstance(names, list) or not 1 <= len(names) <= 256 or not all(is_package_path(name) for name in names) or len(set(names)) != len(names):
         raise ValueError("themes must list 1–256 unique portable JSON paths.")
@@ -177,7 +177,7 @@ def validate_themes(paths: list[Path], package_root: Path | None = None) -> dict
     resources: dict[str, dict] = {}
     if package_root is not None:
         try:
-            manifest_file = package_file(package_root, "cindy.json")
+            manifest_file = package_file(package_root, "aibert.json")
             if manifest_file.stat().st_size > 256 * 1024:
                 raise ValueError("Manifest exceeds 256 KiB.")
             manifest = validate_manifest(json.loads(manifest_file.read_text(encoding="utf-8")))
@@ -186,7 +186,7 @@ def validate_themes(paths: list[Path], package_root: Path | None = None) -> dict
                 with package_file(package_root, resource["path"]).open("rb") as source:
                     validate_resource_bytes(source.read(RESOURCE_LIMITS[resource["kind"]] + 1), resource["kind"])
         except (OSError, ValueError, TypeError) as error:
-            report["errors"].append(f"cindy.json/resources: {error}")
+            report["errors"].append(f"aibert.json/resources: {error}")
     ids: set[str] = set()
     variants: set[tuple[str, str]] = set()
     for path in paths:
@@ -279,7 +279,7 @@ def validate_themes(paths: list[Path], package_root: Path | None = None) -> dict
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("themes", type=Path, nargs="+", help="Local theme JSON files; no settings are changed.")
-    parser.add_argument("--package-root", type=Path, help="Validate cindy.json, declared appearance resources and portable asset paths.")
+    parser.add_argument("--package-root", type=Path, help="Validate aibert.json, declared appearance resources and portable asset paths.")
     args = parser.parse_args()
     report = validate_themes(args.themes, args.package_root)
     print(json.dumps(report, ensure_ascii=False, indent=2))

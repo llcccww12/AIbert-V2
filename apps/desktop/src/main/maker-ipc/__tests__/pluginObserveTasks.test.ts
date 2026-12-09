@@ -64,7 +64,7 @@ const insert = (id: string, workingDir: string, updatedAt: number, extra = '') =
 // here, so it stays listed; before 2026-11-27 it was dropped and plugins showed nothing. SSH tasks stay out.
 it('lists only visible local tasks of the registered project, as metadata in activity order', async () => {
   insert('recent', '/repo', 30);
-  insert('worktree', '/repo/.cindy-worktrees/branch', 10, 'last_activity_at = 50');
+  insert('worktree', '/repo/.aibert-worktrees/branch', 10, 'last_activity_at = 50');
   insert('archived', '/repo', 20, "status = 'archived'");
   insert('other-project', '/elsewhere', 99);
   insert('deleted', '/repo', 99, "status = 'deleted'");

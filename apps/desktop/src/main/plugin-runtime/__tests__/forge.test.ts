@@ -610,11 +610,11 @@ describe('packGhostDir', () => {
   });
 
   it('rejects a source directory that contains a Host-managed root', async () => {
-    // 源目录是受管根的**祖先**:单向判定放行时,递归打包会走进 cindy-brain /
+    // 源目录是受管根的**祖先**:单向判定放行时,递归打包会走进 aibert-brain /
     // ghost-install-state,把已安装插件字节、批准 receipt 与技能快照一并打进 .cindy。
     // 只要在 owner 数据目录里放一个 ghost.json 就能触发,所以判定必须双向。
     const ownerData = path.join(workDir, 'owner-data');
-    const managedRoot = path.join(ownerData, 'cindy-brain');
+    const managedRoot = path.join(ownerData, 'aibert-brain');
     await fs.promises.mkdir(managedRoot, { recursive: true });
     await fs.promises.writeFile(
       path.join(managedRoot, 'receipt.json'),
@@ -1550,7 +1550,7 @@ describe('scaffoldGhostDir', () => {
         expect(page).toContain("import { App } from '@modelcontextprotocol/ext-apps'");
         let handler: ((message: unknown) => unknown) | undefined;
         const results: Array<{ result: { structuredContent: unknown } }> = [];
-        runInNewContext(mainSource, { cindy: { onHostMessage: (callback: typeof handler) => { handler = callback; }, send: (message: typeof results[number]) => { results.push(message); } } });
+        runInNewContext(mainSource, { aibert: { onHostMessage: (callback: typeof handler) => { handler = callback; }, send: (message: typeof results[number]) => { results.push(message); } } });
         await handler!({ type: 'tool-call', tool: 'save_record', callId: 'page', args: { title: '用户修改', idempotencyKey: 'request-1' } });
         expect(results).toHaveLength(1);
         expect(results[0].result.structuredContent).toEqual({ title: '用户修改', saved: 1 });
@@ -1566,7 +1566,7 @@ describe('scaffoldGhostDir', () => {
       } else expect(packed.manifest).not.toHaveProperty('mcpApps');
 
       if (template === 'agent-action') {
-        expect(mainSource).toContain('cindy.agent.run');
+        expect(mainSource).toContain('aibert.agent.run');
         expect(mainSource).toContain('{{user_message}}');
         expect(mainSource).toContain('userActionToken');
       }
@@ -1615,7 +1615,7 @@ describe('scaffoldGhostDir', () => {
   it('拒绝把骨架落进 Host 受管根:根内、后代、大小写别名与 junction 别名都不行', async () => {
     // 受管根恰好落在会话工作目录里(用户把 userData 当工作目录打开的情形):
     // 工作目录检查放行,受管根检查必须接着挡住。
-    const managedRoot = path.join(workDir, 'cindy-brain');
+    const managedRoot = path.join(workDir, 'aibert-brain');
     const installedDir = path.join(managedRoot, 'demo');
     await fs.promises.mkdir(installedDir, { recursive: true });
     const scaffold = (dir: string, forbidden: readonly string[]) =>
@@ -1669,7 +1669,7 @@ describe('scaffoldGhostDir', () => {
         {
           sessionWorkdir: workDir,
           forbiddenRootDirs: [
-            path.join(workDir, 'cindy-brain'),
+            path.join(workDir, 'aibert-brain'),
             path.join(workDir, 'ghost-install-state'),
           ],
         },
@@ -2141,7 +2141,7 @@ describe('FORGE_GUIDE', () => {
       '`library`、`deviceSync`、`sessionContext`',
       '4.10.2 同账号电脑间的插件资料同步',
       '"deviceSync": true',
-      'cindy.deviceSync',
+      'aibert.deviceSync',
       'SYNC_RESULT_UNKNOWN',
       '两段式',
       'call_tool',
@@ -2149,7 +2149,7 @@ describe('FORGE_GUIDE', () => {
       'errorCode',
       'CONFIRM_REQUIRED',
       'JSON.stringify',
-      'cindy-request',
+      'aibert-request',
       'card-update',
       "type: 'notify'",
       'notify 能力',
@@ -2161,18 +2161,18 @@ describe('FORGE_GUIDE', () => {
       'data-ghost-prompt',
       'card-action',
       'agent 能力',
-      'cindy.agent.run',
+      'aibert.agent.run',
       '{{user_message}}',
       'userActionToken',
       "mode:'continue'",
       "trigger: 'background'",
-      // 2026-07-31 快问快答(cindy.text.oneshot)与派活取件(agent.errand)。
+      // 2026-07-31 快问快答(aibert.text.oneshot)与派活取件(agent.errand)。
       'oneshot_text',
       'NO_CANDIDATE',
       // 2026-08-05 快问快答偏好模型声明(目录模型 id;用户钉档 > 插件声明 > 默认链)。
       'oneshotModel',
       'expectJson',
-      // 2026-08-04 文本转向量(cindy.embed.text):作者最容易踩的是"换模型 =
+      // 2026-08-04 文本转向量(aibert.embed.text):作者最容易踩的是"换模型 =
       // 换向量空间",手册必须讲到 model + dim 要跟向量一起存。
       'embed_text',
       '"embed": ["text"]',
@@ -2184,12 +2184,12 @@ describe('FORGE_GUIDE', () => {
       'documentEmbeddings',
       'voyage/voyage-context-4',
       '4.11.1',
-      'cindy.agent.errand',
+      'aibert.agent.errand',
       'queryErrand',
       '"errand": true',
       'node 能力',
       'userActionToken',
-      'cindy.node.request',
+      'aibert.node.request',
       'json-rpc-stdio',
       'mcp-stdio',
       'Electron IPC',
@@ -2214,7 +2214,7 @@ describe('FORGE_GUIDE', () => {
       '翻译是可选项',
       '翻译错位仍是硬错误',
       'clientIdAlternatives',
-      'cindy.fetch',
+      'aibert.fetch',
       'network 能力',
       '媒体上传',
       '凭证明文永不进沙箱',
@@ -2274,7 +2274,7 @@ describe('FORGE_GUIDE', () => {
       'workdir_is_read_only',
       'node.entries',
       'node.secretBindings',
-      'request.cindy.secrets',
+      'request.aibert.secrets',
       '目录选择(pick 能力)',
       'cindy.pick',
       '面板预览(preview 能力)',
@@ -2285,7 +2285,7 @@ describe('FORGE_GUIDE', () => {
       '有动静就续期',
       // 2026-07-23 宿主代启子进程(缺口 1):childSpawn + spawnEntry 窄接口。
       '宿主代启子进程(childSpawn)',
-      '__CINDY_NODE__',
+      '__AIBERT_NODE__',
       'spawnEntry',
       // 2026-07-24 面板页签形态:position 'tab' 进右侧栏,每会话单例,
       // 停靠专属字段(minWidth/defaultFraction)拒装;§5 面板章节同步。
@@ -2310,7 +2310,7 @@ describe('FORGE_GUIDE', () => {
       '不受插件沙箱约束',
       // 工作区会话(workspace):目录亲选/确认卡授权,判重复用。
       '创建工作区会话(workspace 能力)',
-      'cindy.workspace',
+      'aibert.workspace',
       "kind: 'ensure-session'",
       // 一级插件主视图:v3 直接字段、locale 与沙箱边界。
       '一级主视图(mainView 能力)',
@@ -2335,7 +2335,7 @@ describe('FORGE_GUIDE', () => {
       // 以及 §6 沙箱红线里"改图只认名下媒体"的口径更新。
       "kind: 'deposit_media'",
       "kind: 'release_media'",
-      '"cindy": { "media": ["deposit"] }',
+      '"aibert": { "media": ["deposit"] }',
       '每个插件配额 1GB',
       '寄存物不是产物',
       // 2026-07-29 媒体代办画面参数:edit_image 放开 aspectRatio,视频四参数

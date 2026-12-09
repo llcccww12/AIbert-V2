@@ -17,7 +17,7 @@ pub(crate) fn seal(crypto: &NativeCrypto, input: &Value) -> Result<Value, &'stat
     let nonce = NativeCrypto::random::<12>();
     let salt = hkdf::Salt::new(hkdf::HKDF_SHA256, &nonce);
     let prk = salt.extract(shared.as_bytes());
-    let labels = [b"cindy-agent-net/notification/2".as_slice()];
+    let labels = [b"aibert-agent-net/notification/2".as_slice()];
     let material = prk.expand(&labels, KeyLength).map_err(|_| "INVALID_NOTIFICATION")?;
     let mut key = Zeroizing::new([0; 32]);
     material.fill(key.as_mut()).map_err(|_| "INVALID_NOTIFICATION")?;
@@ -46,7 +46,7 @@ pub(crate) fn open(input: &Value) -> Result<Value, &'static str> {
     if !shared.was_contributory() { return Err("INVALID_NOTIFICATION_KEY"); }
     let salt = hkdf::Salt::new(hkdf::HKDF_SHA256, &packet[33..45]);
     let prk = salt.extract(shared.as_bytes());
-    let labels = [b"cindy-agent-net/notification/2".as_slice()];
+    let labels = [b"aibert-agent-net/notification/2".as_slice()];
     let material = prk.expand(&labels, KeyLength).map_err(|_| "INVALID_NOTIFICATION")?;
     let mut key = Zeroizing::new([0; 32]);
     material.fill(key.as_mut()).map_err(|_| "INVALID_NOTIFICATION")?;
@@ -61,7 +61,7 @@ pub(crate) fn open(input: &Value) -> Result<Value, &'static str> {
     let from = a[3].as_str().ok_or("INVALID_NOTIFICATION")?;
     let issued = a[6].as_u64().ok_or("INVALID_NOTIFICATION")?;
     let until = a[7].as_u64().ok_or("INVALID_NOTIFICATION")?;
-    if a[0] != "cindy-agent-net/notification/2" || a[1] != 2 || a[2] != config["networkId"] || a[4] != config["deviceId"]
+    if a[0] != "aibert-agent-net/notification/2" || a[1] != 2 || a[2] != config["networkId"] || a[4] != config["deviceId"]
         || a[5].as_str().is_none_or(|s| s.is_empty() || s.len() > 64)
         || issued > now.saturating_add(30_000) || until <= now || until <= issued || until - issued > 5 * 60_000
     { return Err("INVALID_NOTIFICATION"); }

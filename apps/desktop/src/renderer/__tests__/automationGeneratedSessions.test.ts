@@ -133,8 +133,8 @@ describe('automation-generated sessions', () => {
     expect(DESKTOP_VISIBLE_SESSION_SOURCES).toContain('review');
     expect(DESKTOP_VISIBLE_SESSION_SOURCES).toContain('plugin');
     expect(DESKTOP_VISIBLE_SESSION_SOURCES).not.toContain('bot');
-    expect(DESKTOP_VISIBLE_SESSION_SOURCES).not.toContain('cindy-make');
-    expect(DESKTOP_VISIBLE_SESSION_SOURCES).not.toContain('cindy-make-merge');
+    expect(DESKTOP_VISIBLE_SESSION_SOURCES).not.toContain('aibert-make');
+    expect(DESKTOP_VISIBLE_SESSION_SOURCES).not.toContain('aibert-make-merge');
 
     expect(normalizeSessionSource('desktop')).toBe('desktop');
     expect(normalizeSessionSource('scheduler')).toBe('scheduler');

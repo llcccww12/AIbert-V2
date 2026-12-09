@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import type { CindyMakeTestState } from '../../../shared/aibertMakeSession';
+import type { AIbertMakeTestState } from '../../../shared/aibertMakeSession';
 
 /** Task and Settings display the same persisted startup step and failure location. */
-export function AIbertMakeTestStep({ test }: { test?: CindyMakeTestState }) {
+export function AIbertMakeTestStep({ test }: { test?: AIbertMakeTestState }) {
   const { t } = useTranslation();
   const starting = test?.status === 'starting';
   if (!starting && !(test?.step && test.error)) return null;

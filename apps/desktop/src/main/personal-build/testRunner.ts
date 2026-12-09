@@ -7,16 +7,16 @@ import { runSourceGit } from './sourceGit.js';
 import { createMakeTestTempDirectory } from './testTempDirectory.js';
 import { stopMakeTestProcess } from './testProcess.js';
 import {
-  CINDY_MAKE_RUN_ID_PATTERN,
+  AIBERT_MAKE_RUN_ID_PATTERN,
   makeSourceCheckoutPath,
   makeSourceRoot,
   makeTaskBranch,
   makeTaskWorktreePath,
   makeWorktreesRoot,
 } from './sourcePaths.js';
-import type { CindyMakeTestState, CindyMakeTestStep } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakeTestState, AIbertMakeTestStep } from '../../shared/aibertMakeSession.js';
 
-export type MakeTestError = NonNullable<CindyMakeTestState['error']>;
+export type MakeTestError = NonNullable<AIbertMakeTestState['error']>;
 export function makeTestError(code: MakeTestError): Error & { code: MakeTestError } {
   return Object.assign(new Error(code), { code });
 }
@@ -115,7 +115,7 @@ export async function verifyMakeTestWorkspace(
       ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
       : path.resolve(a) === path.resolve(b);
   if (
-    !CINDY_MAKE_RUN_ID_PATTERN.test(task.runId) ||
+    !AIBERT_MAKE_RUN_ID_PATTERN.test(task.runId) ||
     !samePath(task.workingDir, makeTaskWorktreePath(task.userData, task.runId))
   )
     throw makeTestError('unavailable');
@@ -206,7 +206,7 @@ const WRAPPER_FAILURE_CODES = new Set([
 ]);
 export interface MakeTestDiagnostic {
   event: 'spawn' | 'step' | 'ready' | 'failed' | 'exit';
-  step?: CindyMakeTestStep;
+  step?: AIbertMakeTestStep;
   reason?:
     'wrapperFailed' | 'earlyExit' | 'identityMismatch' | 'timeout' | 'cleanupFailed' | 'stopFailed';
   wrapperCode?: string;
@@ -222,7 +222,7 @@ export async function launchMakeTest(
   region: 'cn' | 'global',
   signal: AbortSignal,
   spawn: PtySpawnFn = defaultPtySpawn,
-  onStep?: (step: CindyMakeTestStep) => void,
+  onStep?: (step: AIbertMakeTestStep) => void,
   onDiagnostic?: (diagnostic: MakeTestDiagnostic) => void,
 ): Promise<MakeTestProcess> {
   signal.throwIfAborted();
@@ -296,7 +296,7 @@ export async function launchMakeTest(
   let stopping = false;
   let pending = '';
   let verdict: Record<string, string> | undefined;
-  let lastStep: CindyMakeTestStep | undefined;
+  let lastStep: AIbertMakeTestStep | undefined;
   let failedVerdict = false;
   let failureTimer: ReturnType<typeof setTimeout> | undefined;
   const timeout = setTimeout(() => fail('timeout', 'timeout'), 25 * 60_000);
@@ -370,7 +370,7 @@ export async function launchMakeTest(
         // arbitrary terminal output is never forwarded or persisted.
         const step = /^DESKTOP_DEV_STEP=(stopping|dependencies|assets|launching)$/.exec(
           line,
-        )?.[1] as CindyMakeTestStep | undefined;
+        )?.[1] as AIbertMakeTestStep | undefined;
         const next =
           step ??
           (line.startsWith('[ensure-deps]')

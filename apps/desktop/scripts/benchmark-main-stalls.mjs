@@ -98,7 +98,7 @@ try {
   const JSZip = require('jszip');
   for (let n = 0; n < 30; n++) {
     const zip = new JSZip();
-    zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minCindyVersion: '0.1.0', id: `fixture-${n}`, name: `Fixture ${n}`,
+    zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minAIbertVersion: '0.1.0', id: `fixture-${n}`, name: `Fixture ${n}`,
       version: '1.0.0', entry: 'main.js', ...(n === 0 ? { subscribe: { topics: ['turn'] } } : {}) }));
     zip.file('main.js', '// synthetic benchmark fixture');
     const file = path.join(root, `fixture-${n}.cindy`);

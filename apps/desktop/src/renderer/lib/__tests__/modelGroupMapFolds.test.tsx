@@ -13,7 +13,7 @@ import { beforeEach, expect, it } from 'vitest';
 
 import { resetModelGroupMapFoldsForTest, useModelGroupMapFolds } from '../modelGroupMapFolds';
 
-const KEY = 'cindy.modelGroups.map.collapsed';
+const KEY = 'aibert.modelGroups.map.collapsed';
 
 beforeEach(() => {
   localStorage.clear();

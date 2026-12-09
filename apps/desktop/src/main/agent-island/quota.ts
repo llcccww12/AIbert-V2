@@ -15,7 +15,7 @@ import {
   type AgentIslandQuotaItem,
 } from '../../shared/agentIsland.js';
 import type { MenubarView } from '../../shared/menubarQuota.js';
-import { MENUBAR_CINDY_LOGO, monogramLogo } from '../menubar/logos.js';
+import { MENUBAR_AIBERT_LOGO, monogramLogo } from '../menubar/logos.js';
 import type { QuotaOverviewService } from '../quota-overview/service.js';
 import type { AgentIslandService } from './service.js';
 
@@ -52,7 +52,7 @@ export function buildAgentIslandQuota(view: MenubarView | null): AgentIslandQuot
     const compactText = lowest && lowestText ? lowestText : undefined;
     items.push({
       id: cell.id,
-      logoSvg: cell.logoSvg === MENUBAR_CINDY_LOGO ? PRODUCT_LOGO_SVG : cell.logoSvg,
+      logoSvg: cell.logoSvg === MENUBAR_AIBERT_LOGO ? PRODUCT_LOGO_SVG : cell.logoSvg,
       text,
       level: cell.level,
       stale: cell.stale === true,

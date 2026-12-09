@@ -2,7 +2,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ensureUpstreamMergeSession, assertUpstreamMergeSession } from '../upstreamMergeSession';
 import { mergeWorktree } from '../upstreamMerge';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
 import { normalizeWorkingDirForStorage } from '../../../shared/workingDir';
 import { setMainLocale } from '../../i18n.desktop';
 
@@ -32,7 +32,7 @@ vi.mock('../../device-link/broadcast-tap.js', () => ({
 vi.mock('../../sessionIds.js', () => ({ createBusinessSessionId: () => 'new-merge-task' }));
 const userData = path.resolve('fake-data');
 const createdAt = new Date(2026, 8, 20, 14, 7).getTime();
-const state: CindyMakeMergeState = {
+const state: AIbertMakeMergeState = {
   id: '12345678-1234-1234-1234-123456789abc',
   status: 'conflict',
   ref: 'main',
@@ -42,7 +42,7 @@ const state: CindyMakeMergeState = {
 };
 const row = {
   id: 'old-task',
-  source: 'cindy-make-merge',
+  source: 'aibert-make-merge',
   status: 'active',
   workingDir: mergeWorktree(userData, state.id),
   remoteHostId: null,
@@ -71,7 +71,7 @@ describe('dedicated upstream merge session', () => {
     );
     expect(h.insert).toHaveBeenCalledWith(
       expect.objectContaining({
-        source: 'cindy-make-merge',
+        source: 'aibert-make-merge',
         title: '09-20 14:07 Resolve Source Update Conflicts',
         createdAt,
         workingDir: normalizeWorkingDirForStorage(row.workingDir),
@@ -215,7 +215,7 @@ describe('dedicated upstream merge session', () => {
     expect(h.insert).toHaveBeenCalledWith(
       expect.objectContaining({
         workingDir: normalizeWorkingDirForStorage(row.workingDir),
-        source: 'cindy-make-merge',
+        source: 'aibert-make-merge',
       }),
     );
   });
@@ -252,7 +252,7 @@ describe('dedicated upstream merge session', () => {
         expect.any(String),
         expect.objectContaining({ id: row.id }),
         expect.any(Function),
-        `cindy-make-merge-first-${state.id}${nextStep === 0 ? '' : '-step-1'}`,
+        `aibert-make-merge-first-${state.id}${nextStep === 0 ? '' : '-step-1'}`,
       );
       h.reads.push([row], [{ id: 'persisted-step-message' }]);
       await ensureUpstreamMergeSession(userData, next, { agentKind: 'codex' }, vi.fn(), () => true);
@@ -274,7 +274,7 @@ describe('dedicated upstream merge session', () => {
   it('does not apply results from a deleted or repurposed task', async () => {
     for (const changed of [
       { ...row, status: 'deleted' },
-      { ...row, source: 'cindy-make' },
+      { ...row, source: 'aibert-make' },
       { ...row, workingDir: '/unrelated' },
     ]) {
       h.reads.push([changed]);

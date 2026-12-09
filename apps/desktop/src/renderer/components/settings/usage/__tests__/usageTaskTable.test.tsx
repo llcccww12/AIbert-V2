@@ -98,7 +98,7 @@ describe('buildUsageTaskRows', () => {
         ...task(deviceId, 'ordinary-' + index),
         source: deviceId === 'local' ? (index % 2 === 0 ? null : undefined) : 'desktop',
       }));
-      const hidden = ['cindy-make', 'cindy-make-merge'].map((source) => ({
+      const hidden = ['aibert-make', 'aibert-make-merge'].map((source) => ({
         ...task(deviceId, source),
         source,
       }));
@@ -146,7 +146,7 @@ describe('buildUsageTaskRows', () => {
     expect(input.tasks).toEqual(tasks);
   });
 
-  it.each(['desktop', 'plugin', 'cindy-make', 'cindy-make-merge'])(
+  it.each(['desktop', 'plugin', 'aibert-make', 'aibert-make-merge'])(
     'reconsiders retained peer tasks only after their source is confirmed as %s',
     (source) => {
       const peerTask = { ...task('laptop', 'retained'), source: null };

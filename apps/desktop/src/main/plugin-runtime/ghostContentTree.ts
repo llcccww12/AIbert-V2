@@ -360,7 +360,7 @@ export async function collectGhostContentFiles(
  */
 export function hashGhostContentBuffers(files: readonly { path: string; bytes: Buffer }[]): string {
   const hash = crypto.createHash('sha256');
-  hash.update('cindy-ghost-content-v2\0');
+  hash.update('aibert-ghost-content-v2\0');
   const sorted = [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   for (const file of sorted) {
     const pathBytes = Buffer.from(file.path, 'utf8');
@@ -381,7 +381,7 @@ export async function hashGhostContentFiles(
   const rootIdentity = collectedRootIdentity ?? (await captureGhostContentRootIdentity(rootDir));
   await assertGhostContentRootIdentity(rootDir, rootIdentity);
   const hash = crypto.createHash('sha256');
-  hash.update('cindy-ghost-content-v2\0');
+  hash.update('aibert-ghost-content-v2\0');
   for (const relativePath of files) {
     await assertGhostContentRootIdentity(rootDir, rootIdentity);
     const pathBytes = Buffer.from(relativePath, 'utf8');

@@ -906,7 +906,7 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
         callGhostTool: async () => ({
           ok: true,
           result: {
-            xdt_image_urls: ["cindy-media://blobs/abc.png"],
+            xdt_image_urls: ["aibert-media://blobs/abc.png"],
             note: "已上墙",
           },
         }),
@@ -914,7 +914,7 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
       { ghost_id: "art", tool: "gen_image", args: {} },
     );
     const payload = parsePayload(result);
-    expect(payload.xdt_image_urls).toEqual(["cindy-media://blobs/abc.png"]);
+    expect(payload.xdt_image_urls).toEqual(["aibert-media://blobs/abc.png"]);
     // 原始 result 原样保留(agent 仍能读到完整结构)。
     expect((payload.result as { note: string }).note).toBe("已上墙");
     // 带媒体的返回体随附防重复渲染提示(模型别用 markdown 再嵌一遍,会裂图)。
@@ -927,9 +927,9 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
         callGhostTool: async () => ({
           ok: true,
           result: { done: true },
-          producedMedia: ["cindy-media://blobs/abc.png"],
+          producedMedia: ["aibert-media://blobs/abc.png"],
           extra_notes: [
-            { url: "cindy-media://blobs/abc.png", description: "一张截图" },
+            { url: "aibert-media://blobs/abc.png", description: "一张截图" },
           ],
         }),
       }),
@@ -938,7 +938,7 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
     const payload = parsePayload(result);
     // 额外字段原样透传给模型。
     expect(payload.extra_notes).toEqual([
-      { url: "cindy-media://blobs/abc.png", description: "一张截图" },
+      { url: "aibert-media://blobs/abc.png", description: "一张截图" },
     ]);
     // 不被提升为图卡字段:渲染层只认 xdt_image_urls / xdt_video_urls 顶层,
     // 普通额外字段不是媒体卡,不会触发双份渲染。
@@ -952,7 +952,7 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
           callGhostTool: async () => ({
             ok: true,
             result: {
-              xdt_image_urls: ["cindy-media://blobs/abc.png"],
+              xdt_image_urls: ["aibert-media://blobs/abc.png"],
               xdt_images_in_card: true,
             },
           }),
@@ -968,7 +968,7 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
           callGhostTool: async () => ({
             ok: true,
             result: {
-              xdt_image_urls: ["cindy-media://blobs/abc.png"],
+              xdt_image_urls: ["aibert-media://blobs/abc.png"],
               xdt_images_in_card: "yes",
             },
           }),
@@ -986,13 +986,13 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
           callGhostTool: async () => ({
             ok: true,
             result: { note: "画完了但没声明字段" },
-            producedMedia: ["cindy-media://blobs/def.png"],
+            producedMedia: ["aibert-media://blobs/def.png"],
           }),
         }),
         { ghost_id: "art", tool: "gen_image", args: {} },
       ),
     );
-    expect(payload.xdt_media_produced).toEqual(["cindy-media://blobs/def.png"]);
+    expect(payload.xdt_media_produced).toEqual(["aibert-media://blobs/def.png"]);
     // producedMedia 是主机侧信道,不泄漏原始字段名给模型侧 payload
     expect(payload.producedMedia).toBeUndefined();
   });
@@ -1004,17 +1004,17 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
           callGhostTool: async () => ({
             ok: true,
             result: {
-              xdt_image_url: "cindy-media://blobs/def.png",
+              xdt_image_url: "aibert-media://blobs/def.png",
               xdt_media_inline: true,
             },
-            producedMedia: ["cindy-media://blobs/def.png"],
+            producedMedia: ["aibert-media://blobs/def.png"],
           }),
         }),
         { ghost_id: "xd-feishu", tool: "call_tool", args: {} },
       ),
     );
     // 账本注入照旧(IM/hook 出站靠它),但禁令换成内联指引。
-    expect(payload.xdt_media_produced).toEqual(["cindy-media://blobs/def.png"]);
+    expect(payload.xdt_media_produced).toEqual(["aibert-media://blobs/def.png"]);
     expect(String(payload.hint)).toContain("markdown");
     expect(String(payload.hint)).toContain("![](");
     expect(String(payload.hint)).not.toContain("不要在回复文本里用 markdown");
@@ -1038,10 +1038,10 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
           callGhostTool: async () => ({
             ok: true,
             result: {
-              xdt_image_urls: ["cindy-media://blobs/abc.png"],
+              xdt_image_urls: ["aibert-media://blobs/abc.png"],
               xdt_media_inline: true,
             },
-            producedMedia: ["cindy-media://blobs/abc.png"],
+            producedMedia: ["aibert-media://blobs/abc.png"],
           }),
         }),
         { ghost_id: "art", tool: "gen_image", args: {} },
@@ -1056,10 +1056,10 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
         fakeDeps({
           callGhostTool: async () => ({
             ok: true,
-            result: { xdt_image_urls: ["cindy-media://blobs/abc.png"] },
+            result: { xdt_image_urls: ["aibert-media://blobs/abc.png"] },
             producedMedia: [
-              "cindy-media://blobs/def.png",
-              "cindy-media://blobs/abc.png",
+              "aibert-media://blobs/def.png",
+              "aibert-media://blobs/abc.png",
             ],
           }),
         }),
@@ -1067,7 +1067,7 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
       ),
     );
     expect(payload.xdt_media_produced).toBeUndefined();
-    expect(payload.xdt_image_urls).toEqual(["cindy-media://blobs/abc.png"]);
+    expect(payload.xdt_image_urls).toEqual(["aibert-media://blobs/abc.png"]);
   });
 
   it("无媒体的返回体不附防重复渲染提示", async () => {
@@ -1107,8 +1107,8 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
             xdt_audio_tracks: [
               {
                 kind: "music",
-                xdt_audio_url: "cindy-media://blobs/a.mp3",
-                cover_url: "cindy-media://blobs/c.jpg",
+                xdt_audio_url: "aibert-media://blobs/a.mp3",
+                cover_url: "aibert-media://blobs/c.jpg",
                 title: "歌",
                 tags: "pop",
                 lyrics: "词",
@@ -1128,8 +1128,8 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
     expect(payload.xdt_audio_tracks).toEqual([
       {
         kind: "music",
-        xdt_audio_url: "cindy-media://blobs/a.mp3",
-        cover_url: "cindy-media://blobs/c.jpg",
+        xdt_audio_url: "aibert-media://blobs/a.mp3",
+        cover_url: "aibert-media://blobs/c.jpg",
         title: "歌",
         tags: "pop",
         lyrics: "词",
@@ -1149,7 +1149,7 @@ describe("aibert_ghosts · ghost_call(派活透传)", () => {
             ok: true,
             result: {
               xdt_audio_tracks: [
-                { kind: "music", xdt_audio_url: "cindy-media://blobs/a.mp3" },
+                { kind: "music", xdt_audio_url: "aibert-media://blobs/a.mp3" },
               ],
               xdt_audio_in_card: true,
             },
@@ -1248,7 +1248,7 @@ describe("cindy · media MCP 边界", () => {
     expect(callMedia).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ action: 'prepare', providerId: 'relay', modelId: 'video', capability: 'video.generate', sourceInvocationId: 'paid-source' }));
   });
   it("imports existing screenshots without requiring a model or plugin", async () => {
-    const callMedia = vi.fn(async () => ({ ok: true, xdt_image_urls: ['cindy-media://blobs/image.png'] }));
+    const callMedia = vi.fn(async () => ({ ok: true, xdt_image_urls: ['aibert-media://blobs/image.png'] }));
     const deps = fakeDeps({ callMedia });
     expect(parsePayload(await handleMedia(deps, { action: 'import_image' }))).toMatchObject({ errorCode: 'INVALID_INPUT' });
     expect(callMedia).not.toHaveBeenCalled();
@@ -1278,7 +1278,7 @@ describe("cindy · media MCP 边界", () => {
   });
 
   it.each(['png', 'mp4', 'webm'])("把受管 %s 地址交给 Host 按需解析本地路径", async (ext) => {
-    const url = `cindy-media://blobs/${"a".repeat(64)}.${ext}`;
+    const url = `aibert-media://blobs/${"a".repeat(64)}.${ext}`;
     const localPath = `/media/a.${ext}`;
     const callMedia = vi.fn(async () => ({ ok: true, local_path: localPath }));
     const result = await handleMedia(fakeDeps({ callMedia }), {
@@ -1684,7 +1684,7 @@ describe("aibert_ghosts · ghost_forge(锻造)", () => {
 
     await handleForgePack(deps, {
       dir: "/src/my-ghost",
-      icon_source: `cindy-media://blobs/${"a".repeat(64)}.png`,
+      icon_source: `aibert-media://blobs/${"a".repeat(64)}.png`,
     });
     await handleForgePack(deps, { dir: "/src/default" });
     await handleForgePack(deps, { dir: "/src/publish", intent: "publish" });
@@ -1692,7 +1692,7 @@ describe("aibert_ghosts · ghost_forge(锻造)", () => {
     expect(requests).toEqual([
       {
         dir: "/src/my-ghost",
-        iconSource: `cindy-media://blobs/${"a".repeat(64)}.png`,
+        iconSource: `aibert-media://blobs/${"a".repeat(64)}.png`,
       },
       { dir: "/src/default" },
       { dir: "/src/publish", intent: "publish" },
@@ -1718,7 +1718,7 @@ describe("aibert_ghosts · ghost_forge(锻造)", () => {
       }),
       {
         dir: "/src/my-ghost",
-        icon_source: `cindy-media://blobs/${"a".repeat(64)}.png`,
+        icon_source: `aibert-media://blobs/${"a".repeat(64)}.png`,
         target_instance_id: '_root__my-ghost',
       },
     );
@@ -1731,7 +1731,7 @@ describe("aibert_ghosts · ghost_forge(锻造)", () => {
     expect(requests).toEqual([
       {
         dir: "/src/my-ghost",
-        iconSource: `cindy-media://blobs/${"a".repeat(64)}.png`,
+        iconSource: `aibert-media://blobs/${"a".repeat(64)}.png`,
         targetInstanceId: '_root__my-ghost',
       },
     ]);
@@ -2084,7 +2084,7 @@ describe("cindy · 卡槽③(xdt_card_id 提升 + agentToolUseId 提取)", () =>
       callGhostTool: async () => ({
         ok: true,
         result: {
-          xdt_video_urls: ["cindy-media://blobs/a.mp4"],
+          xdt_video_urls: ["aibert-media://blobs/a.mp4"],
           xdt_anchor_card_id: "submit-call-1",
         },
       }),
@@ -2290,14 +2290,14 @@ describe('AIbert market MCP transport', () => {
 describe("portable legacy plugin media", () => {
   it("hoists singular image/video and audio arrays without claiming cards were delivered", async () => {
     const payload = parsePayload(await handleGhostCall(fakeDeps({ callGhostTool: async () => ({ ok: true, result: {
-      xdt_image_url: "cindy-media://blobs/a.png", xdt_video_url: "cindy-media://blobs/a.mp4", xdt_audio_urls: ["cindy-media://blobs/a.mp3"],
+      xdt_image_url: "aibert-media://blobs/a.png", xdt_video_url: "aibert-media://blobs/a.mp4", xdt_audio_urls: ["aibert-media://blobs/a.mp3"],
     } }) }), { ghost_id: "legacy", tool: "create" }));
-    expect(payload.xdt_image_url).toBe("cindy-media://blobs/a.png");
-    expect(payload.xdt_video_url).toBe("cindy-media://blobs/a.mp4");
-    expect(payload.xdt_audio_urls).toEqual(["cindy-media://blobs/a.mp3"]);
+    expect(payload.xdt_image_url).toBe("aibert-media://blobs/a.png");
+    expect(payload.xdt_video_url).toBe("aibert-media://blobs/a.mp4");
+    expect(payload.xdt_audio_urls).toEqual(["aibert-media://blobs/a.mp3"]);
   });
   it("does not claim delivered media for a card-only or ledger-only result", async () => {
-    for (const result of [{ ok: true as const, result: { xdt_card_id: "c" } }, { ok: true as const, result: {}, producedMedia: ["cindy-media://blobs/a.png"] }]) {
+    for (const result of [{ ok: true as const, result: { xdt_card_id: "c" } }, { ok: true as const, result: {}, producedMedia: ["aibert-media://blobs/a.png"] }]) {
       const payload = parsePayload(await handleGhostCall(fakeDeps({ callGhostTool: async () => result }), { ghost_id: "art", tool: "create" }));
       expect(payload.hint).not.toContain("已自动送达");
       expect(payload.hint).not.toContain("媒体已由聊天气泡自动渲染");

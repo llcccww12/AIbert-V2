@@ -19,12 +19,12 @@ import sliderCss from '@/components/ui/slider.css?inline';
  * - 画布:`<iframe sandbox="allow-same-origin" srcDoc>` 装主机净化后的静态
  *   HTML+CSS。**绝不带 allow-scripts**——即使 sanitizer 有漏,规范层面脚本
  *   也不执行(纵深第二道);srcdoc 脚手架头部再注 meta CSP 锁子资源
- *   (第三道:图片只放行 cindy-media:)。头部还注一段主机主题变量块
+ *   (第三道:图片只放行 aibert-media:)。头部还注一段主机主题变量块
  *   (`:root{--token:value}`,白名单同面板),意识用 var(--xxx) 即可跟主题、
  *   不用则不受影响;主题切换重建 srcDoc 原地重载。高度由供片声明(主机已
  *   clamp),换海报 = React 更新 srcDoc 原地替换,容器高度过渡缓动,不跳版。
  * - 点击桥:iframe 与宿主同源(allow-same-origin 的目的),onLoad 后进
- *   contentDocument 给 cindy-media 图片挂 click → 弹标准 ImageLightbox;
+ *   contentDocument 给 aibert-media 图片挂 click → 弹标准 ImageLightbox;
  *   data-ghost-action 元素挂 click → card-action 回传意识(交互卡 v2);
  *   data-ghost-prompt 类动作先弹宿主输入框收文字;data-ghost-link 元素挂
  *   click → 宿主确认框(真实域名 + 全串链接)→ openExternal(外链 v3)。
@@ -111,7 +111,7 @@ import {
 const CARD_MAX_WIDTH = 460;
 
 /* ── data-ghost-audio 卡内播放器(宿主托管插槽)──────────────────────────
- * 意识在卡里声明 <div data-ghost-audio="cindy-media://…">,宿主受信桥清空其
+ * 意识在卡里声明 <div data-ghost-audio="aibert-media://…">,宿主受信桥清空其
  * 子树、注入与基座 ChatAudioCard **同款**的播放器行(播放/暂停 + 进度 scrub +
  * 时间标签,同尺寸同 token);<audio> 实体活在宿主文档(卡内 CSP 不放行
  * media,也无需放行),经 registerMedia 全局互斥总线管理——与基座播放器
@@ -164,7 +164,7 @@ function buildCardSrcDoc(sanitizedHtml: string, themeVars: string): string {
   return [
     '<!doctype html><html><head>',
     '<meta charset="utf-8">',
-    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src cindy-media:; style-src \'unsafe-inline\'">',
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src aibert-media:; style-src \'unsafe-inline\'">',
     // 主题变量块放在基线 reset 之前:意识正文的净化后内联样式仍可覆盖,
     // var(--xxx) 供其按需取用;themeVars 为空(极端:store 未就绪)时不注空标签
     // ——正常路径下它恒含 color-scheme 声明,不会为空。
@@ -690,7 +690,7 @@ function GhostCardCanvas({
     }
     fillPrStatus(doc);
     fillGhostCardIcons(doc);
-    const imgs = doc.querySelectorAll<HTMLImageElement>('img[src^="cindy-media://"]');
+    const imgs = doc.querySelectorAll<HTMLImageElement>('img[src^="aibert-media://"]');
     imgs.forEach((img) => {
       if (!img.closest('[data-ghost-action], [data-ghost-link]')) {
         img.style.cursor = 'pointer';
@@ -754,8 +754,8 @@ function GhostCardCanvas({
     const presentAudioUrls = new Set<string>();
     audioSlots.forEach((slot) => {
       const url = slot.dataset.ghostAudio ?? '';
-      // sanitizer 已白名单校验;此处再验协议一次作纵深(桥只吃 cindy-media)。
-      if (!url.startsWith('cindy-media://')) return;
+      // sanitizer 已白名单校验;此处再验协议一次作纵深(桥只吃 aibert-media)。
+      if (!url.startsWith('aibert-media://')) return;
       presentAudioUrls.add(url);
       if (slot.dataset.xdtAudioBridged === '1') return;
       slot.dataset.xdtAudioBridged = '1';
@@ -1028,7 +1028,7 @@ function GhostCardCanvas({
     setModelAsk(null);
   }, [html]);
 
-  /** 图片右键菜单动作(与 ChatImageView 同一对 IPC;cindy-media 地址直用)。 */
+  /** 图片右键菜单动作(与 ChatImageView 同一对 IPC;aibert-media 地址直用)。 */
   const copyMenuImage = async (): Promise<void> => {
     const src = imgMenu?.src;
     setImgMenu(null);
@@ -1248,7 +1248,7 @@ function GhostCardCanvas({
         </DropdownMenu>
       ) : null}
 
-      {/* ── 卡内音频插槽右键菜单(打开音频所在目录;cindy-media 地址直用)── */}
+      {/* ── 卡内音频插槽右键菜单(打开音频所在目录;aibert-media 地址直用)── */}
       {audioMenu ? (
         <DropdownMenu open onOpenChange={(open) => { if (!open) setAudioMenu(null); }}>
           <DropdownMenuTrigger asChild>

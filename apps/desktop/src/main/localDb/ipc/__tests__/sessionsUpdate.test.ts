@@ -197,7 +197,7 @@ vi.mock('../../../maker-host/index.js', () => ({
   withRehydrateCloseSuppressed: h.withRehydrateCloseSuppressed,
 }));
 // delete 路径的 removeHookAttachmentDir 会真删 turn change-set;归档路径动态
-// import cindy-brain(重副作用模块)。两者都 mock 掉,本文件只断言广播行为。
+// import aibert-brain(重副作用模块)。两者都 mock 掉,本文件只断言广播行为。
 vi.mock('../../../turn-change-set/store.js', () => ({
   removeTurnChangeSetsForSession: vi.fn(async () => undefined),
 }));
@@ -2442,7 +2442,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('refuses to move a task whose working directory is a managed worktree', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(worktreeDir, 'cc-local');
 
     await expect(invokeUpdate('cc-local', { workingDir: '/new/dir' }))
@@ -2456,7 +2456,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('persists a project move without relocating a bound worktree or its transcript', async () => {
-    const worktree = path.join(h.userDataDir!, '.cindy-worktrees', 'task');
+    const worktree = path.join(h.userDataDir!, '.aibert-worktrees', 'task');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(worktree, 'cc-local');
     await invokeUpdate('cc-local', { workspaceKind: 'project', workingDir: '/new/project' });
     expect(h.sqlite!.prepare('SELECT working_dir, project_dir FROM sessions WHERE id = ?').get('cc-local'))
@@ -2466,7 +2466,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('still allows moving a worktree session back to a dialogue', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(worktreeDir, 'cc-local');
 
     // 「移到对话」的 patch 不带 workingDir:归属根本不参与判定,只改 workspaceKind,
@@ -2479,7 +2479,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('allows moving between subdirectories of the same managed worktree', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
     const from = path.join(worktreeDir, 'src');
     const to = path.join(worktreeDir, 'tests');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(from, 'cc-local');
@@ -2492,7 +2492,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('refuses clearing the working directory of a worktree session', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(worktreeDir, 'cc-local');
 
     // 显式清空同样是改归属:不能因为「不是字符串」就放过。
@@ -2510,7 +2510,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('refuses further moves for a session still bound to a worktree after an earlier half-move', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
     // 旧版允许过的半移动存量行:cwd 已经落在普通项目,worktree 绑定还在旧 worktree。
     // 只看 cwd 会漏掉这类行,归属必须问 worktreeStore(组合层注入)。
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ?, worktree_path = ? WHERE id = ?')
@@ -2529,7 +2529,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('allows moving a session whose worktree was already recycled', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'recycled-name');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'recycled-name');
     // 回收后 store 里没有绑定(注入查询返回 null),但 cwd 与快照仍留着历史 worktree 路径:
     // 归属以 store 为准,这类会话不能被永久拦死。
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ?, worktree_path = ? WHERE id = ?')
@@ -2543,7 +2543,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('does not treat a recycled worktree snapshot as a live binding', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'recycled-name');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'recycled-name');
     // 回收后 worktreeStore 删条目但保留 DB 快照(徽标以 store 为准):这类行不应被拦住。
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ?, worktree_path = ? WHERE id = ?')
       .run('/other/project', worktreeDir, 'cc-local');
@@ -2556,7 +2556,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('refuses the same move through the shared entry point used by the MCP tools', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(worktreeDir, 'codex-local');
 
     // MCP 的 move_sessions 等非 IPC 调用方直接走 updateSessionInDb:守卫必须同样生效,
@@ -2575,7 +2575,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('allows binding a task to the worktree created for it', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
 
     await invokeUpdate('cc-local', { workingDir: worktreeDir });
 
@@ -2584,7 +2584,7 @@ describe('local-db:sessions:update handler wiring', () => {
   });
 
   it('allows a no-op move that stays inside the same worktree root', async () => {
-    const worktreeDir = path.join(h.userDataDir!, '.cindy-worktrees', 'steady-goodall');
+    const worktreeDir = path.join(h.userDataDir!, '.aibert-worktrees', 'steady-goodall');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(worktreeDir, 'cc-local');
 
     await invokeUpdate('cc-local', { workingDir: worktreeDir.replace(/\\/g, '/') });
@@ -2644,7 +2644,7 @@ it('does not create a renderer task when common model admission fails', async ()
 // handler publishes a base-repo task without waiting for the worktree.
 it.each([true, false])('publishes a local ACP task only after successful checkout (%s)', async (ok) => {
   const baseRepo = path.join(h.userDataDir!, 'repo');
-  const managedPath = path.join(baseRepo, '.cindy-worktrees', 'fixture');
+  const managedPath = path.join(baseRepo, '.aibert-worktrees', 'fixture');
   await mkdir(baseRepo);
   const request = { sessionId: 'acp-create', baseRepo, name: 'fixture', sourceBranch: 'feature/marker' };
   const checkoutStarted = Promise.withResolvers<void>();
@@ -2689,7 +2689,7 @@ it.each([true, false])('publishes a local ACP task only after successful checkou
 // so the checkout happens here like any local task; the row keeps the engine's location.
 it('provisions the local worktree when the plugin engine runs on another computer', async () => {
   const baseRepo = path.join(h.userDataDir!, 'repo-remote-engine');
-  const managedPath = path.join(baseRepo, '.cindy-worktrees', 'fixture');
+  const managedPath = path.join(baseRepo, '.aibert-worktrees', 'fixture');
   await mkdir(baseRepo);
   const create = vi.fn(async (input: CreateWorktreeReq): Promise<CreateWorktreeResp> => ({
     ok: true, meta: { ...input, path: managedPath, branch: 'cindy/fixture', createdAt: '2026-01-01T00:00:00.000Z' },

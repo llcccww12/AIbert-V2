@@ -1,5 +1,5 @@
 // No network, Agent, tools or Node worker. All results are synthetic fixture data.
-cindy.onHostMessage(async (msg) => {
+aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'event') return;
   let result;
   if (msg.name === 'will-start-turn') {
@@ -14,5 +14,5 @@ cindy.onHostMessage(async (msg) => {
     result = { action: 'memories', entries: [{ id: 'memory', title: 'Example memory', type: 'reference',
       content: 'RUNTIME_EXAMPLE_MEMORY: synthetic memory returned inline.' }] };
   }
-  if (result) await cindy.send({ type: 'event-verdict', hookId: msg.hookId, ...result });
+  if (result) await aibert.send({ type: 'event-verdict', hookId: msg.hookId, ...result });
 });

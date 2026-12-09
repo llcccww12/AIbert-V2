@@ -1,7 +1,7 @@
 /**
  * /models: where a plugin publishes the models it adds to the model picker.
  *
- * Same shape as /kv: free of Electron, called from the cindy-ghost:// handler. Unchanged lists do not
+ * Same shape as /kv: free of Electron, called from the aibert-ghost:// handler. Unchanged lists do not
  * notify, so a plugin can safely publish every time it starts.
  */
 import { parseGhostPublishedModels, type GhostModelsNeeds } from '@aibert/plugin-protocol';

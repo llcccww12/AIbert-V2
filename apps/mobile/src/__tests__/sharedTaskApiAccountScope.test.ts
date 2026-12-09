@@ -138,7 +138,7 @@ describe('shared-task HTTP account fence', () => {
     await expect(auth.apiFetch('/api/device-link/devices', { baseUrl: 'https://relay.home.example' }))
       .rejects.toMatchObject({ code: 'RELAY_CREDENTIAL_INVALID', status: 401 });
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('CindyRelay relay-credential');
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('AIbertRelay relay-credential');
     expect(getAccessToken).not.toHaveBeenCalled();
     expect(refresh).not.toHaveBeenCalled();
     expect(terminateSession).not.toHaveBeenCalled();

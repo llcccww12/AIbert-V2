@@ -31,7 +31,7 @@ const { default: migration0071 } = (await import('../../../../drizzle/scripts/00
 
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 42]);
 const PNG_HASH = createHash('sha256').update(PNG_BYTES).digest('hex');
-const PNG_URL = `cindy-media://blobs/${PNG_HASH}.png`;
+const PNG_URL = `aibert-media://blobs/${PNG_HASH}.png`;
 
 function freshDb(): LedgerDb {
   const raw = new Database(':memory:');
@@ -148,7 +148,7 @@ describe('commitChatImageUrls(发送时挂引用)', () => {
 
   it('形状不合法的 URL 跳过不炸', async () => {
     const result = await chatAttachments.commitChatImageUrls(
-      { sessionId: 'sess-1', urls: ['cindy-media://blobs/not-a-hash.png', 'xdt-image://s/f.png'] },
+      { sessionId: 'sess-1', urls: ['aibert-media://blobs/not-a-hash.png', 'xdt-image://s/f.png'] },
       db,
     );
     expect(result).toEqual({ committed: 0, skipped: 2, failed: 0 });
@@ -213,7 +213,7 @@ describe('commitChatImageUrls(发送时挂引用)', () => {
   it('per-URL 故障隔离:本机无账的外来 blob 地址不连坐同消息真实附件(review P1)', async () => {
     await chatAttachments.ingestChatImageBuffer({ buffer: PNG_BYTES, mimeType: 'image/png' }, db);
     // 形状合法但本机无 blob 行的外来地址(FK 拒):排在真实附件前面
-    const foreignUrl = `cindy-media://blobs/${'f'.repeat(64)}.png`;
+    const foreignUrl = `aibert-media://blobs/${'f'.repeat(64)}.png`;
     const result = await chatAttachments.commitChatImageUrls(
       { sessionId: 'sess-1', urls: [foreignUrl, PNG_URL] },
       db,

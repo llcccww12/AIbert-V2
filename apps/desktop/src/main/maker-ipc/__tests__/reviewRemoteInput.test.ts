@@ -42,7 +42,7 @@ describe('remote Review attachment preparation', () => {
     expect(cleanupLocalMaterialization).not.toHaveBeenCalled();
   });
 
-  it.each(['/controller/notes.md', 'cindy-media://blobs/local.png', 'https://example.com/file'])('does not interpret controller input %s as a host file', async (url) => {
+  it.each(['/controller/notes.md', 'aibert-media://blobs/local.png', 'https://example.com/file'])('does not interpret controller input %s as a host file', async (url) => {
     const materialize = vi.fn();
     await expect(prepareRemoteReviewAttachments({ ...request, attachments: [{ name: 'notes.md', url }] }, 'reviewer', materialize)).rejects.toThrow('INVALID_PARAMS');
     expect(materialize).not.toHaveBeenCalled();

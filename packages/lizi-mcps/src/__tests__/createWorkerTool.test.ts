@@ -55,11 +55,11 @@ describe('create_worker tool', () => {
   it.each([{}, { source_branch: 'release' }])('passes new_worktree %j and returns the actual directory and owned checkout', async (request) => {
     const registry = new XdtHelperToolRegistry();
     const createWorker = vi.fn(async () => ({ ok: true as const, workerId: 'worker', workerSessionId: 'session',
-      workingDir: '/repo/.cindy-worktrees/new/apps/web', worktree: { path: '/repo/.cindy-worktrees/new', branch: 'cindy/new' } }));
+      workingDir: '/repo/.aibert-worktrees/new/apps/web', worktree: { path: '/repo/.aibert-worktrees/new', branch: 'cindy/new' } }));
     registerCreateWorkerTool(registry, { sessionId: 'lead', createWorker });
     const result = parse(await registry.call('create_worker', { role: 'developer', agent: 'codex', label: 'worker', new_worktree: request }));
     expect(createWorker).toHaveBeenCalledWith(expect.objectContaining({worktree: request.source_branch === undefined ? {} : { sourceBranch: request.source_branch }}));
-    expect(result).toMatchObject({working_dir: '/repo/.cindy-worktrees/new/apps/web', worktree: {path: '/repo/.cindy-worktrees/new', branch: 'cindy/new'}});
+    expect(result).toMatchObject({working_dir: '/repo/.aibert-worktrees/new/apps/web', worktree: {path: '/repo/.aibert-worktrees/new', branch: 'cindy/new'}});
   });
 
   it.each([null, true, {source_branch: ''}, {source_branch: '-unsafe'}, {source_branch: 'bad\nbranch'}, {unknown: true}])('rejects malformed new_worktree %j before host creation', async new_worktree => {
@@ -133,11 +133,11 @@ describe('create_worker tool', () => {
     const result = await registry.call('create_worker', {
       role: 'developer', agent: 'codex', label: 'worker',
       initial_task: 'review',
-      images: { item: ['cindy-media://blobs/a.png', 'cindy-media://blobs/b.png'] },
+      images: { item: ['aibert-media://blobs/a.png', 'aibert-media://blobs/b.png'] },
     });
     expect(result.isError).toBeFalsy();
     expect(createWorker).toHaveBeenCalledWith(expect.objectContaining({
-      initialTaskImages: ['cindy-media://blobs/a.png', 'cindy-media://blobs/b.png'],
+      initialTaskImages: ['aibert-media://blobs/a.png', 'aibert-media://blobs/b.png'],
     }));
   });
 
@@ -146,20 +146,20 @@ describe('create_worker tool', () => {
     const { registry, createWorker } = setup();
     const wrapped = await registry.call('create_worker', {
       role: 'developer', agent: 'codex', label: 'w1',
-      initial_task: 'review', images: { item: 'cindy-media://blobs/a.png' },
+      initial_task: 'review', images: { item: 'aibert-media://blobs/a.png' },
     });
     expect(wrapped.isError).toBeFalsy();
     expect(createWorker).toHaveBeenCalledWith(expect.objectContaining({
-      initialTaskImages: ['cindy-media://blobs/a.png'],
+      initialTaskImages: ['aibert-media://blobs/a.png'],
     }));
 
     const bare = await registry.call('create_worker', {
       role: 'developer', agent: 'codex', label: 'w2',
-      initial_task: 'review', images: 'cindy-media://blobs/a.png',
+      initial_task: 'review', images: 'aibert-media://blobs/a.png',
     });
     expect(bare.isError).toBeFalsy();
     expect(vi.mocked(createWorker).mock.calls[1]?.[0]).toMatchObject({
-      initialTaskImages: ['cindy-media://blobs/a.png'],
+      initialTaskImages: ['aibert-media://blobs/a.png'],
     });
   });
 

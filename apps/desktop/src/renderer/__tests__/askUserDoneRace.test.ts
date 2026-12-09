@@ -750,8 +750,8 @@ describe('ask_user 与 done 的时序', () => {
 
   it('releases protected draft image URLs when interaction_dismissed or session purge discards the draft', () => {
     const syncSpy = vi.mocked(setRemoteOptimisticAttachmentUrls);
-    const blobUrlA = `cindy-media://blobs/${'e'.repeat(64)}.png`;
-    const blobUrlB = `cindy-media://blobs/${'f'.repeat(64)}.png`;
+    const blobUrlA = `aibert-media://blobs/${'e'.repeat(64)}.png`;
+    const blobUrlB = `aibert-media://blobs/${'f'.repeat(64)}.png`;
 
     emitAskUserRequest('req-gc-dismiss', [{ question: 'Screenshot?' }]);
     makerChatStore.setAskUserDraft(SESSION_ID, {

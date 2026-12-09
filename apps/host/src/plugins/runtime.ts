@@ -456,7 +456,7 @@ export async function createHostPluginRuntime(options: PluginRuntimeOptions) {
       },
       ghostModelPickerProvider: null,
       ghostAgentModelsProvider: null, ghostModelPreferencesProvider: null, ghostMediaModelsProvider: null,
-      serveGhostMedia: (id, file, range) => files.read(id, `cindy-media://blobs/${file}`, new Request(origin, { headers: range ? { range } : {} })),
+      serveGhostMedia: (id, file, range) => files.read(id, `aibert-media://blobs/${file}`, new Request(origin, { headers: range ? { range } : {} })),
       serveGhostLibraryFile: (id, file, range) => files.read(id, `library:${file}`, new Request(origin, { headers: range ? { range } : {} })),
       serveGhostGallery: async id => {
         const items = await ledger.listGhostGallery(id); guard(id)();

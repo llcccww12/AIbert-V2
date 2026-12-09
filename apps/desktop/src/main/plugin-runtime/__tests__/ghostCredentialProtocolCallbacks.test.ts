@@ -96,7 +96,7 @@ function harness(route: Route, opts: { omitGuard?: boolean; githubProbe?: boolea
     broadcastGhostHostNotice: notice, broadcastGhostsChanged: broadcast,
     getAuthState: () => ({ user: null }),
     resolveConnectionAudienceForGhost: () => null, isConnectionSecretReady: () => false,
-    isCindyOfficialTrustInfo: () => true,
+    isAIbertOfficialTrustInfo: () => true,
     canUseGithubHostCredentials,
     canUseGitlabHostCredentials,
     getSharedGhCliTokenSource: () => ({ probeAvailability }),

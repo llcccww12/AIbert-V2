@@ -1007,7 +1007,7 @@ describe('wire payloads', () => {
     expect(legacy[MAIN_OWNED_SEND_CONTEXT]).toEqual({ origin: { kind: 'im', channel: 'telegram' }, rawChannelText: 'x' });
 
     // Local Host attachment file paths must never cross the remote wire in either direction.
-    const localBlob = '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/abcd1234.mp4';
+    const localBlob = '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/abcd1234.mp4';
     const encodedWithPath = await encodeSendOptions({
       [MAIN_OWNED_SEND_CONTEXT]: {
         origin: { kind: 'im', channel: 'telegram' },
@@ -1051,7 +1051,7 @@ describe('wire payloads', () => {
   // minimal object intents on encode and decode prove local paths and extra keys never cross the wire.
   it('strips readOnlyAttachmentPaths from AUTO_REVIEW_USER_INTENT on both encode and decode', async () => {
     const callbacks = { onTranscriptUserEntry: async () => {}, onInteractionStateChange: () => {}, writeAttachment: async () => '' };
-    const localBlob = '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/abcd1234.mp4';
+    const localBlob = '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/abcd1234.mp4';
 
     const encoded = await encodeSendOptions({
       [AUTO_REVIEW_USER_INTENT]: {

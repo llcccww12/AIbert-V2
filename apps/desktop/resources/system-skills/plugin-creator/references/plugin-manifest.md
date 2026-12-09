@@ -34,7 +34,7 @@
     "resources": [{ "uri": "ui://records/v1", "file": "ui/page.html" }],
     "tools": { "open_view": { "resourceUri": "ui://records/v1" } }
   } },
-  "cindy": { "image": ["generate", "edit"] },   // 直接声明能力及详单,见下
+  "aibert": { "image": ["generate", "edit"] },   // 直接声明能力及详单,见下
   // 类目按需申请:image / video 的动作是 "generate" | "edit";media 只有
   // "deposit"(把你手里的媒体字节寄存进总仓换指纹,见 §4.0.1);
   // text 只有 "oneshot";search 只有 "web"(AIbert 托管公网搜索)。每条都会
@@ -75,7 +75,7 @@ Desktop 信任来源已经完成的版本选择，不再按 `minHostVersion` 追
 
 `mcpApps.ui` 声明页面资源与工具可见性，完整写法见[§4.23](plugin-interactive-pages.md)。
 
-`agent.hostTools: string[]` 声明插件直接调用的宿主工具组：`history`、`control`、`handoff`、`settings`、`scheduler`、`terminal`、`files`、`storage`、`browser`、`computer`、`ssh`、`docs`、`discovery`、`usage`（只读本机订阅配额，以及本机/同账号已授权电脑的已记录用量、供应商组状态和可见成员信息）。安装/更新确认整体授予该版本的全部已知声明能力，不另存分项批准；未知组保留但当前宿主不支持。UI 与 Node 均使用 `cindy.host.call`，详见[宿主工具调用](plugin-host-tools.md)。
+`agent.hostTools: string[]` 声明插件直接调用的宿主工具组：`history`、`control`、`handoff`、`settings`、`scheduler`、`terminal`、`files`、`storage`、`browser`、`computer`、`ssh`、`docs`、`discovery`、`usage`（只读本机订阅配额，以及本机/同账号已授权电脑的已记录用量、供应商组状态和可见成员信息）。安装/更新确认整体授予该版本的全部已知声明能力，不另存分项批准；未知组保留但当前宿主不支持。UI 与 Node 均使用 `aibert.host.call`，详见[宿主工具调用](plugin-host-tools.md)。
 
 可选 `mcpApps.host` 声明具名视图、原生位置、命令、补全与附件处理提供者、普通设置字段和宿主能力，见[插件界面扩展](plugin-host-ui.md)。
 已安装版本批准有效且插件已启用时，宿主支持的声明直接生效；未知扩展保留为数据，不另存 Host UI 分项批准。
@@ -330,7 +330,7 @@ node 详单**不接受** `command` / `args` / `shell` / `env` 或其它自造字
 自己的设置页或面板读取对应类型的模型目录；生成请求仍由当前 Agent 发起。
 类目与动作:`image`(`generate`=出图 / `edit`=改图)、`video`(`generate`=
 文生视频 / `edit`=图生视频,参考图怎么用由 `refMode` 决定:首尾帧 1–2 张,
-或多张参考图,详见 §4 的 cindy-request 视频段)、`media`(`deposit`=把手里的
+或多张参考图,详见 §4 的 aibert-request 视频段)、`media`(`deposit`=把手里的
 媒体字节存进媒体库,§4.0.1)、`text`(`oneshot`=快问快答,§4.0.2)、
 `embed`(`text`=文本转向量,§4.0.3)、`search`(`web`=AIbert 托管
 公网搜索,见 §4 的 `search_web` 段)。
@@ -428,10 +428,10 @@ UI 保留。检查、字段绑定、保存状态和恢复都在主机
 
 ### 决策与重排声明
 
-`cindy.models` 是可选的模型能力类目，支持 `decisions`、`rerank` 和 `media_request`：
+`aibert.models` 是可选的模型能力类目，支持 `decisions`、`rerank` 和 `media_request`：
 
 ```json
-{ "cindy": { "models": ["media_request"] } }
+{ "aibert": { "models": ["media_request"] } }
 ```
 
 只声明实际需要的动作。主机会展示模型额度使用说明，未声明的调用和模型查询会被拒绝。

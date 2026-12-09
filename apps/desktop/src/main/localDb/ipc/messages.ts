@@ -974,7 +974,7 @@ export async function getMessageDeletionTarget(
  * 原子清除一次删除动作覆盖的全部正文/元数据，并让 session 不再 resume 旧原生 transcript。最小
  * tombstone 只保留身份与排序字段，防外部历史重新导入；context_rebuild 行
  * 固定带 rewind_at，普通列表/搜索/导出不可见，只承担重启后的 pending handoff
- * 恢复。媒体引用只通过 cindy-media ledger 释放，不直接碰字节文件。
+ * 恢复。媒体引用只通过 aibert-media ledger 释放，不直接碰字节文件。
  */
 export async function commitMessageDeletion(
   sessionId: string,

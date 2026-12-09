@@ -213,7 +213,7 @@ describe('MCP App message input and dispatch', () => {
 // both send paths, without turning the external app into owner-authored input. Tier: unit.
 it.each([false, true])('sends an authorized image as an attachment (queued=%s)', async queue => {
   const f = fixture(queue);
-  const files = [{ id: 'picked', name: 'image.png', path: 'cindy-media://blobs/picked.png', url: 'cindy-media://blobs/picked.png', ext: '.png', size: 8, category: 'image' as const, mimeType: 'image/png' }];
+  const files = [{ id: 'picked', name: 'image.png', path: 'aibert-media://blobs/picked.png', url: 'aibert-media://blobs/picked.png', ext: '.png', size: 8, category: 'image' as const, mimeType: 'image/png' }];
   f.deps.buildQueueItem.mockImplementation(async raw => {
     const params = raw as { message: string; persistedContent: string; files: typeof files };
     return { ...params, clientId: 'image-input', model: '', effort: '', permissionMode: 'ask', workingDir: '', createOpts: { agentKind: 'pi', workingDir: '', model: '' },

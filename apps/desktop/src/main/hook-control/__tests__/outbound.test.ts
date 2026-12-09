@@ -119,7 +119,7 @@ function deps(
 ) {
   return {
     resolveImageUrl: (url: string) => ({
-      absPath: url.replace('xdt-image://', '/cache/').replace('cindy-media://', '/blobs/'),
+      absPath: url.replace('xdt-image://', '/cache/').replace('aibert-media://', '/blobs/'),
     }),
     allowedFileRoots: opts.allowedFileRoots,
     realpath: vi.fn(
@@ -215,9 +215,9 @@ describe('collectOutboundAttachments', () => {
     expect(r.skipped).toBe(0);
   });
 
-  it('cindy-media 图片引用同样收集(媒体总仓双协议;只认 xdt-image 会让 hook Slack 拿不到生成图)', async () => {
+  it('aibert-media 图片引用同样收集(媒体总仓双协议;只认 xdt-image 会让 hook Slack 拿不到生成图)', async () => {
     const hash = 'b'.repeat(64);
-    const text = `画好了 ![猫](cindy-media://blobs/${hash}.png)`;
+    const text = `画好了 ![猫](aibert-media://blobs/${hash}.png)`;
     const r = await collectOutboundAttachments(
       text,
       [],
@@ -227,7 +227,7 @@ describe('collectOutboundAttachments', () => {
     );
     expect(r.attachments.map((a) => a.name)).toEqual([`${hash}.png`]);
     expect(r.attachments[0].mimeType).toBe('image/png');
-    expect(r.text).not.toContain('cindy-media://');
+    expect(r.text).not.toContain('aibert-media://');
     expect(r.skipped).toBe(0);
   });
 
@@ -561,7 +561,7 @@ describe('X managed video delivery', () => {
     ['![封面](https://example.com/cover.png)', '封面'],
   ])('preserves the visible caption in %s', async (label, expected) => {
     const result = await collectOutboundAttachments(
-      `[${label}](cindy-media://blobs/clip.mp4)`, [],
+      `[${label}](aibert-media://blobs/clip.mp4)`, [],
       { ...deps({ '/blobs/blobs/clip.mp4': Buffer.from('video') }), provider: 'x' },
     );
     expect(result.text.trim()).toBe(expected);
@@ -572,7 +572,7 @@ describe('X managed video delivery', () => {
     const bytes = Buffer.alloc(6 * 1024 * 1024, 1);
     const io = deps({ '/blobs/blobs/clip.mp4': bytes });
     const result = await collectOutboundAttachments(
-      '完成 [视频][clip]\n\n[clip]: cindy-media://blobs/clip.mp4', ['/blobs/blobs/clip.mp4'], { ...io, provider: 'x' },
+      '完成 [视频][clip]\n\n[clip]: aibert-media://blobs/clip.mp4', ['/blobs/blobs/clip.mp4'], { ...io, provider: 'x' },
     );
     expect(result.attachments).toHaveLength(1);
     expect(result.attachments[0]?.mimeType).toBe('video/mp4');
@@ -585,15 +585,15 @@ describe('X managed video delivery', () => {
   // 整条回帖连正文都没发出。相邻用例只测单个附件，未覆盖组合规则。unit，入口是出站收集器；
   // 最小失败输入：一个正文视频 + 一张旁路图。
   it.each([
-    ['旁路预览图让位给正文视频', '[视频](cindy-media://blobs/clip.mp4)', ['/blobs/preview.jpg'], ['clip.mp4'], []],
-    ['旁路视频不抢正文视频', '[视频](cindy-media://blobs/clip.mp4)', ['/blobs/other.mp4'], ['clip.mp4'], []],
-    ['旁路 GIF 不抢正文图片', '![封面](cindy-media://blobs/cover.jpg)', ['/blobs/a.gif'], ['cover.jpg'], []],
-    ['旁路视频不抢正文图片', '![封面](cindy-media://blobs/cover.jpg)', ['/blobs/other.mp4'], ['cover.jpg'], []],
-    ['正文图片与视频并存时点名没发出的图片', '![封面](cindy-media://blobs/cover.jpg)\n[视频](cindy-media://blobs/clip.mp4)', [], ['clip.mp4'], ['封面']],
-    ['GIF 不与图片混发', '![动图](cindy-media://blobs/a.gif)', ['/blobs/preview.jpg'], ['a.gif'], []],
+    ['旁路预览图让位给正文视频', '[视频](aibert-media://blobs/clip.mp4)', ['/blobs/preview.jpg'], ['clip.mp4'], []],
+    ['旁路视频不抢正文视频', '[视频](aibert-media://blobs/clip.mp4)', ['/blobs/other.mp4'], ['clip.mp4'], []],
+    ['旁路 GIF 不抢正文图片', '![封面](aibert-media://blobs/cover.jpg)', ['/blobs/a.gif'], ['cover.jpg'], []],
+    ['旁路视频不抢正文图片', '![封面](aibert-media://blobs/cover.jpg)', ['/blobs/other.mp4'], ['cover.jpg'], []],
+    ['正文图片与视频并存时点名没发出的图片', '![封面](aibert-media://blobs/cover.jpg)\n[视频](aibert-media://blobs/clip.mp4)', [], ['clip.mp4'], ['封面']],
+    ['GIF 不与图片混发', '![动图](aibert-media://blobs/a.gif)', ['/blobs/preview.jpg'], ['a.gif'], []],
     ['第二个视频保留说明并点名', '[甲](xdt-file:///w/a.mp4) [乙](xdt-file:///w/b.mp4)', [], ['a.mp4'], ['乙']],
-    ['图片最多四张，旁路图先让位', '![1](cindy-media://blobs/1.png)![2](cindy-media://blobs/2.png)![3](cindy-media://blobs/3.png)![4](cindy-media://blobs/4.png)', ['/blobs/preview.jpg'], ['1.png', '2.png', '3.png', '4.png'], []],
-    ['第五张正文图片被点名', '![1](cindy-media://blobs/1.png)![2](cindy-media://blobs/2.png)![3](cindy-media://blobs/3.png)![4](cindy-media://blobs/4.png)![5](cindy-media://blobs/5.png)', [], ['1.png', '2.png', '3.png', '4.png'], ['5']],
+    ['图片最多四张，旁路图先让位', '![1](aibert-media://blobs/1.png)![2](aibert-media://blobs/2.png)![3](aibert-media://blobs/3.png)![4](aibert-media://blobs/4.png)', ['/blobs/preview.jpg'], ['1.png', '2.png', '3.png', '4.png'], []],
+    ['第五张正文图片被点名', '![1](aibert-media://blobs/1.png)![2](aibert-media://blobs/2.png)![3](aibert-media://blobs/3.png)![4](aibert-media://blobs/4.png)![5](aibert-media://blobs/5.png)', [], ['1.png', '2.png', '3.png', '4.png'], ['5']],
   ])('keeps a reply within X media combinations: %s', async (_name, reply, tools, sent, omitted) => {
     const bytes = Buffer.from('media');
     const files = Object.fromEntries(['clip.mp4', 'cover.jpg', 'a.gif', '1.png', '2.png', '3.png', '4.png', '5.png']
@@ -612,7 +612,7 @@ describe('X managed video delivery', () => {
   it('relays a video of any size without reading it', async () => {
     const io = deps({ '/blobs/preview.jpg': Buffer.from('preview') });
     const relayVideo = vi.fn(async () => '700');
-    const result = await collectOutboundAttachments('做好了\n\n[成片](cindy-media://blobs/clip.mp4)', ['/blobs/preview.jpg'], {
+    const result = await collectOutboundAttachments('做好了\n\n[成片](aibert-media://blobs/clip.mp4)', ['/blobs/preview.jpg'], {
       ...io, provider: 'x', relayVideo,
     });
     expect(relayVideo).toHaveBeenCalledExactlyOnceWith('/blobs/blobs/clip.mp4', 'video/mp4');
@@ -633,25 +633,25 @@ describe('X managed video delivery', () => {
 
   it('still rejects a video over the inline limit on a server without relay', async () => {
     const io = deps({ '/blobs/blobs/clip.mp4': Buffer.alloc(10 * 1024 * 1024 + 1, 1) });
-    const result = await collectOutboundAttachments('[成片](cindy-media://blobs/clip.mp4)', [], { ...io, provider: 'x' });
+    const result = await collectOutboundAttachments('[成片](aibert-media://blobs/clip.mp4)', [], { ...io, provider: 'x' });
     expect(result).toMatchObject({ attachments: [], xMediaIds: [], skipped: 1 });
   });
 
   it('does not upload code examples and reports an unreadable managed video', async () => {
     const io = deps({});
     const result = await collectOutboundAttachments(
-      '`[demo](cindy-media://blobs/example.mp4)`\n[视频](cindy-media://blobs/missing.mp4)', [], { ...io, provider: 'x' },
+      '`[demo](aibert-media://blobs/example.mp4)`\n[视频](aibert-media://blobs/missing.mp4)', [], { ...io, provider: 'x' },
     );
     expect(result.attachments).toEqual([]);
     expect(io.readFile).toHaveBeenCalledTimes(1);
     expect(result.skipped).toBe(1);
-    expect(result.text).not.toContain('cindy-media://blobs/missing.mp4');
+    expect(result.text).not.toContain('aibert-media://blobs/missing.mp4');
     expect(result.text).toContain('Attachment delivery incomplete');
   });
 
   it('keeps other channel collection unchanged', async () => {
     const io = deps({ '/blobs/blobs/clip.mp4': Buffer.from('clip') });
-    const text = '[视频](cindy-media://blobs/clip.mp4)';
+    const text = '[视频](aibert-media://blobs/clip.mp4)';
     const result = await collectOutboundAttachments(text, [], { ...io, provider: 'telegram' });
     expect(result.attachments).toEqual([]);
     expect(io.readFile).not.toHaveBeenCalled();
@@ -662,7 +662,7 @@ describe('X managed video delivery', () => {
 // #6447: declared tool media and Markdown share the production collector.
 // Unit: a managed WebM must never reach the X transport (no transcoding contract).
 it.each(['markdown', 'tool'] as const)('X rejects unsupported WebM from %s with an explicit warning', async (source) => {
-  const url = `cindy-media://blobs/${'a'.repeat(64)}.webm`;
+  const url = `aibert-media://blobs/${'a'.repeat(64)}.webm`;
   const readFile = vi.fn(async () => Buffer.from('webm'));
   const result = await collectOutboundAttachments(source === 'markdown' ? `[clip](${url})` : 'clip',
     source === 'tool' ? ['/blobs/clip.webm'] : [], {

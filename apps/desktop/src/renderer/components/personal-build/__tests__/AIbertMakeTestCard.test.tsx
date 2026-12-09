@@ -3,14 +3,14 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AIbertMakeTestCard } from '../AIbertMakeTestCard';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
-import type { CindyMakeCompletionMeta } from '../../../../shared/aibertMakeSession';
-import type { CindyMakeMergeState } from '../../../../shared/aibertMakeMerge';
+import type { AIbertMakeCompletionMeta } from '../../../../shared/aibertMakeSession';
+import type { AIbertMakeMergeState } from '../../../../shared/aibertMakeMerge';
 const h = vi.hoisted(() => ({
   api: vi.fn(),
   patch: vi.fn(),
   navigate: vi.fn(),
   confirm: vi.fn(async () => true),
-  merge: undefined as CindyMakeMergeState | undefined,
+  merge: undefined as AIbertMakeMergeState | undefined,
 }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => h.navigate }));
 vi.mock('@/components/ui/confirm-dialog-provider', () => ({
@@ -28,7 +28,7 @@ vi.mock('@/lib/makerChatStore', () => ({ makerChatStore: { updateSystemCardData:
 vi.mock('@/features/device-link/stickySessionOrigin', () => ({
   getStickySessionDeviceId: () => undefined,
 }));
-const meta: CindyMakeCompletionMeta = { reportedAt: 123, commit: 'a'.repeat(40), changedFiles: 2 };
+const meta: AIbertMakeCompletionMeta = { reportedAt: 123, commit: 'a'.repeat(40), changedFiles: 2 };
 const view = () =>
   render(<AIbertMakeTestCard sessionId="session" completionId="completion" meta={meta} />);
 beforeEach(() => {
@@ -400,7 +400,7 @@ describe('completion card in the input area', () => {
     await waitFor(() => expect(h.api).toHaveBeenCalledWith('session', 'completion', 'start'));
   });
   it('does not let a delayed status read undo the acknowledged launch', async () => {
-    let status!: (value: CindyMakeCompletionMeta) => void;
+    let status!: (value: AIbertMakeCompletionMeta) => void;
     h.api.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
@@ -431,7 +431,7 @@ describe('completion card in the input area', () => {
   it('prevents duplicate launches while the first request is pending', async () => {
     view();
     await waitFor(() => expect(h.api).toHaveBeenCalledOnce());
-    let resolve!: (value: CindyMakeCompletionMeta) => void;
+    let resolve!: (value: AIbertMakeCompletionMeta) => void;
     h.api.mockImplementationOnce(
       () =>
         new Promise((done) => {

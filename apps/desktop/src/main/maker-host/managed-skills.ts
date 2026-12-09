@@ -8,7 +8,7 @@ import { createManagedSkills, type ManagedSkill } from './managedSkillsCore.js';
 
 // The listing lives in managedSkillsCore.ts (shared with the Node Host); this
 // module binds the desktop plugin registry and keeps the Codex projection.
-// Ports resolve the cindy-brain functions when called, not when this module
+// Ports resolve the aibert-brain functions when called, not when this module
 // loads: the two modules import each other and this one is evaluated first.
 const managedSkills = createManagedSkills({
   listAvailableGhosts: () => listAvailableGhostsAsync(),

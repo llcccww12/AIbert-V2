@@ -48,10 +48,10 @@ describe('CINDY · D2-6 hljs 兜底(代码块对比度落档)', () => {
     }
   });
   it('D 裁决:CINDY dark 三项(punctuation/tag/section)×背景 ≥3:1', () => {
-    // -punctuation/-tag:github-dark "purposely ignored" 无显式色,继承 text #c9d1d9(8.62≥3);[data-theme=cindy-dark] 显式覆盖防御性
+    // -punctuation/-tag:github-dark "purposely ignored" 无显式色,继承 text #c9d1d9(8.62≥3);[data-theme=aibert-dark] 显式覆盖防御性
     expect(contrast('#c9d1d9', DARK_BG), 'dark -punctuation').toBeGreaterThanOrEqual(3);
     expect(contrast('#c9d1d9', DARK_BG), 'dark -tag').toBeGreaterThanOrEqual(3);
-    // -section:default #1f6feb=2.87<3,[data-theme=cindy-dark] 提亮 #2573ec=3.00≥3
+    // -section:default #1f6feb=2.87<3,[data-theme=aibert-dark] 提亮 #2573ec=3.00≥3
     expect(contrast('#2573ec', DARK_BG), 'dark -section 提亮后').toBeGreaterThanOrEqual(3);
   });
   it('D 裁决:light 语法色 ≥3:1 门槛通过(default 同源折损,<4.5 但 ≥3 不整改,落豁免档)', () => {

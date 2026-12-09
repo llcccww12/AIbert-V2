@@ -479,7 +479,7 @@ describe('plugin target queries and delivery', () => {
   it('rejects a forged media URL before creating or sending a target task', async () => {
     const f = fixture();
     await expect(f.call({ ...f.request, target: { kind: 'project', id: 'chosen' },
-      attachments: [{ url: 'cindy-media://blobs/foreign.png' }] }))
+      attachments: [{ url: 'aibert-media://blobs/foreign.png' }] }))
       .rejects.toMatchObject({ code: 'INVALID_ATTACHMENTS' });
     expect(f.create).not.toHaveBeenCalled();
     expect(f.send).not.toHaveBeenCalled();

@@ -13,7 +13,7 @@ import {
 import { hostRuntimeLayout } from '../runtime-layout.mjs';
 
 /**
- * Launch a durable PI Subagent runner from the Host, as the desktop does (cindy-brain/
+ * Launch a durable PI Subagent runner from the Host, as the desktop does (aibert-brain/
  * piSubagentRunnerHost.ts) with one difference: the Host has no Electron, so it forks a Node child
  * process instead of a utilityProcess. The same path checks and pid-based stop come from the shared
  * core; the entry (pi-subagent-runner-process.cts) sends the same ready frame and then closes the

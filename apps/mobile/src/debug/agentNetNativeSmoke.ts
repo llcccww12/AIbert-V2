@@ -154,8 +154,8 @@ export async function runAgentNetNativeSmoke(): Promise<void> {
           // Native replay history intentionally survives process restarts.
           text: notificationPayload('private:unit', ia.deviceId, ib.deviceId, 'unit-notification-' + now, now, notice) });
         const bad = decode(envelope); bad[bad.length - 1] ^= 1;
-        if (native.openNotification('cindy://agent-net-notification?envelope=' + encodeBase64Url(bad)) !== null) throw new Error('NATIVE_NOTIFICATION_TAMPER');
-        const uri = 'cindy://agent-net-notification?envelope=' + envelope;
+        if (native.openNotification('aibert://agent-net-notification?envelope=' + encodeBase64Url(bad)) !== null) throw new Error('NATIVE_NOTIFICATION_TAMPER');
+        const uri = 'aibert://agent-net-notification?envelope=' + envelope;
         const result = native.openNotification(uri);
         notificationVerified = !!result && JSON.parse(result).body === notice.body && native.openNotification(uri) === null;
         if (!notificationVerified) throw new Error('NATIVE_NOTIFICATION_MISMATCH');

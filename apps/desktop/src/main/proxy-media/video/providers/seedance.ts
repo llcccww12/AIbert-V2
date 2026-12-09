@@ -12,7 +12,7 @@
  *       'bytedance/seedance-2.5' → bytedance/seedance-2.5  (需显式点名)
  *
  * **为什么两代不能共用一个 provider**:`VideoProviderCapabilities` 挂在 provider
- * 上,执行器(run.ts)与主机侧的按型号校验(cindy-brain 的
+ * 上,执行器(run.ts)与主机侧的按型号校验(aibert-brain 的
  * getGhostVideoCapabilities)取的都是 `provider.capabilities` —— 是 per-provider
  * 而不是 per-alias。所以把 2.5 挂成 2.0 的第三个 alias 时,它会**整份继承 2.0 的
  * 值域**,而两代的值域差得很远,三个后果都是真的:
@@ -148,7 +148,7 @@ const CAPABILITIES_25: VideoProviderCapabilities = {
   modelAliases: [
     {
       // alias 与 catalog id 同串,且与 Art 插件 mapVideoModel 的输出逐字一致
-      // (cindy-official-plugins#82 已上线):插件把用户说的 2.5 翻成这个串发来,
+      // (aibert-official-plugins#82 已上线):插件把用户说的 2.5 翻成这个串发来,
       // 主机白名单(aibertSlot 的 whitelist.has)按它命中。改名就是断插件。
       alias: 'bytedance/seedance-2.5',
       summary: '2.5(有声,最长 30s) - 用户显式点名再选',

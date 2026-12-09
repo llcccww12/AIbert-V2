@@ -203,7 +203,7 @@ export type AIbertGhostCallResult =
       /** ready 语义不变；只在有非阻塞重连建议时由 Host 附加。 */
       setup?: AIbertGhostSetupAssessment;
       /**
-       * 本次调用期间由主机实际入库(cindy-media)的媒体地址账本(可选,
+       * 本次调用期间由主机实际入库(aibert-media)的媒体地址账本(可选,
        * host 按 ghostId+callId 记账后随结果带回)。这是**主机侧事实**,
        * 意识代码删不掉——ghost_call 层在意识自己没声明任何媒体字段时,
        * 以 `xdt_media_produced` 注入返回体,兜底保证 IM/hook 出站至少
@@ -422,7 +422,7 @@ export interface AIbertGhostsMcpDeps {
     signal?: AbortSignal;
     /**
      * 媒体过户(可选):会话里用户媒体或当前 Agent / Core 工具生成结果的
-     * 地址(xdt-image:// / cindy-media://blobs/ / 本机绝对路径,主机归一化并验归属)。
+     * 地址(xdt-image:// / aibert-media://blobs/ / 本机绝对路径,主机归一化并验归属)。
      * host 把每张图落媒体总仓、给目标意识记可读引用(人工确认的引渡才形成
      * 按张永久授权；工作目录/Full Access 等 Host 代办交接不冒充用户授权),
      * 再以指纹数组注入 args.attachments 交给意识。工具生成结果也必须由
@@ -521,7 +521,7 @@ export interface AIbertGhostsMcpDeps {
     dir: string;
     intent?: 'publish';
     /**
-     * 用户明确选择 AI 图标后，由图片工具返回的 cindy-media 地址。Host
+     * 用户明确选择 AI 图标后，由图片工具返回的 aibert-media 地址。Host
      * best-effort 把它嵌入包内；失败保留源码里的默认图标，不阻塞打包。
      */
     iconSource?: string;

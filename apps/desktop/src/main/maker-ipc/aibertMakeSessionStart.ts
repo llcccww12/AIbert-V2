@@ -1,11 +1,11 @@
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
 import {
-  CINDY_MAKE_SESSION_SOURCE,
-  CINDY_MAKE_VENDOR_OPTION_KEY,
+  AIBERT_MAKE_SESSION_SOURCE,
+  AIBERT_MAKE_VENDOR_OPTION_KEY,
 } from '../../shared/aibertMakeSession.js';
 
-export interface CindyMakeStartOptions {
+export interface AIbertMakeStartOptions {
   id?: string;
   remoteHostId?: string | null;
   vendorOptions?: Record<string, unknown>;
@@ -19,16 +19,16 @@ export interface CindyMakeStartOptions {
  * the tool's own call-time check all read the same fact.
  */
 export async function applyPersistedCindyMakeMarker(
-  o: CindyMakeStartOptions,
+  o: AIbertMakeStartOptions,
   readSource: (sessionId: string) => Promise<string | null>,
 ): Promise<boolean> {
   if (typeof o.id !== 'string' || !o.id) return false;
   const source = await readSource(o.id);
   assertCindyMakeSessionAvailable(source);
-  if (source !== CINDY_MAKE_SESSION_SOURCE) return false;
+  if (source !== AIBERT_MAKE_SESSION_SOURCE) return false;
   if (o.remoteHostId) {
     throwIpcError('UNSUPPORTED_CAPABILITY', 'AIbert Make tasks are local-only');
   }
-  o.vendorOptions = { ...(o.vendorOptions ?? {}), [CINDY_MAKE_VENDOR_OPTION_KEY]: true };
+  o.vendorOptions = { ...(o.vendorOptions ?? {}), [AIBERT_MAKE_VENDOR_OPTION_KEY]: true };
   return true;
 }

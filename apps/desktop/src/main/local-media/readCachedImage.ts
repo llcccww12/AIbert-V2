@@ -15,7 +15,7 @@ export async function readCachedImage(
 ): Promise<CachedImage> {
   const url = requireString(params?.url, 'url');
   try {
-    if (url.startsWith('cindy-media://')) {
+    if (url.startsWith('aibert-media://')) {
       const { buffer, mimeType } = await deps.readBlob(url);
       return { base64: buffer.toString('base64'), mimeType };
     }

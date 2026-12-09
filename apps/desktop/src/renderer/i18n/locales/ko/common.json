@@ -22456,7 +22456,7 @@
     "advancedSettings": "고급 설정"
   },
   "aibertMakeDoctor": {
-    "description": "AIbert 빌드에 필요한 로컬 환경을 확인합니다. 사용법: /cindy-make-doctor",
+    "description": "AIbert 빌드에 필요한 로컬 환경을 확인합니다. 사용법: /aibert-make-doctor",
     "title": "AIbert Make · 환경 검사",
     "scope": "이 컴퓨터의 도구 확인",
     "limits": "검사만 수행하며 설치하거나 소스를 가져오지 않습니다. 빌드할 때 소스와 프로젝트 의존성을 별도로 확인해야 합니다.",
@@ -22471,8 +22471,8 @@
     "recheck": "다시 검사",
     "timeout": "검사 시간이 초과되었습니다. 도구가 실행되는지 확인한 뒤 다시 시도하세요.",
     "commandUnavailable": "명령 목록이 준비되지 않았거나 실행 중인 버전이 이 명령을 지원하지 않습니다. 나중에 다시 시도하거나 AIbert를 업데이트하세요.",
-    "usage": "환경 검사에는 인수나 첨부 파일이 필요하지 않습니다. /cindy-make-doctor만 보내세요.",
-    "localOnly": "현재는 로컬 Desktop에서 /cindy-make-doctor를 사용하세요. SSH 및 기기 연결은 아직 지원하지 않습니다.",
+    "usage": "환경 검사에는 인수나 첨부 파일이 필요하지 않습니다. /aibert-make-doctor만 보내세요.",
+    "localOnly": "현재는 로컬 Desktop에서 /aibert-make-doctor를 사용하세요. SSH 및 기기 연결은 아직 지원하지 않습니다.",
     "checks": {
       "platform": "시스템 및 아키텍처",
       "git": "Git",
@@ -22530,9 +22530,9 @@
         "incomplete": "준비가 완료되지 않았으며 제작도 아직 시작되지 않았습니다. 닫으면 제작 세션이 생성되지 않습니다. 준비된 환경과 소스 코드는 유지됩니다."
       }
     },
-    "description": "로컬 도구를 확인하고 준비하여 개인 버전 AIbert 제작을 시작합니다. 사용법: /cindy-make [변경 요청]",
-    "localOnly": "/cindy-make는 현재 로컬 데스크톱 세션에서만 사용할 수 있습니다. 이 기기로 전환해 주세요.",
-    "usage": "/cindy-make 또는 /cindy-make [요청] 형식으로 사용하세요. 환경 검사는 아직 첨부 파일, 참조, 댓글을 지원하지 않습니다. 입력 내용은 유지됩니다.",
+    "description": "로컬 도구를 확인하고 준비하여 개인 버전 AIbert 제작을 시작합니다. 사용법: /aibert-make [변경 요청]",
+    "localOnly": "/aibert-make는 현재 로컬 데스크톱 세션에서만 사용할 수 있습니다. 이 기기로 전환해 주세요.",
+    "usage": "/aibert-make 또는 /aibert-make [요청] 형식으로 사용하세요. 환경 검사는 아직 첨부 파일, 참조, 댓글을 지원하지 않습니다. 입력 내용은 유지됩니다.",
     "request": "변경 요청",
     "prepare": {
       "scope": "호환되는 도구를 재사용하고 부족한 포터블 도구를 자동으로 설치",
@@ -22758,7 +22758,7 @@
         "different": "로컬 main과 SHA가 다름, 차이 알 수 없음",
         "unknown": "로컬 main과의 차이 알 수 없음"
       },
-      "personal": "cindy-personal"
+      "personal": "aibert-personal"
     },
     "versions": {
       "title": "내 버전",
@@ -23499,7 +23499,7 @@
     "exitFullscreen": "전체 화면 종료",
     "pluginTrust": {
       "unverified": "미검증",
-      "cindy-official": "AIbert 공식",
+      "aibert-official": "AIbert 공식",
       "reviewed": "검토됨",
       "verified-publisher": "확인된 게시자"
     },
@@ -24062,7 +24062,7 @@
     "explanation": "모델과 경로별로 집계합니다. 구독 가치는 추정치이며 추가 청구 금액이 아닙니다. 기록된 비용만 포함되며 과거 내역은 불완전할 수 있습니다.",
     "source": {
       "subscription": "구독 계정",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API 제공자",
       "unknown": "경로 미기록"
     }

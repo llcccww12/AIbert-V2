@@ -185,24 +185,24 @@ function signer(identity: Identity) {
     random: async () => randomBytes(18).toString('base64url') };
 }
 function transportIdentity(shareId: string, seed: string): Identity {
-  return identityFromSeed(JSON.stringify(['cindy-agent-net/linked-sharing-transport/1', 'provider-share', shareId]), seed, getDeviceId());
+  return identityFromSeed(JSON.stringify(['aibert-agent-net/linked-sharing-transport/1', 'provider-share', shareId]), seed, getDeviceId());
 }
 /** 与 Agent-Net 分享同一种附件分区：按网络、分享与成员隔开。 */
 function mediaSlot(route: Pick<LinkRoute, 'rootPublicKey' | 'networkId'>, shareId: string, memberId: string): string {
-  const bytes = createHash('sha256').update(JSON.stringify(['cindy-agent-net/sharing-media-slot/2',
+  const bytes = createHash('sha256').update(JSON.stringify(['aibert-agent-net/sharing-media-slot/2',
     route.rootPublicKey, route.networkId, 'provider-share', shareId, memberId])).digest('hex').slice(0, 32);
   return [bytes.slice(0, 8), bytes.slice(8, 12), bytes.slice(12, 16), bytes.slice(16, 20), bytes.slice(20)].join('-');
 }
 function businessClient(s: State, route: LinkRoute, member?: AgentNetClient): AgentNetSharingClient {
   const key = JSON.stringify([route.server, route.networkId, route.rootPublicKey, member?.certificate.signature ?? null]);
   const existing = s.business.get(key); if (existing) return existing;
-  const identity = identityFromSeed('cindy-agent-net/linked-sharing-business/1', s.vault.seed, getDeviceId());
+  const identity = identityFromSeed('aibert-agent-net/linked-sharing-business/1', s.vault.seed, getDeviceId());
   const client = new AgentNetSharingClient({ base: route.server, networkId: route.networkId, rootPublicKey: route.rootPublicKey,
     signer: signer(identity), hash, assertCurrent: s.guard, fetch: outboundFetch,
     memberAuthorization: member ? (method, resource, body) => { s.guard(); return member.header(method, resource, body); } : undefined,
     async getIdentityCard(nonce) {
       return serverApiFetch<{ card: string; expiresAt: string }>('/api/me/identity-card', { method: 'POST',
-        body: { audience: 'cindy-agent-net-sharing', purpose: 'network-session', nonce },
+        body: { audience: 'aibert-agent-net-sharing', purpose: 'network-session', nonce },
         baseUrl: () => { s.guard(); return getClientEndpoint('authApiBaseUrl'); }, timeoutMs: 12_000,
         cache: 'no-store', logLabel: '/api/me/identity-card', redactErrorDetails: true });
     } });

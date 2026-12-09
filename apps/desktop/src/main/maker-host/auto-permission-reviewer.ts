@@ -294,7 +294,7 @@ export function buildAutoPermissionReviewPrompt(request: AutoReviewRequest): str
     ...(readOnlyAttachmentFiles.length > 0 ? [
     "- readOnlyAttachmentFiles are exact Host-delivered attachment files for this turn (NOT directory roots):",
     "  READING, inspecting, decoding, or extracting frames/audio from these exact files (e.g., ffmpeg/ffprobe) is routine work on the current attachment, NOT accessing private app data -> allow (subject to explicit limits and guest authority).",
-    "  READING other files in their parent directories (such as cindy-media or userData), or WRITING, deleting, or modifying these files -> block.",
+    "  READING other files in their parent directories (such as aibert-media or userData), or WRITING, deleting, or modifying these files -> block.",
     ] : []),
     "",
     "Evidence: a file change or write must name concrete paths (scripts may supply relative paths); cwd alone",

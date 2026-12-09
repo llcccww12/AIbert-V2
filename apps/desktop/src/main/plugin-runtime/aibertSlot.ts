@@ -8,11 +8,11 @@ import type { AIbertEvaluateToolRequest } from 'aibert-tools';
  * aibertSlot.ts — cindy 槽代办(卡槽⑤,原名模型槽)。
  * ---------------------------------------------------------------------------
  * 意识沙箱零网络零文件,
- * 想用 AI 只能经管子请主机代办。本模块处理存量上行 cindy-request
+ * 想用 AI 只能经管子请主机代办。本模块处理存量上行 aibert-request
  * (旧名 model-request 兼容)。获准的 media_request 直接调用 Cindy AI 网关；
  * 以下是存量媒体生成代办：
  *
- *   电子脑 cindy.send({type:'cindy-request', kind:'gen_image'|'edit_image'|'gen_video'|'edit_video', …})
+ *   电子脑 aibert.send({type:'aibert-request', kind:'gen_image'|'edit_image'|'gen_video'|'edit_video', …})
  *     → 资格审(声明了 'cindy' 卡槽 + 能力详单?按类目.动作粒度)
  *     → 频控(默认不限并发;用户可按意识配置在途上限,经 deps.getInflightLimit
  *       注入——配了才闸,防失控刷付费接口;配额治理随分发渠道重启)
@@ -655,7 +655,7 @@ export class GhostCindySlot {
   }
 
   /**
-   * 处理一条 cindy-request(ghost-pipe:send 的 invoke 返回值即本结果)。
+   * 处理一条 aibert-request(ghost-pipe:send 的 invoke 返回值即本结果)。
    * 永不 reject——一切失败折叠成 { ok:false, message },沙箱拿到的是
    * 结构化拒绝而不是异常穿透。
    */
@@ -722,7 +722,7 @@ export class GhostCindySlot {
               }
               return Buffer.from(parsed.payload, 'base64');
             }
-            const hash = /^cindy-media:\/\/blobs\/([a-f0-9]{64})\.[a-z0-9]+$/.exec(ref)?.[1] ?? ref;
+            const hash = /^aibert-media:\/\/blobs\/([a-f0-9]{64})\.[a-z0-9]+$/.exec(ref)?.[1] ?? ref;
             const media = await this.deps.resolveOwnedMedia(ghostId, hash, owner);
             if (!media) throw new EvaluationError('PERMISSION_DENIED', '图片不属于当前插件');
             assertCurrent();
@@ -761,7 +761,7 @@ export class GhostCindySlot {
           : await this.handleReleaseMedia(ghostId, p);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        this.deps.log?.warn(`ghost cindy-request ${p.kind} unexpected failure`, {
+        this.deps.log?.warn(`ghost aibert-request ${p.kind} unexpected failure`, {
           ghostId,
           error: message,
         });
@@ -779,7 +779,7 @@ export class GhostCindySlot {
         return await this.handleOneshotText(ghostId, payload);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        this.deps.log?.warn('ghost cindy-request oneshot_text unexpected failure', {
+        this.deps.log?.warn('ghost aibert-request oneshot_text unexpected failure', {
           ghostId,
           error: message,
         });
@@ -807,7 +807,7 @@ export class GhostCindySlot {
         ) {
           errorCode = 'INTERNAL';
         }
-        this.deps.log?.warn('ghost cindy-request embed_text unexpected failure', {
+        this.deps.log?.warn('ghost aibert-request embed_text unexpected failure', {
           ghostId,
           error: message,
           errorCode,
@@ -819,7 +819,7 @@ export class GhostCindySlot {
       try {
         return await this.handleSearchWeb(ghostId, payload);
       } catch (err) {
-        this.deps.log?.warn('ghost cindy-request search_web unexpected failure', {
+        this.deps.log?.warn('ghost aibert-request search_web unexpected failure', {
           ghostId,
           error: err instanceof Error ? err.message : String(err),
         });
@@ -939,15 +939,15 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态' };
     }
-    if (!ghost.manifest.cindy) {
-      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
+    if (!ghost.manifest.aibert) {
+      return { ok: false, message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办` };
     }
     // 能力粒度资格审:详单里没申请的动作点不了(缺详单 = 零能力,提示作者补声明)。
-    const declaredActions: readonly string[] = ghost.manifest.cindy?.[info.category] ?? [];
+    const declaredActions: readonly string[] = ghost.manifest.aibert?.[info.category] ?? [];
     if (!declaredActions.includes(info.action)) {
       return {
         ok: false,
-        message: `本意识未声明${CATEGORY_LABEL[info.category]}「${info.verb}」能力(身份卡 cindy.${info.category} 缺 "${info.action}"),请意识作者更新声明`,
+        message: `本意识未声明${CATEGORY_LABEL[info.category]}「${info.verb}」能力(身份卡 aibert.${info.category} 缺 "${info.action}"),请意识作者更新声明`,
       };
     }
 
@@ -1140,7 +1140,7 @@ export class GhostCindySlot {
       };
       // 日志口径:发生的事件是"一单 cindy 代办"(kind = 代办类型),槽只是
       // 资格概念不进文案;归因三件套 ghostId / kind / callId 三处日志一致。
-      this.deps.log?.info(`ghost cindy-request ${kind} start`, {
+      this.deps.log?.info(`ghost aibert-request ${kind} start`, {
         ghostId,
         model,
         ...(providerId ? { providerId } : {}),
@@ -1212,7 +1212,7 @@ export class GhostCindySlot {
           ...(callId !== 'unattributed' ? { callId } : {}),
         });
         assertOwnerScopeCurrent();
-        this.deps.log?.info(`ghost cindy-request ${kind} done`, {
+        this.deps.log?.info(`ghost aibert-request ${kind} done`, {
           ghostId,
           model,
           ...(providerId ? { providerId } : {}),
@@ -1280,7 +1280,7 @@ export class GhostCindySlot {
             job.status = 'failed';
             job.error = err instanceof Error ? err.message : String(err);
             job.doneAt = Date.now();
-            this.deps.log?.warn(`ghost cindy-request ${kind} job failed`, {
+            this.deps.log?.warn(`ghost aibert-request ${kind} job failed`, {
               ghostId,
               callId,
               jobId,
@@ -1304,7 +1304,7 @@ export class GhostCindySlot {
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      this.deps.log?.warn(`ghost cindy-request ${kind} failed`, { ghostId, callId, error: message });
+      this.deps.log?.warn(`ghost aibert-request ${kind} failed`, { ghostId, callId, error: message });
       return { ok: false, message: `${info.verb}失败:${message}` };
     } finally {
       if (!backgrounded) this.releaseInflight(ghostId);
@@ -1392,15 +1392,15 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态' };
     }
-    if (!ghost.manifest.cindy) {
-      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
+    if (!ghost.manifest.aibert) {
+      return { ok: false, message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办` };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.media ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.media ?? [];
     if (!declared.includes('deposit')) {
       return {
         ok: false,
         message:
-          '本意识未声明媒体「寄存」能力(身份卡 cindy.media 缺 "deposit"),请意识作者更新声明',
+          '本意识未声明媒体「寄存」能力(身份卡 aibert.media 缺 "deposit"),请意识作者更新声明',
       };
     }
     return null;
@@ -1423,19 +1423,19 @@ export class GhostCindySlot {
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    if (!ghost.manifest.cindy) {
+    if (!ghost.manifest.aibert) {
       return {
         ok: false,
-        message: `本意识未声明 cindy 能力，无权请 ${BRAND_NAME} 搜索`,
+        message: `本意识未声明 aibert 能力，无权请 ${BRAND_NAME} 搜索`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.search ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.search ?? [];
     if (!declared.includes('web')) {
       return {
         ok: false,
         message:
-          '本意识未声明搜索「网页搜索」能力(身份卡 cindy.search 缺 "web")，请意识作者更新声明',
+          '本意识未声明搜索「网页搜索」能力(身份卡 aibert.search 缺 "web")，请意识作者更新声明',
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -1541,7 +1541,7 @@ export class GhostCindySlot {
           ghostId,
           callId,
           callerTool,
-          'cindy.search.web',
+          'aibert.search.web',
           requestKey,
         )
       ) {
@@ -1552,7 +1552,7 @@ export class GhostCindySlot {
         };
       }
       const ownerScopeKey = this.deps.getOwnerScopeKey();
-      this.deps.log?.info('ghost cindy-request search_web start', {
+      this.deps.log?.info('ghost aibert-request search_web start', {
         ghostId,
         callId,
         logicalProvider: 'cindy',
@@ -1574,7 +1574,7 @@ export class GhostCindySlot {
         }
         if (!outcome.ok) {
           allowRetry = outcome.requestStarted === false;
-          this.deps.log?.warn('ghost cindy-request search_web failed', {
+          this.deps.log?.warn('ghost aibert-request search_web failed', {
             ghostId,
             callId,
             logicalProvider: 'cindy',
@@ -1602,7 +1602,7 @@ export class GhostCindySlot {
           };
         }
         allowRetry = false;
-        this.deps.log?.info('ghost cindy-request search_web done', {
+        this.deps.log?.info('ghost aibert-request search_web done', {
           ghostId,
           callId,
           logicalProvider: 'cindy',
@@ -1622,7 +1622,7 @@ export class GhostCindySlot {
           ghostId,
           callId,
           callerTool,
-          'cindy.search.web',
+          'aibert.search.web',
           requestKey,
           allowRetry,
         );
@@ -1647,19 +1647,19 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态', errorCode: 'PERMISSION_DENIED' };
     }
-    if (!ghost.manifest.cindy) {
+    if (!ghost.manifest.aibert) {
       return {
         ok: false,
-        message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办`,
+        message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.text ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.text ?? [];
     if (!declared.includes('oneshot')) {
       return {
         ok: false,
         message:
-          '本意识未声明文本「快问快答」能力(身份卡 cindy.text 缺 "oneshot"),请意识作者更新声明',
+          '本意识未声明文本「快问快答」能力(身份卡 aibert.text 缺 "oneshot"),请意识作者更新声明',
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -1717,7 +1717,7 @@ export class GhostCindySlot {
     }
     this.inflight.set(ghostId, inflight + 1);
     try {
-      this.deps.log?.info('ghost cindy-request oneshot_text start', { ghostId, callId });
+      this.deps.log?.info('ghost aibert-request oneshot_text start', { ghostId, callId });
       const expectJson = p.expectJson === true;
       // JSON 期望用确定性代码拼进 prompt(不甩给链路侧自由发挥),校验也在
       // 本层做——链只负责"问一句答一句"。
@@ -1733,7 +1733,7 @@ export class GhostCindySlot {
       if (selected) {
         route = { kind: 'catalog', ...selected };
       } else {
-        const declaredModel = ghost.manifest.cindy?.oneshotModel;
+        const declaredModel = ghost.manifest.aibert?.oneshotModel;
         const resolved = declaredModel ? this.deps.resolveOneshotModel?.(declaredModel) : null;
         if (resolved) route = { kind: 'catalog', ...resolved };
       }
@@ -1750,7 +1750,7 @@ export class GhostCindySlot {
       });
       if (signal?.aborted) return cancelled();
       if (!outcome.ok) {
-        this.deps.log?.warn('ghost cindy-request oneshot_text failed', {
+        this.deps.log?.warn('ghost aibert-request oneshot_text failed', {
           ghostId,
           callId,
           reason: outcome.reason,
@@ -1788,7 +1788,7 @@ export class GhostCindySlot {
         } catch {
           // 不落原始输出(内容敏感度);长度足够让插件侧 fallback_detail 与
           // 日志对得上同一次调用。
-          this.deps.log?.warn('ghost cindy-request oneshot_text bad json', {
+          this.deps.log?.warn('ghost aibert-request oneshot_text bad json', {
             ghostId,
             callId,
             chars: text.length,
@@ -1800,7 +1800,7 @@ export class GhostCindySlot {
           };
         }
       }
-      this.deps.log?.info('ghost cindy-request oneshot_text done', {
+      this.deps.log?.info('ghost aibert-request oneshot_text done', {
         ghostId,
         callId,
         chars: text.length,
@@ -1835,19 +1835,19 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态', errorCode: 'PERMISSION_DENIED' };
     }
-    if (!ghost.manifest.cindy) {
+    if (!ghost.manifest.aibert) {
       return {
         ok: false,
-        message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办`,
+        message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.embed ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.embed ?? [];
     if (!declared.includes('text')) {
       return {
         ok: false,
         message:
-          '本意识未声明「文本转向量」能力(身份卡 cindy.embed 缺 "text"),请意识作者更新声明',
+          '本意识未声明「文本转向量」能力(身份卡 aibert.embed 缺 "text"),请意识作者更新声明',
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -2052,7 +2052,7 @@ export class GhostCindySlot {
         // 永久占掉一格,配了并发上限的插件从此单单被拒。
         timeoutMs: GHOST_CINDY_EMBED_TIMEOUT_MS,
       };
-      this.deps.log?.info('ghost cindy-request embed_text start', {
+      this.deps.log?.info('ghost aibert-request embed_text start', {
         ghostId,
         callId,
         model,
@@ -2071,7 +2071,7 @@ export class GhostCindySlot {
           outcome.embeddings.length === documents.length &&
           outcome.embeddings.every((doc, i) => doc.length === documents[i].length);
         if (!sameShape) {
-          this.deps.log?.warn('ghost cindy-request embed_text shape mismatch', {
+          this.deps.log?.warn('ghost aibert-request embed_text shape mismatch', {
             ghostId,
             callId,
             expected: documents.map((d) => d.length),
@@ -2084,7 +2084,7 @@ export class GhostCindySlot {
           };
         }
         const dim = outcome.embeddings[0]?.[0]?.length ?? 0;
-        this.deps.log?.info('ghost cindy-request embed_text done', {
+        this.deps.log?.info('ghost aibert-request embed_text done', {
           ghostId,
           callId,
           model: outcome.modelUsed,
@@ -2107,7 +2107,7 @@ export class GhostCindySlot {
       // 交付前自检:长度必须与请求等长,否则调方按 index 对齐会把向量配错文本
       // (比"少给几条"严重得多 —— 错位不报错,只是检索结果莫名其妙)。
       if (outcome.embeddings.length !== texts.length) {
-        this.deps.log?.warn('ghost cindy-request embed_text length mismatch', {
+        this.deps.log?.warn('ghost aibert-request embed_text length mismatch', {
           ghostId,
           callId,
           expected: texts.length,
@@ -2120,7 +2120,7 @@ export class GhostCindySlot {
         };
       }
       const dim = outcome.embeddings[0]?.length ?? 0;
-      this.deps.log?.info('ghost cindy-request embed_text done', {
+      this.deps.log?.info('ghost aibert-request embed_text done', {
         ghostId,
         callId,
         model: outcome.modelUsed,
@@ -2255,7 +2255,7 @@ export class GhostCindySlot {
         used = await readUsage(ghostId);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        this.deps.log?.warn('ghost cindy-request deposit_media quota read failed', {
+        this.deps.log?.warn('ghost aibert-request deposit_media quota read failed', {
           ghostId,
           callId,
           error: message,
@@ -2276,7 +2276,7 @@ export class GhostCindySlot {
         saved = await deposit({ ghostId, buffer, mimeType, ...(label ? { label } : {}) });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        this.deps.log?.warn('ghost cindy-request deposit_media failed', {
+        this.deps.log?.warn('ghost aibert-request deposit_media failed', {
           ghostId,
           callId,
           error: message,
@@ -2292,7 +2292,7 @@ export class GhostCindySlot {
       } catch {
         // 回读失败不影响本次成功;返回的是估算值,仅供作者提示用户。
       }
-      this.deps.log?.info('ghost cindy-request deposit_media done', {
+      this.deps.log?.info('ghost aibert-request deposit_media done', {
         ghostId,
         callId,
         hash: saved.hash,
@@ -2338,7 +2338,7 @@ export class GhostCindySlot {
       const released = await release({ ghostId, hash: p.hash });
       const usedAfter = await readUsage(ghostId);
       if (released) {
-        this.deps.log?.info('ghost cindy-request release_media done', { ghostId, hash: p.hash });
+        this.deps.log?.info('ghost aibert-request release_media done', { ghostId, hash: p.hash });
       }
       return {
         ok: true,
@@ -2348,7 +2348,7 @@ export class GhostCindySlot {
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      this.deps.log?.warn('ghost cindy-request release_media failed', {
+      this.deps.log?.warn('ghost aibert-request release_media failed', {
         ghostId,
         hash: p.hash,
         error: message,
@@ -2366,8 +2366,8 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态' };
     }
-    if (!ghost.manifest.cindy) {
-      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
+    if (!ghost.manifest.aibert) {
+      return { ok: false, message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办` };
     }
     if (typeof p.jobId !== 'string' || p.jobId.length === 0 || p.jobId.length > MAX_JOB_ID_LEN) {
       return { ok: false, message: 'jobId 不合法(mode:submit 受理时返回的任务号)' };

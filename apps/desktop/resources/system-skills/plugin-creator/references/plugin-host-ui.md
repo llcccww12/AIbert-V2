@@ -80,11 +80,11 @@
 页面缺少此标记时应等待用户从支持版本的输入框打开。兼容旧式弹层的 manifest 可保留
 `presentation:"popover"`，旧宿主的弹层不会提供内联动作标记。
 
-连接后仅尝试一次 `cindy.ui.composerAction({phase:"start"})`。只有 MCP 回执明确包含
+连接后仅尝试一次 `aibert.ui.composerAction({phase:"start"})`。只有 MCP 回执明确包含
 `{started:true}` 才执行，可从 `structuredContent` 或 JSON 文本正文读取。
 错误回执、异常正文、超时和断线后的重复请求都应直接结束。任务草稿仍用
-`cindy.ui.draft` 的既有读取、追加和带 revision 替换，替换作为独立的编辑器撤销步骤。
-动作结束时调用 `cindy.ui.composerAction({phase:"finish",status:"success"|"error",message?})`。
+`aibert.ui.draft` 的既有读取、追加和带 revision 替换，替换作为独立的编辑器撤销步骤。
+动作结束时调用 `aibert.ui.composerAction({phase:"finish",status:"success"|"error",message?})`。
 `message` 为最多 160 个字符的本地化状态文本，请省略草稿内容、凭证和原始错误。
 完成只更新本次点击的显示。由于完成会关闭页面，无需等待回执或重试。关闭、替换或重连都会释放页面。
 内联动作的草稿和模型工具仍按
@@ -114,12 +114,12 @@
 
 插件需要主动反馈时，复用已有通用入口，均由插件决定是否展示：
 
-- 阶段、百分比或简短提示：声明 `kind:"status"` 的原生控件，使用 `cindy.ui.updateContribution`
+- 阶段、百分比或简短提示：声明 `kind:"status"` 的原生控件，使用 `aibert.ui.updateContribution`
   更新 `title/visible`；也可更新动作按钮本身的标题。工具的标准 `onprogress` 可供页面接收，
   由插件选择转换为哪些面向用户的状态，不自动把每条底层进度弹给用户。
-- 成功、提醒或失败轻提示：后台声明 `notify:true`，使用既有 `cindy.send({type:'notify',text,tone})`。
+- 成功、提醒或失败轻提示：后台声明 `notify:true`，使用既有 `aibert.send({type:'notify',text,tone})`。
   遵循通知能力的限速，不用连续 toast 刷进度。
-- 需要查看详情或继续交互：显式调用 `cindy.ui.open` 打开本插件已声明的页面，或沿用原弹层入口。
+- 需要查看详情或继续交互：显式调用 `aibert.ui.open` 打开本插件已声明的页面，或沿用原弹层入口。
 
 例如，在 `contributions` 中声明按需出现的状态文字：
 
@@ -130,8 +130,8 @@
 后台按该任务更新，结束时主动隐藏；不占用草稿，也不发送聊天消息：
 
 ```js
-await cindy.ui.updateContribution('job-progress', () => ({ title: '处理中 40%', visible: true }), { sessionId });
-await cindy.ui.updateContribution('job-progress', () => ({ visible: false }), { sessionId });
+await aibert.ui.updateContribution('job-progress', () => ({ title: '处理中 40%', visible: true }), { sessionId });
+await aibert.ui.updateContribution('job-progress', () => ({ visible: false }), { sessionId });
 ```
 
 #### 动态按钮集合
@@ -148,12 +148,12 @@ await cindy.ui.updateContribution('job-progress', () => ({ visible: false }), { 
 只在有实际内容时发布 `visible:true` 与完整项目列表；项目顺序就是原生排列顺序：
 
 ```js
-await cindy.ui.updateContribution('actions', () => ({ visible: true, items: [
+await aibert.ui.updateContribution('actions', () => ({ visible: true, items: [
   { id: 'first', title: '第一个操作' },
   { id: 'second', title: '第二个操作', icon: 'sparkles' },
 ] }), { sessionId });
 // 清空后不留下模板按钮、更多按钮或间距。
-await cindy.ui.updateContribution('actions', () => ({ visible: true, items: [] }), { sessionId });
+await aibert.ui.updateContribution('actions', () => ({ visible: true, items: [] }), { sessionId });
 ```
 
 项目字段只有 `id/title/icon/disabled/visible`，ID 唯一且不随排序改变；`visible:false` 隐藏单项。
@@ -164,13 +164,13 @@ await cindy.ui.updateContribution('actions', () => ({ visible: true, items: [] }
 
 #### 结构化草稿写入
 
-`cindy.ui.draft` 写入支持 `text` 或 `document` 二选一。`document` 使用读取接口返回的 Tiptap JSON
+`aibert.ui.draft` 写入支持 `text` 或 `document` 二选一。`document` 使用读取接口返回的 Tiptap JSON
 文档格式，可用于 `append/replace/replace-selection`；替换仍需起始 `revision`。
 结构化写入要求当前任务已挂载可编辑的输入框，宿主用该编辑器 schema 校验，再沿原保存与撤销流程写入。
 非法文档、版本冲突、锁定或已失效动作都不写；附件不属于该文档字段，继续由原输入框管理。
 
 ```js
-await app.callServerTool({ name: 'cindy.ui.draft', arguments: {
+await app.callServerTool({ name: 'aibert.ui.draft', arguments: {
   mode: 'replace', document, revision,
 } });
 ```
@@ -289,7 +289,7 @@ Host 填入 `attachment:{name,size,mimeType}` 元数据；媒体复用原媒体�
 ```
 
 `text` 与 `files` 至少一项非空。文字为纯文本、最多 128000 字符；文件沿原每次 4 个、每个 64 MiB 上限，
-只接受本实例可读的 `handoff:`、`library:` 或 `cindy-media:` 链接。Host 读取真实大小、类型与字节，再放入原附件仓；
+只接受本实例可读的 `handoff:`、`library:` 或 `aibert-media:` 链接。Host 读取真实大小、类型与字节，再放入原附件仓；
 不信任插件自报路径、URL 或大小。不要把临时页面 URL 当文件引用返回。
 处理期间保留原附件，成功后才将结果写回同一份草稿并替换原附件，不自动发送。
 用户移除原附件、清空草稿或来源撤权后不接纳晚到结果；错误保留原附件，不自动重试。
@@ -312,7 +312,7 @@ Host 填入 `attachment:{name,size,mimeType}` 元数据；媒体复用原媒体�
 
 AIbert 设置页展示原生字段，搜索可按插件名、字段及选项定位。Agent 使用原 app-settings 的
 `plugins.<物理实例>` section 进行 list/get/update/reset。同名 root/local/企业实例分开，不能用裸插件 id 合并。
-MCP App 页面可调用 `cindy.ui.settings({operation:"get"|"update"|"reset",patch?})`，Host 固定到该页面的实例。
+MCP App 页面可调用 `aibert.ui.settings({operation:"get"|"update"|"reset",patch?})`，Host 固定到该页面的实例。
 读取返回 `state:{value,defaults,customizedKeys}`；只保存用户覆盖，恢复默认删除已登记键。
 值仍为原插件 `/kv` 的同名键，不做第二份配置；未登记私有键不进入统一设置，也不会被恢复默认删除。
 `/kv` 整体写入仍保留原语义，已登记字段须满足相同约束；插件读取缺失键时也应应用声明 default。
@@ -332,7 +332,7 @@ MCP App 页面可调用 `cindy.ui.settings({operation:"get"|"update"|"reset",pat
 完整任务副窗使用自身编辑器的草稿，分离侧栏和弹出页签使用主窗编辑器的草稿。
 读取或修改前先保存编辑器待处理的输入；旧 revision 的替换会被拒绝。
 只有打开的获准任务页面订阅草稿，页面关闭即释放，连续变更合并为最新快照。
-需要正文时调用 `cindy.ui.draft({mode:"read",revision?,offset?})`，返回 `{revision,chunk,nextOffset}`。
+需要正文时调用 `aibert.ui.draft({mode:"read",revision?,offset?})`，返回 `{revision,chunk,nextOffset}`。
 `chunk` 是编辑器文档 JSON 的一段（最多 128000 个字符），不是普通草稿字符串；从 offset 0 开始，
 将返回的 nextOffset 和 revision 用于后续读取，直到 nextOffset 为 null，再拼接各 chunk 并 JSON.parse。
 完整文档不截断；读取期间版本变化会拒绝旧 revision，应重新从 0 读取。仅实际读取时序列化，关闭页面释放缓存。
@@ -345,18 +345,18 @@ app.onteardown = async () => ({});
 await app.connect();
 render(app.getHostContext());
 if (app.getHostContext()?.cindy?.capabilities?.includes('draft')) {
-  await app.callServerTool({ name: 'cindy.ui.draft', arguments: { mode: 'append', text: '追加内容' } });
+  await app.callServerTool({ name: 'aibert.ui.draft', arguments: { mode: 'append', text: '追加内容' } });
 }
 ```
 
 | 能力 | 具名页面可用的工具 |
 | --- | --- |
-| 视图声明 | `cindy.ui.open({viewId,input?})`，只打开同插件已安装版本声明的视图 |
-| `settings[]` 声明 | `cindy.ui.settings({operation:"get"|"update"|"reset",patch?})`，只操作当前实例登记字段 |
+| 视图声明 | `aibert.ui.open({viewId,input?})`，只打开同插件已安装版本声明的视图 |
+| `settings[]` 声明 | `aibert.ui.settings({operation:"get"|"update"|"reset",patch?})`，只操作当前实例登记字段 |
 | `context` | 向标准 host context 推送获准的任务/正文投影和任务区域选中文字 |
-| `draft` | `cindy.ui.draft({mode:"read",revision?,offset?})` 按需完整读取；`{mode:"append"|"replace"|"replace-selection",text,revision?}` 编辑，替换整份草稿或选区须带最新 revision，冲突拒绝，不发送消息 |
-| `appearance` | `cindy.ui.appearance({patch?,reset?,ifRevision?})`，沿原外观设置读写 |
-| `visibility` | `cindy.ui.visibility({visible?,regions?})`，读取或修改窗口及 workspace/sidebar/header/messages/composer/tools/windowControls 的显隐 |
+| `draft` | `aibert.ui.draft({mode:"read",revision?,offset?})` 按需完整读取；`{mode:"append"|"replace"|"replace-selection",text,revision?}` 编辑，替换整份草稿或选区须带最新 revision，冲突拒绝，不发送消息 |
+| `appearance` | `aibert.ui.appearance({patch?,reset?,ifRevision?})`，沿原外观设置读写 |
+| `visibility` | `aibert.ui.visibility({visible?,regions?})`，读取或修改窗口及 workspace/sidebar/header/messages/composer/tools/windowControls 的显隐 |
 
 原工具卡片仍沿原 MCP Apps 契约。任务页面也可使用标准 `ui/message` 与 `ui/update-model-context`；
 全局页面不能自行选任务发送。任务清空/归档、批准或 owner 变化后旧操作失效。
@@ -380,13 +380,13 @@ if (app.getHostContext()?.cindy?.capabilities?.includes('draft')) {
 ```
 
 `appearance` 控制外观字段；同时声明 `fields` 时仅开放列出的字段。
-资源引用支持 `asset:<id>`、本插件已获准 Library 文件 `library:<relative path>`，以及本插件拥有的 `cindy-media://blobs/...`；
+资源引用支持 `asset:<id>`、本插件已获准 Library 文件 `library:<relative path>`，以及本插件拥有的 `aibert-media://blobs/...`；
 不接受任意磁盘路径或远程 URL。字体支持 TTF/OTF，字体与图片按格式和大小校验，视频壁纸可带静态 fallback。
 
 ```js
-const reply = await app.callServerTool({ name: 'cindy.ui.appearance', arguments: {} });
+const reply = await app.callServerTool({ name: 'aibert.ui.appearance', arguments: {} });
 const before = JSON.parse(reply.content.find(block => block.type === 'text').text);
-await app.callServerTool({ name: 'cindy.ui.appearance', arguments: {
+await app.callServerTool({ name: 'aibert.ui.appearance', arguments: {
   ifRevision: before.revision,
   patch: {
     bodyFont: { resource: 'asset:font', size: 17 },
@@ -396,7 +396,7 @@ await app.callServerTool({ name: 'cindy.ui.appearance', arguments: {
     theme: { light: { userBubble: '#f0f0f0', userText: '#202020' }, dark: { userBubble: '#303030', userText: '#eeeeee' } }
   }
 } });
-await app.callServerTool({ name: 'cindy.ui.appearance', arguments: { reset: ['bodyFont', 'wallpaper', 'reading', 'contentStyle', 'theme'] } });
+await app.callServerTool({ name: 'aibert.ui.appearance', arguments: { reset: ['bodyFont', 'wallpaper', 'reading', 'contentStyle', 'theme'] } });
 ```
 
 读取返回原设置及 `{revision,values}`；写入另有 `application.status`：`applied` 为实际消费端确认，
@@ -409,9 +409,9 @@ await app.callServerTool({ name: 'cindy.ui.appearance', arguments: { reset: ['bo
 
 ```js
 function publish() {
-  return cindy.ui?.updateContribution('progress', () => ({ title: '已就绪', disabled: false, visible: true }));
+  return aibert.ui?.updateContribution('progress', () => ({ title: '已就绪', disabled: false, visible: true }));
 }
-cindy.onHostMessage(message => {
+aibert.onHostMessage(message => {
   if (message.type === 'ui-consumers') void publish();
 });
 await cindy.ping(); // 复用原握手恢复已存在的需求。

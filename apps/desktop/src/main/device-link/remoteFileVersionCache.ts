@@ -84,7 +84,7 @@ export function remoteFileVersionCache(
       }
       const hit = await integrationCacheGet(key, db);
       assertCurrent();
-      if (!hit || (retained && url.startsWith('cindy-media://')
+      if (!hit || (retained && url.startsWith('aibert-media://')
         && hit.hash !== url.split('/').pop()!.split('.')[0])) return null;
       const stat = await fs.lstat(hit.absPath).catch(() => null);
       assertCurrent();
@@ -142,7 +142,7 @@ export function remoteFileVersionCache(
       );
       assertCurrent();
       if (retained) {
-        if (url.startsWith('cindy-media://') && written.hash !== url.split('/').pop()!.split('.')[0])
+        if (url.startsWith('aibert-media://') && written.hash !== url.split('/').pop()!.split('.')[0])
           await written.rollbackRef();
         return;
       }

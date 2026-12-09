@@ -464,7 +464,7 @@ describe('a task running on a plugin engine', () => {
     ['wecom', true],
     ['imessage', true],
     ['learn', true],
-    ['cindy-make', true],
+    ['aibert-make', true],
     ['scheduler', true],
     [null, true],
     ['review', false],

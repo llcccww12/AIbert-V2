@@ -141,10 +141,10 @@ export const PROJECT_ICON_IMAGE_CHANNEL =
 export const PROJECT_ICON_UPLOAD_LIMIT = 300_000;
 export function isProjectImage(
   value: unknown,
-): value is `cindy-media://blobs/${string}.png` {
+): value is `aibert-media://blobs/${string}.png` {
   return (
     typeof value === "string" &&
-    /^cindy-media:\/\/blobs\/[a-f0-9]{64}\.png$/.test(value)
+    /^aibert-media:\/\/blobs\/[a-f0-9]{64}\.png$/.test(value)
   );
 }
 export function isProjectImageDraft(

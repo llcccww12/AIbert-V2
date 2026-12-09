@@ -10,7 +10,7 @@ import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 
 export interface CompanionAvatarSource {
   avatar: string;
-  /** The computer holding a `cindy-media://` avatar; null for a public cloud image. */
+  /** The computer holding a `aibert-media://` avatar; null for a public cloud image. */
   deviceId: string | null;
 }
 
@@ -57,7 +57,7 @@ function lookup(source: CompanionAvatarSource): Promise<string | null> {
 
 /**
  * Local address for `source`: undefined while the (fast, local) lookup runs, null when there is
- * no copy here yet (show the original), or a `cindy-media://` address.
+ * no copy here yet (show the original), or a `aibert-media://` address.
  */
 export function useCachedCompanionAvatar(source: CompanionAvatarSource | null): string | null | undefined {
   const key = source ? keyOf(source) : null;

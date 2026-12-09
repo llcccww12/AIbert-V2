@@ -835,7 +835,7 @@ export default {
       const text = await timeline.innerText();
       assert.ok(text.includes('图片说明保留') && text.includes('图片标题保留'));
       assert.equal(await timeline.getByText(await ui.t('richAnswer.invalidImageReference'), { exact: true }).count(), 1, 'invalid managed image references have an explicit recovery state');
-      assert.equal(await timeline.locator('a[href^="cindy-media:"], a[href^="/private/"], img[src^="/private/"]').count(), 0, 'unavailable references must not become privileged links or file requests');
+      assert.equal(await timeline.locator('a[href^="aibert-media:"], a[href^="/private/"], img[src^="/private/"]').count(), 0, 'unavailable references must not become privileged links or file requests');
       // Group replies now render rich media instead of the former text-only projection.
       // Serve checked-in assets from the fixture origin; never relax its network CSP.
       const picture = timeline.locator('img[alt="public-image"]');
@@ -844,7 +844,7 @@ export default {
       for (const kind of ['video', 'audio']) {
         const media = timeline.locator(kind);
         assert.equal(await media.count(), 1, `${kind} keeps a native media control`);
-        assert.ok((await media.getAttribute('src'))?.startsWith('http://cindy-ui.test/assets/'));
+        assert.ok((await media.getAttribute('src'))?.startsWith('http://aibert-ui.test/assets/'));
       }
       return;
     }

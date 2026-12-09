@@ -3,7 +3,7 @@
  *
  * 起因是一个真实缺陷：`--button-primary-hover` 曾 alias 到 `--surface-hover`，而
  * 暗色下 `--surface-hover` 与 `--surface-chip`（primary 的 rest 底色）本就同值，
- * default-dark / cindy-dark / one-dark-pro / monokai-pro 四个主题的悬停完全没有反馈；
+ * default-dark / aibert-dark / one-dark-pro / monokai-pro 四个主题的悬停完全没有反馈；
  * `--button-secondary-pressed` 同理与 hover 撞色。DESIGN.md §10 双模式交付门槛把
  * 「状态不可区分」定为真实缺陷，必须交付前修。
  *
@@ -260,7 +260,7 @@ describe('DS-4 · Button 状态梯在每个内置主题都可区分', () => {
   });
 
   it('自证伪：半透明标签底若不叠到底色上比较，CINDY 悬停差会被算错', () => {
-    const theme = builtinThemes['cindy-light']!;
+    const theme = builtinThemes['aibert-light']!;
     // 黑 5% 与黑 ~11.6% 的 RGB 分量都是 0：只比 RGB 会误判为同色，叠色后才是真实差距。
     const rest = resolveRgba(theme, 'var(--surface-chip)');
     const hover = resolveRgba(theme, 'var(--button-primary-hover)');

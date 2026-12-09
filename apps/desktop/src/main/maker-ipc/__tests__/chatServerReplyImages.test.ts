@@ -9,9 +9,9 @@ vi.mock('../../local-media/blobStore.desktop.js', async original => ({ ...await 
 vi.mock('../../localDb/client/current.js', () => ({ getDbClient: () => ({ drizzle: f.db }) }));
 import { materializeTaskImageMarkdown } from '../../local-media/taskImageMarkdown.js';
 import { prepareChatReplyImages } from '../chatServerReplyImages.js';
-const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
-const other = `cindy-media://blobs/${'b'.repeat(64)}.png`;
-const rich = (...ops: Record<string, unknown>[]) => '```cindy-ui\n' + ops.map((op, i) =>
+const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+const other = `aibert-media://blobs/${'b'.repeat(64)}.png`;
+const rich = (...ops: Record<string, unknown>[]) => '```aibert-ui\n' + ops.map((op, i) =>
   JSON.stringify({ version: 1, seq: i + 1, op: 'create', id: `n${i}`, ...op })).join('\n') + '\n```';
 // Unit: public preparation entry; fake ledger/files isolate authorization and
 // Markdown collection from settlement. Actual task importer has its own tests.
@@ -33,7 +33,7 @@ describe('generated reply image attachments', () => {
   });
   it('retains original positions when importing images changes URL lengths', async () => {
     const local = 'xdt-image:///task/chart.png';
-    const second = `cindy-media://blobs/${'b'.repeat(64)}.png`;
+    const second = `aibert-media://blobs/${'b'.repeat(64)}.png`;
     const source = `report ![chart](${local}) data ![next](${second})`;
     f.materialize.mockResolvedValue({ text: source.replace(local, url), replacements: new Map([[local, url]]), failures: [] });
     const result = await prepareChatReplyImages(source, 'lane', vi.fn());
@@ -53,7 +53,7 @@ describe('generated reply image attachments', () => {
     expect(f.stat).not.toHaveBeenCalled();
   });
   it('rejects over 20 unique attachments without silently truncating', async () => {
-    const images = Array.from({ length: 21 }, (_, i) => `![image](cindy-media://blobs/${i.toString(16).padStart(64, '0')}.png)`);
+    const images = Array.from({ length: 21 }, (_, i) => `![image](aibert-media://blobs/${i.toString(16).padStart(64, '0')}.png)`);
     expect((await prepareChatReplyImages(images.slice(0, 20).join(' '), 'lane', vi.fn())).attachments).toHaveLength(20);
     await expect(prepareChatReplyImages(images.join(' '), 'lane', vi.fn())).rejects.toThrow('ATTACHMENT_UNAVAILABLE');
   });
@@ -77,7 +77,7 @@ describe('generated reply image attachments', () => {
     const source = rich(
       { kind: 'stack' },
       { parent: 'n0', kind: 'image', props: { src: url } },
-      { id: 'removed', parent: 'n0', kind: 'image', props: { src: 'cindy-media://invalid' } },
+      { id: 'removed', parent: 'n0', kind: 'image', props: { src: 'aibert-media://invalid' } },
       { op: 'remove', id: 'removed' },
       { op: 'patch', id: 'n1', props: { src: other } },
       { kind: 'image', props: { src: url } },
@@ -178,7 +178,7 @@ describe('generated reply image attachments', () => {
     },
   );
   it('shares the attachment limit across Markdown and component images', async () => {
-    const markdown = Array.from({ length: 20 }, (_, i) => `![](cindy-media://blobs/${i.toString(16).padStart(64, '0')}.png)`).join('\n');
+    const markdown = Array.from({ length: 20 }, (_, i) => `![](aibert-media://blobs/${i.toString(16).padStart(64, '0')}.png)`).join('\n');
     await expect(prepareChatReplyImages(markdown + '\n' + rich({ kind: 'image', props: { src: url } }), 'lane', vi.fn())).rejects.toThrow('ATTACHMENT_UNAVAILABLE');
   });
   it('stops after an execution changes during authorization', async () => {

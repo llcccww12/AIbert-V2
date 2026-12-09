@@ -1,4 +1,4 @@
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import type { DurableOutboxRecord } from './durableOutbox';
 import type { OutboxSessionPolicy } from './durableOutboxDelivery';
 
@@ -9,7 +9,7 @@ export async function aibertMakeOutboxPolicy(record: DurableOutboxRecord, deps: 
   readSession(): Promise<SessionSource | null>;
   isCurrent(): boolean;
 }): Promise<OutboxSessionPolicy> {
-  if (CINDY_MAKE_ENABLED) return 'deliver';
+  if (AIBERT_MAKE_ENABLED) return 'deliver';
   let session = deps.knownSession();
   if (session?.id !== record.item.sessionId || session.source === undefined) {
     try {

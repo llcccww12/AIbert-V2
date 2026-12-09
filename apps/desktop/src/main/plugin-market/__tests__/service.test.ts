@@ -157,7 +157,7 @@ vi.mock('../../plugin-runtime/index.js', () => ({
         // Materialize only that fixture shape so raw-byte identity is exercised;
         // explicit missing/unreadable temp-path cases remain untouched.
         if (
-          ghost.dir.startsWith('/userData/cindy-brain/') &&
+          ghost.dir.startsWith('/userData/aibert-brain/') &&
           !fs.existsSync(path.join(ghost.dir, 'ghost.json'))
         ) {
           const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-service-runtime-'));
@@ -367,7 +367,7 @@ afterEach(() => {
 });
 
 function manifest(
-  id = 'cindy-test',
+  id = 'aibert-test',
   version = '1.0.0',
   capabilities: readonly ('notify' | 'fs' | 'workspace')[] = ['notify'],
 ) {
@@ -387,7 +387,7 @@ function manifest(
   };
 }
 
-function setupKvManifest(id = 'cindy-test', version = '1.0.0') {
+function setupKvManifest(id = 'aibert-test', version = '1.0.0') {
   return {
     ...manifest(id, version),
     settingsHtml: 'settings.html',
@@ -397,7 +397,7 @@ function setupKvManifest(id = 'cindy-test', version = '1.0.0') {
   };
 }
 
-function setupSecretManifest(id = 'cindy-test', version = '1.0.0') {
+function setupSecretManifest(id = 'aibert-test', version = '1.0.0') {
   return {
     ...manifest(id, version),
     settingsHtml: 'settings.html',
@@ -415,7 +415,7 @@ function setupSecretManifest(id = 'cindy-test', version = '1.0.0') {
   };
 }
 
-function brokerManifestWithoutPort(id = 'cindy-test', version = '1.0.0') {
+function brokerManifestWithoutPort(id = 'aibert-test', version = '1.0.0') {
   return {
     ...manifest(id, version),
     settingsHtml: 'settings.html',
@@ -448,7 +448,7 @@ function normalizedManifest(raw: unknown): GhostManifest {
 function summary(overrides: Partial<VisiblePluginSummary> = {}): VisiblePluginSummary {
   return {
     id: PLUGIN_ID,
-    ghostId: 'cindy-test',
+    ghostId: 'aibert-test',
     name: 'Test Plugin',
     description: 'Test description',
     author: 'Cindy',
@@ -502,7 +502,7 @@ function reviewedInstallOptions(item: VisiblePluginSummary, allowSourceReplaceme
 function removal(overrides: Partial<PluginRemovalNotice> = {}): PluginRemovalNotice {
   return {
     pluginId: PLUGIN_ID,
-    ghostId: 'cindy-test',
+    ghostId: 'aibert-test',
     scope: 'organization',
     organizationId: 'org-1',
     action: 'purge',
@@ -622,7 +622,7 @@ function removalRecord(
 function ghostEntry(id: string, name?: string) {
   return {
     manifest: name === undefined ? manifest(id) : { ...manifest(id), name },
-    dir: `/userData/cindy-brain/${id}`,
+    dir: `/userData/aibert-brain/${id}`,
     enabled: true,
   };
 }
@@ -945,7 +945,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.authIdentity!.orgSlug = null;
     runtime.currentOrganization = { organizationId: 'org-1', pluginPrefix: null, orgSlug: 'acme' };
     const h = harness([summary({ scope: 'organization', organizationId: 'org-1', namespace: 'acme' })]);
-    const result = await h.service.lookup(['cindy-test']);
+    const result = await h.service.lookup(['aibert-test']);
     expect(result.items.map(item => item.namespace)).toEqual(['acme']);
   });
 
@@ -1418,7 +1418,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       const item = summary({ ghostId: 'helper', scope: 'organization', organizationId: 'org-1' });
       runtime.currentOrganization = { organizationId: 'org-1', pluginPrefix: 'acme' };
       const h = harness([item]);
-      runtime.install.mockResolvedValue({ manifest: manifest('helper'), dir: '/userData/cindy-brain/helper', enabled: true });
+      runtime.install.mockResolvedValue({ manifest: manifest('helper'), dir: '/userData/aibert-brain/helper', enabled: true });
       await expect(h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT))
         .rejects.toThrow('[PRECONDITION_FAILED]');
       expect(runtime.install).not.toHaveBeenCalled();
@@ -1456,7 +1456,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
         changeIdentity();
         options.beforeCommitInLock?.();
       }
-      return { manifest: manifest('helper'), dir: '/userData/cindy-brain/helper', enabled: true };
+      return { manifest: manifest('helper'), dir: '/userData/aibert-brain/helper', enabled: true };
     });
     h.api.download.mockImplementationOnce(async () => {
       if (stage === 'download') changeIdentity();
@@ -1505,7 +1505,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
   it('backfills the exact raw identity for an unchanged v0.1.61 v2 card record', async () => {
     const rawManifest = {
       schemaVersion: 2 as const,
-      id: 'cindy-test',
+      id: 'aibert-test',
       name: 'Test Plugin',
       version: '1.0.0',
       kind: 'chip' as const,
@@ -1544,7 +1544,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
   it('does not backfill raw identity when the installed v2 manifest changed', async () => {
     const approvedRaw = {
       schemaVersion: 2 as const,
-      id: 'cindy-test',
+      id: 'aibert-test',
       name: 'Test Plugin',
       version: '1.0.0',
       kind: 'chip' as const,
@@ -1808,7 +1808,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
   it('backfills an affected record that was already reinstalled with the current digest', async () => {
     const rawManifest = {
       schemaVersion: 2 as const,
-      id: 'cindy-test',
+      id: 'aibert-test',
       name: 'Test Plugin',
       version: '1.0.0',
       kind: 'chip' as const,
@@ -1844,7 +1844,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
   it('backfills the released intermediate v2 digest that omitted slots', async () => {
     const rawManifest = {
       schemaVersion: 2 as const,
-      id: 'cindy-test',
+      id: 'aibert-test',
       name: 'Test Plugin',
       version: '1.0.0',
       kind: 'chip' as const,
@@ -1899,7 +1899,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: false,
       },
     ];
@@ -2034,7 +2034,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       const items = Array.from({ length: count }, (_, index) =>
         summary({
           id: `c${index.toString(36).padStart(24, '0')}`,
-          ghostId: `cindy-test-${index}`,
+          ghostId: `aibert-test-${index}`,
         }),
       );
       const h = harness(items);
@@ -2083,7 +2083,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       },
     ];
@@ -2115,7 +2115,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       },
     ];
@@ -2258,7 +2258,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
   it.each(['xd-probe', 'filo-probe'])('does not adopt a new Forge %s through legacy prefix recognition', async (id) => {
     const installed = { manifest: manifest(id, '0.9.0'), namespace: 'acme',
-      dir: '/userData/cindy-brain/' + id, enabled: true };
+      dir: '/userData/aibert-brain/' + id, enabled: true };
     runtime.ghosts = [installed];
     runtime.installOrigins.set(id, 'agent-forge');
     runtime.approvedInstallEvidence.mockReturnValue({ packageSha256: 'b'.repeat(64),
@@ -2298,7 +2298,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       },
     ];
@@ -2308,7 +2308,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -2321,7 +2321,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       installState: 'installed',
       enabled: true,
     });
-    expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({
+    expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({
       source: 'market',
       pluginId: PLUGIN_ID,
       releaseId: 'release-1',
@@ -2333,18 +2333,18 @@ describe('PluginMarketService migration and defaultInstall', () => {
   it('adopts and automatically updates an older official legacy install without rendering a duplicate', async () => {
     runtime.ghosts = [
       {
-        manifest: manifest('cindy-test', '0.9.0'),
-        dir: '/userData/cindy-brain/cindy-test',
+        manifest: manifest('aibert-test', '0.9.0'),
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: false,
       },
     ];
     runtime.approvedInstallEvidence.mockReturnValue({ packageSha256: null,
-      approvedManifest: normalizedManifest(manifest('cindy-test', '0.9.0')), legacyMigrated: true });
+      approvedManifest: normalizedManifest(manifest('aibert-test', '0.9.0')), legacyMigrated: true });
     const h = harness([summary()]);
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: false,
       };
       runtime.ghosts = [ghost];
@@ -2355,11 +2355,11 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
     expect(snapshot.items).toHaveLength(1);
     expect(snapshot.items[0]).toMatchObject({
-      ghostId: 'cindy-test',
+      ghostId: 'aibert-test',
       installState: 'installed',
       enabled: false,
     });
-    expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({
+    expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({
       source: 'market',
       pluginId: PLUGIN_ID,
       releaseId: 'release-1',
@@ -2781,7 +2781,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     expect(runtime.install).toHaveBeenCalledWith(
       expect.stringMatching(/\.aibert$/),
       expect.objectContaining({
-        ghostId: 'cindy-test',
+        ghostId: 'aibert-test',
         version: '1.0.0',
         beforeCommitInLock: expect.any(Function),
       }),
@@ -2790,7 +2790,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       installState: 'installed',
       enabled: true,
     });
-    expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({
+    expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({
       source: 'market',
       releaseId: 'release-1',
       manifestDigest: ghostManifestDigest(manifest()),
@@ -2805,7 +2805,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const h = harness([publicItem, orgItem]);
     runtime.install.mockImplementationOnce(async () => {
       const ghost = { manifest: manifest('helper'), namespace: 'acme',
-        dir: '/userData/cindy-brain/_ns/acme/helper', enabled: true };
+        dir: '/userData/aibert-brain/_ns/acme/helper', enabled: true };
       runtime.ghosts = [ghost];
       return ghost;
     });
@@ -2826,7 +2826,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: { ...approvedManifest },
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -2894,7 +2894,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementationOnce(async () => {
       const ghost = {
         manifest: actualManifest,
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -2965,16 +2965,16 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
     runtime.install.mockResolvedValue({
       manifest: incompatibleManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     await expect(
       h.service.install(item.id, {
         expectedReleaseId: item.currentRelease.id,
       }, TEST_INSTALL_CONTEXT),
-    ).resolves.toMatchObject({ ghost: { manifest: { id: 'cindy-test' } } });
+    ).resolves.toMatchObject({ ghost: { manifest: { id: 'aibert-test' } } });
     expect(runtime.install).toHaveBeenCalledWith(expect.stringMatching(/\.aibert$/), {
-      ghostId: 'cindy-test',
+      ghostId: 'aibert-test',
       version: '1.0.0',
       consent: { mode: 'confirmed', key: expect.any(String) },
       afterCommitInLock: expect.any(Function),
@@ -3004,11 +3004,11 @@ describe('PluginMarketService migration and defaultInstall', () => {
     });
     runtime.install.mockResolvedValue({
       manifest: actualManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     await expect(h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT)).resolves.toMatchObject({
-      ghost: { manifest: { id: 'cindy-test' } },
+      ghost: { manifest: { id: 'aibert-test' } },
     });
     expect(runtime.install).toHaveBeenCalledTimes(1);
   });
@@ -3054,7 +3054,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.inspectedManifest = actualManifest;
     runtime.install.mockResolvedValue({
       manifest: actualManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
 
@@ -3098,7 +3098,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3106,7 +3106,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const { ghost } = await h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT);
 
     expect(runtime.install).toHaveBeenCalledWith(expect.stringMatching(/\.aibert$/), {
-      ghostId: 'cindy-test',
+      ghostId: 'aibert-test',
       version: '1.0.0',
       consent: { mode: 'confirmed', key: expect.any(String) },
       afterCommitInLock: expect.any(Function),
@@ -3131,7 +3131,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary(overrides);
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId),
-      dir: '/userData/cindy-brain/' + item.ghostId,
+      dir: '/userData/aibert-brain/' + item.ghostId,
       enabled: true,
     });
     const target = harness([item]);
@@ -3154,7 +3154,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary({ scope: 'organization', organizationId: 'org-1', ghostId: 'acme-tool', namespace: 'acme' });
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId),
-      dir: '/userData/cindy-brain/' + item.ghostId,
+      dir: '/userData/aibert-brain/' + item.ghostId,
       enabled: true,
     });
     const target = harness([item]);
@@ -3170,7 +3170,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
   it('does not ask about leftover libraries for a public install', async () => {
     const item = summary();
-    runtime.install.mockResolvedValue({ manifest: manifest(), dir: '/userData/cindy-brain/cindy-test', enabled: true });
+    runtime.install.mockResolvedValue({ manifest: manifest(), dir: '/userData/aibert-brain/aibert-test', enabled: true });
     await harness([item]).service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT);
     expect(runtime.confirmLegacyLibraryReattach).not.toHaveBeenCalled();
   });
@@ -3184,7 +3184,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.inspectedManifest = reviewedManifest;
     runtime.install.mockResolvedValue({
       manifest: reviewedManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
 
@@ -3203,7 +3203,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const other = summary({ id: `c${'b'.repeat(24)}`, name: 'Other Listing' });
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     const h = harness([selected, other]);
@@ -3216,22 +3216,22 @@ describe('PluginMarketService migration and defaultInstall', () => {
     expect(h.api.read).toHaveBeenCalledTimes(1);
   });
 
-  it('does not grant official cindy-github trust to an organization install', async () => {
-    const github = summary({ ghostId: 'cindy-github', scope: 'organization', organizationId: 'org-1', namespace: 'acme' });
+  it('does not grant official aibert-github trust to an organization install', async () => {
+    const github = summary({ ghostId: 'aibert-github', scope: 'organization', organizationId: 'org-1', namespace: 'acme' });
     runtime.install.mockResolvedValue({
-      manifest: manifest('cindy-github'), namespace: 'acme', dir: '/userData/cindy-brain/_ns/acme/cindy-github', enabled: true,
+      manifest: manifest('aibert-github'), namespace: 'acme', dir: '/userData/aibert-brain/_ns/acme/aibert-github', enabled: true,
     });
     const h = harness([github]);
     await h.service.install(github.id, reviewedInstallOptions(github), TEST_INSTALL_CONTEXT);
     const options = runtime.install.mock.calls[0]?.[1];
-    expect(options).toMatchObject({ ghostId: 'cindy-github', namespace: 'acme' });
+    expect(options).toMatchObject({ ghostId: 'aibert-github', namespace: 'acme' });
     expect(options).not.toHaveProperty('officialCindyGithub');
   });
 
   it('writes the v0.1.61 digest for a newly installed v2 card package', async () => {
     const rawManifest = {
       schemaVersion: 2 as const,
-      id: 'cindy-test',
+      id: 'aibert-test',
       name: 'Test Plugin',
       version: '1.0.0',
       kind: 'chip' as const,
@@ -3275,7 +3275,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3310,7 +3310,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     ];
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId, '2.0.0', ['notify', 'fs']),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3379,7 +3379,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       expect(h.ledger.installationForGhost(item.ghostId)).toMatchObject({ installed: false });
       return {
         manifest: manifest(item.ghostId, '2.0.0', ['notify']),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       };
     });
@@ -3548,7 +3548,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [{ manifest: installed, dir: installedDir, enabled: true }];
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId, '2.0.0', ['notify']),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3577,7 +3577,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -4271,7 +4271,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     });
     const second = summary({
       id: `c${'b'.repeat(24)}`,
-      ghostId: 'cindy-second',
+      ghostId: 'aibert-second',
       name: 'Second Plugin',
       scope: 'organization',
       organizationId: 'org-1',
@@ -4328,7 +4328,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     });
     const nonDefault = summary({
       id: `c${'b'.repeat(24)}`,
-      ghostId: 'cindy-second',
+      ghostId: 'aibert-second',
       scope: 'organization',
       organizationId: 'org-1',
       defaultInstall: false,
@@ -4417,13 +4417,13 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: false,
     });
     const h = harness([item]);
 
     await expect(h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT)).resolves.toMatchObject({
-      ghost: { manifest: { id: 'cindy-test' }, enabled: false },
+      ghost: { manifest: { id: 'aibert-test' }, enabled: false },
     });
     expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
     expect(h.ledger.installationForGhost(item.ghostId)).toMatchObject({
@@ -4443,7 +4443,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const installGate = deferred();
     runtime.install.mockImplementation(async () => {
       await installGate.promise;
-      return { manifest: manifest(), dir: '/userData/cindy-brain/cindy-test', enabled: true };
+      return { manifest: manifest(), dir: '/userData/aibert-brain/aibert-test', enabled: true };
     });
 
     const order: string[] = [];
@@ -4492,12 +4492,12 @@ describe('PluginMarketService migration and defaultInstall', () => {
       dataOwnerId: 'local-v1',
       generation: 2,
     };
-    const item = summary({ ghostId: 'cindy-art', defaultInstall: true });
+    const item = summary({ ghostId: 'aibert-art', defaultInstall: true });
     runtime.accountGhostAvailable = false;
     const h = harness([item]);
 
     await expect(h.service.snapshot()).resolves.toMatchObject({
-      items: [{ pluginId: item.id, ghostId: 'cindy-art', installState: 'not-installed' }],
+      items: [{ pluginId: item.id, ghostId: 'aibert-art', installState: 'not-installed' }],
       unavailableReason: null,
     });
     expect(h.api.read).toHaveBeenCalledOnce();
@@ -4511,7 +4511,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       generation: 2,
     };
     runtime.accountGhostAvailable = false;
-    const item = summary({ ghostId: 'cindy-art', defaultInstall: true });
+    const item = summary({ ghostId: 'aibert-art', defaultInstall: true });
     const h = harness([item]);
 
     await expect(h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT)).rejects.toThrow(
@@ -4527,7 +4527,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: false,
       },
     ];
@@ -4716,7 +4716,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     };
     const h = harness([summary()]);
 
-    expect(h.service.prepareLocalUninstallTracking('cindy-test')).toBeNull();
+    expect(h.service.prepareLocalUninstallTracking('aibert-test')).toBeNull();
   });
 
   it.each(['market', 'legacy-adopted'] as const)(
@@ -4941,13 +4941,13 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
   it('purges a batch and exposes one combined user notice', async () => {
     const secondPluginId = `c${'b'.repeat(24)}`;
-    const notices = [removal(), removal({ pluginId: secondPluginId, ghostId: 'cindy-second' })];
+    const notices = [removal(), removal({ pluginId: secondPluginId, ghostId: 'aibert-second' })];
     const h = harness([], notices);
-    runtime.ghosts = [ghostEntry('cindy-test'), ghostEntry('cindy-second', 'Second Plugin')];
+    runtime.ghosts = [ghostEntry('aibert-test'), ghostEntry('aibert-second', 'Second Plugin')];
     mockUninstallDropsGhost();
     h.ledger.upsertInstallation(removalRecord());
     h.ledger.upsertInstallation(
-      removalRecord({ pluginId: secondPluginId, ghostId: 'cindy-second' }),
+      removalRecord({ pluginId: secondPluginId, ghostId: 'aibert-second' }),
     );
 
     await h.service.snapshot();
@@ -4997,13 +4997,13 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
   it('continues the snapshot and later removals when one purge fails', async () => {
     const secondPluginId = `c${'b'.repeat(24)}`;
-    const notices = [removal(), removal({ pluginId: secondPluginId, ghostId: 'cindy-second' })];
+    const notices = [removal(), removal({ pluginId: secondPluginId, ghostId: 'aibert-second' })];
     const h = harness([], notices);
-    runtime.ghosts = [ghostEntry('cindy-test'), ghostEntry('cindy-second', 'Second Plugin')];
-    mockUninstallDropsGhost('cindy-test');
+    runtime.ghosts = [ghostEntry('aibert-test'), ghostEntry('aibert-second', 'Second Plugin')];
+    mockUninstallDropsGhost('aibert-test');
     h.ledger.upsertInstallation(removalRecord());
     h.ledger.upsertInstallation(
-      removalRecord({ pluginId: secondPluginId, ghostId: 'cindy-second' }),
+      removalRecord({ pluginId: secondPluginId, ghostId: 'aibert-second' }),
     );
 
     await expect(h.service.snapshot()).resolves.toMatchObject({
@@ -5011,8 +5011,8 @@ describe('PluginMarketService migration and defaultInstall', () => {
     });
 
     expect(runtime.uninstall).toHaveBeenCalledTimes(2);
-    expect(h.ledger.installationForGhost('cindy-test')?.installed).toBe(true);
-    expect(h.ledger.installationForGhost('cindy-second')?.installed).toBe(false);
+    expect(h.ledger.installationForGhost('aibert-test')?.installed).toBe(true);
+    expect(h.ledger.installationForGhost('aibert-second')?.installed).toBe(false);
     expect(h.service.consumeRemovalNotice()).toEqual({
       count: 1,
       name: 'Second Plugin',
@@ -5038,7 +5038,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest('third-party'),
-        dir: '/userData/cindy-brain/third-party',
+        dir: '/userData/aibert-brain/third-party',
         enabled: true,
       },
     ];
@@ -5065,7 +5065,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     ];
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -5139,7 +5139,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       runtime.ghosts = [
         {
           manifest: manifest(),
-          dir: '/userData/cindy-brain/cindy-test',
+          dir: '/userData/aibert-brain/aibert-test',
           enabled: true,
         },
       ];
@@ -5162,17 +5162,17 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary({
       currentRelease: { ...summary().currentRelease, id: 'release-2', version: '2.0.0' },
     });
-    const reviewedInstalled = manifest('cindy-test', '1.0.0', ['notify', 'fs']);
-    const currentInstalled = manifest('cindy-test', '1.0.0', ['notify']);
+    const reviewedInstalled = manifest('aibert-test', '1.0.0', ['notify', 'fs']);
+    const currentInstalled = manifest('aibert-test', '1.0.0', ['notify']);
     const installedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-installed-ghost-'));
     roots.push(installedDir);
     fs.writeFileSync(path.join(installedDir, 'ghost.json'), JSON.stringify(currentInstalled));
     runtime.ghosts = [
-      { manifest: reviewedInstalled, dir: '/userData/cindy-brain/cindy-test', enabled: true },
+      { manifest: reviewedInstalled, dir: '/userData/aibert-brain/aibert-test', enabled: true },
     ];
     runtime.install.mockResolvedValue({
-      manifest: manifest('cindy-test', '2.0.0', ['notify', 'fs']),
-      dir: '/userData/cindy-brain/cindy-test',
+      manifest: manifest('aibert-test', '2.0.0', ['notify', 'fs']),
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: true,
     });
     // 下载窗口期(锁外复核已通过之后)本地 ghosts:update 把已装换成只有 notify
@@ -5210,8 +5210,8 @@ describe('PluginMarketService migration and defaultInstall', () => {
     });
     runtime.ghosts = [
       {
-        manifest: manifest('cindy-test', '1.0.0'),
-        dir: '/userData/cindy-brain/cindy-test',
+        manifest: manifest('aibert-test', '1.0.0'),
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: false,
       },
     ];
@@ -5247,8 +5247,8 @@ describe('PluginMarketService migration and defaultInstall', () => {
     });
     runtime.ghosts = [
       {
-        manifest: manifest('cindy-test', '1.0.0'),
-        dir: '/userData/cindy-brain/cindy-test',
+        manifest: manifest('aibert-test', '1.0.0'),
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       },
     ];
@@ -5345,7 +5345,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     const installedGhost = {
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/aibert-test',
       enabled: false,
     };
     const h = harness([item]);
@@ -5376,7 +5376,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       },
     ];
@@ -5565,7 +5565,7 @@ describe('organization default Plugin takeover', () => {
     runtime.builtinRemoved.add(item.ghostId);
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId), namespace: 'acme',
-      dir: '/userData/cindy-brain/_ns/acme/acme-tool', enabled: true,
+      dir: '/userData/aibert-brain/_ns/acme/acme-tool', enabled: true,
     });
     const h = harness([item, publicItem]);
     await h.service.snapshot();
@@ -5575,7 +5575,7 @@ describe('organization default Plugin takeover', () => {
   });
 
   it('keeps an explicit root default uninstall suppressed by the root tombstone', async () => {
-    const item = summary({ ghostId: 'cindy-art', namespace: null, defaultInstall: true });
+    const item = summary({ ghostId: 'aibert-art', namespace: null, defaultInstall: true });
     runtime.builtinRemoved.add(item.ghostId);
     const h = harness([item]);
     await h.service.snapshot();
@@ -6592,7 +6592,7 @@ describe('Agent catalog discovery and install boundary', () => {
   it.each([false, true])('discoveryOnly skips reconciliation even with deferReconciliation=%s', async (deferReconciliation) => {
     const item = summary({ ghostId: 'missing-default', defaultInstall: true });
     const h = harness([item], [removal()]);
-    runtime.ghosts = [ghostEntry('cindy-test')];
+    runtime.ghosts = [ghostEntry('aibert-test')];
     h.ledger.upsertInstallation(removalRecord());
     const before = h.ledger.read();
     const settled = vi.fn();
@@ -6691,7 +6691,7 @@ describe('PluginMarketService install consent', () => {
     expect(runtime.install).not.toHaveBeenCalled();
     // 同一 release 只下载一次真实包，确认前不会反复重下。
     expect(h.api.download).toHaveBeenCalledTimes(1);
-    expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({ releaseId: 'release-1' });
+    expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({ releaseId: 'release-1' });
   });
 
   it('keeps the Renderer consent listener when background maintenance has no listener', async () => {
@@ -6797,7 +6797,7 @@ describe('PluginMarketService install consent', () => {
       expect(runtime.install).toHaveBeenCalledTimes(1);
       expect(h.service.pendingIdleUpgradeCount()).toBe(0);
       expect(h.api.catalog.mock.calls.length).toBe(catalogCallsBeforeDrain);
-      expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({ releaseId: 'release-2' });
+      expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({ releaseId: 'release-2' });
     } finally {
       h.service.disposeIdleUpgradeGate();
     }
@@ -6868,7 +6868,7 @@ describe('PluginMarketService install consent', () => {
     });
     try {
       await h.service.snapshot({ trigger: 'periodic' });
-      expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({ releaseId: 'release-1' });
+      expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({ releaseId: 'release-1' });
       expect(h.service.pendingIdleUpgradeCount()).toBe(1);
 
       // Once task stops and quiet period passes, drain succeeds immediately (no failure backoff).
@@ -6876,7 +6876,7 @@ describe('PluginMarketService install consent', () => {
       h.service.notifyIdleGlobalBusyActivity();
       nowMs += 3 * 60_000;
       await h.service.runIdleUpgradeCheck();
-      expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({ releaseId: 'release-2' });
+      expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({ releaseId: 'release-2' });
       expect(h.service.pendingIdleUpgradeCount()).toBe(0);
     } finally {
       h.service.disposeIdleUpgradeGate();
@@ -7112,7 +7112,7 @@ describe('PluginMarketService install consent', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(item.ghostId),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/aibert-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -7154,7 +7154,7 @@ describe('PluginMarketService install consent', () => {
       }),
     );
     expect(runtime.install).not.toHaveBeenCalled();
-    expect(h.ledger.installationForGhost('cindy-test')).toMatchObject({ releaseId: 'release-1' });
+    expect(h.ledger.installationForGhost('aibert-test')).toMatchObject({ releaseId: 'release-1' });
   });
 
   it('does not ask again for a manual update without new permissions', async () => {
@@ -7179,7 +7179,7 @@ describe('PluginMarketService install consent', () => {
     const h = harness([item]);
     const prompt = vi.fn(async () => true);
     runtime.install.mockImplementation(async () => {
-      const ghost = { manifest: manifest(item.ghostId), dir: '/userData/cindy-brain/cindy-test', enabled: true };
+      const ghost = { manifest: manifest(item.ghostId), dir: '/userData/aibert-brain/aibert-test', enabled: true };
       runtime.ghosts = [ghost];
       return ghost;
     });

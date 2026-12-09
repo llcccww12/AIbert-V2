@@ -1,6 +1,6 @@
 import { materializeToolProcessMedia } from '../local-media/toolProcessMedia.js';
 vi.mock('../local-media/toolProcessMedia.js', () => ({ materializeToolProcessMedia: vi.fn(async () => [
-  { kind: 'image', url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' },
+  { kind: 'image', url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' },
 ]) }));
 vi.mock('../localDb/client/current.js', () => ({ getDbClient: vi.fn(() => ({ drizzle: {} })) }));
 import type { PendingSamplingSettlement } from '../assistantSamplingSettlement.js';
@@ -482,7 +482,7 @@ beforeEach(() => {
 // #6884, unit: IM display projection must not change history. Existing text
 // persistence cases had no component fence; the DB boundary here is an in-memory spy.
 it('persists the original rich answer for Cindy history', async () => {
-  const source = '```cindy-ui\n' + JSON.stringify({
+  const source = '```aibert-ui\n' + JSON.stringify({
     version: 1, seq: 1, op: 'create', id: 'answer', kind: 'text', props: { text: 'Readable answer' },
   }) + '\n```';
   onAssistantTextEvent(SESSION, { text: source, isFinal: true }, null);
@@ -4707,7 +4707,7 @@ describe('ask_user persist first-write-wins', () => {
   });
 
   it('persists sanitized image refs on answered ask_user rows and omits raw paths/base64', async () => {
-    const blobUrl = `cindy-media://blobs/${'c'.repeat(64)}.png`;
+    const blobUrl = `aibert-media://blobs/${'c'.repeat(64)}.png`;
     const request = { kind: 'ask_user_question', requestId: 'ask-with-images', questions: [{ question: 'Pick one?' }] };
     const persistId = onInteractionMessage(SESSION, request);
     onInteractionResolved(SESSION, persistId, 'ask_user_question', request, {
@@ -4909,7 +4909,7 @@ it('persists process media on its accepted result and broadcasts the durable row
   await drainPersistQueue();
   const updated = vi.mocked(updateMessageContent).mock.calls.find(([, id]) => id === result.persistId);
   expect(JSON.parse(updated![2] as string)).toEqual({ text: 'read', aibert_process_media: [
-    { kind: 'image', url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' },
+    { kind: 'image', url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' },
   ] });
   expect(broadcastMessageRow).toHaveBeenCalledWith(SESSION, expect.anything(), ownerScopeState.scope);
   expect(materializeToolProcessMedia).toHaveBeenCalled();
@@ -4918,7 +4918,7 @@ it('persists process media on its accepted result and broadcasts the durable row
 // Unit: a pending SSH import must not hold the shared persistence queue, and
 // summaries arriving before/after it completes must retain the same media row.
 it('keeps unrelated writes flowing and merges later summaries with process media', async () => {
-  const refs = [{ kind: 'image' as const, url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' }];
+  const refs = [{ kind: 'image' as const, url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' }];
   let finish!: (value: typeof refs) => void;
   vi.mocked(materializeToolProcessMedia).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   onToolUseEvent(SESSION, { toolUseId: 'image-race', toolName: 'Read', input: {} }, null);
@@ -4943,7 +4943,7 @@ it('keeps unrelated writes flowing and merges later summaries with process media
 // Either completion order must keep the summary and media on the original row,
 // even when the summary releases the background state while import is pending.
 it.each(['summary-first', 'media-first'] as const)('retains background process media (%s)', async (order) => {
-  const refs = [{ kind: 'image' as const, url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' }];
+  const refs = [{ kind: 'image' as const, url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' }];
   let finish!: (value: typeof refs) => void;
   vi.mocked(materializeToolProcessMedia).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   onToolUseEvent(SESSION, { toolUseId: 'background-image', toolName: 'collab:spawnAgent', input: {} }, null, 'background');
@@ -4975,7 +4975,7 @@ it('does not publish a pending media import after its owner is superseded', asyn
   const pending = persistToolProcessMedia(SESSION, result.persistId, '', [{ kind: 'image', path: '/image.png' }]);
   await drainPersistQueue();
   ownerScopeState.current = false;
-  finish([{ kind: 'image', url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' }]);
+  finish([{ kind: 'image', url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' }]);
   await pending;
   await drainPersistQueue();
   expect(updateMessageContent).not.toHaveBeenCalled();

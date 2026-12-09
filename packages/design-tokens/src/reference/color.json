@@ -13,7 +13,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -31,7 +31,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -52,7 +52,7 @@
             "alpha": 0.11
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -72,7 +72,7 @@
             "alpha": 0.18
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -93,7 +93,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -111,7 +111,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -132,7 +132,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -152,7 +152,7 @@
             "alpha": 0.16
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -173,7 +173,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -191,7 +191,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -212,7 +212,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -232,7 +232,7 @@
             "alpha": 0.16
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -253,7 +253,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -271,7 +271,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -292,7 +292,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -312,7 +312,7 @@
             "alpha": 0.16
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "uppercase": false,
               "alpha": true,
@@ -333,7 +333,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -351,7 +351,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -371,7 +371,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -392,7 +392,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -415,7 +415,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -433,7 +433,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -453,7 +453,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -471,7 +471,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -491,7 +491,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -509,7 +509,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -529,7 +529,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -547,7 +547,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -567,7 +567,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -585,7 +585,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -605,7 +605,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -623,7 +623,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -643,7 +643,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -661,7 +661,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -681,7 +681,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -702,7 +702,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -725,7 +725,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -743,7 +743,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -764,7 +764,7 @@
             "alpha": 0.55
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -783,7 +783,7 @@
             "alpha": 0.55
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -803,7 +803,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -821,7 +821,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -841,7 +841,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -862,7 +862,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -885,7 +885,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -906,7 +906,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -930,7 +930,7 @@
             "alpha": 0
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "transparent"
             }
           }
@@ -946,7 +946,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -966,7 +966,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -984,7 +984,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1004,7 +1004,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1022,7 +1022,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1042,7 +1042,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1060,7 +1060,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1080,7 +1080,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1098,7 +1098,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1118,7 +1118,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1136,7 +1136,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1156,7 +1156,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -1177,7 +1177,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -1200,7 +1200,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1218,7 +1218,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1238,7 +1238,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1256,7 +1256,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1276,7 +1276,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1294,7 +1294,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1314,7 +1314,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1332,7 +1332,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1352,7 +1352,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1370,7 +1370,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1390,7 +1390,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1408,7 +1408,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1428,7 +1428,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -1449,7 +1449,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -1472,7 +1472,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1490,7 +1490,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1510,7 +1510,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1528,7 +1528,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1548,7 +1548,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1566,7 +1566,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1586,7 +1586,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1604,7 +1604,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1624,7 +1624,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1642,7 +1642,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1662,7 +1662,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1680,7 +1680,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1700,7 +1700,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1718,7 +1718,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1738,7 +1738,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1756,7 +1756,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1776,7 +1776,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1794,7 +1794,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1814,7 +1814,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1832,7 +1832,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -1852,7 +1852,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1870,7 +1870,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1890,7 +1890,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1908,7 +1908,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1928,7 +1928,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1946,7 +1946,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1966,7 +1966,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -1984,7 +1984,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2004,7 +2004,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2022,7 +2022,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2042,7 +2042,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2060,7 +2060,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2080,7 +2080,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2098,7 +2098,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2118,7 +2118,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2136,7 +2136,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2156,7 +2156,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2174,7 +2174,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2194,7 +2194,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2212,7 +2212,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2232,7 +2232,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2250,7 +2250,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2270,7 +2270,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2288,7 +2288,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2308,7 +2308,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2326,7 +2326,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -2346,7 +2346,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2367,7 +2367,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2390,7 +2390,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2411,7 +2411,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2434,7 +2434,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2455,7 +2455,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2498,7 +2498,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2519,7 +2519,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2542,7 +2542,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2563,7 +2563,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2586,7 +2586,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2607,7 +2607,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2630,7 +2630,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2651,7 +2651,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2683,7 +2683,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2704,7 +2704,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2727,7 +2727,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2748,7 +2748,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2771,7 +2771,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2792,7 +2792,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2815,7 +2815,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2836,7 +2836,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2859,7 +2859,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2880,7 +2880,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2923,7 +2923,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2944,7 +2944,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -2967,7 +2967,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -2985,7 +2985,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3005,7 +3005,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3023,7 +3023,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3043,7 +3043,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3061,7 +3061,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3081,7 +3081,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3099,7 +3099,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3119,7 +3119,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3137,7 +3137,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3157,7 +3157,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3175,7 +3175,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3196,7 +3196,7 @@
             "alpha": 0.04
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3215,7 +3215,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3235,7 +3235,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3256,7 +3256,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3279,7 +3279,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3300,7 +3300,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3323,7 +3323,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3344,7 +3344,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3367,7 +3367,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3388,7 +3388,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3411,7 +3411,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3432,7 +3432,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3455,7 +3455,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3476,7 +3476,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "triplet",
               "precision": [
                 0,
@@ -3499,7 +3499,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3517,7 +3517,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3537,7 +3537,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3555,7 +3555,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -3576,7 +3576,7 @@
             "alpha": 0.04
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3595,7 +3595,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3616,7 +3616,7 @@
             "alpha": 0
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "transparent"
             }
           }
@@ -3633,7 +3633,7 @@
             "alpha": 0
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "transparent"
             }
           }
@@ -3651,7 +3651,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3669,7 +3669,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3690,7 +3690,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3709,7 +3709,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3730,7 +3730,7 @@
             "alpha": 0.95
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3749,7 +3749,7 @@
             "alpha": 1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3769,7 +3769,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3787,7 +3787,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3808,7 +3808,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3827,7 +3827,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3848,7 +3848,7 @@
             "alpha": 0.88
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3867,7 +3867,7 @@
             "alpha": 0.82
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3888,7 +3888,7 @@
             "alpha": 0.56
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3907,7 +3907,7 @@
             "alpha": 0.55
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -3927,7 +3927,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3945,7 +3945,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3965,7 +3965,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -3983,7 +3983,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4003,7 +4003,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4021,7 +4021,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4041,7 +4041,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4059,7 +4059,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4080,7 +4080,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4099,7 +4099,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4120,7 +4120,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4139,7 +4139,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4160,7 +4160,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4179,7 +4179,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4200,7 +4200,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4219,7 +4219,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4240,7 +4240,7 @@
             "alpha": 0.88
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4259,7 +4259,7 @@
             "alpha": 0.82
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4280,7 +4280,7 @@
             "alpha": 0
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4299,7 +4299,7 @@
             "alpha": 0
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4320,7 +4320,7 @@
             "alpha": 0.88
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4339,7 +4339,7 @@
             "alpha": 0.82
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4360,7 +4360,7 @@
             "alpha": 0.32
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4379,7 +4379,7 @@
             "alpha": 0.3
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4400,7 +4400,7 @@
             "alpha": 0.88
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4419,7 +4419,7 @@
             "alpha": 0.82
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4440,7 +4440,7 @@
             "alpha": 0.56
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4459,7 +4459,7 @@
             "alpha": 0.55
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4479,7 +4479,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4497,7 +4497,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4517,7 +4517,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4535,7 +4535,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4555,7 +4555,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4573,7 +4573,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4594,7 +4594,7 @@
             "alpha": 0
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4613,7 +4613,7 @@
             "alpha": 0
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4634,7 +4634,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4653,7 +4653,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4674,7 +4674,7 @@
             "alpha": 0.32
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4693,7 +4693,7 @@
             "alpha": 0.3
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4713,7 +4713,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4731,7 +4731,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4752,7 +4752,7 @@
             "alpha": 0.88
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4771,7 +4771,7 @@
             "alpha": 0.82
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4792,7 +4792,7 @@
             "alpha": 0.7
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4811,7 +4811,7 @@
             "alpha": 0.66
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4831,7 +4831,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4849,7 +4849,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4869,7 +4869,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4887,7 +4887,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -4908,7 +4908,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4927,7 +4927,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4948,7 +4948,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4967,7 +4967,7 @@
             "alpha": 0.13
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -4988,7 +4988,7 @@
             "alpha": 0.88
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5007,7 +5007,7 @@
             "alpha": 0.82
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5028,7 +5028,7 @@
             "alpha": 0.2
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5047,7 +5047,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5068,7 +5068,7 @@
             "alpha": 0.4
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5087,7 +5087,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5108,7 +5108,7 @@
             "alpha": 0.03
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5127,7 +5127,7 @@
             "alpha": 0.04
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5148,7 +5148,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5167,7 +5167,7 @@
             "alpha": 0.07
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5188,7 +5188,7 @@
             "alpha": 0.03
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5207,7 +5207,7 @@
             "alpha": 0.04
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5228,7 +5228,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5247,7 +5247,7 @@
             "alpha": 0.07
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5268,7 +5268,7 @@
             "alpha": 0.03
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5287,7 +5287,7 @@
             "alpha": 0.04
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5308,7 +5308,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5327,7 +5327,7 @@
             "alpha": 0.13
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5348,7 +5348,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5367,7 +5367,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5388,7 +5388,7 @@
             "alpha": 0.56
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5407,7 +5407,7 @@
             "alpha": 0.55
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5427,7 +5427,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5445,7 +5445,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5465,7 +5465,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5483,7 +5483,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5504,7 +5504,7 @@
             "alpha": 0.85
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5523,7 +5523,7 @@
             "alpha": 0.85
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5544,7 +5544,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5563,7 +5563,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5584,7 +5584,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5603,7 +5603,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5624,7 +5624,7 @@
             "alpha": 0.88
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5643,7 +5643,7 @@
             "alpha": 0.82
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5664,7 +5664,7 @@
             "alpha": 0.03
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5683,7 +5683,7 @@
             "alpha": 0.04
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5704,7 +5704,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5723,7 +5723,7 @@
             "alpha": 0.07
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5744,7 +5744,7 @@
             "alpha": 0.14
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5763,7 +5763,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5784,7 +5784,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5803,7 +5803,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5823,7 +5823,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5841,7 +5841,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5861,7 +5861,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5879,7 +5879,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -5899,7 +5899,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -5917,7 +5917,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5938,7 +5938,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -5957,7 +5957,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -5977,7 +5977,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -5995,7 +5995,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6015,7 +6015,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6033,7 +6033,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6053,7 +6053,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6071,7 +6071,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6091,7 +6091,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6109,7 +6109,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6129,7 +6129,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6147,7 +6147,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6167,7 +6167,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6185,7 +6185,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6205,7 +6205,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6223,7 +6223,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6243,7 +6243,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6261,7 +6261,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6281,7 +6281,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6299,7 +6299,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6319,7 +6319,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6337,7 +6337,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6357,7 +6357,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6375,7 +6375,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6395,7 +6395,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6413,7 +6413,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6433,7 +6433,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6451,7 +6451,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6471,7 +6471,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6489,7 +6489,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6509,7 +6509,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6527,7 +6527,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6547,7 +6547,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6565,7 +6565,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6585,7 +6585,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6603,7 +6603,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6623,7 +6623,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6641,7 +6641,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6661,7 +6661,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6679,7 +6679,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6699,7 +6699,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6717,7 +6717,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6737,7 +6737,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6755,7 +6755,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6775,7 +6775,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6793,7 +6793,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6813,7 +6813,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6831,7 +6831,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6851,7 +6851,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6869,7 +6869,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -6889,7 +6889,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6907,7 +6907,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6927,7 +6927,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6945,7 +6945,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6965,7 +6965,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -6983,7 +6983,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7003,7 +7003,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7021,7 +7021,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7041,7 +7041,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7061,7 +7061,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7081,7 +7081,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7101,7 +7101,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7121,7 +7121,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7141,7 +7141,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7161,7 +7161,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7181,7 +7181,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7199,7 +7199,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7219,7 +7219,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7237,7 +7237,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7257,7 +7257,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7275,7 +7275,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7295,7 +7295,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7313,7 +7313,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7333,7 +7333,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7351,7 +7351,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7371,7 +7371,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7389,7 +7389,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7410,7 +7410,7 @@
             "alpha": 0.2
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -7429,7 +7429,7 @@
             "alpha": 0.22
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -7449,7 +7449,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7467,7 +7467,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7487,7 +7487,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7505,7 +7505,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7525,7 +7525,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7543,7 +7543,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7563,7 +7563,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7581,7 +7581,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7601,7 +7601,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7619,7 +7619,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7639,7 +7639,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7658,7 +7658,7 @@
             "alpha": 0.42
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -7678,7 +7678,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7696,7 +7696,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7716,7 +7716,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7734,7 +7734,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7754,7 +7754,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7772,7 +7772,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7792,7 +7792,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7810,7 +7810,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7830,7 +7830,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7849,7 +7849,7 @@
             "alpha": 0.42
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -7869,7 +7869,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7887,7 +7887,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -7907,7 +7907,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7925,7 +7925,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7945,7 +7945,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7963,7 +7963,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -7983,7 +7983,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8001,7 +8001,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8021,7 +8021,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8039,7 +8039,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8059,7 +8059,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8077,7 +8077,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8097,7 +8097,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8115,7 +8115,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8135,7 +8135,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8153,7 +8153,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8173,7 +8173,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8191,7 +8191,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8211,7 +8211,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8229,7 +8229,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8249,7 +8249,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8267,7 +8267,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8287,7 +8287,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8305,7 +8305,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8325,7 +8325,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8343,7 +8343,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8363,7 +8363,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8381,7 +8381,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8401,7 +8401,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8420,7 +8420,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -8440,7 +8440,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8458,7 +8458,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8478,7 +8478,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8496,7 +8496,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8516,7 +8516,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8534,7 +8534,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8554,7 +8554,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8572,7 +8572,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8592,7 +8592,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8612,7 +8612,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8630,7 +8630,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8650,7 +8650,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8668,7 +8668,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8688,7 +8688,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8706,7 +8706,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8726,7 +8726,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8744,7 +8744,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8764,7 +8764,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8782,7 +8782,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8802,7 +8802,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8820,7 +8820,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8840,7 +8840,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8858,7 +8858,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8878,7 +8878,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8896,7 +8896,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -8916,7 +8916,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8934,7 +8934,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -8955,7 +8955,7 @@
             "alpha": 0.5
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -8974,7 +8974,7 @@
             "alpha": 0.5
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -8995,7 +8995,7 @@
             "alpha": 0.5
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9014,7 +9014,7 @@
             "alpha": 0.7
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9035,7 +9035,7 @@
             "alpha": 0.85
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9054,7 +9054,7 @@
             "alpha": 0.85
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9075,7 +9075,7 @@
             "alpha": 0.6
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9094,7 +9094,7 @@
             "alpha": 0.6
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9115,7 +9115,7 @@
             "alpha": 0.2
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9134,7 +9134,7 @@
             "alpha": 0.2
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9155,7 +9155,7 @@
             "alpha": 0.8
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9174,7 +9174,7 @@
             "alpha": 0.8
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9194,7 +9194,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9212,7 +9212,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9233,7 +9233,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9252,7 +9252,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9272,7 +9272,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9290,7 +9290,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9311,7 +9311,7 @@
             "alpha": 0.4
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 1
@@ -9329,7 +9329,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9349,7 +9349,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9367,7 +9367,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9387,7 +9387,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9405,7 +9405,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9426,7 +9426,7 @@
             "alpha": 0.12
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9445,7 +9445,7 @@
             "alpha": 0.18
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9465,7 +9465,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9483,7 +9483,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9504,7 +9504,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9523,7 +9523,7 @@
             "alpha": 0.16
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9544,7 +9544,7 @@
             "alpha": 0.45
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9563,7 +9563,7 @@
             "alpha": 0.55
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9583,7 +9583,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9601,7 +9601,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9621,7 +9621,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9640,7 +9640,7 @@
             "alpha": 0.14
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9660,7 +9660,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9679,7 +9679,7 @@
             "alpha": 0.35
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9699,7 +9699,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9717,7 +9717,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9737,7 +9737,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9756,7 +9756,7 @@
             "alpha": 0.12
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9776,7 +9776,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9795,7 +9795,7 @@
             "alpha": 0.35
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -9815,7 +9815,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9833,7 +9833,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -9853,7 +9853,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9871,7 +9871,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9891,7 +9891,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9911,7 +9911,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9931,7 +9931,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9949,7 +9949,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9969,7 +9969,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -9987,7 +9987,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10007,7 +10007,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10025,7 +10025,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10045,7 +10045,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10063,7 +10063,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10083,7 +10083,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10101,7 +10101,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10121,7 +10121,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10139,7 +10139,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10159,7 +10159,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10177,7 +10177,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10197,7 +10197,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10215,7 +10215,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10235,7 +10235,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10253,7 +10253,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10273,7 +10273,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10291,7 +10291,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10311,7 +10311,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10329,7 +10329,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10349,7 +10349,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10367,7 +10367,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10387,7 +10387,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10405,7 +10405,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10425,7 +10425,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10443,7 +10443,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10463,7 +10463,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10481,7 +10481,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10501,7 +10501,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10519,7 +10519,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10539,7 +10539,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10557,7 +10557,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10578,7 +10578,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10597,7 +10597,7 @@
             "alpha": 0.08
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10618,7 +10618,7 @@
             "alpha": 0.004
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 3
@@ -10637,7 +10637,7 @@
             "alpha": 0.004
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 3
@@ -10658,7 +10658,7 @@
             "alpha": 0.29
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10677,7 +10677,7 @@
             "alpha": 0.29
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10698,7 +10698,7 @@
             "alpha": 0.24
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10717,7 +10717,7 @@
             "alpha": 0.24
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10737,7 +10737,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10755,7 +10755,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10775,7 +10775,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10793,7 +10793,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10814,7 +10814,7 @@
             "alpha": 0.2
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10833,7 +10833,7 @@
             "alpha": 0.05
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10854,7 +10854,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10873,7 +10873,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10894,7 +10894,7 @@
             "alpha": 0.1
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10913,7 +10913,7 @@
             "alpha": 0.13
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -10933,7 +10933,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10951,7 +10951,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": true,
               "alpha": false
@@ -10990,7 +10990,7 @@
             }
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-space-rgb",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11027,7 +11027,7 @@
             }
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-space-rgb",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11066,7 +11066,7 @@
             }
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-rgba",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11103,7 +11103,7 @@
             }
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-rgba",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11142,7 +11142,7 @@
             }
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-rgba",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11179,7 +11179,7 @@
             }
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-rgba",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11247,7 +11247,7 @@
             }
           ],
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-space-rgb",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11313,7 +11313,7 @@
             }
           ],
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-space-rgb",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11334,7 +11334,7 @@
             "alpha": 0.06
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -11353,7 +11353,7 @@
             "alpha": 0.25
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "rgb",
               "alpha": true,
               "precision": 2
@@ -11421,7 +11421,7 @@
             }
           ],
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-rgba",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11487,7 +11487,7 @@
             }
           ],
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "shadow-rgba",
               "omitZeroSpread": true,
               "bareZeroX": true
@@ -11507,7 +11507,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11525,7 +11525,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11545,7 +11545,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11563,7 +11563,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11583,7 +11583,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11601,7 +11601,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11621,7 +11621,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11639,7 +11639,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11659,7 +11659,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11677,7 +11677,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11697,7 +11697,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11715,7 +11715,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11735,7 +11735,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11753,7 +11753,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11773,7 +11773,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11791,7 +11791,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11811,7 +11811,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11829,7 +11829,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11849,7 +11849,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11867,7 +11867,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11887,7 +11887,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11905,7 +11905,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11925,7 +11925,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11943,7 +11943,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11963,7 +11963,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false
@@ -11981,7 +11981,7 @@
             ]
           },
           "$extensions": {
-            "com.cindy.desktop": {
+            "com.aibert.desktop": {
               "format": "hex",
               "uppercase": false,
               "alpha": false

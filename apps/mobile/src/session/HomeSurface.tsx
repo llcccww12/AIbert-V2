@@ -3174,7 +3174,7 @@ function HomeScreenContent({ active = true, width, newSessionInSystemBar = false
         ...patch,
         manualProjectOrder: snapshotManualProjectOrder(
           visualProjectKeysRef.current,
-          home.projects.filter((project) => project.kind !== 'cindy-make').map((project) => project.key),
+          home.projects.filter((project) => project.kind !== 'aibert-make').map((project) => project.key),
         ),
       };
     }
@@ -3212,7 +3212,7 @@ function HomeScreenContent({ active = true, width, newSessionInSystemBar = false
         manualProjectOrder: nextPatch.projectOrder === 'custom'
           ? snapshotManualProjectOrder(
             visualProjectKeysRef.current,
-            home.projects.filter((project) => project.kind !== 'cindy-make').map((project) => project.key),
+            home.projects.filter((project) => project.kind !== 'aibert-make').map((project) => project.key),
           )
           : hostManualProjectOrder,
         knownHostKeys: hostProjectOrders.get(selectedDeviceId)?.manualProjectOrder,
@@ -3382,7 +3382,7 @@ function HomeScreenContent({ active = true, width, newSessionInSystemBar = false
       // 可见集取当前实际渲染的项目(已应用筛选),只保留该电脑可写主机账本的项目;
       // 主机完整账本只作为 currentFullOrder,被筛掉的项目保持原槽位。
       const hostWritable = new Set(home.projects
-        .filter((item) => item.kind !== 'cindy-make' && item.deviceId === selectedDeviceId)
+        .filter((item) => item.kind !== 'aibert-make' && item.deviceId === selectedDeviceId)
         .map((item) => item.key));
       const visibleKeys = visibleProjectKeys.filter((key) => hostWritable.has(key));
       // 虚拟化下 session.hoverIndex 只在已挂载子集从 0 计,先翻译成完整可见列表的插入位;
@@ -5092,7 +5092,7 @@ function ProjectRow({
   expandedAutomationGroups: readonly string[];
   headerRefs?: MutableRefObject<Map<string, ViewInstance>>;
   optionOpenersRef?: MutableRefObject<Map<string, () => void>>;
-  kind?: 'project' | 'dialogue' | 'cindy-make' | 'automation';
+  kind?: 'project' | 'dialogue' | 'aibert-make' | 'automation';
   machineIdentity?: HomeProjectMachineIdentity;
   onDragEnd?: () => void;
   onDragMove?: (absoluteY: number) => void;
@@ -5322,7 +5322,7 @@ function ProjectRow({
       <SessionStatusPulse running={!!collapsedStatus?.running}>
         {kind === 'dialogue' ? (
           <MessagesSquare color={groupIconColor} size={iconSize.xl} strokeWidth={iconStroke.thin} />
-        ) : kind === 'cindy-make' ? (
+        ) : kind === 'aibert-make' ? (
           <Hammer color={groupIconColor} size={iconSize.xl} strokeWidth={iconStroke.thin} />
         ) : kind === 'automation' ? (
           <Timer color={groupIconColor} size={iconSize.xl} strokeWidth={iconStroke.thin} />
@@ -5651,7 +5651,7 @@ function HomeListRowInner({
         viewportHeight={viewportHeight}
         // Cindy Make and Automations span separate workdirs; all tasks stay in the folder
         // (runs of one automation are already one row).
-        showAll={item.kind === 'cindy-make' || item.kind === 'automation'
+        showAll={item.kind === 'aibert-make' || item.kind === 'automation'
           || (item.kind === 'dialogue' && showAllDialogue)}
         suppressTopBorder={prevIsBlock}
         swipe={swipe}

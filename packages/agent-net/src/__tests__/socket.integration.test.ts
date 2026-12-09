@@ -76,14 +76,14 @@ async function network(udp: boolean, ingress?: 'gateway', isolated = false, scop
       cleanup.push(() => gateway.close()); base = 'http://127.0.0.1:' + gateway.port;
     }
     legacyClient = new DeviceLinkClient({ getWsUrl: () => base.replace(/^http/, 'ws') + '/api/device-link/ws',
-      getToken: async () => credential, authorizationScheme: 'CindyRelay',
+      getToken: async () => credential, authorizationScheme: 'AIbertRelay',
       getHello: () => ({ deviceName: 'Legacy', platform: 'test', appVersion: 'test', remoteControlEnabled: true, busy: false }),
       createWebSocket: (url, headers) => new WebSocket(url, { headers }), logger: { debug() {}, info() {}, warn() {}, error() {} } });
     cleanup.push(() => legacyClient!.stop()); legacyClient.start(); await legacyClient.waitUntilOnline(3000);
-    const directoryResponse = await fetch(base + '/api/device-link/devices', { headers: { authorization: 'CindyRelay ' + credential } });
+    const directoryResponse = await fetch(base + '/api/device-link/devices', { headers: { authorization: 'AIbertRelay ' + credential } });
     expect(directoryResponse.ok).toBe(true);
     // The same origin must not allow a legacy credential to authenticate a V2 request.
-    expect((await fetch(base + '/api/agent-net/directory', { headers: { authorization: 'CindyRelay ' + credential } })).status).toBe(401);
+    expect((await fetch(base + '/api/agent-net/directory', { headers: { authorization: 'AIbertRelay ' + credential } })).status).toBe(401);
   }
   const a = new AgentNetClient(base, owner, bootstrap.ownerCertificate, bootstrap.rootPublicKey);
   const member = generateIdentity('b-controller');
@@ -313,7 +313,7 @@ it.each([
       async getIdentityCard(nonce) {
         const at = Math.floor(Date.now() / 1000), expiresAt = at + 300;
         return { card: await new SignJWT({ typ: 'identity-card', purpose: 'network-session', nonce, device: identity.deviceId, region: 'global' })
-          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('cindy-agent-net-sharing')
+          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('aibert-agent-net-sharing')
           .setSubject(subject).setIssuedAt(at).setExpirationTime(expiresAt).sign(pair.privateKey), expiresAt: new Date(expiresAt * 1000).toISOString() };
       },
       fetch: async (input, init) => { headers.push(new Headers(init?.headers).get('authorization') ?? ''); return fetch(input, init); },
@@ -460,7 +460,7 @@ it.each([
     expect(await visitor.invoke(peer, { channel: 'test:echo', args: ['owner route survives'] })).toMatchObject({ ok: true, result: 'owner route survives' });
   }
   const plain = randomBytes(1024);
-  const binding = 'cindy-agent-net/media-scope/3/' + kind + '/' + resourceId;
+  const binding = 'aibert-agent-net/media-scope/3/' + kind + '/' + resourceId;
   const media = await uploadEncryptedMedia(f.a, target.relayId, target.transportKey, plain.length,
     async (offset, length) => plain.subarray(offset, offset + length), { binding });
   expect(Buffer.from(await (await openEncryptedMedia(api, media.id, media.headerSha256, undefined, 'image/png', { binding })).arrayBuffer())).toEqual(plain);
@@ -524,7 +524,7 @@ it('carries a linked Device Link provider share only for the key its host regist
       async getIdentityCard(nonce) {
         const at = Math.floor(Date.now() / 1000), expiresAt = at + 300;
         return { card: await new SignJWT({ typ: 'identity-card', purpose: 'network-session', nonce, device: identity.deviceId, region: 'global' })
-          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('cindy-agent-net-sharing')
+          .setProtectedHeader({ alg: 'RS256', kid: 'unit-auth' }).setIssuer(issuer).setAudience('aibert-agent-net-sharing')
           .setSubject(subject).setIssuedAt(at).setExpirationTime(expiresAt).sign(pair.privateKey), expiresAt: new Date(expiresAt * 1000).toISOString() };
       } });
     cleanup.push(() => api.close()); return api;
@@ -575,7 +575,7 @@ it('carries a linked Device Link provider share only for the key its host regist
   expect(f.captured.some((packet) => packet.includes(Buffer.from('linked share secret')))).toBe(false);
   // Attachments both ways ride the same lease.
   const target = await vi.waitFor(() => { const value = hostSocket.scopedPeerTarget(guestPeer); expect(value).toBeTruthy(); return value!; });
-  const plain = randomBytes(1024), binding = 'cindy-agent-net/media-scope/3/provider-share/' + shareId;
+  const plain = randomBytes(1024), binding = 'aibert-agent-net/media-scope/3/provider-share/' + shareId;
   const read = async (offset: number, length: number) => plain.subarray(offset, offset + length);
   const outgoing = await uploadEncryptedMedia(f.a, target.relayId, target.transportKey, plain.length, read, { binding });
   expect(Buffer.from(await (await openEncryptedMedia(api, outgoing.id, outgoing.headerSha256, undefined, 'image/png', { binding })).arrayBuffer())).toEqual(plain);

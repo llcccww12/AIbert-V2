@@ -57,25 +57,25 @@ const DROP_WITH_CONTENT = new Set([
 ]);
 
 /** img.src 唯一放行形态:本机媒体总仓图片地址(整串精确匹配)。 */
-const IMG_SRC_RE = /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|gif|webp)$/;
+const IMG_SRC_RE = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|gif|webp)$/;
 
 /** img 的 data-ghost-model 唯一放行形态:媒体总仓 GLB 地址(整串精确匹配,
  *  与 img src 同一信任边界——内容寻址、只读协议)。声明后宿主点击桥把该
  *  预览图路由到应用内 3D 查看器(ModelLightbox)而非图片 lightbox。 */
-const IMG_MODEL_RE = /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.glb$/;
+const IMG_MODEL_RE = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.glb$/;
 
 /** div 的 data-ghost-audio 唯一放行形态:媒体总仓音频地址(扩展名对齐
  *  blobStore 音频白名单)。声明后该 div 成为宿主托管的播放器插槽:宿主受信桥
  *  清空其子树、注入与基座 ChatAudioCard 同款的播放器行(播放/暂停 + 进度条
  *  scrub + 时间),<audio> 实体活在宿主文档、经全局媒体互斥总线管理——卡内
  *  仍零脚本,意识声明不了播放行为、只声明"这里放一个标准播放器"。 */
-const AUDIO_SLOT_RE = /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.(?:mp3|wav|m4a)$/;
+const AUDIO_SLOT_RE = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.(?:mp3|wav|m4a)$/;
 
 /** data-ghost-audio-duration(可选):秒数,metadata 未加载前的时长占位。 */
 const AUDIO_DURATION_RE = /^\d{1,5}(?:\.\d{1,2})?$/;
 
 /** CSS url(...) 里唯一放行的形态(同上,允许可选引号由调用侧剥掉后匹配)。 */
-const CSS_URL_ALLOWED_RE = /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|gif|webp)$/;
+const CSS_URL_ALLOWED_RE = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.(?:png|jpe?g|gif|webp)$/;
 
 /**
  * 净化产物(双版本):
@@ -170,7 +170,7 @@ function modelSelectValue(raw: string): string {
  * - 注释先剥、反斜杠(CSS ident 转义)出现即整段拒——两者都能让下面的
  *   字面量匹配失明,而动画剥除没有 CSP 兜底,必须 fail-closed;
  * - `@import` / `expression(` 出现即整段拒(替换为空);
- * - `url(...)` 仅放行 cindy-media 图片地址,其余整个替换为 `none`;
+ * - `url(...)` 仅放行 aibert-media 图片地址,其余整个替换为 `none`;
  * - 剥控制字符,防解析歧义。
  */
 /** 剥控制字符(NUL–0x1F 与 DEL),防解析歧义;逐字符实现,避免正则里写控制字符转义。 */

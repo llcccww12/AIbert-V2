@@ -14,7 +14,7 @@ function harness() {
     manifest: { schemaVersion: 3, id: 'aibert-github', name: 'GitHub', version: '1.0.0', kind: 'chip', entry: 'index.js',
       tools: [{ name: 'list_tools' }, { name: 'call_tool' }] },
     dir: '/tmp/aibert-github', namespace: null, enabled: true,
-    trust: { level: 'cindy-official', publisherSigned: true, publisherVerified: true, reviewed: true },
+    trust: { level: 'aibert-official', publisherSigned: true, publisherVerified: true, reviewed: true },
     approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
   } as InstalledGhost;
   const state = { owner: 'owner:1' as string | null, context: { workingDir: '/project', remoteHostId: null as string | null },
@@ -26,7 +26,7 @@ function harness() {
     listGhosts: () => state.plugins,
     isDisabledForWorkdir: () => state.disabled,
     isAvailableForActiveSession: () => state.available,
-    isTrusted: (candidate) => state.trusted && candidate.trust?.level === 'cindy-official',
+    isTrusted: (candidate) => state.trusted && candidate.trust?.level === 'aibert-official',
     setupReady: () => state.ready,
     connected,
   };

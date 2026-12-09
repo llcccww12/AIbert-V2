@@ -246,7 +246,7 @@ export async function prepareMcpAppNativeDocument(
       sdk.writeSync(sdkSource);
       entries.push([HOST_APP_SDK_PATH.slice(1), "3", "text/javascript"]);
     }
-    const candidate = document.sdk?.addons?.['cindy/view-state'];
+    const candidate = document.sdk?.addons?.['aibert/view-state'];
     const addon = sdkSource !== undefined && typeof candidate?.source === 'string' && typeof candidate?.reactSource === 'string'
       ? candidate : undefined;
     if (addon) {

@@ -60,7 +60,7 @@ beforeEach(() => {
 
 describe('Bot lifecycle deletion during database hydration', () => {
   beforeEach(() => {
-    window.localStorage.setItem('cindy.bots.v1', JSON.stringify([bot]));
+    window.localStorage.setItem('aibert.bots.v1', JSON.stringify([bot]));
   });
 
   it('waits for the in-flight hydration fetch before deleting so its stale snapshot cannot recreate the Bot', async () => {
@@ -120,7 +120,7 @@ describe('Bot lifecycle deletion during database hydration', () => {
     expect(runBotLifecycleAction).toHaveBeenCalledOnce();
     expect(store.getBotProfiles()).toEqual([]);
     // Obsolete renderer snapshots are neither read nor used as a writable store.
-    expect(JSON.parse(window.localStorage.getItem('cindy.bots.v1') ?? '[]')).toEqual([bot]);
+    expect(JSON.parse(window.localStorage.getItem('aibert.bots.v1') ?? '[]')).toEqual([bot]);
   });
 });
 

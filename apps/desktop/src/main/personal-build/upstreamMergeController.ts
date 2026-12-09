@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { CindyMakeTaskOptions } from '../../shared/aibertMakeDoctor.js';
-import type { CindyMakeMergeState, MakeFeatureMergePlan } from '../../shared/aibertMakeMerge.js';
+import type { AIbertMakeTaskOptions } from '../../shared/aibertMakeDoctor.js';
+import type { AIbertMakeMergeState, MakeFeatureMergePlan } from '../../shared/aibertMakeMerge.js';
 import { mergeError, mergeWorktree } from './upstreamMerge.js';
 
 export interface SavedUpstreamMerge {
-  state: CindyMakeMergeState;
+  state: AIbertMakeMergeState;
   sessionOwner?: string;
 }
 export function parseSavedUpstreamMerge(raw: string, userData: string): SavedUpstreamMerge {
@@ -92,7 +92,7 @@ function validFeaturePlan(feature: MakeFeatureMergePlan): boolean {
  * A retained candidate whose resolver task is not there: it never opened, failed to
  * open, or was removed. Sync opens (or reopens) it, keeping the candidate's work.
  */
-export function resumable(state: CindyMakeMergeState): boolean {
+export function resumable(state: AIbertMakeMergeState): boolean {
   return (
     !state.feature &&
     !state.ownedByAnotherAccount &&
@@ -107,52 +107,52 @@ export function resumable(state: CindyMakeMergeState): boolean {
 export interface UpstreamMergeDependencies {
   read: () => SavedUpstreamMerge | undefined;
   write: (saved: SavedUpstreamMerge) => void;
-  publish: (state: CindyMakeMergeState | undefined) => void;
+  publish: (state: AIbertMakeMergeState | undefined) => void;
   owner: () => string;
-  hasWorkspace: (state: CindyMakeMergeState) => boolean;
+  hasWorkspace: (state: AIbertMakeMergeState) => boolean;
   exclusive: <T>(run: () => Promise<T>) => Promise<T>;
   latest: () => Promise<{ ref: string; commit: string }>;
   prepare: (
-    state: CindyMakeMergeState,
-    publish: (state: CindyMakeMergeState) => Promise<void>,
+    state: AIbertMakeMergeState,
+    publish: (state: AIbertMakeMergeState) => Promise<void>,
     isCurrent: () => boolean,
-  ) => Promise<CindyMakeMergeState>;
+  ) => Promise<AIbertMakeMergeState>;
   apply: (
-    state: CindyMakeMergeState,
+    state: AIbertMakeMergeState,
     isCurrent: () => boolean,
-    publish?: (state: CindyMakeMergeState) => Promise<void>,
+    publish?: (state: AIbertMakeMergeState) => Promise<void>,
     /** The user chose to use a result that does not carry every change. */
     options?: { acceptMissing?: boolean },
-  ) => Promise<CindyMakeMergeState>;
+  ) => Promise<AIbertMakeMergeState>;
   prepareFeature?: (
-    state: CindyMakeMergeState,
+    state: AIbertMakeMergeState,
     plan: MakeFeatureMergePlan,
-    publish: (state: CindyMakeMergeState) => Promise<void>,
+    publish: (state: AIbertMakeMergeState) => Promise<void>,
     isCurrent: () => boolean,
-  ) => Promise<CindyMakeMergeState>;
-  applied?: (state: CindyMakeMergeState, isCurrent: () => boolean) => Promise<void>;
+  ) => Promise<AIbertMakeMergeState>;
+  applied?: (state: AIbertMakeMergeState, isCurrent: () => boolean) => Promise<void>;
   /** Combine the fork's personal version with this computer's (see `preparePersonalCombine`). */
   prepareCombine?: (
-    state: CindyMakeMergeState,
-    publish: (state: CindyMakeMergeState) => Promise<void>,
+    state: AIbertMakeMergeState,
+    publish: (state: AIbertMakeMergeState) => Promise<void>,
     isCurrent: () => boolean,
-  ) => Promise<CindyMakeMergeState>;
+  ) => Promise<AIbertMakeMergeState>;
   session: (
-    state: CindyMakeMergeState,
-    options: CindyMakeTaskOptions | undefined,
+    state: AIbertMakeMergeState,
+    options: AIbertMakeTaskOptions | undefined,
     bind: (id: string) => void,
     isCurrent: () => boolean,
   ) => Promise<string>;
   running: (sessionId: string) => boolean;
   /** Ask the resolver, in its own task, to put the changes the result lost back. */
-  remind?: (state: CindyMakeMergeState, isCurrent: () => boolean) => Promise<void>;
+  remind?: (state: AIbertMakeMergeState, isCurrent: () => boolean) => Promise<void>;
   /** Wait between terminal observation and the provider's idle state. */
   sleep?: (milliseconds: number) => Promise<void>;
   refresh: () => Promise<void>;
-  cleanup: (state: CindyMakeMergeState, isCurrent: () => boolean) => Promise<boolean>;
-  cancel: (state: CindyMakeMergeState, isCurrent: () => boolean) => Promise<void>;
+  cleanup: (state: AIbertMakeMergeState, isCurrent: () => boolean) => Promise<boolean>;
+  cancel: (state: AIbertMakeMergeState, isCurrent: () => boolean) => Promise<void>;
   /** Explicit build cancellation: stop its resolver before discarding the candidate. No Git lock held. */
-  discard?: (state: CindyMakeMergeState, isCurrent: () => boolean) => Promise<boolean>;
+  discard?: (state: AIbertMakeMergeState, isCurrent: () => boolean) => Promise<boolean>;
 }
 const FINISH_IDLE_RETRY_DELAY_MS = 50;
 const FINISH_IDLE_RETRY_COUNT = 20;
@@ -174,7 +174,7 @@ const errors = new Set([
 export class UpstreamMergeController {
   private saved?: SavedUpstreamMerge;
   private active?: Promise<unknown>;
-  private cancelling?: Promise<CindyMakeMergeState | undefined>;
+  private cancelling?: Promise<AIbertMakeMergeState | undefined>;
   private interruption?: { operationId: string };
   private stopGeneration = 0;
   private acceptedTurn = 0;
@@ -205,7 +205,7 @@ export class UpstreamMergeController {
     }
     this.status();
   }
-  status(): CindyMakeMergeState | undefined {
+  status(): AIbertMakeMergeState | undefined {
     const state = this.saved?.state;
     const other = !!this.saved?.sessionOwner && this.saved.sessionOwner !== this.deps.owner();
     const projected = state
@@ -219,13 +219,13 @@ export class UpstreamMergeController {
   waitForCompletion(
     operationId: string,
     signal: AbortSignal,
-    observe: (state: CindyMakeMergeState) => void = () => {},
-  ): Promise<CindyMakeMergeState> {
+    observe: (state: AIbertMakeMergeState) => void = () => {},
+  ): Promise<AIbertMakeMergeState> {
     const owner = this.deps.owner();
     const stopGeneration = this.stopGeneration;
     let interrupted = this.interruption?.operationId === operationId;
-    return new Promise<CindyMakeMergeState>((resolve, reject) => {
-      const finish = (state?: CindyMakeMergeState, error?: unknown) => {
+    return new Promise<AIbertMakeMergeState>((resolve, reject) => {
+      const finish = (state?: AIbertMakeMergeState, error?: unknown) => {
         this.waiters.delete(check);
         signal.removeEventListener('abort', check);
         if (error) reject(error);
@@ -278,7 +278,7 @@ export class UpstreamMergeController {
             this.interruption?.operationId === this.saved.state.id)))
     );
   }
-  private save(state: CindyMakeMergeState): void {
+  private save(state: AIbertMakeMergeState): void {
     // A finished combine is stored like an official update: older clients reject
     // `combine`, and nothing of it remains to resume.
     if (
@@ -313,16 +313,16 @@ export class UpstreamMergeController {
     if (!state) return;
     const code = (error as { code?: string })?.code;
     // A failure says what is missing now, never an older list.
-    const missing = (error as { missing?: CindyMakeMergeState['missing'] })?.missing;
+    const missing = (error as { missing?: AIbertMakeMergeState['missing'] })?.missing;
     this.save({
       ...state,
       status: 'failed',
       hasWorkspace: this.deps.hasWorkspace(state),
-      error: errors.has(code ?? '') ? (code as CindyMakeMergeState['error']) : 'gitFailed',
+      error: errors.has(code ?? '') ? (code as AIbertMakeMergeState['error']) : 'gitFailed',
       missing,
     });
   }
-  private async acceptResult(result: CindyMakeMergeState, isCurrent: () => boolean): Promise<void> {
+  private async acceptResult(result: AIbertMakeMergeState, isCurrent: () => boolean): Promise<void> {
     if (result.feature && result.status === 'merged') {
       // A crash after Git adoption must resume receipt persistence, not masquerade as fully complete.
       this.save({ ...result, status: 'checking' });
@@ -331,7 +331,7 @@ export class UpstreamMergeController {
     }
     this.save(result);
   }
-  private async cleanupCompleted(state: CindyMakeMergeState): Promise<void> {
+  private async cleanupCompleted(state: AIbertMakeMergeState): Promise<void> {
     const owner = this.deps.owner();
     const isCurrent = () =>
       this.saved?.state.id === state.id &&
@@ -358,7 +358,7 @@ export class UpstreamMergeController {
     if (this.saved?.state.cleanupPending || this.saved?.state.hasWorkspace)
       throw mergeError('dirty');
   }
-  private async run(work: () => Promise<void>): Promise<CindyMakeMergeState | undefined> {
+  private async run(work: () => Promise<void>): Promise<AIbertMakeMergeState | undefined> {
     if (this.active) {
       await this.active.catch(() => undefined);
       return this.status();
@@ -393,7 +393,7 @@ export class UpstreamMergeController {
     return this.status();
   }
   async update(
-    options?: CindyMakeTaskOptions,
+    options?: AIbertMakeTaskOptions,
     signal?: AbortSignal,
     /**
      * `target` pins the official version the caller already chose; `autoResolve`
@@ -401,7 +401,7 @@ export class UpstreamMergeController {
      * Sync is that decision). Task-owned updates always resolve automatically.
      */
     extra: { target?: { ref: string; commit: string }; autoResolve?: boolean } = {},
-  ): Promise<CindyMakeMergeState | undefined> {
+  ): Promise<AIbertMakeMergeState | undefined> {
     signal?.throwIfAborted();
     await this.finishPreviousCleanup();
     const owner = this.deps.owner();
@@ -493,9 +493,9 @@ export class UpstreamMergeController {
     }
   }
   async resolve(
-    options?: CindyMakeTaskOptions,
+    options?: AIbertMakeTaskOptions,
     operationId?: string,
-  ): Promise<CindyMakeMergeState | undefined> {
+  ): Promise<AIbertMakeMergeState | undefined> {
     const owner = this.deps.owner();
     const stopGeneration = this.stopGeneration;
     if (operationId !== undefined && this.saved?.state.id !== operationId) throw mergeError('busy');
@@ -511,7 +511,7 @@ export class UpstreamMergeController {
         this.interruption = undefined;
         const isCurrent = () =>
           this.deps.owner() === owner && this.stopGeneration === stopGeneration;
-        let result: CindyMakeMergeState;
+        let result: AIbertMakeMergeState;
         if (this.saved.state.error === 'baselineChanged' && this.deps.prepareFeature) {
           // Keep the old candidate and its task for inspection; retry against the changed personal source.
           const plan = { ...this.saved.state.feature, nextStep: 0, awaitingResolution: false };
@@ -538,7 +538,7 @@ export class UpstreamMergeController {
       await this.createResolutionTask(options, owner);
     });
   }
-  async cancel(operationId: string): Promise<CindyMakeMergeState | undefined> {
+  async cancel(operationId: string): Promise<AIbertMakeMergeState | undefined> {
     const state = this.saved?.state;
     if (
       state?.id === operationId &&
@@ -579,7 +579,7 @@ export class UpstreamMergeController {
     });
   }
   /** Bound to task preparation, never used for an ordinary session Stop or app exit. */
-  async cancelBuild(operationId: string): Promise<CindyMakeMergeState | undefined> {
+  async cancelBuild(operationId: string): Promise<AIbertMakeMergeState | undefined> {
     const state = this.saved?.state;
     const owner = this.deps.owner();
     if (
@@ -627,9 +627,9 @@ export class UpstreamMergeController {
   }
   async feature(
     plan: MakeFeatureMergePlan,
-    options?: CindyMakeTaskOptions,
+    options?: AIbertMakeTaskOptions,
     signal?: AbortSignal,
-  ): Promise<CindyMakeMergeState | undefined> {
+  ): Promise<AIbertMakeMergeState | undefined> {
     signal?.throwIfAborted();
     if (!validFeaturePlan(plan) || !this.deps.prepareFeature) throw mergeError('unavailable');
     await this.finishPreviousCleanup();
@@ -712,9 +712,9 @@ export class UpstreamMergeController {
    */
   async combine(
     remote: { commit: string; base: string },
-    options?: CindyMakeTaskOptions,
+    options?: AIbertMakeTaskOptions,
     autoResolve = false,
-  ): Promise<CindyMakeMergeState | undefined> {
+  ): Promise<AIbertMakeMergeState | undefined> {
     const hash = /^[0-9a-f]{40}$/i;
     if (!hash.test(remote.commit) || !hash.test(remote.base) || !this.deps.prepareCombine)
       throw mergeError('unavailable');
@@ -765,7 +765,7 @@ export class UpstreamMergeController {
    * Give up a source operation that waits for its conflict (Sync's Abandon): stop its
    * resolver and discard the candidate. Nothing is adopted; both versions stay as they were.
    */
-  async abandon(operationId: string): Promise<CindyMakeMergeState | undefined> {
+  async abandon(operationId: string): Promise<AIbertMakeMergeState | undefined> {
     const state = this.saved?.state;
     const owner = this.deps.owner();
     // While its result is being checked or adopted, Abandon could no longer promise that
@@ -794,7 +794,7 @@ export class UpstreamMergeController {
    * candidate interrupted before its rebase ran waits for Abandon instead of an Agent
    * that cannot act; everything else is returned as it is for Sync to show.
    */
-  async resumeForSync(options?: CindyMakeTaskOptions): Promise<CindyMakeMergeState | undefined> {
+  async resumeForSync(options?: AIbertMakeTaskOptions): Promise<AIbertMakeMergeState | undefined> {
     const state = this.status();
     if (!state || state.feature || state.ownedByAnotherAccount) return state;
     if (state.cancellationRequested)
@@ -806,7 +806,7 @@ export class UpstreamMergeController {
    * The user chose to use a checked result although some of their changes are not in
    * it (Sync's "use it anyway"). Both original versions stay in backup refs.
    */
-  async acceptMissing(operationId: string): Promise<CindyMakeMergeState | undefined> {
+  async acceptMissing(operationId: string): Promise<AIbertMakeMergeState | undefined> {
     const state = this.saved?.state;
     const owner = this.deps.owner();
     if (
@@ -844,7 +844,7 @@ export class UpstreamMergeController {
     });
   }
   private async createResolutionTask(
-    options: CindyMakeTaskOptions | undefined,
+    options: AIbertMakeTaskOptions | undefined,
     owner: string,
     signal?: AbortSignal,
   ): Promise<void> {
@@ -933,11 +933,11 @@ export class UpstreamMergeController {
             this.deps.owner() === owner &&
             !this.deps.running(sessionId)
           : isCurrent();
-      let result: CindyMakeMergeState;
+      let result: AIbertMakeMergeState;
       try {
         result = await this.deps.apply(state, canFinishAdoption, async (next) => this.save(next));
       } catch (error) {
-        const missing = (error as { missing?: CindyMakeMergeState['missing'] })?.missing;
+        const missing = (error as { missing?: AIbertMakeMergeState['missing'] })?.missing;
         // The result lost changes: the resolver is asked once, in its task, to put them back.
         if (!missing || state.reminded || !this.deps.remind || !isCurrent()) throw error;
         this.save({ ...state, status: 'resolving', missing, reminded: true, error: undefined });

@@ -9,7 +9,7 @@ import { readCachedBotWelcomeContext } from '../botWelcomeContext';
 
 const now = Date.parse('2026-09-15T10:00:00Z');
 const at = new Date(now - 1000).toISOString();
-const session = (patch: Record<string, unknown> = {}) => ({ id: 's1', title: 'Build a puzzle game', source: 'desktop', status: 'active', workspaceKind: 'project', workingDir: '/work/game/.cindy-worktrees/test', userSendAt: at, ...patch });
+const session = (patch: Record<string, unknown> = {}) => ({ id: 's1', title: 'Build a puzzle game', source: 'desktop', status: 'active', workspaceKind: 'project', workingDir: '/work/game/.aibert-worktrees/test', userSendAt: at, ...patch });
 
 beforeEach(() => {
   h.projects = [];

@@ -104,7 +104,7 @@ export function buildModelsSyncRequest(baseUrl: string | (() => string), canSwit
       // for standalone media modes with agents: [], so schemaVersion=5 alone cannot
       // prove support (audio_speech, evaluation, realtime, rerank each opt in here).
       headers: {
-        'X-Cindy-Model-Capabilities': 'audio_speech,display_pricing,evaluation,realtime,rerank' +
+        'X-AIbert-Model-Capabilities': 'audio_speech,display_pricing,evaluation,realtime,rerank' +
           (canSwitchAutoEngines ? ',silent_switch' : ''),
       },
       // 模型权限随订阅权益变化，强制刷新不能命中 Electron HTTP cache。

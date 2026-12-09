@@ -1,5 +1,5 @@
 /** Native Make results share the task's existing dots without faking Agent turns. */
-export interface CindyMakeAttention {
+export interface AIbertMakeAttention {
   kind: 'done' | 'error' | 'running' | 'none';
   key: string;
 }
@@ -22,7 +22,7 @@ export function getCindyMakeMessageAttention(message: {
   role?: string;
   agentMeta?: unknown;
   content?: unknown;
-}): CindyMakeAttention | undefined {
+}): AIbertMakeAttention | undefined {
   if (message.role !== 'assistant') return;
   const completion = object(object(message.agentMeta)?.cindyMakeCompletion);
   if (
@@ -52,7 +52,7 @@ export function getCindyMakeMessageAttention(message: {
     return;
   }
   const card = object(object(message.content)?.__cindyMakeCard);
-  if (card?.type !== 'cindy-make' && card?.type !== 'cindy-make-doctor') return;
+  if (card?.type !== 'aibert-make' && card?.type !== 'aibert-make-doctor') return;
   const data = object(card.data);
   if (data?.modalOnly === true) return;
   const report = object(data?.report);

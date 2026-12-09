@@ -26,8 +26,8 @@ describe('app attention total', () => {
     expect(countAppAttention(input({
       sessions: [
         session('ordinary'),
-        session('make', { source: 'cindy-make' }),
-        session('make-merge', { source: 'cindy-make-merge' }),
+        session('make', { source: 'aibert-make' }),
+        session('make-merge', { source: 'aibert-make-merge' }),
       ],
       attentionKinds: new Map([['ordinary', kind], ['make', kind], ['make-merge', kind]]),
     }))).toBe(1);

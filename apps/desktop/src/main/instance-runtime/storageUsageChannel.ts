@@ -65,7 +65,7 @@ export function createStorageUsageChannel(deps: StorageUsageChannelDeps) {
       const run = execution(owner);
       // One failed measurement leaves its figure unknown, like the local page.
       const [media, database, disk] = await Promise.allSettled([
-        deps.call('cindy-media:storage-stats', [], run),
+        deps.call('aibert-media:storage-stats', [], run),
         deps.call('database-size-warning:measure', [], run),
         deps.disk(),
       ]);

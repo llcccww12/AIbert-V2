@@ -16,7 +16,7 @@ import type { PresentationLocalizer } from './presentationLocalization.js';
 import { stripTrailingPathSeparators } from './pathText.js';
 import { normalizeProjectOrderPath } from './projectOrderSync.js';
 import { collapseWorktreeDirForGrouping, sessionTaskProjectDirectory } from './worktreePaths.js';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from './aibertMakeFeature.js';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from './aibertMakeFeature.js';
 import { resolveProjectAliasForSessions, type ProjectAliasDisplayIndex } from './projectAliasSync.js';
 export { remoteProjectAlias, remoteProjectAliasKey, parseHostProjectAliases,
   PROJECT_ALIASES_LIST_CHANNEL, PROJECT_ALIASES_CHANGED_CHANNEL } from './projectAliases.js';
@@ -60,7 +60,7 @@ export function canBrowseMobileHomeDevice(item: MobileHomeDeviceFilterItem): boo
 
 export interface MobileHomeProjectGroup {
   /** A virtual task folder, with no shared filesystem directory. */
-  kind?: 'cindy-make';
+  kind?: 'aibert-make';
   deviceId: string | null;
   deviceName: string;
   key: string;
@@ -168,7 +168,7 @@ export function buildMobileHomePresentation({
   unnamedLabel,
   localizer,
 }: MobileHomeOptions): MobileHomePresentation {
-  const visibleSessions = CINDY_MAKE_ENABLED
+  const visibleSessions = AIBERT_MAKE_ENABLED
     ? sessions
     : sessions.filter((session) => !isAIbertMakeSource(session.source));
   // 设备身份归一化在管线源头对每个会话算出 canonicalDeviceId(写入字段,不改 deviceLinkDeviceId):
@@ -391,7 +391,7 @@ function buildProjectGroups(
         ?? (deviceId ? deviceNames.get(deviceId) : null)
         ?? '未知电脑';
       return {
-        ...(aibertMake ? { kind: 'cindy-make' as const } : {}),
+        ...(aibertMake ? { kind: 'aibert-make' as const } : {}),
         deviceId,
         deviceName,
         key,
@@ -417,7 +417,7 @@ function buildProjectGroups(
 function projectGroupKey(session: RemoteSessionListSessionLike): string {
   // 分组用 canonicalDeviceId(设备归并结果),只补空值兜底 + workingDir 归一化(去尾斜杠 / Windows 大小写)。
   const deviceId = sessionDeviceKey(session as MobileHomeSessionLike)?.trim() || '__unknown_device__';
-  if (isAIbertMakeSession(session)) return `cindy-make:${encodeURIComponent(deviceId)}`;
+  if (isAIbertMakeSession(session)) return `aibert-make:${encodeURIComponent(deviceId)}`;
   return `device:${encodeURIComponent(deviceId)}:${normalizePathKey(sessionTaskProjectDirectory(session) ?? '__unknown_project__')}`;
 }
 
@@ -619,7 +619,7 @@ function isDialogueSession(session: RemoteSessionListSessionLike): boolean {
 }
 
 function isAIbertMakeSession(session: RemoteSessionListSessionLike): boolean {
-  return session.source === 'cindy-make' || session.source === 'cindy-make-merge';
+  return session.source === 'aibert-make' || session.source === 'aibert-make-merge';
 }
 
 function isAutomationSession(

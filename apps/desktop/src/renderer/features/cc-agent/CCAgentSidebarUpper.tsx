@@ -58,7 +58,7 @@ import {
 import { useNavigate, useMatch, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 import { isTeammateOwnInboxTask } from '@aibert/maker-shared/live-task-priority';
 
@@ -495,7 +495,7 @@ export function CCAgentSidebarUpper() {
   const sessionsHook = useCCSessions({ includeArchived });
   const allSessionsForAttentionRaw = useCCSessionsAllStatuses();
   const allSessionsForAttention = useMemo(
-    () => CINDY_MAKE_ENABLED
+    () => AIBERT_MAKE_ENABLED
       ? allSessionsForAttentionRaw
       : allSessionsForAttentionRaw.filter((session) => !isAIbertMakeSource(session.source)),
     [allSessionsForAttentionRaw],
@@ -746,7 +746,7 @@ export function CCAgentSidebarUpper() {
   }, [taskListMode, filter.status, remoteDevices, selectedMachineId]);
   const sessionsWithRemote = useMemo(
     () => selectVisibleSessions(sessionsHook.sessions, remoteProjectSessions, selectedMachineId)
-      .filter((session) => CINDY_MAKE_ENABLED || !isAIbertMakeSource(session.source))
+      .filter((session) => AIBERT_MAKE_ENABLED || !isAIbertMakeSource(session.source))
       .filter(session => !session.deviceLinkDeviceId || !isSharedTaskPeer(session.deviceLinkDeviceId)),
     [sessionsHook.sessions, remoteProjectSessions, selectedMachineId],
   );
@@ -1077,7 +1077,7 @@ function ExpandedView({
   const location = useLocation();
   const localPlatform = window.electronAPI.platform;
   const sessions = useMemo(
-    () => CINDY_MAKE_ENABLED
+    () => AIBERT_MAKE_ENABLED
       ? sessionsHook.sessions
       : sessionsHook.sessions.filter((session) => !isAIbertMakeSource(session.source)),
     [sessionsHook.sessions],
@@ -1390,7 +1390,7 @@ function ExpandedView({
         allSessionsForNotificationRef.current,
         remoteSessionsForNotificationRef.current,
       ]);
-      if (!CINDY_MAKE_ENABLED && session && isAIbertMakeSource(session.source)) return;
+      if (!AIBERT_MAKE_ENABLED && session && isAIbertMakeSource(session.source)) return;
       // Orca Worker 的完成不发独立通知 —— 等 Lead 接到 worker_report 处理完再以 Lead
       // 名义统一推一条。出错与需要确认要用户本人处理,单独通知,标题带上所属 Lead;
       // 点击按 Worker id 走 resolveSessionRoute,落到 Lead 并打开该 Worker。
@@ -1586,7 +1586,7 @@ function ExpandedView({
   // 远端会话不在本地 DB,故走独立 store,不污染 sessionsStore / 本地链路。
   const remoteProjectSessionsRaw = useRemoteProjectSessions();
   const remoteProjectSessions = useMemo(
-    () => CINDY_MAKE_ENABLED
+    () => AIBERT_MAKE_ENABLED
       ? remoteProjectSessionsRaw
       : remoteProjectSessionsRaw.filter((session) => !isAIbertMakeSource(session.source)),
     [remoteProjectSessionsRaw],

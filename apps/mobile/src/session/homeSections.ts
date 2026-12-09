@@ -44,7 +44,7 @@ import type { RemoteSession } from './types';
 export type HomeTaskRow =
   | { key: string; kind: 'project'; project: MobileHomeProjectGroup }
   | { key: string; kind: 'dialogue'; project: MobileHomeProjectGroup }
-  | { key: string; kind: 'cindy-make'; project: MobileHomeProjectGroup }
+  | { key: string; kind: 'aibert-make'; project: MobileHomeProjectGroup }
   /** 「自动化」目录:自动化运行出来的任务(项目里的与对话的),组内同一自动化仍收成一行。 */
   | { key: string; kind: 'automation'; project: MobileHomeProjectGroup }
   | {
@@ -228,8 +228,8 @@ export function homeRowBefore(
 
 export function isFolderHomeRow(
   row: HomeRow | undefined,
-): row is Extract<HomeRow, { kind: 'project' | 'dialogue' | 'cindy-make' | 'automation' }> {
-  return !!row && (row.kind === 'project' || row.kind === 'dialogue' || row.kind === 'cindy-make'
+): row is Extract<HomeRow, { kind: 'project' | 'dialogue' | 'aibert-make' | 'automation' }> {
+  return !!row && (row.kind === 'project' || row.kind === 'dialogue' || row.kind === 'aibert-make'
     || row.kind === 'automation');
 }
 
@@ -247,7 +247,7 @@ export function partitionAutomationItems(home: MobileHomePresentation): {
 } {
   const automations: RemoteSessionListItem[] = [];
   const projects = home.projects.flatMap((project) => {
-    if (project.kind === 'cindy-make') return [project];
+    if (project.kind === 'aibert-make') return [project];
     const sessions = project.sessions.filter((item) => {
       if (!isAutomationItem(item)) return true;
       automations.push(item);
@@ -430,7 +430,7 @@ export function buildProjectHomeRows(
 ): HomeTaskRow[] {
   return home.projects.map((project) => ({
     key: project.key,
-    kind: project.kind === 'cindy-make' ? 'cindy-make' as const : 'project' as const,
+    kind: project.kind === 'aibert-make' ? 'aibert-make' as const : 'project' as const,
     project: withSortedProjectSessions(project, options),
   }));
 }
@@ -481,8 +481,8 @@ export function buildMixedHomeRows(
   options: HomeSectionOptions = {},
 ): HomeTaskRow[] {
   const rows: HomeTaskRow[] = home.projects.flatMap((project): HomeTaskRow[] => {
-    if (project.kind === 'cindy-make' && options.groupCindyMake !== false) {
-      return [{ key: project.key, kind: 'cindy-make', project: withSortedProjectSessions(project, options) }];
+    if (project.kind === 'aibert-make' && options.groupCindyMake !== false) {
+      return [{ key: project.key, kind: 'aibert-make', project: withSortedProjectSessions(project, options) }];
     }
     return sortSessionItems(project.sessions, options).map((item) => ({
       item,

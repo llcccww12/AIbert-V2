@@ -124,10 +124,10 @@ describe('application wallpaper lifecycle', () => {
     );
     expect(background()).toBe(preview);
     await act(async () =>
-      finishes.get('cindy-window')!(`cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`),
+      finishes.get('cindy-window')!(`aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`),
     );
     expect(background()).toBe(preview);
-    const stillUrl = `cindy-media://client-wallpaper/${'b'.repeat(64)}.webp`;
+    const stillUrl = `aibert-media://client-wallpaper/${'b'.repeat(64)}.webp`;
     await act(async () => finishes.get('night-launch')!(stillUrl));
     expect(background()).toContain(stillUrl);
     const root = document.documentElement;
@@ -151,8 +151,8 @@ describe('application wallpaper lifecycle', () => {
     async (failure) => {
       vi.useFakeTimers();
       try {
-        const a = 'cindy-media://client-wallpaper/a.webp';
-        const b = 'cindy-media://client-wallpaper/b.webp';
+        const a = 'aibert-media://client-wallpaper/a.webp';
+        const b = 'aibert-media://client-wallpaper/b.webp';
         const ensureImage = vi
           .fn()
           .mockResolvedValueOnce(a)
@@ -255,7 +255,7 @@ describe('application wallpaper lifecycle', () => {
         ...DEFAULT_APPEARANCE_SETTINGS,
         wallpaperId: 'custom' as const,
         wallpaperMotion: 'dynamic' as const,
-        customWallpaperUrl: `cindy-media://client-wallpaper/${'a'.repeat(64)}.${ext}`,
+        customWallpaperUrl: `aibert-media://client-wallpaper/${'a'.repeat(64)}.${ext}`,
       };
       const setPatch = vi.fn().mockResolvedValue(undefined);
       const resetFields = vi.fn().mockResolvedValue(DEFAULT_APPEARANCE_SETTINGS);
@@ -354,7 +354,7 @@ describe('application wallpaper lifecycle', () => {
         ...DEFAULT_APPEARANCE_SETTINGS,
         wallpaperId: 'custom' as const,
         wallpaperMotion: 'dynamic' as const,
-        customWallpaperUrl: `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`,
+        customWallpaperUrl: `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`,
       };
       vi.stubGlobal('electronAPI', {
         appearanceSettings: {
@@ -383,7 +383,7 @@ describe('application wallpaper lifecycle', () => {
     },
   );
   it('loads client artwork without subscribing to account changes', async () => {
-    const url = `cindy-media://client-wallpaper/${'b'.repeat(64)}.webp`;
+    const url = `aibert-media://client-wallpaper/${'b'.repeat(64)}.webp`;
     const subscribeAuth = vi.fn();
     const get = vi.fn().mockResolvedValue({
       value: { ...DEFAULT_APPEARANCE_SETTINGS, wallpaperId: 'custom', customWallpaperUrl: url },

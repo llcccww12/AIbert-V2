@@ -27,7 +27,7 @@ describe('native worktree journal watcher', () => {
   };
 
   const recordFor = () => newRecycleRecord({
-    sessionId: 'owner', name: 'one', path: path.join(state.root, 'repo', '.cindy-worktrees', 'one'),
+    sessionId: 'owner', name: 'one', path: path.join(state.root, 'repo', '.aibert-worktrees', 'one'),
     baseRepo: path.join(state.root, 'repo'), branch: 'cindy/one', sourceBranch: 'main', createdAt: new Date().toISOString(),
   });
 

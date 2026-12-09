@@ -16,7 +16,7 @@ vi.mock('../../logger', () => ({ createLogger: () => ({ info() {}, warn() {} }) 
 vi.mock('../../appSessionState', () => ({ activeOwnerScopeKey: () => task.owner, isAppSessionBoundaryPending: () => task.pending }));
 vi.mock('../../app-settings/preferences', () => ({ manageAppPreferences: task.refresh }));
 
-import { inspectCindyFile } from '../../managed-files/reader';
+import { inspectAIbertFile } from '../../managed-files/reader';
 import { getLocalThemesDir, loadLocalThemes, loadLocalThemesSync, resetLocalThemesMigrationForTest } from '../loader';
 import { installThemePackage, readThemePackageResource } from '../packages';
 import { importThemePackageFromTask } from '../agent';
@@ -98,12 +98,12 @@ afterEach(() => { vi.restoreAllMocks(); fs.rmSync(root, { recursive: true, force
 async function packageFile(themes: unknown[] = [light, dark], assets: Record<string, Buffer> = { 'assets/icon.png': icon }, options: { formatVersion?: number; resources?: unknown[] } = {}) {
   const zip = new JSZip();
   const names = themes.map((_, i) => `themes/${i}.json`);
-  zip.file('wrapped/cindy.json', JSON.stringify({ formatVersion: 1, type: 'theme', themes: names, ...options }));
+  zip.file('wrapped/aibert.json', JSON.stringify({ formatVersion: 1, type: 'theme', themes: names, ...options }));
   themes.forEach((theme, i) => zip.file(`wrapped/${names[i]}`, JSON.stringify(theme)));
   for (const [name, bytes] of Object.entries(assets)) zip.file(`wrapped/${name}`, bytes);
   const file = path.join(root, 'mist.aibert');
   fs.writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
-  const inspected = await inspectCindyFile(file);
+  const inspected = await inspectAIbertFile(file);
   if (inspected.type !== 'theme') throw new Error('Expected theme package');
   return inspected;
 }

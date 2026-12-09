@@ -22,7 +22,7 @@ import fs from 'node:fs/promises';
 
 import { createLogger } from '../logger';
 
-const log = createLogger('cindy-media-dead-dirs');
+const log = createLogger('aibert-media-dead-dirs');
 
 /** 唯一允许清退的目录名单(见文件头三条门槛)。 */
 export const DEAD_DIR_NAMES = ['@cindy/image-media', 'mivo-media', 'mivo'] as const;

@@ -22,7 +22,7 @@ it.each(['INTERNAL', 'PERMISSION_DENIED', 'INVALID_PARAMS'])(
   },
 );
 
-it.each(['cindy-media://blobs/a.png', 'xdt-image://images/a.png'])(
+it.each(['aibert-media://blobs/a.png', 'xdt-image://images/a.png'])(
   'uses the preload reader to confirm missing bytes for %s without CORS fetch',
   async (src) => {
     const read = vi
@@ -48,7 +48,7 @@ it('keeps existing bytes with decode errors unavailable', async () => {
   vi.stubGlobal('electronAPI', {
     readCachedImageAsBase64: vi.fn().mockResolvedValue({ base64: 'bad', mimeType: 'image/png' }),
   });
-  const { result } = renderHook(() => useImageLoadFailure('cindy-media://blobs/a.png'));
+  const { result } = renderHook(() => useImageLoadFailure('aibert-media://blobs/a.png'));
   act(() => result.current.onError());
   await act(async () => {});
   expect(result.current.status).toBe('unavailable');
@@ -68,7 +68,7 @@ it('discards late diagnostics after a repaired source replaces the bad link', as
     initialProps: { src: 'xdt-image:///tmp/a.png' },
   });
   act(() => result.current.onError());
-  rerender({ src: 'cindy-media://blobs/saved.png' });
+  rerender({ src: 'aibert-media://blobs/saved.png' });
   await act(async () => {
     reject(new Error('[NOT_FOUND] Image file not found'));
   });
@@ -81,7 +81,7 @@ it.each(['focus', 'online'])(
     const read = vi.fn();
     vi.stubGlobal('electronAPI', { readCachedImageAsBase64: read });
     const { result, rerender } = renderHook(
-      ({ streaming }) => useImageLoadFailure('cindy-remote-media://transfer', streaming),
+      ({ streaming }) => useImageLoadFailure('aibert-remote-media://transfer', streaming),
       {
         initialProps: { streaming: true },
       },
@@ -100,7 +100,7 @@ it.each(['focus', 'online'])(
   },
 );
 
-it.each(['cindy-media://blobs/a.png', 'xdt-image://images/a.png'])(
+it.each(['aibert-media://blobs/a.png', 'xdt-image://images/a.png'])(
   'retries %s once when streaming finishes without looping on readable invalid bytes',
   async (src) => {
     const read = vi.fn().mockResolvedValue({ base64: 'bad', mimeType: 'image/png' });
@@ -135,7 +135,7 @@ it('ignores the pre-retry missing result but diagnoses the retried image', async
     .mockRejectedValue(new Error('[NOT_FOUND] Missing after retry'));
   vi.stubGlobal('electronAPI', { readCachedImageAsBase64: read });
   const { result, rerender } = renderHook(
-    ({ streaming }) => useImageLoadFailure('cindy-media://blobs/a.png', streaming),
+    ({ streaming }) => useImageLoadFailure('aibert-media://blobs/a.png', streaming),
     { initialProps: { streaming: true } },
   );
   act(() => result.current.onError());
@@ -152,7 +152,7 @@ it('ignores the pre-retry missing result but diagnoses the retried image', async
 it('allows an explicit retry only after confirming the managed bytes are still readable', async () => {
   const read = vi.fn().mockResolvedValue({ base64: 'aW1hZ2U=', mimeType: 'image/png' });
   vi.stubGlobal('electronAPI', { readCachedImageAsBase64: read });
-  const { result } = renderHook(() => useImageLoadFailure('cindy-media://blobs/a.png'));
+  const { result } = renderHook(() => useImageLoadFailure('aibert-media://blobs/a.png'));
   act(() => result.current.onError());
   expect(result.current.canRetry).toBe(false);
   await waitFor(() => expect(result.current.canRetry).toBe(true));

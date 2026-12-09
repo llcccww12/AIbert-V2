@@ -4,8 +4,8 @@ import { promisify } from 'node:util';
 import { app } from 'electron';
 
 import { brandExecutableName } from '@aibert/maker-shared/brand-identity';
-import { CINDY_MIME_TYPE, SHARE_MIME_TYPE } from '../../shared/fileTypes.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { AIBERT_MIME_TYPE, SHARE_MIME_TYPE } from '../../shared/fileTypes.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { createLogger } from '../logger.js';
 
 /**
@@ -39,13 +39,13 @@ const REG_TIMEOUT_MS = 5_000;
  * handler 归后启动的那个 app(它把 KEY_EXT 默认值改写成自己的 ProgId),
  * 可接受——各 app 双击 .cindy 的行为语义一致。
  */
-const PROG_ID = `${brandExecutableName(CURRENT_CINDY_REGION)}.PluginPackage`;
+const PROG_ID = `${brandExecutableName(CURRENT_AIBERT_REGION)}.PluginPackage`;
 const KEY_EXT = 'HKCU\\Software\\Classes\\.aibert';
 const KEY_PROG = `HKCU\\Software\\Classes\\${PROG_ID}`;
 const KEY_EXT_SHARE = 'HKCU\\Software\\Classes\\.cshare';
 
 /** 自有格式的 MIME 类型,与 renderer 的拖拽识别共用一份定义(shared/fileTypes.ts)。 */
-const CINDY_MIME = CINDY_MIME_TYPE;
+const CINDY_MIME = AIBERT_MIME_TYPE;
 const SHARE_MIME = SHARE_MIME_TYPE;
 
 async function regQueryDefault(keyPath: string): Promise<string | null> {

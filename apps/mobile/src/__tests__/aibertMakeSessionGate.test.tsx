@@ -246,7 +246,7 @@ describe('mobile Cindy Make links', () => {
     state.openLink.mockRejectedValueOnce(Object.assign(new Error('not ready'), { code: 'NOT_CONNECTED' }));
     await renderGate();
     state.accountGeneration += 1;
-    state.maker.getSession.mockResolvedValue({ id: 'new-task', source: 'cindy-make' });
+    state.maker.getSession.mockResolvedValue({ id: 'new-task', source: 'aibert-make' });
     await renderGate();
     await act(async () => vi.advanceTimersByTimeAsync(SESSION_ENTRY_LOOKUP_TIMEOUT_MS));
     expect(container.textContent).toBe('redirect:/');
@@ -343,7 +343,7 @@ describe('mobile Cindy Make links', () => {
     state.maker.getSession.mockResolvedValue({ id: 'new-task', source: 'desktop' });
     await click('session.entryRetry');
     expect(container.textContent).toBe('Composer');
-    await act(async () => resolve({ id: 'new-task', source: 'cindy-make' }));
+    await act(async () => resolve({ id: 'new-task', source: 'aibert-make' }));
     expect(container.textContent).toBe('Composer');
   });
 
@@ -416,7 +416,7 @@ describe('mobile Cindy Make links', () => {
     state.maker.getSession.mockResolvedValue({ id: 'new-task', source: 'desktop' });
     await renderGate();
     expect(container.textContent).toBe('Composer');
-    state.sessions = [{ id: 'new-task', deviceLinkDeviceId: 'device-a', source: 'cindy-make' }];
+    state.sessions = [{ id: 'new-task', deviceLinkDeviceId: 'device-a', source: 'aibert-make' }];
     await renderGate();
     expect(container.textContent).toBe('redirect:/');
     state.sessions = []; state.cachedCompanion = false;
@@ -480,7 +480,7 @@ describe('mobile Cindy Make links', () => {
     expect(container.textContent).not.toContain('Files');
     expect(state.maker.getSession).not.toHaveBeenCalled();
 
-    state.sessions = [{ id: 'new-task', deviceLinkDeviceId: 'device-a', source: 'cindy-make' }];
+    state.sessions = [{ id: 'new-task', deviceLinkDeviceId: 'device-a', source: 'aibert-make' }];
     await renderGate();
     expect(container.textContent).toBe('redirect:/');
   });
@@ -498,7 +498,7 @@ describe('mobile Cindy Make links', () => {
     await renderGate();
     expect(container.textContent).not.toContain('Composer');
     state.task = failedCreation();
-    state.sessions = [{ id: 'new-task', deviceLinkDeviceId: 'device-a', source: 'cindy-make' }];
+    state.sessions = [{ id: 'new-task', deviceLinkDeviceId: 'device-a', source: 'aibert-make' }];
     await renderGate();
     expect(container.textContent).toBe('redirect:/');
   });
@@ -516,7 +516,7 @@ describe('mobile Cindy Make links', () => {
     expect(container.textContent).toBe('Composer');
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('redirects %s to Home before mounting the task screen', (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('redirects %s to Home before mounting the task screen', (source) => {
     state.sessions = [{ id: 'old-task', source }];
     const Content = vi.fn(() => createElement('span', {}, 'Composer'));
     act(() => root.render(<AIbertMakeSessionGate sessionId="old-task"><Content /></AIbertMakeSessionGate>));
@@ -530,7 +530,7 @@ describe('mobile Cindy Make links', () => {
     expect(container.textContent).toContain('session.entry.failed');
     expect(Content).not.toHaveBeenCalled();
     act(() => {
-      state.sessions = [{ id: 'old-task', source: 'cindy-make' }];
+      state.sessions = [{ id: 'old-task', source: 'aibert-make' }];
       for (const listener of state.listeners) listener();
     });
     expect(container.textContent).toBe('redirect:/');
@@ -541,7 +541,7 @@ describe('mobile Cindy Make links', () => {
     expect(container.textContent).toBe('Composer');
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('resolves a cold %s link directly without waiting for the list', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('resolves a cold %s link directly without waiting for the list', async (source) => {
     let resolveSession!: (session: { id: string; source: string }) => void;
     state.maker.getSession.mockReturnValue(new Promise(resolve => { resolveSession = resolve; }));
     const Content = vi.fn(() => createElement('span', {}, 'Composer'));
@@ -590,7 +590,7 @@ describe('mobile Cindy Make links', () => {
     const Content = vi.fn(() => createElement('span', {}, 'Composer'));
     await act(async () => root.render(<AIbertMakeSessionGate sessionId="old-task" deviceId="device-a"><Content /></AIbertMakeSessionGate>));
     act(() => {
-      state.sessions = [{ id: 'old-task', source: 'cindy-make', deviceLinkDeviceId: 'device-a' }];
+      state.sessions = [{ id: 'old-task', source: 'aibert-make', deviceLinkDeviceId: 'device-a' }];
       for (const listener of state.listeners) listener();
     });
     await act(async () => resolveSession({ id: 'old-task', source: 'desktop' }));
@@ -641,7 +641,7 @@ it('ignores unrelated task updates while still enforcing own source changes', ()
   expect(commit).not.toHaveBeenCalled();
   expect(container.textContent).toBe('Composer');
   act(() => {
-    state.sessions = [{ id: 'current', deviceLinkDeviceId: 'device-a', source: 'cindy-make' }];
+    state.sessions = [{ id: 'current', deviceLinkDeviceId: 'device-a', source: 'aibert-make' }];
     state.listeners.forEach(listener => listener());
   });
   expect(container.textContent).toBe('redirect:/');

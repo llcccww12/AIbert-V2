@@ -1,5 +1,5 @@
 import { isSharedTaskPeer, type SharedTaskListItem } from '@aibert/device-link';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { mobileHomeSessionItems, type MobileHomePresentation, type MobileHomeSessionLike } from '@aibert/maker-shared/mobile-home';
 import type { RemoteSessionListItem } from './sessionList';
 
@@ -32,7 +32,7 @@ export function splitSharedHomeGroup(home: MobileHomePresentation, owned: readon
   // Discovery is account-level even before same-account remote control is allowed.
   // Don't recreate a row that the active search/status filter intentionally hid.
   for (const task of owned) {
-    if (!CINDY_MAKE_ENABLED && (task.source === undefined || isAIbertMakeSource(task.source))) continue;
+    if (!AIBERT_MAKE_ENABLED && (task.source === undefined || isAIbertMakeSource(task.source))) continue;
     if (options.sessions.some(session => owns(session, task))) continue;
     if (home.selectedDeviceId && home.selectedDeviceId !== task.hostDeviceId) continue;
     if (options.statusFilter !== 'active' && options.statusFilter !== 'all') continue;

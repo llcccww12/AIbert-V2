@@ -9,10 +9,10 @@ describe('deriveAllowedSkillhubProjectRoots', () => {
     const normalizedRepo = repo.replaceAll(path.sep, '/');
 
     expect(deriveAllowedSkillhubProjectRoots([
-      path.join(repo, '.cindy-worktrees', 'managed-task'),
+      path.join(repo, '.aibert-worktrees', 'managed-task'),
       path.join(repo, '.worktrees', 'user-task'),
       repo,
       null,
-    ])).toEqual([normalizedRepo, `${normalizedRepo}/.cindy-worktrees/managed-task`, `${normalizedRepo}/.worktrees/user-task`]);
+    ])).toEqual([normalizedRepo, `${normalizedRepo}/.aibert-worktrees/managed-task`, `${normalizedRepo}/.worktrees/user-task`]);
   });
 });

@@ -42,7 +42,7 @@ vi.mock('@/lib/toast', () => ({
 import { Tooltip } from '@/components/ui/tooltip';
 import { WorktreeRestoreBanner } from '../WorktreeRestoreBanner';
 
-const WORKTREE_PATH = '/repo/.cindy-worktrees/bold-hertz';
+const WORKTREE_PATH = '/repo/.aibert-worktrees/bold-hertz';
 const RECYCLED = { state: 'restorable', worktreePath: WORKTREE_PATH, hasSnapshot: false };
 
 function banner(sessionId: string, deviceId?: string, online = true) {

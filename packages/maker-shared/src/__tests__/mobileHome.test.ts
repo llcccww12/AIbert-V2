@@ -31,7 +31,7 @@ function session(id: string, patch: Partial<MobileHomeSessionLike> = {}): Mobile
 describe('mobileHome', () => {
   // Unit: home cards and their drill-down must agree when project != execution cwd.
   it('groups temporary execution directories into their explicit project and filters consistently', () => {
-    const tasks = ['/tmp/checkout', '/repo/.cindy-worktrees/branch'].map((workingDir, i) => session(String(i), {
+    const tasks = ['/tmp/checkout', '/repo/.aibert-worktrees/branch'].map((workingDir, i) => session(String(i), {
       workingDir, projectDir: '/product', deviceLinkDeviceId: 'mac',
     }));
     const home = buildMobileHomePresentation({ sessions: tasks,
@@ -50,7 +50,7 @@ describe('mobileHome', () => {
       { projectKey: 'remote:ssh:/repo/app', alias: 'SSH only' },
       { projectKey: 'device:another:/repo/app', alias: 'Viewer only' },
     ]);
-    expect(remoteProjectAlias(aliases, 'pc:one', 'c:/REPO/app/.cindy-worktrees/branch')).toBe('Newest');
+    expect(remoteProjectAlias(aliases, 'pc:one', 'c:/REPO/app/.aibert-worktrees/branch')).toBe('Newest');
     expect(remoteProjectAlias(aliases, 'pc:two', 'c:/repo/app')).toBeUndefined();
     expect(aliases.size).toBe(1);
     expect(() => parseHostProjectAliases('pc:one', {})).toThrow();
@@ -76,10 +76,10 @@ describe('mobileHome', () => {
 
   it('hides AIbert Make creation and merge tasks from the home presentation', () => {
     const sessions = [
-      session('make-a', { source: 'cindy-make', workingDir: 'C:\\Cindy\\tasks\\random-a' }),
-      session('make-b', { source: 'cindy-make', workingDir: '/data/cindy/tasks/random-b' }),
-      session('merge', { source: 'cindy-make-merge', workingDir: '/data/cindy/merge/random-c' }),
-      session('no-dir', { source: 'cindy-make', workspaceKind: 'dialogue', workingDir: null }),
+      session('make-a', { source: 'aibert-make', workingDir: 'C:\\Cindy\\tasks\\random-a' }),
+      session('make-b', { source: 'aibert-make', workingDir: '/data/cindy/tasks/random-b' }),
+      session('merge', { source: 'aibert-make-merge', workingDir: '/data/cindy/merge/random-c' }),
+      session('no-dir', { source: 'aibert-make', workspaceKind: 'dialogue', workingDir: null }),
       session('ordinary', { title: 'AIbert Make', workingDir: '/data/cindy/tasks/random-b' }),
     ].map((item) => ({ ...item, deviceLinkDeviceId: 'pc', deviceLinkDeviceName: 'My PC' }));
     const home = buildMobileHomePresentation({
@@ -95,7 +95,7 @@ describe('mobileHome', () => {
   it('hides AIbert Make projects regardless of device selection or task directory', () => {
     const sessions = ['pc-a', 'pc-b'].map((deviceLinkDeviceId) => session(deviceLinkDeviceId, {
       deviceLinkDeviceId,
-      source: 'cindy-make',
+      source: 'aibert-make',
     }));
     const devices = sessions.map((item) => ({ deviceId: item.id, name: item.id }));
     const home = buildMobileHomePresentation({ devices, sessions });
@@ -112,10 +112,10 @@ describe('mobileHome', () => {
 
   it('hides AIbert Make tasks from pinned, archived and search views', () => {
     const sessions = [
-      session('pinned', { source: 'cindy-make', pinnedAt: '2026-01-01T00:00:00.000Z' }),
-      session('active', { source: 'cindy-make' }),
-      session('archived', { source: 'cindy-make-merge', status: 'archived' }),
-      session('deleted', { source: 'cindy-make', status: 'deleted' }),
+      session('pinned', { source: 'aibert-make', pinnedAt: '2026-01-01T00:00:00.000Z' }),
+      session('active', { source: 'aibert-make' }),
+      session('archived', { source: 'aibert-make-merge', status: 'archived' }),
+      session('deleted', { source: 'aibert-make', status: 'deleted' }),
     ];
     const home = buildMobileHomePresentation({ sessions });
     expect(home.pinned).toEqual([]);
@@ -196,7 +196,7 @@ describe('mobileHome', () => {
   });
 
   it('groups worktree sessions into the base repo project instead of a random worktree card', () => {
-    // Slack / 定时任务这类自动建 worktree 的会话,workingDir 是 `<主仓>/.cindy-worktrees/<随机名>`。
+    // Slack / 定时任务这类自动建 worktree 的会话,workingDir 是 `<主仓>/.aibert-worktrees/<随机名>`。
     // 不折叠的话首页会多出「serene-lovelace」这种随机名项目卡(与桌面侧栏口径不一致)。
     const home = buildMobileHomePresentation({
       devices: [{ canOpen: true, deviceId: 'mac-a', name: 'Mac A' }],
@@ -204,8 +204,8 @@ describe('mobileHome', () => {
         session('main-repo', { deviceLinkDeviceId: 'mac-a', updatedAt: '2026-01-01T00:03:00.000Z' }),
         session('managed-worktree', {
           deviceLinkDeviceId: 'mac-a',
-          workingDir: '/repo/app/.cindy-worktrees/serene-lovelace',
-          worktreePath: '/repo/app/.cindy-worktrees/serene-lovelace',
+          workingDir: '/repo/app/.aibert-worktrees/serene-lovelace',
+          worktreePath: '/repo/app/.aibert-worktrees/serene-lovelace',
           updatedAt: '2026-01-01T00:04:00.000Z',
         }),
         session('legacy-worktree', {

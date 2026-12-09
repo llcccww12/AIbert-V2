@@ -91,7 +91,7 @@ const NUMBER_RE = /^\d+(?:\.\d+)?$/;
  *  - register-only——Tier-3 singleton（annotation-accent / login-brand-*）：
  *    只登记、不建模（治理合同「保留原位，逐项裁决，默认不动」）。
  * CINDY 皮肤族在默认 ColorRegistry 里只有登录品牌红两项（其余皮肤值在
- * cindy-light/dark 主题 override，不在本快照）。
+ * aibert-light/dark 主题 override，不在本快照）。
  */
 export const PROTECTED_IDS: Readonly<Record<string, ProtectedRule>> = {
   'annotation-accent': {

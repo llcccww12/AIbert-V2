@@ -30,7 +30,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { app, shell } from 'electron';
 import { brandExecutableName } from '@aibert/maker-shared/brand-identity';
-import { CURRENT_APP_ID, CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
+import { CURRENT_APP_ID, CURRENT_AIBERT_REGION } from '../shared/brandRegion.js';
 import { createLogger } from './logger';
 
 const log = createLogger('shortcutSelfHeal');
@@ -44,7 +44,7 @@ const LEGACY_SHORTCUT_BASENAMES = ['xdt-maker', 'XDMaker'] as const;
  * 双装 .lnk 互抢已被 owner 接受)。仍从 brandExecutableName 派生而不用共享的
  * BRAND_NAME:dev 包必须写自己的 AIbertDev.lnk,不能抢正式包的 Cindy.lnk。
  */
-const SHORTCUT_BASENAME = brandExecutableName(CURRENT_CINDY_REGION);
+const SHORTCUT_BASENAME = brandExecutableName(CURRENT_AIBERT_REGION);
 
 /** 依赖注入面(规则 14:测试用内存假体直接调用,不起 Electron)。 */
 export interface ShortcutSelfHealDeps {

@@ -48,7 +48,7 @@ it('releases a wallpaper-only persisted selection without eager resource work du
   delete h.settings.uiFontResource;
   const source = { owner: 'owner', fingerprint: 'approved', ghost: { dir: '/unused' },
     host: { capabilities: ['appearance'], appearance: { fields: ['wallpaper'] } }, config: { plugin: { assertCurrent() {} } } };
-  h.wallpaper = { url: `cindy-media://client-wallpaper/${'b'.repeat(64)}.webp`,
+  h.wallpaper = { url: `aibert-media://client-wallpaper/${'b'.repeat(64)}.webp`,
     pluginSource: { instanceId: 'example', key: createHash('sha256').update('owner:approved').digest('hex') } };
   await reconcilePluginAppearanceSources(() => source, () => false);
   expect(h.wallpaper.url).not.toBe('');

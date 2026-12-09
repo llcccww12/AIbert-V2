@@ -83,7 +83,7 @@ import {
 import { getDraft as getWorkspaceDraft, resetDraftWorkspaceTargets } from '@/state/newMakerDraft';
 import { ghostInstallErrorKey } from '@/plugin-runtime/installErrorKey';
 import { pickAndUpdateGhost } from '@/plugin-runtime/installFlow';
-import { importCindyFile } from '@/plugin-runtime/importAIbertFile';
+import { importAIbertFile } from '@/plugin-runtime/importAIbertFile';
 import { Tip } from '@/components/ui/tooltip';
 import { cn, basename } from '@/lib/utils';
 import { AttentionDot } from '@/components/sidebar/AttentionDot';
@@ -1485,7 +1485,7 @@ function LocalPluginCatalogSource({
   const handleInstall = useCallback(async () => {
     const picked = await window.electronAPI.ghosts.pickFile().catch(() => null);
     if (!picked || 'canceled' in picked) return;
-    await importCindyFile(picked.filePath, {
+    await importAIbertFile(picked.filePath, {
       t,
       openThemes: () => navigate('/settings?tab=appearance'),
       // 已在插件页:tab 型插件安装后原地打开面板。

@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion';
 import { LEGAL_TERMS_VERSION } from '../../shared/legalTermsVersion';
 import {
   LOG_UPLOAD_SETTINGS_CHANGE_CHANNEL,
@@ -118,7 +118,7 @@ function ensureMarkerStore(): PendingMarkerStore {
  * region 必须与本构建区域一致），那是一次明确的动作，不是意外。
  */
 function currentTarget(): LogUploadTarget | null {
-  return resolveLogUploadTarget({ region: CURRENT_CINDY_REGION });
+  return resolveLogUploadTarget({ region: CURRENT_AIBERT_REGION });
 }
 
 /**
@@ -201,7 +201,7 @@ function buildMeta(args: {
     userId: authState.user?.id ?? '',
     deviceId: authManager.getDeviceId(),
     appVersion: app.getVersion(),
-    region: CURRENT_CINDY_REGION,
+    region: CURRENT_AIBERT_REGION,
     platform: process.platform,
     arch: process.arch,
     osVersion: os.release(),
@@ -222,7 +222,7 @@ function runnerDeps(evaluateManualConsent?: () => Promise<GateVerdict>) {
     send: (target: LogUploadTarget, meta: LogUploadMeta, records: Parameters<typeof sendLogs>[3]) =>
       sendLogs({ fetchImpl: outboundFetch }, target, meta, records),
     buildMeta,
-    generateUploadCode: () => generateUploadCode((size) => crypto.randomBytes(size), CURRENT_CINDY_REGION),
+    generateUploadCode: () => generateUploadCode((size) => crypto.randomBytes(size), CURRENT_AIBERT_REGION),
     markers: ensureMarkerStore(),
     now: () => Date.now(),
     log: {
@@ -415,7 +415,7 @@ export function initLogUploadService(): void {
   const target = currentTarget();
   log.info(
     `log upload ${target ? 'enabled' : 'DISABLED (no target configured for this build)'} ` +
-      `region=${CURRENT_CINDY_REGION} packaged=${app.isPackaged === true}`,
+      `region=${CURRENT_AIBERT_REGION} packaged=${app.isPackaged === true}`,
   );
 
   // 崩溃即时路径。注册在 onFatalShutdown 而不是 onQuit:见 lifecycle.onFatalShutdown 注释。

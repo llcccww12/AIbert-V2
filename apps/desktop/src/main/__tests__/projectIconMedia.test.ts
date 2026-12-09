@@ -36,7 +36,7 @@ import {
 } from '../projectIconMedia';
 beforeEach(() => {
   vi.resetAllMocks();
-  h.ingest.mockResolvedValue({ url: `cindy-media://blobs/${'a'.repeat(64)}.png` });
+  h.ingest.mockResolvedValue({ url: `aibert-media://blobs/${'a'.repeat(64)}.png` });
 });
 it('normalizes a real image into a square PNG before guarded owner-scoped ingestion', async () => {
   const input = await sharp({
@@ -65,7 +65,7 @@ it('normalizes a real image into a square PNG before guarded owner-scoped ingest
   });
   expect(db).toBe(h.db);
   expect(guard).toHaveBeenCalled();
-  expect(url).toMatch(/^cindy-media:/);
+  expect(url).toMatch(/^aibert-media:/);
 });
 it.each(['data:image/png;base64,AAAA', 'data:image/svg+xml;base64,AAAA'])(
   'rejects malformed or active image content before ingestion',
@@ -88,7 +88,7 @@ it('does not ingest after an owner switch during decoding', async () => {
   expect(h.ingest).not.toHaveBeenCalled();
 });
 it('removes only superseded references and bounds the image read response', async () => {
-  const uri = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  const uri = `aibert-media://blobs/${'a'.repeat(64)}.png`;
   await releasePreviousProjectImages('local:/repo', uri, () => {});
   expect(h.keep).toHaveBeenCalledWith(
     { refKind: 'integration-cache', refId: 'project-icon:local:/repo', keepHash: 'a'.repeat(64) },

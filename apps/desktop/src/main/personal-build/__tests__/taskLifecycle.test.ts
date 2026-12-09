@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CindyMakeManager, type CindyMakeTaskLifecycle } from '../manager.js';
-import type { CindyMakeTaskStart, MakeDoctorReport } from '../../../shared/aibertMakeDoctor.js';
+import { AIbertMakeManager, type AIbertMakeTaskLifecycle } from '../manager.js';
+import type { AIbertMakeTaskStart, MakeDoctorReport } from '../../../shared/aibertMakeDoctor.js';
 import type { SourcePreparationProgress, SourcePreparationResult } from '../sourcePreparation.js';
 
 function deferred() {
@@ -12,7 +12,7 @@ function deferred() {
 }
 
 function fixture(runId = 'task-run') {
-  const input: CindyMakeTaskStart = {
+  const input: AIbertMakeTaskStart = {
     originSessionId: 'origin',
     runId,
     request: 'fix scrolling',
@@ -27,7 +27,7 @@ function fixture(runId = 'task-run') {
     task: { sessionId: runId + '-session', originSessionId: 'origin', phase: 'waiting' },
   };
   const gate = deferred();
-  const lifecycle: CindyMakeTaskLifecycle = {
+  const lifecycle: AIbertMakeTaskLifecycle = {
     create: vi.fn(async () => structuredClone(report)),
     prepare: vi.fn(async (signal, publish) => {
       publish({ ...report, task: { ...report.task!, phase: 'dependencies' } });
@@ -65,7 +65,7 @@ function sourceFixture() {
 
 describe('Main-owned Cindy Make task lifecycle', () => {
   it('reserves one build across entry points and ignores an old release after retry', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const release = manager.claimPersonalBuild();
     expect(manager.isPersonalBuildRunning()).toBe(true);
     expect(manager.hasActiveWork()).toBe(true);
@@ -79,7 +79,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(manager.hasActiveWork()).toBe(false);
   });
   it('rejects a new build claim while an application version is switching', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     manager.setVersionSwitchingProbe(() => true);
     expect(manager.isVersionSwitching()).toBe(true);
     expect(() => manager.claimPersonalBuild()).toThrow('version switch is running');
@@ -90,7 +90,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     release();
   });
   it('rejects a build claim while the source is in use', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     await manager.withProjectUse('source', async () => {
       expect(() => manager.claimPersonalBuild()).toThrow('source work is running');
       expect(manager.isPersonalBuildRunning()).toBe(false);
@@ -99,7 +99,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     release();
   });
   it('keeps manual source sync and personal build claims mutually exclusive', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const releaseSync = manager.claimManualSourceSync();
     expect(manager.hasActiveWork()).toBe(true);
     expect(() => manager.claimPersonalBuild()).toThrow('manual source sync is running');
@@ -110,7 +110,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(manager.hasActiveWork()).toBe(false);
   });
   it('keeps build claims blocked until a retained source conflict is settled', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     manager.setUpstreamMerge({
       id: 'merge',
       status: 'conflict',
@@ -130,7 +130,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     release();
   });
   it('publishes only the current build owners and clears them when the lease settles', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const changed = vi.fn();
     manager.subscribe(changed);
     let current = true;
@@ -151,12 +151,12 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(manager.getState().personalBuildSessionIds).toEqual(['retry']);
     releaseRetry();
     expect(manager.getState().personalBuildSessionIds).toBeUndefined();
-    expect(new CindyMakeManager().getState().personalBuildSessionIds).toBeUndefined();
+    expect(new AIbertMakeManager().getState().personalBuildSessionIds).toBeUndefined();
   });
   it.each(['completed', 'failed', 'cancelled'] as const)(
     'keeps the lock through final persistence, then retains %s history without staying busy',
     async (status) => {
-      const manager = new CindyMakeManager();
+      const manager = new AIbertMakeManager();
       const f = fixture();
       const persisted = deferred();
       f.lifecycle.persist = vi.fn(async (report) => {
@@ -182,7 +182,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     },
   );
   it('keeps cancelled old-owner work busy until its actual cleanup settles', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const f = fixture();
     await manager.startTask(f.input, f.lifecycle);
     vi.mocked(f.lifecycle.isCurrent).mockReturnValue(false);
@@ -192,7 +192,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(manager.hasActiveWork()).toBe(false);
   });
   it('keeps one cleanup running without renderer subscribers and shares duplicate requests', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const gate = deferred();
     const run = vi.fn(() => gate.promise);
     const unsubscribe = manager.subscribe(() => {});
@@ -220,7 +220,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(manager.getState().taskActions?.session).toBeUndefined();
   });
   it('preserves cleanup failures across view lifetimes and clears them when retrying', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     await expect(
       manager.runTaskAction(
         'session',
@@ -253,7 +253,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(manager.getState().taskActions?.session).toBeUndefined();
   });
   it('tracks the canonical recycle inside an action without waiting on itself', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const recycle = vi.fn(async () => {});
     await manager.runTaskAction(
       'session',
@@ -265,7 +265,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(manager.getState().taskActions?.session).toBeUndefined();
   });
   it('does not leak old-owner cleanup or let its completion erase a newer job', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const oldGate = deferred();
     const newGate = deferred();
     let current = true;
@@ -291,7 +291,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     await newer;
   });
   it('does not mistake a plain archive recycle for the explicitly requested Finish', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const gate = deferred();
     const background = manager.runTaskAction(
       'session',
@@ -309,7 +309,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
     expect(merge).toHaveBeenCalledOnce();
   });
   it('does not replace live source progress with a slow directory read', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const gate = deferred();
     const read = manager.refreshSourceStatus(async () => {
       await gate.promise;
@@ -322,7 +322,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('retains complete owner-scoped reports independently of renderer subscriptions', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { report } = fixture();
     let current = true;
     manager.setReport(report, () => current);
@@ -336,7 +336,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('prevents clear during send admission and the subsequent running turn', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const gate = deferred();
     const source = sourceFixture();
     let turnRunning = false;
@@ -355,7 +355,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('rejects new sends while clear is awaiting filesystem work', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const source = sourceFixture();
     const gate = deferred();
     source.run.mockImplementation(async () => {
@@ -374,7 +374,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('releases project use when send preflight fails', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     await expect(
       manager.withProjectUse('project', async () => {
         throw new Error('missing worktree');
@@ -386,7 +386,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('shows queued source work to both the global state and callers joining before it starts', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const source = { ...sourceFixture(), clearOnly: false };
     const blocked = deferred();
     const preceding = manager.withProject(source.root, () => blocked.promise);
@@ -408,7 +408,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('persists queued cancellation inside the project lock before later writers', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const source = sourceFixture();
     const blocked = deferred();
     const persisted = deferred();
@@ -437,7 +437,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('revokes first dispatch synchronously when the task is cleared', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { input, lifecycle, gate, report } = fixture();
     await manager.startTask(input, lifecycle);
     manager.cancelTasksForSession(report.task!.sessionId);
@@ -448,7 +448,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('creates and persists a visible task before dependency installation, then starts exactly once without subscribers', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { input, lifecycle, gate, report } = fixture();
     const unsubscribe = manager.subscribe(vi.fn());
     expect(await manager.startTask(input, lifecycle)).toBe(report.task!.sessionId);
@@ -470,7 +470,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('coalesces clicks while task creation itself is pending', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { input, lifecycle, report, gate } = fixture();
     const creation = deferred();
     vi.mocked(lifecycle.create).mockImplementation(async () => {
@@ -491,7 +491,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   it.each(['cancel', 'failed'] as const)(
     'does not send on %s and retries the same task',
     async (reason) => {
-      const manager = new CindyMakeManager();
+      const manager = new AIbertMakeManager();
       const { input, lifecycle, gate, report } = fixture();
       if (reason === 'failed')
         vi.mocked(lifecycle.prepare).mockRejectedValueOnce(new Error('install failed'));
@@ -510,7 +510,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   );
 
   it('retains a failed dispatch for explicit retry rather than treating it as accepted', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { input, lifecycle, gate } = fixture();
     vi.mocked(lifecycle.start).mockRejectedValueOnce(new Error('not accepted'));
     gate.resolve();
@@ -524,7 +524,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('does not persist or dispatch into a different account', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { input, lifecycle, gate } = fixture();
     await manager.startTask(input, lifecycle);
     await Promise.resolve();
@@ -538,7 +538,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('keeps simultaneous task snapshots separate and immutable', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const first = fixture('one');
     const second = fixture('two');
     await manager.startTask(first.input, first.lifecycle);
@@ -554,7 +554,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('serializes project preparation, branch changes and completion writes', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const gate = deferred();
     const events: string[] = [];
     const first = manager.withProject('project', async () => {
@@ -574,7 +574,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('blocks dispatch when progress cannot be persisted', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { input, lifecycle, gate } = fixture();
     vi.mocked(lifecycle.persist)
       .mockResolvedValueOnce(undefined)
@@ -587,7 +587,7 @@ describe('Main-owned Cindy Make task lifecycle', () => {
   });
 
   it('does not restart a persisted accepted task and rejects a mismatched run id', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const { input, lifecycle, report } = fixture();
     vi.mocked(lifecycle.create).mockResolvedValue({ ...report, status: 'completed' });
     await manager.startTask(input, lifecycle);

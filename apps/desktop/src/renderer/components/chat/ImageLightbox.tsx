@@ -20,7 +20,7 @@ import { usePreviewFocusReturn } from './PreviewChrome';
  * - 媒体动作(对齐手机版 lightbox 的功能集,底部胶囊操作栏 + 右键菜单双入口):
  *   复制图片 / 打开所在目录(右键) / 用默认应用打开 / 另存为 / 发送到对话。
  *   可用性按 src scheme 分层,见 `mediaActionCapabilities`:本地源
- *   (xdt-image:// / cindy-media:// / xdt-file://)全量;http(s)、data:image 与
+ *   (xdt-image:// / aibert-media:// / xdt-file://)全量;http(s)、data:image 与
  *   cindy-remote-media 的字节动作共用安全取件和原生剪贴板入口;目录定位仅
  *   用于真实本机文件或可定位的远端工作目录。其它 scheme 只读预览。
  * - 发送到对话:经 `media:cache-for-session` 为当前会话复制一份新缓存,再合入
@@ -293,11 +293,11 @@ const DIRECT_CACHEABLE_DATA_RE = /^data:image\/(png|jpeg|gif|webp);base64,/i;
  *   http 图换成"在浏览器打开原链接"。
  */
 function mediaActionCapabilities(src: string, hasSession: boolean) {
-  const isImageCache = src.startsWith('xdt-image://') || src.startsWith('cindy-media://');
+  const isImageCache = src.startsWith('xdt-image://') || src.startsWith('aibert-media://');
   const localFilePath = xdtFileUrlToPath(src);
   const isLocalMedia = isImageCache || localFilePath !== null;
   const isHttp = /^https?:\/\//.test(src);
-  const isRemoteMedia = src.startsWith('cindy-remote-media://');
+  const isRemoteMedia = src.startsWith('aibert-remote-media://');
   const bytesReachable = isImageBytesReachable(src);
   return {
     canCopy: bytesReachable,
@@ -318,8 +318,8 @@ function mediaActionCapabilities(src: string, hasSession: boolean) {
 function isDirectCacheable(src: string): boolean {
   if (
     src.startsWith('xdt-image://') ||
-    src.startsWith('cindy-media://') ||
-    src.startsWith('cindy-remote-media://')
+    src.startsWith('aibert-media://') ||
+    src.startsWith('aibert-remote-media://')
   )
     return true;
   if (/^https?:\/\//.test(src)) return true;
@@ -1221,7 +1221,7 @@ function ImageLightboxContent({
   // 定位远端目录(被控端文件本机 Finder 无从 reveal;缓存图在 workdir 外,
   // 文件浏览器根覆盖不到,不提供)。
   const remoteWorkdirRelPath = (() => {
-    if (!currentSrc.startsWith('cindy-remote-media://') || !workingDir) return null;
+    if (!currentSrc.startsWith('aibert-remote-media://') || !workingDir) return null;
     const parsed = parseRemoteMediaUrl(currentSrc);
     const origPath = parsed ? xdtFileUrlToPath(parsed.origUrl) : null;
     return origPath ? toWorkdirRel(workingDir, origPath) : null;
@@ -1320,7 +1320,7 @@ function ImageLightboxContent({
       let attached: AttachedFile;
       if (
         strokes.length > 0 &&
-        (currentSrc.startsWith('xdt-image://') || currentSrc.startsWith('cindy-media://'))
+        (currentSrc.startsWith('xdt-image://') || currentSrc.startsWith('aibert-media://'))
       ) {
         // 带笔迹 + 会话缓存源(本会话历史图):零复制——直接**引用共享**原图,
         // 矢量笔迹随附件;烧录在发送消息时统一物化。cacheUrlShared 保证从

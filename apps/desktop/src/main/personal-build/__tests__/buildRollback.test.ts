@@ -14,7 +14,7 @@ import {
   readPendingBuilds,
   recordPendingBuild,
 } from '../pendingBuild';
-import { CindyMakeHistoryStore } from '../historyStore';
+import { AIbertMakeHistoryStore } from '../historyStore';
 import type { MakeFeatureReceipt } from '../../../shared/aibertMakeHistory';
 import type { ContentGit } from '../sourceContent';
 
@@ -22,7 +22,7 @@ vi.mock('../sourceContent', () => ({
   snapshotContent: (git: ContentGit, source: string) => git(['snapshot'], source),
   contentRef: (git: ContentGit, source: string, ref: string) =>
     git(['ref', ref], source).then((value) => value || undefined),
-  taskContentRef: (run: string) => 'refs/cindy-make/tasks/' + run + '/integrated',
+  taskContentRef: (run: string) => 'refs/aibert-make/tasks/' + run + '/integrated',
 }));
 const roots: string[] = [];
 afterEach(() => {
@@ -33,7 +33,7 @@ function fixture() {
   const root = mkdtempSync(path.join(os.tmpdir(), 'cindy-build-rollback-'));
   roots.push(root);
   initializePendingBuilds(root);
-  const store = new CindyMakeHistoryStore(root);
+  const store = new AIbertMakeHistoryStore(root);
   let head = { commit: 'a'.repeat(40), tree: '1'.repeat(40) };
   let dirty = false;
   const commits = new Map([[head.commit, head.tree]]);
@@ -41,7 +41,7 @@ function fixture() {
   const git = vi.fn<ContentGit>(async (args) => {
     if (args[0] === 'snapshot') return head.tree;
     if (args[0] === 'status') return dirty ? ' M keep.txt' : '';
-    if (args[0] === 'rev-parse') return args[1] === 'HEAD' ? head.commit : 'cindy-personal';
+    if (args[0] === 'rev-parse') return args[1] === 'HEAD' ? head.commit : 'aibert-personal';
     if (args[0] === 'ref') return refs.get(args[1]) ?? '';
     if (args[0] === 'update-ref') {
       if (args[1] === '-d') refs.delete(args[2]);
@@ -70,7 +70,7 @@ function fixture() {
       taskTree: tree.repeat(40),
     };
     store.receipt(runId, receipt);
-    refs.set('refs/cindy-make/tasks/' + runId + '/integrated', receipt.taskTree);
+    refs.set('refs/aibert-make/tasks/' + runId + '/integrated', receipt.taskTree);
     head = { commit: receipt.commit, tree: receipt.tree };
     commits.set(head.commit, head.tree);
     return receipt;
@@ -159,9 +159,9 @@ it('withdraws consecutive unpublished integrations but keeps the last generated 
   expect(h.store.read('first')?.receipts).toEqual([saved]);
   expect(h.store.read('second')?.receipts).toEqual([]);
   expect(h.store.list()).toHaveLength(2);
-  expect(h.refs.get('refs/cindy-make/tasks/first/integrated')).toBe(saved.taskTree);
-  expect(h.refs.has('refs/cindy-make/tasks/second/integrated')).toBe(false);
-  expect(h.refs.get('refs/cindy-make/failed-builds/' + 'd'.repeat(40))).toBe('d'.repeat(40));
+  expect(h.refs.get('refs/aibert-make/tasks/first/integrated')).toBe(saved.taskTree);
+  expect(h.refs.has('refs/aibert-make/tasks/second/integrated')).toBe(false);
+  expect(h.refs.get('refs/aibert-make/failed-builds/' + 'd'.repeat(40))).toBe('d'.repeat(40));
   expect(h.store.readBuildRollback()).toEqual([]);
 });
 
@@ -177,7 +177,7 @@ it('resumes cleanup after Git has restored the source but persisting history fai
   await expect(h.rollback()()).rejects.toThrow('disk busy');
   expect(h.head().commit).toBe('a'.repeat(40));
   expect(h.store.readBuildRollback()).toHaveLength(1);
-  const reopened = new CindyMakeHistoryStore(h.root);
+  const reopened = new AIbertMakeHistoryStore(h.root);
   await rollbackUnbuiltHistory(reopened, h.root, h.git, () => false);
   expect(reopened.readBuildRollback()).toEqual([]);
   expect(reopened.read('task')?.receipts).toEqual([]);

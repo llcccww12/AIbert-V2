@@ -564,7 +564,7 @@ describe('resumable cross-computer copy', () => {
     vi.mocked(moveSessionProjectFromHost).mockResolvedValueOnce({
       ok: true,
       sessionId: 'fork',
-      workingDir: '/repo/.cindy-worktrees/task',
+      workingDir: '/repo/.aibert-worktrees/task',
       projectDir: '/another',
       workspaceKind: 'project',
     });
@@ -579,7 +579,7 @@ describe('resumable cross-computer copy', () => {
     );
     expect(result).toMatchObject({
       deviceId: 'A',
-      projectMove: { sessionId: 'fork', workingDir: '/repo/.cindy-worktrees/task', projectDir: '/another', workspaceKind: 'project' },
+      projectMove: { sessionId: 'fork', workingDir: '/repo/.aibert-worktrees/task', projectDir: '/another', workspaceKind: 'project' },
     });
     expect(state.snapshot).not.toHaveBeenCalled();
     expect(state.imports).not.toHaveBeenCalled();
@@ -765,10 +765,10 @@ describe('resumable cross-computer copy', () => {
   it('ignores tasks running in other registered worktrees under the copied root', async () => {
     const rows = state.rows.get('A')!;
     const cwd = rows.get('fork')!.workingDir as string;
-    const managed = path.join(cwd, '.cindy-worktrees', 'other');
+    const managed = path.join(cwd, '.aibert-worktrees', 'other');
     await fs.mkdir(managed, { recursive: true });
     // Git's worktree registry is covered by the integration tier; inject its verdict here.
-    state.exclusions = [path.join('.cindy-worktrees', 'other')];
+    state.exclusions = [path.join('.aibert-worktrees', 'other')];
     rows.get('sibling')!.workingDir = managed;
     state.siblingRunning = true;
     await start();
@@ -1057,7 +1057,7 @@ describe('resumable cross-computer copy', () => {
     );
   };
   it('names a worktree task copy after the project it belongs to', async () => {
-    await moveSource('app', '.cindy-worktrees', 'feature');
+    await moveSource('app', '.aibert-worktrees', 'feature');
     await start();
     expect(await copiedDir()).toBe(path.join(state.root, 'app 2'));
   });

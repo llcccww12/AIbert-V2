@@ -49,7 +49,7 @@ function extGhost(
       ...(options.declare !== false
         ? {
             browserExtension: {
-              protocol: 'cindy-browser-extension/3',
+              protocol: 'aibert-browser-extension/3',
               extensionIds: [CHROME_ID],
               ...(options.nativeHost !== false
                 ? { nativeHost: { name: 'com.makecindy.browser', binary: 'native-host/bin' } }

@@ -42,7 +42,7 @@ export function createHostModelContext(ports: {
   const readCatalog = (routing = false): Catalog => {
     check();
     const base = filterProviderCatalogForAccount(getActiveCatalog(), {
-      canUseCindyGateway: getAppCapabilities().canUseCindyGateway,
+      canUseAIbertGateway: getAppCapabilities().canUseAIbertGateway,
     });
     const catalog = projectSubscriptionPoolCatalog(base, { readPool, codexAccountState: ports.codexAccountState,
       getActiveCatalogWithCodexModels, getActiveCatalogWithClaudeModels, readMergedProviderAccount, accountProviderId, readProviderBoundAccountIds,

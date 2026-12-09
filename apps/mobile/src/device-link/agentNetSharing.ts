@@ -148,7 +148,7 @@ async function business(state: State, route: Pick<SharingSource, 'server' | 'net
     rootPublicKey: route.rootPublicKey, signer, hash: sha256, assertCurrent: state.guard,
     ...(authority ? { memberAuthorization: (method: string, path: string, body: string) => authority.header(method, path, body) } : {}),
     getIdentityCard: nonce => state.context.apiFetch<{ card: string; expiresAt: string }>('/api/me/identity-card', {
-      method: 'POST', baseUrl: AUTH_API_BASE_URL, body: { audience: 'cindy-agent-net-sharing', purpose: 'network-session', nonce },
+      method: 'POST', baseUrl: AUTH_API_BASE_URL, body: { audience: 'aibert-agent-net-sharing', purpose: 'network-session', nonce },
       cache: 'no-store', timeoutMs: 12_000, assertCurrent: state.guard,
     }) });
   state.business.set(key, { api, signer }); return api;

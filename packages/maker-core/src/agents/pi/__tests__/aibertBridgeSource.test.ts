@@ -186,7 +186,7 @@ it('lets a shared user\'s Pi call only tools that AIbert extensions registered',
 });
 
 const canLinkFile = (() => {
-  const root = mkdtempSync(path.join(tmpdir(), 'cindy-bridge-file-link-probe-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'aibert-bridge-file-link-probe-'));
   try {
     const target = path.join(root, 'target');
     writeFileSync(target, 'probe');
@@ -563,7 +563,7 @@ function loadPackageTool(): { execute: (...args: any[]) => Promise<any> } {
   return tool;
 }
 
-describe('cindy-bridge extension source', () => {
+describe('aibert-bridge extension source', () => {
   it.each(['failed', 'timed-out', 'unknown', 'cancelled'] as const)(
     'keeps %s diagnostics in the final Pi tool error and permits a later retry', async (outcome) => {
       const tool = loadPackageTool();

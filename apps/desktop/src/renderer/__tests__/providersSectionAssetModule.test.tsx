@@ -318,9 +318,9 @@ describe('ProvidersSection — Cindy AI 账户资产模块', () => {
     modelAccessState.accountTier = 'free';
     renderSection();
 
-    const badge = await screen.findByTestId('cindy-ai-free-tier-badge');
+    const badge = await screen.findByTestId('aibert-ai-free-tier-badge');
     expect(badge.textContent).toBe('settings.providers.xd.accountTier.free');
-    const assetModule = screen.getByTestId('cindy-ai-asset-module');
+    const assetModule = screen.getByTestId('aibert-ai-asset-module');
     expect(assetModule.contains(badge)).toBe(false);
     expect(badge.previousElementSibling?.textContent).toBe('settings.providers.xd.title');
     expect(screen.getByTestId('provider-detail-metadata').textContent).not.toContain('settings.providers.models.modelCount');
@@ -330,13 +330,13 @@ describe('ProvidersSection — Cindy AI 账户资产模块', () => {
     modelAccessState.accountTier = 'paid';
     renderSection();
     await screen.findAllByText('settings.providers.xd.title');
-    expect(screen.queryByTestId('cindy-ai-free-tier-badge')).toBeNull();
+    expect(screen.queryByTestId('aibert-ai-free-tier-badge')).toBeNull();
 
     cleanup();
     modelAccessState.accountTier = 'not_applicable';
     renderSection();
     await screen.findAllByText('settings.providers.xd.title');
-    expect(screen.queryByTestId('cindy-ai-free-tier-badge')).toBeNull();
+    expect(screen.queryByTestId('aibert-ai-free-tier-badge')).toBeNull();
   });
 
   it('非套餐用户:查看用量始终在,右边购买套餐,不显示充值', async () => {
@@ -367,7 +367,7 @@ describe('ProvidersSection — Cindy AI 账户资产模块', () => {
     expect(screen.queryByText('billing.settings.topupCard.action')).toBeNull();
     expect(screen.queryByText('settings.providers.xd.asset.upgradePlan')).toBeNull();
 
-    const assetModule = screen.getByTestId('cindy-ai-asset-module');
+    const assetModule = screen.getByTestId('aibert-ai-asset-module');
     expect(assetModule.children).toHaveLength(2);
   });
 

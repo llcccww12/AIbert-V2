@@ -13,8 +13,8 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-var upstreamBuiltIn = regexp.MustCompile(`(?i)^Cindy\s*内置的\s*|^Cindy(?:'s)?\s+built-in\s+`)
-var productCopy = strings.NewReplacer("在 Cindy 中", "在工作台中", "在 Cindy 里", "在工作台中", " in Cindy ", " in the workspace ")
+var upstreamBuiltIn = regexp.MustCompile(`(?i)^AIbert\s*内置的\s*|^AIbert(?:'s)?\s+built-in\s+`)
+var productCopy = strings.NewReplacer("在 AIbertAI 中", "在工作台中", "在 AIbertAI 里", "在工作台中", " in AIbertAI ", " in the workspace ")
 
 var adminCopyToken = regexp.MustCompile(
 	"`[^`]*`|[A-Za-z][A-Za-z0-9+.-]*://[^\\s<>\"']+|" +
@@ -24,7 +24,7 @@ var adminCopyToken = regexp.MustCompile(
 func adminProductCopy(value string) string {
 	return adminCopyToken.ReplaceAllStringFunc(value, func(token string) string {
 		switch token {
-		case "Cindy", "CINDY", "AIbertAI":
+		case "AIbertAI":
 			return "AIbert"
 		default:
 			return token

@@ -44,7 +44,7 @@ describe('worktree runtime evidence and physical locks', () => {
   beforeEach(async () => {
     state.root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-runtime-'));
     state.userData = '';
-    worktree = path.join(state.root, 'repo', '.cindy-worktrees', 'one');
+    worktree = path.join(state.root, 'repo', '.aibert-worktrees', 'one');
     await fs.mkdir(path.join(worktree, 'src'), { recursive: true });
     gitLock = await createLinkedWorktreeMetadata(worktree);
     await fs.mkdir(path.join(state.root, '.dev-instances'));

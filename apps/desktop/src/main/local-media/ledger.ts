@@ -1,5 +1,5 @@
 /**
- * ledger.ts — cindy-media 账本(唯一真相)。
+ * ledger.ts — aibert-media 账本(唯一真相)。
  * ---------------------------------------------------------------------------
  * 字节仓(blobStore.ts)只存字节;文件的出生、性质、引用全部是本模块维护的
  * 两张表(localDb/schema.ts: mediaBlobs / mediaRefs)。生命周期 = 引用计数,
@@ -209,7 +209,7 @@ export async function addRef(params: AddRefParams, db: LedgerDb = defaultDb()): 
   // message ref 的生命周期靠 removeSessionRefs 按出生会话连坐清理,漏传
   // originSessionId 的引用将永远无人回收——契约升级为代码级断言(规则 9)。
   if (params.refKind === 'message' && !params.originSessionId) {
-    throw new Error('cindy-media: message ref requires originSessionId');
+    throw new Error('aibert-media: message ref requires originSessionId');
   }
   const id = params.id ?? randomUUID();
   await db

@@ -9,7 +9,7 @@ import {
   type MergeGit,
 } from '../upstreamMerge';
 import { makeSourceCheckoutPath } from '../sourcePaths';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
 vi.mock('../sourceContent', () => ({
   snapshotContent: async (git: MergeGit, cwd: string) => {
     if ((await git(['ls-files', '--unmerged'], cwd)).trim())
@@ -18,7 +18,7 @@ vi.mock('../sourceContent', () => ({
   },
   populateContent: async () => {},
   applyContent: async (git: MergeGit, cwd: string) => git(['apply-files'], cwd),
-  PERSONAL_UPSTREAM_REF: 'refs/cindy-make/personal-upstream',
+  PERSONAL_UPSTREAM_REF: 'refs/aibert-make/personal-upstream',
 }));
 vi.mock('node:fs/promises', () => ({
   mkdir: vi.fn(async () => {}),
@@ -35,7 +35,7 @@ vi.mock('../localHistory', async (load) => ({
   }),
 }));
 const userData = path.resolve('fake-user-data');
-const state: CindyMakeMergeState = {
+const state: AIbertMakeMergeState = {
   id: '12345678-1234-1234-1234-123456789abc',
   status: 'merging',
   ref: 'main',
@@ -54,12 +54,12 @@ beforeEach(() => {
       return path.join(source, '.git');
     if (command === 'rev-parse --show-toplevel') return source;
     if (command === 'branch --show-current')
-      return cwd === source ? 'cindy-personal' : `cindy-merge/${state.id}`;
+      return cwd === source ? 'aibert-personal' : `cindy-merge/${state.id}`;
     if (command === 'rev-parse HEAD')
       return cwd === source ? state.baselineCommit! : 'c'.repeat(40);
     if (args[0] === 'rev-parse' && args[1]?.endsWith('^{tree}')) return 'e'.repeat(40);
     if (command === 'rev-parse FETCH_HEAD^{commit}') return state.upstreamCommit;
-    if (command === 'rev-parse --verify refs/cindy-make/personal-upstream^{commit}')
+    if (command === 'rev-parse --verify refs/aibert-make/personal-upstream^{commit}')
       return state.baselineCommit!;
     return '';
   });

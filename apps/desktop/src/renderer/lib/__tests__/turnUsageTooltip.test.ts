@@ -12,7 +12,7 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../shared/brandRegion', () => ({
-  CURRENT_CINDY_REGION: 'cn',
+  CURRENT_AIBERT_REGION: 'cn',
   CURRENT_APP_ID: 'com.xd.cindycn',
 }));
 

@@ -1,9 +1,9 @@
 import path from 'node:path';
 import os from 'node:os';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CindyMakeHistoryRecord, MakeFeatureReceipt } from '../../../shared/aibertMakeHistory';
+import type { AIbertMakeHistoryRecord, MakeFeatureReceipt } from '../../../shared/aibertMakeHistory';
 import type { MakeTestContext } from '../testController';
-import type { CindyMakePersonalBuildState } from '../../../shared/aibertMakeSession';
+import type { AIbertMakePersonalBuildState } from '../../../shared/aibertMakeSession';
 const h = vi.hoisted(() => ({
   current: true,
   running: false,
@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
   exists: true,
   rows: [] as any[],
   cards: [] as any[],
-  records: new Map<string, CindyMakeHistoryRecord>(),
+  records: new Map<string, AIbertMakeHistoryRecord>(),
   state: {} as any,
   routeLocks: new Set<string>(),
   verify: vi.fn(async (_workspace: { runId: string }) => {}),
@@ -203,7 +203,7 @@ beforeEach(() => {
   h.git
     .mockReset()
     .mockImplementation(async (_env: unknown, args: string[]) =>
-      args[0] === 'branch' ? 'cindy-personal' : '',
+      args[0] === 'branch' ? 'aibert-personal' : '',
     );
   h.build.mockReset();
   h.stopTest.mockReset();
@@ -221,7 +221,7 @@ beforeEach(() => {
   h.rows = [
     {
       id: 'session',
-      source: 'cindy-make',
+      source: 'aibert-make',
       status: 'active',
       remoteHostId: null,
       title: 'Feature',
@@ -263,7 +263,7 @@ describe('history Main admission and owner boundary', () => {
   it.each(['conflicts', 'cleanup'] as const)(
     'retains the %s build record after restart without starting over',
     (mergeStep) => {
-      let build: CindyMakePersonalBuildState = {
+      let build: AIbertMakePersonalBuildState = {
         status: 'merging',
         mergeStep,
         mergeSessionId: 'resolver',
@@ -576,7 +576,7 @@ describe('history Main admission and owner boundary', () => {
     expect(JSON.stringify(buildState)).not.toContain('private test output');
   });
   it('syncs the latest official source before a global build only when the setting is on', async () => {
-    let buildState: CindyMakePersonalBuildState | undefined;
+    let buildState: AIbertMakePersonalBuildState | undefined;
     store.readBuild.mockImplementation(() => buildState);
     store.saveBuild.mockImplementation((value) => {
       buildState = value;
@@ -867,7 +867,7 @@ describe('one personal version from selected history', () => {
     record.endedAt = 5;
     h.rows.find((row) => row.id === 'session').status = 'archived';
     h.git.mockImplementation(async (_env, args: string[]) => {
-      if (args[0] === 'branch') return 'cindy-personal';
+      if (args[0] === 'branch') return 'aibert-personal';
       if (args[0] === 'rev-parse')
         return args.at(-1)?.endsWith('^{tree}') ? 'e'.repeat(40) : 'f'.repeat(40);
       return '';

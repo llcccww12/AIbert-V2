@@ -10,7 +10,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('tool result metadata reuse', () => {
   it('parses once across media/card/anchor consumers and refreshes changed content', () => {
-    const content = JSON.stringify({ xdt_card_id: 'one', xdt_anchor_card_id: 'anchor', xdt_image_url: 'cindy-media://one.png' });
+    const content = JSON.stringify({ xdt_card_id: 'one', xdt_anchor_card_id: 'anchor', xdt_image_url: 'aibert-media://one.png' });
     const parse = vi.spyOn(JSON, 'parse');
     expect(extractGhostCardId(content)).toBe('one');
     expect(extractAnchorCardId(content)).toBe('anchor');
@@ -51,7 +51,7 @@ describe('tool result metadata reuse', () => {
     expect(extractGhostCardId(content)).toBe('large');
     expect(extractGhostCardId(content)).toBe('large');
     expect(parse.mock.calls.filter(([text]) => text === content)).toHaveLength(2);
-    expect(extractGhostCardId('{"xdt_\\u0063ard_id":"escaped","xdt_image_url":"cindy-media://one.png"}')).toBeNull();
+    expect(extractGhostCardId('{"xdt_\\u0063ard_id":"escaped","xdt_image_url":"aibert-media://one.png"}')).toBeNull();
   });
 });
 
@@ -96,7 +96,7 @@ describe('history projection across message-view mounts', () => {
   it('updates card fallback when a new snapshot shares the mutated card Map', () => {
     const messages: ChatMessage[] = [
       { clientId: 'call', role: 'tool_use', content: '', toolUseId: 't', toolName: 'mcp__aibert__ghost_call', toolInput: { ghost_id: 'art' } },
-      { clientId: 'result', role: 'tool_result', toolUseId: 't', content: '{"xdt_card_id":"card","xdt_image_url":"cindy-media://one.png"}' },
+      { clientId: 'result', role: 'tool_result', toolUseId: 't', content: '{"xdt_card_id":"card","xdt_image_url":"aibert-media://one.png"}' },
     ];
     const byCallId = new Map<string, GhostCardEntry>([['card', { status: 'missing' }]]);
     const snapshot: GhostCardSnapshot = { version: 0, byCallId, liveCards: [] };

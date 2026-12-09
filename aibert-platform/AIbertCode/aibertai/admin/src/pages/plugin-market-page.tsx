@@ -8,7 +8,7 @@ import {
   UserGroupIcon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { CalendarDays, Code2, Image, MessageCircle, Puzzle, Search, Workflow } from "lucide-react"
+import { CalendarDays, Code2, Image, MessageCircle, Puzzle, Search, Trash2, Workflow } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { EnterpriseResourceNav } from "@/components/enterprise-resource-nav"
@@ -21,6 +21,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { api, ApiError } from "@/lib/api"
 import { ROOT_GROUP_ID } from "@/lib/member-groups"
 import { useSubjects } from "@/lib/resources"
@@ -46,9 +48,11 @@ import {
   ghostFallbackIconKind,
   ghostPluginIconSource,
 } from "../../../../../../packages/maker-shared/src/pluginIconPresentation.ts"
+import { enterpriseCatalogCategory, type EnterpriseCatalogCategory } from "../../../../../../packages/maker-shared/src/enterprisePluginCategory.ts"
 
 interface MarketPlugin {
   id: string
+  ghostId: string
   name: string
   description: string | null
   author: string | null
@@ -80,6 +84,8 @@ interface Publication {
 }
 
 const endpoint = "/api/admin/v1/plugin-market"
+type BatchOperation = "publish" | "unpublish" | "delete"
+const categories = ["allCategories", "enterprise", "enterpriseInternational"] as const
 
 function packageErrorKey(error: unknown, fallback: string) {
   if (error instanceof ApiError) {
@@ -308,6 +314,11 @@ export function PluginMarketPage() {
   const { t, i18n } = useTranslation()
   const [plugins, setPlugins] = useState<MarketPlugin[] | null>(null)
   const [filter, setFilter] = useState("")
+  const [category, setCategory] = useState<"allCategories" | EnterpriseCatalogCategory>("allCategories")
+  const [batchMode, setBatchMode] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [deleteTarget, setDeleteTarget] = useState<MarketPlugin[] | null>(null)
+  const [batchResult, setBatchResult] = useState<{ succeeded: number; failed: number } | null>(null)
   const [error, setError] = useState("")
   const [pending, setPending] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
@@ -347,27 +358,43 @@ export function PluginMarketPage() {
     }
   }
 
-  async function toggle(plugin: MarketPlugin) {
-    setPending(plugin.id)
+  async function applyBatch(operation: BatchOperation, targets: MarketPlugin[]) {
+    if (pending || !targets.length) return
+    setPending(operation)
     setError("")
+    setBatchResult(null)
+    setPublication(null)
     try {
-      await api(endpoint + "/" + plugin.id + "/enabled", {
-        method: "PATCH",
-        body: JSON.stringify({ enabled: !plugin.enabled }),
+      const { updatedIds } = await api<{ updatedIds: string[] }>(endpoint + "/batch", {
+        method: "POST",
+        body: JSON.stringify({ operation, ids: targets.map(plugin => plugin.id) }),
       })
-      setPlugins((items) => items?.map((item) =>
-        item.id === plugin.id ? { ...item, enabled: !item.enabled } : item
-      ) ?? null)
+      const updated = new Set(updatedIds)
+      setPlugins(items => operation === "delete"
+        ? items?.filter(item => !updated.has(item.id)) ?? null
+        : items?.map(item => updated.has(item.id) ? { ...item, enabled: operation === "publish" } : item) ?? null)
+      setSelected(ids => new Set([...ids].filter(id => !updated.has(id))))
+      setDeleteTarget(null)
+      setBatchResult({ succeeded: updatedIds.length, failed: targets.length - updatedIds.length })
     } catch {
-      setError("statusError")
+      setError(operation === "delete" ? "deleteError" : "statusError")
     } finally {
       setPending(null)
     }
   }
 
-  const results = plugins?.filter(({ name }) =>
-    name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())
-  )
+  function openDelete(targets: MarketPlugin[]) {
+    setError("")
+    setDeleteTarget(targets)
+  }
+
+  const search = filter.trim().toLocaleLowerCase()
+  const results = plugins?.filter(({ name, ghostId }) =>
+    (category === "allCategories" || category === enterpriseCatalogCategory(ghostId)) &&
+    (name.toLocaleLowerCase().includes(search) || ghostId.includes(search))
+  ) ?? []
+  const selectedPlugins = results.filter(plugin => selected.has(plugin.id))
+  const allSelected = results.length > 0 && results.length === selectedPlugins.length
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" })
   const groupNames = new Map(subjects.flatGroups.map(group => [group.value, group.labelKey]))
   groupNames.set(ROOT_GROUP_ID, labels("allEmployees"))
@@ -380,15 +407,56 @@ export function PluginMarketPage() {
           className="order-2 basis-full sm:order-none sm:max-w-44 sm:basis-auto"
           type="search"
           value={filter}
-          onChange={(event) => setFilter(event.target.value)}
+          onChange={(event) => {
+            setFilter(event.target.value)
+            setSelected(new Set())
+          }}
+          disabled={pending !== null}
           aria-label={labels("search")}
           placeholder={labels("search")}
         />
-        <Button className="ms-auto shrink-0" onClick={() => setPublishTarget(null)}>
+        <Select value={category} items={categories.map(value => ({ value, label: labels(value) }))}
+          onValueChange={value => {
+            if (!value) return
+            setCategory(value)
+            setSelected(new Set())
+          }} disabled={pending !== null}>
+          <SelectTrigger aria-label={labels("categoryFilter")}><SelectValue /></SelectTrigger>
+          <SelectContent>{categories.map(value => <SelectItem key={value} value={value}>{labels(value)}</SelectItem>)}</SelectContent>
+        </Select>
+        <Button className="ms-auto shrink-0" variant="outline" disabled={pending !== null || plugins === null}
+          onClick={() => { setSelected(new Set()); setBatchMode(value => !value) }}>
+          {labels(batchMode ? "done" : "batchManage")}
+        </Button>
+        <Button className="shrink-0" disabled={pending !== null} onClick={() => setPublishTarget(null)}>
           <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
           {labels("addPlugin")}
         </Button>
       </div>
+      {batchMode && (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-lg border p-3">
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={allSelected} indeterminate={!allSelected && selectedPlugins.length > 0}
+              disabled={pending !== null || !results.length}
+              onCheckedChange={checked => setSelected(new Set(checked ? results.map(plugin => plugin.id) : []))} />
+            {labels("selectResults")}
+          </label>
+          <span className="text-sm text-muted-foreground" role="status">
+            {t("pages.pluginMarket.selectedCount", { count: selectedPlugins.length })}
+          </span>
+          <Button size="sm" variant="outline" disabled={pending !== null || !selectedPlugins.some(plugin => !plugin.enabled)}
+            onClick={() => void applyBatch("publish", selectedPlugins.filter(plugin => !plugin.enabled))}>{labels("publish")}</Button>
+          <Button size="sm" variant="outline" disabled={pending !== null || !selectedPlugins.some(plugin => plugin.enabled)}
+            onClick={() => void applyBatch("unpublish", selectedPlugins.filter(plugin => plugin.enabled))}>{labels("unpublish")}</Button>
+          <Button size="sm" variant="destructive" disabled={pending !== null || !selectedPlugins.length}
+            onClick={() => openDelete(selectedPlugins)}>{labels("delete")}</Button>
+        </div>
+      )}
+      {batchResult && (
+        <p role={batchResult.failed ? "alert" : "status"} className={batchResult.failed ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+          {t(`pages.pluginMarket.${batchResult.failed ? "batchPartial" : "batchSuccess"}`, batchResult)}
+        </p>
+      )}
       {publication && (
         <p className="rounded-lg border bg-muted/30 p-3 text-sm" role="status">
           {t(`pages.pluginMarket.${publication.enabled ? "publishSuccess" : "publishSuccessDisabled"}`, {
@@ -396,7 +464,7 @@ export function PluginMarketPage() {
           })}
         </p>
       )}
-      {error && (
+      {error && !deleteTarget && (
         <div className="flex items-center gap-3" role="alert">
           <p className="text-sm text-destructive">{labels(error)}</p>
           <Button variant="outline" onClick={() => {
@@ -405,7 +473,7 @@ export function PluginMarketPage() {
           }}>{labels("retry")}</Button>
         </div>
       )}
-      {results?.length ? (
+      {results.length ? (
         <ScrollArea className="min-h-0 flex-1">
           <div className="grid gap-4 p-px sm:grid-cols-2 xl:grid-cols-3">
             {results.map((plugin) => {
@@ -420,6 +488,14 @@ export function PluginMarketPage() {
                 <ResourceCard key={plugin.id} disabled={!plugin.enabled}>
                   <CardHeader>
                     <div className="flex min-w-0 items-start gap-3">
+                      {batchMode && <Checkbox className="mt-3" checked={selected.has(plugin.id)} disabled={pending !== null}
+                        aria-label={t("pages.pluginMarket.selectPlugin", { name: plugin.name, id: plugin.ghostId })}
+                        onCheckedChange={checked => setSelected(ids => {
+                          const next = new Set(ids)
+                          if (checked) next.add(plugin.id)
+                          else next.delete(plugin.id)
+                          return next
+                        })} />}
                       <Avatar size="lg">
                         <AvatarFallback>
                           <HugeiconsIcon className="size-6" icon={PackageIcon} strokeWidth={2} />
@@ -433,7 +509,7 @@ export function PluginMarketPage() {
                           {details}
                         </CardDescription>
                       </div>
-                      <Badge variant="outline">{labels("enterprise")}</Badge>
+                      <Badge variant="outline">{labels(enterpriseCatalogCategory(plugin.ghostId))}</Badge>
                       <DropdownMenu>
                         <ResourceCardMenuTrigger label={t("common.more")} strokeWidth={2} />
                         <DropdownMenuContent align="end">
@@ -450,9 +526,13 @@ export function PluginMarketPage() {
                               <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} />
                               {t("pages.models.authorizedScope")}
                             </DropdownMenuItem>
-                            <DropdownMenuItem disabled={pending !== null} onClick={() => void toggle(plugin)}>
+                            <DropdownMenuItem disabled={pending !== null} onClick={() => void applyBatch(plugin.enabled ? "unpublish" : "publish", [plugin])}>
                               <HugeiconsIcon icon={plugin.enabled ? PauseIcon : PlayIcon} strokeWidth={2} />
                               {labels(plugin.enabled ? "unpublish" : "publish")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem variant="destructive" disabled={pending !== null} onClick={() => openDelete([plugin])}>
+                              <Trash2 />
+                              {labels("delete")}
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
                         </DropdownMenuContent>
@@ -483,6 +563,24 @@ export function PluginMarketPage() {
         <p className="rounded-xl border p-4 text-sm text-muted-foreground" role="status">
           {labels(plugins === null ? "loading" : plugins.length ? "noResults" : "empty")}
         </p>
+      )}
+      {deleteTarget && (
+        <Dialog open onOpenChange={open => { if (!open && !pending) { setDeleteTarget(null); setError("") } }}>
+          <DialogContent closeLabel={t("common.close")} showCloseButton={!pending}>
+            <DialogHeader>
+              <DialogTitle>{t("pages.pluginMarket.deleteTitle", { count: deleteTarget.length })}</DialogTitle>
+              <DialogDescription>{labels("deleteDescription")}</DialogDescription>
+            </DialogHeader>
+            <ul className="max-h-48 list-disc space-y-1 overflow-auto ps-5 text-sm">
+              {deleteTarget.map(plugin => <li key={plugin.id}>{plugin.name} <span className="text-muted-foreground">({plugin.ghostId})</span></li>)}
+            </ul>
+            {error && <p role="alert" className="text-sm text-destructive">{labels(error)}</p>}
+            <DialogFooter>
+              <Button variant="outline" disabled={pending !== null} onClick={() => { setDeleteTarget(null); setError("") }}>{labels("cancel")}</Button>
+              <Button variant="destructive" loading={pending === "delete"} onClick={() => void applyBatch("delete", deleteTarget)}>{labels("delete")}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
       {publishTarget !== undefined && (
         <PluginPublishDialog

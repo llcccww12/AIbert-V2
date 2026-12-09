@@ -9,6 +9,7 @@
 !packages/maker-shared/src/
 !packages/maker-shared/src/branding.ts
 !packages/maker-shared/src/pluginIconPresentation.ts
+!packages/maker-shared/src/enterprisePluginCategory.ts
 !packages/maker-shared/src/skillImportArchive.ts
 !apps/
 !apps/desktop/

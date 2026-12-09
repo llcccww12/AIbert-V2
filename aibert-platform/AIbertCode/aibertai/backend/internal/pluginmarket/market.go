@@ -96,6 +96,7 @@ func Register(router, admin chi.Router, dir, origin string, authorize func(http.
 	})
 	admin.Get("/plugin-market", m.adminList)
 	admin.Post("/plugin-market/preview", m.adminPreview)
+	admin.Post("/plugin-market/batch", m.adminBatch)
 	admin.Post("/plugin-market", m.adminPublish)
 	admin.Patch("/plugin-market/{id}/enabled", m.adminEnabled)
 	admin.Patch("/plugin-market/{id}/authorization", m.adminAuthorization)

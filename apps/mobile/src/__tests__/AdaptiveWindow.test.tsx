@@ -24,7 +24,7 @@ vi.mock('react-native', () => ({
 }));
 vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => fixture.insets }));
 vi.mock('expo-modules-core', () => ({
-  requireOptionalNativeModule: (name: string) => ['CindyWindowLayout', 'XdtIosActionSheet'].includes(name) ? { windowLayoutAvailable: true } : null,
+  requireOptionalNativeModule: (name: string) => ['AIbertWindowLayout', 'XdtIosActionSheet'].includes(name) ? { windowLayoutAvailable: true } : null,
   requireNativeViewManager: () => ({ onGeometryChange }: any) => { fixture.emit = onGeometryChange; return null; },
 }));
 

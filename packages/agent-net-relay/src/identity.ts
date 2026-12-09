@@ -25,8 +25,8 @@ export function identityFromSeed(context: string, seed: string, deviceId: string
     finally { key.fill(0); }
   };
   try {
-    const signingPrivateKey = derive('cindy-agent-net/device-signing/2', '302e020100300506032b657004220420');
-    const transportPrivateKey = derive('cindy-agent-net/device-transport/2', '302e020100300506032b656e04220420');
+    const signingPrivateKey = derive('aibert-agent-net/device-signing/2', '302e020100300506032b657004220420');
+    const transportPrivateKey = derive('aibert-agent-net/device-transport/2', '302e020100300506032b656e04220420');
     return { deviceId, signingPrivateKey, transportPrivateKey, signingKey: publicBytes(signingPrivateKey), transportKey: publicBytes(transportPrivateKey) };
   } finally { bytes.fill(0); }
 }
@@ -145,7 +145,7 @@ const TENANT_REQUEST_ID = new RegExp('^' + UUID_V4 + '$'), TENANT_NETWORK_ID = n
 const label = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0 && value.length <= 64;
 export function tenantJoinPayload(r: Omit<TenantJoinRequest, 'pairingProof'>): string {
   const b = r.bootstrap, c = b.ownerCertificate;
-  return JSON.stringify(['cindy-agent-net/tenant-join/1', r.requestId, r.inviteCode, b.networkId, b.name, b.rootPublicKey,
+  return JSON.stringify(['aibert-agent-net/tenant-join/1', r.requestId, r.inviteCode, b.networkId, b.name, b.rootPublicKey,
     certificatePayload(c), c.signature, r.accountName, r.deviceName]);
 }
 export function createTenantJoinRequest(input: { root: KeyObject; identity: Pick<Identity, 'deviceId' | 'signingKey' | 'transportKey'>;

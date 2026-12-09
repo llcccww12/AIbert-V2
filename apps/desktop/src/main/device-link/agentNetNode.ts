@@ -71,7 +71,7 @@ const RENEWAL_MARGIN_MS = 24 * 60 * 60_000;
 
 /** The credential record for this account on this region's service: one identity each, the name never the URL or account. */
 function slotFor(base: string, subject: string): string {
-  const bytes = createHash('sha256').update(JSON.stringify(['cindy-agent-net/node-identity/1', base, subject])).digest('hex').slice(0, 32);
+  const bytes = createHash('sha256').update(JSON.stringify(['aibert-agent-net/node-identity/1', base, subject])).digest('hex').slice(0, 32);
   return `agent-net-${bytes}`;
 }
 

@@ -41,7 +41,7 @@ object ChatDelivery {
   @Synchronized fun receive(context: Context, data: Map<String, String>) {
     var body = try { JSONObject(data["body"] ?: "{}") } catch (_: Exception) { return }
     val display = data.toMutableMap()
-    if (body.optString("deepLink").startsWith("cindy://agent-net-notification")) {
+    if (body.optString("deepLink").startsWith("aibert://agent-net-notification")) {
       // Optional native module: old installations continue their existing notification path.
       // Reflection avoids a Gradle dependency cycle; the target class is explicitly kept by R8.
       val decoded = try {

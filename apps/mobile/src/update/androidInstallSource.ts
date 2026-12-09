@@ -7,7 +7,7 @@ interface NativeInstallSource {
 }
 
 const native = Platform.OS === 'android'
-  ? requireOptionalNativeModule<NativeInstallSource>('CindyAppInstaller') : null;
+  ? requireOptionalNativeModule<NativeInstallSource>('AIbertAppInstaller') : null;
 
 /** Read the installed package's source, rather than a value mutable by JS OTA. */
 export function isGooglePlayInstallation(): boolean {

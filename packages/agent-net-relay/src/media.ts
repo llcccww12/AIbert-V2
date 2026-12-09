@@ -13,7 +13,7 @@ function keyFor(privateKey: KeyObject, remote: string, salt: Uint8Array, binding
   if (binding !== undefined && (!/^[\x21-\x7e]{1,256}$/.test(binding))) throw new Error('INVALID_MEDIA_BINDING');
   const peer = createPublicKey({ key: { kty: 'OKP', crv: 'X25519', x: remote }, format: 'jwk' });
   const shared = diffieHellman({ privateKey, publicKey: peer });
-  try { return Buffer.from(hkdfSync('sha256', shared, salt, 'cindy-agent-net/media-key/3' + (binding === undefined ? '' : '\0' + binding), 32)); }
+  try { return Buffer.from(hkdfSync('sha256', shared, salt, 'aibert-agent-net/media-key/3' + (binding === undefined ? '' : '\0' + binding), 32)); }
   finally { shared.fill(0); }
 }
 function unwrapMediaKey(api: AgentNetClient, header: Buffer, binding?: string): Buffer {

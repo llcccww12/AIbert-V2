@@ -8,7 +8,7 @@ import { MarkdownSelectableSpan } from './MarkdownSelectableText';
 type IndentProps = { indent: number; firstLineIndent: number; children: ReactNode };
 let AndroidParagraph: ComponentType<IndentProps> | null = null;
 const androidNative = Platform.OS === 'android'
-  ? requireOptionalNativeModule<{ registerListIndent?: () => boolean }>('CindySelectionMenu')
+  ? requireOptionalNativeModule<{ registerListIndent?: () => boolean }>('AIbertSelectionMenu')
   : null;
 let registered = false;
 

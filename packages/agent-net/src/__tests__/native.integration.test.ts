@@ -397,7 +397,7 @@ it.skipIf(!library)('runs real DeviceLinkClient requests and a multi-megabyte re
   // objects Node can open. Cross-block ranges and a changed header hash cover
   // the mobile crypto/ABI gap; the core transport simulator cannot cover it.
   const mediaPort: NativeEnginePort = { command: value => signingPeer.call(value), destroy: async () => undefined };
-  const binding = 'cindy-agent-net/media-scope/3/11111111-1111-4111-8111-111111111111';
+  const binding = 'aibert-agent-net/media-scope/3/11111111-1111-4111-8111-111111111111';
   const payload = Buffer.alloc(1024 * 1024 + 37);
   for (let i = 0; i < payload.length; i++) payload[i] = i % 251;
   const nativeUpload = await uploadNativeMedia(controllerApi, mediaPort, owner.deviceId, owner.transportKey,

@@ -523,7 +523,7 @@ export function encryptMedia(recipientTransportKey: string, plaintext: Uint8Arra
   const publicKey = Buffer.from(ephemeral.publicKey.export({ format: 'jwk' }).x!, 'base64url');
   const shared = diffieHellman({ privateKey: ephemeral.privateKey, publicKey: remote });
   const nonce = randomBytes(12);
-  const key = Buffer.from(hkdfSync('sha256', shared, nonce, 'cindy-agent-net/media/2', 32));
+  const key = Buffer.from(hkdfSync('sha256', shared, nonce, 'aibert-agent-net/media/2', 32));
   const header = Buffer.concat([Buffer.from([2]), publicKey, nonce]);
   const cipher = createCipheriv('aes-256-gcm', key, nonce); cipher.setAAD(header);
   const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
@@ -536,7 +536,7 @@ export function decryptMedia(privateKey: KeyObject, packet: Uint8Array): Uint8Ar
   const header = bytes.subarray(0, 45); const nonce = bytes.subarray(33, 45);
   const remote = createPublicKey({ key: { kty: 'OKP', crv: 'X25519', x: bytes.subarray(1, 33).toString('base64url') }, format: 'jwk' });
   const shared = diffieHellman({ privateKey, publicKey: remote });
-  const key = Buffer.from(hkdfSync('sha256', shared, nonce, 'cindy-agent-net/media/2', 32));
+  const key = Buffer.from(hkdfSync('sha256', shared, nonce, 'aibert-agent-net/media/2', 32));
   const decipher = createDecipheriv('aes-256-gcm', key, nonce); decipher.setAAD(header); decipher.setAuthTag(bytes.subarray(45, 61));
   try { return Buffer.concat([decipher.update(bytes.subarray(61)), decipher.final()]); } finally { shared.fill(0); key.fill(0); }
 }

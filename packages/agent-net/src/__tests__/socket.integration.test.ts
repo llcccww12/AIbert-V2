@@ -460,7 +460,7 @@ it.each([
     expect(await visitor.invoke(peer, { channel: 'test:echo', args: ['owner route survives'] })).toMatchObject({ ok: true, result: 'owner route survives' });
   }
   const plain = randomBytes(1024);
-  const binding = 'cindy-agent-net/media-scope/3/' + kind + '/' + resourceId;
+  const binding = 'aibert-agent-net/media-scope/3/' + kind + '/' + resourceId;
   const media = await uploadEncryptedMedia(f.a, target.relayId, target.transportKey, plain.length,
     async (offset, length) => plain.subarray(offset, offset + length), { binding });
   expect(Buffer.from(await (await openEncryptedMedia(api, media.id, media.headerSha256, undefined, 'image/png', { binding })).arrayBuffer())).toEqual(plain);
@@ -575,7 +575,7 @@ it('carries a linked Device Link provider share only for the key its host regist
   expect(f.captured.some((packet) => packet.includes(Buffer.from('linked share secret')))).toBe(false);
   // Attachments both ways ride the same lease.
   const target = await vi.waitFor(() => { const value = hostSocket.scopedPeerTarget(guestPeer); expect(value).toBeTruthy(); return value!; });
-  const plain = randomBytes(1024), binding = 'cindy-agent-net/media-scope/3/provider-share/' + shareId;
+  const plain = randomBytes(1024), binding = 'aibert-agent-net/media-scope/3/provider-share/' + shareId;
   const read = async (offset: number, length: number) => plain.subarray(offset, offset + length);
   const outgoing = await uploadEncryptedMedia(f.a, target.relayId, target.transportKey, plain.length, read, { binding });
   expect(Buffer.from(await (await openEncryptedMedia(api, outgoing.id, outgoing.headerSha256, undefined, 'image/png', { binding })).arrayBuffer())).toEqual(plain);

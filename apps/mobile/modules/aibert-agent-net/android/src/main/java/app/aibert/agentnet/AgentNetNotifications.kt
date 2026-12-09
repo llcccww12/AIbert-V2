@@ -87,7 +87,7 @@ object AgentNetNotifications {
   } catch (_: Exception) { null }
   private fun key(): SecretKey {
     val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    val alias = "cindy-agent-net-notifications-v2"
+    val alias = "aibert-agent-net-notifications-v2"
     (store.getKey(alias, null) as? SecretKey)?.let { return it }
     return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
       init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)

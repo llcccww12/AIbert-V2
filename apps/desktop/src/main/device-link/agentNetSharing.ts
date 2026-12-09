@@ -265,7 +265,7 @@ function business(state: Session, route: AgentNetSharingRoute): AgentNetSharingC
   const existing = state.clients.get(key); if (existing) return existing;
   // A guest's account proof is separate from every resource's transport key.
   // No official Agent-Net enrollment is needed to join a private invitation.
-  const identity = identityFromSeed('cindy-agent-net/sharing-business/2', state.vault.seeds[route.v], getDeviceId());
+  const identity = identityFromSeed('aibert-agent-net/sharing-business/2', state.vault.seeds[route.v], getDeviceId());
   // Persist the identity before its first external use, including an empty book.
   if (!fs.existsSync(state.files[route.v])) save(state, state.vault, route.v);
   const api = new AgentNetSharingClient({ privateSharing: route.v === 3, base: member?.base ?? route.server, networkId: route.networkId, rootPublicKey: route.rootPublicKey,
@@ -294,7 +294,7 @@ function connectionKey(route: AgentNetSharingRoute): string {
   return route.memberId ? keyOf(route.kind, route.resourceId) : JSON.stringify([route.v, route.server, route.networkId, route.rootPublicKey]);
 }
 function mediaSlot(route: AgentNetSharingRoute, memberId = route.memberId): string {
-  const bytes = createHash('sha256').update(JSON.stringify(['cindy-agent-net/sharing-media-slot/2',
+  const bytes = createHash('sha256').update(JSON.stringify(['aibert-agent-net/sharing-media-slot/2',
     route.rootPublicKey, route.networkId, route.kind, route.resourceId,
     route.kind === 'provider-share' ? memberId ?? null : null])).digest('hex').slice(0, 32);
   return [bytes.slice(0, 8), bytes.slice(8, 12), bytes.slice(12, 16), bytes.slice(16, 20), bytes.slice(20)].join('-');
@@ -535,7 +535,7 @@ export function captureAgentNetSharingBoundaryClose(token: string, authBase: str
     const hosted = captured.get(resourceId);
     const value = hosted?.member ? hosted : committed.get(resourceId); if (!value?.member) return null;
     const { route, member } = value, expires = Date.now() + 3000;
-    const identity = identityFromSeed('cindy-agent-net/sharing-business/2', seeds[route.v], deviceId);
+    const identity = identityFromSeed('aibert-agent-net/sharing-business/2', seeds[route.v], deviceId);
     const guard = () => { if (Date.now() >= expires) throw new Error('AGENT_NET_CLEANUP_EXPIRED'); };
     const client = new AgentNetSharingClient({ privateSharing: route.v === 3, base: member.base, networkId: route.networkId, rootPublicKey: route.rootPublicKey,
       signer: signer(identity), hash, assertCurrent: guard, fetch: outboundFetch, ownerPinnedHttp: true,
@@ -797,7 +797,7 @@ function installRoute(state: Session, route: AgentNetSharingRoute): void {
       let lease: AgentNetSharingTransport | null = null;
       let identity: Identity | null = null;
       if (route.memberId && route.seed) {
-        identity = identityFromSeed(JSON.stringify(['cindy-agent-net/sharing-transport/2', route.rootPublicKey, route.kind, route.resourceId]), route.seed, route.v === 3 ? 'guest:' + business(state, route).options.signer.identity.signingKey : getDeviceId());
+        identity = identityFromSeed(JSON.stringify(['aibert-agent-net/sharing-transport/2', route.rootPublicKey, route.kind, route.resourceId]), route.seed, route.v === 3 ? 'guest:' + business(state, route).options.signer.identity.signingKey : getDeviceId());
         lease = new AgentNetSharingTransport({ client: business(state, route), applicant: signer(identity), assertCurrent: guard,
           verifyCertificate, verifyDelegation, scope: { ...route, memberId: route.memberId,
             guestSubject: route.v === 3 ? 'guest:' + business(state, route).options.signer.identity.signingKey : agentNetSharingSubject(getCurrentUserId()!, getActiveAuthRealm(), route.region) } });

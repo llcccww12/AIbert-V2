@@ -269,7 +269,7 @@ own_pid() {
   printf '%s' "$pid"
 }
 OWN=$(own_pid cindy-relay ${INSTALL_DIR}/relay.mjs ${DATA_DIR})
-OWN_AGENT=$(own_pid cindy-agent-net ${INSTALL_DIR}/agent-net.mjs ${DATA_DIR}/agent-net)
+OWN_AGENT=$(own_pid aibert-agent-net ${INSTALL_DIR}/agent-net.mjs ${DATA_DIR}/agent-net)
 if command -v ss >/dev/null 2>&1; then
   ss -Hltnp 2>/dev/null | awk '{print $4" "$6}' | while read -r addr proc; do
     port="\${addr##*:}"
@@ -466,7 +466,7 @@ cat > ${DATA_DIR}/agent-net-bootstrap.json.new
 chown cindy-relay:cindy-relay ${DATA_DIR}/agent-net-bootstrap.json.new
 mv -f ${DATA_DIR}/agent-net-bootstrap.json.new ${DATA_DIR}/agent-net-bootstrap.json
 mv -f ${INSTALL_DIR}/agent-net.new.mjs ${INSTALL_DIR}/agent-net.mjs
-cat > /etc/systemd/system/cindy-agent-net.service <<UNIT
+cat > /etc/systemd/system/aibert-agent-net.service <<UNIT
 [Unit]
 Description=${BRAND_NAME} private Agent-Net
 After=network-online.target
@@ -493,8 +493,8 @@ LimitNOFILE=65536
 WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload
-systemctl enable cindy-agent-net >/dev/null 2>&1
-systemctl restart cindy-agent-net
+systemctl enable aibert-agent-net >/dev/null 2>&1
+systemctl restart aibert-agent-net
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then ufw allow 3479/udp >/dev/null; fi
 if command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
   firewall-cmd --permanent --add-port=3479/udp >/dev/null && firewall-cmd --reload >/dev/null
@@ -502,7 +502,7 @@ fi
 # systemctl restart only acknowledges the start job. A bind failure can put the
 # service into its restart loop before the public HTTPS check ever runs.
 for attempt in $(seq 1 15); do
-  if systemctl is-active --quiet cindy-agent-net && ${INSTALL_DIR}/node/bin/node -e '
+  if systemctl is-active --quiet aibert-agent-net && ${INSTALL_DIR}/node/bin/node -e '
     fetch("http://127.0.0.1:3348/api/agent-net/info", { signal: AbortSignal.timeout(1000) })
       .then(async r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(info => { if (info.protocolVersion !== 2 || info.mode !== "self-hosted") process.exit(1); })
@@ -536,8 +536,8 @@ if [ -f /etc/cindy-relay/nginx/state.json ]; then
   rm -f /etc/systemd/system/cindy-relay-nginx.timer /etc/systemd/system/cindy-relay-nginx.service
 fi
 systemctl disable --now cindy-relay >/dev/null 2>&1 || true
-systemctl disable --now cindy-agent-net >/dev/null 2>&1 || true
-rm -f /etc/systemd/system/cindy-agent-net.service
+systemctl disable --now aibert-agent-net >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/aibert-agent-net.service
 rm -f /etc/systemd/system/cindy-relay.service /etc/systemd/system/cindy-relay.service.new
 systemctl daemon-reload >/dev/null 2>&1 || true
 rm -rf ${INSTALL_DIR}

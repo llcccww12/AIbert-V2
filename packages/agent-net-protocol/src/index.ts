@@ -38,7 +38,7 @@ export interface AgentNetMediaKey { slot: string; networkId: string; grantId?: s
   sharedTask?: { sharedTaskId: string; deviceId: string } }
 export function agentNetMediaBinding(slot: string): string {
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(slot)) throw new Error('INVALID_MEDIA_SCOPE');
-  return 'cindy-agent-net/media-scope/3/' + slot;
+  return 'aibert-agent-net/media-scope/3/' + slot;
 }
 export function isAgentNetMediaReference(key: string): boolean {
   return key.startsWith('agent-net-v3/') || /^cindy\/device-link\/shared-task\/[^/]+\/[^/]+\/an3-/.test(key);
@@ -207,13 +207,13 @@ export interface EnrollmentRequest {
   signature: string;
 }
 export function enrollmentPayload(r: Omit<EnrollmentRequest, 'signature'>): string {
-  return JSON.stringify(['cindy-agent-net/enroll/2', r.deviceId, r.signingKey, r.transportKey, r.name]);
+  return JSON.stringify(['aibert-agent-net/enroll/2', r.deviceId, r.signingKey, r.transportKey, r.name]);
 }
 export interface TransportModeProof {
   v: 2; deviceId: string; to: string; requestId: string; enabled: boolean; at: number; signature: string;
 }
 export function transportModePayload(p: Omit<TransportModeProof, 'signature'>): string {
-  return JSON.stringify(['cindy-agent-net/transport-mode/2', p.v, p.deviceId, p.to, p.requestId, p.enabled, p.at]);
+  return JSON.stringify(['aibert-agent-net/transport-mode/2', p.v, p.deviceId, p.to, p.requestId, p.enabled, p.at]);
 }
 /** Self-reported App/platform labels are for presentation and routing, never authorization. */
 export interface DeviceMetadata { platform?: string; app?: string; appVersion?: string; busy?: boolean; deviceName?: string; remoteDesktopEnabled?: boolean; }
@@ -269,14 +269,14 @@ export interface NotificationKeyBinding {
   signature: string;
 }
 export function notificationKeyPayload(k: Omit<NotificationKeyBinding, 'signature'>): string {
-  return JSON.stringify(['cindy-agent-net/notification-key/2', k.v, k.networkId, k.deviceId, k.encryptionKey]);
+  return JSON.stringify(['aibert-agent-net/notification-key/2', k.v, k.networkId, k.deviceId, k.encryptionKey]);
 }
 /** Signed bytes are carried verbatim, avoiding platform-dependent JSON canonicalization. */
 export function notificationPayload(networkId: string, from: string, to: string, id: string, at: number, payload: unknown): string {
-  return JSON.stringify(['cindy-agent-net/notification/2', 2, networkId, from, to, id, at, at + 5 * 60_000, payload]);
+  return JSON.stringify(['aibert-agent-net/notification/2', 2, networkId, from, to, id, at, at + 5 * 60_000, payload]);
 }
 export function certificatePayload(c: Omit<DeviceCertificate, 'signature'>): string {
-  return JSON.stringify(['cindy-agent-net/certificate/2', c.v, c.networkId, c.subject,
+  return JSON.stringify(['aibert-agent-net/certificate/2', c.v, c.networkId, c.subject,
     c.deviceId, c.signingKey, c.transportKey, c.role, c.issuedAt, c.expiresAt, c.serial]);
 }
 /** Shared shape/lifetime policy; hosts supply their platform's Ed25519 verifier. */
@@ -293,18 +293,18 @@ export function certificatePolicyValid(value: unknown, now = Date.now()): value 
     && typeof c.signature === 'string';
 }
 export function delegationPayload(d: Omit<Delegation, 'signature'>): string {
-  return JSON.stringify(['cindy-agent-net/delegation/2', d.v, d.id, d.kind, d.networkId,
+  return JSON.stringify(['aibert-agent-net/delegation/2', d.v, d.id, d.kind, d.networkId,
     d.hostDeviceId, d.resourceId, d.guestDeviceId, d.guestSigningKey, d.guestTransportKey,
     d.issuedAt, d.expiresAt, d.issuerCertificate, ...(d.scope === undefined ? [] : [[d.scope.memberId, d.scope.guestSubject, d.scope.memberVersion]]),
     ...(d.executors === undefined ? [] : [d.executors.map(e => [e.generation, e.certificate, e.expiresAt])])]);
 }
 export function sharingIdentityPayload(networkId: string, rootPublicKey: string, deviceId: string, signingKey: string): string {
-  return JSON.stringify(['cindy-agent-net/sharing-identity/2', networkId, rootPublicKey, deviceId, signingKey]);
+  return JSON.stringify(['aibert-agent-net/sharing-identity/2', networkId, rootPublicKey, deviceId, signingKey]);
 }
 /** Compact guest proof is still bound to its exact network/grant, including
  * media bytes. The signed delegation is read from the pinned relay directory. */
 export function guestRequestPath(path: string, networkId: string, delegationId: string): string {
-  return JSON.stringify(['cindy-agent-net/guest-request/2', path, networkId, delegationId]);
+  return JSON.stringify(['aibert-agent-net/guest-request/2', path, networkId, delegationId]);
 }
 /** Shared delegation policy; hosts authenticate the root and host signatures. */
 export function delegationPolicyValid(value: unknown, now = Date.now()): value is Delegation {
@@ -328,11 +328,11 @@ export function delegationPolicyValid(value: unknown, now = Date.now()): value i
     && d.issuerCertificate.deviceId === d.hostDeviceId && typeof d.signature === 'string';
 }
 export function joinPayload(r: Omit<JoinRequest, 'signature' | 'pairingProof'>): string {
-  return JSON.stringify(['cindy-agent-net/join/2', r.requestId, r.joinCode, r.networkId,
+  return JSON.stringify(['aibert-agent-net/join/2', r.requestId, r.joinCode, r.networkId,
     r.deviceId, r.name, r.signingKey, r.transportKey]);
 }
 export function requestPayload(method: string, path: string, bodyHash: string, p: Omit<RequestProof, 'signature'>): string {
-  return JSON.stringify(['cindy-agent-net/request/2', method.toUpperCase(), path, bodyHash, p.at, p.nonce]);
+  return JSON.stringify(['aibert-agent-net/request/2', method.toUpperCase(), path, bodyHash, p.at, p.nonce]);
 }
 
 /** Same framing on official, user-deployed and embedded relays; source is rewritten by the relay. */

@@ -7,7 +7,7 @@ import type { TaskBadgeSnapshot } from './taskBadgeSync';
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<{
   setTaskBadgeIdentity?(scope: string, accountId: string): Promise<void>;
   applyTaskBadge?(summary: string): Promise<boolean>;
-}>('CindyChatNotifications') : null;
+}>('AIbertChatNotifications') : null;
 
 export function supportsTaskBadgePush(): boolean {
   return Platform.OS === 'ios' || (typeof native?.setTaskBadgeIdentity === 'function' && typeof native?.applyTaskBadge === 'function');

@@ -5,7 +5,7 @@ import { signature, verifySignature, type Identity } from '@aibert/agent-net-rel
 import type { DeviceCertificate } from '@aibert/agent-net-protocol';
 
 const GROUP = '239.255.97.2', PORT = 45479;
-const PREFIX = 'cindy-agent-net-lan/2';
+const PREFIX = 'aibert-agent-net-lan/2';
 interface Beacon { v: 2; network: string; device: string; key: string; port: number; at: number; nonce: string; signature: string }
 const payload = (b: Omit<Beacon, 'signature'>) => JSON.stringify([PREFIX, b.network, b.device, b.key, b.port, b.at, b.nonce]);
 /** Discovery carries public addressing only; a certified Noise handshake still admits every connection. */

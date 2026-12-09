@@ -27,9 +27,9 @@ impl NativeCrypto {
             Ok(bytes)
         };
         let signing_seed = if legacy_signing { Zeroizing::new(*seed) }
-            else { derive(b"cindy-agent-net/device-signing/2")? };
-        let transport_seed = derive(b"cindy-agent-net/device-transport/2")?;
-        let notification_seed = derive(b"cindy-agent-net/device-notification/2")?;
+            else { derive(b"aibert-agent-net/device-signing/2")? };
+        let transport_seed = derive(b"aibert-agent-net/device-transport/2")?;
+        let notification_seed = derive(b"aibert-agent-net/device-notification/2")?;
         let signing = Ed25519KeyPair::from_seed_unchecked(signing_seed.as_ref()).map_err(|_| "INVALID_SIGNING_KEY")?;
         Ok(Self { transport: Arc::new(StaticSecret::from(*transport_seed)), signing: Arc::new(signing),
             notification: Arc::new(StaticSecret::from(*notification_seed)) })

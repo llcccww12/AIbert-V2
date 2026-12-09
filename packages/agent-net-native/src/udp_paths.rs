@@ -277,7 +277,7 @@ const MAX_PENDING_REGISTRATIONS: usize = 16;
 /// The device id's tag inside relay UDP packets (`udpRelayPeerHash`).
 pub(crate) fn peer_hash(device_id: &str) -> [u8; HASH_BYTES] {
     let mut context = digest::Context::new(&digest::SHA256);
-    context.update(b"cindy-agent-net/udp-relay/1\0");
+    context.update(b"aibert-agent-net/udp-relay/1\0");
     context.update(device_id.as_bytes());
     context.finish().as_ref()[..HASH_BYTES].try_into().expect("sha256 is longer")
 }

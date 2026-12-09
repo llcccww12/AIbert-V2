@@ -26,7 +26,7 @@ export function sharingOriginValid(value: unknown): value is SharingOrigin {
   } catch { return false; }
 }
 export function sharingOriginsPayload(value: Omit<SharingOrigins, 'signature'>): string {
-  return JSON.stringify(['cindy-agent-net/sharing-origins/2', value.networkId, value.certificate.signature, value.issuedAt,
+  return JSON.stringify(['aibert-agent-net/sharing-origins/2', value.networkId, value.certificate.signature, value.issuedAt,
     value.origins.map(o => [o.server, o.networkId, o.rootPublicKey, o.region])]);
 }
 export function sharingOriginsPolicyValid(value: unknown, now = Date.now()): value is SharingOrigins {

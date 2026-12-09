@@ -7,6 +7,18 @@ name = "agent-net-core"
 version = "0.0.0"
 
 [[package]]
+name = "aibert-agent-net-native"
+version = "0.0.0"
+dependencies = [
+ "agent-net-core",
+ "base64",
+ "ring",
+ "serde_json",
+ "x25519-dalek",
+ "zeroize",
+]
+
+[[package]]
 name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -27,18 +39,6 @@ name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
-
-[[package]]
-name = "aibert-agent-net-native"
-version = "0.0.0"
-dependencies = [
- "agent-net-core",
- "base64",
- "ring",
- "serde_json",
- "x25519-dalek",
- "zeroize",
-]
 
 [[package]]
 name = "cpufeatures"

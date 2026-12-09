@@ -377,7 +377,7 @@ import {
 } from '../../shared/pluginIdentity.js';
 import { LEGACY_SIMULATOR_ID, validSimulatorMigration } from '../../shared/simulatorIdentityMigration.js';
 import type { GhostInstallReceipt } from './ghostInstallReceipt.js';
-import { getPluginMarketBaseUrl } from '../plugin-market/endpoint.js';
+import { getPluginMarketBaseUrl, privatePluginMarket } from '../plugin-market/endpoint.js';
 import { allocateArchiveInstanceKey, selectMarketPluginIdForInstance } from './pluginInstanceRegistry.js';
 import {
   createNamespaceMigrationHost,
@@ -1077,16 +1077,15 @@ export function acquireGhostMutationLeaseForMcp(expectedOwner: ActiveAppSession)
   return beginGhostMutation(expectedOwner);
 }
 
-// Hash of the reviewed GitHub artifact built by scripts/aibert-dev/rebrand-curated-plugins.py.
-const ENTERPRISE_GITHUB_PACKAGE_SHA256 = 'c26bed602043164cd9ec8035dc736ff47735be42fea242eef570385cb5f61963';
-
 function canConnectEnterpriseGithub(ghost: InstalledGhost): boolean {
-  if (ghost.manifest.id !== 'aibert-github' || ghost.namespace !== null ||
+  if (!privatePluginMarket || ghost.manifest.id !== 'aibert-github' || ghost.namespace !== null ||
       ghost.approval.state !== 'approved' || !canUseGithubHostCredentials(ghost)) return false;
   const record = getPluginMarketLedger().installationForPlugin({ ghostId: ghost.manifest.id, namespace: null });
   const serverRoot = getPluginMarketBaseUrl().replace(/\/+$/, '');
   if (!serverRoot || record?.source !== 'market' || !record.installed ||
-      record.serverRoot !== serverRoot || record.sha256 !== ENTERPRISE_GITHUB_PACKAGE_SHA256) return false;
+      record.serverRoot !== serverRoot || !/^[a-f0-9]{64}$/.test(record.sha256)) return false;
+  // The market install already verified the downloaded bytes against this release.
+  // Bind the gateway to that exact package in the active approval receipt.
   const receipt = getGhostManager().readApprovedInstallReceipt(installedGhostStoragePart(ghost), ghost.approval.revision);
   return receipt?.packageSha256 === record.sha256;
 }

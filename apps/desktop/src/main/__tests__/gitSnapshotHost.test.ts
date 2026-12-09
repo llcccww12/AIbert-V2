@@ -77,7 +77,7 @@ describe('createGitSnapshotCoordinator', () => {
       const maker = makeMaker({
         getSessionMeta: vi.fn().mockResolvedValue({
           agentKind: 'codex',
-          workDir: path.resolve('snapshot-profile/cindy-make', directory),
+          workDir: path.resolve('snapshot-profile/aibert-make', directory),
         }),
       });
       const createShadowSavepoint = vi.fn();

@@ -75,7 +75,7 @@ describe('daily session usage SQL', () => {
     expect(usage.tasks.map((task) => task.sessionId).sort()).toEqual(['old', 'recent']);
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('preserves %s metadata and accounting rows', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('preserves %s metadata and accounting rows', async (source) => {
     sqlite.prepare('UPDATE sessions SET source = ? WHERE id = ?').run(source, 'recent');
     const usage = await getSessionUsageSince('2026-09-20');
     expect(usage.tasks.find((task) => task.sessionId === 'recent')).toMatchObject({ source });

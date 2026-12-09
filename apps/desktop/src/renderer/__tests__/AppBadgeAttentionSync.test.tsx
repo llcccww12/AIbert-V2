@@ -207,11 +207,11 @@ describe('app badge projection lifecycle', () => {
     vi.stubGlobal('electronAPI', { notificationSetAppAttentionCount: state.publish });
     state.sessions = [
       ...state.sessions,
-      { id: 'make', status: 'active', source: 'cindy-make' },
-      { id: 'make-merge', status: 'active', source: 'cindy-make-merge' },
+      { id: 'make', status: 'active', source: 'aibert-make' },
+      { id: 'make-merge', status: 'active', source: 'aibert-make-merge' },
     ];
-    state.history = [{ id: 'archived-make', status: 'archived', source: 'cindy-make' }];
-    state.remoteSessions = [{ id: 'remote-make', status: 'active', source: 'cindy-make', deviceLinkDeviceId: 'device-a' }];
+    state.history = [{ id: 'archived-make', status: 'archived', source: 'aibert-make' }];
+    state.remoteSessions = [{ id: 'remote-make', status: 'active', source: 'aibert-make', deviceLinkDeviceId: 'device-a' }];
     state.attention.set('make', kind);
     state.attention.set('make-merge', kind);
     render(<AppBadgeAttentionSync />);

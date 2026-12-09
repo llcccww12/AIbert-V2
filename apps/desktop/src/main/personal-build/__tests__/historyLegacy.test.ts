@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { readLegacyFeatureReceipts } from '../historyLegacy';
-import type { CindyMakeHistoryRecord } from '../../../shared/aibertMakeHistory';
+import type { AIbertMakeHistoryRecord } from '../../../shared/aibertMakeHistory';
 
 it('reconstructs undo only from a proven legacy integration and rejects a file-only or unrelated build commit', async () => {
-  const record: CindyMakeHistoryRecord = {
+  const record: AIbertMakeHistoryRecord = {
     schema: 1,
     runId: 'aaaa',
     sessionId: 'session',

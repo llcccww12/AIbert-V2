@@ -76,10 +76,10 @@ describe('mobileHome', () => {
 
   it('hides AIbert Make creation and merge tasks from the home presentation', () => {
     const sessions = [
-      session('make-a', { source: 'cindy-make', workingDir: 'C:\\Cindy\\tasks\\random-a' }),
-      session('make-b', { source: 'cindy-make', workingDir: '/data/cindy/tasks/random-b' }),
-      session('merge', { source: 'cindy-make-merge', workingDir: '/data/cindy/merge/random-c' }),
-      session('no-dir', { source: 'cindy-make', workspaceKind: 'dialogue', workingDir: null }),
+      session('make-a', { source: 'aibert-make', workingDir: 'C:\\Cindy\\tasks\\random-a' }),
+      session('make-b', { source: 'aibert-make', workingDir: '/data/cindy/tasks/random-b' }),
+      session('merge', { source: 'aibert-make-merge', workingDir: '/data/cindy/merge/random-c' }),
+      session('no-dir', { source: 'aibert-make', workspaceKind: 'dialogue', workingDir: null }),
       session('ordinary', { title: 'AIbert Make', workingDir: '/data/cindy/tasks/random-b' }),
     ].map((item) => ({ ...item, deviceLinkDeviceId: 'pc', deviceLinkDeviceName: 'My PC' }));
     const home = buildMobileHomePresentation({
@@ -95,7 +95,7 @@ describe('mobileHome', () => {
   it('hides AIbert Make projects regardless of device selection or task directory', () => {
     const sessions = ['pc-a', 'pc-b'].map((deviceLinkDeviceId) => session(deviceLinkDeviceId, {
       deviceLinkDeviceId,
-      source: 'cindy-make',
+      source: 'aibert-make',
     }));
     const devices = sessions.map((item) => ({ deviceId: item.id, name: item.id }));
     const home = buildMobileHomePresentation({ devices, sessions });
@@ -112,10 +112,10 @@ describe('mobileHome', () => {
 
   it('hides AIbert Make tasks from pinned, archived and search views', () => {
     const sessions = [
-      session('pinned', { source: 'cindy-make', pinnedAt: '2026-01-01T00:00:00.000Z' }),
-      session('active', { source: 'cindy-make' }),
-      session('archived', { source: 'cindy-make-merge', status: 'archived' }),
-      session('deleted', { source: 'cindy-make', status: 'deleted' }),
+      session('pinned', { source: 'aibert-make', pinnedAt: '2026-01-01T00:00:00.000Z' }),
+      session('active', { source: 'aibert-make' }),
+      session('archived', { source: 'aibert-make-merge', status: 'archived' }),
+      session('deleted', { source: 'aibert-make', status: 'deleted' }),
     ];
     const home = buildMobileHomePresentation({ sessions });
     expect(home.pinned).toEqual([]);

@@ -1076,11 +1076,11 @@ import { requireEnum, requireObject, throwIpcError } from '../utils/ipcValidate.
 import { applyPersistedCindyMakeMarker } from './aibertMakeSessionStart.js';
 import { createLocalRouteAdmission } from './localRouteAdmission.js';
 import { assertCindyMakeEnabled, assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession.js';
+import { AIBERT_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession.js';
 import { cindyMakeManager } from '../personal-build/manager.js';
 import { assertCindyMakeWorkspace, withCindyMakeProjectUse } from '../personal-build/projectAccess.js';
 import { isCindyMakeWorktreePath, isCindyMakeManagedWorktreePath } from '../personal-build/sourcePaths.js';
-import { assertCindyMakeTaskReady, configureCindyMakeTaskSender, CINDY_MAKE_TASK_DISPATCH } from '../personal-build/taskRuntime.js';
+import { assertCindyMakeTaskReady, configureCindyMakeTaskSender, AIBERT_MAKE_TASK_DISPATCH } from '../personal-build/taskRuntime.js';
 import {
   finishUpstreamMergeTurn,
   interruptUpstreamMergeTurn,
@@ -8578,7 +8578,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   });
 
   ipcMain.handle(MAKER_INVOKE.EXECUTE_DESKTOP_COMMAND, async (e, name: unknown, ctx: unknown) => {
-    if (name === 'cindy-make-doctor' || name === 'cindy-make') {
+    if (name === 'aibert-make-doctor' || name === 'aibert-make') {
       assertTrustedAppRendererEvent(e);
       assertCindyMakeEnabled();
       if (ctx != null && (typeof ctx !== 'object' || Array.isArray(ctx)))
@@ -20658,7 +20658,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     agentPrewarmer.markUsed(sessionId);
     // 新建页的未发送任务第一次发送：renderer 通常已先转正，这里兜底。
     if (isProvisionalSession(sessionId)) await commitProvisionalSession(sessionId);
-    if (cindyMakeManager.isTaskPreparing(sessionId) && (args[3] as Record<PropertyKey, unknown> | undefined)?.[CINDY_MAKE_TASK_DISPATCH] !== true) {
+    if (cindyMakeManager.isTaskPreparing(sessionId) && (args[3] as Record<PropertyKey, unknown> | undefined)?.[AIBERT_MAKE_TASK_DISPATCH] !== true) {
       throwIpcError('PRECONDITION_FAILED', 'AIbert Make is still preparing this task');
     }
     await assertReviewExternalInputAllowed(sessionId);
@@ -20719,7 +20719,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
           botFallbackInputs.delete(args[2]);
         }
       }
-      if (botInput?.source === CINDY_MAKE_SESSION_SOURCE && (args[3] as Record<PropertyKey, unknown> | undefined)?.[CINDY_MAKE_TASK_DISPATCH] !== true) {
+      if (botInput?.source === AIBERT_MAKE_SESSION_SOURCE && (args[3] as Record<PropertyKey, unknown> | undefined)?.[AIBERT_MAKE_TASK_DISPATCH] !== true) {
         await assertCindyMakeTaskReady(sessionId);
       }
       if (isDeviceLinkInvoke() && botInput?.source === 'bot' && (botInput.hiddenAt || botInput.profileStatus === 'archived')) {

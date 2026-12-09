@@ -4850,58 +4850,58 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openLogsDir: (): Promise<{ success: boolean; error?: string }> =>
     ipcRenderer.invoke('app:open-logs-dir'),
 
-  // Open <userData>/cindy-make/tools in the OS file manager (Settings → Cindy Make).
+  // Open <userData>/aibert-make/tools in the OS file manager (Settings → Cindy Make).
   openCindyMakeToolsDir: (): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:open-cindy-make-tools-dir'),
+    ipcRenderer.invoke('app:open-aibert-make-tools-dir'),
 
   getCindyMakeSourceStatus: (): Promise<import('../shared/aibertMakeDoctor').MakeSourceStatus> =>
-    ipcRenderer.invoke('app:get-cindy-make-source-status'),
+    ipcRenderer.invoke('app:get-aibert-make-source-status'),
   aibertMakeMerge: (
-    input: import('../shared/aibertMakeMerge').CindyMakeMergeRequest,
-  ): Promise<import('../shared/aibertMakeMerge').CindyMakeMergeState | undefined> =>
-    ipcRenderer.invoke('app:cindy-make-merge', input),
+    input: import('../shared/aibertMakeMerge').AIbertMakeMergeRequest,
+  ): Promise<import('../shared/aibertMakeMerge').AIbertMakeMergeState | undefined> =>
+    ipcRenderer.invoke('app:aibert-make-merge', input),
   aibertMakePersonalRemote: (
-    action: import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteAction,
-  ): Promise<import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteState> =>
-    ipcRenderer.invoke('app:cindy-make-personal-remote', action),
+    action: import('../shared/aibertMakePersonalRemote').AIbertMakePersonalRemoteAction,
+  ): Promise<import('../shared/aibertMakePersonalRemote').AIbertMakePersonalRemoteState> =>
+    ipcRenderer.invoke('app:aibert-make-personal-remote', action),
   aibertMakeContribution: (
-    request: import('../shared/aibertMakeContribution').CindyMakeContributionRequest,
-  ): Promise<unknown> => ipcRenderer.invoke('app:cindy-make-contribution', request),
+    request: import('../shared/aibertMakeContribution').AIbertMakeContributionRequest,
+  ): Promise<unknown> => ipcRenderer.invoke('app:aibert-make-contribution', request),
   aibertMakeSync: (
-    request: import('../shared/aibertMakeSync').CindyMakeSyncRequest,
-  ): Promise<import('../shared/aibertMakeSync').CindyMakeSyncState> =>
-    ipcRenderer.invoke('app:cindy-make-sync', request),
-  getCindyMakeSettings: (): Promise<import('../shared/aibertMakeSettings').CindyMakeSettings> =>
-    ipcRenderer.invoke('app:get-cindy-make-settings'),
+    request: import('../shared/aibertMakeSync').AIbertMakeSyncRequest,
+  ): Promise<import('../shared/aibertMakeSync').AIbertMakeSyncState> =>
+    ipcRenderer.invoke('app:aibert-make-sync', request),
+  getCindyMakeSettings: (): Promise<import('../shared/aibertMakeSettings').AIbertMakeSettings> =>
+    ipcRenderer.invoke('app:get-aibert-make-settings'),
   setCindyMakeSyncLatestBeforeBuild: (
     enabled: boolean,
-  ): Promise<import('../shared/aibertMakeSettings').CindyMakeSettings> =>
-    ipcRenderer.invoke('app:set-cindy-make-sync-latest-before-build', enabled),
+  ): Promise<import('../shared/aibertMakeSettings').AIbertMakeSettings> =>
+    ipcRenderer.invoke('app:set-aibert-make-sync-latest-before-build', enabled),
   getCindyMakeHistory: (
     selected?: string,
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history', selected),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history', selected),
   actCindyMakeHistory: (
     runId: string,
     action: import('../shared/aibertMakeHistory').MakeHistoryAction,
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history-action', runId, action),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history-action', runId, action),
   generateCindyMakePersonal: (
     selection?: import('../shared/aibertMakeHistory').MakeHistoryBuildSelection[],
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history-build', selection),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history-build', selection),
   cancelCindyMakePersonal: (
     buildId: string,
-  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
-    ipcRenderer.invoke('app:cindy-make-history-cancel-build', buildId),
+  ): Promise<import('../shared/aibertMakeHistory').AIbertMakeHistoryState> =>
+    ipcRenderer.invoke('app:aibert-make-history-cancel-build', buildId),
   openCindyMakeHistoryBuild: (): Promise<void> =>
-    ipcRenderer.invoke('app:cindy-make-history-open-build'),
+    ipcRenderer.invoke('app:aibert-make-history-open-build'),
   cindyMakeTest: (
     sessionId: string,
     completionId: string,
-    action: import('../shared/aibertMakeSession').CindyMakeTestAction,
-  ): Promise<import('../shared/aibertMakeSession').CindyMakeCompletionMeta> =>
-    ipcRenderer.invoke('app:cindy-make-test', sessionId, completionId, action),
+    action: import('../shared/aibertMakeSession').AIbertMakeTestAction,
+  ): Promise<import('../shared/aibertMakeSession').AIbertMakeCompletionMeta> =>
+    ipcRenderer.invoke('app:aibert-make-test', sessionId, completionId, action),
   getCindyVersions: (): Promise<import('../shared/personalVersions').PersonalVersionsState> =>
     ipcRenderer.invoke('app:cindy-versions-state'),
   actCindyVersion: (
@@ -4910,20 +4910,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
   ): Promise<import('../shared/personalVersions').PersonalVersionsState> =>
     ipcRenderer.invoke('app:cindy-versions-action', action, id),
 
-  getCindyMakeState: (): Promise<import('../shared/aibertMakeDoctor').CindyMakeGlobalState> =>
-    ipcRenderer.invoke('app:get-cindy-make-state'),
+  getCindyMakeState: (): Promise<import('../shared/aibertMakeDoctor').AIbertMakeGlobalState> =>
+    ipcRenderer.invoke('app:get-aibert-make-state'),
   manageCindyMakeTask: (sessionId: string, action: 'end' | 'finish' | 'delete'): Promise<void> =>
-    ipcRenderer.invoke('app:manage-cindy-make-task', sessionId, action),
+    ipcRenderer.invoke('app:manage-aibert-make-task', sessionId, action),
 
   onCindyMakeState: (
-    listener: (state: import('../shared/aibertMakeDoctor').CindyMakeGlobalState) => void,
+    listener: (state: import('../shared/aibertMakeDoctor').AIbertMakeGlobalState) => void,
   ): (() => void) => {
     const wrapped = (
       _event: Electron.IpcRendererEvent,
-      state: import('../shared/aibertMakeDoctor').CindyMakeGlobalState,
+      state: import('../shared/aibertMakeDoctor').AIbertMakeGlobalState,
     ) => listener(state);
-    ipcRenderer.on('maker:cindy-make:state-changed', wrapped);
-    return () => ipcRenderer.removeListener('maker:cindy-make:state-changed', wrapped);
+    ipcRenderer.on('maker:aibert-make:state-changed', wrapped);
+    return () => ipcRenderer.removeListener('maker:aibert-make:state-changed', wrapped);
   },
   onCindyMakeHistoryChanged: (
     listener: (ownerStamp?: DataOwnerPushStamp) => void,
@@ -4931,12 +4931,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     const wrapped = (_event: Electron.IpcRendererEvent, ownerStamp: unknown) => {
       if (ownerStamp === undefined || isDataOwnerPushStamp(ownerStamp)) listener(ownerStamp);
     };
-    ipcRenderer.on('cindy-make:history-changed', wrapped);
-    return () => ipcRenderer.removeListener('cindy-make:history-changed', wrapped);
+    ipcRenderer.on('aibert-make:history-changed', wrapped);
+    return () => ipcRenderer.removeListener('aibert-make:history-changed', wrapped);
   },
 
   openCindyMakeSourceDir: (): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:open-cindy-make-source-dir'),
+    ipcRenderer.invoke('app:open-aibert-make-source-dir'),
 
   // Global source preparation state: pushed to every window, whoever started it.
   onCindyMakeSourceStatus: (
@@ -4946,22 +4946,22 @@ contextBridge.exposeInMainWorld('electronAPI', {
       _event: Electron.IpcRendererEvent,
       status: import('../shared/aibertMakeDoctor').MakeSourceStatus,
     ) => listener(status);
-    ipcRenderer.on('cindy-make:source-status', wrapped);
-    return () => ipcRenderer.removeListener('cindy-make:source-status', wrapped);
+    ipcRenderer.on('aibert-make:source-status', wrapped);
+    return () => ipcRenderer.removeListener('aibert-make:source-status', wrapped);
   },
   cancelCindyMakeSource: (): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:cancel-cindy-make-source'),
+    ipcRenderer.invoke('app:cancel-aibert-make-source'),
 
   // Compatibility entry point: prepare a worktree and its dependencies.
   prepareCindyMakeWorkspace: (
     runId: string,
   ): Promise<import('../shared/aibertMakeDoctor').MakeTaskWorkspace> =>
-    ipcRenderer.invoke('app:prepare-cindy-make-workspace', runId),
+    ipcRenderer.invoke('app:prepare-aibert-make-workspace', runId),
   startCindyMakeTask: (
-    input: import('../shared/aibertMakeDoctor').CindyMakeTaskStart,
-  ): Promise<string> => ipcRenderer.invoke('app:start-cindy-make-task', input),
+    input: import('../shared/aibertMakeDoctor').AIbertMakeTaskStart,
+  ): Promise<string> => ipcRenderer.invoke('app:start-aibert-make-task', input),
   cancelCindyMakeTask: (runId: string): Promise<{ success: boolean }> =>
-    ipcRenderer.invoke('app:cancel-cindy-make-task', runId),
+    ipcRenderer.invoke('app:cancel-aibert-make-task', runId),
 
   // 本机重启诊断：只预填草稿，不上传或发送。
   getCrashDiagnosis: (): Promise<import('../shared/crashDiagnosis').CrashDiagnosisSummary | null> =>

@@ -1,14 +1,14 @@
 import type { Session } from './ccAgent.types';
 import type { ChatMessage } from './makerChatStore';
-import type { MakeDoctorReport, CindyMakeTaskPreparation } from '../../shared/aibertMakeDoctor';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession';
-import type { CindyMakeCompletionMeta } from '../../shared/aibertMakeSession';
+import type { MakeDoctorReport, AIbertMakeTaskPreparation } from '../../shared/aibertMakeDoctor';
+import { AIBERT_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession';
+import type { AIbertMakeCompletionMeta } from '../../shared/aibertMakeSession';
 
-export type CindyMakeComposerPhase =
-  Exclude<CindyMakeTaskPreparation['phase'], 'completed'> | 'failed' | 'cancelled';
+export type AIbertMakeComposerPhase =
+  Exclude<AIbertMakeTaskPreparation['phase'], 'completed'> | 'failed' | 'cancelled';
 
 export function isCindyMakeCompletionMessage(message: ChatMessage): boolean {
-  return message.role === 'assistant' && message.systemCardType === 'cindy-make-complete';
+  return message.role === 'assistant' && message.systemCardType === 'aibert-make-complete';
 }
 
 /** Only the newest completed edit can ask for testing; continued/new work supersedes it. */
@@ -20,9 +20,9 @@ export function getCindyMakePendingTest({
   session: Pick<Session, 'id' | 'source' | 'status' | 'clearedAt'> | null;
   messages: readonly ChatMessage[];
   busy: boolean;
-}): { completionId: string; meta: CindyMakeCompletionMeta } | null {
+}): { completionId: string; meta: AIbertMakeCompletionMeta } | null {
   if (
-    session?.source !== CINDY_MAKE_SESSION_SOURCE ||
+    session?.source !== AIBERT_MAKE_SESSION_SOURCE ||
     session.status !== 'active' ||
     session.clearedAt ||
     busy
@@ -33,7 +33,7 @@ export function getCindyMakePendingTest({
     if (message.parentToolUseId) continue;
     if (message.role === 'user') return null;
     if (!isCindyMakeCompletionMessage(message)) continue;
-    const meta = message.systemCardData as unknown as CindyMakeCompletionMeta | undefined;
+    const meta = message.systemCardData as unknown as AIbertMakeCompletionMeta | undefined;
     if (
       !meta ||
       typeof meta.reportedAt !== 'number' ||
@@ -63,7 +63,7 @@ export function getCindyMakeTestRecovery({
   historyLoaded: boolean;
 }): string | null {
   if (
-    session?.source !== CINDY_MAKE_SESSION_SOURCE ||
+    session?.source !== AIBERT_MAKE_SESSION_SOURCE ||
     session.status !== 'active' ||
     session.clearedAt ||
     busy ||
@@ -96,7 +96,7 @@ export function isCindyMakePreparationMessage(
   return (
     !!sessionId &&
     message.role === 'assistant' &&
-    (message.systemCardType === 'cindy-make' || message.systemCardType === 'cindy-make-doctor') &&
+    (message.systemCardType === 'aibert-make' || message.systemCardType === 'aibert-make-doctor') &&
     (message.systemCardData?.report as MakeDoctorReport | undefined)?.task?.sessionId === sessionId
   );
 }
@@ -111,7 +111,7 @@ export function getCindyMakePreparation({
   report?: MakeDoctorReport;
   messages: readonly ChatMessage[];
 }): { report: MakeDoctorReport; request?: string } | undefined {
-  if (session?.source !== CINDY_MAKE_SESSION_SOURCE || session.clearedAt) return undefined;
+  if (session?.source !== AIBERT_MAKE_SESSION_SOURCE || session.clearedAt) return undefined;
   const saved = messages.find((message) => isCindyMakePreparationMessage(message, session.id));
   const savedReport = saved?.systemCardData?.report as MakeDoctorReport | undefined;
   const preparation = report?.task?.sessionId === session.id ? report : savedReport;
@@ -136,8 +136,8 @@ export function getCindyMakeComposerPhase({
   historyLoaded: boolean;
   busy: boolean;
   error: string | null;
-}): CindyMakeComposerPhase | null {
-  if (session?.source !== CINDY_MAKE_SESSION_SOURCE || session.clearedAt) return null;
+}): AIbertMakeComposerPhase | null {
+  if (session?.source !== AIBERT_MAKE_SESSION_SOURCE || session.clearedAt) return null;
   // A completed editing turn also rules out stale preparation history after reload.
   if (session.lastTurnEndedAt != null) return null;
 

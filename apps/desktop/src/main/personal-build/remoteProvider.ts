@@ -26,7 +26,7 @@ export function createMakeRemoteProvider(deps: MakeRemoteProviderDeps): RemoteRe
       id: MAKE_REMOTE_COLLECTION,
       resourceKind: 'session',
       title: `${BRAND_NAME} Make`,
-      placement: 'session:cindy-make',
+      placement: 'session:aibert-make',
     },
     async list() {
       return { collectionId: MAKE_REMOTE_COLLECTION, revision: '1', items: [] };

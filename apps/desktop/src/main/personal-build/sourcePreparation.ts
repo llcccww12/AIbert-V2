@@ -12,7 +12,7 @@ import { runSourceGit } from './sourceGit.js';
 import { runSourcePnpm, withUnverifiedPnpmEnv } from './sourcePnpm.js';
 import { assertPnpmConfigContained } from './pnpmWriteRoots.js';
 import { readSourceRevisions, type SourceRevisions } from './sourceRevisions.js';
-import { CINDY_PERSONAL_BRANCH } from './sourcePaths.js';
+import { AIBERT_PERSONAL_BRANCH } from './sourcePaths.js';
 import { PERSONAL_UPSTREAM_REF } from './sourceContent.js';
 import { initializePendingBuilds } from './pendingBuild.js';
 import { checkMakeToolVersion, untilAborted } from './doctor.js';
@@ -20,7 +20,7 @@ export const CINDY_SOURCE_REPOSITORY = 'https://github.com/makecindy/cindy.git';
 export { makeSourceRoot, makeSourceCheckoutPath } from './sourcePaths.js';
 
 const SOURCE_STATUS_FILE = 'source-status.json';
-const log = createLogger('cindy-make');
+const log = createLogger('aibert-make');
 
 function sourceStatusPath(root: string): string {
   return path.join(root, SOURCE_STATUS_FILE);
@@ -128,7 +128,7 @@ export async function readCurrentCindySourceStatus(
       const signal = new AbortController().signal;
       const personalCommit = await git(
         env,
-        ['rev-parse', '--verify', `refs/heads/${CINDY_PERSONAL_BRANCH}^{commit}`],
+        ['rev-parse', '--verify', `refs/heads/${AIBERT_PERSONAL_BRANCH}^{commit}`],
         sourcePath,
         signal,
       ).catch(() => '');
@@ -153,7 +153,7 @@ export async function readCurrentCindySourceStatus(
         ...(personalCommit && /^[0-9a-f]{7,64}$/i.test(personalCommit)
           ? { commit: personalCommit }
           : {}),
-        branch: CINDY_PERSONAL_BRANCH,
+        branch: AIBERT_PERSONAL_BRANCH,
       };
     }
   }
@@ -386,7 +386,7 @@ function gitErrorCode(error: unknown): SourcePreparationResult['error'] {
 
 /**
  * Prepare (or clear) the managed checkout. The operation is global: a caller
- * arriving while the same kind of operation runs (Settings and the /cindy-make
+ * arriving while the same kind of operation runs (Settings and the /aibert-make
  * workflow both prepare) receives its progress and result instead of starting a
  * second Git pipeline on the same directory, and any participant's abort stops
  * the shared job. A different kind waits for the running one to settle first.
@@ -512,7 +512,7 @@ async function prepareCindySourceInternal(
         const backupRoot = await mkdtemp(path.join(root, 'source-incomplete-'));
         const backupPath = path.join(backupRoot, 'source');
         await rename(sourcePath, backupPath);
-        log.warn('cindy-make source checkout incomplete; backed up before rebuilding', {
+        log.warn('aibert-make source checkout incomplete; backed up before rebuilding', {
           backupPath,
         });
       }
@@ -550,7 +550,7 @@ async function prepareCindySourceInternal(
       if (
         dirty &&
         (await git(env, ['branch', '--show-current'], sourcePath, signal)).trim() !==
-          CINDY_PERSONAL_BRANCH
+          AIBERT_PERSONAL_BRANCH
       )
         throw Object.assign(new Error('dirty'), { code: 'dirty' });
     }
@@ -625,12 +625,12 @@ async function prepareCindySourceInternal(
     const upstreamCommit = await git(env, ['rev-parse', `${baseRef}^{commit}`], sourcePath, signal);
     const hasPersonal = await git(
       env,
-      ['branch', '--list', CINDY_PERSONAL_BRANCH],
+      ['branch', '--list', AIBERT_PERSONAL_BRANCH],
       sourcePath,
       signal,
     );
     if (!hasPersonal.trim()) {
-      await git(env, ['branch', CINDY_PERSONAL_BRANCH, upstreamCommit], sourcePath, signal);
+      await git(env, ['branch', AIBERT_PERSONAL_BRANCH, upstreamCommit], sourcePath, signal);
       // Sync, combine and upload all read the official base of the personal version here.
       await git(
         env,
@@ -646,7 +646,7 @@ async function prepareCindySourceInternal(
       target: resolvedTarget,
       phase: 'checkingOut',
     });
-    await git(env, ['checkout', CINDY_PERSONAL_BRANCH], sourcePath, signal);
+    await git(env, ['checkout', AIBERT_PERSONAL_BRANCH], sourcePath, signal);
     const commit = await git(env, ['rev-parse', 'HEAD'], sourcePath, signal);
     const revisions = await readSourceRevisions(env, sourcePath, commit, upstreamCommit, signal);
     await emitProgress({
@@ -654,7 +654,7 @@ async function prepareCindySourceInternal(
       path: sourcePath,
       target: resolvedTarget,
       commit,
-      branch: CINDY_PERSONAL_BRANCH,
+      branch: AIBERT_PERSONAL_BRANCH,
       ...revisions,
       phase: 'caching',
     });
@@ -702,7 +702,7 @@ async function prepareCindySourceInternal(
           path: sourcePath,
           target: resolvedTarget,
           commit,
-          branch: CINDY_PERSONAL_BRANCH,
+          branch: AIBERT_PERSONAL_BRANCH,
           ...revisions,
           phase: 'caching',
           dependencies,
@@ -714,7 +714,7 @@ async function prepareCindySourceInternal(
       path: sourcePath,
       target: resolvedTarget,
       commit,
-      branch: CINDY_PERSONAL_BRANCH,
+      branch: AIBERT_PERSONAL_BRANCH,
       ...revisions,
     };
     await emitProgress(result);
@@ -729,7 +729,7 @@ async function prepareCindySourceInternal(
       stderr?: string;
     } | null;
     if (code === 'gitFailed')
-      log.warn('cindy-make source Git operation failed', {
+      log.warn('aibert-make source Git operation failed', {
         code,
         operation: diagnostic?.operation,
         exitCode: diagnostic?.exitCode,

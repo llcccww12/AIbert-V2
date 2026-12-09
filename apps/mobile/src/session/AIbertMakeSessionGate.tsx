@@ -3,7 +3,7 @@ import { Redirect, useIsFocused } from 'expo-router';
 import { AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { isSharedTaskPeer } from '@aibert/device-link';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { retryRemoteSyncRead } from '@/device-link/remoteSyncTask';
@@ -70,7 +70,7 @@ export function AIbertMakeSessionGate({ sessionId, deviceId: routeDeviceId, chil
   const [loaded, setLoaded] = useState<{ scope: string; source: string | null; page?: RemoteSession } | null>(null);
 
   useEffect(() => {
-    if (CINDY_MAKE_ENABLED && !renderPage) return;
+    if (AIBERT_MAKE_ENABLED && !renderPage) return;
     if (knownSource !== undefined && blockedScope !== scope) {
       // A mirror confirmation is as authoritative as a direct lookup. Preserve
       // the latest source for this scope when reconnecting clears the mirror.
@@ -136,7 +136,7 @@ export function AIbertMakeSessionGate({ sessionId, deviceId: routeDeviceId, chil
   const source = knownSource !== undefined ? knownSource : (
     loaded?.scope === scope ? loaded.source : undefined
   );
-  if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(source)) return <Redirect href="/" />;
+  if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(source)) return <Redirect href="/" />;
   // Locally initiated tasks already have an optimistic message/composer. Keep
   // that screen mounted; it also owns automatic draft recovery after failure.
   // File routes still require confirmed remote metadata.
@@ -148,7 +148,7 @@ export function AIbertMakeSessionGate({ sessionId, deviceId: routeDeviceId, chil
     && !(lookup?.key === key && lookup.status === 'missing')) return children;
   const page = listed?.source === 'plugin-page' ? listed : loaded?.scope === scope ? loaded.page : undefined;
   if (source === 'plugin-page' && renderPage && blockedScope !== scope) return page ? renderPage(page, deviceId) : null;
-  if (blockedScope === scope || ((!CINDY_MAKE_ENABLED || renderPage) && source === undefined)) {
+  if (blockedScope === scope || ((!AIBERT_MAKE_ENABLED || renderPage) && source === undefined)) {
     const status = blockedScope === scope ? 'missing' : lookup?.key === key ? lookup.status : 'loading';
     return <SessionEntryStatus title={t('session.entry.title')}
       copy={t(`session.entry.${status}`)} loading={status === 'loading'}>

@@ -1,14 +1,14 @@
 import { isProductPackagePath } from '../../shared/fileTypes';
 import path from 'node:path';
 import { ipcMain } from 'electron';
-import { CindyFileError, type CindyFileOpenResult } from '../../shared/aibertFile';
+import { AIbertFileError, type CindyFileOpenResult } from '../../shared/aibertFile';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState';
 import { createLogger } from '../logger';
 import { getLocalThemesDir } from '../local-themes/loader';
 import { installThemePackage } from '../local-themes/packages';
 import { broadcastLocalThemes } from '../local-themes/register';
 import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js';
-import { inspectCindyFile } from './reader';
+import { inspectAIbertFile } from './reader';
 
 const log = createLogger('cindy-files');
 
@@ -21,7 +21,7 @@ async function openCindyFile(filePath: unknown): Promise<CindyFileOpenResult> {
   };
   try {
     assertCurrent();
-    const inspected = await inspectCindyFile(filePath);
+    const inspected = await inspectAIbertFile(filePath);
     assertCurrent();
     if (inspected.type === 'plugin') return { type: 'plugin' };
     const names = await installThemePackage(inspected, getLocalThemesDir(), assertCurrent);
@@ -30,7 +30,7 @@ async function openCindyFile(filePath: unknown): Promise<CindyFileOpenResult> {
     assertCurrent();
     return { type: 'theme', names };
   } catch (error) {
-    if (error instanceof CindyFileError) return { type: error.code };
+    if (error instanceof AIbertFileError) return { type: error.code };
     log.warn('Cindy file import did not complete.');
     return { type: 'failed' };
   }

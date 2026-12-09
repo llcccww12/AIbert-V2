@@ -16,7 +16,7 @@ import { auditPlugins, configFrom, copyPlugin, discover, packageHash, prepare, p
 // No existing runner covers composition. Fixtures use only temp repositories and fake GitHub
 // Measured standalone on macOS: ~1.8 seconds (7 cases).
 // GitHub replies are injected; real Git checks that dirty source checkouts survive and conflicts cannot look successful.
-const tmp = t => { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-personal-test-')); t.after(() => fs.rmSync(p, { recursive: true, force: true })); return p; };
+const tmp = t => { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-personal-test-')); t.after(() => fs.rmSync(p, { recursive: true, force: true })); return p; };
 const put = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)); };
 const repoId = { full_name: 'example/app' };
 

@@ -76,14 +76,14 @@ async function network(udp: boolean, ingress?: 'gateway', isolated = false, scop
       cleanup.push(() => gateway.close()); base = 'http://127.0.0.1:' + gateway.port;
     }
     legacyClient = new DeviceLinkClient({ getWsUrl: () => base.replace(/^http/, 'ws') + '/api/device-link/ws',
-      getToken: async () => credential, authorizationScheme: 'CindyRelay',
+      getToken: async () => credential, authorizationScheme: 'AIbertRelay',
       getHello: () => ({ deviceName: 'Legacy', platform: 'test', appVersion: 'test', remoteControlEnabled: true, busy: false }),
       createWebSocket: (url, headers) => new WebSocket(url, { headers }), logger: { debug() {}, info() {}, warn() {}, error() {} } });
     cleanup.push(() => legacyClient!.stop()); legacyClient.start(); await legacyClient.waitUntilOnline(3000);
-    const directoryResponse = await fetch(base + '/api/device-link/devices', { headers: { authorization: 'CindyRelay ' + credential } });
+    const directoryResponse = await fetch(base + '/api/device-link/devices', { headers: { authorization: 'AIbertRelay ' + credential } });
     expect(directoryResponse.ok).toBe(true);
     // The same origin must not allow a legacy credential to authenticate a V2 request.
-    expect((await fetch(base + '/api/agent-net/directory', { headers: { authorization: 'CindyRelay ' + credential } })).status).toBe(401);
+    expect((await fetch(base + '/api/agent-net/directory', { headers: { authorization: 'AIbertRelay ' + credential } })).status).toBe(401);
   }
   const a = new AgentNetClient(base, owner, bootstrap.ownerCertificate, bootstrap.rootPublicKey);
   const member = generateIdentity('b-controller');

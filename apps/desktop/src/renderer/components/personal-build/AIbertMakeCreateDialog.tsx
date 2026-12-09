@@ -14,13 +14,13 @@ import { isSelectableVendor } from '@/lib/agentVendors';
 import { FieldVoiceInputNotice } from '@/voice-input/FieldVoiceInputNotice';
 import { useFieldVoiceInput } from '@/voice-input/useFieldVoiceInput';
 import { VoiceInputButton } from '@/voice-input/VoiceInputButton';
-import { AIbertMakePreflightDialog, type CindyMakePreflightProps } from './AIbertMakePreflightDialog';
+import { AIbertMakePreflightDialog, type AIbertMakePreflightProps } from './AIbertMakePreflightDialog';
 
 const MAX_REQUEST_LENGTH = 4000;
 
 export function AIbertMakeCreateDialog({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
-  const [preflight, setPreflight] = useState<Omit<CindyMakePreflightProps, 'onOpenChange'> | null>(
+  const [preflight, setPreflight] = useState<Omit<AIbertMakePreflightProps, 'onOpenChange'> | null>(
     null,
   );
   const [request, setRequest] = useState('');
@@ -36,7 +36,7 @@ export function AIbertMakeCreateDialog({ onOpenChange }: { onOpenChange: (open: 
   );
 
   const voice = useFieldVoiceInput({
-    draftKey: 'cindy-make-create',
+    draftKey: 'aibert-make-create',
     inputRef: textareaRef,
     value: request,
     onChange: (next) => {
@@ -194,7 +194,7 @@ export function AIbertMakeCreateDialog({ onOpenChange }: { onOpenChange: (open: 
                       }}
                     />
                     <div className="flex items-center justify-end px-2 pb-2 pt-1">
-                      <VoiceInputButton {...voice.buttonProps} testId="cindy-make-create-voice" tipSide="top" />
+                      <VoiceInputButton {...voice.buttonProps} testId="aibert-make-create-voice" tipSide="top" />
                     </div>
                   </div>
                   <FieldVoiceInputNotice {...voice.noticeProps} />

@@ -187,7 +187,7 @@ export async function startBaselineHost(options: {
   const client = new DeviceLinkClient({
     getWsUrl: () => options.wsUrl,
     getToken: async () => options.credential,
-    authorizationScheme: 'CindyRelay',
+    authorizationScheme: 'AIbertRelay',
     getHello: () => ({
       capabilities: [SHARED_TASK_CAPABILITY, PROVIDER_SHARE_RELAY_CAPABILITY],
       deviceName: 'Baseline host',

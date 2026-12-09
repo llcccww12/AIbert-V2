@@ -9,7 +9,7 @@ import { FieldVoiceInputNotice } from '@/voice-input/FieldVoiceInputNotice';
 import { useFieldVoiceInput } from '@/voice-input/useFieldVoiceInput';
 import { VoiceInputButton } from '@/voice-input/VoiceInputButton';
 import type { TabKindBodyProps } from '../../types';
-import type { CindyMakeState } from './index';
+import type { AIbertMakeState } from './index';
 
 function useCindyMakeChat(sessionId: string) {
   return useSyncExternalStore(
@@ -19,7 +19,7 @@ function useCindyMakeChat(sessionId: string) {
   );
 }
 
-export function AIbertMakeTabBody({ ctx }: TabKindBodyProps<CindyMakeState>) {
+export function AIbertMakeTabBody({ ctx }: TabKindBodyProps<AIbertMakeState>) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const [request, setRequest] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export function AIbertMakeTabBody({ ctx }: TabKindBodyProps<CindyMakeState>) {
   const chat = useCindyMakeChat(ctx.sessionId);
 
   const voice = useFieldVoiceInput({
-    draftKey: `cindy-make-tab:${ctx.sessionId}`,
+    draftKey: `aibert-make-tab:${ctx.sessionId}`,
     inputRef: textareaRef,
     value: draft,
     onChange: (next) => setDraft(next),
@@ -121,7 +121,7 @@ export function AIbertMakeTabBody({ ctx }: TabKindBodyProps<CindyMakeState>) {
             className="w-full resize-none bg-transparent px-3 pt-2 pb-1 text-13 text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] outline-none"
           />
           <div className="flex items-center justify-end px-2 pb-2 pt-1">
-            <VoiceInputButton {...voice.buttonProps} testId="cindy-make-tab-voice" tipSide="top" />
+            <VoiceInputButton {...voice.buttonProps} testId="aibert-make-tab-voice" tipSide="top" />
           </div>
         </div>
         <FieldVoiceInputNotice {...voice.noticeProps} className="mt-1.5" />

@@ -10,8 +10,8 @@ import { useCindyMakeState } from '@/lib/aibertMakeState';
 import { toast } from '@/lib/toast';
 import {
   isGithubRepository,
-  type CindyMakePersonalRemoteAction,
-  type CindyMakePersonalRemoteState,
+  type AIbertMakePersonalRemoteAction,
+  type AIbertMakePersonalRemoteState,
 } from '../../../shared/aibertMakePersonalRemote';
 
 const key = 'aibertMake.storage';
@@ -23,9 +23,9 @@ const key = 'aibertMake.storage';
 export function useCindyMakePersonalRemote() {
   const { t } = useTranslation();
   const state = useCindyMakeState().personalRemote;
-  const [pending, setPending] = useState<CindyMakePersonalRemoteAction>();
+  const [pending, setPending] = useState<AIbertMakePersonalRemoteAction>();
   const act = useCallback(
-    async (action: CindyMakePersonalRemoteAction) => {
+    async (action: AIbertMakePersonalRemoteAction) => {
       const invoke = window.electronAPI.aibertMakePersonalRemote;
       if (!invoke) return;
       setPending(action);
@@ -50,15 +50,15 @@ export function useCindyMakePersonalRemote() {
  * Consent to create or reuse the user's public fork. It stays until a repository
  * is bound or the user explicitly keeps the personal version on this computer.
  */
-export function CindyMakeStorageCard({
+export function AIbertMakeStorageCard({
   state,
   pending,
   preparing = false,
   onSave,
   onKeepLocal,
 }: {
-  state: CindyMakePersonalRemoteState;
-  pending?: CindyMakePersonalRemoteAction;
+  state: AIbertMakePersonalRemoteState;
+  pending?: AIbertMakePersonalRemoteAction;
   /** The personal source is being prepared before saving. */
   preparing?: boolean;
   onSave(): void;
@@ -69,11 +69,11 @@ export function CindyMakeStorageCard({
   const existing = isGithubRepository(state.existingPersonal) ? state.existingPersonal : undefined;
   return (
     <section
-      aria-labelledby="cindy-make-storage-card-title"
+      aria-labelledby="aibert-make-storage-card-title"
       className="rounded-xl border border-[var(--settings-theme-card-border)] bg-[var(--settings-theme-card-bg)] p-5"
     >
       <h3
-        id="cindy-make-storage-card-title"
+        id="aibert-make-storage-card-title"
         className="text-14 font-medium text-[var(--text-primary)]"
       >
         {t(`${key}.card.${existing ? 'existingTitle' : 'title'}`)}
@@ -127,15 +127,15 @@ export function CindyMakeStorageCard({
 }
 
 /** "保存位置" row inside the version overview. */
-export function CindyMakeStorageRow({
+export function AIbertMakeStorageRow({
   state,
   pending,
   act,
   onOffer,
 }: {
-  state?: CindyMakePersonalRemoteState;
-  pending?: CindyMakePersonalRemoteAction;
-  act(action: CindyMakePersonalRemoteAction): Promise<void>;
+  state?: AIbertMakePersonalRemoteState;
+  pending?: AIbertMakePersonalRemoteAction;
+  act(action: AIbertMakePersonalRemoteAction): Promise<void>;
   /** Show the consent card again for a user who previously postponed or declined. */
   onOffer(): void;
 }) {
@@ -263,7 +263,7 @@ export function CindyMakeStorageRow({
         compact
         onClick={() =>
           void window.electronAPI.openExternal(
-            `https://github.com/${repository}/tree/cindy-personal`,
+            `https://github.com/${repository}/tree/aibert-personal`,
           )
         }
       >

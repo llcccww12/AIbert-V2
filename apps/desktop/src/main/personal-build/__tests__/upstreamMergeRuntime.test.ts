@@ -1,8 +1,8 @@
 import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
-import type { CindyMakeHistoryRecord, MakeFeatureReceipt } from '../../../shared/aibertMakeHistory';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeHistoryRecord, MakeFeatureReceipt } from '../../../shared/aibertMakeHistory';
 import type { MakeBuildRollbackEntry } from '../historyStore';
 import type { MakeSourceStatus } from '../../../shared/aibertMakeDoctor';
 const h = vi.hoisted(() => ({
@@ -17,7 +17,7 @@ const h = vi.hoisted(() => ({
   actualRollback: false,
   receipt: vi.fn(),
   discard: vi.fn(),
-  record: undefined as CindyMakeHistoryRecord | undefined,
+  record: undefined as AIbertMakeHistoryRecord | undefined,
   rollbackEntries: [] as MakeBuildRollbackEntry[],
   refs: new Map<string, string>(),
   commits: new Map<string, string>(),
@@ -28,7 +28,7 @@ const h = vi.hoisted(() => ({
   dirty: false,
   building: false,
   manualClaimed: false,
-  projected: undefined as CindyMakeMergeState | undefined,
+  projected: undefined as AIbertMakeMergeState | undefined,
   source: {
     status: 'ready',
     path: 'managed-source',
@@ -116,7 +116,7 @@ vi.mock('../../localDb/sessionRouteLock.js', () => ({
 }));
 vi.mock('../manager.js', () => ({
   cindyMakeManager: {
-    setUpstreamMerge: (state: CindyMakeMergeState) => {
+    setUpstreamMerge: (state: AIbertMakeMergeState) => {
       h.projected = state;
     },
     withProjectUse: async (_root: string, run: () => unknown) => run(),
@@ -174,12 +174,12 @@ vi.mock('../upstreamMerge.js', async (importOriginal) => {
   return {
     ...actual,
     verifyMergeWorktree: async () => {},
-    prepareUpstreamMerge: async (_root: string, state: CindyMakeMergeState) => ({
+    prepareUpstreamMerge: async (_root: string, state: AIbertMakeMergeState) => ({
       ...state,
       status: 'merged',
       hasWorkspace: false,
     }),
-    prepareFeatureMerge: async (_root: string, state: CindyMakeMergeState) => {
+    prepareFeatureMerge: async (_root: string, state: AIbertMakeMergeState) => {
       h.workspace = true;
       return {
         ...state,
@@ -192,7 +192,7 @@ vi.mock('../upstreamMerge.js', async (importOriginal) => {
     },
     discardFeatureMerge: async (
       _root: string,
-      state: CindyMakeMergeState,
+      state: AIbertMakeMergeState,
       _git: unknown,
       current: () => boolean,
     ) => {
@@ -265,7 +265,7 @@ beforeEach(() => {
       return value;
     }
     if (args[0] === 'rev-parse') {
-      if (args[1] === '--abbrev-ref') return 'cindy-personal';
+      if (args[1] === '--abbrev-ref') return 'aibert-personal';
       if (args[1] === 'HEAD') return h.head;
       const expression = args.at(-1)!;
       const target = expression.replace(/\^\{(?:tree|commit)\}$/, '');
@@ -517,13 +517,13 @@ it.each([false, true])(
   },
 );
 
-function restartUnrecordedCancellation(state: CindyMakeMergeState) {
+function restartUnrecordedCancellation(state: AIbertMakeMergeState) {
   const saved = JSON.parse(h.saved!);
   saved.state = { ...saved.state, cancellationRequested: true, status: 'checking' };
   delete saved.state.commit;
   delete saved.state.tree;
   h.saved = JSON.stringify(saved);
-  h.refs.set('refs/cindy-make/features/' + state.id + '/after', 'c'.repeat(40));
+  h.refs.set('refs/aibert-make/features/' + state.id + '/after', 'c'.repeat(40));
   configureUpstreamMerge(() => h.running);
 }
 
@@ -531,7 +531,7 @@ it.each([false, true])(
   'rolls back adoption after restart when its state and receipt were never saved (integrated ref=%s)',
   async (integrated) => {
     const state = await conflict();
-    const integratedRef = 'refs/cindy-make/tasks/run/integrated';
+    const integratedRef = 'refs/aibert-make/tasks/run/integrated';
     if (integrated) h.refs.set(integratedRef, state.feature!.taskTree);
     h.actualRollback = true;
     restartUnrecordedCancellation(state);
@@ -552,7 +552,7 @@ it.each([false, true])(
     expect(h.head).toBe('a'.repeat(40));
     expect(h.tree).toBe('b'.repeat(40));
     expect(h.refs.has(integratedRef)).toBe(false);
-    expect(h.refs.get('refs/cindy-make/failed-builds/' + 'c'.repeat(40))).toBe('c'.repeat(40));
+    expect(h.refs.get('refs/aibert-make/failed-builds/' + 'c'.repeat(40))).toBe('c'.repeat(40));
     expect(h.record?.receipts).toEqual([]);
     expect(h.rollbackEntries).toEqual([]);
     expect(h.projected).toMatchObject({ status: 'cancelled', hasWorkspace: false });
@@ -566,7 +566,7 @@ it.each([false, true])(
     h.actualRollback = true;
     h.head = pastBaseline ? 'e'.repeat(40) : 'a'.repeat(40);
     h.tree = pastBaseline ? 'f'.repeat(40) : 'b'.repeat(40);
-    if (pastBaseline) h.refs.set('refs/cindy-make/failed-builds/' + 'c'.repeat(40), 'c'.repeat(40));
+    if (pastBaseline) h.refs.set('refs/aibert-make/failed-builds/' + 'c'.repeat(40), 'c'.repeat(40));
     const head = h.head;
     restartUnrecordedCancellation(state);
     await actUpstreamMerge({ action: 'cancel', operationId: state.id });
@@ -592,7 +592,7 @@ it.each([
     if (failure === 'read-error')
       h.afterReadError = Object.assign(new Error('Git read failed'), { exitCode: 128 });
     if (failure === 'invalid-object')
-      h.refs.set('refs/cindy-make/features/' + state.id + '/after', 'b'.repeat(40));
+      h.refs.set('refs/aibert-make/features/' + state.id + '/after', 'b'.repeat(40));
     if (failure === 'dirty') h.dirty = true;
     if (failure === 'advanced-head') h.head = 'e'.repeat(40);
     if (failure === 'changed-tree') h.tree = 'e'.repeat(40);

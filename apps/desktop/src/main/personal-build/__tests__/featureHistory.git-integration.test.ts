@@ -16,10 +16,10 @@ import {
 } from '../upstreamMerge';
 import { makeSourceCheckoutPath } from '../sourcePaths';
 import { planFeatureChange } from '../featurePlan';
-import { CindyMakeHistoryStore } from '../historyStore';
+import { AIbertMakeHistoryStore } from '../historyStore';
 import { historyBuildRollback } from '../buildRollback';
 import type { MakeFeatureAction } from '../../../shared/aibertMakeHistory';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
 
 async function fixture() {
   const userData = await mkdtemp(path.join(os.tmpdir(), 'cindy-feature-history-'));
@@ -66,8 +66,8 @@ async function fixture() {
     await commit(remote, 'base');
     await mkdir(path.dirname(source), { recursive: true });
     await git(['clone', remote, source], userData);
-    await git(['checkout', '-b', 'cindy-personal']);
-    const store = new CindyMakeHistoryStore(path.join(userData, 'history'));
+    await git(['checkout', '-b', 'aibert-personal']);
+    const store = new AIbertMakeHistoryStore(path.join(userData, 'history'));
     const task = async (runId: string, file: string, content: string) => {
       const worktree = await createCindyMakeWorktree(userData, runId, AbortSignal.timeout(30000), {
         processEnvironment: env,
@@ -85,7 +85,7 @@ async function fixture() {
       store.completion(runId, { ...facts, id: randomUUID(), reportedAt: Date.now() });
       return worktree;
     };
-    const record = (state: CindyMakeMergeState) => {
+    const record = (state: AIbertMakeMergeState) => {
       if (state.status !== 'merged') return;
       store.receipt(state.feature!.runId, {
         id: state.id,
@@ -282,7 +282,7 @@ it('retries a merge whose commit hook failed without attempting a second merge o
       mode: 0o755,
     });
     await h.git(['config', 'core.hooksPath', hooks]);
-    let saved: CindyMakeMergeState | undefined;
+    let saved: AIbertMakeMergeState | undefined;
     const record = h.store.read('aaaa')!;
     await expect(
       prepareFeatureMerge(
@@ -318,7 +318,7 @@ it('holds an otherwise clean official rebase for review when a previous merge in
       'merge',
       '--no-commit',
       '--no-ff',
-      'cindy-make/aaaa',
+      'aibert-make/aaaa',
     ]);
     await writeFile(path.join(h.source, 'merge-only.txt'), 'preserve this merge resolution');
     await h.commit(h.source, 'manual integration with additional code');

@@ -6,9 +6,9 @@ import {
   type UpstreamMergeDependencies,
 } from '../upstreamMergeController';
 import { mergeError } from '../upstreamMerge';
-import type { CindyMakeMergeState, MakeFeatureMergePlan } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState, MakeFeatureMergePlan } from '../../../shared/aibertMakeMerge';
 
-const candidate: CindyMakeMergeState = {
+const candidate: AIbertMakeMergeState = {
   id: '12345678-1234-1234-1234-123456789abc',
   status: 'conflict',
   ref: 'main',
@@ -189,9 +189,9 @@ describe('combining with the personal version on GitHub', () => {
       return { ...state, strategy: 'combine' as const, status: 'conflict' as const, hasWorkspace: true };
     });
     const started = await checking.controller.combine(remote, undefined, true);
-    let adopt!: (state: CindyMakeMergeState) => void;
+    let adopt!: (state: AIbertMakeMergeState) => void;
     checking.deps.apply = vi.fn(
-      () => new Promise<CindyMakeMergeState>((resolve) => (adopt = resolve)),
+      () => new Promise<AIbertMakeMergeState>((resolve) => (adopt = resolve)),
     );
     const finishing = checking.controller.finish('merge-session');
     await vi.waitFor(() => expect(checking.deps.apply).toHaveBeenCalled());
@@ -1307,7 +1307,7 @@ describe('upstream merge lifecycle', () => {
     let release!: () => void;
     h.deps.prepare = vi.fn(
       (state) =>
-        new Promise<CindyMakeMergeState>((resolve) => {
+        new Promise<AIbertMakeMergeState>((resolve) => {
           release = () => resolve({ ...state, status: 'merged' });
         }),
     );

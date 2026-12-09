@@ -316,7 +316,7 @@ test("restart kill scope only targets the checkout that runs the script", () => 
 function makeLauncherFixture(ownDirName = "cindy-src") {
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), "restart-launcher-"));
 	const ownRoot = path.join(base, ownDirName);
-	const otherRoot = path.join(base, "cindy-personal");
+	const otherRoot = path.join(base, "aibert-personal");
 	const binDir = path.join(ownRoot, ".tooling/node-v22/bin");
 	fs.mkdirSync(binDir, { recursive: true });
 	const borrowedNode = path.join(binDir, "node");

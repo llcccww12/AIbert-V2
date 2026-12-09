@@ -22553,7 +22553,7 @@
     "advancedSettings": "Erweiterte Einstellungen"
   },
   "aibertMakeDoctor": {
-    "description": "Lokale Umgebung zum Bauen von AIbert prüfen. Verwendung: /cindy-make-doctor",
+    "description": "Lokale Umgebung zum Bauen von AIbert prüfen. Verwendung: /aibert-make-doctor",
     "title": "AIbert Make · Umgebung",
     "scope": "Tools auf diesem Computer prüfen",
     "limits": "Nur Prüfung; keine Installation und kein Auschecken des Quellcodes. Quellcode und Projektabhängigkeiten müssen beim Bauen noch geprüft werden.",
@@ -22568,8 +22568,8 @@
     "recheck": "Erneut prüfen",
     "timeout": "Zeitüberschreitung bei der Prüfung. Stelle sicher, dass das Tool starten kann, und versuch es erneut.",
     "commandUnavailable": "Die Befehlsliste ist noch nicht bereit oder diese Version enthält den Befehl nicht. Versuch es später erneut oder aktualisiere AIbert.",
-    "usage": "Umgebungsprüfungen akzeptieren keine Argumente oder Anhänge. Sende nur /cindy-make-doctor.",
-    "localOnly": "Verwende /cindy-make-doctor auf einem lokalen Desktop. SSH und device-link werden noch nicht unterstützt.",
+    "usage": "Umgebungsprüfungen akzeptieren keine Argumente oder Anhänge. Sende nur /aibert-make-doctor.",
+    "localOnly": "Verwende /aibert-make-doctor auf einem lokalen Desktop. SSH und device-link werden noch nicht unterstützt.",
     "checks": {
       "platform": "System und Architektur",
       "git": "Git",
@@ -22627,9 +22627,9 @@
         "incomplete": "Die Vorbereitung wurde nicht abgeschlossen und die Arbeit wurde noch nicht gestartet. Beim Schließen wird keine Build-Sitzung erstellt. Die vorbereitete Umgebung und der Quellcode bleiben erhalten."
       }
     },
-    "description": "Prüfe lokale Tools und bereite sie für einen persönlichen AIbert-Build vor. Verwendung: /cindy-make [Änderungswunsch]",
-    "localOnly": "/cindy-make unterstützt derzeit nur lokale Desktop-Sitzungen. Wechsle zu diesem Gerät, um den Befehl zu nutzen.",
-    "usage": "Verwende /cindy-make oder /cindy-make [Änderungswunsch]. Umgebungsprüfungen unterstützen noch keine Anhänge, Referenzen oder Kommentare. Deine Eingabe bleibt erhalten.",
+    "description": "Prüfe lokale Tools und bereite sie für einen persönlichen AIbert-Build vor. Verwendung: /aibert-make [Änderungswunsch]",
+    "localOnly": "/aibert-make unterstützt derzeit nur lokale Desktop-Sitzungen. Wechsle zu diesem Gerät, um den Befehl zu nutzen.",
+    "usage": "Verwende /aibert-make oder /aibert-make [Änderungswunsch]. Umgebungsprüfungen unterstützen noch keine Anhänge, Referenzen oder Kommentare. Deine Eingabe bleibt erhalten.",
     "request": "Gewünschte Änderungen",
     "prepare": {
       "scope": "Kompatible Tools wiederverwenden; fehlende portable Tools automatisch installieren",
@@ -22855,7 +22855,7 @@
         "different": "Anderer SHA als lokaler main; Unterschied unbekannt",
         "unknown": "Unterschied zum lokalen main unbekannt"
       },
-      "personal": "cindy-personal"
+      "personal": "aibert-personal"
     },
     "versions": {
       "title": "Meine Versionen",

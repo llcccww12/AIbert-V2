@@ -99,7 +99,7 @@ import {
 import { hasRunningPluginEngineTurn } from '../plugin-runtime/pluginHarnesses.js';
 import {
   hasCindyOfficialTrustMetadata,
-  isCindyOfficialTrustInfo,
+  isAIbertOfficialTrustInfo,
 } from '../plugin-runtime/GhostManager.js';
 import {
   getActiveAppSession,
@@ -963,7 +963,7 @@ function canBackfillOfficialCindyGithubTrust(
     record.namespace == null &&
     record.manifestDigest !== undefined &&
     installed.approval.state === 'approved' &&
-    (!isCindyOfficialTrustInfo(installed.trust) || !hasCindyOfficialTrustMetadata(installed.dir)) &&
+    (!isAIbertOfficialTrustInfo(installed.trust) || !hasCindyOfficialTrustMetadata(installed.dir)) &&
     serverRecordMatchesInstalledGhost(record.pluginId, installed, record)
   );
 }

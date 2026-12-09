@@ -10,7 +10,7 @@ import type { ChatMessage } from '../makerChatStore';
 
 const session = {
   id: 'make-session',
-  source: 'cindy-make' as const,
+  source: 'aibert-make' as const,
   clearedAt: null,
   lastTurnEndedAt: null,
 };
@@ -39,7 +39,7 @@ const card = (report: MakeDoctorReport): ChatMessage => ({
   clientId: 'preparation',
   role: 'assistant',
   content: '',
-  systemCardType: 'cindy-make',
+  systemCardType: 'aibert-make',
   systemCardData: { report },
 });
 
@@ -48,7 +48,7 @@ describe('Cindy Make waiting-for-test card', () => {
     clientId: id,
     role: 'assistant',
     content: '',
-    systemCardType: 'cindy-make-complete',
+    systemCardType: 'aibert-make-complete',
     systemCardData: { reportedAt: 123, commit: 'a'.repeat(40), continuedAt },
   });
   const select = (messages: ChatMessage[], busy = false) =>
@@ -96,7 +96,7 @@ describe('Cindy Make test flow recovery', () => {
     clientId: 'old-completion',
     role: 'assistant',
     content: '',
-    systemCardType: 'cindy-make-complete',
+    systemCardType: 'aibert-make-complete',
     systemCardData: { reportedAt: 123, commit: 'a'.repeat(40), continuedAt: 456 },
   };
   const request: ChatMessage = { clientId: 'edit', role: 'user', content: 'edit again' };

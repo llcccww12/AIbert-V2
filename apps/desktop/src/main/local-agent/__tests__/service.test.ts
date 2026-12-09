@@ -45,7 +45,7 @@ vi.mock('electron', () => ({
   ipcMain: { handle: (channel: string, handler: (...args: any[]) => any) => mock.handlers.set(channel, handler) },
 }));
 vi.mock('../../../shared/brandRegion.js', () => ({
-  get CURRENT_CINDY_REGION() {
+  get CURRENT_AIBERT_REGION() {
     return mock.region;
   },
 }));

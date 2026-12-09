@@ -9,8 +9,8 @@ import en from '@/i18n/locales/en/common.json';
 import zhTW from '@/i18n/locales/zh-TW/common.json';
 import ja from '@/i18n/locales/ja/common.json';
 import ko from '@/i18n/locales/ko/common.json';
-import { CindyMakeStorageCard, CindyMakeStorageRow } from '../AIbertMakePersonalRemote';
-import type { CindyMakePersonalRemoteState } from '../../../../shared/aibertMakePersonalRemote';
+import { AIbertMakeStorageCard, AIbertMakeStorageRow } from '../AIbertMakePersonalRemote';
+import type { AIbertMakePersonalRemoteState } from '../../../../shared/aibertMakePersonalRemote';
 
 vi.mock('@/features/cc-agent/GithubSetupDialog', () => ({
   GithubSetupDialog: () => <div role="dialog">github-setup</div>,
@@ -30,12 +30,12 @@ async function i18nFor(locale: string, resource: object) {
   return i18n;
 }
 
-async function renderRow(state: CindyMakePersonalRemoteState, act = vi.fn(async () => {})) {
+async function renderRow(state: AIbertMakePersonalRemoteState, act = vi.fn(async () => {})) {
   const onOffer = vi.fn();
   render(
     <I18nextProvider i18n={await i18nFor('zh-CN', zhCN)}>
       <ConfirmDialogProvider>
-        <CindyMakeStorageRow state={state} act={act} onOffer={onOffer} />
+        <AIbertMakeStorageRow state={state} act={act} onOffer={onOffer} />
       </ConfirmDialogProvider>
     </I18nextProvider>,
   );
@@ -50,8 +50,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('CindyMakeStorageRow', () => {
-  const bound: CindyMakePersonalRemoteState = {
+describe('AIbertMakeStorageRow', () => {
+  const bound: AIbertMakePersonalRemoteState = {
     github: 'connected',
     githubLogin: 'octo',
     choice: 'github',
@@ -156,7 +156,7 @@ describe('CindyMakeStorageRow', () => {
     expect(screen.queryByRole('button', { name: copy.actions.syncNow })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: copy.actions.view }));
     expect(window.electronAPI.openExternal).toHaveBeenCalledWith(
-      'https://github.com/octo/cindy/tree/cindy-personal',
+      'https://github.com/octo/cindy/tree/aibert-personal',
     );
     fireEvent.click(screen.getByRole('button', { name: copy.actions.stop }));
     expect(act).not.toHaveBeenCalled();
@@ -195,7 +195,7 @@ describe('CindyMakeStorageRow', () => {
   });
 });
 
-describe('CindyMakeStorageCard', () => {
+describe('AIbertMakeStorageCard', () => {
   it.each([
     ['zh-CN', zhCN],
     ['zh-TW', zhTW],
@@ -209,7 +209,7 @@ describe('CindyMakeStorageCard', () => {
       const onKeepLocal = vi.fn();
       render(
         <I18nextProvider i18n={await i18nFor(locale, resource)}>
-          <CindyMakeStorageCard
+          <AIbertMakeStorageCard
             state={{
               github: 'connected',
               githubLogin: 'octo',
@@ -238,7 +238,7 @@ describe('CindyMakeStorageCard', () => {
     const onSave = vi.fn();
     render(
       <I18nextProvider i18n={await i18nFor('zh-CN', zhCN)}>
-        <CindyMakeStorageCard
+        <AIbertMakeStorageCard
           state={{
             github: 'connected',
             githubLogin: 'octo',
@@ -263,7 +263,7 @@ describe('CindyMakeStorageCard', () => {
   it('keeps both choices disabled while the source is prepared before saving', async () => {
     render(
       <I18nextProvider i18n={await i18nFor('zh-CN', zhCN)}>
-        <CindyMakeStorageCard
+        <AIbertMakeStorageCard
           state={{
             github: 'connected',
             githubLogin: 'octo',

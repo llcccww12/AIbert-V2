@@ -18,7 +18,7 @@ import {
   type PersonalRemoteGitOptions,
   type PersonalRemoteRecord,
 } from '../personalRemote';
-import type { CindyMakePersonalRemoteState } from '../../../shared/aibertMakePersonalRemote';
+import type { AIbertMakePersonalRemoteState } from '../../../shared/aibertMakePersonalRemote';
 import { readAtomicFileSync } from '../../utils/atomicWriteFile';
 
 vi.mock('../localHistory', async (load) => ({
@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 function storedRecord(raw: string | null) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'cindy-personal-remote-'));
+  const root = mkdtempSync(path.join(os.tmpdir(), 'aibert-personal-remote-'));
   roots.push(root);
   const file = path.join(root, 'personal-remote.json');
   if (raw !== null) writeFileSync(file, raw);
@@ -495,7 +495,7 @@ function harness(
   let released = false;
   const pendingHang: Array<() => void> = [];
   const calls: Array<{ args: string[]; auth: boolean }> = [];
-  const states: CindyMakePersonalRemoteState[] = [];
+  const states: AIbertMakePersonalRemoteState[] = [];
   const ancestors = new Set((options.ancestors ?? []).map(([a, b]) => a + '>' + b));
   const replayed: Array<{ identity?: PersonalRemoteGitOptions['identity']; message: string }> = [];
   const git = vi.fn(async (args: string[], _cwd: string, opts?: PersonalRemoteGitOptions) => {
@@ -587,17 +587,17 @@ function harness(
       if (options.failedBuild) return '';
       throw Object.assign(new Error('missing'), { exitCode: 1 });
     }
-    if (command === 'rev-parse --verify --quiet refs/heads/cindy-personal^{commit}')
+    if (command === 'rev-parse --verify --quiet refs/heads/aibert-personal^{commit}')
       return localTip;
-    if (command === 'rev-parse --verify --quiet refs/remotes/personal/cindy-personal^{commit}')
+    if (command === 'rev-parse --verify --quiet refs/remotes/personal/aibert-personal^{commit}')
       return remoteTip ?? '';
-    if (command === 'rev-parse --verify --quiet refs/remotes/personal/cindy-personal-base^{commit}')
+    if (command === 'rev-parse --verify --quiet refs/remotes/personal/aibert-personal-base^{commit}')
       return remoteBase ?? '';
     if (args[0] === 'reset' && args[1] === '--keep') {
       localTip = args[2];
       return '';
     }
-    if (command === 'rev-parse --abbrev-ref HEAD') return 'cindy-personal';
+    if (command === 'rev-parse --abbrev-ref HEAD') return 'aibert-personal';
     if (command.startsWith('rev-parse ') && command.endsWith('^{tree}')) return 'e'.repeat(40);
     if (command === 'status --porcelain') return '';
     if (command === 'config --get remote.personal.url') {
@@ -620,11 +620,11 @@ function harness(
     }
     if (
       command ===
-      'ls-remote --refs personal refs/heads/cindy-personal refs/heads/cindy-personal-base'
+      'ls-remote --refs personal refs/heads/aibert-personal refs/heads/aibert-personal-base'
     )
       return [
-        remoteTip ? `${remoteTip}\trefs/heads/cindy-personal` : '',
-        remoteBase ? `${remoteBase}\trefs/heads/cindy-personal-base` : '',
+        remoteTip ? `${remoteTip}\trefs/heads/aibert-personal` : '',
+        remoteBase ? `${remoteBase}\trefs/heads/aibert-personal-base` : '',
       ].join('\n');
     if (args[0] === 'fetch' || args[0] === 'update-ref') return '';
     if (args[0] === 'merge-base' && options.missing?.some((commit) => args.includes(commit)))
@@ -641,8 +641,8 @@ function harness(
       if (options.pushError) throw options.pushError;
       for (const spec of args.filter((arg) => /^[0-9a-f]{40}:refs\/heads\//.test(arg))) {
         const [commit, ref] = spec.split(':');
-        if (ref === 'refs/heads/cindy-personal') remoteTip = commit;
-        if (ref === 'refs/heads/cindy-personal-base') remoteBase = commit;
+        if (ref === 'refs/heads/aibert-personal') remoteTip = commit;
+        if (ref === 'refs/heads/aibert-personal-base') remoteBase = commit;
       }
       if (options.movedDuringPush) localTip = options.movedDuringPush;
       return '';
@@ -862,9 +862,9 @@ describe('PersonalRemoteController', () => {
         '--atomic',
         '--no-verify',
         '--no-follow-tags',
-        '--force-with-lease=refs/heads/cindy-personal:',
+        '--force-with-lease=refs/heads/aibert-personal:',
         'personal',
-        `${LOCAL}:refs/heads/cindy-personal`,
+        `${LOCAL}:refs/heads/aibert-personal`,
       ],
     ]);
     // Only network commands carry the credential.
@@ -886,7 +886,7 @@ describe('PersonalRemoteController', () => {
     const h = harness({ remote: OLDER, ancestors: [[OLDER, LOCAL]] });
     h.controller.save();
     await h.controller.settled();
-    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/cindy-personal:${OLDER}`);
+    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/aibert-personal:${OLDER}`);
     expect(h.record().sync).toBe('synced');
   });
 
@@ -935,10 +935,10 @@ describe('PersonalRemoteController', () => {
     await h.controller.settled();
     expect(h.pushes()).toEqual([]);
     expect(h.commands()).toContain(
-      `update-ref refs/cindy-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
+      `update-ref refs/aibert-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
     );
     expect(h.commands()).toContain(`reset --keep ${NEWER}`);
-    expect(h.commands()).toContain(`update-ref refs/cindy-make/personal-upstream ${BASE}`);
+    expect(h.commands()).toContain(`update-ref refs/aibert-make/personal-upstream ${BASE}`);
     expect(h.localTip()).toBe(NEWER);
     expect(h.record()).toMatchObject({ sync: 'retrieved', syncedCommit: NEWER });
     expect(h.sourceChanged).toHaveBeenCalledOnce();
@@ -990,8 +990,8 @@ describe('PersonalRemoteController', () => {
     await h.controller.settled();
     expect(h.pushes()[0]).toEqual(
       expect.arrayContaining([
-        '--force-with-lease=refs/heads/cindy-personal-base:',
-        `${BASE}:refs/heads/cindy-personal-base`,
+        '--force-with-lease=refs/heads/aibert-personal-base:',
+        `${BASE}:refs/heads/aibert-personal-base`,
       ]),
     );
     expect(h.remoteBase()).toBe(BASE);
@@ -1009,7 +1009,7 @@ describe('PersonalRemoteController', () => {
   it('waits for an operation already running only up to the task budget', async () => {
     const h = harness({
       record: { schema: 1, choice: 'github', login: 'octo', repository: 'octo/cindy' },
-      hangOn: 'rev-parse --verify --quiet refs/heads/cindy-personal^{commit}',
+      hangOn: 'rev-parse --verify --quiet refs/heads/aibert-personal^{commit}',
     });
     h.controller.sync();
     const started = Date.now();
@@ -1161,9 +1161,9 @@ describe('PersonalRemoteController', () => {
     h.controller.sync();
     await h.controller.settled();
     expect(h.commands()).toContain(
-      `update-ref refs/cindy-make/backups/personal-remote/${OLDER} ${OLDER}`,
+      `update-ref refs/aibert-make/backups/personal-remote/${OLDER} ${OLDER}`,
     );
-    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/cindy-personal:${OLDER}`);
+    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/aibert-personal:${OLDER}`);
     expect(h.record()).toMatchObject({ sync: 'synced', syncedCommit: LOCAL });
   });
 
@@ -1235,8 +1235,8 @@ describe('PersonalRemoteController', () => {
     h.controller.save();
     await h.controller.settled();
     expect(h.pushes()).toHaveLength(1);
-    expect(h.pushes()[0]).toContain(`${COMBINED}:refs/heads/cindy-personal`);
-    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/cindy-personal:${OTHER}`);
+    expect(h.pushes()[0]).toContain(`${COMBINED}:refs/heads/aibert-personal`);
+    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/aibert-personal:${OTHER}`);
     expect(h.localTip()).toBe(COMBINED);
     expect(h.record()).toMatchObject({ sync: 'retrieved', syncedCommit: COMBINED });
     const commands = h.commands();
@@ -1244,7 +1244,7 @@ describe('PersonalRemoteController', () => {
       commands.findIndex((command) => command.startsWith('push ')),
     );
     expect(commands).toContain(
-      `update-ref refs/cindy-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
+      `update-ref refs/aibert-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
     );
     // The raw commit keeps its author, date and exact message; signatures are not copied.
     expect(h.replayed).toEqual([
@@ -1326,7 +1326,7 @@ describe('PersonalRemoteController', () => {
     h.setLocal(COMBINED);
     h.addAncestor(OTHER, COMBINED);
     await expect(h.controller.syncNow()).resolves.toBe('retrieved');
-    expect(h.pushes()[0]).toContain(`${COMBINED}:refs/heads/cindy-personal`);
+    expect(h.pushes()[0]).toContain(`${COMBINED}:refs/heads/aibert-personal`);
     expect(h.record().syncedCommit).toBe(COMBINED);
   });
 
@@ -1380,7 +1380,7 @@ describe('PersonalRemoteController', () => {
     expect(h.localTip()).toBe(OTHER);
     expect(h.pushes()).toEqual([]);
     expect(h.commands()).toContain(
-      `update-ref refs/cindy-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
+      `update-ref refs/aibert-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
     );
   });
 
@@ -1393,7 +1393,7 @@ describe('PersonalRemoteController', () => {
     expect(h.localTip()).toBe(OTHER);
     expect(h.pushes()).toEqual([]);
     expect(h.commands()).toContain(
-      `update-ref refs/cindy-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
+      `update-ref refs/aibert-make/backups/personal-remote-local/${LOCAL} ${LOCAL}`,
     );
     expect(h.record()).toMatchObject({ sync: 'retrieved', syncedCommit: OTHER });
   });
@@ -1408,10 +1408,10 @@ describe('PersonalRemoteController', () => {
     expect(push).toEqual(
       expect.arrayContaining([
         '--atomic',
-        `--force-with-lease=refs/heads/cindy-personal-backup/${OTHER.slice(0, 12)}:`,
-        `--force-with-lease=refs/heads/cindy-personal:${OTHER}`,
-        `${OTHER}:refs/heads/cindy-personal-backup/${OTHER.slice(0, 12)}`,
-        `${LOCAL}:refs/heads/cindy-personal`,
+        `--force-with-lease=refs/heads/aibert-personal-backup/${OTHER.slice(0, 12)}:`,
+        `--force-with-lease=refs/heads/aibert-personal:${OTHER}`,
+        `${OTHER}:refs/heads/aibert-personal-backup/${OTHER.slice(0, 12)}`,
+        `${LOCAL}:refs/heads/aibert-personal`,
       ]),
     );
     expect(h.remoteTip()).toBe(LOCAL);
@@ -1481,9 +1481,9 @@ describe('PersonalRemoteController', () => {
     });
     h.controller.sync();
     await h.controller.settled();
-    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/cindy-personal:${remote}`);
+    expect(h.pushes()[0]).toContain(`--force-with-lease=refs/heads/aibert-personal:${remote}`);
     expect(h.commands()).toContain(
-      `update-ref refs/cindy-make/backups/personal-remote/${remote} ${remote}`,
+      `update-ref refs/aibert-make/backups/personal-remote/${remote} ${remote}`,
     );
   });
 

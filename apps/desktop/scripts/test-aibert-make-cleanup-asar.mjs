@@ -13,7 +13,7 @@ import { build } from 'vite';
 
 const require = createRequire(import.meta.url);
 const desktop = fileURLToPath(new URL('..', import.meta.url));
-const root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-make-cleanup-asar-'));
+const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-make-cleanup-asar-'));
 try {
   const contents = path.join(root, 'contents');
   const archive = path.join(root, 'fixture.asar');
@@ -75,7 +75,7 @@ const archive = path.join(root, 'fixture.asar');
     const git = async (_env, args) => {
       if (args[0] === 'branch' && args[1] === '--list') return branchExists ? branch : '';
       if (args[0] === 'worktree' && args[1] === 'list')
-        return 'worktree ' + source + '\0branch refs/heads/cindy-personal\0\0';
+        return 'worktree ' + source + '\0branch refs/heads/aibert-personal\0\0';
       if (args[0] === 'update-ref') return '';
       if (args[0] === 'branch' && args[1] === '-D') {
         // Never drop the last branch before physical removal succeeds.

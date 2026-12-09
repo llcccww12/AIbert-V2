@@ -1709,8 +1709,8 @@ function isRenderTurnBoundary(message: ChatMessage): boolean {
   }
   return (
     message.role === 'assistant' &&
-    (message.systemCardType === 'cindy-make' ||
-      message.systemCardType === 'cindy-make-doctor' ||
+    (message.systemCardType === 'aibert-make' ||
+      message.systemCardType === 'aibert-make-doctor' ||
       message.systemCardType === 'review')
   );
 }

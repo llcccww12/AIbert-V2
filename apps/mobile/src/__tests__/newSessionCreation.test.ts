@@ -1537,7 +1537,7 @@ describe('newSessionCreation pipeline', () => {
     dismissNewSessionCreation('s1');
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('releases only a disabled %s task lease while retaining its raw metadata', source => {
+  it.each(['aibert-make', 'aibert-make-merge'])('releases only a disabled %s task lease while retaining its raw metadata', source => {
     const hidden = recoveryOutboxRecord('legacy-make');
     const ordinary = recoveryOutboxRecord('ordinary');
     const session = sessionFromCreateResult({ sessionId: 'legacy-make' }, DRAFT);

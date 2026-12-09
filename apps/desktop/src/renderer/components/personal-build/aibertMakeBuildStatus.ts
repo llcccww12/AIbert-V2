@@ -1,8 +1,8 @@
-import type { CindyMakePersonalBuildState } from '../../../shared/aibertMakeSession';
+import type { AIbertMakePersonalBuildState } from '../../../shared/aibertMakeSession';
 
 /** Both build surfaces name the same live stage, including preparation and check details. */
 export function cindyMakeBuildStatusKey(
-  build: CindyMakePersonalBuildState,
+  build: AIbertMakePersonalBuildState,
   stopping = build.stopping,
 ): string {
   if (stopping) return 'aibertMake.history.stopping';

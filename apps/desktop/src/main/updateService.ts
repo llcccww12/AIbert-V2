@@ -93,7 +93,7 @@ import {
   type LinuxUserInstallation,
 } from './linuxInstallation';
 import { linuxPasswordStoreRelaunchArgs } from './linuxPasswordStore';
-import { CURRENT_CINDY_REGION } from '../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../shared/brandRegion';
 import { disposeAndroidAdb } from './mcp-integrations/android';
 import { getGhostNodeRuntimeBroker } from './plugin-runtime/index';
 import { cleanOldUpdateFiles } from './updateArtifacts';
@@ -390,7 +390,7 @@ function supportsUnattendedAppUpdate(): boolean {
   if (process.platform !== 'linux') return true;
   const exePath = app.getPath('exe');
   const installation = recognizeLinuxUserInstallation(exePath, os.homedir(), process.getuid?.() ?? -1);
-  if (installation) return installation.region === CURRENT_CINDY_REGION;
+  if (installation) return installation.region === CURRENT_AIBERT_REGION;
   return systemDebSupportsUnattendedUpdate(exePath);
 }
 
@@ -405,7 +405,7 @@ function canApplyUnattendedAppUpdateNow(): boolean {
   const uid = process.getuid?.() ?? -1;
   const installation = findLinuxUserInstallation(exePath, os.homedir(), uid);
   if (installation) {
-    return installation.region === CURRENT_CINDY_REGION && missingLinuxUserInstallTools().length === 0;
+    return installation.region === CURRENT_AIBERT_REGION && missingLinuxUserInstallTools().length === 0;
   }
   // A recognized user install that fails the strict check must not fall back
   // to the system package path.
@@ -2243,7 +2243,7 @@ async function executeRelaunchUnguarded(
       return;
     }
     const supported = installation
-      ? installation.region === CURRENT_CINDY_REGION && missingLinuxUserInstallTools().length === 0
+      ? installation.region === CURRENT_AIBERT_REGION && missingLinuxUserInstallTools().length === 0
       // The update script needs pkexec for a system .deb; without it, quitting
       // would only stop active work and relaunch the same version.
       : debianCheck?.status === 'managed' && hasLinuxPkexec();
@@ -2342,7 +2342,7 @@ function agentUpdateApplyBlockReason(): string | null {
     const exePath = app.getPath('exe');
     const installation = findLinuxUserInstallation(exePath, os.homedir(), process.getuid?.() ?? -1);
     if (installation) {
-      if (installation.region !== CURRENT_CINDY_REGION || missingLinuxUserInstallTools().length > 0) {
+      if (installation.region !== CURRENT_AIBERT_REGION || missingLinuxUserInstallTools().length > 0) {
         return '当前 Linux 用户安装环境不支持应用内更新。';
       }
     } else {

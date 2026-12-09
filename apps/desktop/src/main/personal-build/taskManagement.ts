@@ -56,7 +56,7 @@ export async function cleanupCompletedMakeMergeTask(
     }
   };
   const valid = (row: typeof sessions.$inferSelect | undefined) =>
-    row?.source === 'cindy-make-merge' &&
+    row?.source === 'aibert-make-merge' &&
     !row.remoteHostId &&
     normalizeWorkingDirForStorage(row.workingDir) === normalizeWorkingDirForStorage(workingDir);
   const read = async () =>
@@ -188,7 +188,7 @@ export async function recycleCindyMakeTask(
   const userData = app.getPath('userData');
   if (
     !row ||
-    row.source !== 'cindy-make' ||
+    row.source !== 'aibert-make' ||
     row.remoteHostId ||
     !row.workingDir ||
     !isCindyMakeWorktreePath(userData, row.workingDir) ||
@@ -214,7 +214,7 @@ export async function recycleCindyMakeTask(
     .where(
       and(
         eq(messages.sessionId, sessionId),
-        eq(messages.clientId, 'cindy-make-preparation-' + runId),
+        eq(messages.clientId, 'aibert-make-preparation-' + runId),
       ),
     )
     .limit(1);
@@ -340,7 +340,7 @@ export async function manageCindyMakeTask(sessionId: unknown, action: unknown): 
   if (
     !isCurrent() ||
     !row ||
-    row.source !== 'cindy-make' ||
+    row.source !== 'aibert-make' ||
     row.remoteHostId ||
     !row.workingDir ||
     !isCindyMakeWorktreePath(app.getPath('userData'), row.workingDir) ||

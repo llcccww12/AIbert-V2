@@ -23,7 +23,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
-  get CINDY_MAKE_ENABLED() { return h.enabled; },
+  get AIBERT_MAKE_ENABLED() { return h.enabled; },
 }));
 vi.mock('../../localDb/client/current.js', () => ({ getDbClient: () => clientDb }));
 vi.mock('../../device-link/broadcast-tap.js', () => ({
@@ -79,7 +79,7 @@ const clientDb = {
 };
 const context = { controllerDeviceId: 'phone' };
 const client = { protocolVersion: 1, primitives: ['session-controls'], locale: 'ja' };
-const ref = { collectionId: 'cindy-make', kind: 'session', id: 'task' };
+const ref = { collectionId: 'aibert-make', kind: 'session', id: 'task' };
 let provider: RemoteResourceProvider;
 const get = () => provider.get!(context, { client, ref });
 const invoke = (actionId: string) =>
@@ -101,7 +101,7 @@ beforeEach(() => {
   h.session = {
     id: 'task',
     status: 'active',
-    source: 'cindy-make',
+    source: 'aibert-make',
     workingDir: '/managed/task',
     agentKind: 'codex',
     model: 'chosen',

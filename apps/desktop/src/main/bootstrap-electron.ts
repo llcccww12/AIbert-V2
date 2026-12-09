@@ -453,7 +453,7 @@ import {
   resolveMakeToolEnvironment,
 } from './personal-build/toolchainEnvironment.js';
 import {
-  CINDY_MAKE_RUN_ID_PATTERN,
+  AIBERT_MAKE_RUN_ID_PATTERN,
   isCindyMakeManagedWorktreePath,
 } from './personal-build/sourcePaths.js';
 import { prepareCindyMakeWorkspace } from './personal-build/taskWorkspace.js';
@@ -1242,7 +1242,7 @@ import {
 import { createMakeTestWindowBehavior } from './personal-build/testWindowBehavior.js';
 import { registerFolderContextMenu } from './folderContextMenu.js';
 import { healWindowsShortcuts } from './windowsShortcutSelfHeal.js';
-import { CURRENT_APP_ID, CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
+import { CURRENT_APP_ID, CURRENT_AIBERT_REGION } from '../shared/brandRegion.js';
 import {
   readWindowBehaviorSettings,
   writeLinuxCloseBehavior,
@@ -9387,7 +9387,7 @@ const registerIpcHandlers = () => {
 
   // Settings → Cindy Make: open Cindy's private managed-tool directory.
   // The path is derived in main so the renderer cannot choose an arbitrary folder.
-  ipcMain.handle('app:open-cindy-make-tools-dir', async (event): Promise<{ success: boolean }> => {
+  ipcMain.handle('app:open-aibert-make-tools-dir', async (event): Promise<{ success: boolean }> => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return openMakeToolsDirectory(app.getPath('userData'), {
@@ -9399,7 +9399,7 @@ const registerIpcHandlers = () => {
     net.fetch(url, init),
   );
   configureUpstreamMerge((id) => getMakerIfReady()?.getSession(id)?.isTurnRunning() ?? false);
-  ipcMain.handle('app:cindy-make-merge', async (event, input: unknown) => {
+  ipcMain.handle('app:aibert-make-merge', async (event, input: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return actUpstreamMerge(input);
@@ -9409,11 +9409,11 @@ const registerIpcHandlers = () => {
   try {
     configurePersonalRemote();
   } catch (error) {
-    createLogger('cindy-make').warn('personal remote unavailable', {
+    createLogger('aibert-make').warn('personal remote unavailable', {
       error: error instanceof Error ? error.name : 'unknown',
     });
   }
-  ipcMain.handle('app:cindy-make-personal-remote', async (event, action: unknown) => {
+  ipcMain.handle('app:aibert-make-personal-remote', async (event, action: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return actPersonalRemote(action);
@@ -9422,21 +9422,21 @@ const registerIpcHandlers = () => {
   try {
     configurePersonalSync();
   } catch (error) {
-    createLogger('cindy-make').warn('personal sync unavailable', {
+    createLogger('aibert-make').warn('personal sync unavailable', {
       error: error instanceof Error ? error.name : 'unknown',
     });
   }
-  ipcMain.handle('app:cindy-make-sync', async (event, request: unknown) => {
+  ipcMain.handle('app:aibert-make-sync', async (event, request: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return actPersonalSync(request);
   });
-  ipcMain.handle('app:cindy-make-contribution', async (event, request: unknown) => {
+  ipcMain.handle('app:aibert-make-contribution', async (event, request: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return actCindyMakeContribution(request);
   });
-  ipcMain.handle('app:get-cindy-make-source-status', async (event) => {
+  ipcMain.handle('app:get-aibert-make-source-status', async (event) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     const userData = app.getPath('userData');
@@ -9480,13 +9480,13 @@ const registerIpcHandlers = () => {
     (id) => getMakerIfReady()?.getSession(id)?.isTurnRunning() ?? false,
     broadcastCindyMakeHistoryChanged,
   );
-  ipcMain.handle('app:get-cindy-make-settings', (event) => {
+  ipcMain.handle('app:get-aibert-make-settings', (event) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return readCindyMakeSettings();
   });
   ipcMain.handle(
-    'app:set-cindy-make-sync-latest-before-build',
+    'app:set-aibert-make-sync-latest-before-build',
     (event, enabled: unknown) => {
       assertTrustedAppRendererEvent(event);
       assertCindyMakeEnabled();
@@ -9495,7 +9495,7 @@ const registerIpcHandlers = () => {
       return writeCindyMakeSyncLatestBeforeBuild(enabled);
     },
   );
-  ipcMain.handle('app:cindy-make-history', async (event, selected?: unknown) => {
+  ipcMain.handle('app:aibert-make-history', async (event, selected?: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     if (
@@ -9513,7 +9513,7 @@ const registerIpcHandlers = () => {
               .replace(/[A-Za-z]:[\\/][^\r\n]{0,240}|\\\\[^\r\n]{0,240}/g, '<path>')
               .slice(0, 240)
           : String(error).slice(0, 240);
-      createLogger('cindy-make:history').warn('history read failed', {
+      createLogger('aibert-make:history').warn('history read failed', {
         errorName: typeof details.name === 'string' ? details.name : undefined,
         errorCode: typeof details.code === 'string' ? details.code : undefined,
         errorMessage: message,
@@ -9522,7 +9522,7 @@ const registerIpcHandlers = () => {
     }
   });
   ipcMain.handle(
-    'app:cindy-make-history-action',
+    'app:aibert-make-history-action',
     async (event, runId: unknown, action: unknown) => {
       assertTrustedAppRendererEvent(event);
       assertCindyMakeEnabled();
@@ -9540,7 +9540,7 @@ const registerIpcHandlers = () => {
       }
     },
   );
-  ipcMain.handle('app:cindy-make-history-build', async (event, selection: unknown) => {
+  ipcMain.handle('app:aibert-make-history-build', async (event, selection: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     try {
@@ -9550,7 +9550,7 @@ const registerIpcHandlers = () => {
     }
   });
   app.once('will-quit', stopMakeHistoryBuild);
-  ipcMain.handle('app:cindy-make-history-cancel-build', async (event, buildId: unknown) => {
+  ipcMain.handle('app:aibert-make-history-cancel-build', async (event, buildId: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     try {
@@ -9559,7 +9559,7 @@ const registerIpcHandlers = () => {
       throwIpcError('PRECONDITION_FAILED', 'unavailable');
     }
   });
-  ipcMain.handle('app:cindy-make-history-open-build', async (event) => {
+  ipcMain.handle('app:aibert-make-history-open-build', async (event) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     try {
@@ -9587,10 +9587,10 @@ const registerIpcHandlers = () => {
     assertCindyMakeEnabled();
     return actCindyVersion(action, id);
   });
-  onQuit('cindy-make-tests', () => cindyMakeTestController.stopAllAndWait(), 'async');
+  onQuit('aibert-make-tests', () => cindyMakeTestController.stopAllAndWait(), 'async');
   app.once('will-quit', () => cindyMakeTestController.stopAll());
   ipcMain.handle(
-    'app:cindy-make-test',
+    'app:aibert-make-test',
     async (event, sessionId: unknown, completionId: unknown, action: unknown) => {
       assertTrustedAppRendererEvent(event);
       assertCindyMakeEnabled();
@@ -9609,7 +9609,7 @@ const registerIpcHandlers = () => {
           );
         }) ?? false,
   );
-  ipcMain.handle('app:get-cindy-make-state', async (event) => {
+  ipcMain.handle('app:get-aibert-make-state', async (event) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     refreshUpstreamMergeProjection();
@@ -9629,7 +9629,7 @@ const registerIpcHandlers = () => {
     return cindyMakeManager.getState();
   });
   ipcMain.handle(
-    'app:manage-cindy-make-task',
+    'app:manage-aibert-make-task',
     async (event, sessionId: unknown, action: unknown) => {
       assertTrustedAppRendererEvent(event);
       assertCindyMakeEnabled();
@@ -9639,13 +9639,13 @@ const registerIpcHandlers = () => {
       });
     },
   );
-  ipcMain.handle('app:cancel-cindy-make-source', async (event): Promise<{ success: boolean }> => {
+  ipcMain.handle('app:cancel-aibert-make-source', async (event): Promise<{ success: boolean }> => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return { success: cancelCindySourcePreparation() };
   });
 
-  ipcMain.handle('app:open-cindy-make-source-dir', async (event): Promise<{ success: boolean }> => {
+  ipcMain.handle('app:open-aibert-make-source-dir', async (event): Promise<{ success: boolean }> => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return openMakeSourceDirectory(app.getPath('userData'), {
@@ -9655,7 +9655,7 @@ const registerIpcHandlers = () => {
 
   // 个人版制作任务的独立开发目录:先从个人版基线建任务分支 + worktree。
   // 只认 runId 形状;路径全部由 main 从 userData 派生,renderer 只拿回结果。
-  ipcMain.handle('app:start-cindy-make-task', async (event, input: unknown) => {
+  ipcMain.handle('app:start-aibert-make-task', async (event, input: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
     return startCindyMakeTask(input, event.sender.id).catch((error) => {
@@ -9663,17 +9663,17 @@ const registerIpcHandlers = () => {
       throwIpcError('INTERNAL', 'Could not start AIbert Make preparation');
     });
   });
-  ipcMain.handle('app:cancel-cindy-make-task', async (event, runId: unknown) => {
+  ipcMain.handle('app:cancel-aibert-make-task', async (event, runId: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
-    if (typeof runId !== 'string' || !CINDY_MAKE_RUN_ID_PATTERN.test(runId))
+    if (typeof runId !== 'string' || !AIBERT_MAKE_RUN_ID_PATTERN.test(runId))
       throwIpcError('INVALID_PARAMS', 'Invalid AIbert Make run');
     return { success: cindyMakeManager.cancel(runId, event.sender.id) === 'cancelled' };
   });
-  ipcMain.handle('app:prepare-cindy-make-workspace', async (event, runId: unknown) => {
+  ipcMain.handle('app:prepare-aibert-make-workspace', async (event, runId: unknown) => {
     assertTrustedAppRendererEvent(event);
     assertCindyMakeEnabled();
-    if (typeof runId !== 'string' || !CINDY_MAKE_RUN_ID_PATTERN.test(runId))
+    if (typeof runId !== 'string' || !AIBERT_MAKE_RUN_ID_PATTERN.test(runId))
       throwIpcError('INVALID_PARAMS', 'Invalid AIbert Make run');
     const userData = app.getPath('userData');
     try {
@@ -11350,7 +11350,7 @@ app.on('ready', async () => {
         await sweepLegacyDialogueWorkingDirs({
           db: getDbClient(),
           userDataDir: app.getPath('userData'),
-          legacyUserDataDirNames: legacyDialogueUserDataDirNames(CURRENT_CINDY_REGION),
+          legacyUserDataDirNames: legacyDialogueUserDataDirNames(CURRENT_AIBERT_REGION),
           currentDialoguesRoot: ownerScopedUserDataPath('dialogues'),
           additionalLegacyDialogueRoots: [path.join(app.getPath('userData'), 'dialogues')],
           log: createLogger('dialogue-workdir-self-heal'),

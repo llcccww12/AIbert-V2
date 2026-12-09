@@ -15,7 +15,7 @@ export { GHOST_LOCALES, type GhostLocale } from './locales.js';
 export const GHOST_MANIFEST_FILE = 'ghost.json';
 
 /** 意识文件扩展名。 */
-export const CINDY_FILE_EXT = '.aibert';
+export const AIBERT_FILE_EXT = '.aibert';
 
 /** 新建 ghost.json 使用的格式版本；与 Plugin HTTP API envelope 版本独立演进。 */
 export const GHOST_MANIFEST_SCHEMA_VERSION = 3 as const;

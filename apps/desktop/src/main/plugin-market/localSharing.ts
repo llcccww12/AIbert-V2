@@ -15,7 +15,7 @@ import { getGhostManager, installLocalPluginSharePackage } from '../plugin-runti
 import type { GhostInstallConsentPrompt } from '../plugin-runtime/ghostInstallConsent.js';
 import { inspectInstalledGhostPackageContent, snapshotInstalledGhostPackage } from '../plugin-runtime/exportGhostPackage.js';
 import { getBuildClientEndpoint } from '../clientEndpointsService.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { onQuit } from '../lifecycle.js';
 import { PluginPublisherPutError, putLocalFile } from '../plugin-publisher/putObject.js';
 import { serverApiFetch, ServerApiError } from '../serverApiClient.desktop.js';
@@ -248,7 +248,7 @@ export async function prepareLocalPluginShare(caller: number, instanceId: string
       await cleanup(operation);
     }
     operation.access.assertCurrent();
-    const region = CURRENT_CINDY_REGION === 'global' ? 'global' : 'cn';
+    const region = CURRENT_AIBERT_REGION === 'global' ? 'global' : 'cn';
     const raw = await operation.access.request('share', '/api/shares', 'POST', {
       kind: 'local-plugin', reference: operation.snapshot.snapshotId, includeAttribution: options.includeAttribution,
       authRealm: operation.access.realm, region, lang: region === 'cn' ? 'zh-CN' : 'en',

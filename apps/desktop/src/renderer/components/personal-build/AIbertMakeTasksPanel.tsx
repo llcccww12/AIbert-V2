@@ -15,13 +15,13 @@ import {
 } from '@/contexts/dataOwnerGeneration';
 import type {
   MakeDoctorReport,
-  CindyMakeGlobalState,
-  CindyMakeTaskActionState,
+  AIbertMakeGlobalState,
+  AIbertMakeTaskActionState,
 } from '../../../shared/aibertMakeDoctor';
 import { AIbertMakeTaskCard } from './AIbertMakeTaskCard';
 import './aibertMakeTasks.css';
 
-function statusOf(report: MakeDoctorReport, action?: CindyMakeTaskActionState): string {
+function statusOf(report: MakeDoctorReport, action?: AIbertMakeTaskActionState): string {
   if (action?.status === 'running') return 'cleaning';
   if (action?.status === 'failed') return 'cleanupFailed';
   if (report.task?.sessionStatus === 'deleted' || report.task?.cleanupPending) return 'cleanup';
@@ -38,7 +38,7 @@ export function AIbertMakeTasksPanel({
   taskActions = {},
 }: {
   reports: MakeDoctorReport[];
-  taskActions?: CindyMakeGlobalState['taskActions'];
+  taskActions?: AIbertMakeGlobalState['taskActions'];
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -175,7 +175,7 @@ export function AIbertMakeTasksPanel({
   return (
     <section
       aria-label={t('settings.aibertMake.tasks.title')}
-      className="cindy-make-tasks rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] text-13 text-[var(--text-primary)]"
+      className="aibert-make-tasks rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] text-13 text-[var(--text-primary)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-default)] p-4">
         <h3 className="font-medium">
@@ -186,13 +186,13 @@ export function AIbertMakeTasksPanel({
           onChange={setQuery}
           aria-label={t('settings.aibertMake.tasks.search')}
           placeholder={t('settings.aibertMake.tasks.search')}
-          className="cindy-make-tasks-search w-full"
+          className="aibert-make-tasks-search w-full"
         />
       </div>
-      <div className="cindy-make-tasks-layout grid min-w-0">
+      <div className="aibert-make-tasks-layout grid min-w-0">
         <ul
           aria-label={t('settings.aibertMake.tasks.title')}
-          className="cindy-make-tasks-list max-h-60 space-y-1 overflow-y-auto overscroll-contain border-b border-[var(--border-default)] p-2"
+          className="aibert-make-tasks-list max-h-60 space-y-1 overflow-y-auto overscroll-contain border-b border-[var(--border-default)] p-2"
         >
           {visible.map((report) => (
             <li key={report.runId}>

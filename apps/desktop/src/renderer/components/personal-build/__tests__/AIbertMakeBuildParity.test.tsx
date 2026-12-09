@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
-import type { CindyMakePersonalBuildState } from '../../../../shared/aibertMakeSession';
+import type { AIbertMakePersonalBuildState } from '../../../../shared/aibertMakeSession';
 import { AIbertMakeHistoryPanel } from '../AIbertMakeHistoryPanel';
 import { AIbertMakeTestCard } from '../AIbertMakeTestCard';
 import { AIbertMakeBuildProgress } from '../AIbertMakeBuildProgress';
@@ -124,7 +124,7 @@ it.each(['failed', 'ready'] as const)(
 it('keeps the session and history headings and stage indicators in sync as the shared build advances', async () => {
   setDataOwnerGeneration('build-parity-owner');
   const meta = { reportedAt: 1, commit: 'a'.repeat(40) };
-  let build: CindyMakePersonalBuildState = { status: 'waiting', buildId: 'shared-build' };
+  let build: AIbertMakePersonalBuildState = { status: 'waiting', buildId: 'shared-build' };
   vi.stubGlobal('electronAPI', {
     cindyMakeTest: vi.fn(async () => meta),
     getCindyMakeHistory: vi.fn(async () => ({
@@ -144,7 +144,7 @@ it('keeps the session and history headings and stage indicators in sync as the s
   const session = screen.getByRole('region', { name: 'aibertMake.test.title' });
   await within(session).findAllByText('aibertMake.personal.status.waiting');
 
-  const stages: Array<{ state: CindyMakePersonalBuildState; heading: string; completed: number }> =
+  const stages: Array<{ state: AIbertMakePersonalBuildState; heading: string; completed: number }> =
     [
       {
         state: { status: 'waiting', preparationStep: 'original' },

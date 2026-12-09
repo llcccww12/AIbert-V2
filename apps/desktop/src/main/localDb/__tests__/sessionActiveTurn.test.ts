@@ -31,7 +31,7 @@ type SilentStopTestPorts = Parameters<typeof handleDesktopSilentStopTurnEnd>[4];
 const feature = vi.hoisted(() => ({ enabled: false }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
-  get CINDY_MAKE_ENABLED() { return feature.enabled; },
+  get AIBERT_MAKE_ENABLED() { return feature.enabled; },
 }));
 
 describe('sessionActiveTurn', () => {
@@ -1455,7 +1455,7 @@ describe('sessionActiveTurn', () => {
     const insert = async (id: string, completion: unknown, options: {
       source?: string; status?: string; clearedAt?: number; rewindAt?: number; content?: unknown;
     } = {}) => {
-      await seedSession(client, id, { source: options.source ?? 'cindy-make', ...options });
+      await seedSession(client, id, { source: options.source ?? 'aibert-make', ...options });
       await client.exec(
         'INSERT INTO messages (id, client_id, session_id, role, content, agent_meta, created_at, rewind_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [id, id, id, 'assistant', JSON.stringify(options.content ?? ''),
@@ -1466,7 +1466,7 @@ describe('sessionActiveTurn', () => {
     await insert('make-failed', failed);
     await insert('make-test-failed', { reportedAt: at, lastAction: 'test', test: { status: 'failed' } });
     await insert('make-interrupted', { reportedAt: at, lastAction: 'test', test: { status: 'stopped', error: 'interrupted' } });
-    await insert('make-preparation', null, { content: { __cindyMakeCard: { type: 'cindy-make',
+    await insert('make-preparation', null, { content: { __cindyMakeCard: { type: 'aibert-make',
       data: { report: { runId: 'run', status: 'failed' } } } } });
     await insert('make-continued', { ...failed, continuedAt: at + 1 });
     await insert('make-cancelled', { ...failed, personal: { status: 'failed', error: 'cancelled' } });
@@ -1476,7 +1476,7 @@ describe('sessionActiveTurn', () => {
     await insert('make-cleared', failed, { clearedAt: at });
     await insert('make-archived', failed, { status: 'archived' });
     await insert('ordinary-task', failed, { source: 'desktop' });
-    await insert('make-merge-failed', failed, { source: 'cindy-make-merge' });
+    await insert('make-merge-failed', failed, { source: 'aibert-make-merge' });
     await insert('make-later-user', failed);
     await client.exec('INSERT INTO messages (id, client_id, session_id, role, content, created_at) VALUES (?, ?, ?, ?, ?, ?)',
       ['later', 'later', 'make-later-user', 'user', '{}', at]);
@@ -1571,7 +1571,7 @@ describe('sessionActiveTurn', () => {
     await seedSession(client, 's-feishu-err', { source: 'feishu' });
     await insert('s-feishu-err', 'feishu-err', 'error', '{}', base + 100);
 
-    for (const source of ['cindy-make', 'cindy-make-merge']) {
+    for (const source of ['aibert-make', 'aibert-make-merge']) {
       await seedSession(client, source, { source });
       await insert(source, source + '-error', 'error', '{"message":"boom"}', base + 100);
     }

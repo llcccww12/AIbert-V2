@@ -91,17 +91,17 @@ function removeSourceMetadata(): void {
 // 派生(com.xd.cindycn / com.xd.cindy),必须与运行时 shared/brandRegion
 // (经 vite.main.config 的 VITE_AIBERT_AUTH_REGION define 烘焙)同源——AUMID
 // 三位一体:NSIS appId = 运行时 setAppUserModelId = 快捷方式 AUMID。
-const CINDY_REGION = resolveAppRegion(
+const AIBERT_REGION = resolveAppRegion(
   process.env.AIBERT_AUTH_REGION?.trim() || process.env.VITE_AIBERT_AUTH_REGION,
 );
 // 把归一化后的区域回写给 vite 构建(plugin-vite 与 forge 同进程,loadEnv 读
 // process.env):防止「只设 AIBERT_AUTH_REGION 直跑 forge」时 NSIS appId 用
 // global 而 main 烘焙的 CURRENT_APP_ID 落回 cn——AUMID 漂移 = toast 静默丢失。
-process.env.VITE_AIBERT_AUTH_REGION = CINDY_REGION;
+process.env.VITE_AIBERT_AUTH_REGION = AIBERT_REGION;
 const ALBERT_PACKAGE = process.env.VITE_ALBERT_BRAND !== '0';
 const PACKAGED_IDENTITY = AIBERT_BRAND_IDENTITY;
-const CINDY_APP_ID = brandAppId(CINDY_REGION, PACKAGED_IDENTITY);
-const CINDY_UTI_PREFIX = brandBundleIdPrefix(CINDY_REGION, PACKAGED_IDENTITY);
+const AIBERT_APP_ID = brandAppId(AIBERT_REGION, PACKAGED_IDENTITY);
+const AIBERT_UTI_PREFIX = brandBundleIdPrefix(AIBERT_REGION, PACKAGED_IDENTITY);
 /**
  * 可执行文件基名,按区域派生(cn/global 同值 'Cindy',dev 'AIbertDev';
  * 2026-07-26 显示名统一决策,cn/global 文件层双装隔离随之放弃,见
@@ -109,7 +109,7 @@ const CINDY_UTI_PREFIX = brandBundleIdPrefix(CINDY_REGION, PACKAGED_IDENTITY);
  * 入口按同一区域切换(src/main/regionUserData.ts),两端从 brand-identity
  * 同源派生,cn/global 数据仍分库。
  */
-const CINDY_EXE = brandExecutableName(CINDY_REGION, PACKAGED_IDENTITY);
+const AIBERT_EXE = brandExecutableName(AIBERT_REGION, PACKAGED_IDENTITY);
 const PACKAGED_DISPLAY_NAME = PACKAGED_IDENTITY.displayName;
 const PACKAGED_ICON = ALBERT_PACKAGE ? 'resources/icon-albert' : 'resources/icon';
 const UPDATER_EXE = `${PACKAGED_IDENTITY.updaterName}.exe`;
@@ -653,7 +653,7 @@ function signPackagedExes(buildPath: string): void {
   // loudness 自带的 .exe 也在这里签:不签的话企业 EDR / Smart App Control 可能
   // 把它当未知未签名第三方进程拦下,影响"录音时静音"功能。
   const exes = [
-    path.join(buildPath, `${CINDY_EXE}.exe`),
+    path.join(buildPath, `${AIBERT_EXE}.exe`),
     path.join(buildPath, 'resources', UPDATER_EXE),
     path.join(
       buildPath,
@@ -781,13 +781,13 @@ async function applyMacUniqueExecutableUuid(buildPath: string, platform: string)
   const electronVersion = (_require('electron/package.json') as { version: string }).version;
   const apps = fs.readdirSync(buildPath).filter((n) => n.endsWith('.app'));
   for (const appDir of apps) {
-    const exePath = path.join(buildPath, appDir, 'Contents', 'MacOS', CINDY_EXE);
+    const exePath = path.join(buildPath, appDir, 'Contents', 'MacOS', AIBERT_EXE);
     if (!fs.existsSync(exePath)) {
       throw new Error(`[forge:postPackage] macOS executable missing at ${exePath}`);
     }
     // Patching LC_UUID invalidates the signature that carries the original entitlements.
     const entitlements = shouldResign ? readMacExecutableEntitlements(exePath) : undefined;
-    const nextUuid = deriveMacAppMachoUuid(CINDY_APP_ID, electronVersion);
+    const nextUuid = deriveMacAppMachoUuid(AIBERT_APP_ID, electronVersion);
     const { previous, uuid } = patchMachoUuid(exePath, nextUuid);
     if (shouldResign) {
       // Refresh the local ad-hoc signature so unsigned `forge package` outputs
@@ -815,7 +815,7 @@ async function applyMacUniqueExecutableUuid(buildPath: string, platform: string)
       }
     }
     console.log(
-      `[forge:postPackage] mac LC_UUID ${previous.join(',')} → ${uuid} (${appDir}/Contents/MacOS/${CINDY_EXE})`,
+      `[forge:postPackage] mac LC_UUID ${previous.join(',')} → ${uuid} (${appDir}/Contents/MacOS/${AIBERT_EXE})`,
     );
   }
 }
@@ -1928,7 +1928,7 @@ function buildMacMenubarHelper(platform: ForgePlatform, arch: ForgeArch): void {
   // (including NSStatusItem.autosaveName). Embed it before the normal signing pass.
   const infoPlistPath = `${dest}.Info.plist`;
   const infoPlist = fs.readFileSync(path.join(srcDir, 'Info.plist'), 'utf8')
-    .replace('$(PRODUCT_BUNDLE_IDENTIFIER)', `${CINDY_APP_ID}.menubar`)
+    .replace('$(PRODUCT_BUNDLE_IDENTIFIER)', `${AIBERT_APP_ID}.menubar`)
     .replace('Cindy Menu Bar', `${PACKAGED_DISPLAY_NAME} Menu Bar`);
   fs.writeFileSync(infoPlistPath, infoPlist, 'utf8');
   buildSwiftHelperForForgeArch(
@@ -1961,9 +1961,9 @@ const makers: ForgeConfig['makers'] = [
         mimeType: allDeepLinkSchemes(PACKAGED_IDENTITY).map((s) => `x-scheme-handler/${s}`),
         maintainer: process.env.AIBERT_DEB_MAINTAINER?.trim() || PACKAGED_DISPLAY_NAME,
         // deb 包名规范要求小写;跟随区域 exe 名(cn/global cindy / dev cindydev)。
-        name: CINDY_EXE.toLowerCase(),
-        bin: CINDY_EXE,
-        productName: ALBERT_PACKAGE ? PACKAGED_DISPLAY_NAME : CINDY_EXE,
+        name: AIBERT_EXE.toLowerCase(),
+        bin: AIBERT_EXE,
+        productName: ALBERT_PACKAGE ? PACKAGED_DISPLAY_NAME : AIBERT_EXE,
       },
     },
     ['linux'],
@@ -2008,12 +2008,12 @@ if (isWin) {
         // Electron 主进程必须用 app.setAppUserModelId() 设同一个值，Windows 通知中枢
         // 才会接收 toast；否则原生 Notification 被静默丢弃。
         // 值按构建区域派生(shared/brandRegion 运行时同源),见文件头身份块。
-        appId: CINDY_APP_ID,
+        appId: AIBERT_APP_ID,
         // 安装目录名跟随区域 exe 名(默认装到 …\Programs\<productName>):
         // cn/global 'Cindy'(2026-07-26 显示名统一,双装同目录互抢已被 owner
         // 接受)/ dev 'AIbertDev'(仍与正式包隔离)。显式设值防 app-builder
         // 回落 package.json productName 造成 dev 与正式包同目录。
-        productName: CINDY_EXE,
+        productName: AIBERT_EXE,
         // Setup.exe 与 Uninstall <App>.exe 的 FileDescription 版本资源。
         // app-builder-lib 只从 metadata(= apps/desktop/package.json)取
         // description,没有顶层 config 字段;extraMetadata 是唯一的覆盖通道
@@ -2021,7 +2021,7 @@ if (isWin) {
         // 不设时回落 package.json 的 npm 包描述,UAC 提权弹窗、文件属性、
         // 快捷方式悬停提示上就会显示那段面向开发者的文本。
         //
-        // ⚠️ 取 displayName 而非 CINDY_EXE:展示名两区(含 dev)共用 'Cindy',
+        // ⚠️ 取 displayName 而非 AIBERT_EXE:展示名两区(含 dev)共用 'Cindy',
         // 而 exe 名 dev 派生为 'AIbertDev'。用后者会让 dev 包的安装器显示
         // AIbertDev、装完的主 exe 却显示 Cindy(win32metadata 同样取
         // displayName)——安装前后自相矛盾,正是本次要消除的那类不一致。
@@ -2045,7 +2045,7 @@ if (isWin) {
           // 重建自家 .lnk——同机可能并存老 XDMaker 安装,它的 xdt-maker.lnk /
           // XDMaker.lnk 属于老 app,绝不能删(共存红线,见 installer.nsh
           // customInit 注释)。
-          shortcutName: CINDY_EXE,
+          shortcutName: AIBERT_EXE,
           runAfterFinish: true,
           include: 'resources/installer.nsh',
         },
@@ -2085,11 +2085,11 @@ const config: ForgeConfig = {
     // 通知**显示名**由 postPackage 的 applyMacPackagedDisplayName 经
     // CFBundleDisplayName 统一拉回 Cindy(对 dev 是唯一显示名来源;
     // CFBundleName 不可动,Electron 靠它找 Helper,见该函数注释)。
-    name: CINDY_EXE,
-    executableName: CINDY_EXE,
+    name: AIBERT_EXE,
+    executableName: AIBERT_EXE,
     // mac bundle id(与 Windows AUMID 同值,按区域派生;cn/global 是两个可并存
     // 的系统身份,与 mobile 的 com.xd.cindycn / com.xd.cindy 同一套)。
-    appBundleId: CINDY_APP_ID,
+    appBundleId: AIBERT_APP_ID,
     // exe 资源元数据(任务管理器进程名、文件右键属性的显示层)。只影响展示,
     // 与 exe 文件名 / AUMID / userData 等标识符解耦;显示层两区共用 Cindy
     // (与 mac 显示名口径一致)。FileDescription 走 BRAND_IDENTITY.displayName,
@@ -2155,7 +2155,7 @@ const config: ForgeConfig = {
           CFBundleTypeName: `${PACKAGED_DISPLAY_NAME} Cartridge`,
           CFBundleTypeRole: 'Viewer',
           LSHandlerRank: 'Owner',
-          LSItemContentTypes: [`${CINDY_UTI_PREFIX}.aibert`],
+          LSItemContentTypes: [`${AIBERT_UTI_PREFIX}.aibert`],
           CFBundleTypeExtensions: ['aibert'],
         },
       ],
@@ -2166,7 +2166,7 @@ const config: ForgeConfig = {
       // 打开行为;导入入口仍是拖入窗口 / 设置页按钮。
       UTExportedTypeDeclarations: [
         {
-          UTTypeIdentifier: `${CINDY_UTI_PREFIX}.aibert`,
+          UTTypeIdentifier: `${AIBERT_UTI_PREFIX}.aibert`,
           UTTypeDescription: `${PACKAGED_DISPLAY_NAME} Cartridge`,
           UTTypeConformsTo: ['public.data'],
           UTTypeTagSpecification: {
@@ -2175,7 +2175,7 @@ const config: ForgeConfig = {
           },
         },
         {
-          UTTypeIdentifier: `${CINDY_UTI_PREFIX}.cshare`,
+          UTTypeIdentifier: `${AIBERT_UTI_PREFIX}.cshare`,
           UTTypeDescription: `${PACKAGED_DISPLAY_NAME} Session Share`,
           UTTypeConformsTo: ['public.data'],
           UTTypeTagSpecification: {
@@ -2234,7 +2234,7 @@ const config: ForgeConfig = {
             if (ALBERT_PACKAGE) {
               const metadataPath = path.join(buildPath, 'package.json');
               const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8')) as { productName?: string };
-              metadata.productName = CINDY_EXE;
+              metadata.productName = AIBERT_EXE;
               fs.writeFileSync(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`);
             }
             bundleNativeDeps(buildPath, platform, arch);
@@ -2363,7 +2363,7 @@ const config: ForgeConfig = {
             opts.platform,
             opts.arch,
             process.env.APP_VERSION || DESKTOP_PACKAGE_VERSION,
-            CINDY_REGION,
+            AIBERT_REGION,
             PACKAGED_IDENTITY,
           );
           const noticeName = stagePackagedThirdPartyNotices(buildPath, opts.platform);

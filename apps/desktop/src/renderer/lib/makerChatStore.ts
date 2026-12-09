@@ -678,8 +678,8 @@ export interface ChatMessage {
     | 'plugin-model-route'
     | 'voice-call'
     | 'voice-call-task'
-    | 'cindy-make-doctor'
-    | 'cindy-make'
+    | 'aibert-make-doctor'
+    | 'aibert-make'
     | 'help'
     | 'cost'
     | 'context'
@@ -690,7 +690,7 @@ export interface ChatMessage {
     | 'goal-complete'
     | 'goal-resumed'
     /** 个人版制作任务的完成记录,由持久化的 agentMeta.cindyMakeCompletion 派生,重开仍在。 */
-    | 'cindy-make-complete'
+    | 'aibert-make-complete'
     | 'learn'
     | 'review'
     | 'auto-resume'
@@ -10040,7 +10040,7 @@ function initGlobalListeners(options: GlobalListenerOptions = {}): void {
       mapped.cacheHydrated = false;
       mapped.cacheReceipt = message.cacheReceipt;
     }
-    if (mapped.systemCardType?.startsWith('cindy-make')) {
+    if (mapped.systemCardType?.startsWith('aibert-make')) {
       // A late update to an older preparation card must not replace the current result.
       const existingIndex = existing ? current.messages.indexOf(existing) : -1;
       const newerMessage = current.messages.some(
@@ -18692,7 +18692,7 @@ async function clearSessionAfterGuardImpl(sessionId: string, clearedAt: string):
 function insertSystemCard(
   sessionId: string,
   cardType:
-    | 'help' | 'cost' | 'context' | 'pwd' | 'status' | 'compact' | 'cmd' | 'learn' | 'cindy-make-doctor' | 'cindy-make',
+    | 'help' | 'cost' | 'context' | 'pwd' | 'status' | 'compact' | 'cmd' | 'learn' | 'aibert-make-doctor' | 'aibert-make',
   data?: Record<string, unknown>,
 ): string | null {
   if (!sessionId) return null;
@@ -18718,14 +18718,14 @@ function insertSystemCard(
           isStreaming: false,
           systemCardType: cardType,
           systemCardData: data,
-          isLocalSystemCard: cardType !== 'cindy-make' && cardType !== 'cindy-make-doctor',
+          isLocalSystemCard: cardType !== 'aibert-make' && cardType !== 'aibert-make-doctor',
           createdAt: new Date().toISOString(),
         },
       ],
     };
   });
   if (
-    (cardType === 'cindy-make' || cardType === 'cindy-make-doctor') &&
+    (cardType === 'aibert-make' || cardType === 'aibert-make-doctor') &&
     data?.modalOnly !== true
   ) {
     enqueueCindyMakeCardPersistence(sessionId, clientId, cardType, data ?? {}, true);
@@ -18733,7 +18733,7 @@ function insertSystemCard(
   return clientId;
 }
 
-const CINDY_MAKE_CARD_MARKER = '__cindyMakeCard';
+const AIBERT_MAKE_CARD_MARKER = '__cindyMakeCard';
 const cindyMakeCardQueues = new Map<string, Promise<void>>();
 const cindyMakeNewCards = new Set<string>();
 
@@ -18741,7 +18741,7 @@ const cindyMakeNewCards = new Set<string>();
 function enqueueCindyMakeCardPersistence(
   sessionId: string,
   clientId: string,
-  cardType: 'cindy-make' | 'cindy-make-doctor',
+  cardType: 'aibert-make' | 'aibert-make-doctor',
   data: Record<string, unknown>,
   creating = false,
 ): void {
@@ -18751,7 +18751,7 @@ function enqueueCindyMakeCardPersistence(
   const next = previous
     .catch(() => undefined)
     .then(async () => {
-      const content = { [CINDY_MAKE_CARD_MARKER]: { type: cardType, data } };
+      const content = { [AIBERT_MAKE_CARD_MARKER]: { type: cardType, data } };
       if (cindyMakeNewCards.has(key)) {
         await messageService.create(sessionId, {
           clientId,
@@ -18832,8 +18832,8 @@ function updateSystemCardData(
   });
   const current = getSnapshot(sessionId).messages.find((message) => message.clientId === clientId);
   if (
-    current?.systemCardType === 'cindy-make' ||
-    current?.systemCardType === 'cindy-make-doctor'
+    current?.systemCardType === 'aibert-make' ||
+    current?.systemCardType === 'aibert-make-doctor'
   ) {
     if (current.systemCardData?.modalOnly !== true) {
       enqueueCindyMakeCardPersistence(
@@ -21280,12 +21280,12 @@ export function mapServerMessages(serverMsgs: Message[]): ChatMessage[] {
     };
     const persistedCindyCard =
       m.role === 'assistant' && m.content && typeof m.content === 'object'
-        ? (m.content as Record<string, unknown>)[CINDY_MAKE_CARD_MARKER]
+        ? (m.content as Record<string, unknown>)[AIBERT_MAKE_CARD_MARKER]
         : undefined;
     if (persistedCindyCard && typeof persistedCindyCard === 'object') {
       const card = persistedCindyCard as Record<string, unknown>;
-      const type: 'cindy-make' | 'cindy-make-doctor' =
-        card.type === 'cindy-make' ? 'cindy-make' : 'cindy-make-doctor';
+      const type: 'aibert-make' | 'aibert-make-doctor' =
+        card.type === 'aibert-make' ? 'aibert-make' : 'aibert-make-doctor';
       const data =
         card.data && typeof card.data === 'object'
           ? (card.data as Record<string, unknown>)
@@ -21769,7 +21769,7 @@ export function mapServerMessages(serverMsgs: Message[]): ChatMessage[] {
         role: m.role,
         content: '',
         isStreaming: false,
-        systemCardType: 'cindy-make-complete' as const,
+        systemCardType: 'aibert-make-complete' as const,
         systemCardData: { ...m.agentMeta.cindyMakeCompletion },
       };
     }

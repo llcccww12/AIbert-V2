@@ -54,7 +54,7 @@ import { resolveAgentIslandVisibleSessionIdForWorkdirBrowseRail } from '@/lib/ag
 import type { AgentKind } from '@/lib/ccAgent.types';
 import { CCAgentSessionView } from '../CCAgentSessionView';
 import { AIbertMakeSessionGate } from '../AIbertMakeSessionGate';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import {
   comparePinnedByStatusThenPinnedDesc,
   compareSessionsByStatusThenSortTimeDesc,
@@ -169,7 +169,7 @@ function WorkdirBrowseContent({ requestedDeviceId }: { requestedDeviceId: string
       (s) =>
         projectIdentityKeyForSession(s) === currentProjectKey &&
         s.status === 'active' &&
-        (CINDY_MAKE_ENABLED || !isAIbertMakeSource(s.source)) &&
+        (AIBERT_MAKE_ENABLED || !isAIbertMakeSource(s.source)) &&
         !isOrcaWorkerSession(s),
     );
     return list.slice().sort((a, b) => {

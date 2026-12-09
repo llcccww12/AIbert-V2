@@ -10,7 +10,7 @@ interface CindyFileImportDeps {
 }
 
 /** Common desktop file entry; legacy plugin approvals stay in installFlow. */
-export async function importCindyFile(filePath: string, deps: CindyFileImportDeps): Promise<void> {
+export async function importAIbertFile(filePath: string, deps: CindyFileImportDeps): Promise<void> {
   let result;
   try { result = await window.electronAPI.cindyFiles.open(filePath); }
   catch { toast.error(deps.t('cindyFiles.failed')); return; }

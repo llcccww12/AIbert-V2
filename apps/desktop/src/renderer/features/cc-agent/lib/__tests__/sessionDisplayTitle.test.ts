@@ -41,7 +41,7 @@ describe('getSessionDisplayTitle', () => {
     ]) {
       for (const title of [key, `[f428] ${key}`, `[Cindy-Make] ${key}`]) {
         const s = session({
-          source: 'cindy-make-merge',
+          source: 'aibert-make-merge',
           title,
           workingDir,
           createdAt: MAKE_CREATED_AT,
@@ -57,7 +57,7 @@ describe('getSessionDisplayTitle', () => {
 
   it('uses the current language for old keys and preserves renamed or ordinary titles', () => {
     const key = 'aibertMake.merge.taskTitle';
-    const s = session({ source: 'cindy-make-merge', title: key, createdAt: MAKE_CREATED_AT });
+    const s = session({ source: 'aibert-make-merge', title: key, createdAt: MAKE_CREATED_AT });
     expect(getSessionDisplayTitle(s, UNNAMED, () => '处理源码更新冲突')).toBe(
       '09-20 14:07 处理源码更新冲突',
     );
@@ -67,14 +67,14 @@ describe('getSessionDisplayTitle', () => {
     const translate = vi.fn(() => 'unexpected');
     for (const custom of [
       session({ title: key }),
-      session({ source: 'cindy-make', title: key }),
-      session({ source: 'cindy-make-merge', title: 'My merge notes' }),
-      session({ source: 'cindy-make-merge', title: `Investigate ${key}` }),
+      session({ source: 'aibert-make', title: key }),
+      session({ source: 'aibert-make-merge', title: 'My merge notes' }),
+      session({ source: 'aibert-make-merge', title: `Investigate ${key}` }),
     ]) {
       translate.mockClear();
       expect(getSessionDisplayTitle(custom, UNNAMED, translate)).toBe(custom.title);
       expect(canHighlightSessionDisplayTitle(custom, translate)).toBe(true);
-      if (custom.source === 'cindy-make-merge') {
+      if (custom.source === 'aibert-make-merge') {
         expect(translate).not.toHaveBeenCalledWith(custom.title);
       } else {
         expect(translate).not.toHaveBeenCalled();
@@ -87,7 +87,7 @@ describe('getSessionDisplayTitle', () => {
     const english = (key: string) =>
       key === 'aibertMake.merge.taskTitle' ? 'Resolve Source Update Conflicts' : 'unexpected';
     for (const saved of ['ソース更新時の競合を解決', '處理原始碼更新衝突']) {
-      const s = session({ source: 'cindy-make-merge', title: saved, createdAt: MAKE_CREATED_AT });
+      const s = session({ source: 'aibert-make-merge', title: saved, createdAt: MAKE_CREATED_AT });
       expect(getSessionDisplayTitle(s, UNNAMED, english)).toBe(
         '09-20 14:07 Resolve Source Update Conflicts',
       );
@@ -97,7 +97,7 @@ describe('getSessionDisplayTitle', () => {
   it('keeps an existing title timestamp stable when displayed again or after the task changes', () => {
     const title = '[f428] 09-19 09:00 处理合入冲突';
     const s = session({
-      source: 'cindy-make-merge',
+      source: 'aibert-make-merge',
       title,
       workingDir: '/managed/merge-worktrees/' + MAKE_RUN,
       createdAt: MAKE_CREATED_AT,
@@ -110,7 +110,7 @@ describe('getSessionDisplayTitle', () => {
 
   it('does not invent a time for a retained task whose creation date is unavailable', () => {
     const s = session({
-      source: 'cindy-make-merge',
+      source: 'aibert-make-merge',
       title: 'aibertMake.merge.taskTitle',
       createdAt: '',
     });
@@ -123,7 +123,7 @@ describe('getSessionDisplayTitle', () => {
   ])('uses the worktree name rather than the session id for %s', (workingDir) => {
     const s = session({
       id: 'other-session',
-      source: 'cindy-make',
+      source: 'aibert-make',
       workingDir,
       title: '[Cindy-Make] 修改背景色',
     });
@@ -135,7 +135,7 @@ describe('getSessionDisplayTitle', () => {
     'keeps one short tag when displaying %s',
     (title) => {
       const s = session({
-        source: 'cindy-make',
+        source: 'aibert-make',
         title,
         workingDir: '/managed/worktrees/' + MAKE_RUN,
       });
@@ -146,7 +146,7 @@ describe('getSessionDisplayTitle', () => {
   it('does not guess a worktree tag when only the session id is known', () => {
     const s = session({
       id: 'abcd-session',
-      source: 'cindy-make',
+      source: 'aibert-make',
       title: '[Cindy-Make] 修改背景色',
     });
     expect(getSessionDisplayTitle(s, UNNAMED)).toBe('修改背景色');
@@ -211,7 +211,7 @@ describe('toStoredSessionTitle — 显示投影必须还原成存储值', () => 
     'preserves one worktree tag after renaming to %s',
     (editedTitle) => {
       const s = session({
-        source: 'cindy-make',
+        source: 'aibert-make',
         title: '[Cindy-Make] old',
         workingDir: '/managed/worktrees/' + MAKE_RUN,
       });
@@ -253,7 +253,7 @@ describe('toStoredSessionTitle — 显示投影必须还原成存储值', () => 
 describe('canHighlightSessionDisplayTitle', () => {
   it('avoids stale search offsets for legacy Make titles and retains them for new titles', () => {
     const s = session({
-      source: 'cindy-make',
+      source: 'aibert-make',
       title: '[Cindy-Make] old',
       workingDir: '/managed/worktrees/' + MAKE_RUN,
     });

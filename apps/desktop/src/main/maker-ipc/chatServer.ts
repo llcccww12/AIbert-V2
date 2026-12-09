@@ -26,7 +26,7 @@ import { readFile as readMedia } from '../local-media/blobStore.desktop.js';
 import { getAccessToken, refresh } from '../authManager.js';
 import { retryAfterDeadline } from '@aibert/auth-client';
 import { parseChatInvitationShareId, parseChatInvitationToken } from '@aibert/device-link';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { existsSync, readFileSync, promises as fsp } from 'node:fs';
 import { MIRROR_ATTACHMENT_MAX_BYTES } from '../companion-cloud/mirror.js';
 import { isTransientGetTransportReset, performChatHttpRequest } from './chatServerTransport.js';

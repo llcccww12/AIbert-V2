@@ -4670,11 +4670,11 @@ describe('Cindy Make task note', () => {
     await transaction.sendToAgentAccepted('session-1', 'Continue');
     expect(vi.mocked(session.send).mock.calls[1][0]).not.toContain('[Side chat context]');
   });
-  it('annotates the wire message of a cindy-make task but persists the original text', async () => {
+  it('annotates the wire message of a aibert-make task but persists the original text', async () => {
     const session = createSession({ agentKind: 'claude-code' });
     const { deps } = createDeps({
       getSession: vi.fn(() => session),
-      readTaskSource: vi.fn(async () => 'cindy-make'),
+      readTaskSource: vi.fn(async () => 'aibert-make'),
     });
     const transaction = createMakerSendTransaction(deps);
 
@@ -4689,7 +4689,7 @@ describe('Cindy Make task note', () => {
 
   it('leaves ordinary tasks and native commands untouched', async () => {
     const session = createSession({ agentKind: 'claude-code' });
-    const readTaskSource = vi.fn(async (sessionId: string) => sessionId === 'session-1' ? 'cindy-make' : 'desktop');
+    const readTaskSource = vi.fn(async (sessionId: string) => sessionId === 'session-1' ? 'aibert-make' : 'desktop');
     const { deps } = createDeps({ getSession: vi.fn(() => session), readTaskSource });
     const transaction = createMakerSendTransaction(deps);
 

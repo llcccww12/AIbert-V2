@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CindyMakeManager } from '../manager.js';
+import { AIbertMakeManager } from '../manager.js';
 import type { MakeDoctorReport } from '../../../shared/aibertMakeDoctor.js';
 import type { SourcePreparationResult } from '../sourcePreparation.js';
 
@@ -14,9 +14,9 @@ const report = (
   checks: [],
 });
 
-describe('CindyMakeManager', () => {
+describe('AIbertMakeManager', () => {
   it('hides a merge task identity after its account boundary changes', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     let current = true;
     manager.setUpstreamMerge({ id: 'merge', ref: 'main', upstreamCommit: 'a'.repeat(40), status: 'conflict', sessionId: 'private-task', hasWorkspace: true }, () => current);
     expect(manager.getState().upstreamMerge?.sessionId).toBe('private-task');
@@ -24,7 +24,7 @@ describe('CindyMakeManager', () => {
     expect(manager.getState().upstreamMerge).toMatchObject({ sessionId: undefined, ownedByAnotherAccount: true, hasWorkspace: true });
   });
   it('keeps a fork sync reading the checkout from being cleared without blocking builds', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     let release!: () => void;
     const reading = manager.withSourceReader(
       '/managed',
@@ -44,7 +44,7 @@ describe('CindyMakeManager', () => {
     await expect(manager.withSourceReader('/managed', async () => 'done')).resolves.toBe('done');
   });
   it('blocks source preparation and reset while an unresolved merge workspace is retained', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     manager.setUpstreamMerge({ id: 'merge', ref: 'main', upstreamCommit: 'a'.repeat(40), status: 'failed', hasWorkspace: true });
     for (const clearOnly of [false, true]) {
       const run = vi.fn();
@@ -57,7 +57,7 @@ describe('CindyMakeManager', () => {
   it.each([false, true])(
     'blocks unfinished cancellation and releases source work once cancelled (clearOnly=%s)',
     async (clearOnly) => {
-      const manager = new CindyMakeManager();
+      const manager = new AIbertMakeManager();
       const merge = {
         id: 'merge',
         ref: 'main',
@@ -76,7 +76,7 @@ describe('CindyMakeManager', () => {
         target: { channel: 'dev', version: '0.0.0-dev', ref: 'main', candidates: [] },
       };
       const run = vi.fn(async () => result);
-      const input: Parameters<CindyMakeManager['prepareSource']>[0] = {
+      const input: Parameters<AIbertMakeManager['prepareSource']>[0] = {
         root: '/managed',
         clearOnly,
         signal: new AbortController().signal,
@@ -93,7 +93,7 @@ describe('CindyMakeManager', () => {
     },
   );
   it('deduplicates one operation, replays progress, and keeps state after completion', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const firstListener = vi.fn();
     const secondListener = vi.fn();
     const first = manager.claim(
@@ -126,7 +126,7 @@ describe('CindyMakeManager', () => {
   });
 
   it('continues after a listener unsubscribes and only explicit cancel aborts it', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const listener = vi.fn();
     const operation = manager.claim(
       { resource: 'source', mode: 'prepare', forceManagedTools: false },
@@ -143,7 +143,7 @@ describe('CindyMakeManager', () => {
   });
 
   it('does not attach operations with different preparation parameters', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const first = manager.claim(
       { resource: 'environment', mode: 'prepare', forceManagedTools: false },
       'system',
@@ -161,7 +161,7 @@ describe('CindyMakeManager', () => {
   });
 
   it('shares the prepared context without broadcasting it', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const key = { resource: 'environment', mode: 'prepare', forceManagedTools: false } as const;
     const first = manager.claim<{ selectedTool: string }>(key, 'first', 1, vi.fn());
     const attached = manager.claim<{ selectedTool: string }>(key, 'attached', 2, vi.fn());
@@ -179,7 +179,7 @@ describe('CindyMakeManager', () => {
   it.each(['canonical', 'attached'])(
     'allows explicit preparation cancellation using the %s id after unsubscribe',
     async (target) => {
-      const manager = new CindyMakeManager();
+      const manager = new AIbertMakeManager();
       const key = { resource: 'environment', mode: 'prepare', forceManagedTools: false } as const;
       const first = manager.claim(key, 'canonical', 1, vi.fn());
       const attached = manager.claim(key, 'attached', 2, vi.fn());
@@ -203,7 +203,7 @@ describe('CindyMakeManager', () => {
   );
 
   it('allows attached diagnostic participants to stop without admitting other windows', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const key = { resource: 'environment', mode: 'check', forceManagedTools: false } as const;
     const first = manager.claim(key, 'first', 1, vi.fn());
     manager.claim(key, 'attached', 2, vi.fn());
@@ -214,7 +214,7 @@ describe('CindyMakeManager', () => {
   });
 
   it('keeps workflow cancellation private and separate from the completed environment', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const key = { resource: 'environment', mode: 'prepare', forceManagedTools: false } as const;
     const environment = manager.claim(key, 'first', 1, vi.fn());
     manager.claim(key, 'second', 2, vi.fn());
@@ -243,7 +243,7 @@ describe('CindyMakeManager', () => {
   });
 
   it('rejects duplicate run ids across different resources', () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const first = manager.claim(
       { resource: 'environment', mode: 'prepare', forceManagedTools: false },
       'same-id',

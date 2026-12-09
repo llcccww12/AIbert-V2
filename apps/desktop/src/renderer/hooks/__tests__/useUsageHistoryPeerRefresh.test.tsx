@@ -118,7 +118,7 @@ describe('useUsageHistory peer refresh', () => {
     await act(async () => {});
     const initial = callsFor(undefined);
 
-    emitPatch('s1', { source: 'cindy-make' });
+    emitPatch('s1', { source: 'aibert-make' });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5_000);
     });

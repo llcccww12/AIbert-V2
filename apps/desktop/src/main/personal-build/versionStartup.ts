@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { resolveClientEndpointsStrict } from '@aibert/maker-shared/client-endpoints';
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { createLogger } from '../logger.js';
 import { t } from '../i18n.desktop.js';
 import { observeDesktopStartupResult } from '../devStartupStatus.js';
@@ -154,11 +154,11 @@ export function currentVersionProfile(): VersionProfile {
       const file = process.env.XDT_ENDPOINT_MANIFEST_FILE?.trim();
       const location = file ? path.resolve(root, file) : path.join(root, 'config', 'endpoint.json');
       if (fs.statSync(location).size > 256 * 1024) throw versionError('unavailable');
-      const parsed = parseVersionEndpoints(fs.readFileSync(location, 'utf8'), CURRENT_CINDY_REGION);
+      const parsed = parseVersionEndpoints(fs.readFileSync(location, 'utf8'), CURRENT_AIBERT_REGION);
       endpointSnapshot = {
         manifestText: JSON.stringify({
           schemaVersion: 1,
-          region: parsed.region ?? (CURRENT_CINDY_REGION === 'global' ? 'global' : 'cn'),
+          region: parsed.region ?? (CURRENT_AIBERT_REGION === 'global' ? 'global' : 'cn'),
           ...parsed.endpoints,
         }),
         local: process.env.XDT_DESKTOP_DEV_MODE === 'local',
@@ -168,7 +168,7 @@ export function currentVersionProfile(): VersionProfile {
   return {
     userData: app.getPath('userData'),
     appName: app.getName(),
-    region: CURRENT_CINDY_REGION,
+    region: CURRENT_AIBERT_REGION,
     deviceId: process.env.XDT_DEVICE_ID_OVERRIDE,
     passive: process.env.XDT_SCHEDULER_PASSIVE === '1',
     ...(endpointSnapshot ? { endpointSnapshot } : {}),
@@ -329,7 +329,7 @@ export function prepareCindyVersionStartup(): void {
   setCindyPersonalRuntime(currentId !== 'original' && !helper);
 }
 function applyProfile(profile: VersionProfile): void {
-  if (profile.region !== CURRENT_CINDY_REGION) throw versionError('incompatible');
+  if (profile.region !== CURRENT_AIBERT_REGION) throw versionError('incompatible');
   inheritedProfile = profile;
   setCindyVersionEndpointOverride(profile.endpointSnapshot);
   app.setPath('userData', profile.userData);
@@ -721,7 +721,7 @@ export async function dispatchCindyVersionStartup(): Promise<boolean> {
     return true;
   }
   const profile = app.getPath('userData');
-  const restoreOriginal = !CINDY_MAKE_ENABLED || process.argv.includes(RESTORE_ORIGINAL_FLAG);
+  const restoreOriginal = !AIBERT_MAKE_ENABLED || process.argv.includes(RESTORE_ORIGINAL_FLAG);
   if (restoreOriginal && fs.existsSync(versionsRoot(profile))) deferredSelection = 'original';
   if (fs.existsSync(versionsRoot(profile))) {
     if (!request) {

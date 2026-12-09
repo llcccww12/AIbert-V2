@@ -21,7 +21,7 @@ import {
 } from './ghostContentTree.js';
 import { validateGhostLocaleResourcesInDirectory } from './ghostLocaleFiles.js';
 import {
-  CINDY_OFFICIAL_GHOST_TRUST,
+  AIBERT_OFFICIAL_GHOST_TRUST,
   hasCindyOfficialTrustMetadata,
 } from './GhostManager.js';
 import { withGhostInstallLock } from './ghostInstallLock.js';
@@ -137,7 +137,7 @@ export interface ProvisionDeps {
     options: {
       disabled: boolean;
       installedRelId: string;
-      trust?: typeof CINDY_OFFICIAL_GHOST_TRUST;
+      trust?: typeof AIBERT_OFFICIAL_GHOST_TRUST;
     },
   ) => void | Promise<void>;
   /**
@@ -755,7 +755,7 @@ export async function provisionBuiltinGhosts(deps: ProvisionDeps): Promise<Provi
             throw new Error('builtin seed contains a link or non-regular entry');
           }
 
-          const trust = id === 'cindy-github' ? CINDY_OFFICIAL_GHOST_TRUST : undefined;
+          const trust = id === 'cindy-github' ? AIBERT_OFFICIAL_GHOST_TRUST : undefined;
           if (installedExists) {
             const installedFingerprint = await fingerprintDirContent(installedDir);
             const contentMatches =
@@ -1110,7 +1110,7 @@ async function swapInSeed(
   finalDir: string,
   repoRootDir: string,
   id: string,
-  opts: { disabled: boolean; trust?: typeof CINDY_OFFICIAL_GHOST_TRUST },
+  opts: { disabled: boolean; trust?: typeof AIBERT_OFFICIAL_GHOST_TRUST },
 ): Promise<void> {
   const rand = crypto.randomBytes(4).toString('hex');
   const stagingDir = path.join(repoRootDir, `.cindy-provisioning-${id}-${rand}`);

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { MakeSourceStatus } from '../../../shared/aibertMakeDoctor.js';
-import { CindyMakeManager } from '../manager.js';
+import { AIbertMakeManager } from '../manager.js';
 import { refreshCindySourceStatus } from '../sourceStatusRefresh.js';
 
 function deferred<T>() {
@@ -20,7 +20,7 @@ const summary: MakeSourceStatus = {
 };
 const local: MakeSourceStatus = {
   ...summary,
-  branch: 'cindy-personal',
+  branch: 'aibert-personal',
   mainCommit: 'a'.repeat(40),
 };
 const latest: MakeSourceStatus = {
@@ -36,7 +36,7 @@ const latest: MakeSourceStatus = {
 };
 
 function harness() {
-  const manager = new CindyMakeManager();
+  const manager = new AIbertMakeManager();
   const disk = deferred<MakeSourceStatus>();
   const git = deferred<MakeSourceStatus>();
   const network = deferred<MakeSourceStatus>();

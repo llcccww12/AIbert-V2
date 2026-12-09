@@ -32,7 +32,7 @@ import { toast } from '@/lib/toast';
 import { checkForUpdateWithToast } from '@/lib/checkForUpdateWithToast';
 import { isVersionlessAppVersion } from '../../../shared/updateChannelCapability';
 import type { DesktopSavedAccount } from '@/lib/authService';
-import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion';
 import { shouldLabelRegion } from '../../../shared/regionCode';
 import { MobileDownloadDialog } from './MobileDownloadDialog';
 
@@ -149,9 +149,9 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
   // 便于日后改判为「中国大陆版」这类可译文案时不必回改组件;key 写成字面量分支而非
   // 动态拼接,保证 pnpm check:i18n 的静态提取能看到全部 key。一致性由
   // __tests__/regionCode.consistency.test.ts 逐区域逐语言断言。
-  const appRegionLabel = !shouldLabelRegion(CURRENT_CINDY_REGION)
+  const appRegionLabel = !shouldLabelRegion(CURRENT_AIBERT_REGION)
     ? null
-    : CURRENT_CINDY_REGION === 'cn'
+    : CURRENT_AIBERT_REGION === 'cn'
       ? t('sidebar.user.regionCodeCn')
       : t('sidebar.user.regionCodeDev');
   const appVersionLabel = appRegionLabel

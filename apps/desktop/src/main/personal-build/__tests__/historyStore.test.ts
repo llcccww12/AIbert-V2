@@ -2,18 +2,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { mkdtempSync, rmSync, writeFileSync, renameSync } from 'node:fs';
 import { afterEach, expect, it } from 'vitest';
-import { CindyMakeHistoryStore } from '../historyStore';
+import { AIbertMakeHistoryStore } from '../historyStore';
 
 const dirs: string[] = [];
 it('reloads one scrubbed active output line, supports older records, and omits terminal output', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'make-build-output-'));
   dirs.push(dir);
-  const store = new CindyMakeHistoryStore(dir);
+  const store = new AIbertMakeHistoryStore(dir);
   store.saveBuild({
     status: 'checking',
     outputLine: 'Checking token=fake-secret; /Users/private/file.ts\nDone',
   });
-  expect(new CindyMakeHistoryStore(dir).readBuild()?.outputLine).toBe(
+  expect(new AIbertMakeHistoryStore(dir).readBuild()?.outputLine).toBe(
     'Checking token=[REDACTED]; <path> Done',
   );
   store.saveBuild({ status: 'ready', outputLine: 'Previous output' });
@@ -24,7 +24,7 @@ it('reloads one scrubbed active output line, supports older records, and omits t
 it('retains the merge task and stage history after restart while rejecting invalid task identities', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'make-merge-link-'));
   dirs.push(dir);
-  const store = new CindyMakeHistoryStore(dir);
+  const store = new AIbertMakeHistoryStore(dir);
   const state = {
     status: 'failed' as const,
     error: 'interrupted' as const,
@@ -36,14 +36,14 @@ it('retains the merge task and stage history after restart while rejecting inval
     ],
   };
   store.saveBuild(state);
-  expect(new CindyMakeHistoryStore(dir).readBuild()).toEqual(state);
+  expect(new AIbertMakeHistoryStore(dir).readBuild()).toEqual(state);
   store.saveBuild({ ...state, mergeSessionId: '../unrelated' });
   expect(store.readBuild()?.mergeSessionId).toBeUndefined();
 });
 it('retains a sanitized build diagnostic across store reloads and tolerates old receipts', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'make-build-diagnostic-'));
   dirs.push(dir);
-  const store = new CindyMakeHistoryStore(dir);
+  const store = new AIbertMakeHistoryStore(dir);
   store.saveBuild({
     status: 'failed',
     error: 'buildFailed',
@@ -53,7 +53,7 @@ it('retains a sanitized build diagnostic across store reloads and tolerates old 
       message: 'Error: token=fake-secret; failed at /Users/private/source',
     },
   });
-  expect(new CindyMakeHistoryStore(dir).readBuild()?.diagnostic).toEqual({
+  expect(new AIbertMakeHistoryStore(dir).readBuild()?.diagnostic).toEqual({
     kind: 'process',
     exitCode: 1,
     message: 'Error: token=[REDACTED]; failed at <path>',
@@ -67,14 +67,14 @@ afterEach(() => {
 it('preserves real checking stages and known failures while filtering private or unknown values', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'make-build-progress-'));
   dirs.push(dir);
-  const store = new CindyMakeHistoryStore(dir);
+  const store = new AIbertMakeHistoryStore(dir);
   for (const checkStep of ['dependencies', 'tests', 'types'] as const) {
     store.saveBuild({ status: 'checking', checkStep });
     expect(store.readBuild()).toEqual({ status: 'checking', checkStep });
   }
   for (const mergeStep of ['conflicts', 'cleanup'] as const) {
     store.saveBuild({ status: 'merging', mergeStep });
-    expect(new CindyMakeHistoryStore(dir).readBuild()).toEqual({ status: 'merging', mergeStep });
+    expect(new AIbertMakeHistoryStore(dir).readBuild()).toEqual({ status: 'merging', mergeStep });
   }
   store.saveBuild({ status: 'merging', mergeStep: 'private-output' as never });
   expect(store.readBuild()).toEqual({ status: 'merging' });
@@ -105,7 +105,7 @@ it('preserves real checking stages and known failures while filtering private or
 it('keeps only bounded known build log entries and preparation stages', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'make-build-log-'));
   dirs.push(dir);
-  const store = new CindyMakeHistoryStore(dir);
+  const store = new AIbertMakeHistoryStore(dir);
   store.saveBuild({
     status: 'waiting',
     preparationStep: 'environment',
@@ -124,7 +124,7 @@ it('keeps only bounded known build log entries and preparation stages', () => {
 it('keeps ended history, deduplicates operation receipts, and does not confuse build state with a task record', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'make-history-store-'));
   dirs.push(dir);
-  const store = new CindyMakeHistoryStore(dir);
+  const store = new AIbertMakeHistoryStore(dir);
   const record = {
     runId: 'aaaa',
     sessionId: 'session',
@@ -167,11 +167,11 @@ it('keeps ended history, deduplicates operation receipts, and does not confuse b
     }),
   );
   expect(store.readBuild()).toEqual({ status: 'ready', commit: 'b'.repeat(40) });
-  const restored = new CindyMakeHistoryStore(dir).list();
+  const restored = new AIbertMakeHistoryStore(dir).list();
   expect(restored).toHaveLength(1);
   const file = path.join(dir, 'records', 'aaaa.json');
   renameSync(file, file + '.bak');
-  expect(new CindyMakeHistoryStore(dir).list()).toEqual(restored);
+  expect(new AIbertMakeHistoryStore(dir).list()).toEqual(restored);
   expect(restored[0]).toMatchObject({
     endedAt: 4,
     hiddenAt: 5,
@@ -183,8 +183,8 @@ it('keeps ended history, deduplicates operation receipts, and does not confuse b
 it('keeps owners separate and refuses corrupt existing history instead of overwriting it', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'make-history-owners-'));
   dirs.push(dir);
-  const first = new CindyMakeHistoryStore(path.join(dir, 'first'));
-  const second = new CindyMakeHistoryStore(path.join(dir, 'second'));
+  const first = new AIbertMakeHistoryStore(path.join(dir, 'first'));
+  const second = new AIbertMakeHistoryStore(path.join(dir, 'second'));
   first.seed({
     runId: 'aaaa',
     sessionId: 'session',

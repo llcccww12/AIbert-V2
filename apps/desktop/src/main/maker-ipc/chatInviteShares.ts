@@ -1,7 +1,7 @@
 import { app, net } from 'electron';
 import * as authManager from '../authManager.js';
 import { getBuildClientEndpoint } from '../clientEndpointsService.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 
 const shareId = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{32}$/.test(value);
 const inviteToken = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
@@ -61,7 +61,7 @@ function requestFor(authenticated: boolean) {
 
 export async function createChatInviteShare(groupId: string, token: string, actorId: string): Promise<string> {
   const base = chatInviteShareBase();
-  const region = CURRENT_CINDY_REGION === 'global' ? 'global' : 'cn';
+  const region = CURRENT_AIBERT_REGION === 'global' ? 'global' : 'cn';
   const result = await requestFor(true)('/api/shares', { kind: 'chat-invite', reference: groupId, token, actorId, region,
     lang: region === 'cn' ? 'zh-CN' : 'en', includeAttribution: true });
   if (result.schemaVersion !== 1 || result.kind !== 'chat-invite' || result.includeAttribution !== true || !shareId(result.shareId) ||

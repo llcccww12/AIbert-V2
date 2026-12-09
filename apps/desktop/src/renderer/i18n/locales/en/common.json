@@ -22553,7 +22553,7 @@
     "advancedSettings": "Advanced settings"
   },
   "aibertMakeDoctor": {
-    "description": "Check the local environment for building AIbert. Usage: /cindy-make-doctor",
+    "description": "Check the local environment for building AIbert. Usage: /aibert-make-doctor",
     "title": "AIbert Make · Environment",
     "scope": "Check tools on this computer",
     "limits": "Checks only; no installation or source checkout. Source and project dependencies still need checking when building.",
@@ -22568,8 +22568,8 @@
     "recheck": "Check again",
     "timeout": "The check timed out. Make sure the tool can start, then retry.",
     "commandUnavailable": "The command list is not ready, or this running version does not include the command. Retry later or update AIbert.",
-    "usage": "Environment checks take no arguments or attachments. Send /cindy-make-doctor on its own.",
-    "localOnly": "Use /cindy-make-doctor on a local Desktop. SSH and device-link are not supported yet.",
+    "usage": "Environment checks take no arguments or attachments. Send /aibert-make-doctor on its own.",
+    "localOnly": "Use /aibert-make-doctor on a local Desktop. SSH and device-link are not supported yet.",
     "checks": {
       "platform": "System and architecture",
       "git": "Git",
@@ -22627,9 +22627,9 @@
         "incomplete": "Preparation did not finish and work has not started. Closing will not create a build session. The prepared environment and source will be kept."
       }
     },
-    "description": "Check and prepare local tools for a personal AIbert build. Usage: /cindy-make [request]",
-    "localOnly": "/cindy-make currently supports local desktop sessions only. Switch to this device to use it.",
-    "usage": "Add the change you want after /cindy-make, for example: /cindy-make fix message stream flickering. An empty command won’t start the environment check. Environment checks don’t yet accept attachments, references or comments. Your input is preserved.",
+    "description": "Check and prepare local tools for a personal AIbert build. Usage: /aibert-make [request]",
+    "localOnly": "/aibert-make currently supports local desktop sessions only. Switch to this device to use it.",
+    "usage": "Add the change you want after /aibert-make, for example: /aibert-make fix message stream flickering. An empty command won’t start the environment check. Environment checks don’t yet accept attachments, references or comments. Your input is preserved.",
     "request": "Requested changes",
     "prepare": {
       "scope": "Reuse compatible tools; automatically install missing portable tools",
@@ -22855,7 +22855,7 @@
         "different": "Different SHA from local main; difference unknown",
         "unknown": "Difference from local main unknown"
       },
-      "personal": "cindy-personal"
+      "personal": "aibert-personal"
     },
     "versions": {
       "title": "My Versions",

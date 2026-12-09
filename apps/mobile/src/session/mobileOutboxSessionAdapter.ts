@@ -1,4 +1,4 @@
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import type { DeviceLinkInvokeOptions } from '@/device-link/DeviceLinkContext';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import { aibertMakeOutboxPolicy } from './aibertMakeOutboxPolicy';
@@ -15,7 +15,7 @@ const findOutboxSession = (record: DurableOutboxRecord, sessions: readonly Sessi
   sessions.find((session) => session.id === record.item.sessionId && session.deviceLinkDeviceId === record.deviceId);
 
 export function outboxSessionIsHidden(record: DurableOutboxRecord, sessions: readonly SessionSource[]): boolean {
-  return !CINDY_MAKE_ENABLED && isAIbertMakeSource(findOutboxSession(record, sessions)?.source);
+  return !AIBERT_MAKE_ENABLED && isAIbertMakeSource(findOutboxSession(record, sessions)?.source);
 }
 
 export function outboxSessionKey(record: DurableOutboxRecord): string {
@@ -186,7 +186,7 @@ export function createOutboxSessionAccess(deps: OutboxSessionAccessDeps) {
   const canRun = (record: DurableOutboxRecord) => {
     if (record.chat || !(deps.isForeground() || deps.canContinueInBackground?.(record) === true)) return false;
     const row = knownSession(record);
-    return (!CINDY_MAKE_ENABLED && isAIbertMakeSource(row?.source)) ||
+    return (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(row?.source)) ||
       isDurableOutboxSettled(record) ||
       (!record.suspended &&
         !record.creation?.cancelled &&

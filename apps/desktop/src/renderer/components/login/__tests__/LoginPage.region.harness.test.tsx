@@ -11,9 +11,9 @@ import { createScenarioFetch } from '@aibert/auth-client/fixtures';
  *
  * 为什么单开一份:仓内其余登录单测一律把构建区域 mock 成 `cn`
  * (`LoginPage.harness.test.tsx` / `LoginPage.consent.test.tsx` /
- * `LoginPage.pr2a.harness.test.tsx` 的 `CURRENT_CINDY_REGION: 'cn'`),
+ * `LoginPage.pr2a.harness.test.tsx` 的 `CURRENT_AIBERT_REGION: 'cn'`),
  * `providers:global-social` 场景只换服务端 provider 组合、不冒充构建区域。
- * 本文件把 `CURRENT_CINDY_REGION` 与 `VITE_AIBERT_AUTH_REGION` 双双置为 global,
+ * 本文件把 `CURRENT_AIBERT_REGION` 与 `VITE_AIBERT_AUTH_REGION` 双双置为 global,
  * 锁住「登录面板改版四件事(面板 500 / 删游客圆钮 / 面板内跳过登录 / 跳过免协议门)
  * 在国际区同样生效」——即区域分支只影响 identifier 形态、区域徽标、协议 URL
  * 与服务端 social 组合,不影响面板几何与本地模式入口。
@@ -45,7 +45,7 @@ vi.mock('react-i18next', () => ({
 }));
 // 构建区域 = global(LEGAL_LINKS 亦随之解析为 cindy.app 系)
 vi.mock('../../../../shared/brandRegion', () => ({
-  CURRENT_CINDY_REGION: 'global',
+  CURRENT_AIBERT_REGION: 'global',
   CURRENT_APP_ID: 'com.xd.cindy',
 }));
 vi.mock('@/hooks/useLogin', () => ({ useLogin: () => loginHook.value }));

@@ -25,7 +25,7 @@ import {
   updateAppearanceSettingsAtomic,
   readSelectedThemeFont,
 } from '../appearance-settings-store';
-import { inspectCindyFile } from '../managed-files/reader';
+import { inspectAIbertFile } from '../managed-files/reader';
 import { installThemePackage } from '../local-themes/packages';
 import { getLocalThemesDir, loadLocalThemesSync } from '../local-themes/loader';
 import { appearanceDefinitionToOverrides, appearanceResetPatch } from '../appearance/definition';
@@ -164,7 +164,7 @@ describe('terminal appearance overrides', () => {
     }));
     const source = path.join(fixture.userData, 'paper.cindy');
     fs.writeFileSync(source, await zip.generateAsync({ type: 'nodebuffer' }));
-    const inspected = await inspectCindyFile(source);
+    const inspected = await inspectAIbertFile(source);
     if (inspected.type !== 'theme') throw new Error('Expected theme');
     await installThemePackage(inspected, getLocalThemesDir());
     await writeAppearanceSettingsPatch({ uiSize: 17, terminalFamily: 'Menlo', wallpaperId: 'cindy-night-glance' });

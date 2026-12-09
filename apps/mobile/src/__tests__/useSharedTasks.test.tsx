@@ -74,7 +74,7 @@ it('keeps guest admission separate while listing shares owned by the same accoun
   expect(state.store.setDeviceSessions).toHaveBeenCalledExactlyOnceWith(sharedTaskHostPeer('joined', 'desktop'), guest.title, [{ id: 'guest-task' }]);
   expect(state.api.leave).not.toHaveBeenCalled();
 });
-it.each(['cindy-make', 'cindy-make-merge'])('revokes a restored %s membership without publishing its session', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('revokes a restored %s membership without publishing its session', async source => {
   state.link.sharedTaskAvailable = true;
   const guest = { ...owned, sharedTaskId: 'joined', sessionId: 'guest-task', ownerAccountId: 'other' };
   state.api.list.mockResolvedValue([guest]);
@@ -90,7 +90,7 @@ it.each(['cindy-make', 'cindy-make-merge'])('revokes a restored %s membership wi
 it('retries membership cleanup on the next restore poll after a leave failure', async () => {
   state.link.sharedTaskAvailable = true;
   const guest = { ...owned, sharedTaskId: 'joined', sessionId: 'guest-task', ownerAccountId: 'other' };
-  state.api.list.mockResolvedValue([guest]); state.link.invoke.mockResolvedValue({ id: 'guest-task', source: 'cindy-make' });
+  state.api.list.mockResolvedValue([guest]); state.link.invoke.mockResolvedValue({ id: 'guest-task', source: 'aibert-make' });
   state.api.leave.mockRejectedValueOnce(new Error('offline'));
   await render();
   expect(state.api.leave).toHaveBeenCalledTimes(1);
@@ -104,7 +104,7 @@ it('leaves a cached hidden guest membership without contacting the offline host'
   const guest = { ...owned, sharedTaskId: 'joined', sessionId: 'guest-task', ownerAccountId: 'other' };
   const peer = sharedTaskHostPeer('joined', 'desktop');
   state.api.list.mockResolvedValue([guest]);
-  state.store.getSessions.mockReturnValue([{ id: 'guest-task', deviceLinkDeviceId: peer, source: 'cindy-make' } as RemoteSession]);
+  state.store.getSessions.mockReturnValue([{ id: 'guest-task', deviceLinkDeviceId: peer, source: 'aibert-make' } as RemoteSession]);
   state.link.invoke.mockRejectedValue(new Error('offline'));
   await render();
   expect(state.api.leave).toHaveBeenCalledExactlyOnceWith('joined');
@@ -117,7 +117,7 @@ it('keeps an ordinary shared peer on the same host unaffected by Make withdrawal
   const hidden = { ...owned, sharedTaskId: 'hidden-share', sessionId: 'hidden-task', ownerAccountId: 'other' };
   const ordinary = { ...hidden, sharedTaskId: 'ordinary-share', sessionId: 'ordinary-task' };
   state.api.list.mockResolvedValue([hidden, ordinary]);
-  state.link.invoke.mockImplementation(async (_peer, _channel, [sessionId]) => ({ id: sessionId, source: sessionId === hidden.sessionId ? 'cindy-make' : 'desktop' }));
+  state.link.invoke.mockImplementation(async (_peer, _channel, [sessionId]) => ({ id: sessionId, source: sessionId === hidden.sessionId ? 'aibert-make' : 'desktop' }));
   await render();
   const peer = sharedTaskHostPeer(hidden.sharedTaskId, hidden.hostDeviceId);
   expect(state.api.leave).toHaveBeenCalledExactlyOnceWith(hidden.sharedTaskId);
@@ -138,7 +138,7 @@ it('hides the previous account shares and ignores its late list response', async
   expect(ownedTasks).toEqual([]);
 });
 afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); });
-it.each(['cindy-make', 'cindy-make-merge'])('hides an account-owned legacy %s share without a visible mirror', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('hides an account-owned legacy %s share without a visible mirror', async source => {
   state.link.sharedTaskAvailable = true; state.api.list.mockResolvedValue([owned]);
   state.store.getSessions.mockReturnValue([{ id: owned.sessionId, deviceLinkDeviceId: 'unrelated-host', source: 'desktop' } as RemoteSession]);
   state.link.invoke.mockResolvedValue({ id: owned.sessionId, source });
@@ -149,7 +149,7 @@ it.each(['cindy-make', 'cindy-make-merge'])('hides an account-owned legacy %s sh
 });
 it('uses raw hidden metadata without contacting the offline owner host', async () => {
   state.link.sharedTaskAvailable = true; state.api.list.mockResolvedValue([owned]);
-  state.store.getSessions.mockReturnValue([{ id: owned.sessionId, deviceLinkDeviceId: owned.hostDeviceId, source: 'cindy-make' } as RemoteSession]);
+  state.store.getSessions.mockReturnValue([{ id: owned.sessionId, deviceLinkDeviceId: owned.hostDeviceId, source: 'aibert-make' } as RemoteSession]);
   await render();
   expect(ownedTasks).toEqual([]);
   expect(state.link.invoke).not.toHaveBeenCalled();
@@ -236,7 +236,7 @@ it('skips uncontrollable owned peers, caches confirmed sources, and honors sessi
   state.link.sharedTaskAvailable = true;
   state.store.getSessions.mockReturnValue([]);
   const serverTaggedOwned = { ...owned, sharedTaskId: 'owned-tagged', sessionId: 'tagged-session', sessionSource: 'desktop' };
-  const hiddenJoined = { ...owned, sharedTaskId: 'joined-hidden', sessionId: 'hidden-session', ownerAccountId: 'other', sessionSource: 'cindy-make' };
+  const hiddenJoined = { ...owned, sharedTaskId: 'joined-hidden', sessionId: 'hidden-session', ownerAccountId: 'other', sessionSource: 'aibert-make' };
   state.api.list.mockResolvedValue([owned, serverTaggedOwned, hiddenJoined]);
   state.link.invoke.mockResolvedValue({ id: owned.sessionId, source: 'desktop' });
 

@@ -13,7 +13,7 @@ import { PERSONAL_TRACKING_REF } from '../personalRemote';
 import { PERSONAL_UPSTREAM_REF } from '../sourceContent';
 import { makeSourceCheckoutPath } from '../sourcePaths';
 import { runSourceGit } from '../sourceGit';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
 
 /**
  * Official repository, the user's fork and two computers that each changed the
@@ -24,7 +24,7 @@ import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
  * real task commits do, so only the author time tells them apart.
  */
 async function fixture(sameFile: boolean, generic = false) {
-  const userData = await mkdtemp(path.join(os.tmpdir(), 'cindy-personal-combine-'));
+  const userData = await mkdtemp(path.join(os.tmpdir(), 'aibert-personal-combine-'));
   const source = makeSourceCheckoutPath(userData);
   const official = path.join(userData, 'official');
   const fork = path.join(userData, 'fork.git');
@@ -50,7 +50,7 @@ async function fixture(sameFile: boolean, generic = false) {
         '-c',
         `user.name=${task ? 'Cindy Make' : 'Test'}`,
         '-c',
-        `user.email=${task ? 'cindy-make@localhost.invalid' : 'test@example.invalid'}`,
+        `user.email=${task ? 'aibert-make@localhost.invalid' : 'test@example.invalid'}`,
         '-c',
         'commit.gpgSign=false',
         'commit',
@@ -73,20 +73,20 @@ async function fixture(sameFile: boolean, generic = false) {
     const base = (await git(['rev-parse', 'HEAD'], official)).trim();
     await git(['clone', '--bare', official, fork], userData);
     await git(['clone', official, source], userData);
-    await git(['checkout', '-b', 'cindy-personal'], source);
+    await git(['checkout', '-b', 'aibert-personal'], source);
     await git(['update-ref', PERSONAL_UPSTREAM_REF, base], source);
     await writeFile(path.join(source, 'shared.txt'), 'shared personal change\n');
     await commit(source, 'shared personal change');
-    await git(['push', fork, 'cindy-personal'], source);
+    await git(['push', fork, 'aibert-personal'], source);
 
     // The other computer uploads its change first.
-    await git(['clone', '--branch', 'cindy-personal', fork, other], userData);
+    await git(['clone', '--branch', 'aibert-personal', fork, other], userData);
     await writeFile(
       path.join(other, sameFile ? 'feature.txt' : 'other.txt'),
       'from the other computer\n',
     );
     await commit(other, 'other computer change');
-    await git(['push', 'origin', 'cindy-personal'], other);
+    await git(['push', 'origin', 'aibert-personal'], other);
     const remoteTip = (await git(['rev-parse', 'HEAD'], other)).trim();
 
     // This computer changed the same (or a different) file meanwhile.
@@ -94,10 +94,10 @@ async function fixture(sameFile: boolean, generic = false) {
     await commit(source, 'this computer change');
     const local = (await git(['rev-parse', 'HEAD'], source)).trim();
     // What the last sync fetched from the fork.
-    await git(['fetch', fork, `+refs/heads/cindy-personal:${PERSONAL_TRACKING_REF}`], source);
+    await git(['fetch', fork, `+refs/heads/aibert-personal:${PERSONAL_TRACKING_REF}`], source);
     const main = (await git(['rev-parse', 'main'], source)).trim();
 
-    const state: CindyMakeMergeState = {
+    const state: AIbertMakeMergeState = {
       id: randomUUID(),
       status: 'merging',
       ref: 'github',
@@ -141,7 +141,7 @@ it('keeps both computers’ changes through a conflict resolved in the isolated 
         '-c',
         'user.name=Cindy Make',
         '-c',
-        'user.email=cindy-make@localhost.invalid',
+        'user.email=aibert-make@localhost.invalid',
         '-c',
         'core.editor=true',
         '-c',
@@ -172,13 +172,13 @@ it('keeps both computers’ changes through a conflict resolved in the isolated 
       'shared personal change\n',
     );
     // The GitHub version is contained, the official base and main are unchanged.
-    await h.git(['merge-base', '--is-ancestor', h.remoteTip, 'cindy-personal'], h.source);
+    await h.git(['merge-base', '--is-ancestor', h.remoteTip, 'aibert-personal'], h.source);
     expect((await h.git(['rev-parse', PERSONAL_UPSTREAM_REF], h.source)).trim()).toBe(h.base);
     expect((await h.git(['rev-parse', 'main'], h.source)).trim()).toBe(h.main);
     // This computer's previous version stays recoverable.
     expect(
       (
-        await h.git(['rev-parse', `refs/cindy-make/backups/${h.state.id}/personal`], h.source)
+        await h.git(['rev-parse', `refs/aibert-make/backups/${h.state.id}/personal`], h.source)
       ).trim(),
     ).toBe(h.local);
     expect(await h.git(['status', '--porcelain'], h.source)).toBe('');
@@ -196,7 +196,7 @@ it('adopts a combine without overlapping edits directly', async () => {
     expect(await readFile(path.join(h.source, 'other.txt'), 'utf8')).toBe(
       'from the other computer\n',
     );
-    expect((await h.git(['rev-parse', 'cindy-personal^'], h.source)).trim()).toBe(h.remoteTip);
+    expect((await h.git(['rev-parse', 'aibert-personal^'], h.source)).trim()).toBe(h.remoteTip);
     expect((await h.git(['rev-parse', PERSONAL_UPSTREAM_REF], h.source)).trim()).toBe(h.base);
   } finally {
     await h.clean();
@@ -271,16 +271,16 @@ async function versionsFixture(newer: 'remote' | 'local') {
   if (newer === 'remote') {
     // The other computer updated to release 2 and uploaded.
     await rebaseOnto(other);
-    await h.git(['push', '--force', 'origin', 'cindy-personal'], other);
+    await h.git(['push', '--force', 'origin', 'aibert-personal'], other);
   } else {
     // This computer updated to release 2 first.
     await rebaseOnto(h.source);
     await h.git(['update-ref', PERSONAL_UPSTREAM_REF, newerBase], h.source);
   }
-  await h.git(['fetch', fork, `+refs/heads/cindy-personal:${PERSONAL_TRACKING_REF}`], h.source);
+  await h.git(['fetch', fork, `+refs/heads/aibert-personal:${PERSONAL_TRACKING_REF}`], h.source);
   const remoteTip = (await h.git(['rev-parse', PERSONAL_TRACKING_REF], h.source)).trim();
   const local = (await h.git(['rev-parse', 'HEAD'], h.source)).trim();
-  const state: CindyMakeMergeState = {
+  const state: AIbertMakeMergeState = {
     id: randomUUID(),
     status: 'merging',
     ref: 'github',
@@ -372,7 +372,7 @@ it('asks before adopting a fused conflict between commits that share the task id
         '-c',
         'user.name=Cindy Make',
         '-c',
-        'user.email=cindy-make@localhost.invalid',
+        'user.email=aibert-make@localhost.invalid',
         '-c',
         'core.editor=true',
         '-c',
@@ -419,9 +419,9 @@ it('adopts a combine whose replayed change was already present on the kept side'
       ],
       other,
     );
-    await h.git(['push', 'origin', 'cindy-personal'], other);
+    await h.git(['push', 'origin', 'aibert-personal'], other);
     const fork = path.join(h.userData, 'fork.git');
-    await h.git(['fetch', fork, `+refs/heads/cindy-personal:${PERSONAL_TRACKING_REF}`], h.source);
+    await h.git(['fetch', fork, `+refs/heads/aibert-personal:${PERSONAL_TRACKING_REF}`], h.source);
     const remoteTip = (await h.git(['rev-parse', PERSONAL_TRACKING_REF], h.source)).trim();
     const result = await preparePersonalCombine(
       h.userData,

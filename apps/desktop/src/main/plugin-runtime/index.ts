@@ -300,7 +300,7 @@ import {
   ghostAppContextLanguages,
   unreviewedGhostPermissionItems,
   ghostWebviewEntryPaths,
-  ghostRequiresCindyAccount,
+  ghostRequiresAIbertAccount,
   isValidGhostId,
   isValidNewGhostId,
   type GhostHostNoticeKey,
@@ -336,7 +336,7 @@ import {
   canUseGithubHostCredentials,
   canUseGitlabHostCredentials,
   type GhostExclusiveMutation,
-  isCindyOfficialTrustInfo,
+  isAIbertOfficialTrustInfo,
   type GhostHostTrustOverride,
   type InstallRejection,
   type UninstallRejection,
@@ -434,7 +434,7 @@ import {
   setGhostSecretsHandler,
   setGhostWakeHandler,
 } from './runtime/electronSandboxAdapter.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { createGhostKvStore, type GhostKvStore } from './ghostKvStore.js';
 import { createDesktopGhostUninstallDataCleanup } from './ghostUninstallData.desktop.js';
 import { handleGhostModelsRequest } from './runtime/ghostModelsEndpoint.js';
@@ -1002,7 +1002,7 @@ function sendGhostTrustedWindowPush(
  * 语义本就归 cn 系,意识按区域选公开配置时应与 cn 同待遇。
  */
 function currentGhostAppContext() {
-  const region: GhostAppRegion = CURRENT_CINDY_REGION === 'global' ? 'global' : 'cn';
+  const region: GhostAppRegion = CURRENT_AIBERT_REGION === 'global' ? 'global' : 'cn';
   return {
     ok: true as const,
     context: { region, ...ghostAppContextLanguages(getResolvedMainLocale()) },
@@ -1540,13 +1540,13 @@ async function listGhostNotificationCandidates(): Promise<InstalledGhost[]> {
   const ghosts = await getGhostManager().listNotificationCandidatesAsync();
   if (!ghostOwnerScope.isCurrent(owner) || !ghostOwnerScope.isStable(owner)) return [];
   const accountServices = getAppCapabilities().canUseCindyAccountServices;
-  return ghosts.filter(ghost => accountServices || !ghostRequiresCindyAccount(ghost.manifest));
+  return ghosts.filter(ghost => accountServices || !ghostRequiresAIbertAccount(ghost.manifest));
 }
 
 function findGhostNotificationTarget(instanceKey: string): InstalledGhost | null {
   if (isAppSessionBoundaryPending()) return null;
   const ghost = getGhostManager().findInstalledInstance(instanceKey);
-  if (!ghost || (!getAppCapabilities().canUseCindyAccountServices && ghostRequiresCindyAccount(ghost.manifest))) return null;
+  if (!ghost || (!getAppCapabilities().canUseCindyAccountServices && ghostRequiresAIbertAccount(ghost.manifest))) return null;
   return ghost;
 }
 
@@ -1587,7 +1587,7 @@ function requireGhostAvailableForActiveSession(id: string): void {
 export function suspendCindyAccountGhosts(): void {
   if (!runtimeSingleton) return;
   for (const ghost of managerSingleton?.list() ?? []) {
-    if (!ghostRequiresCindyAccount(ghost.manifest)) continue;
+    if (!ghostRequiresAIbertAccount(ghost.manifest)) continue;
     const key = installedGhostStoragePart(ghost);
     runtimeSingleton.stop(key);
     getGhostNodeRuntimeBroker().stop(key);
@@ -3245,7 +3245,7 @@ function getGhostChangeChecks(): GhostChangeChecksSlot {
 const runtimePluginHost = createDesktopRuntimePluginHost({
   availableGhosts, listGhostNotificationCandidates, findGhostNotificationTarget, getGhostRuntime,
   isRunningInstall: (ghost) => runtimeSingleton?.isRunningInstall(ghost) === true
-    && (getAppCapabilities().canUseCindyAccountServices || !ghostRequiresCindyAccount(ghost.manifest)),
+    && (getAppCapabilities().canUseCindyAccountServices || !ghostRequiresAIbertAccount(ghost.manifest)),
   sendToGhostLogic, broadcastGhostWindowPush, ghostOwnerScope, log, getGhostOwnerPushStamp,
   isGhostOwnerStampCurrent, findGhostForInstanceId,
   remoteSources: () => ({
@@ -10384,7 +10384,7 @@ export function registerGhostIpc(): void {
       if (ghost?.manifest.id !== id || ghost.approval?.state !== 'approved') return false;
       const receipt = manager.readApprovedInstallReceipt(id, ghost.approval.revision);
       return receipt !== null && (receipt.legacyFirstPartyEligible === true ||
-        (ghost.builtin === true && isCindyOfficialTrustInfo(receipt.trust)));
+        (ghost.builtin === true && isAIbertOfficialTrustInfo(receipt.trust)));
     };
     const canMigrateLegacyOauthTarget = (id: string, secretKey: string): boolean => {
       if (!canMigrateLegacyAccountTarget(id)) return false;

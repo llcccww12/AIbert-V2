@@ -5,8 +5,8 @@ import { getDataOwnerGeneration, setDataOwnerGeneration } from '@/contexts/dataO
 import type { ConfirmOptions } from '@/components/ui/confirm-dialog-provider';
 import type { SelectProps } from '@/components/ui/select';
 import type {
-  CindyMakeHistoryItem,
-  CindyMakeHistoryState,
+  AIbertMakeHistoryItem,
+  AIbertMakeHistoryState,
 } from '../../../../shared/aibertMakeHistory';
 import { AIbertMakeHistoryPanel } from '../AIbertMakeHistoryPanel';
 
@@ -47,7 +47,7 @@ vi.mock('@/components/ui/select', () => ({
     </select>
   ),
 }));
-function item(patch: Partial<CindyMakeHistoryItem> = {}): CindyMakeHistoryItem {
+function item(patch: Partial<AIbertMakeHistoryItem> = {}): AIbertMakeHistoryItem {
   return {
     schema: 1,
     runId: 'aaaa',
@@ -67,7 +67,7 @@ function item(patch: Partial<CindyMakeHistoryItem> = {}): CindyMakeHistoryItem {
   };
 }
 function harness(items = [item()]) {
-  let state: CindyMakeHistoryState = { items, busy: false, canBuild: true };
+  let state: AIbertMakeHistoryState = { items, busy: false, canBuild: true };
   const read = vi.fn(async () => state);
   const execute = vi.fn(async () => state);
   const build = vi.fn(async () => state);
@@ -115,7 +115,7 @@ function harness(items = [item()]) {
     },
     unsubscribe,
     unsubscribeHistory,
-    set: (next: CindyMakeHistoryState) => {
+    set: (next: AIbertMakeHistoryState) => {
       state = next;
     },
   };
@@ -602,7 +602,7 @@ describe('Make history controls', () => {
       render(<AIbertMakeHistoryPanel />);
       await screen.findByRole('button', { name: /Blue background/ });
       await waitFor(() => expect(f.read).toHaveBeenLastCalledWith('aaaa'));
-      let staleRead!: (value: CindyMakeHistoryState) => void;
+      let staleRead!: (value: AIbertMakeHistoryState) => void;
       f.read.mockImplementationOnce(
         () =>
           new Promise((resolve) => {
@@ -610,7 +610,7 @@ describe('Make history controls', () => {
           }),
       );
       fireEvent(window, new Event('focus'));
-      let cleaned!: (value: CindyMakeHistoryState) => void;
+      let cleaned!: (value: AIbertMakeHistoryState) => void;
       f.execute.mockImplementationOnce(
         () =>
           new Promise((resolve) => {
@@ -620,7 +620,7 @@ describe('Make history controls', () => {
       fireEvent.click(screen.getByRole('button', { name: 'aibertMake.history.cleanTask' }));
       await waitFor(() => expect(f.execute).toHaveBeenCalledWith('aaaa', 'hide'));
       f.read.mockClear();
-      const fresh: CindyMakeHistoryState = {
+      const fresh: AIbertMakeHistoryState = {
         items: remaining ? [next] : [],
         busy: false,
         canBuild: true,
@@ -702,7 +702,7 @@ describe('Make history controls', () => {
   });
   it('does not replace a switched owner’s history with an older in-flight result', async () => {
     const f = harness();
-    let old!: (state: CindyMakeHistoryState) => void;
+    let old!: (state: AIbertMakeHistoryState) => void;
     f.read.mockImplementationOnce(
       () =>
         new Promise((resolve) => {

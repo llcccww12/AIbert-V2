@@ -1,4 +1,4 @@
-import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 
 export const SESSION_SOURCES = [
   'desktop',
@@ -20,8 +20,8 @@ export const SESSION_SOURCES = [
   'plugin',
   'plugin-page',
   'bot',
-  'cindy-make',
-  'cindy-make-merge',
+  'aibert-make',
+  'aibert-make-merge',
 ] as const;
 
 export type SessionSource = (typeof SESSION_SOURCES)[number];
@@ -76,7 +76,7 @@ export function isReviewSessionSource(source: unknown): source is 'review' {
 //         projectGrouping 对零消息的 plugin 会话豁免草稿判定,直接落项目分组)。
 // bot: 伙伴任务通过 bot_session_links 区分：routine/channel 进普通任务列表并标归属；
 //      group 的所有任务（含私人汇总）进入所属伙伴项目；canonical/thread 保留伙伴入口。
-// cindy-make: /cindy-make 弹窗选择制作个人版后创建的代码任务，工作目录是 Cindy 受管
+// aibert-make: /aibert-make 弹窗选择制作个人版后创建的代码任务，工作目录是 Cindy 受管
 //      源码。Main 据此注入 cindy_make 工具与任务说明；按 workingDir 归到源码项目分组。
 export const DESKTOP_VISIBLE_SESSION_SOURCES: SessionSource[] = [
   'side-chat',
@@ -97,7 +97,7 @@ export const DESKTOP_VISIBLE_SESSION_SOURCES: SessionSource[] = [
   'shared',
   'plugin',
   'plugin-page',
-  ...(CINDY_MAKE_ENABLED ? (['cindy-make', 'cindy-make-merge'] as const) : []),
+  ...(AIBERT_MAKE_ENABLED ? (['aibert-make', 'aibert-make-merge'] as const) : []),
 ];
 
 /**
@@ -127,8 +127,8 @@ export function normalizeSessionSource(source: unknown): SessionSource {
     source === 'plugin' ||
     source === 'plugin-page' ||
     source === 'bot' ||
-    source === 'cindy-make' ||
-    source === 'cindy-make-merge'
+    source === 'aibert-make' ||
+    source === 'aibert-make-merge'
     ? source
     : 'desktop';
 }

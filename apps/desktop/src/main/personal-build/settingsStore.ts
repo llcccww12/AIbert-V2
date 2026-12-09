@@ -5,7 +5,7 @@ import { desktopMakerLogger } from '../maker-host/logger-adapter.js';
 import { createOverrideSettingsFile } from '../maker-host/override-settings-file.js';
 import {
   DEFAULT_CINDY_MAKE_SETTINGS,
-  type CindyMakeSettings,
+  type AIbertMakeSettings,
 } from '../../shared/aibertMakeSettings.js';
 
 const log = desktopMakerLogger.child('personal-build-settings-store');
@@ -14,7 +14,7 @@ function settingsFilePath(): string {
   return path.join(app.getPath('userData'), 'personal-build-settings.json');
 }
 
-function normalize(raw: unknown): CindyMakeSettings {
+function normalize(raw: unknown): AIbertMakeSettings {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ...DEFAULT_CINDY_MAKE_SETTINGS };
   }
@@ -24,7 +24,7 @@ function normalize(raw: unknown): CindyMakeSettings {
   return { syncLatestBeforeBuild: false };
 }
 
-const store = createOverrideSettingsFile<CindyMakeSettings>({
+const store = createOverrideSettingsFile<AIbertMakeSettings>({
   filePath: settingsFilePath,
   defaults: DEFAULT_CINDY_MAKE_SETTINGS,
   normalize,
@@ -32,20 +32,20 @@ const store = createOverrideSettingsFile<CindyMakeSettings>({
   label: 'personal-build',
 });
 
-export function readCindyMakeSettings(): CindyMakeSettings {
+export function readCindyMakeSettings(): AIbertMakeSettings {
   return store.read();
 }
 
 export function writeCindyMakeSyncLatestBeforeBuild(
   syncLatestBeforeBuild: boolean,
-): CindyMakeSettings {
+): AIbertMakeSettings {
   // An explicit OFF remains an override if the product default changes later.
   store.writePatch({ syncLatestBeforeBuild }, { preserveDefaults: true });
   log.info('Cindy Make build sync setting written', { syncLatestBeforeBuild });
   return store.read();
 }
 
-export function resetCindyMakeSettings(): CindyMakeSettings {
+export function resetCindyMakeSettings(): AIbertMakeSettings {
   return store.reset();
 }
 

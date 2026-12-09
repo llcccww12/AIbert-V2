@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { DeviceLinkError, type InvokeResultPayload } from '@aibert/device-link';
 import type { XdtHelperMcpDeps } from '@aibert/mcps';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { normalizeAgentInputClearBoundaryMs, type AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 import { dbToMakerAgentKind } from '../../shared/agentKindConversion.js';
 import type { SharedTaskCallerAccess } from './sharedTaskTools.js';
@@ -63,7 +63,7 @@ export function createSharedTaskDelivery(deps: SharedTaskCallerAccess & {
       await group?.refresh();
       const session = object(await invoke('local-db:sessions:get', [sessionId]));
       if (session?.id !== sessionId || session.status === 'deleted' ||
-          !CINDY_MAKE_ENABLED && typeof session.source === 'string' && isAIbertMakeSource(session.source)) {
+          !AIBERT_MAKE_ENABLED && typeof session.source === 'string' && isAIbertMakeSource(session.source)) {
         return fail('NOT_FOUND', '该共享任务当前不可访问。');
       }
       if (session.status === 'archived') return fail('ARCHIVED', '该共享任务已归档，消息未发送。');

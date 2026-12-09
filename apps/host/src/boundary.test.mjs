@@ -131,7 +131,7 @@ test('Node device API isolates relay credentials and rechecks prepared routes', 
     prepareRelayConfig: async () => { relay = null; return { readRelaySecrets: () => null }; },
   });
   await assert.rejects(api.deviceLinkApiFetch('/api/device-link/media/presign-get'), { statusCode: 401 });
-  assert.deepEqual(requests, [{ url: 'https://relay.invalid/api/device-link/media/presign-get', authorization: 'CindyRelay test-relay-credential' }]);
+  assert.deepEqual(requests, [{ url: 'https://relay.invalid/api/device-link/media/presign-get', authorization: 'AIbertRelay test-relay-credential' }]);
   assert.equal(accountReads, 0);
   status = 200;
   assert.deepEqual(await api.officialDeviceLinkApiFetch('/api/device-link/media/presign-get'), { ok: true });

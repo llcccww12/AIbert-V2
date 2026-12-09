@@ -20,7 +20,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'en
 const options = {
   deviceId: 'computer-a',
   sessionId: 'make-a',
-  source: 'cindy-make',
+  source: 'aibert-make',
   connected: true,
   running: false,
 };
@@ -29,11 +29,11 @@ type Push = Parameters<Parameters<Window['electronAPI']['deviceLink']['onRemoteP
 const callbacks = new Set<(push: Push) => void>();
 const manifest = {
   protocolVersion: 1,
-  collections: [{ id: 'cindy-make', resourceKind: 'session', placement: 'session:cindy-make' }],
+  collections: [{ id: 'aibert-make', resourceKind: 'session', placement: 'session:aibert-make' }],
 };
 function card(sessionId = 'make-a', input = 'blocked') {
   return {
-    ref: { collectionId: 'cindy-make', kind: 'session', id: sessionId },
+    ref: { collectionId: 'aibert-make', kind: 'session', id: sessionId },
     revision: 'one',
     display: { title: 'Ready to test' },
     blocks: [
@@ -75,8 +75,8 @@ function push(deviceId = 'computer-a', sessionId = 'make-a', owner = 'account') 
         channel: CHANGED,
         ownerStamp: { dataOwnerId: owner, ownerGeneration: 1 },
         payload: {
-          collectionId: 'cindy-make',
-          resourceRefs: [{ collectionId: 'cindy-make', kind: 'session', id: sessionId }],
+          collectionId: 'aibert-make',
+          resourceRefs: [{ collectionId: 'aibert-make', kind: 'session', id: sessionId }],
         },
       });
   });
@@ -137,7 +137,7 @@ it.each(['opaque:continue', 'opaque:test', 'opaque:build'])(
         [
           {
             client: { protocolVersion: 1, primitives: ['session-controls'], locale: 'en' },
-            collectionId: 'cindy-make',
+            collectionId: 'aibert-make',
             resourceRef: resource.ref,
             actionId,
           },

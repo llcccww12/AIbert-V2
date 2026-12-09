@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_MENUBAR_SETTINGS, type MenubarSettings } from '../../../shared/menubarQuota';
 import type { SupportedLocale } from '../../../shared/locale';
 import { mainStringKeysUnder, rawMainString } from '../../i18n.desktop';
-import { familyLogo, MENUBAR_CINDY_LOGO, MENUBAR_HARNESS_LOGOS } from '../logos';
+import { familyLogo, MENUBAR_AIBERT_LOGO, MENUBAR_HARNESS_LOGOS } from '../logos';
 import {
   buildMenubarView,
   isLowOnEverything,
@@ -77,7 +77,7 @@ describe('buildMenubarView', () => {
   // currency. A negative balance with small positive daily spend exercises both projections.
   it('shows enterprise points in the panel and widget without converting local usage', () => {
     const view = buildMenubarView(input([{
-      kind: 'balance', id: 'enterprise', logoSvg: MENUBAR_CINDY_LOGO, currency: 'points',
+      kind: 'balance', id: 'enterprise', logoSvg: MENUBAR_AIBERT_LOGO, currency: 'points',
       available: -0.48, fullAmount: 10000, observedAtMs: NOW, burnPerDay: null,
       quota: { resetsAtMs: NOW + DAY, todaySpend: 12.5 },
     }]));
@@ -198,7 +198,7 @@ describe('buildMenubarView', () => {
 
   it('sends the balance detail to top-up instead of a new task', () => {
     const balance: MenubarSourceInput = {
-      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_CINDY_LOGO, available: 12, fullAmount: 20,
+      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_AIBERT_LOGO, available: 12, fullAmount: 20,
       burnPerDay: 3, observedAtMs: NOW, currency: 'USD', quota: null,
     };
     const view = buildMenubarView(input([balance]));
@@ -210,7 +210,7 @@ describe('buildMenubarView', () => {
   // daily limits; undefined is the pre-switch gateway contract.
   it.each([true, false, undefined])('shows quota details for dailyLimitEnabled=%s', (dailyLimitEnabled) => {
     const quota: MenubarSourceInput = {
-      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_CINDY_LOGO, available: 19_996.38, fullAmount: 20_000,
+      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_AIBERT_LOGO, available: 19_996.38, fullAmount: 20_000,
       burnPerDay: null, observedAtMs: NOW, currency: 'USD', quota: { resetsAtMs: NOW + 20 * DAY + 3 * HOUR, todaySpend: 3.62, dailyLimitEnabled },
     };
     const view = buildMenubarView(input([quota], { locale: 'zh-CN' }));
@@ -225,7 +225,7 @@ describe('buildMenubarView', () => {
 
   it('splits a wallet into its pools and names the gift that expires first', () => {
     const wallet: MenubarSourceInput = {
-      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_CINDY_LOGO, available: 17, fullAmount: 20,
+      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_AIBERT_LOGO, available: 17, fullAmount: 20,
       burnPerDay: 1, observedAtMs: NOW, currency: 'USD', quota: null,
       pools: { plan: 0, purchased: 12, promotional: 5 },
       promoExpiry: { amount: 5, expiresAtMs: NOW + 9 * DAY },
@@ -287,7 +287,7 @@ describe('buildMenubarView', () => {
     });
     // The Cindy period quota is a budget: plenty left hours before its reset is not a reminder.
     const quota: MenubarSourceInput = {
-      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_CINDY_LOGO, available: 38_000, fullAmount: 40_000, burnPerDay: 16,
+      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_AIBERT_LOGO, available: 38_000, fullAmount: 40_000, burnPerDay: 16,
       observedAtMs: NOW, currency: 'USD', quota: { resetsAtMs: NOW + 5 * HOUR, todaySpend: null },
     };
     expect(buildMenubarView(input([quota])).sources[0]).toMatchObject({ whenLevel: 'normal' });
@@ -482,7 +482,7 @@ describe('buildUsageWidgetSnapshot', () => {
 
   it('carries a period quota reset so the widget counts it down like the subscriptions', () => {
     const quota: MenubarSourceInput = {
-      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_CINDY_LOGO, available: 20, fullAmount: 40, burnPerDay: null,
+      kind: 'balance', id: 'cindy', logoSvg: MENUBAR_AIBERT_LOGO, available: 20, fullAmount: 40, burnPerDay: null,
       observedAtMs: NOW, currency: 'USD', quota: { resetsAtMs: NOW + DAY, todaySpend: null },
     };
     const view = (source: MenubarSourceInput) => buildMenubarView(input([source]));

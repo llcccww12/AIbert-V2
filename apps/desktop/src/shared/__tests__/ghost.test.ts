@@ -98,7 +98,7 @@ import {
   ghostAppContextLanguages,
   ghostContentKeys,
   getApprovedGhostHostUi,
-  ghostRequiresCindyAccount,
+  ghostRequiresAIbertAccount,
   ghostExternalLinkUrls,
   ghostLocalePathFor,
   ghostNetworkAuthorizationWithinCap,
@@ -243,13 +243,13 @@ describe('plugin account service requirements', () => {
     for (const id of ['aibert-art', 'xd-feishu', 'ordinary']) {
       const parsed = validateGhostManifest({ ...goodManifest(), id });
       if (!parsed.ok) throw new Error(parsed.reason);
-      expect(ghostRequiresCindyAccount(parsed.manifest)).toBe(false);
+      expect(ghostRequiresAIbertAccount(parsed.manifest)).toBe(false);
     }
-    expect(ghostRequiresCindyAccount({ aibert: { search: ['web'] } })).toBe(false);
+    expect(ghostRequiresAIbertAccount({ aibert: { search: ['web'] } })).toBe(false);
   });
   it('requires account services for enterprise credentials and hosted media', () => {
-    expect(ghostRequiresCindyAccount({ aibert: { image: ['generate'] } })).toBe(true);
-    expect(ghostRequiresCindyAccount({ network: { hosts: ['api.example.test'], secrets: [{
+    expect(ghostRequiresAIbertAccount({ aibert: { image: ['generate'] } })).toBe(true);
+    expect(ghostRequiresAIbertAccount({ network: { hosts: ['api.example.test'], secrets: [{
       key: 'identity', label: 'Identity', source: 'oidc-token',
       inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.example.test'] },
     }] } })).toBe(true);

@@ -24,26 +24,26 @@ import {
 import { restoreBuildSource } from './buildRollback.js';
 import { runSourceGit } from './sourceGit.js';
 import { runSourcePnpm } from './sourcePnpm.js';
-import { makeSourceCheckoutPath, makeSourceRoot, CINDY_PERSONAL_BRANCH } from './sourcePaths.js';
+import { makeSourceCheckoutPath, makeSourceRoot, AIBERT_PERSONAL_BRANCH } from './sourcePaths.js';
 import {
   makeTestEnvironment,
   verifyMakeTestWorkspace,
   type MakeTestWorkspace,
 } from './testRunner.js';
-import type { CindyMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
 import { commitLocalFiles, commitPersonalFiles, MAKE_GIT_IDENTITY } from './localHistory.js';
 import { createPersonalBuildCleanup } from './personalBuildCleanup.js';
 import { cleanupPersonalVersions } from './personalVersionCleanup.js';
 import { createMakeBuildOutput, makeBuildErrorDiagnostic } from './buildDiagnostic.js';
 import { createMakeBuildLineOutput, runMakeBuildStep } from './buildProgress.js';
-import type { CindyMakeBuildDiagnostic } from '../../shared/aibertMakeBuildDiagnostic.js';
+import type { AIbertMakeBuildDiagnostic } from '../../shared/aibertMakeBuildDiagnostic.js';
 
-type BuildError = NonNullable<CindyMakePersonalBuildState['error']>;
-export function personalBuildError(code: BuildError, diagnostic?: CindyMakeBuildDiagnostic) {
+type BuildError = NonNullable<AIbertMakePersonalBuildState['error']>;
+export function personalBuildError(code: BuildError, diagnostic?: AIbertMakeBuildDiagnostic) {
   return Object.assign(new Error(code), { code, ...(diagnostic ? { diagnostic } : {}) });
 }
 export type PersonalArtifact = Required<
-  Pick<CindyMakePersonalBuildState, 'artifactDirectory' | 'artifactName' | 'sha256' | 'commit'>
+  Pick<AIbertMakePersonalBuildState, 'artifactDirectory' | 'artifactName' | 'sha256' | 'commit'>
 > & {
   versionId?: string;
   tree?: string;
@@ -203,7 +203,7 @@ interface BuildDeps {
   ) => () => Promise<void>;
 }
 
-/** Integrate task files first, then build only in the locked cindy-personal checkout. */
+/** Integrate task files first, then build only in the locked aibert-personal checkout. */
 export async function buildCindyPersonal(
   task: (MakeTestWorkspace | { mode: 'personal'; userData: string }) & {
     completionId: string;
@@ -214,7 +214,7 @@ export async function buildCindyPersonal(
   environment: NodeJS.ProcessEnv,
   region: 'cn' | 'global' | 'dev',
   signal: AbortSignal,
-  publish: (state: CindyMakePersonalBuildState) => Promise<void>,
+  publish: (state: AIbertMakePersonalBuildState) => Promise<void>,
   checkCurrent: () => void,
   withProject: <T>(operation: () => Promise<T>) => Promise<T>,
   deps: BuildDeps = {},
@@ -253,7 +253,7 @@ export async function buildCindyPersonal(
     let previousTaskTree: string | undefined;
     let adopted = false;
     let rollbackHistory: (() => Promise<void>) | undefined;
-    const report = (next: CindyMakePersonalBuildState) => publish(next);
+    const report = (next: AIbertMakePersonalBuildState) => publish(next);
     const pnpm = (args: string[], onOutput: (line: string) => void) => {
       check();
       return (deps.pnpm ?? runSourcePnpm)(environment, args, source, signal, undefined, onOutput);
@@ -270,7 +270,7 @@ export async function buildCindyPersonal(
     const assertSource = async (tree: string) => {
       if (
         (await git(['rev-parse', 'HEAD'])).trim() !== baseline ||
-        (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() !== CINDY_PERSONAL_BRANCH ||
+        (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() !== AIBERT_PERSONAL_BRANCH ||
         (await snapshotContent(git, source)) !== tree
       )
         throw personalBuildError('baselineChanged');
@@ -280,7 +280,7 @@ export async function buildCindyPersonal(
       if (editingTask) await report({ status: 'merging' });
       await verifyTask();
       const canonicalSource = await realpath(source);
-      if ((await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() !== CINDY_PERSONAL_BRANCH)
+      if ((await git(['rev-parse', '--abbrev-ref', 'HEAD'])).trim() !== AIBERT_PERSONAL_BRANCH)
         throw personalBuildError('changed');
       cleanup = await createPersonalBuildCleanup(task.userData, region, (args, cwd) =>
         (deps.git ?? runSourceGit)(environment, args, cwd, AbortSignal.timeout(30_000)),

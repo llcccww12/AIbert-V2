@@ -120,8 +120,8 @@ const SESSION_SOURCES = [
   'plugin',
   'plugin-page',
   'bot',
-  'cindy-make',
-  'cindy-make-merge',
+  'aibert-make',
+  'aibert-make-merge',
 ] as const satisfies readonly SessionSource[];
 
 export const sessions = sqliteTable(

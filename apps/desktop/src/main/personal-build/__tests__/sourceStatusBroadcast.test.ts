@@ -31,7 +31,7 @@ describe('Cindy Make source status broadcast', () => {
 
     broadcastCindyMakeSourceStatus(status);
 
-    expect(windows[0].webContents.send).toHaveBeenCalledWith('cindy-make:source-status', status);
+    expect(windows[0].webContents.send).toHaveBeenCalledWith('aibert-make:source-status', status);
     expect(windows[1].webContents.send).not.toHaveBeenCalled();
   });
 });

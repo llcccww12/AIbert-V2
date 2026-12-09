@@ -1,9 +1,9 @@
 import type { MakeSourceStatus } from '../../shared/aibertMakeDoctor.js';
-import type { CindyMakeManager } from './manager.js';
+import type { AIbertMakeManager } from './manager.js';
 
 /** Publish the disk summary before tool discovery, Git inspection and network lookup. */
 export function refreshCindySourceStatus(
-  manager: CindyMakeManager,
+  manager: AIbertMakeManager,
   readers: {
     readSummary: () => Promise<MakeSourceStatus>;
     readLocal: () => Promise<MakeSourceStatus>;

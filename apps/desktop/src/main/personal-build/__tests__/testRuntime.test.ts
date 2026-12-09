@@ -186,7 +186,7 @@ beforeEach(() => {
   }));
   h.row = {
     id: 'session',
-    source: 'cindy-make',
+    source: 'aibert-make',
     status: 'active',
     workingDir: makeTaskWorktreePath(h.profile, 'run'),
     remoteHostId: null,

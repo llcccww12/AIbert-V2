@@ -7,7 +7,7 @@ import { manageCindyMakeWorkspace } from '../taskCleanup.js';
 import { makeSourceCheckoutPath, makeTaskWorktreePath, makeTaskBranch } from '../sourcePaths.js';
 
 it('preserves archives and finished unintegrated changes, and completely removes discarded work with real Git', async () => {
-  const profile = await mkdtemp(path.join(os.tmpdir(), 'cindy-make-cleanup-'));
+  const profile = await mkdtemp(path.join(os.tmpdir(), 'aibert-make-cleanup-'));
   const source = makeSourceCheckoutPath(profile);
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
@@ -34,7 +34,7 @@ it('preserves archives and finished unintegrated changes, and completely removes
   try {
     await writeFile(env.GIT_CONFIG_GLOBAL!, '');
     await mkdir(source, { recursive: true });
-    await git(['init', '--initial-branch=cindy-personal']);
+    await git(['init', '--initial-branch=aibert-personal']);
     await writeFile(path.join(source, '.gitignore'), 'node_modules/\n');
     await git(['add', '.']);
     await git(['commit', '-s', '-m', 'base']);
@@ -128,7 +128,7 @@ it('preserves archives and finished unintegrated changes, and completely removes
     ).resolves.toBe(true);
     await expect(access(partial)).rejects.toThrow();
     expect(await readFile(path.join(outside, 'keep.txt'), 'utf8')).toBe('keep');
-    expect(await git(['branch', '--list', 'cindy-make/*'])).toBe('');
+    expect(await git(['branch', '--list', 'aibert-make/*'])).toBe('');
     expect(await git(['worktree', 'list', '--porcelain'])).not.toContain('worktrees');
     expect(await readFile(path.join(source, 'feature.txt'), 'utf8')).toBe(
       'personal change advanced',

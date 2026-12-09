@@ -6,27 +6,27 @@ import {
 } from '@/contexts/dataOwnerGeneration';
 import { ensureMakeTask, startMakeDoctorInStream } from './aibertMakeDoctorStream';
 
-export type CindyMakeInvocation =
-  { command: 'cindy-make'; request: string } | { command: 'cindy-make-doctor' };
+export type AIbertMakeInvocation =
+  { command: 'aibert-make'; request: string } | { command: 'aibert-make-doctor' };
 
 type MakeCommandMatch =
   | { kind: 'none' }
-  | { kind: 'loading'; command: CindyMakeInvocation['command'] }
-  | { kind: 'usage'; command: 'cindy-make-doctor' | 'cindy-make' }
-  | { kind: 'start'; invocation: CindyMakeInvocation };
+  | { kind: 'loading'; command: AIbertMakeInvocation['command'] }
+  | { kind: 'usage'; command: 'aibert-make-doctor' | 'aibert-make' }
+  | { kind: 'start'; invocation: AIbertMakeInvocation };
 
 /** Explicit commands only; the merged roster retains same-name Skill precedence. */
 export function classifyCindyMakeCommand(
   text: string,
   commands: readonly UnifiedCommand[] | null,
 ): MakeCommandMatch {
-  const match = /^\/(cindy-make(?:-doctor)?)(?:\s([\s\S]*))?$/i.exec(text);
+  const match = /^\/(aibert-make(?:-doctor)?)(?:\s([\s\S]*))?$/i.exec(text);
   if (!match) return { kind: 'none' };
-  const name = match[1].toLowerCase() as CindyMakeInvocation['command'];
+  const name = match[1].toLowerCase() as AIbertMakeInvocation['command'];
   const command = commands?.find((item) => item.name.toLowerCase() === name);
   if (!command) return { kind: 'loading', command: name };
   if (command.kind !== 'desktop') return { kind: 'none' };
-  if (name === 'cindy-make-doctor') {
+  if (name === 'aibert-make-doctor') {
     return match[2]?.trim()
       ? { kind: 'usage', command: name }
       : { kind: 'start', invocation: { command: name } };
@@ -38,7 +38,7 @@ export function classifyCindyMakeCommand(
   };
 }
 
-export interface CindyMakeCommandInput {
+export interface AIbertMakeCommandInput {
   text: string;
   commands: UnifiedCommand[] | null;
   sessionId?: string;
@@ -61,13 +61,13 @@ type MakeCommandResult =
       kind: 'preflight';
       request: string;
       sessionId?: string;
-      createOptions: CindyMakeCommandInput['createOptions'];
+      createOptions: AIbertMakeCommandInput['createOptions'];
     }
   | { kind: 'started'; sessionId: string };
 
 /** Native entry shared by home and existing-task composers, before model/send gates. */
 export async function tryStartCindyMakeCommand(
-  input: CindyMakeCommandInput,
+  input: AIbertMakeCommandInput,
 ): Promise<MakeCommandResult> {
   let match = classifyCindyMakeCommand(input.text, input.commands);
   if (match.kind === 'none') return { kind: 'none' };
@@ -109,14 +109,14 @@ export async function tryStartCindyMakeCommand(
       return { kind: 'blocked', messageKey: 'aibertMakeDoctor.commandUnavailable' };
     }
     const command = match.kind === 'start' ? match.invocation.command : match.command;
-    const copy = command === 'cindy-make' ? 'aibertMake' : 'aibertMakeDoctor';
+    const copy = command === 'aibert-make' ? 'aibertMake' : 'aibertMakeDoctor';
     if (match.kind === 'usage' || input.hasUnsupportedContent) {
       return { kind: 'blocked', messageKey: `${copy}.usage` };
     }
     if (input.remoteHostId || input.deviceId !== null) {
       return { kind: 'blocked', messageKey: `${copy}.localOnly` };
     }
-    if (match.invocation.command === 'cindy-make') {
+    if (match.invocation.command === 'aibert-make') {
       if (match.invocation.request.length > 4000)
         return { kind: 'blocked', messageKey: 'aibertMake.usage' };
       return {

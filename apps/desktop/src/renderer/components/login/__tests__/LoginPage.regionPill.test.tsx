@@ -10,7 +10,7 @@ import { createScenarioFetch } from '@aibert/auth-client/fixtures';
  * 区域徽标(标题旁品牌红胶囊)的区域映射单测。
  *
  * 为什么单独成文件:徽标行为按**构建区域**分叉,而 LoginPage.harness 在模块顶层
- * 把 CURRENT_CINDY_REGION 静态 mock 成 'cn',同文件内切不了区域。这里把该常量
+ * 把 CURRENT_AIBERT_REGION 静态 mock 成 'cn',同文件内切不了区域。这里把该常量
  * 换成可变 getter,一个文件覆盖 cn / dev / global 三档。
  *
  * 为什么值得测:徽标**缺席**在代码里是看不见的——global 不挂徽标是产品叙事的
@@ -31,14 +31,14 @@ const loginHook = vi.hoisted(() => ({
   },
 }));
 
-/** 可变区域:每个 case 改这里,mock 的 CURRENT_CINDY_REGION 经 getter 实时读取。 */
+/** 可变区域:每个 case 改这里,mock 的 CURRENT_AIBERT_REGION 经 getter 实时读取。 */
 const regionMock = vi.hoisted(() => ({ region: 'cn' as 'cn' | 'global' | 'dev' }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('../../../../shared/brandRegion', () => ({
-  get CURRENT_CINDY_REGION() {
+  get CURRENT_AIBERT_REGION() {
     return regionMock.region;
   },
   CURRENT_APP_ID: 'com.xd.cindy',

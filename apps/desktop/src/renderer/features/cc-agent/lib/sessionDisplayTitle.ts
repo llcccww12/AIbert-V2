@@ -15,7 +15,7 @@ import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import type { Session } from '@/lib/ccAgent.types';
 import { cindyMakeWorktreeName, formatCindyMakeTitle } from '@/lib/aibertMakeTitle';
 import {
-  CINDY_MAKE_MERGE_SESSION_SOURCE,
+  AIBERT_MAKE_MERGE_SESSION_SOURCE,
   isCindyMakeFamilySource,
 } from '../../../../shared/aibertMakeMerge';
 import { formatCindyMakeMergeTitle } from '../../../../shared/aibertMakeMergeTitle';
@@ -44,7 +44,7 @@ function getLegacyMakeTitleKey(
   session: Session,
   translate?: TranslateSessionTitle,
 ): string | undefined {
-  if (session.source !== CINDY_MAKE_MERGE_SESSION_SOURCE) return undefined;
+  if (session.source !== AIBERT_MAKE_MERGE_SESSION_SOURCE) return undefined;
   const worktree = cindyMakeWorktreeName(session.workingDir);
   const title = formatCindyMakeTitle(session.title, worktree);
   return MAKE_MERGE_TITLE_KEYS.find(

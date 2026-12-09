@@ -43,7 +43,7 @@ export function useSessionDisplayRunningState(
     for (const id of startingSessionIds) next.add(id);
     for (const session of sessions) {
       if (
-        session.source === 'cindy-make' &&
+        session.source === 'aibert-make' &&
         !session.deviceLinkDeviceId &&
         !session.remoteHostId &&
         session.status === 'active' &&

@@ -15,7 +15,7 @@ import { PERSONAL_TRACKING_REF } from '../personalRemote';
 import { PERSONAL_UPSTREAM_REF } from '../sourceContent';
 import { makeSourceCheckoutPath } from '../sourcePaths';
 import { runSourceGit } from '../sourceGit';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
 
 /**
  * Neither an official update nor a combine may lose a personal change unnoticed:
@@ -47,7 +47,7 @@ async function repos(initialLines = LINES) {
     '-c',
     `user.name=${task ? 'Cindy Make' : 'Test'}`,
     '-c',
-    `user.email=${task ? 'cindy-make@localhost.invalid' : 'test@example.invalid'}`,
+    `user.email=${task ? 'aibert-make@localhost.invalid' : 'test@example.invalid'}`,
     '-c',
     'commit.gpgSign=false',
     '-c',
@@ -76,13 +76,13 @@ async function repos(initialLines = LINES) {
   await writeFile(path.join(official, 'logo.bin'), Buffer.from([0x00, 0x41, 0x00]));
   const base = await commit(official, 'official base');
   await git(['clone', official, source], userData);
-  await git(['checkout', '-b', 'cindy-personal'], source);
+  await git(['checkout', '-b', 'aibert-personal'], source);
   await git(['update-ref', PERSONAL_UPSTREAM_REF, base], source);
   return { userData, source, official, git, identity, commit, write, clean, base };
 }
 type Repos = Awaited<ReturnType<typeof repos>>;
 
-const update = (h: Repos, upstreamCommit: string): CindyMakeMergeState => ({
+const update = (h: Repos, upstreamCommit: string): AIbertMakeMergeState => ({
   id: randomUUID(),
   status: 'fetching',
   ref: 'v2',
@@ -90,7 +90,7 @@ const update = (h: Repos, upstreamCommit: string): CindyMakeMergeState => ({
 });
 
 /** What a resolver does when it gives up a conflicting change instead of combining it. */
-const skip = (h: Repos, state: CindyMakeMergeState) =>
+const skip = (h: Repos, state: AIbertMakeMergeState) =>
   h.git([...h.identity(true), 'rebase', '--skip'], mergeWorktree(h.userData, state.id));
 
 it('names a personal change an official update dropped, and adopts only on the user’s word', async () => {
@@ -574,7 +574,7 @@ it('journals the adopted rewrite as unverified before the source moves', async (
       if (args[0] === 'reset' && args[1] === '--keep') timeline.push('moved');
       return h.git(args, cwd, index);
     };
-    const journaled: CindyMakeMergeState[] = [];
+    const journaled: AIbertMakeMergeState[] = [];
     const merged = await applyUpstreamMerge(h.userData, state, git, () => true, {
       journal: (record) => {
         timeline.push('journaled');
@@ -605,7 +605,7 @@ it('journals a clean fast-path adopt before the source moves', async () => {
       if (args[0] === 'reset' && args[1] === '--keep') timeline.push('moved');
       return h.git(args, cwd, index);
     };
-    const journaled: CindyMakeMergeState[] = [];
+    const journaled: AIbertMakeMergeState[] = [];
     const merged = await prepareUpstreamMerge(
       h.userData,
       update(h, target),
@@ -693,7 +693,7 @@ it('keeps a merge commit’s own edits: missing until the resolver puts them bac
     await h.git(['checkout', '-b', 'side'], h.source);
     await h.write(h.source, 'side.txt', ['side']);
     await h.commit(h.source, 'side change');
-    await h.git(['checkout', 'cindy-personal'], h.source);
+    await h.git(['checkout', 'aibert-personal'], h.source);
     await h.write(h.source, 'main.txt', ['main']);
     await h.commit(h.source, 'main change');
     // An edit made only in the merge commit itself.
@@ -734,7 +734,7 @@ it('asks before accepting an adjacent rewrite that cannot be proved, then keeps 
     // An official update right next to it: the other computer's rebase had to resolve it.
     await h.write(h.official, 'feature.txt', replace(3, 'official'));
     const officialV2 = await h.commit(h.official, 'official v2');
-    await h.git(['clone', '--branch', 'cindy-personal', fork, other], h.userData);
+    await h.git(['clone', '--branch', 'aibert-personal', fork, other], h.userData);
     await h.git(['fetch', h.official, officialV2], other);
     await h
       .git([...h.identity(true), 'rebase', '--onto', officialV2, h.base], other)
@@ -742,15 +742,15 @@ it('asks before accepting an adjacent rewrite that cannot be proved, then keeps 
     await h.write(other, 'feature.txt', replace(4, 'mine', replace(3, 'official')));
     await h.git(['add', '-A'], other);
     await h.git([...h.identity(true), 'rebase', '--continue'], other);
-    await h.git(['push', '--force', 'origin', 'cindy-personal'], other);
+    await h.git(['push', '--force', 'origin', 'aibert-personal'], other);
     const remote = (await h.git(['rev-parse', 'HEAD'], other)).trim();
     expect(remote).not.toBe(mine);
 
     // Meanwhile this computer made another change on the older official version.
     await h.write(h.source, 'later.txt', ['later']);
     await h.commit(h.source, '', 2_000);
-    await h.git(['fetch', fork, `+refs/heads/cindy-personal:${PERSONAL_TRACKING_REF}`], h.source);
-    const state: CindyMakeMergeState = {
+    await h.git(['fetch', fork, `+refs/heads/aibert-personal:${PERSONAL_TRACKING_REF}`], h.source);
+    const state: AIbertMakeMergeState = {
       id: randomUUID(),
       status: 'merging',
       ref: 'github',
@@ -813,7 +813,7 @@ it('checks a change is already there with an older Git that has no merge-tree --
     await h.git(['checkout', '-b', 'side'], h.source);
     await h.write(h.source, 'side.txt', ['side']);
     await h.commit(h.source, 'side change');
-    await h.git(['checkout', 'cindy-personal'], h.source);
+    await h.git(['checkout', 'aibert-personal'], h.source);
     await h.write(h.source, 'main.txt', ['main']);
     await h.commit(h.source, 'main change');
     await h.git([...h.identity(false), 'merge', '--no-commit', '--no-ff', 'side'], h.source);

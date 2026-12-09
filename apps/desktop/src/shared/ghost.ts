@@ -67,7 +67,7 @@ export const GHOST_INSTALL_MANIFEST_MAX_BYTES = 256 * 1024;
 export { GHOST_MANIFEST_SUMMARY_MAX_CHARS };
 
 /** 意识文件扩展名。 */
-export const CINDY_FILE_EXT = '.aibert';
+export const AIBERT_FILE_EXT = '.aibert';
 
 /** 意识面板在布局树中的 panelKind 前缀。 */
 export const GHOST_PANEL_KIND_PREFIX = 'ghost:';
@@ -2254,7 +2254,7 @@ export function isOfficialGhostId(id: string): boolean {
  * (GitHub, GitLab, Google, web search, Mermaid). These entries are hidden and
  * rejected by the main process unless a verified cloud session is active.
  */
-export function ghostRequiresCindyAccount(manifest: Pick<GhostManifest, 'network' | 'aibert'>): boolean {
+export function ghostRequiresAIbertAccount(manifest: Pick<GhostManifest, 'network' | 'aibert'>): boolean {
   return (manifest.network?.secrets ?? []).some(secret =>
     secret.source === 'login-email' || secret.source === 'oidc-token' || secret.oauth?.tokenBroker !== undefined) ||
     Boolean(manifest.aibert?.image?.length || manifest.aibert?.video?.length);
@@ -7504,7 +7504,7 @@ export interface GhostPipeToolProgress {
  */
 export const GHOST_PIPE_CALL_MAX_TOTAL_MS = 30 * 60_000;
 
-/** 主机公开给意识的构建区域。与 desktop CURRENT_CINDY_REGION 同口径。 */
+/** 主机公开给意识的构建区域。与 desktop CURRENT_AIBERT_REGION 同口径。 */
 export type GhostAppRegion = 'cn' | 'global';
 
 /**

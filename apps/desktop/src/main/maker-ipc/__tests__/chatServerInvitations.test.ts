@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const fixture = vi.hoisted(() => ({ share: vi.fn(), ownerGeneration: 1, download: vi.fn(), packaged: true, urls: [] as string[], wsUrls: [] as string[], exists: vi.fn(), config: '', inviteBase: 'https://relay.example.test', region: 'global' as 'global' | 'cn' | 'dev', handle: vi.fn(), refresh: vi.fn(async () => true), profiles: [] as unknown[], sockets: [] as import('ws').WebSocket[] }));
 vi.mock('../../authManager.js', () => ({ getAccessToken: () => 'isolated-test-token', refresh: fixture.refresh, getActiveAuthRealm: () => fixture.region === 'global' ? 'global' : 'cn', getAuthState: () => ({ ownerGeneration: fixture.ownerGeneration, user: { id: 'fixture-owner' }, mode: 'personal' }) }));
 vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: (key: string) => key === 'shareBaseUrl' ? fixture.inviteBase : 'https://chat.cindy.app', getBuildClientEndpoint: () => fixture.inviteBase }));
-vi.mock('../../../shared/brandRegion.js', () => ({ get CURRENT_CINDY_REGION() { return fixture.region; } }));
+vi.mock('../../../shared/brandRegion.js', () => ({ get CURRENT_AIBERT_REGION() { return fixture.region; } }));
 vi.mock('../chatServerMedia.js', () => ({ createChatMedia: () => ({ upload: vi.fn(async () => []), download: fixture.download }) }));
 vi.mock('../chatServerWorkspaces.js', () => ({ chatServerWorkspaces: () => ({ read: () => null, save: vi.fn() }) }));
 vi.mock('../chatMigrationReceipts.js', () => ({ chatMigrationReceipts: () => ({ read: () => null, save: vi.fn() }) }));

@@ -1,5 +1,5 @@
 import type {
-  CindyMakeHistoryRecord,
+  AIbertMakeHistoryRecord,
   MakeFeatureAction,
   MakeHistoryCompletion,
 } from '../../shared/aibertMakeHistory.js';
@@ -8,7 +8,7 @@ import type { MakeFeatureMergePlan } from '../../shared/aibertMakeMerge.js';
 
 /** Content deltas remain usable after rebase rewrites commit IDs. Undo uses the actual adopted delta. */
 export function planFeatureChange(
-  record: CindyMakeHistoryRecord,
+  record: AIbertMakeHistoryRecord,
   action: MakeFeatureAction,
   completion?: MakeHistoryCompletion,
 ): MakeFeatureMergePlan {

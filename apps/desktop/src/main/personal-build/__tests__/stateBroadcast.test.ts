@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CindyMakeGlobalState } from '../../../shared/aibertMakeDoctor';
+import type { AIbertMakeGlobalState } from '../../../shared/aibertMakeDoctor';
 
 const h = vi.hoisted(() => ({
   scope: { ownerScopeKey: 'owner-a', ownerStamp: { dataOwnerId: 'owner-a', ownerGeneration: 1 } },
@@ -32,20 +32,20 @@ beforeEach(async () => {
 
 describe('Cindy Make state broadcast', () => {
   it('invalidates the collection for global personal state without a live task entry', () => {
-    const state: CindyMakeGlobalState = {
+    const state: AIbertMakeGlobalState = {
       personalSync: { running: true, step: 'official' },
     };
     broadcastCindyMakeState(state);
     expect(h.tap).toHaveBeenCalledExactlyOnceWith(
       'maker:remote-resources:changed',
-      { collectionId: 'cindy-make' },
+      { collectionId: 'aibert-make' },
       h.scope.ownerStamp,
     );
     for (const personalSync of [
       { running: false, waiting: { kind: 'official', reason: 'input' } },
       { running: false, error: 'network' },
       { running: false, done: { at: 1 } },
-    ] satisfies NonNullable<CindyMakeGlobalState['personalSync']>[])
+    ] satisfies NonNullable<AIbertMakeGlobalState['personalSync']>[])
       broadcastCindyMakeState({ personalSync });
     expect(collectionEvents()).toHaveLength(4);
   });
@@ -81,8 +81,8 @@ describe('Cindy Make state broadcast', () => {
     expect(h.tap).toHaveBeenCalledExactlyOnceWith(
       'maker:remote-resources:changed',
       {
-        collectionId: 'cindy-make',
-        resourceRefs: [{ collectionId: 'cindy-make', kind: 'session', id: 'session' }],
+        collectionId: 'aibert-make',
+        resourceRefs: [{ collectionId: 'aibert-make', kind: 'session', id: 'session' }],
       },
       h.scope.ownerStamp,
     );
@@ -90,7 +90,7 @@ describe('Cindy Make state broadcast', () => {
   });
 
   it('invalidates finished resources when the global GitHub state changes', () => {
-    const personalRemote: NonNullable<CindyMakeGlobalState['personalRemote']> = {
+    const personalRemote: NonNullable<AIbertMakeGlobalState['personalRemote']> = {
       github: 'connected',
       offerMigration: false,
       sync: 'pending',
@@ -101,14 +101,14 @@ describe('Cindy Make state broadcast', () => {
   });
 
   it('invalidates the same global projection for a new owner generation', () => {
-    const state: CindyMakeGlobalState = { personalSync: { running: false } };
+    const state: AIbertMakeGlobalState = { personalSync: { running: false } };
     broadcastCindyMakeState(state);
     h.scope = { ...h.scope, ownerStamp: { ...h.scope.ownerStamp, ownerGeneration: 2 } };
     broadcastCindyMakeState(state);
     expect(collectionEvents()).toHaveLength(2);
     expect(h.tap).toHaveBeenLastCalledWith(
       'maker:remote-resources:changed',
-      { collectionId: 'cindy-make' },
+      { collectionId: 'aibert-make' },
       h.scope.ownerStamp,
     );
   });

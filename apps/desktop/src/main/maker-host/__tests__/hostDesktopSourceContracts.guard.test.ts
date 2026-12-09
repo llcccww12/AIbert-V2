@@ -1534,7 +1534,7 @@ describe('module-level port setters the Host loads, classified for the Host', ()
  * not as the desktop build it was written for; each one the Host loads is judged and listed in
  * apps/host/src/desktop-region-readers.ts.
  * Collection: the Host's import graph of the setter guard above (hostImportGraph); in its desktop and
- * package sources (generated and vendored code excluded), imports and re-exports of CURRENT_CINDY_REGION
+ * package sources (generated and vendored code excluded), imports and re-exports of CURRENT_AIBERT_REGION
  * or CURRENT_APP_ID from shared/brandRegion, and direct reads of VITE_AIBERT_AUTH_REGION or
  * AIBERT_AUTH_REGION on import.meta.env or process.env (comments and strings do not count); in the Host's
  * own sources, region fallbacks `x === 'cn' ? 'cn' : 'global'` (either way round), keyed by the enclosing
@@ -1548,7 +1548,7 @@ describe('module-level port setters the Host loads, classified for the Host', ()
  */
 describe('desktop modules the Host loads that read the build region, classified for the Host', () => {
   const tableFile = path.join(hostSrc, 'desktop-region-readers.ts');
-  const REGION_CONSTANTS = new Set(['CURRENT_CINDY_REGION', 'CURRENT_APP_ID']);
+  const REGION_CONSTANTS = new Set(['CURRENT_AIBERT_REGION', 'CURRENT_APP_ID']);
   const REGION_ENV = /^(VITE_)?AIBERT_AUTH_REGION$/;
 
   /** The Host's own `x === 'cn' ? 'cn' : 'global'` fallbacks, by enclosing function. */

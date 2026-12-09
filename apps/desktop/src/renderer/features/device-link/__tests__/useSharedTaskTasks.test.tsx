@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); });
 
-it.each(['cindy-make', 'cindy-make-merge'])('leaves a restored %s membership before publishing its session', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('leaves a restored %s membership before publishing its session', async source => {
   state.invoke.mockResolvedValue({ id: task.sessionId, source });
   await render();
   expect(state.account).toHaveBeenCalledWith({ action: 'leave', sharedTaskId: task.sharedTaskId });
@@ -101,7 +101,7 @@ it.each(['offline', 'reset', 'reopened'])('forgets only legacy read completions 
 });
 
 it('leaves a known hidden membership without waiting for its offline host', async () => {
-  state.rawSessions.mockReturnValue([{ id: task.sessionId, source: 'cindy-make' }]);
+  state.rawSessions.mockReturnValue([{ id: task.sessionId, source: 'aibert-make' }]);
   state.invoke.mockRejectedValue(new Error('offline'));
   await render();
   expect(state.account).toHaveBeenCalledWith({ action: 'leave', sharedTaskId: task.sharedTaskId });
@@ -111,7 +111,7 @@ it('leaves a known hidden membership without waiting for its offline host', asyn
 });
 
 it('does not revoke a membership using mismatched task metadata', async () => {
-  state.invoke.mockResolvedValue({ id: 'another-task', source: 'cindy-make' });
+  state.invoke.mockResolvedValue({ id: 'another-task', source: 'aibert-make' });
   await render();
   expect(state.account).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'leave' }));
   expect(state.setSessions).not.toHaveBeenCalled();
@@ -121,7 +121,7 @@ it('does not revoke a membership using mismatched task metadata', async () => {
 it('keeps another shared task on the same host connected while leaving Make', async () => {
   const ordinary = { ...task, sharedTaskId: 'ordinary-share', sessionId: 'ordinary-task' };
   state.account.mockImplementation(async command => command.action === 'list' ? [task, ordinary] : {});
-  state.invoke.mockImplementation(async (_peer, _channel, [sessionId]) => ({ id: sessionId, source: sessionId === task.sessionId ? 'cindy-make' : 'desktop' }));
+  state.invoke.mockImplementation(async (_peer, _channel, [sessionId]) => ({ id: sessionId, source: sessionId === task.sessionId ? 'aibert-make' : 'desktop' }));
   await render();
   expect(state.closeLink).toHaveBeenCalledExactlyOnceWith(peer);
   expect(state.removeDevice).toHaveBeenCalledExactlyOnceWith(peer);
@@ -136,7 +136,7 @@ it('retries a failed disabled membership leave on the next authority poll', asyn
     if (command.action === 'leave' && !failed) { failed = true; throw new Error('offline'); }
     return account(command);
   });
-  state.invoke.mockResolvedValue({ id: task.sessionId, source: 'cindy-make' });
+  state.invoke.mockResolvedValue({ id: task.sessionId, source: 'aibert-make' });
   await render();
   expect(state.closeLink).not.toHaveBeenCalled();
   expect(state.setSessions).not.toHaveBeenCalled();
@@ -150,7 +150,7 @@ it('does not revoke a membership using an old account metadata response', async 
   let finish!: (session: unknown) => void;
   state.invoke.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   await render();
-  await act(async () => { setDataOwnerGeneration('other'); finish({ id: task.sessionId, source: 'cindy-make' }); });
+  await act(async () => { setDataOwnerGeneration('other'); finish({ id: task.sessionId, source: 'aibert-make' }); });
   expect(state.account).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'leave' }));
   expect(state.closeLink).not.toHaveBeenCalled();
   expect(state.setSessions).not.toHaveBeenCalled();
@@ -160,7 +160,7 @@ it('does not clean up a new account after a late disabled membership leave respo
   const account = state.account.getMockImplementation()!;
   let finish!: (value: unknown) => void;
   state.account.mockImplementation(command => command.action === 'leave' ? new Promise(resolve => { finish = resolve; }) : account(command));
-  state.invoke.mockResolvedValue({ id: task.sessionId, source: 'cindy-make' });
+  state.invoke.mockResolvedValue({ id: task.sessionId, source: 'aibert-make' });
   await render();
   await act(async () => { setDataOwnerGeneration('other'); finish({}); });
   expect(state.closeLink).not.toHaveBeenCalled();
@@ -238,7 +238,7 @@ it('cools down REMOTE_DISABLED joined peers across 30s polls and recovers on pre
 // Regression for Greptile PR #14077 review issues #1 & #2 + A4 5.1 sessionSource fast-path:
 // 1. Recovering host A must NOT bypass cooldown for an unrelated still-disabled host B.
 // 2. Peer recovery broadcasts to all mounted subscribers (even if another consumer cleared first).
-// 3. Server-provided sessionSource='cindy-make' leaves without opening a link or invoking RPC.
+// 3. Server-provided sessionSource='aibert-make' leaves without opening a link or invoking RPC.
 it('isolates per-host recovery without bypassing other disabled hosts and uses sessionSource fast-path', async () => {
   let presenceListener: ((snap: { deviceId: string; online: boolean; remoteControlEnabled: boolean }) => void) | undefined;
   Object.assign(window.electronAPI.deviceLink, {
@@ -248,7 +248,7 @@ it('isolates per-host recovery without bypassing other disabled hosts and uses s
     },
   });
   const taskB = { ...task, sharedTaskId: 'share-b', sessionId: 'task-b', hostDeviceId: 'desktop-b', title: 'Host B share' };
-  const hiddenByServer = { ...task, sharedTaskId: 'share-hidden', sessionId: 'task-hidden', hostDeviceId: 'desktop-c', title: 'Hidden', sessionSource: 'cindy-make' };
+  const hiddenByServer = { ...task, sharedTaskId: 'share-hidden', sessionId: 'task-hidden', hostDeviceId: 'desktop-c', title: 'Hidden', sessionSource: 'aibert-make' };
   const peerB = sharedTaskHostPeer(taskB.sharedTaskId, taskB.hostDeviceId);
   const peerHidden = sharedTaskHostPeer(hiddenByServer.sharedTaskId, hiddenByServer.hostDeviceId);
   state.account.mockImplementation(async command => command.action === 'list' ? [task, taskB, hiddenByServer] : {});
@@ -267,7 +267,7 @@ it('isolates per-host recovery without bypassing other disabled hosts and uses s
   const callsFor = (target: string) => state.invoke.mock.calls.filter(([p]) => p === target).length;
   expect(callsFor(peer)).toBe(1);
   expect(callsFor(peerB)).toBe(1);
-  // Server-tagged cindy-make share leaves immediately without openLink/invoke.
+  // Server-tagged aibert-make share leaves immediately without openLink/invoke.
   expect(state.account).toHaveBeenCalledWith({ action: 'leave', sharedTaskId: hiddenByServer.sharedTaskId });
   expect(state.openLink).not.toHaveBeenCalledWith(peerHidden);
   expect(callsFor(peerHidden)).toBe(0);

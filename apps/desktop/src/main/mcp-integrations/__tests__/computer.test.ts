@@ -62,7 +62,7 @@ function setPlatform(platform: NodeJS.Platform): void {
   });
 }
 
-vi.mock('../../../shared/brandRegion.js', () => ({ CURRENT_CINDY_REGION: 'cn' }));
+vi.mock('../../../shared/brandRegion.js', () => ({ CURRENT_AIBERT_REGION: 'cn' }));
 
 vi.mock('../../input-handoff/macDriver.js', () => ({ isSecureInputTarget: vi.fn(async () => false) }));
 

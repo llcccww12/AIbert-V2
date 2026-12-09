@@ -366,8 +366,8 @@ describe('remoteSessionStore', () => {
 
   it('keeps Make mirrors for transport while excluding them from visible session snapshots', () => {
     remoteSessionStore.setDeviceSessions('dev-1', 'Mac', [
-      session('make', { source: 'cindy-make' }),
-      session('merge', { source: 'cindy-make-merge' }),
+      session('make', { source: 'aibert-make' }),
+      session('merge', { source: 'aibert-make-merge' }),
       session('ordinary', { source: 'desktop' }),
     ]);
     expect(remoteSessionStore.getSessions()).toHaveLength(3);
@@ -382,7 +382,7 @@ describe('remoteSessionStore', () => {
     remoteSessionStore.applySessionPatch('dev-1', 'ordinary', { totalCostUsd: 2 });
     expect(remoteSessionStore.getVisibleSessions()[0].totalCostUsd).toBe(2);
     expect(remoteSessionStore.getHomeSessions()).toBe(home);
-    remoteSessionStore.applySessionPatch('dev-1', 'ordinary', { source: 'cindy-make-merge' });
+    remoteSessionStore.applySessionPatch('dev-1', 'ordinary', { source: 'aibert-make-merge' });
     expect(remoteSessionStore.getVisibleSessions()).toEqual([]);
     expect(remoteSessionStore.getHomeSessions()).toEqual([]);
     remoteSessionStore.clear();
@@ -390,7 +390,7 @@ describe('remoteSessionStore', () => {
     expect(remoteSessionStore.getHomeSessions()).toEqual([]);
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('removes %s from Home when source metadata arrives late', (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('removes %s from Home when source metadata arrives late', (source) => {
     remoteSessionStore.setDeviceSessions('dev-1', 'Mac', [
       session('unknown'),
       session('ordinary', { source: 'desktop' }),

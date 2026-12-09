@@ -54,8 +54,8 @@ export interface DesktopCommandTriggeredPayload {
     | 'goal'
     | 'workflows'
     | 'learn'
-    | 'cindy-make-doctor'
-    | 'cindy-make';
+    | 'aibert-make-doctor'
+    | 'aibert-make';
   doctorReport?: MakeDoctorReport;
   sessionId?: string;
   workingDir?: string;
@@ -382,13 +382,13 @@ export function registerBuiltinDesktopCommands(
   registry: DesktopCommandRegistry,
   deps: BuiltinDesktopCommandDeps,
 ): void {
-  for (const name of ['cindy-make-doctor', 'cindy-make'] as const)
+  for (const name of ['aibert-make-doctor', 'aibert-make'] as const)
     registry.register(
       createMakeDoctorCommand({
         name,
         isVisible: () => false,
         description: () =>
-          t(name === 'cindy-make' ? 'aibertMake.description' : 'aibertMakeDoctor.description'),
+          t(name === 'aibert-make' ? 'aibertMake.description' : 'aibertMakeDoctor.description'),
         environment: (ctx) =>
           createMakeToolchainEnvironment(app.getPath('userData'), {
             forceManagedTools: ctx.forceManagedTools === true,

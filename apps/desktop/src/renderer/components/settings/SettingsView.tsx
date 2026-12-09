@@ -66,7 +66,7 @@ import { getLastWorkingDir, subscribeToLastWorkingDir } from '@/state/lastWorkin
 import { BotsGlobalSettingsSection } from '@/features/bots/BotsGlobalSettingsSection';
 import { canAccessBillingSettings } from './billingVisibility';
 import { canAccessUsageSettings } from './usageVisibility';
-import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion';
 import { useVoiceInputModelSelection } from '@/hooks/useVoiceInputModelSelection';
 import { useVoiceSpeakerFilterStatus } from '@/hooks/useVoiceSpeakerFilterStatus';
 import { getVoiceInputSettings } from '@/hooks/useVoiceInputSettings';
@@ -232,7 +232,7 @@ function SettingsViewContent() {
   }, [canAccessBilling, rawTab, searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (rawTab !== 'cindy-make') return;
+    if (rawTab !== 'aibert-make') return;
     const next = new URLSearchParams(searchParams);
     next.delete('tab');
     startTransition(() => setSearchParams(next, { replace: true }));
@@ -355,7 +355,7 @@ function SettingsViewContent() {
   const searchContext = useMemo<SettingsSearchContext>(() => ({
     locale,
     wallpaperMotionAvailable,
-    region: CURRENT_CINDY_REGION,
+    region: CURRENT_AIBERT_REGION,
     mode,
     privateAccount,
     membershipKind: user?.membershipKind ?? null,

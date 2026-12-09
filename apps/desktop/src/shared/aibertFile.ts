@@ -1,7 +1,7 @@
 import type { AppearanceResourceDefinition } from './appearanceDefinition';
 
 /** File-level format; legacy ghost.json plugins do not need this manifest. */
-export const CINDY_PACKAGE_MANIFEST = 'aibert.json';
+export const AIBERT_PACKAGE_MANIFEST = 'aibert.json';
 export const CINDY_PACKAGE_FORMAT_VERSION = 2;
 
 export interface CindyThemePackageManifest {
@@ -16,7 +16,7 @@ export type CindyFileOpenResult =
   | { type: 'theme'; names: string[] }
   | { type: 'unsupported' | 'invalid' | 'failed' };
 
-export class CindyFileError extends Error {
+export class AIbertFileError extends Error {
   constructor(public readonly code: 'unsupported' | 'invalid') {
     super(code);
   }
@@ -31,30 +31,30 @@ export function isCindyPackagePath(value: unknown): value is string {
 }
 
 export function parseCindyPackageManifest(raw: unknown): CindyThemePackageManifest {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new CindyFileError('invalid');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new AIbertFileError('invalid');
   const value = raw as Record<string, unknown>;
   if (!Number.isSafeInteger(value.formatVersion) || (value.formatVersion as number) < 1
     || typeof value.type !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(value.type)) {
-    throw new CindyFileError('invalid');
+    throw new AIbertFileError('invalid');
   }
   // Check the common header before inspecting any type-specific payload.
   // Future types and versions must never fall through to the plugin parser.
   if ((value.formatVersion as number) > CINDY_PACKAGE_FORMAT_VERSION || value.type !== 'theme') {
-    throw new CindyFileError('unsupported');
+    throw new AIbertFileError('unsupported');
   }
   if (!Array.isArray(value.themes) || value.themes.length === 0 || value.themes.length > 256
     || !value.themes.every(isCindyPackagePath)
-    || new Set(value.themes).size !== value.themes.length) throw new CindyFileError('invalid');
+    || new Set(value.themes).size !== value.themes.length) throw new AIbertFileError('invalid');
   let resources: AppearanceResourceDefinition[] | undefined;
   if (value.resources !== undefined) {
-    if (value.formatVersion !== 2 || !Array.isArray(value.resources) || value.resources.length > 256) throw new CindyFileError('invalid');
+    if (value.formatVersion !== 2 || !Array.isArray(value.resources) || value.resources.length > 256) throw new AIbertFileError('invalid');
     const ids = new Set<string>();
     resources = value.resources.map((raw): AppearanceResourceDefinition => {
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new CindyFileError('invalid');
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new AIbertFileError('invalid');
       const r = raw as Record<string, unknown>;
       if (Object.keys(r).some(key => !['id', 'kind', 'path'].includes(key)) || typeof r.id !== 'string' ||
           !/^[a-zA-Z0-9_-]{1,64}$/.test(r.id) || ids.has(r.id) || !['font', 'image', 'video'].includes(String(r.kind)) ||
-          !isCindyPackagePath(r.path)) throw new CindyFileError('invalid');
+          !isCindyPackagePath(r.path)) throw new AIbertFileError('invalid');
       ids.add(r.id);
       return { id: r.id, kind: r.kind as AppearanceResourceDefinition['kind'], path: r.path };
     });

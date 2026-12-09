@@ -86,10 +86,10 @@ it("interoperates with an explicitly provisioned isolated relay and automaticall
       "Test relay URL must be ws(s), without credentials, query or fragment.",
     );
   }
-  // 官方测试 relay 用账号 access token(Bearer);自建中转用加入时拿到的设备凭证(CindyRelay)。
+  // 官方测试 relay 用账号 access token(Bearer);自建中转用加入时拿到的设备凭证(AIbertRelay)。
   const scheme = process.env.CINDY_TEST_AUTH_SCHEME ?? "Bearer";
-  if (scheme !== "Bearer" && scheme !== "CindyRelay") {
-    throw new Error("CINDY_TEST_AUTH_SCHEME must be Bearer or CindyRelay.");
+  if (scheme !== "Bearer" && scheme !== "AIbertRelay") {
+    throw new Error("CINDY_TEST_AUTH_SCHEME must be Bearer or AIbertRelay.");
   }
   const timing = {
     requestTimeoutMs: 10_000,
@@ -262,7 +262,7 @@ it.skipIf(!process.env.CINDY_TEST_OBSERVER_TOKEN)('interoperates across the SDK 
     gzipBase64: (text: string) => gzipSync(Buffer.from(text)).toString('base64'),
     gunzipBase64: (text: string, maxChars: number) => gunzipSync(Buffer.from(text, 'base64'), { maxOutputLength: maxChars }).toString(),
   };
-  const opts = { authorizationScheme: 'CindyRelay' as const, transferCodec: codec, timing: { requestTimeoutMs: 10_000, pingIntervalMs: 5_000 } };
+  const opts = { authorizationScheme: 'AIbertRelay' as const, transferCodec: codec, timing: { requestTimeoutMs: 10_000, pingIntervalMs: 5_000 } };
   const host = createClient(url, 'sdk-host', true, { ...opts, token: process.env.CINDY_TEST_HOST_TOKEN, frameAuth: frameAuthFor(spec, 'host', rejected) });
   const viewer = createClient(url, 'sdk-viewer', false, { ...opts, token: process.env.CINDY_TEST_CONTROLLER_TOKEN, frameAuth: frameAuthFor(spec, 'controller', rejected) });
   const other = createClient(url, 'sdk-other', false, { ...opts, token: observerToken, frameAuth: frameAuthFor(spec, 'observer', rejected) });

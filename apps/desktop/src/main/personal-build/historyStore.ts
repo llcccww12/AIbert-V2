@@ -2,12 +2,12 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 import type {
-  CindyMakeHistoryRecord,
+  AIbertMakeHistoryRecord,
   MakeFeatureReceipt,
   MakeHistoryCompletion,
   MakeHistoryVersion,
 } from '../../shared/aibertMakeHistory.js';
-import type { CindyMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
 import {
   parseCindyMakeBuildError,
   parseCindyMakeBuildLogs,
@@ -37,7 +37,7 @@ export function validFeatureReceipt(value: MakeFeatureReceipt): boolean {
   );
 }
 /** A path captured for one owner. Synchronous read/modify/write prevents lost local updates. */
-export class CindyMakeHistoryStore {
+export class AIbertMakeHistoryStore {
   constructor(readonly directory: string) {}
   private file(runId: string): string {
     if (!ID.test(runId)) throw new Error('Invalid AIbert Make history identity');
@@ -54,7 +54,7 @@ export class CindyMakeHistoryStore {
       }
     }
   }
-  read(runId: string): CindyMakeHistoryRecord | undefined {
+  read(runId: string): AIbertMakeHistoryRecord | undefined {
     const file = this.file(runId);
     this.assertDirectories();
     for (const candidate of [file, file + '.bak']) {
@@ -67,7 +67,7 @@ export class CindyMakeHistoryStore {
     }
     const raw = readAtomicFileSync(file);
     if (raw === null) return;
-    const value = JSON.parse(raw) as CindyMakeHistoryRecord;
+    const value = JSON.parse(raw) as AIbertMakeHistoryRecord;
     if (
       value.schema !== 1 ||
       value.runId !== runId ||
@@ -85,7 +85,7 @@ export class CindyMakeHistoryStore {
       throw new Error('Invalid AIbert Make history');
     return value;
   }
-  list(): CindyMakeHistoryRecord[] {
+  list(): AIbertMakeHistoryRecord[] {
     this.assertDirectories();
     const records = path.join(this.directory, 'records');
     let names: string[];
@@ -103,15 +103,15 @@ export class CindyMakeHistoryStore {
     );
     return [...ids]
       .map((id) => this.read(id))
-      .filter((record): record is CindyMakeHistoryRecord => record !== undefined)
+      .filter((record): record is AIbertMakeHistoryRecord => record !== undefined)
       .sort((a, b) => b.createdAt - a.createdAt);
   }
-  save(record: CindyMakeHistoryRecord): void {
+  save(record: AIbertMakeHistoryRecord): void {
     const file = this.file(record.runId);
     this.assertDirectories();
     atomicWriteFileSync(file, JSON.stringify(record));
   }
-  readBuild(): CindyMakePersonalBuildState | undefined {
+  readBuild(): AIbertMakePersonalBuildState | undefined {
     this.assertDirectories();
     const file = path.join(this.directory, 'build-state.json');
     for (const candidate of [file, file + '.bak']) {
@@ -199,12 +199,12 @@ export class CindyMakeHistoryStore {
       ...(value.status === 'failed' ? { error: parseCindyMakeBuildError(value.error) } : {}),
     };
   }
-  saveBuild(state: CindyMakePersonalBuildState): void {
+  saveBuild(state: AIbertMakePersonalBuildState): void {
     this.assertDirectories();
     atomicWriteFileSync(path.join(this.directory, 'build-state.json'), JSON.stringify(state));
   }
   seed(
-    record: Omit<CindyMakeHistoryRecord, 'schema' | 'completions' | 'receipts' | 'versions'>,
+    record: Omit<AIbertMakeHistoryRecord, 'schema' | 'completions' | 'receipts' | 'versions'>,
   ): void {
     const previous = this.read(record.runId);
     if (previous && previous.sessionId !== record.sessionId)

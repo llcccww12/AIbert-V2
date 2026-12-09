@@ -17,7 +17,7 @@ import { toast } from '@/lib/toast';
 import { extractIpcError } from '@/utils/ipcError';
 import { cn } from '@/lib/utils';
 import type {
-  CindyMakeHistoryState,
+  AIbertMakeHistoryState,
   MakeHistoryAction,
   MakeHistoryBuildSelection,
 } from '../../../shared/aibertMakeHistory';
@@ -29,8 +29,8 @@ import { AIbertMakeBuildFailure } from './AIbertMakeBuildFailure';
 import { cindyMakeBuildStatusKey } from './aibertMakeBuildStatus';
 import { useCindyMakeBuildStop } from './useAIbertMakeBuildStop';
 import {
-  CindyMakeContributionDialog,
-  CindyMakeContributionStatus,
+  AIbertMakeContributionDialog,
+  AIbertMakeContributionStatus,
   contributionActionKey,
   useCindyMakeContributions,
 } from './AIbertMakeContribution';
@@ -48,7 +48,7 @@ export function AIbertMakeHistoryPanel({
   hasPersonalVersion?: boolean;
   /** Generating is offered for a first personal version too once there is something to use. */
   canGenerate?: boolean;
-  onState?: (state: CindyMakeHistoryState) => void;
+  onState?: (state: AIbertMakeHistoryState) => void;
 }) {
   const { t, i18n } = useTranslation();
   const translateRef = useRef(t);
@@ -58,7 +58,7 @@ export function AIbertMakeHistoryPanel({
   const make = useCindyMakeState();
   const [snapshot, setSnapshot] = useState<{
     owner: ReturnType<typeof getDataOwnerGeneration>;
-    value: CindyMakeHistoryState;
+    value: AIbertMakeHistoryState;
   }>();
   const snapshotRef = useRef(snapshot);
   const state =
@@ -80,7 +80,7 @@ export function AIbertMakeHistoryPanel({
   const actionGeneration = useRef(0);
   const owner = getDataOwnerGeneration();
   const notifyBuildResult = useCallback(
-    (previous: CindyMakeHistoryState['build'], next: CindyMakeHistoryState['build']) => {
+    (previous: AIbertMakeHistoryState['build'], next: AIbertMakeHistoryState['build']) => {
       if (
         !previous ||
         !next ||
@@ -201,7 +201,7 @@ export function AIbertMakeHistoryPanel({
     .sort((a, b) => a.createdAt - b.createdAt || a.runId.localeCompare(b.runId));
   const allChecked =
     selectable.length > 0 && selectable.every((item) => checkedIds.includes(item.runId));
-  const currentBuild = (item: CindyMakeHistoryState['items'][number]) =>
+  const currentBuild = (item: AIbertMakeHistoryState['items'][number]) =>
     state?.batch?.runId === item.runId &&
     state.build &&
     !['ready', 'failed'].includes(state.build.status)
@@ -210,7 +210,7 @@ export function AIbertMakeHistoryPanel({
           (!item.operation && ['ready', 'ended'].includes(item.lifecycle) && !item.test)
         ? item.build
         : undefined;
-  const statusKey = (item: CindyMakeHistoryState['items'][number]) => {
+  const statusKey = (item: AIbertMakeHistoryState['items'][number]) => {
     const build = currentBuild(item);
     if (build && !['ready', 'failed'].includes(build.status)) return cindyMakeBuildStatusKey(build);
     if (item.conflict) return 'aibertMake.history.conflict';
@@ -276,7 +276,7 @@ export function AIbertMakeHistoryPanel({
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(
       value,
     );
-  const update = (next: CindyMakeHistoryState) => {
+  const update = (next: AIbertMakeHistoryState) => {
     request.current += 1;
     if (isDataOwnerGenerationCurrent(owner)) {
       const previousBuild = snapshotRef.current?.value.build;
@@ -554,7 +554,7 @@ export function AIbertMakeHistoryPanel({
   return (
     <section
       aria-label={t('aibertMake.history.title')}
-      className="cindy-make-tasks rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] text-13 text-[var(--text-primary)]"
+      className="aibert-make-tasks rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] text-13 text-[var(--text-primary)]"
     >
       <div className="space-y-2 border-b border-[var(--border-default)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -612,7 +612,7 @@ export function AIbertMakeHistoryPanel({
                 onChange={search}
                 aria-label={t('settings.aibertMake.tasks.search')}
                 placeholder={t('settings.aibertMake.tasks.search')}
-                className="cindy-make-tasks-search"
+                className="aibert-make-tasks-search"
               />
               {filter === 'pending' && !selecting && (
                 <Button
@@ -755,10 +755,10 @@ export function AIbertMakeHistoryPanel({
           {t('aibertMake.history.loading')}
         </p>
       )}
-      <div className="cindy-make-history-layout grid min-w-0">
+      <div className="aibert-make-history-layout grid min-w-0">
         <ul
           aria-label={t('aibertMake.history.title')}
-          className="cindy-make-history-list min-h-0 space-y-1 overflow-y-auto overscroll-contain border-b border-[var(--border-default)] p-2"
+          className="aibert-make-history-list min-h-0 space-y-1 overflow-y-auto overscroll-contain border-b border-[var(--border-default)] p-2"
         >
           {visible.map((item) => (
             <li key={item.runId} className="flex items-center gap-1">
@@ -785,7 +785,7 @@ export function AIbertMakeHistoryPanel({
                 aria-pressed={selected?.runId === item.runId}
                 onClick={() => select(item.runId)}
                 className={cn(
-                  'cindy-make-history-row flex w-full min-w-0 flex-col justify-center gap-0.5 rounded-lg border px-3 py-2 text-left',
+                  'aibert-make-history-row flex w-full min-w-0 flex-col justify-center gap-0.5 rounded-lg border px-3 py-2 text-left',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]',
                   selected?.runId === item.runId
                     ? 'border-[var(--settings-menu-border-selected)] bg-[var(--settings-menu-bg-selected)] text-[var(--settings-menu-text-selected)]'
@@ -812,7 +812,7 @@ export function AIbertMakeHistoryPanel({
         </ul>
         {selected && (
           <div className="flex min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain">
-            <div className="cindy-make-history-detail min-h-0 shrink-0 space-y-3 p-4">
+            <div className="aibert-make-history-detail min-h-0 shrink-0 space-y-3 p-4">
               {!selected.completions.length && (
                 <h4 className="break-words font-medium">
                   {formatCindyMakeTitle(selected.title, selected.runId)}
@@ -835,7 +835,7 @@ export function AIbertMakeHistoryPanel({
                       : statusKey(selected)),
                 )}
               </p>
-              {selectedContribution && <CindyMakeContributionStatus view={selectedContribution} />}
+              {selectedContribution && <AIbertMakeContributionStatus view={selectedContribution} />}
               <AIbertMakeTestStep test={selected.test} />
               {!selectedIsGlobalFailure && (
                 <>
@@ -913,7 +913,7 @@ export function AIbertMakeHistoryPanel({
         )}
       </div>
       {contributing && (
-        <CindyMakeContributionDialog
+        <AIbertMakeContributionDialog
           runId={contributing}
           onOpenChange={(open) => !open && setContributing(undefined)}
           onSubmitted={contributions.record}

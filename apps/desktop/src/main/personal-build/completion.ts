@@ -7,24 +7,24 @@ import type { AgentEvent } from '@aibert/maker-core';
 import { isTerminalAgentErrorEvent } from '@aibert/maker-core';
 import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 import { isSuccessfulAssistantReplyDoneData } from '../plugin-runtime/assistantReplyHook.js';
-import type { CindyMakeCompletionMeta } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakeCompletionMeta } from '../../shared/aibertMakeSession.js';
 
 /** The slice of a live maker Session the tracker needs; kept narrow for tests. */
-export interface CindyMakeCompletionSession {
+export interface AIbertMakeCompletionSession {
   onEvent(listener: (event: AgentEvent) => void): () => void;
   isTurnRunning(): boolean;
 }
 
-export interface CindyMakeCompletionTrackerDeps {
-  getSession: (sessionId: string) => CindyMakeCompletionSession | undefined;
+export interface AIbertMakeCompletionTrackerDeps {
+  getSession: (sessionId: string) => AIbertMakeCompletionSession | undefined;
   /** Commit completed task files locally and return verified facts; failures degrade to an empty object. */
-  collectFacts: (sessionId: string) => Promise<Omit<CindyMakeCompletionMeta, 'reportedAt'>>;
-  persist: (sessionId: string, meta: CindyMakeCompletionMeta) => Promise<void>;
+  collectFacts: (sessionId: string) => Promise<Omit<AIbertMakeCompletionMeta, 'reportedAt'>>;
+  persist: (sessionId: string, meta: AIbertMakeCompletionMeta) => Promise<void>;
   logger: { warn: (msg: string, meta?: Record<string, unknown>) => void };
   now?: () => number;
 }
 
-export interface CindyMakeCompletionTracker {
+export interface AIbertMakeCompletionTracker {
   /**
    * Called from the `report_complete` tool. The completion card is persisted
    * only after the current product turn ends, so it always lands below the
@@ -41,15 +41,15 @@ function isProductTurnEnd(event: AgentEvent): boolean {
 }
 
 export function createCindyMakeCompletionTracker(
-  deps: CindyMakeCompletionTrackerDeps,
-): CindyMakeCompletionTracker {
+  deps: AIbertMakeCompletionTrackerDeps,
+): AIbertMakeCompletionTracker {
   const now = deps.now ?? Date.now;
   const pending = new Map<string, () => void>();
 
   const finish = async (sessionId: string): Promise<void> => {
     pending.get(sessionId)?.();
     pending.delete(sessionId);
-    let facts: Omit<CindyMakeCompletionMeta, 'reportedAt'> = {};
+    let facts: Omit<AIbertMakeCompletionMeta, 'reportedAt'> = {};
     try {
       facts = await deps.collectFacts(sessionId);
     } catch (error) {
@@ -96,7 +96,7 @@ export async function collectCindyMakeChanges(
   git: ContentGit,
   userData: string,
   worktree: string,
-): Promise<Omit<CindyMakeCompletionMeta, 'reportedAt'>> {
+): Promise<Omit<AIbertMakeCompletionMeta, 'reportedAt'>> {
   const runId = path.basename(worktree);
   const branch = (await git(['rev-parse', '--abbrev-ref', 'HEAD'], worktree)).trim();
   const samePath = (a: string, b: string) =>

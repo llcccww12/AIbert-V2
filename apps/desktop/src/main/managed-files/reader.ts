@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import JSZip from 'jszip';
 import { PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES, PLUGIN_MEMBER_UPLOAD_MAX_ZIP_ENTRIES } from '@aibert/plugin-protocol';
 import {
-  CINDY_PACKAGE_MANIFEST, CindyFileError, isCindyPackagePath,
+  AIBERT_PACKAGE_MANIFEST, AIbertFileError, isCindyPackagePath,
   parseCindyPackageManifest, type CindyThemePackageManifest,
 } from '../../shared/aibertFile';
 import { readBoundedFileFollowLinks } from '../utils/readBoundedFile';
@@ -32,10 +32,10 @@ export async function readCindyZipEntry(entry: JSZip.JSZipObject, maxBytes: numb
       if (total > maxBytes) {
         settled = true;
         stream.destroy();
-        reject(new CindyFileError('invalid'));
+        reject(new AIbertFileError('invalid'));
       } else chunks.push(chunk);
     });
-    stream.on('error', () => { settled = true; reject(new CindyFileError('invalid')); });
+    stream.on('error', () => { settled = true; reject(new AIbertFileError('invalid')); });
     stream.on('end', () => { if (!settled) resolve(Buffer.concat(chunks, total)); });
   });
 }
@@ -52,15 +52,15 @@ function topFolderPrefix(names: string[]): string {
   return top ? `${top}/` : '';
 }
 
-export async function inspectCindyFile(filePath: string): Promise<InspectedCindyFile> {
+export async function inspectAIbertFile(filePath: string): Promise<InspectedCindyFile> {
   // The source is explicitly selected/opened by the user and may be a symlink,
   // as in the existing plugin importer. Read through one stable bounded handle.
   const source = await fs.realpath(filePath);
   const bytes = await readBoundedFileFollowLinks(source, PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES);
-  if (!bytes) throw new CindyFileError('invalid');
+  if (!bytes) throw new AIbertFileError('invalid');
   let zip: JSZip;
   try { zip = await JSZip.loadAsync(bytes); }
-  catch { throw new CindyFileError('invalid'); }
+  catch { throw new AIbertFileError('invalid'); }
   const entries = Object.values(zip.files).filter(entry => !entry.name.startsWith('__MACOSX/'));
   const prefix = topFolderPrefix(entries.map(entry => entry.name));
 
@@ -68,22 +68,22 @@ export async function inspectCindyFile(filePath: string): Promise<InspectedCindy
   // inside those packages or change their validation/approval/update behavior.
   if (zip.file(`${prefix}ghost.json`)) return { type: 'plugin' };
 
-  if (!entries.length || entries.length > PLUGIN_MEMBER_UPLOAD_MAX_ZIP_ENTRIES) throw new CindyFileError('invalid');
+  if (!entries.length || entries.length > PLUGIN_MEMBER_UPLOAD_MAX_ZIP_ENTRIES) throw new AIbertFileError('invalid');
   const paths = new Set<string>();
   for (const entry of entries) {
     const original = (entry as JSZip.JSZipObject & { unsafeOriginalName?: string }).unsafeOriginalName ?? entry.name;
     const canonical = original.replace(/\/$/, '');
     if (!isCindyPackagePath(canonical) || original !== entry.name
-      || isZipSymbolicLinkMode(entry.unixPermissions)) throw new CindyFileError('invalid');
+      || isZipSymbolicLinkMode(entry.unixPermissions)) throw new AIbertFileError('invalid');
     const folded = canonical.toLowerCase();
-    if (paths.has(folded)) throw new CindyFileError('invalid');
+    if (paths.has(folded)) throw new AIbertFileError('invalid');
     paths.add(folded);
   }
-  const manifestEntry = zip.file(prefix + CINDY_PACKAGE_MANIFEST);
-  if (!manifestEntry) throw new CindyFileError('unsupported');
+  const manifestEntry = zip.file(prefix + AIBERT_PACKAGE_MANIFEST);
+  if (!manifestEntry) throw new AIbertFileError('unsupported');
   let raw: unknown;
   try { raw = JSON.parse((await readCindyZipEntry(manifestEntry, CINDY_MANIFEST_MAX_BYTES)).toString('utf8')); }
-  catch { throw new CindyFileError('invalid'); }
+  catch { throw new AIbertFileError('invalid'); }
   return {
     type: 'theme', manifest: parseCindyPackageManifest(raw), zip, prefix,
     packageSha256: createHash('sha256').update(bytes).digest('hex'),

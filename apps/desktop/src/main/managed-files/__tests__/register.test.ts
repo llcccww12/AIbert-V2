@@ -145,9 +145,9 @@ describe('Cindy file IPC', () => {
 
   it('drops a pending import when its application session changes', async () => {
     const source = await file(themePackage);
-    const inspected = await reader.inspectCindyFile(source);
+    const inspected = await reader.inspectAIbertFile(source);
     let finish!: (result: typeof inspected) => void;
-    vi.spyOn(reader, 'inspectCindyFile').mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    vi.spyOn(reader, 'inspectAIbertFile').mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
     const pending = invoke(source);
     state.generation++;
     finish(inspected);

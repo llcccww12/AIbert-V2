@@ -33,7 +33,7 @@ Effort/price 静态表也由 colors.ts 生成并导出，`effortTierColors.ts` i
 
 - 标准类型：color、dimension（px/rem）、number、duration、cubicBezier、fontFamily、fontWeight、shadow。null 在模式绑定中显式保留，dark:null 继续走原 light 回退。
 - 数值层单向：component→semantic→reference；内置主题覆盖只引用 reference/semantic。遗留 CSS alias 的直接目标及 var/hsl 包装由扩展元数据保留；Terrazzo 的终值用于校验，输出继续是符号引用。守卫核验符号目标与 DTCG 目标连接，不能把它们全部固化成 hex。
-- `com.cindy.desktop` 格式元数据只记录大小写、精度、透明度/阴影语法，不存第二份值；`com.cindy.governance` 保留保护与语义豁免标签。保护标签限制改值，不放宽主题导入或颜色门禁。
+- `com.aibert.desktop` 格式元数据只记录大小写、精度、透明度/阴影语法，不存第二份值；`com.cindy.governance` 保留保护与语义豁免标签。保护标签限制改值，不放宽主题导入或颜色门禁。
 - **HSL 写法与 hex 同色**：DS-8 迁移时曾原样保留 Classic 三处历史 triplet（Light `text-primary-hsl` `0 0% 9%`、Dark `surface-hover-hsl` `60 2% 17%`、Dark `text-tertiary-hsl` `0 0% 45%`）。2026-11-11 维护者裁决（A-05）改为与对应颜色同色：`0 0% 15%`（= #262626）、`60 2% 23%`（= #3c3c3a）、`0 0% 64%`（= 次要档 #a3a3a3；`text-tertiary-hsl` 跟随次要档，与 AIbert 一致）。新导入仍遵守 DESIGN §10 的精确换算，AIbert twin/格式冻结照旧。
 - 用户 `colors.radius`、局部/全局覆盖、未知 ID、导入、重复加载、磁盘字节与原主题顺序均保留。生成不读写用户主题目录。
 

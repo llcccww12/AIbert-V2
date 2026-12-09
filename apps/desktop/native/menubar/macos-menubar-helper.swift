@@ -470,7 +470,7 @@ enum Logos {
     return image
   }
 
-  /// Main sends this instead of the AIbert mark's long path; see `MENUBAR_CINDY_LOGO`.
+  /// Main sends this instead of the AIbert mark's long path; see `MENUBAR_AIBERT_LOGO`.
   static let cindySentinel = "cindy:mark"
 
   static func image(_ svg: String) -> NSImage? {

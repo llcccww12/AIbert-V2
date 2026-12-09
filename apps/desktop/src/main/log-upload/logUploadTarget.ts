@@ -114,7 +114,7 @@ export function parseInjectedTarget(raw: string): InjectedTarget | null {
 }
 
 export interface ResolveTargetOptions {
-  /** 本构建的区域身份（`CURRENT_CINDY_REGION`）。 */
+  /** 本构建的区域身份（`CURRENT_AIBERT_REGION`）。 */
   region: AppRegion;
   /** 仅供测试注入；生产读构建期烘焙的注入串。 */
   raw?: string;

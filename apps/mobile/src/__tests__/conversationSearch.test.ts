@@ -232,7 +232,7 @@ describe('searchConversationsAcrossDevices', () => {
       'ordinary-0', 'ordinary-1', 'ordinary-2', 'ordinary-3',
     ]);
     for (const [index, item] of indexed.results.slice(0, hiddenCount).entries()) {
-      item.session.source = index % 2 === 0 ? 'cindy-make' : 'cindy-make-merge';
+      item.session.source = index % 2 === 0 ? 'aibert-make' : 'aibert-make-merge';
     }
     const invoke = vi.fn(async (_deviceId: string, _channel: string, args: unknown[]) => {
       const remoteRequest = args[0] as ConversationSearchRequest;
@@ -252,8 +252,8 @@ describe('searchConversationsAcrossDevices', () => {
 
   it('excludes Make hits returned by an older desktop before the result limit', async () => {
     const indexed = indexedPage(['make', 'merge', 'ordinary']);
-    indexed.results[0].session.source = 'cindy-make';
-    indexed.results[1].session.source = 'cindy-make-merge';
+    indexed.results[0].session.source = 'aibert-make';
+    indexed.results[1].session.source = 'aibert-make-merge';
     const page = await searchConversationsAcrossDevices([studio], { query: 'needle', limit: 1 }, {
       invoke: vi.fn(async () => indexed) as ConversationSearchInvoke, getCachedSessions: () => [],
     });
@@ -392,8 +392,8 @@ describe('searchConversationsAcrossDevices', () => {
 describe('searchCachedDeviceSessions', () => {
   it('excludes Make titles and previews from the cache', () => {
     const page = searchCachedDeviceSessions(studio, { query: 'needle', limit: 1 }, [
-      session({ id: 'make', title: 'needle', source: 'cindy-make' }),
-      session({ id: 'merge', title: 'Other', preview: 'needle', source: 'cindy-make-merge' }),
+      session({ id: 'make', title: 'needle', source: 'aibert-make' }),
+      session({ id: 'merge', title: 'Other', preview: 'needle', source: 'aibert-make-merge' }),
       session({ id: 'ordinary', title: 'Needle notes', source: 'desktop' }),
     ]);
     expect(page.results.map(item => item.session.id)).toEqual(['ordinary']);

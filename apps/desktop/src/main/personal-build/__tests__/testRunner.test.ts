@@ -107,7 +107,7 @@ beforeEach(() => {
   h.git.mockImplementation(async (_env, args) => {
     if (args.includes('--git-common-dir'))
       return path.join(makeSourceCheckoutPath(profile), '.git');
-    if (args.includes('--abbrev-ref')) return 'cindy-make/abcd-test';
+    if (args.includes('--abbrev-ref')) return 'aibert-make/abcd-test';
     if (args[0] === 'status') return '';
     return task.commit;
   });

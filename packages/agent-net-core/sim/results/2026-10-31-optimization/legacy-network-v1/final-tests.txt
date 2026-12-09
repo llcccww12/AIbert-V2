@@ -1,5 +1,5 @@
-   Compiling agent-net-core v0.0.0 (<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core)
-   Compiling agent-net-sim v0.0.0 (<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/sim)
+   Compiling agent-net-core v0.0.0 (<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core)
+   Compiling agent-net-sim v0.0.0 (<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/sim)
     Finished `sim` profile [optimized] target(s) in 2.25s
      Running unittests src/lib.rs (target/sim/deps/agent_net_core-646c883e091fb6c6)
 

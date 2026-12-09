@@ -32,7 +32,7 @@ import { app } from 'electron';
 
 import { allUserDataDirNames } from '@aibert/maker-shared/brand-identity';
 
-import { CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../shared/brandRegion.js';
 import { buildClaudePathMarkers } from './claude-orphan-reaper.js';
 import { createLogger } from './logger';
 import {
@@ -124,15 +124,15 @@ export function buildLinuxPathMarkers(
 }
 
 const CLAUDE_MARKERS = [
-  ...buildClaudePathMarkers(allUserDataDirNames(CURRENT_CINDY_REGION)),
-  ...buildLinuxPathMarkers(allUserDataDirNames(CURRENT_CINDY_REGION), 'claude-code'),
+  ...buildClaudePathMarkers(allUserDataDirNames(CURRENT_AIBERT_REGION)),
+  ...buildLinuxPathMarkers(allUserDataDirNames(CURRENT_AIBERT_REGION), 'claude-code'),
   'apps\\claude-code-bin\\',
   'apps/claude-code-bin/',
 ];
 
 const CODEX_MARKERS = [
-  ...buildCodexPathMarkers(allUserDataDirNames(CURRENT_CINDY_REGION)),
-  ...buildLinuxPathMarkers(allUserDataDirNames(CURRENT_CINDY_REGION), 'codex'),
+  ...buildCodexPathMarkers(allUserDataDirNames(CURRENT_AIBERT_REGION)),
+  ...buildLinuxPathMarkers(allUserDataDirNames(CURRENT_AIBERT_REGION), 'codex'),
   'apps\\codex-bin\\',
   'apps\\codex-package-bin\\',
   'apps/codex-package-bin/',
@@ -148,7 +148,7 @@ const CODEX_MARKERS = [
 const PI_MARKERS = [
   'apps\\pi-bin\\',
   'apps/pi-bin/',
-  ...allUserDataDirNames(CURRENT_CINDY_REGION).flatMap((dirName) => {
+  ...allUserDataDirNames(CURRENT_AIBERT_REGION).flatMap((dirName) => {
     const dir = dirName.toLowerCase();
     return [
       `appdata\\roaming\\${dir}\\pi\\`,

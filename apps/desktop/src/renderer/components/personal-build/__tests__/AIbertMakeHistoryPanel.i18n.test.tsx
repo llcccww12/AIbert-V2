@@ -10,10 +10,10 @@ import zhCN from '@/i18n/locales/zh-CN/common.json';
 import zhTW from '@/i18n/locales/zh-TW/common.json';
 import ja from '@/i18n/locales/ja/common.json';
 import ko from '@/i18n/locales/ko/common.json';
-import type { CindyMakeHistoryState } from '../../../../shared/aibertMakeHistory';
+import type { AIbertMakeHistoryState } from '../../../../shared/aibertMakeHistory';
 import { AIbertMakeHistoryPanel } from '../AIbertMakeHistoryPanel';
 import { AIbertMakeVersionsPanel } from '../AIbertMakeVersionsPanel';
-import { CindyMakeSyncStatus } from '../AIbertMakeSync';
+import { AIbertMakeSyncStatus } from '../AIbertMakeSync';
 
 const h = vi.hoisted(() => ({ make: {}, error: vi.fn(), success: vi.fn() }));
 vi.mock('@/lib/aibertMakeState', () => ({ useCindyMakeState: () => h.make }));
@@ -87,7 +87,7 @@ beforeEach(() => {
   h.error.mockClear();
   h.success.mockClear();
   setDataOwnerGeneration('history-real-locales');
-  const state: CindyMakeHistoryState = {
+  const state: AIbertMakeHistoryState = {
     busy: false,
     canBuild: true,
     items: [
@@ -313,7 +313,7 @@ describe('Cindy Make history with real translations', () => {
           <I18nextProvider i18n={i18n}>
             <AIbertMakeVersionsPanel />
             <AIbertMakeHistoryPanel hasPersonalVersion />
-            <CindyMakeSyncStatus
+            <AIbertMakeSyncStatus
               state={{
                 waiting: { kind: 'official', reason: 'missing', missing: 2, sessionId: 'merge' },
               }}

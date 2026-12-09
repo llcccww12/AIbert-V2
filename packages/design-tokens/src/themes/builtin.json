@@ -517,7 +517,7 @@
         "$value": "{reference.themes.cindy-dark.value-switch-track-off}",
         "$description": "Fast/思考小开关的关闭轨道跟随开关关闭轨道:文字改墨水后不再借用禁用文字色,两类开关关闭态一致并保住 3:1(2026-10-22 用户裁决随附)",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "switch-track-off",
             "wrapper": "var",
             "mode": "dark"
@@ -719,7 +719,7 @@
         "$value": "{reference.themes.cindy-dark.value-text-secondary}",
         "$description": "思考过程正文用次要档(2026-10-23 用户裁决:三级在墨水阶梯里过淡,浅色 3.2、深色 3.8;次要浅色与改前持平 4.8、深色 6.1)",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "text-secondary",
             "wrapper": "var",
             "mode": "dark"
@@ -1220,7 +1220,7 @@
         "$type": "color",
         "$value": "{reference.themes.cindy-dark.value-surface-chip}",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "surface-chip",
             "wrapper": "var",
             "mode": "dark"
@@ -1231,7 +1231,7 @@
         "$type": "color",
         "$value": "{reference.themes.cindy-dark.value-surface-hover}",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "surface-hover",
             "wrapper": "var",
             "mode": "dark"
@@ -1393,7 +1393,7 @@
         "$value": "{reference.themes.cindy-light.value-background}",
         "$description": "Switch 滑块:用户批准 HTML 效果 2026-09-16;暗色近白,浅色沿用原有别名",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "background",
             "wrapper": "hsl",
             "mode": "light"
@@ -1405,7 +1405,7 @@
         "$value": "{reference.themes.cindy-light.value-surface-on-card}",
         "$description": "Switch 滑块:用户批准 HTML 效果 2026-09-16;暗色近白,浅色沿用原有别名",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "surface-on-card",
             "wrapper": "var",
             "mode": "light"
@@ -1417,7 +1417,7 @@
         "$value": "{reference.themes.cindy-light.value-switch-track-off}",
         "$description": "Fast/思考小开关的关闭轨道跟随开关关闭轨道:文字改墨水后不再借用禁用文字色,两类开关关闭态一致并保住 3:1(2026-10-22 用户裁决随附)",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "switch-track-off",
             "wrapper": "var",
             "mode": "light"
@@ -1604,7 +1604,7 @@
         "$value": "{reference.themes.cindy-light.value-text-secondary}",
         "$description": "思考过程正文用次要档(2026-10-23 用户裁决:三级在墨水阶梯里过淡,浅色 3.2、深色 3.8;次要浅色与改前持平 4.8、深色 6.1)",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "text-secondary",
             "wrapper": "var",
             "mode": "light"
@@ -2155,7 +2155,7 @@
         "$type": "color",
         "$value": "{reference.themes.cindy-light.value-surface-hover-soft}",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "surface-hover-soft",
             "wrapper": "var",
             "mode": "light"
@@ -2166,7 +2166,7 @@
         "$type": "color",
         "$value": "{reference.themes.cindy-light.value-surface-elevated-soft}",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "surface-elevated-soft",
             "wrapper": "var",
             "mode": "light"
@@ -2181,7 +2181,7 @@
         "$type": "color",
         "$value": "{reference.themes.cindy-light.value-surface-hover}",
         "$extensions": {
-          "com.cindy.desktop": {
+          "com.aibert.desktop": {
             "cssAlias": "surface-hover",
             "wrapper": "var",
             "mode": "light"

@@ -38,7 +38,7 @@ import { providerViewToCustomProviderConfig, type RuntimeKeys } from '@/lib/cust
 import { GEMINI_API_PRESET_ID, newGeminiConnectionId } from '../../../shared/geminiApiConnection';
 import { localProviderSetup, useProviderSetupSource } from './providerSetupSource';
 import { isWizardOAuthChoice, isWizardApiKeyChoice, presetChoiceMeta, builtinChoiceMeta, type ProviderSearchTarget } from './providerSearch';
-import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion';
 import { configuredPresetAgents } from '../../../shared/piRuntimeInitialization';
 import { presetConnectionRuntime } from '../../../shared/presetConnectionRuntime';
 import { presetCandidateRoute, presetModelCandidate, presetRouteHasInterfaceProfiles, presetSupplementalModels } from '../../../shared/providerModelCandidates';
@@ -534,7 +534,7 @@ export function AddProviderWizard({
     [providers, presets],
   );
   const sortedPresets = useMemo(
-    () => sortPresetsForRegion(presets, CURRENT_CINDY_REGION),
+    () => sortPresetsForRegion(presets, CURRENT_AIBERT_REGION),
     [presets],
   );
   const q = query.trim().toLowerCase();

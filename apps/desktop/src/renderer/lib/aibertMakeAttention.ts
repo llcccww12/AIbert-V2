@@ -1,6 +1,6 @@
 import {
   getCindyMakeMessageAttention,
-  type CindyMakeAttention,
+  type AIbertMakeAttention,
 } from '../../shared/aibertMakeAttention';
 import {
   addSessionAttention,
@@ -13,12 +13,12 @@ interface MakeCard {
   systemCardData?: Record<string, unknown>;
 }
 
-function attention(card: MakeCard | undefined): CindyMakeAttention | undefined {
+function attention(card: MakeCard | undefined): AIbertMakeAttention | undefined {
   if (!card) return;
   return getCindyMakeMessageAttention({
     role: 'assistant',
     agentMeta:
-      card.systemCardType === 'cindy-make-complete'
+      card.systemCardType === 'aibert-make-complete'
         ? { cindyMakeCompletion: card.systemCardData }
         : undefined,
     content: { __cindyMakeCard: { type: card.systemCardType, data: card.systemCardData } },

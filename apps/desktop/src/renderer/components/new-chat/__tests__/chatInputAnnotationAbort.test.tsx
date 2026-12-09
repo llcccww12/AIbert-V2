@@ -373,7 +373,7 @@ it('consumes a composer drag ticket before the editor and reports a rejected tic
 // handler runs before ChatInput, so a mixed drag used to select the wrong action.
 it('keeps package, file, mention and task-link drops separate from card resources', async () => {
   supplyRangeGeometry();
-  const open = vi.spyOn(cindyImport, 'importCindyFile').mockResolvedValue(undefined);
+  const open = vi.spyOn(cindyImport, 'importAIbertFile').mockResolvedValue(undefined);
   redeemDrag.mockReset().mockResolvedValue(undefined);
   render(<GlobalDropImportListener onOpenShareImport={vi.fn()} />);
   const view = renderComposer({ sessionId: 'composer-regression' });

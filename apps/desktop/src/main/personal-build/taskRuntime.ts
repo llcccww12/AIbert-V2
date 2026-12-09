@@ -18,7 +18,7 @@ import { untilAborted } from './doctor.js';
 import { prepareCindySource, readCurrentCindySourceStatus } from './sourcePreparation.js';
 import { createCindyMakeWorktree, installCindyMakeWorktree } from './taskWorkspace.js';
 import { installScriptsTrust, remoteContentScriptsUnverified } from './installScriptsTrust.js';
-import { CINDY_MAKE_RUN_ID_PATTERN, makeSourceRoot, makeTaskWorktreePath } from './sourcePaths.js';
+import { AIBERT_MAKE_RUN_ID_PATTERN, makeSourceRoot, makeTaskWorktreePath } from './sourcePaths.js';
 import { makeToolRoot } from './toolInstaller.js';
 import { getDbClient } from '../localDb/client/current.js';
 import { messages, sessions } from '../localDb/schema.js';
@@ -37,16 +37,16 @@ import { getSessionRuntimeControlSnapshot } from '../maker-ipc/sessionRuntimeCon
 import { normalizeWorkingDirForStorage } from '../../shared/workingDir.js';
 import {
   isMakeEnvironmentReady,
-  type CindyMakeTaskOptions,
-  type CindyMakeTaskStart,
+  type AIbertMakeTaskOptions,
+  type AIbertMakeTaskStart,
   type MakeDoctorReport,
   type MakeTaskWorkspace,
 } from '../../shared/aibertMakeDoctor.js';
 import type { DesktopMakerSendResult } from '../maker-host/send-outcome.js';
 import { captureMakeHistoryReport } from './historyCapture.js';
 
-export const CINDY_MAKE_TASK_DISPATCH = Symbol('cindy-make-task-dispatch');
-const log = createLogger('cindy-make');
+export const AIBERT_MAKE_TASK_DISPATCH = Symbol('aibert-make-task-dispatch');
+const log = createLogger('aibert-make');
 type SendTask = (
   sessionId: string,
   message: string,
@@ -117,8 +117,8 @@ export async function restoreCindyMakeTaskState(): Promise<void> {
     .innerJoin(sessions, eq(messages.sessionId, sessions.id))
     .where(
       and(
-        eq(sessions.source, 'cindy-make'),
-        like(messages.clientId, 'cindy-make-preparation-%'),
+        eq(sessions.source, 'aibert-make'),
+        like(messages.clientId, 'aibert-make-preparation-%'),
         isNull(messages.rewindAt),
         or(isNull(sessions.clearedAt), gt(messages.createdAt, sessions.clearedAt)),
       ),
@@ -139,7 +139,7 @@ export async function restoreCindyMakeTaskState(): Promise<void> {
     if (
       !report ||
       typeof report.runId !== 'string' ||
-      !CINDY_MAKE_RUN_ID_PATTERN.test(report.runId) ||
+      !AIBERT_MAKE_RUN_ID_PATTERN.test(report.runId) ||
       report.task?.sessionId !== row.sessionId ||
       !Array.isArray(report.checks)
     )
@@ -180,7 +180,7 @@ export async function assertCindyMakeTaskReady(sessionId: string): Promise<void>
     .where(
       and(
         eq(messages.sessionId, sessionId),
-        like(messages.clientId, 'cindy-make-preparation-%'),
+        like(messages.clientId, 'aibert-make-preparation-%'),
         isNull(messages.rewindAt),
         or(isNull(sessions.clearedAt), gt(messages.createdAt, sessions.clearedAt)),
       ),
@@ -196,7 +196,7 @@ export async function assertCindyMakeTaskReady(sessionId: string): Promise<void>
     throwIpcError('PRECONDITION_FAILED', 'Retry Cindy Make preparation before starting this task');
 }
 
-export function validateCindyMakeTaskStart(raw: unknown): CindyMakeTaskStart {
+export function validateCindyMakeTaskStart(raw: unknown): AIbertMakeTaskStart {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     throwIpcError('INVALID_PARAMS', 'Invalid Cindy Make task');
   const input = raw as Record<string, unknown>;
@@ -205,7 +205,7 @@ export function validateCindyMakeTaskStart(raw: unknown): CindyMakeTaskStart {
       (typeof input.originSessionId !== 'string' ||
         !/^[a-zA-Z0-9-]{1,128}$/.test(input.originSessionId))) ||
     typeof input.runId !== 'string' ||
-    !CINDY_MAKE_RUN_ID_PATTERN.test(input.runId) ||
+    !AIBERT_MAKE_RUN_ID_PATTERN.test(input.runId) ||
     typeof input.request !== 'string' ||
     !input.request.trim() ||
     input.request.length > 4000 ||
@@ -237,7 +237,7 @@ export function validateCindyMakeTaskStart(raw: unknown): CindyMakeTaskStart {
   }
   return {
     originSessionId: input.originSessionId as string | undefined,
-    createOptions: options as CindyMakeTaskStart['createOptions'],
+    createOptions: options as AIbertMakeTaskStart['createOptions'],
     runId: input.runId,
     request: input.request,
     title: input.title.trim(),
@@ -268,7 +268,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
     ? getSessionRuntimeControlSnapshot(origin.id).effectiveOverride
     : undefined;
   const preferences = origin ?? input.createOptions ?? {};
-  const taskOptions: CindyMakeTaskOptions = {
+  const taskOptions: AIbertMakeTaskOptions = {
     agentKind: normalizeDbAgentKind(effective?.agentKind ?? preferences.agentKind),
     model: effective?.model ?? preferences.model ?? undefined,
     effort: effective ? (effective.effort ?? '') : preferences.effort,
@@ -279,7 +279,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
   };
   const userData = app.getPath('userData');
   const root = makeSourceRoot(userData);
-  const clientId = 'cindy-make-preparation-' + input.runId;
+  const clientId = 'aibert-make-preparation-' + input.runId;
   let sessionId = '';
   let expectedClearBoundaryMs: number | null = null;
   let report: MakeDoctorReport;
@@ -312,7 +312,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
               : 'aibertMake.code.phases.' + next.task!.phase,
       ),
       __cindyMakeCard: {
-        type: 'cindy-make',
+        type: 'aibert-make',
         data: {
           request: input.request,
           codeSessionId: sessionId,
@@ -367,7 +367,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
         })
         .from(messages)
         .innerJoin(sessions, eq(sessions.id, messages.sessionId))
-        .where(and(eq(messages.clientId, clientId), eq(sessions.source, 'cindy-make')))
+        .where(and(eq(messages.clientId, clientId), eq(sessions.source, 'aibert-make')))
         .limit(1);
       checkCurrent();
       if (previous) {
@@ -404,7 +404,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
         if (
           !row ||
           row.status !== 'active' ||
-          row.source !== 'cindy-make' ||
+          row.source !== 'aibert-make' ||
           normalizeWorkingDirForStorage(row.workingDir) !==
             normalizeWorkingDirForStorage(makeTaskWorktreePath(userData, input.runId)) ||
           row.remoteHostId
@@ -433,7 +433,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
             title: input.title,
             workingDir: makeTaskWorktreePath(userData, input.runId),
             workspaceKind: 'project',
-            source: 'cindy-make',
+            source: 'aibert-make',
             ...taskOptions,
           },
           Date.now(),
@@ -631,7 +631,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
       if (
         !row ||
         row.status !== 'active' ||
-        row.source !== 'cindy-make' ||
+        row.source !== 'aibert-make' ||
         normalizeWorkingDirForStorage(row.workingDir) !==
           normalizeWorkingDirForStorage(workspace.path) ||
         row.clearedAt !== expectedClearBoundaryMs ||
@@ -653,11 +653,11 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
           planMode: row.planModeEnabled,
         },
         {
-          [CINDY_MAKE_TASK_DISPATCH]: true,
+          [AIBERT_MAKE_TASK_DISPATCH]: true,
           signal,
           expectedClearBoundaryMs,
           persistUserMessage: {
-            clientId: 'cindy-make-first-' + input.runId,
+            clientId: 'aibert-make-first-' + input.runId,
             content: input.request,
             expectedClearBoundaryMs,
             shouldBroadcast: isPreparationCurrent,

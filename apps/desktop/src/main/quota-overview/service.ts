@@ -32,7 +32,7 @@ import type {
   MenubarUsageScope,
   MenubarView,
 } from '../../shared/menubarQuota.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { providerWeeklyQuotaSource } from '../../shared/providerQuotaSource.js';
 import { isSubscriptionProvider } from '../../shared/subscriptionAccounts.js';
 import { getAgentIslandService } from '../agent-island/service.js';
@@ -753,7 +753,7 @@ export class QuotaOverviewService {
     if (!user) return null;
     if (user.membershipKind === 'org') return auth.dataOwnerId ? `quota:cloud:${auth.dataOwnerId}:${auth.ownerGeneration}:${readClaudeAccountUsageRevision()}` : null;
     if (user.membershipKind !== 'personal') return null;
-    return JSON.stringify([auth.dataOwnerId, auth.ownerGeneration, user.id, authManager.getActiveAuthRealm(), CURRENT_CINDY_REGION,
+    return JSON.stringify([auth.dataOwnerId, auth.ownerGeneration, user.id, authManager.getActiveAuthRealm(), CURRENT_AIBERT_REGION,
       getClientEndpoint('modelAccessApiBaseUrl')]);
   }
 
@@ -805,7 +805,7 @@ export class QuotaOverviewService {
     const quota = readClaudeAccountUsageSnapshot();
     if (!quota || !(quota.maxBudget > 0)) return null;
     const available = Math.max(0, quota.maxBudget - quota.spend);
-    const samples = this.creditSamples.record(`quota:${CURRENT_CINDY_REGION}:${quota.currency}`, available, quota.fetchedAt);
+    const samples = this.creditSamples.record(`quota:${CURRENT_AIBERT_REGION}:${quota.currency}`, available, quota.fetchedAt);
     const resetsAtMs = quota.budgetResetAt ? Date.parse(quota.budgetResetAt) : NaN;
     return {
       available,
@@ -851,8 +851,8 @@ export class QuotaOverviewService {
     if (this.balanceAccountKey() !== accountKey) return null;
     const observedAtMs = Date.parse(observedAt);
     const atMs = Number.isFinite(observedAtMs) ? observedAtMs : Date.now();
-    const currency = CURRENT_CINDY_REGION === 'global' ? 'USD' : 'CNY';
-    const samples = this.creditSamples.record(`${CURRENT_CINDY_REGION}:${currency}`, available, atMs);
+    const currency = CURRENT_AIBERT_REGION === 'global' ? 'USD' : 'CNY';
+    const samples = this.creditSamples.record(`${CURRENT_AIBERT_REGION}:${currency}`, available, atMs);
     const largest = largestCreditSample(samples);
     const fullAmount = pools !== null && Number.isFinite(pools) && pools > 0 ? pools : largest;
     return {

@@ -3,12 +3,12 @@
  *
  * - 设备凭证只用于连接这一个自建中转,与 Cindy 账号 token 无关;中转只保存 SHA-256。
  * - 主人电脑在本机生成自己的凭证,交给中转的只有哈希(Cindy 内运行与 SSH 部署两种方式一致)。
- * - 握手与 REST 都用 `Authorization: CindyRelay <凭证>`;不接受 `Bearer`,避免客户端误把账号
+ * - 握手与 REST 都用 `Authorization: AIbertRelay <凭证>`;不接受 `Bearer`,避免客户端误把账号
  *   token 发过来时被当成可用凭证继续流转。
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export const RELAY_AUTH_SCHEME = 'CindyRelay';
+export const RELAY_AUTH_SCHEME = 'AIbertRelay';
 
 /** 32 字节随机数,base64url。设备凭证、加入码、轮询口令、签名密钥共用同一生成方式。 */
 export function createSecret(bytes = 32): string {
@@ -25,10 +25,10 @@ export function createDeviceCredential(): { credential: string; credentialHash: 
   return { credential, credentialHash: hashSecret(credential) };
 }
 
-/** 解析 `Authorization: CindyRelay <凭证>`;其它方案或格式一律视为未认证。 */
+/** 解析 `Authorization: AIbertRelay <凭证>`;其它方案或格式一律视为未认证。 */
 export function parseRelayAuthorization(header: string | string[] | undefined): string | null {
   if (typeof header !== 'string') return null;
-  const match = /^CindyRelay ([A-Za-z0-9_-]{16,256})$/.exec(header.trim());
+  const match = /^AIbertRelay ([A-Za-z0-9_-]{16,256})$/.exec(header.trim());
   return match ? match[1] : null;
 }
 

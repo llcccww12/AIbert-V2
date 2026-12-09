@@ -148,7 +148,7 @@ describe('deviceLinkApiFetch', () => {
     const body = method === 'PATCH' ? { name: 'Updated' } : undefined;
     await deviceLinkApiFetch('/api/device-link/devices/peer', { method, body });
     expect(mocks.v2Request).toHaveBeenCalledWith(method, '/devices/peer', body);
-    expect(lastRequest()).toEqual({ url: 'http://192.168.1.20:47820/api/device-link/devices/peer', authorization: 'CindyRelay relay-credential' });
+    expect(lastRequest()).toEqual({ url: 'http://192.168.1.20:47820/api/device-link/devices/peer', authorization: 'AIbertRelay relay-credential' });
     expect(mocks.getAccessToken).not.toHaveBeenCalled();
   });
   // Besides revoking an Agent-Net member (tests below), every computer refuses a removed device from the Device Link list, this
@@ -352,7 +352,7 @@ describe('deviceLinkApiFetch', () => {
     };
     mocks.netFetch.mockResolvedValue(new Response(JSON.stringify({ devices: [] }), { status: 200 }));
     await expect(remoteLocalAgentModels(() => true)).resolves.toEqual([]);
-    expect(lastRequest()).toEqual({ url: 'http://192.168.1.20:47820/api/device-link/devices', authorization: 'CindyRelay relay-credential' });
+    expect(lastRequest()).toEqual({ url: 'http://192.168.1.20:47820/api/device-link/devices', authorization: 'AIbertRelay relay-credential' });
     expect(mocks.getAccessToken).not.toHaveBeenCalled();
   });
 
@@ -430,7 +430,7 @@ describe('deviceLinkApiFetch', () => {
     expect(mocks.netFetch).toHaveBeenCalledTimes(1);
     expect(lastRequest()).toEqual({
       url: 'http://192.168.1.20:47820/api/device-link/devices',
-      authorization: 'CindyRelay relay-credential',
+      authorization: 'AIbertRelay relay-credential',
     });
     expect(JSON.stringify(mocks.netFetch.mock.calls)).not.toContain('account-access-token');
     expect(mocks.refresh).not.toHaveBeenCalled();
@@ -635,7 +635,7 @@ describe('deviceLinkApiFetch', () => {
       { deviceId: 'legacy', online: true, remoteControlEnabled: true },
       { deviceId: 'neighbour', online: false, remoteControlEnabled: false },
     ]);
-    expect(lastRequest().authorization).toBe(route === 'private' ? 'CindyRelay relay-credential' : 'Bearer account-access-token');
+    expect(lastRequest().authorization).toBe(route === 'private' ? 'AIbertRelay relay-credential' : 'Bearer account-access-token');
     if (route === 'private') expect(mocks.getAccessToken).not.toHaveBeenCalled();
   });
 

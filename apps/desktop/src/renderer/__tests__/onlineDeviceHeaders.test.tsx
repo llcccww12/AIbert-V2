@@ -18,7 +18,7 @@ vi.mock('react-i18next', () => ({
 const feature = vi.hoisted(() => ({ enabled: true }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
-  get CINDY_MAKE_ENABLED() { return feature.enabled; },
+  get AIBERT_MAKE_ENABLED() { return feature.enabled; },
 }));
 beforeEach(() => { feature.enabled = true; });
 vi.mock('@/components/ui/tooltip', () => ({
@@ -374,7 +374,7 @@ describe('Cindy Make sidebar entry', () => {
     const make = {
       id: 'make',
       title: 'Make task',
-      source: 'cindy-make',
+      source: 'aibert-make',
       status: 'active',
       createdAt: '2026-09-17T00:00:00Z',
       updatedAt: '2026-09-17T00:00:00Z',
@@ -466,7 +466,7 @@ describe('Cindy Make sidebar entry', () => {
       const p = makeProps(groupDevice, false);
       p.projects = [];
       p.unclassified = p.unclassified
-        .filter((session) => session.source === 'cindy-make')
+        .filter((session) => session.source === 'aibert-make')
         .map((session) => ({ ...session, deviceLinkDeviceId: 'remote' }));
       render(<ProjectsSection {...p} />);
       expect(screen.getByText('settings.aibertMake.title')).toBeTruthy();

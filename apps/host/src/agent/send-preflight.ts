@@ -20,7 +20,7 @@ export interface HostTaskExecutionFacts {
 export function assertHostTaskExecutionSupported(facts: HostTaskExecutionFacts, localOrcaReady = false, localCompanionReady = false): void {
   const unsupported = facts.remoteHostId || facts.agentDeviceId ? 'remote execution'
     : (facts.botId || facts.source === 'bot') && !localCompanionReady ? 'teammate tasks'
-    : facts.source === 'review' || facts.source === 'cindy-make' || facts.source === 'cindy-make-merge' ? 'managed product tasks'
+    : facts.source === 'review' || facts.source === 'aibert-make' || facts.source === 'aibert-make-merge' ? 'managed product tasks'
     : null;
   if (unsupported) throwIpcError('UNSUPPORTED_CAPABILITY', `Host does not yet support ${unsupported}`);
   assertHostOrcaRouteSupported(facts, localOrcaReady);

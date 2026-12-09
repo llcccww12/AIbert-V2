@@ -25,7 +25,7 @@ vi.mock('@/components/ui/tooltip', () => ({ Tip: ({ children }: { children: Reac
 vi.mock('@/features/device-link/useMachineSwitcher', () => ({ useEffectiveSelectedMachineId: () => 'all' }));
 vi.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => true }));
 vi.mock('@/hooks/useSidebarCardMode', () => ({ useSidebarMainViewMode: () => ({ mode: 'text' }) }));
-vi.mock('@aibert/maker-shared/aibert-make-feature', () => ({ CINDY_MAKE_ENABLED: true }));
+vi.mock('@aibert/maker-shared/aibert-make-feature', () => ({ AIBERT_MAKE_ENABLED: true }));
 vi.mock('../features/cc-agent/hooks/useRemoteHostProjectOrders', () => ({
   projectOrderWriteScopeForSelection: () => ({ kind: 'viewer' }),
   useLocalHostProjectOrder: () => ({ snapshot: { manualProjectOrder: [] } }),
@@ -251,7 +251,7 @@ describe('Sidebar group context menus', () => {
       createdAt: '2026-09-03', updatedAt: '2026-09-03',
     } as Session));
     const pinned = { ...p.dialogues[0], id: 'pinned', pinnedAt: '2026-10-21' };
-    const make: Session = { ...p.dialogues[0], id: 'make', source: 'cindy-make' };
+    const make: Session = { ...p.dialogues[0], id: 'make', source: 'aibert-make' };
     p.dialogueActionSessions = [...p.dialogues, pinned, make];
     render(<ProjectsSection {...p} />);
     const header = screen.getByText('ccAgent.sidebar.dialogues').closest('[role="button"]')!;
@@ -346,7 +346,7 @@ describe('Sidebar group context menus', () => {
 
   it('preserves the shared Make header, blank-area events and the project menu', async () => {
     const p = props(false);
-    p.dialogues = [{ ...remoteSessions()[0], id: 'make', source: 'cindy-make' }];
+    p.dialogues = [{ ...remoteSessions()[0], id: 'make', source: 'aibert-make' }];
     p.projects = [{
       projectKey: 'local:/Project', workingDir: '/Project', displayName: 'Project',
       scope: 'local', sessions: [], segments: 1, latestActivityAt: '2026-09-03T00:00:00Z',

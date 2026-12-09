@@ -227,7 +227,7 @@ vi.mock('../../appSessionState.js', () => ({
 }));
 vi.mock('../../../shared/brandRegion.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../shared/brandRegion.js')>();
-  return { ...actual, CURRENT_CINDY_REGION: 'cn' };
+  return { ...actual, CURRENT_AIBERT_REGION: 'cn' };
 });
 vi.mock('../../appCapabilities.js', () => ({
   getAppCapabilities: () => ({ canUseCindyGateway: h.canUseCindyGateway }),

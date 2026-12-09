@@ -28,7 +28,7 @@ vi.mock('../versionStartup.js', () => ({
 }));
 import { actCindyVersion, configureCindyVersions, getCindyVersions } from '../versionService';
 import { versionsRoot, versionDirectory, writeVersionJson } from '../versionStore';
-import { CindyMakeManager } from '../manager';
+import { AIbertMakeManager } from '../manager';
 const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const latestId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 const setPersonal = (target = id) =>
@@ -84,7 +84,7 @@ afterEach(async () => {
 describe('version management main boundary', () => {
   it('allows switching and returning to original while preparation is still running', async () => {
     setPersonal();
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     configureCindyVersions(() => manager.hasActiveWork());
     let release!: () => void;
     await manager.startTask(
@@ -118,7 +118,7 @@ describe('version management main boundary', () => {
     expect(h.handoff).toHaveBeenLastCalledWith('original', expect.any(Function));
   });
   it('switches away from a personal version without consuming its retained source conflict', async () => {
-    const manager = new CindyMakeManager();
+    const manager = new AIbertMakeManager();
     const conflict = {
       id: 'source-update',
       status: 'conflict' as const,

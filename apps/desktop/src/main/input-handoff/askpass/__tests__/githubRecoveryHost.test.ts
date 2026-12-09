@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InstalledGhost } from '../../../../shared/ghost.js';
 import type { ActiveAppSession } from '../../../appSessionState.js';
-import { CINDY_OFFICIAL_GHOST_TRUST } from '../../../plugin-runtime/GhostManager.js';
+import { AIBERT_OFFICIAL_GHOST_TRUST } from '../../../plugin-runtime/GhostManager.js';
 import { installedGhostStoragePart } from '../../../../shared/pluginIdentity.js';
 import { LOCAL_PROFILE_DATA_OWNER_ID } from '../../../profile/profileRegistryModel.js';
 import { resolveGithubAuthRecovery } from '../githubRecoveryHost.js';
@@ -49,7 +49,7 @@ beforeEach(() => {
         inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.github.com'] },
       }] } },
     dir: '/tmp/aibert-github', namespace: null, namespaceState: 'confirmed', enabled: true,
-    trust: { ...CINDY_OFFICIAL_GHOST_TRUST },
+    trust: { ...AIBERT_OFFICIAL_GHOST_TRUST },
     approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
   } as InstalledGhost;
   h.list.mockImplementation(() => h.ghost ? [h.ghost] : []);

@@ -48,14 +48,14 @@ vi.mock('../manager.js', async (original) => ({
     forgetTask: h.forget,
     getState: () => actionManager.getState(),
     taskReport: (id: string) => actionManager.taskReport(id),
-    projectTaskSession: (...args: Parameters<CindyMakeManager['projectTaskSession']>) =>
+    projectTaskSession: (...args: Parameters<AIbertMakeManager['projectTaskSession']>) =>
       actionManager.projectTaskSession(...args),
-    runTaskAction: (...args: Parameters<CindyMakeManager['runTaskAction']>) =>
+    runTaskAction: (...args: Parameters<AIbertMakeManager['runTaskAction']>) =>
       actionManager.runTaskAction(...args),
   },
 }));
-import { CindyMakeManager } from '../manager.js';
-let actionManager: CindyMakeManager;
+import { AIbertMakeManager } from '../manager.js';
+let actionManager: AIbertMakeManager;
 vi.mock('../taskCleanup.js', async (original) => ({
   ...(await original<typeof import('../taskCleanup.js')>()),
   manageCindyMakeWorkspace: h.clean,
@@ -74,7 +74,7 @@ const client = {
     select: (selection?: Record<string, unknown>) => {
       const read = () =>
         selection && 'content' in selection
-          ? [{ content: h.content, clientId: 'cindy-make-preparation-run' }]
+          ? [{ content: h.content, clientId: 'aibert-make-preparation-run' }]
           : selection
             ? h.borrowers
             : h.row
@@ -95,7 +95,7 @@ const client = {
 };
 const db = client.drizzle as unknown as Parameters<typeof recycleCindyMakeTask>[1];
 beforeEach(() => {
-  actionManager = new CindyMakeManager();
+  actionManager = new AIbertMakeManager();
   vi.clearAllMocks();
   h.current = true;
   h.dbReady = true;
@@ -105,7 +105,7 @@ beforeEach(() => {
   h.profile = path.join(os.tmpdir(), 'make-management-unit');
   h.row = {
     id: 'session',
-    source: 'cindy-make',
+    source: 'aibert-make',
     status: 'archived',
     workingDir: makeTaskWorktreePath(h.profile, 'run'),
     remoteHostId: null,
@@ -117,7 +117,7 @@ beforeEach(() => {
           runId: 'run',
           status: 'completed',
           task: { sessionId: 'session' },
-          source: { baseCommit: 'base', path: h.row!.workingDir, branch: 'cindy-make/run' },
+          source: { baseCommit: 'base', path: h.row!.workingDir, branch: 'aibert-make/run' },
         },
       },
     },
@@ -137,7 +137,7 @@ describe('Cindy Make task management', () => {
   it('checks borrowers using the stored Windows path spelling', async () => {
     const nativePath = path.win32.join('C:/profile', 'personal-build', 'merge-worktrees', 'run');
     Object.assign(h.row!, {
-      source: 'cindy-make-merge',
+      source: 'aibert-make-merge',
       workingDir: 'C:/profile/personal-build/merge-worktrees/run',
     });
     h.borrowers = [{ id: 'other', status: 'active' }];
@@ -153,7 +153,7 @@ describe('Cindy Make task management', () => {
   it.each([false, true])(
     'archives a conflict task and waits for shutdown before cleanup (explicit stop=%s)',
     async (stopRunning) => {
-      Object.assign(h.row!, { source: 'cindy-make-merge', status: 'active' });
+      Object.assign(h.row!, { source: 'aibert-make-merge', status: 'active' });
       h.alive = true;
       h.running = stopRunning;
       let closed!: () => void;
@@ -184,11 +184,11 @@ describe('Cindy Make task management', () => {
   it.each(['running', 'alive', 'borrower', 'owner', 'database', 'restored', 'editing-task'])(
     'preserves a completed merge directory when cleanup is blocked by %s',
     async (reason) => {
-      Object.assign(h.row!, { source: 'cindy-make-merge', status: 'archived' });
+      Object.assign(h.row!, { source: 'aibert-make-merge', status: 'archived' });
       if (reason === 'running') h.running = true;
       if (reason === 'alive') h.alive = true;
       if (reason === 'borrower') h.borrowers = [{ id: 'other', status: 'active' }];
-      if (reason === 'editing-task') h.row!.source = 'cindy-make';
+      if (reason === 'editing-task') h.row!.source = 'aibert-make';
       h.recycle.mockImplementationOnce(async () => {
         if (reason === 'owner') h.current = false;
         if (reason === 'database') h.dbReady = false;
@@ -248,7 +248,7 @@ describe('Cindy Make task management', () => {
     expect(h.forget).toHaveBeenCalledWith('run');
     expect(h.clean.mock.calls[0][5].preparedWorkspace).toEqual({
       path: h.row!.workingDir,
-      branch: 'cindy-make/run',
+      branch: 'aibert-make/run',
     });
   });
   it('retains a durable unfinished record when cleanup fails', async () => {

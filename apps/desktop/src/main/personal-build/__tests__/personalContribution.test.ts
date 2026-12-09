@@ -24,7 +24,7 @@ const record = (runId: string, number: number): ContributionRecord => ({
   runId,
   number,
   url: `https://github.com/makecindy/cindy/pull/${number}`,
-  branch: `cindy-make-pr/${runId}`,
+  branch: `aibert-make-pr/${runId}`,
   commit: A,
   submittedAt: 1,
 });
@@ -182,7 +182,7 @@ describe('PersonalContribution', () => {
           drift();
           throw new Error('remote ref already exists');
         }
-        if (args[0] === 'ls-remote') return A + '\trefs/heads/cindy-make-pr/run';
+        if (args[0] === 'ls-remote') return A + '\trefs/heads/aibert-make-pr/run';
         return '';
       });
       const fetchFn = vi.fn(async () => new Response('[]', { status: 200 }));
@@ -459,7 +459,7 @@ describe('PersonalContribution', () => {
         runId: 'run',
         number: 3,
         url: 'https://github.com/makecindy/cindy/pull/3',
-        branch: 'cindy-make-pr/run',
+        branch: 'aibert-make-pr/run',
         commit: A,
         submittedAt: 1,
       },
@@ -525,7 +525,7 @@ describe('PersonalContribution', () => {
     ).rejects.toMatchObject({ code: 'network' });
     // The push this client already made is recorded: a retry leases against it
     // instead of failing forever against a branch this client itself moved.
-    expect(store.run).toMatchObject({ number: 3, branch: 'cindy-make-pr/run', commit: B });
+    expect(store.run).toMatchObject({ number: 3, branch: 'aibert-make-pr/run', commit: B });
     const patch = fetchFn.mock.calls.find(([, init]) => init?.method === 'PATCH')?.[1];
     expect(JSON.parse(String(patch?.body))).toMatchObject({ base: 'main' });
   });
@@ -537,7 +537,7 @@ describe('PersonalContribution', () => {
         runId: 'run',
         number: 3,
         url: 'https://github.com/makecindy/cindy/pull/3',
-        branch: 'cindy-make-pr/run',
+        branch: 'aibert-make-pr/run',
         commit: A,
         submittedAt: 1,
       },
@@ -698,7 +698,7 @@ describe('PersonalContribution', () => {
         runId: 'run',
         number: 3,
         url: 'https://github.com/makecindy/cindy/pull/3',
-        branch: 'cindy-make-pr/run',
+        branch: 'aibert-make-pr/run',
         commit: A,
         submittedAt: 1,
       },
@@ -771,7 +771,7 @@ describe('PersonalContribution', () => {
     'reconciles a lost pull request response on occupied candidate %i before renaming',
     async (candidateNumber) => {
       const HASH_TIP = 'd'.repeat(40);
-      const reconciledBranch = `cindy-make-pr/run-${candidateNumber}`;
+      const reconciledBranch = `aibert-make-pr/run-${candidateNumber}`;
       const pushes: string[] = [];
       const git = vi.fn(async (args: string[]) => {
         const op = args.includes('commit-tree')
@@ -861,10 +861,10 @@ describe('PersonalContribution', () => {
       // The occupied candidate is reconciled against its own open PR; no second
       // public PR is published, including beyond the old four-attempt limit.
       expect(pushes).toEqual([
-        'refs/heads/cindy-make-pr/run:',
+        'refs/heads/aibert-make-pr/run:',
         ...Array.from(
           { length: candidateNumber - 1 },
-          (_, i) => `refs/heads/cindy-make-pr/run-${i + 2}:`,
+          (_, i) => `refs/heads/aibert-make-pr/run-${i + 2}:`,
         ),
         `refs/heads/${reconciledBranch}:${HASH_TIP}`,
       ]);
@@ -879,7 +879,7 @@ describe('PersonalContribution', () => {
   it.each(['available', 'push fails'] as const)(
     'retries after four closed PRs only when the candidate is actually occupied: %s',
     async (next) => {
-      const oldBranches = ['run', 'run-2', 'run-3', 'run-4'].map((name) => `cindy-make-pr/${name}`);
+      const oldBranches = ['run', 'run-2', 'run-3', 'run-4'].map((name) => `aibert-make-pr/${name}`);
       const refs = new Map(oldBranches.map((branch) => [branch, A]));
       const attempts: string[] = [];
       const git = vi.fn(async (args: string[]) => {
@@ -908,7 +908,7 @@ describe('PersonalContribution', () => {
           });
         if (target.includes('/pulls?state=open')) return new Response('[]', { status: 200 });
         if (target.endsWith('/pulls') && init?.method === 'POST') {
-          expect(JSON.parse(String(init.body))).toMatchObject({ head: 'octo:cindy-make-pr/run-5' });
+          expect(JSON.parse(String(init.body))).toMatchObject({ head: 'octo:aibert-make-pr/run-5' });
           return new Response(
             JSON.stringify({
               number: 5,
@@ -924,7 +924,7 @@ describe('PersonalContribution', () => {
         git,
         fetch: fetchFn as unknown as typeof fetch,
       });
-      setStore({ run: { ...record('run', 4), branch: 'cindy-make-pr/run-4' } });
+      setStore({ run: { ...record('run', 4), branch: 'aibert-make-pr/run-4' } });
       const result = contribution.submit({
         snapshotId: (await contribution.draft('run')).snapshotId,
         runId: 'run',
@@ -935,13 +935,13 @@ describe('PersonalContribution', () => {
       });
       if (next === 'available') {
         await expect(result).resolves.toMatchObject({ number: 5, state: 'open' });
-        expect(deps.readStore('ledger.json').run.branch).toBe('cindy-make-pr/run-5');
+        expect(deps.readStore('ledger.json').run.branch).toBe('aibert-make-pr/run-5');
       } else {
         await expect(result).rejects.toMatchObject({ code: 'failed' });
         expect(deps.readStore('ledger.json').run.number).toBe(4);
         expect(fetchFn.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
       }
-      expect(attempts).toEqual([...oldBranches, 'cindy-make-pr/run-5']);
+      expect(attempts).toEqual([...oldBranches, 'aibert-make-pr/run-5']);
       for (const branch of oldBranches) expect(refs.get(branch)).toBe(A);
     },
   );

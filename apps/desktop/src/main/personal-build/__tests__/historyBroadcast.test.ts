@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   broadcastCindyMakeHistoryChanged,
-  CINDY_MAKE_HISTORY_CHANGED,
+  AIBERT_MAKE_HISTORY_CHANGED,
 } from '../historyBroadcast.js';
 
 const windows = [
@@ -32,7 +32,7 @@ describe('Cindy Make history broadcast', () => {
     broadcastCindyMakeHistoryChanged();
 
     expect(windows[0].webContents.send).toHaveBeenCalledWith(
-      CINDY_MAKE_HISTORY_CHANGED,
+      AIBERT_MAKE_HISTORY_CHANGED,
       ownerStamp,
     );
     expect(windows[1].webContents.send).not.toHaveBeenCalled();

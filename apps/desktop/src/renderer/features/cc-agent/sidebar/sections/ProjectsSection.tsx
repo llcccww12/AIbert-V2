@@ -94,7 +94,7 @@ import {
 } from '../../hooks/helpers/sidebarFilterCore';
 import {
   AUTOMATIONS_GROUP_KEY,
-  CINDY_MAKE_GROUP_KEY,
+  AIBERT_MAKE_GROUP_KEY,
   PLUGINS_GROUP_KEY,
   dialogueGroupActionSessions,
   getMainListEntrySessions,
@@ -839,7 +839,7 @@ export function ProjectsSection({
       entries.flatMap((entry) => {
         if (entry.kind === 'dialogue-group') return [scope];
         if (entry.kind === 'plugin-group') return [`${PLUGINS_GROUP_KEY}:${scope}`];
-        if (entry.kind === 'cindy-make-group') return [`${CINDY_MAKE_GROUP_KEY}:${scope}`];
+        if (entry.kind === 'aibert-make-group') return [`${AIBERT_MAKE_GROUP_KEY}:${scope}`];
         if (entry.kind === 'automations-group') return [`${AUTOMATIONS_GROUP_KEY}:${scope}`];
         return [];
       });
@@ -1086,9 +1086,9 @@ export function ProjectsSection({
         />
       );
     }
-    if (entry.kind === 'dialogue-group' || entry.kind === 'cindy-make-group') {
-      const isMake = entry.kind === 'cindy-make-group';
-      const groupKey = isMake ? `${CINDY_MAKE_GROUP_KEY}:${dialogueGroupKey}` : dialogueGroupKey;
+    if (entry.kind === 'dialogue-group' || entry.kind === 'aibert-make-group') {
+      const isMake = entry.kind === 'aibert-make-group';
+      const groupKey = isMake ? `${AIBERT_MAKE_GROUP_KEY}:${dialogueGroupKey}` : dialogueGroupKey;
       const isCollapsed = collapsedDialogueGroups.has(groupKey);
       // 目标设备离线时不能在它上面新建(被控端才是真正的创建方)——与远程项目行的
       // 新建同款保护(isDeviceLinkWriteBlocked / actionsUnavailable 文案)。
@@ -1198,7 +1198,7 @@ export function ProjectsSection({
         <div className="relative flex flex-col gap-1 pt-1 pr-0 pl-3">
           {!deviceGroupingActive &&
             visibleMixedEntries
-              .filter((entry) => entry.kind === 'cindy-make-group')
+              .filter((entry) => entry.kind === 'aibert-make-group')
               .map((entry) => renderNonProjectEntry(entry, DIALOGUE_GROUP_ALL_KEY))}
           {!deviceGroupingActive ? (
             <UnclassifiedSection
@@ -1240,7 +1240,7 @@ export function ProjectsSection({
                 renderItem={(project) => renderProjectNode(project)}
               />
               {visibleMixedEntries
-                .filter((entry) => entry.kind !== 'project' && entry.kind !== 'cindy-make-group')
+                .filter((entry) => entry.kind !== 'project' && entry.kind !== 'aibert-make-group')
                 .map((entry) => renderNonProjectEntry(entry, DIALOGUE_GROUP_ALL_KEY))}
             </>
           ) : deviceGroupingActive ? (
@@ -1376,7 +1376,7 @@ export function ProjectsSection({
                               {customProjectOrder ? (
                                 <>
                                   {sectionView.visibleEntries
-                                    .filter((entry) => entry.kind === 'cindy-make-group')
+                                    .filter((entry) => entry.kind === 'aibert-make-group')
                                     .map((entry) =>
                                       renderNonProjectEntry(entry, key, sectionDialogueTarget),
                                     )}
@@ -1399,7 +1399,7 @@ export function ProjectsSection({
                                     .filter(
                                       (entry) =>
                                         entry.kind !== 'project' &&
-                                        entry.kind !== 'cindy-make-group',
+                                        entry.kind !== 'aibert-make-group',
                                     )
                                     .map((entry) =>
                                       renderNonProjectEntry(entry, key, sectionDialogueTarget),
@@ -1432,7 +1432,7 @@ export function ProjectsSection({
           ) : (
             <div className="flex flex-col gap-1">
               {visibleMixedEntries
-                .filter((entry) => entry.kind !== 'cindy-make-group')
+                .filter((entry) => entry.kind !== 'aibert-make-group')
                 .map((entry) =>
                   entry.kind === 'project'
                     ? renderProjectNode(entry.project)

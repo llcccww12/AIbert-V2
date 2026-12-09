@@ -17,7 +17,7 @@ import {
 } from '../codexEnvironment.desktop.js';
 import { CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY, CODEX_DISABLED_BUILTIN_PLUGIN_IDS_KEY } from '../codexBuiltinToolPolicy.js';
 import { registerAppServer, clearAppServerConfigs } from '../../mcp-apps/runtime.js';
-import { CINDY_MAKE_VENDOR_OPTION_KEY } from '../../../shared/aibertMakeSession.js';
+import { AIBERT_MAKE_VENDOR_OPTION_KEY } from '../../../shared/aibertMakeSession.js';
 import { BOT_IM_CHANNELS_VENDOR_KEY } from '../../../shared/botImConnection.js';
 import { CustomMcpProvider } from '../custom-mcp-provider.js';
 
@@ -238,7 +238,7 @@ describe('codexEnvironment', () => {
     expect(config.buildSessionMcpConfig!('instance-legacy')['mcp_servers.cindy_make.enabled']).toBe(false);
 
     const make = config.buildSessionMcpConfig!('instance-make', {
-      vendorOptions: { [CINDY_MAKE_VENDOR_OPTION_KEY]: true },
+      vendorOptions: { [AIBERT_MAKE_VENDOR_OPTION_KEY]: true },
     });
     expect(make['mcp_servers.cindy_make.enabled']).toBeUndefined();
     expect(make['mcp_servers.cindy_make.url']).toEqual(expect.stringContaining('/mcp/cindy_make'));

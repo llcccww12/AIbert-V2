@@ -599,7 +599,7 @@ it('clears follow-up activity after its finished reply while keeping the ledger 
 });
 
 describe('disabled Cindy Make outbox recovery', () => {
-  it.each(['cindy-make', 'cindy-make-merge'])('cleans upgraded %s records before contacting a legacy host', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('cleans upgraded %s records before contacting a legacy host', async (source) => {
     const { store, storage, deps } = await setup();
     await store.add(message());
     const restarted = createDurableOutbox(storage);
@@ -625,7 +625,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     expect(coldStart.getSnapshot()).toEqual([]);
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('reads missing metadata before discarding a legacy %s task', async (source) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('reads missing metadata before discarding a legacy %s task', async (source) => {
     const { store, deps } = await setup();
     await store.add(message());
     const readSession = vi.fn(async () => ({ id: 'session-a', source }));
@@ -670,7 +670,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     await store.add(message('id-2', 'ordinary'));
     await createDurableOutboxDelivery({ ...deps,
       sessionPolicy: (record) => aibertMakeOutboxPolicy(record, {
-        knownSession: () => ({ id: record.item.sessionId, source: record.item.sessionId === 'ordinary' ? 'cc' : 'cindy-make' }),
+        knownSession: () => ({ id: record.item.sessionId, source: record.item.sessionId === 'ordinary' ? 'cc' : 'aibert-make' }),
         readSession: async () => null, isCurrent: () => true,
       }),
     }).run();
@@ -699,7 +699,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     await createDurableOutboxDelivery({ ...deps,
       sessionPolicy: (record) => aibertMakeOutboxPolicy(record, {
         knownSession: () => undefined,
-        readSession: async () => { deactivate(); return { id: 'session-a', source: 'cindy-make' }; },
+        readSession: async () => { deactivate(); return { id: 'session-a', source: 'aibert-make' }; },
         isCurrent: deps.isCurrent,
       }),
     }).run();

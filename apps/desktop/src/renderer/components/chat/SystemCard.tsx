@@ -73,8 +73,8 @@ interface SystemCardProps {
     | 'voice-call-task'
     | 'mcp-app'
     | 'input-handoff'
-    | 'cindy-make-doctor'
-    | 'cindy-make'
+    | 'aibert-make-doctor'
+    | 'aibert-make'
     | 'help'
     | 'cost'
     | 'context'
@@ -84,7 +84,7 @@ interface SystemCardProps {
     | 'cmd'
     | 'goal-complete'
     | 'goal-resumed'
-    | 'cindy-make-complete'
+    | 'aibert-make-complete'
     | 'learn'
     | 'review'
     | 'auto-resume'
@@ -1571,9 +1571,9 @@ export function SystemCard({
   autoResumeInFlight,
 }: SystemCardProps) {
   if (
-    cardType === 'cindy-make-doctor' ||
-    cardType === 'cindy-make' ||
-    cardType === 'cindy-make-complete'
+    cardType === 'aibert-make-doctor' ||
+    cardType === 'aibert-make' ||
+    cardType === 'aibert-make-complete'
   ) return null;
   switch (cardType) {
     case 'help':

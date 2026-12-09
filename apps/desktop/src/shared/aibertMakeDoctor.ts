@@ -59,10 +59,10 @@ export interface MakeDoctorReport {
   forceManagedTools?: boolean;
   upstream?: MakeUpstreamQuery;
   source?: MakeSourcePreparation;
-  task?: CindyMakeTaskPreparation;
+  task?: AIbertMakeTaskPreparation;
 }
 
-export interface CindyMakeTaskPreparation {
+export interface AIbertMakeTaskPreparation {
   title?: string;
   request?: string;
   sessionId: string;
@@ -97,7 +97,7 @@ export interface MakeDependencyProgress {
   activity?: 'packages' | 'scripts';
 }
 
-export interface CindyMakeTaskOptions {
+export interface AIbertMakeTaskOptions {
   agentKind?: 'cc' | 'codex' | 'pi';
   model?: string;
   effort?: string;
@@ -107,22 +107,22 @@ export interface CindyMakeTaskOptions {
   planModeEnabled?: boolean;
 }
 
-export interface CindyMakeTaskStart {
+export interface AIbertMakeTaskStart {
   originSessionId?: string;
   /** Home/settings entry has no origin task before the user chooses Continue. */
-  createOptions?: CindyMakeTaskOptions;
+  createOptions?: AIbertMakeTaskOptions;
   runId: string;
   request: string;
   title: string;
 }
 
 /** Main-owned snapshots for all Cindy Make resources. Renderer only subscribes. */
-export interface CindyMakeOperationSnapshot {
+export interface AIbertMakeOperationSnapshot {
   active: boolean;
   report: MakeDoctorReport;
 }
 
-export const CINDY_MAKE_TASK_ERROR_CODES = [
+export const AIBERT_MAKE_TASK_ERROR_CODES = [
   'busy',
   'dirty',
   'conflict',
@@ -130,32 +130,32 @@ export const CINDY_MAKE_TASK_ERROR_CODES = [
   'unavailable',
   'directoryBusy',
 ] as const;
-export type CindyMakeTaskError = (typeof CINDY_MAKE_TASK_ERROR_CODES)[number];
-export interface CindyMakeTaskActionState {
+export type AIbertMakeTaskError = (typeof AIBERT_MAKE_TASK_ERROR_CODES)[number];
+export interface AIbertMakeTaskActionState {
   /** Legacy finish/delete callers retain their existing semantics. */
   action: 'end' | 'finish' | 'delete';
   status: 'running' | 'failed';
-  error?: CindyMakeTaskError;
+  error?: AIbertMakeTaskError;
 }
 
-export interface CindyMakeGlobalState {
-  upstreamMerge?: import('./aibertMakeMerge').CindyMakeMergeState;
+export interface AIbertMakeGlobalState {
+  upstreamMerge?: import('./aibertMakeMerge').AIbertMakeMergeState;
   /** Device-level GitHub binding of the personal version; absent until first read. */
-  personalRemote?: import('./aibertMakePersonalRemote').CindyMakePersonalRemoteState;
+  personalRemote?: import('./aibertMakePersonalRemote').AIbertMakePersonalRemoteState;
   /** The single Sync of the personal version (GitHub steps only when shared there). */
-  personalSync?: import('./aibertMakeSync').CindyMakeSyncState;
+  personalSync?: import('./aibertMakeSync').AIbertMakeSyncState;
   ownerStamp?: import('./dataOwnerPush').DataOwnerPushStamp;
-  environmentCheck?: CindyMakeOperationSnapshot;
-  environmentPrepare?: CindyMakeOperationSnapshot;
-  sourcePrepare?: CindyMakeOperationSnapshot;
-  sourceClear?: CindyMakeOperationSnapshot;
+  environmentCheck?: AIbertMakeOperationSnapshot;
+  environmentPrepare?: AIbertMakeOperationSnapshot;
+  sourcePrepare?: AIbertMakeOperationSnapshot;
+  sourceClear?: AIbertMakeOperationSnapshot;
   source?: MakeSourceStatus;
   reports?: Record<string, MakeDoctorReport>;
   tasks?: Record<string, MakeDoctorReport>;
   /** Live build owners only; absent after the job (including stop cleanup) settles. */
   personalBuildSessionIds?: string[];
   /** Current-owner cleanup jobs, keyed by session ID; independent of Settings lifetime. */
-  taskActions?: Record<string, CindyMakeTaskActionState>;
+  taskActions?: Record<string, AIbertMakeTaskActionState>;
 }
 
 export interface MakeSourcePreparation {
@@ -176,7 +176,7 @@ export interface MakeSourcePreparation {
   mainRemoteCommit?: string;
   mainBehind?: number;
   mainAhead?: number;
-  /** Commits unique to cindy-personal / main, respectively. */
+  /** Commits unique to aibert-personal / main, respectively. */
   personalBehind?: number;
   personalAhead?: number;
   error?:
@@ -244,7 +244,7 @@ export interface MakeSourceStatus {
   mainRemoteCommit?: string;
   mainBehind?: number;
   mainAhead?: number;
-  /** Commits unique to cindy-personal / main, respectively. */
+  /** Commits unique to aibert-personal / main, respectively. */
   personalBehind?: number;
   personalAhead?: number;
   latestVersion?: MakeSourceLatestVersion;
@@ -303,7 +303,7 @@ export interface MakeDoctorCommandContext {
   remoteHostId?: string;
   /** Dev-only: use managed portable tools and simulate missing Windows native prerequisites. */
   forceManagedTools?: boolean;
-  /** Original /cindy-make request, used only for the explicit upstream search step. */
+  /** Original /aibert-make request, used only for the explicit upstream search step. */
   makeRequest?: string;
   /** Source-only operations used by Settings and historical workflow cards. */
   makeAction?: 'prepare-source' | 'clear-source';

@@ -52,8 +52,8 @@ beforeEach(() => {
   h.confirm.mockResolvedValue(true);
   h.manage.mockResolvedValue(undefined);
   h.refresh.mockResolvedValue(undefined);
-  h.get.mockResolvedValue({ id: 'session-1', status: 'active', source: 'cindy-make' });
-  h.restore.mockResolvedValue({ id: 'session-1', status: 'active', source: 'cindy-make' });
+  h.get.mockResolvedValue({ id: 'session-1', status: 'active', source: 'aibert-make' });
+  h.restore.mockResolvedValue({ id: 'session-1', status: 'active', source: 'aibert-make' });
   vi.stubGlobal('electronAPI', { manageCindyMakeTask: h.manage });
 });
 afterEach(() => {

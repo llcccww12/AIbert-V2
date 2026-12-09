@@ -11,10 +11,10 @@ import {
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import { extractIpcError } from '@/utils/ipcError';
 import type {
-  CindyMakeCompletionMeta,
-  CindyMakeTestAction,
-  CindyMakeTestState,
-  CindyMakePersonalBuildState,
+  AIbertMakeCompletionMeta,
+  AIbertMakeTestAction,
+  AIbertMakeTestState,
+  AIbertMakePersonalBuildState,
 } from '../../../shared/aibertMakeSession';
 import { AIbertMakeCompleteCard } from './AIbertMakeCompleteCard';
 import { AIbertMakeBuildLog } from './AIbertMakeBuildLog';
@@ -27,7 +27,7 @@ import { useCindyMakeBuildStop } from './useAIbertMakeBuildStop';
 type CompletedTestProps = {
   sessionId: string;
   completionId: string;
-  meta: CindyMakeCompletionMeta;
+  meta: AIbertMakeCompletionMeta;
   onContinue?: () => void;
 };
 
@@ -44,12 +44,12 @@ export function AIbertMakeTestCard({
     upstreamMerge.status !== 'merged' &&
     (upstreamMerge.hasWorkspace || upstreamMerge.cancellationRequested);
   const owner = getDataOwnerGeneration();
-  const [pending, setPending] = useState<Exclude<CindyMakeTestAction, 'status'>>();
+  const [pending, setPending] = useState<Exclude<AIbertMakeTestAction, 'status'>>();
   const [buildSnapshot, setBuildSnapshot] = useState<{
     owner: typeof owner;
     sessionId: string;
     completionId: string;
-    build?: CindyMakePersonalBuildState;
+    build?: AIbertMakePersonalBuildState;
   }>();
   const sharedBuild =
     buildSnapshot &&
@@ -58,7 +58,7 @@ export function AIbertMakeTestCard({
     buildSnapshot.completionId === completionId
       ? buildSnapshot.build
       : undefined;
-  const setSharedBuild = (build?: CindyMakePersonalBuildState) =>
+  const setSharedBuild = (build?: AIbertMakePersonalBuildState) =>
     setBuildSnapshot({ owner, sessionId, completionId, build });
   const latestSharedBuild = useRef(sharedBuild);
   latestSharedBuild.current = sharedBuild;
@@ -78,7 +78,7 @@ export function AIbertMakeTestCard({
   const buildRequest = useRef(0);
   const [error, setError] = useState<{
     mode: 'test' | 'build';
-    code: CindyMakeTestState['error'];
+    code: AIbertMakeTestState['error'];
   }>();
   const busy = useRef(false);
   const active = useRef(true);
@@ -140,7 +140,7 @@ export function AIbertMakeTestCard({
       active.current = false;
     };
   }, [sessionId, completionId, owner.dataOwnerId, owner.generation]);
-  const act = async (action: Exclude<CindyMakeTestAction, 'status'>) => {
+  const act = async (action: Exclude<AIbertMakeTestAction, 'status'>) => {
     if (busy.current || !current() || (action === 'build' && sourceMergePending)) return;
     busy.current = true;
     version.current += 1;
@@ -183,7 +183,7 @@ export function AIbertMakeTestCard({
     }
   };
   const testStatus = pending === 'start' ? 'starting' : (meta.test?.status ?? 'waiting');
-  const displayBuild: CindyMakePersonalBuildState | undefined =
+  const displayBuild: AIbertMakePersonalBuildState | undefined =
     pending === 'build' ? { status: 'waiting' } : personal;
   const buildStatus = displayBuild?.status;
   const building = ['waiting', 'syncing', 'checking', 'merging', 'packaging', 'publishing'].includes(

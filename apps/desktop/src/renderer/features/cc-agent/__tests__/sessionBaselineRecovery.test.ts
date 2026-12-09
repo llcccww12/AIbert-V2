@@ -150,7 +150,7 @@ function setup(options: {
     botChatIdentity: null, readSendFollowCancelGeneration: () => 0, requestFollowLatest: vi.fn(),
     sendMessage: storeSend, steerMessage: storeSend,
     dispatchDeferredUiAssignment: async () => undefined,
-    dbToMakerAgentKind, isPluginEngineKind, CINDY_MAKE_ENABLED: true, isRemoteSession: false,
+    dbToMakerAgentKind, isPluginEngineKind, AIBERT_MAKE_ENABLED: true, isRemoteSession: false,
     allCommandsRef: { current: [] as UnifiedCommand[] }, setAllCommands: vi.fn(),
     loadAllCommands: vi.fn(async () => await (options.slashCatalog ?? Promise.resolve([]))),
     PI_RUNTIME_SKILL_RETRY_DELAYS_MS, leadingSlashInvocation,

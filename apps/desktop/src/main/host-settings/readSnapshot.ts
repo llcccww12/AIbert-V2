@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { getSettingsReadContext, assertSettingsReadContext } from './readContext.js';
 import { inspectCoreSettingsForSnapshot } from './readers/coreRuntime.js';
 import { inspectPreferenceSettingsForSnapshot } from './readers/preferences.js';
@@ -37,7 +37,7 @@ export function readSettingsSnapshotV2() {
   const assertCurrent = () => assertSettingsReadContext(context);
   // 与官方渠道现有本地分区算法一致；只用于本机查找，绝不传进投影或上传。
   const officialAccountFingerprint = context.isAuthenticated
-    ? createHash('sha256').update(`${CURRENT_CINDY_REGION}\0${context.dataOwnerId}`).digest('base64url').slice(0, 22) : null;
+    ? createHash('sha256').update(`${CURRENT_AIBERT_REGION}\0${context.dataOwnerId}`).digest('base64url').slice(0, 22) : null;
   const inspection = collectSettingsInspection([
     () => inspectPreferenceSettingsForSnapshot(context.platform),
     inspectCoreSettingsForSnapshot,

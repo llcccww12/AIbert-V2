@@ -1,5 +1,5 @@
 import type { ProjectArchiveGuard } from './projectArchiveGuard.js';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
@@ -96,7 +96,7 @@ export async function runProjectArchive(
     assertCurrent();
     return rows
       .filter((row) => {
-        if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(row.source)) return false;
+        if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(row.source)) return false;
         const path = normalizeWorkingDirForGrouping(sessionProjectDirectory(row));
         return viaDeviceLink || remoteHostId
           ? path === directory

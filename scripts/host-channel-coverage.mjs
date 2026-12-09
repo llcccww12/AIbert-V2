@@ -154,7 +154,7 @@ export const OWNERSHIP_RULES = [
   { owner: 'A', reason: '记忆、学习与钩子', channel: /^(maker:(memory|maker-memory|hook-control)|learn:)/ },
   { owner: 'A', reason: '附件与媒体库', channel: /^(chat-attachment|cindy-media|image-cache|media:)/ },
   { owner: 'A', reason: '设置与偏好', channel: /^(sidebar-settings|app-shortcuts|appearance-settings|layout:|analytics|database-size-warning|app-preferences|local-themes|profile:|projects-root|maker:[a-z-]*settings)/ },
-  { owner: 'A', reason: 'Cindy Make', channel: /^app:(.*cindy-make|cindy-versions)/ },
+  { owner: 'A', reason: 'Cindy Make', channel: /^app:(.*aibert-make|cindy-versions)/ },
 ];
 
 /** A-rule domains whose synchronous reads the window serves from the shared profile files. */

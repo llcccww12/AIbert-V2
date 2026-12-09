@@ -3,9 +3,9 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { app } from 'electron';
 
 import {
-  CINDY_MAKE_REMOTE_ACTIONS,
-  type CindyMakePersonalRemoteAction,
-  type CindyMakePersonalRemoteState,
+  AIBERT_MAKE_REMOTE_ACTIONS,
+  type AIbertMakePersonalRemoteAction,
+  type AIbertMakePersonalRemoteState,
 } from '../../shared/aibertMakePersonalRemote.js';
 import { getSharedGhCliTokenSource } from '../git-context/ghCliTokenSource.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
@@ -50,11 +50,11 @@ import {
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState.js';
 import {
   CONTRIBUTION_LIMITS,
-  type CindyMakeContributionDraft,
-  type CindyMakeContributionView,
+  type AIbertMakeContributionDraft,
+  type AIbertMakeContributionView,
 } from '../../shared/aibertMakeContribution.js';
 
-const log = createLogger('cindy-make');
+const log = createLogger('aibert-make');
 let controller: PersonalRemoteController | undefined;
 let contribution: PersonalContribution | undefined;
 
@@ -187,7 +187,7 @@ export function configurePersonalRemote(): void {
         // A late re-record of an already-adopted result may fail harmlessly: the
         // pre-move journal has guarded the adoption itself (see
         // `journalMergeProvenance`).
-        log.warn('cindy-make personal remote: lineage not recorded', {
+        log.warn('aibert-make personal remote: lineage not recorded', {
           error: error instanceof Error ? error.name : 'unknown',
         });
       }
@@ -305,7 +305,7 @@ export async function readPersonalRemoteProjection(): Promise<
   };
 }
 
-/** A new task branches from `cindy-personal`: include changes saved by other computers first. */
+/** A new task branches from `aibert-personal`: include changes saved by other computers first. */
 export async function syncPersonalRemoteBeforeTask(): Promise<void> {
   try {
     await controller?.syncBeforeTask();
@@ -314,12 +314,12 @@ export async function syncPersonalRemoteBeforeTask(): Promise<void> {
   }
 }
 
-/** IPC body for `app:cindy-make-personal-remote`; local Desktop only, no device-link grant. */
-export async function actPersonalRemote(raw: unknown): Promise<CindyMakePersonalRemoteState> {
-  if (typeof raw !== 'string' || !(CINDY_MAKE_REMOTE_ACTIONS as readonly string[]).includes(raw))
+/** IPC body for `app:aibert-make-personal-remote`; local Desktop only, no device-link grant. */
+export async function actPersonalRemote(raw: unknown): Promise<AIbertMakePersonalRemoteState> {
+  if (typeof raw !== 'string' || !(AIBERT_MAKE_REMOTE_ACTIONS as readonly string[]).includes(raw))
     throwIpcError('INVALID_PARAMS', 'Invalid personal remote action');
   if (!controller) throwIpcError('PRECONDITION_FAILED', 'Personal remote is unavailable');
-  const action = raw as CindyMakePersonalRemoteAction;
+  const action = raw as AIbertMakePersonalRemoteAction;
   try {
     switch (action) {
       case 'status':
@@ -346,10 +346,10 @@ export async function actPersonalRemote(raw: unknown): Promise<CindyMakePersonal
 const textField = (value: unknown, max: number): value is string =>
   typeof value === 'string' && value.length <= max;
 
-/** IPC body for `app:cindy-make-contribution`; submitting is local Desktop only. */
+/** IPC body for `app:aibert-make-contribution`; submitting is local Desktop only. */
 export async function actCindyMakeContribution(
   raw: unknown,
-): Promise<CindyMakeContributionView[] | CindyMakeContributionDraft | CindyMakeContributionView> {
+): Promise<AIbertMakeContributionView[] | AIbertMakeContributionDraft | AIbertMakeContributionView> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     throwIpcError('INVALID_PARAMS', 'Invalid contribution request');
   const input = raw as Record<string, unknown>;

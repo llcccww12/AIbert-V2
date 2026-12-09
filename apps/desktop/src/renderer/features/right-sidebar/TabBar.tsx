@@ -153,7 +153,7 @@ const KIND_ICON: Record<BuiltinTabKindId, LucideIcon> = {
   'side-chat': MessagesSquare,
   'background-tasks': ListTodo,
   'resource-usage': Activity,
-  'cindy-make': Wrench,
+  'aibert-make': Wrench,
   'plugin-view': Puzzle,
   'plugin-task': Puzzle,
 };
@@ -170,7 +170,7 @@ const KIND_LABEL_KEY: Record<BuiltinTabKindId, string> = {
   'side-chat': 'chat.sideChat.title',
   'background-tasks': 'rightSidebar.tabs.kinds.backgroundTasks',
   'resource-usage': 'rightSidebar.tabs.kinds.resourceUsage',
-  'cindy-make': 'settings.aibertMake.title',
+  'aibert-make': 'settings.aibertMake.title',
   'plugin-view': 'rightSidebar.tabs.kinds.pluginView',
   'plugin-task': 'rightSidebar.tabs.kinds.pluginTask',
 };

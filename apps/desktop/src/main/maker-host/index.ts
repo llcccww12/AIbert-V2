@@ -1409,7 +1409,7 @@ export function getMaker(): Maker {
       getAcceptedInputProvenance: sessionId => getSessionInputProvenance(sessionId).input,
       captureReportSettlement: captureRemoteWorkerReportSettlement,
     });
-    // Cindy Make 个人版任务专属工具:只有 sessions.source='cindy-make' 的任务在
+    // Cindy Make 个人版任务专属工具:只有 sessions.source='aibert-make' 的任务在
     // bootstrapSession 时拿到 vendorOptions 标记;Claude 据标记决定注册,Pi 按会话
     // 剔出 server 列表,Codex 按线程下发 enabled=false,工具调用再按标记 fail-closed。
     // 完成卡片在本轮 turn 结束后才落库,保证它排在模型最后一段回复之后。

@@ -22456,7 +22456,7 @@
     "advancedSettings": "高级之设"
   },
   "aibertMakeDoctor": {
-    "description": "察此机建置 AIbert 所需之环境。用法：/cindy-make-doctor",
+    "description": "察此机建置 AIbert 所需之环境。用法：/aibert-make-doctor",
     "title": "AIbert Make · 察境",
     "scope": "察此机现有之工具",
     "limits": "此番唯察，不安装、不取源代码。基本检查既过，构建时仍须察源代码与项目依赖。",
@@ -22471,8 +22471,8 @@
     "recheck": "再察",
     "timeout": "检查逾时，请确认工具可如常启动，再试之。",
     "commandUnavailable": "命令清单尚未备，或今所行之版本未含此命令。请稍后再试，或更新 AIbert。",
-    "usage": "环境检查无须参数或附件。请单遣 /cindy-make-doctor。",
-    "localOnly": "今请于此机 Desktop 用 /cindy-make-doctor；暂不支 SSH 或设备互联。",
+    "usage": "环境检查无须参数或附件。请单遣 /aibert-make-doctor。",
+    "localOnly": "今请于此机 Desktop 用 /aibert-make-doctor；暂不支 SSH 或设备互联。",
     "checks": {
       "platform": "系统及架构",
       "git": "Git",
@@ -22530,9 +22530,9 @@
         "incomplete": "此番筹备未毕，尚未动工。阖之则不立制作差事，已备之环境与源代码仍存。"
       }
     },
-    "description": "察并备此机工具，始制个人版 AIbert。用法：/cindy-make [修改之求]",
-    "localOnly": "/cindy-make 暂仅支持此机桌面差事。请切回此机再用。",
-    "usage": "请用 /cindy-make 或 /cindy-make 所求。环境查验暂不支持附件、引用或注解，所输已存。",
+    "description": "察并备此机工具，始制个人版 AIbert。用法：/aibert-make [修改之求]",
+    "localOnly": "/aibert-make 暂仅支持此机桌面差事。请切回此机再用。",
+    "usage": "请用 /aibert-make 或 /aibert-make 所求。环境查验暂不支持附件、引用或注解，所输已存。",
     "request": "修改之求",
     "prepare": {
       "scope": "重用兼容工具，自动下载安装所缺之可携工具",
@@ -22758,7 +22758,7 @@
         "different": "SHA 与此机 main 不同，差距未详",
         "unknown": "与此机 main 之差距未详"
       },
-      "personal": "cindy-personal"
+      "personal": "aibert-personal"
     },
     "versions": {
       "title": "吾之诸版",

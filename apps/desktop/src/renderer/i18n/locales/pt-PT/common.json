@@ -22773,7 +22773,7 @@
     "advancedSettings": "Definições avançadas"
   },
   "aibertMakeDoctor": {
-    "description": "Verificar o ambiente local para compilar AIbert. Utilização: /cindy-make-doctor",
+    "description": "Verificar o ambiente local para compilar AIbert. Utilização: /aibert-make-doctor",
     "title": "AIbert Make · Ambiente",
     "scope": "Verificar ferramentas neste computador",
     "limits": "Apenas verificações; sem instalação nem checkout do código-fonte. O código-fonte e as dependências do projeto ainda terão de ser verificados ao compilar.",
@@ -22788,8 +22788,8 @@
     "recheck": "Verificar novamente",
     "timeout": "A verificação excedeu o tempo limite. Certifique-se de que a ferramenta consegue iniciar e tente novamente.",
     "commandUnavailable": "A lista de comandos não está pronta ou esta versão em execução não inclui o comando. Tente mais tarde ou atualize AIbert.",
-    "usage": "As verificações do ambiente não aceitam argumentos nem anexos. Envie apenas /cindy-make-doctor.",
-    "localOnly": "Utilize /cindy-make-doctor num Desktop local. SSH e device-link ainda não são suportados.",
+    "usage": "As verificações do ambiente não aceitam argumentos nem anexos. Envie apenas /aibert-make-doctor.",
+    "localOnly": "Utilize /aibert-make-doctor num Desktop local. SSH e device-link ainda não são suportados.",
     "checks": {
       "platform": "Sistema e arquitetura",
       "git": "Git",
@@ -22847,9 +22847,9 @@
         "incomplete": "A preparação não foi concluída e o trabalho ainda não começou. Fechar não criará uma sessão de compilação. O ambiente e o código-fonte preparados serão mantidos."
       }
     },
-    "description": "Verificar e preparar ferramentas locais para uma compilação pessoal de AIbert. Utilização: /cindy-make [request]",
-    "localOnly": "/cindy-make apenas suporta sessões locais de desktop neste momento. Mude para este dispositivo para o utilizar.",
-    "usage": "Utilize /cindy-make ou /cindy-make request. As verificações do ambiente ainda não aceitam anexos, referências ou comentários. O que introduziu é preservado.",
+    "description": "Verificar e preparar ferramentas locais para uma compilação pessoal de AIbert. Utilização: /aibert-make [request]",
+    "localOnly": "/aibert-make apenas suporta sessões locais de desktop neste momento. Mude para este dispositivo para o utilizar.",
+    "usage": "Utilize /aibert-make ou /aibert-make request. As verificações do ambiente ainda não aceitam anexos, referências ou comentários. O que introduziu é preservado.",
     "request": "Alterações pedidas",
     "prepare": {
       "scope": "Reutilizar ferramentas compatíveis; instalar automaticamente as ferramentas portáteis em falta",
@@ -23078,7 +23078,7 @@
         "different": "SHA diferente de main local; diferença desconhecida",
         "unknown": "Diferença em relação a main local desconhecida"
       },
-      "personal": "cindy-personal"
+      "personal": "aibert-personal"
     },
     "versions": {
       "title": "As minhas versões",

@@ -1041,7 +1041,7 @@ export const MAKER_PUSH = {
    */
   DESKTOP_COMMAND_TRIGGERED: 'maker:desktop-command-triggered',
   /** Main-owned Cindy Make operation snapshots, broadcast to every trusted renderer. */
-  CINDY_MAKE_STATE_CHANGED: 'maker:cindy-make:state-changed',
+  AIBERT_MAKE_STATE_CHANGED: 'maker:aibert-make:state-changed',
   /** multi-worker: worker 增删改 / focus 切换时 broadcast, renderer useWorkers hook 订阅刷新。 */
   ORCA_WORKER_CHANGED: 'maker:orca:worker-changed',
   /** A Bot group, its members, messages or running round changed. */

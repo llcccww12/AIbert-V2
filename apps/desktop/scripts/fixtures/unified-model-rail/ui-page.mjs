@@ -16,7 +16,7 @@ export default {
     'custom-ids-legacy': { about: '#10253: the same custom IDs in the single-engine provider list' },
     recent: { about: '「最近」视图:三态 Fast 载体(`ultrafast`/`true`)的条目后缀原样保留' },
     'share-favorite-recovery': { about: 'The production picker hides a shared favorite on temporary unavailability and shows it again after recovery' },
-    'cindy-personal': { about: 'Personal Cindy AI source identity in the real model selector' },
+    'aibert-personal': { about: 'Personal Cindy AI source identity in the real model selector' },
     'cindy-xd': { about: 'XD Cindy AI source identity beside the unchanged Auto model' },
     'cindy-organization': { about: 'Long organization name in the real provider rail' },
     'cindy-brands': { about: 'Cindy AI with its real model list: the list is split by maker with a row of pills on top' },
@@ -119,7 +119,7 @@ export default {
       return;
     }
     if (ui.case.startsWith('cindy-')) {
-      const suffix = ui.case === 'cindy-personal' ? await ui.t('settings.providers.xd.personal')
+      const suffix = ui.case === 'aibert-personal' ? await ui.t('settings.providers.xd.personal')
         : ui.case === 'cindy-xd' ? await ui.t('settings.providers.xd.xdOrganization') : 'Example International Game Studio';
       await page.getByRole('button', { name: `${await ui.t('settings.providers.xd.title')} · ${suffix}`, exact: true }).click();
       await page.getByText('Auto', { exact: true }).first().waitFor();

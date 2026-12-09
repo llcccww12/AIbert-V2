@@ -333,8 +333,8 @@ describe('shouldReleaseConversationSearchLock', () => {
 describe('merge and stamp', () => {
   it('excludes hidden Make tasks from indexed and reused remote results before limiting', () => {
     const page = response([
-      result('make', 100, { source: 'cindy-make', deviceLinkDeviceId: 'dev-a' }),
-      result('merge', 99, { source: 'cindy-make-merge', deviceLinkDeviceId: 'dev-a' }),
+      result('make', 100, { source: 'aibert-make', deviceLinkDeviceId: 'dev-a' }),
+      result('merge', 99, { source: 'aibert-make-merge', deviceLinkDeviceId: 'dev-a' }),
       result('ordinary', 1, { source: 'desktop', deviceLinkDeviceId: 'dev-a' }),
     ]);
     expect(mergeConversationSearchFanout([page], 1).results.map(item => item.session.id)).toEqual(['ordinary']);
@@ -361,8 +361,8 @@ describe('merge and stamp', () => {
 describe('searchCachedSessionsByTitle', () => {
   it('excludes both Make sources from cached titles even if explicitly requested', () => {
     const rows = [
-      session({ id: 'make', title: 'needle', source: 'cindy-make' }),
-      session({ id: 'merge', title: 'needle', source: 'cindy-make-merge' }),
+      session({ id: 'make', title: 'needle', source: 'aibert-make' }),
+      session({ id: 'merge', title: 'needle', source: 'aibert-make-merge' }),
       session({ id: 'ordinary', title: 'Needle notes', source: 'desktop' }),
     ];
     expect(searchCachedSessionsByTitle(rows, { query: 'needle', limit: 1 }).results.map(item => item.session.id)).toEqual(['ordinary']);
@@ -489,7 +489,7 @@ describe('searchConversationsAcrossOrigins', () => {
   it.each([1, 3, 24, 40])('finds ordinary hits behind %i Make hits on a bounded legacy host', async (hiddenCount) => {
     const candidates = [
       ...Array.from({ length: hiddenCount }, (_entry, index) => result('make-' + index, 100 - index, {
-        source: index % 2 === 0 ? 'cindy-make' : 'cindy-make-merge',
+        source: index % 2 === 0 ? 'aibert-make' : 'aibert-make-merge',
       })),
       ...Array.from({ length: 4 }, (_entry, index) => result('ordinary-' + index, 4 - index, { source: 'desktop' })),
     ];

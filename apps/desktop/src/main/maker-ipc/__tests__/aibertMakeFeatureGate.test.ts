@@ -25,7 +25,7 @@ function bind(expression: string, deps: Record<string, unknown>) {
 describe('disabled Cindy Make execution', () => {
   it('refuses direct feature operations and both persisted purposes but leaves ordinary sources available', () => {
     expect(assertCindyMakeEnabled).toThrow(/\[UNSUPPORTED_CAPABILITY\]/);
-    for (const source of ['cindy-make', 'cindy-make-merge']) {
+    for (const source of ['aibert-make', 'aibert-make-merge']) {
       expect(() => assertCindyMakeSessionAvailable(source)).toThrow(/\[UNSUPPORTED_CAPABILITY\]/);
     }
     for (const source of ['desktop', 'bot', 'review', null, undefined]) {
@@ -33,7 +33,7 @@ describe('disabled Cindy Make execution', () => {
     }
   });
 
-  it.each(['cindy-make', 'cindy-make-merge'])('blocks enqueue, steer, resume and retry for %s before preparation or dispatch', async (sessionSource) => {
+  it.each(['aibert-make', 'aibert-make-merge'])('blocks enqueue, steer, resume and retry for %s before preparation or dispatch', async (sessionSource) => {
     const prepareSharedTaskInput = vi.fn();
     const inputCoordinator = { getGeneration: vi.fn(), enqueue: vi.fn(), steer: vi.fn(), resume: vi.fn(), retryLastError: vi.fn() };
     const readSessionSource = vi.fn(async () => sessionSource);

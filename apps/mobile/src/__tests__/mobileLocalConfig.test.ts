@@ -19,7 +19,7 @@ describe('mobile local config bootstrap', () => {
     const parent = mkdtempSync(join(tmpdir(), 'cindy-mobile-config-'));
     roots.push(parent);
     const targetRoot = join(parent, 'cindy-feature');
-    const personalRoot = join(parent, 'cindy-personal-client');
+    const personalRoot = join(parent, 'aibert-personal-client');
     const mainRoot = join(parent, 'cindy');
     const targetMobile = join(targetRoot, 'apps', 'mobile');
     for (const root of [targetRoot, personalRoot, mainRoot]) {
@@ -141,7 +141,7 @@ describe('mobile local config bootstrap', () => {
     const parent = mkdtempSync(join(tmpdir(), 'cindy-mobile-config-'));
     roots.push(parent);
     const targetRoot = join(parent, 'cindy-feature');
-    const sourceRoot = join(parent, 'cindy-personal-client');
+    const sourceRoot = join(parent, 'aibert-personal-client');
     const mobileDir = join(targetRoot, 'apps/mobile');
     const configPath = join(mobileDir, 'scripts/self-host-regions.json');
     const sourcePath = join(sourceRoot, 'apps/mobile/scripts/self-host-regions.json');
@@ -169,12 +169,12 @@ describe('mobile local config bootstrap', () => {
       'HEAD abc',
       'branch refs/heads/main',
       '',
-      'worktree /repo/cindy-personal-client',
+      'worktree /repo/aibert-personal-client',
       'HEAD def',
       'branch refs/heads/carol/personal-client-1',
     ].join('\n'))).toEqual([
       { path: '/repo/cindy', branch: 'refs/heads/main' },
-      { path: '/repo/cindy-personal-client', branch: 'refs/heads/carol/personal-client-1' },
+      { path: '/repo/aibert-personal-client', branch: 'refs/heads/carol/personal-client-1' },
     ]);
   });
 });

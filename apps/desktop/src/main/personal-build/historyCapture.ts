@@ -1,6 +1,6 @@
 import type { MakeDoctorReport } from '../../shared/aibertMakeDoctor.js';
-import type { CindyMakeCompletionMeta } from '../../shared/aibertMakeSession.js';
-import type { CindyMakeHistoryStore } from './historyStore.js';
+import type { AIbertMakeCompletionMeta } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakeHistoryStore } from './historyStore.js';
 import { captureMakeHistoryStore } from './historyOwner.js';
 
 /** Save only typed product facts, never transcript content or a working-directory copy. */
@@ -21,10 +21,10 @@ export function captureMakeHistoryReport(
   });
 }
 export function captureMakeHistoryCompletion(
-  store: CindyMakeHistoryStore,
+  store: AIbertMakeHistoryStore,
   runId: string,
   id: string,
-  meta: CindyMakeCompletionMeta,
+  meta: AIbertMakeCompletionMeta,
 ): void {
   store.completion(runId, { ...meta, id });
   if (meta.personal?.status === 'ready' && meta.personal.commit) {

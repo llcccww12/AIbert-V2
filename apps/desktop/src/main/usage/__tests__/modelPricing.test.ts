@@ -53,7 +53,7 @@ vi.mock('../../secrets/providerSecretStore', () => ({
   resolveOwnerScopedSecretStorageKey: mocks.resolveOwnerScopedSecretStorageKey,
 }));
 
-import { CURRENT_CINDY_REGION } from '../../../shared/brandRegion';
+import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion';
 import { modelPricingKey, providerReferencePriceQuote } from '../../../shared/modelPriceQuote';
 import { getActiveCatalog } from '../../maker-host/active-catalog';
 import {
@@ -101,7 +101,7 @@ function userDataPath(...segments: string[]): string {
 }
 
 function expectedScope(userId = 'user-a'): string {
-  return `v1|region=${CURRENT_CINDY_REGION}|base=https://model-access.example.test|user=${userId}|key=1:2:3:4:5`;
+  return `v1|region=${CURRENT_AIBERT_REGION}|base=https://model-access.example.test|user=${userId}|key=1:2:3:4:5`;
 }
 
 beforeEach(async () => {

@@ -1,6 +1,6 @@
 import re,sys,subprocess
 from concurrent.futures import ThreadPoolExecutor
-R='<home>/Documents/Cindy/cindy/.cindy-worktrees/agent-net/packages/agent-net-core/sim/results'
+R='<home>/Documents/AIbert/aibert/.aibert-worktrees/agent-net/packages/agent-net-core/sim/results'
 src=open(R+'/2026-11-01-first-rtt/dominance.py').read().split('\nkcp = parse')[0]
 ns={}; exec(src,ns)
 kcp=ns['parse'](R+'/2026-10-31-optimization/network-v2/kcp-reference-merged.txt')

@@ -81,7 +81,7 @@ describe('source revision snapshot', () => {
   });
 
   it('reports the explicitly adopted upstream when it is the personal tip’s base', async () => {
-    outputs['rev-parse --verify refs/cindy-make/personal-upstream^{commit}'] = remoteMain;
+    outputs['rev-parse --verify refs/aibert-make/personal-upstream^{commit}'] = remoteMain;
     outputs['merge-base ' + remoteMain + ' ' + personal] = remoteMain;
     await expect(read()).resolves.toMatchObject({ baseCommit: remoteMain });
     // Verified against the tip; the fallback derivation is not consulted.
@@ -94,7 +94,7 @@ describe('source revision snapshot', () => {
 
   it('ignores a recorded upstream that is not the personal tip’s base', async () => {
     // An interrupted move left "old tip + new base": the wrong base is never used.
-    outputs['rev-parse --verify refs/cindy-make/personal-upstream^{commit}'] = remoteMain;
+    outputs['rev-parse --verify refs/aibert-make/personal-upstream^{commit}'] = remoteMain;
     outputs['merge-base ' + remoteMain + ' ' + personal] = baseline;
     await expect(read()).resolves.toMatchObject({ baseCommit: baseline });
   });
@@ -118,7 +118,7 @@ describe('source revision snapshot', () => {
     });
   });
 
-  it.each(['main', 'cindy-personal', 'feature/personal-change', '个人版'])(
+  it.each(['main', 'aibert-personal', 'feature/personal-change', '个人版'])(
     'reads the actual checkout branch %s',
     async (branch) => {
       outputs['rev-parse --abbrev-ref HEAD'] = branch;

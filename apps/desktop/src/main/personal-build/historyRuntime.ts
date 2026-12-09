@@ -25,7 +25,7 @@ import {
   finishMakeHistoryCleanup,
   syncSourceBeforeCindyMakeBuild,
 } from './upstreamMergeRuntime.js';
-import type { CindyMakeMergeState } from '../../shared/aibertMakeMerge.js';
+import type { AIbertMakeMergeState } from '../../shared/aibertMakeMerge.js';
 import type { MakeTestContext } from './testController.js';
 import { manageCindyMakeTask } from './taskManagement.js';
 import { historyBuildRollback, rollbackUnbuiltHistory } from './buildRollback.js';
@@ -54,19 +54,19 @@ import {
 import { currentVersionProfile, rememberOriginalVersion } from './versionStartup.js';
 import { hasPublishedPersonalVersionCommit } from './versionStore.js';
 import { readCindyMakeSettings } from './settingsStore.js';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 import { isSyntheticTriggerText } from '../../shared/interruptedTurn.js';
 import {
   makeHistoryActions,
   activeFeatureReceipts,
-  type CindyMakeHistoryState,
-  type CindyMakeHistoryItem,
+  type AIbertMakeHistoryState,
+  type AIbertMakeHistoryItem,
   type MakeHistoryAction,
   type MakeHistoryLifecycle,
   type MakeHistoryIntegration,
   type MakeHistoryBuildSelection,
 } from '../../shared/aibertMakeHistory.js';
-import type { CindyMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
 import {
   appendCindyMakeBuildLog,
   parseCindyMakeBuildError,
@@ -74,7 +74,7 @@ import {
 
 const ID = /^[A-Za-z0-9-]{1,128}$/;
 const HASH = /^[a-f0-9]{40,64}$/i;
-const log = createLogger('cindy-make');
+const log = createLogger('aibert-make');
 let running: (id: string) => boolean = () => true;
 let notifyHistoryChanged: () => void = () => {};
 /** Owns a source build, including its ordered history merges, independently of Settings. */
@@ -84,7 +84,7 @@ interface HistoryBuildJob {
   abort: AbortController;
   cancelled: boolean;
   done: Promise<void>;
-  batch?: CindyMakeHistoryState['batch'];
+  batch?: AIbertMakeHistoryState['batch'];
 }
 let buildJob: HistoryBuildJob | undefined;
 type MakeHistoryCard = Pick<
@@ -142,7 +142,7 @@ export function stopMakeHistoryBuild(): void {
 /** A stale window cannot stop a newer build or one belonging to another owner. */
 export async function cancelHistoryPersonalVersion(
   buildId: unknown,
-): Promise<CindyMakeHistoryState> {
+): Promise<AIbertMakeHistoryState> {
   if (typeof buildId !== 'string' || !ID.test(buildId))
     throwIpcError('INVALID_PARAMS', 'Invalid build identity');
   const h = context();
@@ -152,7 +152,7 @@ export async function cancelHistoryPersonalVersion(
     await cindyMakeTestController.cancelBuild(buildId);
     h.check();
   }
-  let stoppingState: CindyMakePersonalBuildState | undefined;
+  let stoppingState: AIbertMakePersonalBuildState | undefined;
   if (
     job &&
     job.id === buildId &&
@@ -203,7 +203,7 @@ async function toolEnvironment(userData: string, signal: AbortSignal, build = fa
 }
 
 /** Hydrate old installations once from their own task facts; ended tasks are deliberately included. */
-export async function getCindyMakeHistory(selectedRunId?: string): Promise<CindyMakeHistoryState> {
+export async function getCindyMakeHistory(selectedRunId?: string): Promise<AIbertMakeHistoryState> {
   return readCindyMakeHistory(selectedRunId);
 }
 
@@ -211,10 +211,10 @@ export async function getCindyMakeHistory(selectedRunId?: string): Promise<Cindy
 async function readCindyMakeHistory(
   selectedRunId?: string,
   ownBuild?: HistoryBuildJob,
-): Promise<CindyMakeHistoryState> {
+): Promise<AIbertMakeHistoryState> {
   const h = context();
   const rows = (
-    await h.client.drizzle.select().from(sessions).where(eq(sessions.source, 'cindy-make'))
+    await h.client.drizzle.select().from(sessions).where(eq(sessions.source, 'aibert-make'))
   ).filter(
     (row) =>
       !row.remoteHostId && row.workingDir && isCindyMakeWorktreePath(h.userData, row.workingDir),
@@ -243,7 +243,7 @@ async function readCindyMakeHistory(
             isNull(messages.rewindAt),
             or(
               eq(messages.role, 'user'),
-              like(messages.clientId, 'cindy-make-preparation-%'),
+              like(messages.clientId, 'aibert-make-preparation-%'),
               sql`json_type(CASE WHEN json_valid(${messages.agentMeta}) THEN ${messages.agentMeta} ELSE '{}' END, '$.cindyMakeCompletion') = 'object'`,
             ),
           ),
@@ -256,7 +256,7 @@ async function readCindyMakeHistory(
   for (const row of rows) {
     const runId = path.basename(row.workingDir!);
     const prep = cards.find(
-      (card) => card.sessionId === row.id && card.clientId === 'cindy-make-preparation-' + runId,
+      (card) => card.sessionId === row.id && card.clientId === 'aibert-make-preparation-' + runId,
     );
     let report;
     let originalRequest: string | undefined;
@@ -321,7 +321,7 @@ async function readCindyMakeHistory(
   const state = cindyMakeManager.getState();
   let buildSourceAvailable =
     sourceAvailable &&
-    (state.source?.currentBranch === undefined || state.source.currentBranch === 'cindy-personal');
+    (state.source?.currentBranch === undefined || state.source.currentBranch === 'aibert-personal');
   const pendingMerge =
     state.upstreamMerge &&
     state.upstreamMerge.status !== 'merged' &&
@@ -333,7 +333,7 @@ async function readCindyMakeHistory(
     cindyMakeManager.isVersionSwitching() ||
     cindyMakeTestController.hasActiveJobs() ||
     (!ownsBuild && (!!buildJob || cindyMakeManager.hasActiveWork()));
-  const items: CindyMakeHistoryItem[] = [];
+  const items: AIbertMakeHistoryItem[] = [];
   for (const record of h.store.list()) {
     if (record.hiddenAt !== undefined) continue;
     const row = rows.find((entry) => entry.id === record.sessionId);
@@ -421,7 +421,7 @@ async function readCindyMakeHistory(
         h.check();
         buildSourceAvailable =
           (await runSourceGit(env, ['branch', '--show-current'], source, signal)) ===
-          'cindy-personal';
+          'aibert-personal';
         checkedBranch = true;
         if (!buildSourceAvailable) throw new Error('Source branch changed');
         const git = (args: string[], cwd: string) => runSourceGit(env, args, cwd, signal);
@@ -471,7 +471,7 @@ async function readCindyMakeHistory(
         if (legacy.length) record.versions = h.store.read(record.runId)!.versions;
         if (completion && !completion.baseTree && workspaceAvailable) {
           const base = await git(
-            ['rev-parse', '--verify', 'refs/cindy-make/tasks/' + record.runId + '/base^{tree}'],
+            ['rev-parse', '--verify', 'refs/aibert-make/tasks/' + record.runId + '/base^{tree}'],
             source,
           ).catch(() => '');
           if (HASH.test(base.trim())) {
@@ -661,7 +661,7 @@ async function readCindyMakeHistory(
 }
 
 /** The same restart reconciliation for local history and portable task cards. */
-export function readCindyMakeBuildState(): CindyMakePersonalBuildState | undefined {
+export function readCindyMakeBuildState(): AIbertMakePersonalBuildState | undefined {
   const h = context();
   let build = h.store.readBuild();
   const activeBuild = cindyMakeTestController.activeBuild();
@@ -686,7 +686,7 @@ export function readCindyMakeBuildState(): CindyMakePersonalBuildState | undefin
 export async function actCindyMakeHistory(
   runId: unknown,
   action: unknown,
-): Promise<CindyMakeHistoryState> {
+): Promise<AIbertMakeHistoryState> {
   if (typeof runId !== 'string' || !ID.test(runId) || typeof action !== 'string')
     throwIpcError('INVALID_PARAMS', 'Invalid history action');
   const h = context();
@@ -773,10 +773,10 @@ export async function actCindyMakeHistory(
 /** Shared by single-item actions and batches; retains route and source locks. */
 async function integrateHistoryItem(
   h: ReturnType<typeof context>,
-  item: CindyMakeHistoryItem,
+  item: AIbertMakeHistoryItem,
   action: 'integrate' | 'revert' | 'reapply',
   ownBuild?: HistoryBuildJob,
-): Promise<CindyMakeMergeState | undefined> {
+): Promise<AIbertMakeMergeState | undefined> {
   const runId = item.runId;
   // Shutdown of an earlier resolution task may be queued behind this editing
   // task. Finish that cleanup before taking the editing task's route lock.
@@ -879,7 +879,7 @@ async function integrateHistoryItem(
 export async function integrateCompletionForBuild(
   task: MakeTestContext,
   signal: AbortSignal,
-  publish: (state: CindyMakePersonalBuildState) => Promise<void>,
+  publish: (state: AIbertMakePersonalBuildState) => Promise<void>,
 ): Promise<void> {
   const h = context();
   if (h.store.readBuildRollback().length) await recoverHistoryBuildRollback();
@@ -946,7 +946,7 @@ export async function generateHistoryPersonalVersion(
   rawSelection?: unknown,
   ownerSessionIds: readonly string[] = [],
   selectedHistoryRunId?: string,
-): Promise<CindyMakeHistoryState> {
+): Promise<AIbertMakeHistoryState> {
   let selection: MakeHistoryBuildSelection[] | undefined;
   if (rawSelection !== undefined) {
     if (!Array.isArray(rawSelection) || !rawSelection.length || rawSelection.length > 500)
@@ -979,7 +979,7 @@ export async function generateHistoryPersonalVersion(
   const h = context();
   let state = await getCindyMakeHistory(selectedHistoryRunId);
   h.check();
-  const matches = (item: CindyMakeHistoryItem | undefined, pin: MakeHistoryBuildSelection) =>
+  const matches = (item: AIbertMakeHistoryItem | undefined, pin: MakeHistoryBuildSelection) =>
     !!item &&
     (item.runId === selectedHistoryRunId
       ? item.actions.includes('build') &&
@@ -1031,7 +1031,7 @@ export async function generateHistoryPersonalVersion(
   const buildId = randomUUID();
   const startedAt = Date.now();
   const syncLatestSource = readCindyMakeSettings().syncLatestBeforeBuild;
-  const publish = async (build: CindyMakePersonalBuildState) => {
+  const publish = async (build: AIbertMakePersonalBuildState) => {
     h.check();
     // A late step notification must not erase a requested stop.
     if (job.cancelled && !['ready', 'failed'].includes(build.status)) return;
@@ -1077,7 +1077,7 @@ export async function generateHistoryPersonalVersion(
         }
         if (selection) {
           if (h.store.readBuildRollback().length) await recoverHistoryBuildRollback();
-          const candidates: CindyMakeHistoryItem[] = [];
+          const candidates: AIbertMakeHistoryItem[] = [];
           for (const pin of selection) {
             abort.signal.throwIfAborted();
             const fresh = await readCindyMakeHistory(pin.runId, job);
@@ -1134,7 +1134,7 @@ export async function generateHistoryPersonalVersion(
           },
           node.path,
           buildEnvironment,
-          CURRENT_CINDY_REGION,
+          CURRENT_AIBERT_REGION,
           abort.signal,
           publish,
           h.check,

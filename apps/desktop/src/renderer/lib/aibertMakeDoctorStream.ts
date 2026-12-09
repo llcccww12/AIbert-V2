@@ -7,7 +7,7 @@ import * as sessionService from './sessionService';
 import { sessionsStore } from './sessionsStore';
 import { startMakeDoctor } from './aibertMakeDoctor';
 import type { MakeDoctorReport, MakeUpstreamDecision } from '../../shared/aibertMakeDoctor';
-import type { CindyMakeInvocation } from './aibertMakeCommand';
+import type { AIbertMakeInvocation } from './aibertMakeCommand';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import i18n from '@/i18n';
 
@@ -24,7 +24,7 @@ export function startMakeCodeSession(sessionId: string, runId: string): Promise<
     .getSnapshot(sessionId)
     .messages.find(
       (row) =>
-        row.systemCardType === 'cindy-make' &&
+        row.systemCardType === 'aibert-make' &&
         (row.systemCardData?.report as MakeDoctorReport | undefined)?.runId === runId,
     );
   const data = message?.systemCardData;
@@ -105,8 +105,8 @@ export async function ensureMakeTask(input: {
 /** One message per invocation; progress and retries update that message, even after switching views. */
 export function startMakeDoctorInStream(
   sessionId: string,
-  input: CindyMakeInvocation | { retryRunId: string; request?: string } = {
-    command: 'cindy-make-doctor',
+  input: AIbertMakeInvocation | { retryRunId: string; request?: string } = {
+    command: 'aibert-make-doctor',
   },
   api?: Parameters<typeof startMakeDoctor>[1],
   options: { modalOnly?: boolean } = {},
@@ -114,14 +114,14 @@ export function startMakeDoctorInStream(
   if (!sessionId) return null;
   const owner = getDataOwnerGeneration();
   const retryRunId = 'retryRunId' in input ? input.retryRunId : undefined;
-  if ('command' in input && input.command === 'cindy-make' && !input.request.trim()) return null;
+  if ('command' in input && input.command === 'aibert-make' && !input.request.trim()) return null;
   const retryMessage = retryRunId
     ? makerChatStore
         .getSnapshot(sessionId)
         .messages.find(
           (message) =>
-            (message.systemCardType === 'cindy-make-doctor' ||
-              message.systemCardType === 'cindy-make') &&
+            (message.systemCardType === 'aibert-make-doctor' ||
+              message.systemCardType === 'aibert-make') &&
             (message.systemCardData?.report as MakeDoctorReport | undefined)?.runId === retryRunId,
         )
     : undefined;
@@ -136,8 +136,8 @@ export function startMakeDoctorInStream(
         ? retryMessage.systemCardData.request
         : undefined;
   if (
-    (retryMessage?.systemCardType === 'cindy-make' ||
-      ('command' in input && input.command === 'cindy-make')) &&
+    (retryMessage?.systemCardType === 'aibert-make' ||
+      ('command' in input && input.command === 'aibert-make')) &&
     (!request || !request.trim())
   )
     return null;
@@ -151,7 +151,7 @@ export function startMakeDoctorInStream(
         if (!('command' in input)) return;
         clientId = makerChatStore.insertSystemCard(sessionId, input.command, {
           report,
-          ...(input.command === 'cindy-make' ? { request: input.request } : {}),
+          ...(input.command === 'aibert-make' ? { request: input.request } : {}),
           ...(options.modalOnly ? { modalOnly: true } : {}),
         });
       } else {
@@ -160,8 +160,8 @@ export function startMakeDoctorInStream(
           .messages.find(
             (message) =>
               message.clientId === clientId &&
-              (message.systemCardType === 'cindy-make-doctor' ||
-                message.systemCardType === 'cindy-make'),
+              (message.systemCardType === 'aibert-make-doctor' ||
+                message.systemCardType === 'aibert-make'),
           );
         const currentReport = current?.systemCardData?.report as MakeDoctorReport | undefined;
         if (!currentReport || currentReport.runId !== (first ? retryRunId : report.runId)) return;
@@ -174,9 +174,9 @@ export function startMakeDoctorInStream(
       first = false;
     },
     api,
-    ('command' in input ? input.command : retryMessage?.systemCardType) === 'cindy-make'
-      ? 'cindy-make'
-      : 'cindy-make-doctor',
+    ('command' in input ? input.command : retryMessage?.systemCardType) === 'aibert-make'
+      ? 'aibert-make'
+      : 'aibert-make-doctor',
     {
       request,
     },
@@ -192,7 +192,7 @@ export async function chooseMakeUpstream(
     .getSnapshot(sessionId)
     .messages.find(
       (row) =>
-        row.systemCardType === 'cindy-make' &&
+        row.systemCardType === 'aibert-make' &&
         (row.systemCardData?.report as MakeDoctorReport | undefined)?.runId === runId,
     );
   const report = message?.systemCardData?.report as MakeDoctorReport | undefined;
@@ -215,7 +215,7 @@ export async function prepareMakeSourceInStream(
     .getSnapshot(sessionId)
     .messages.find(
       (row) =>
-        row.systemCardType === 'cindy-make' &&
+        row.systemCardType === 'aibert-make' &&
         (row.systemCardData?.report as MakeDoctorReport | undefined)?.runId === runId,
     );
   if (!message || getStickySessionDeviceId(sessionId)) return null;

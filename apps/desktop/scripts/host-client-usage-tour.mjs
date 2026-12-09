@@ -44,7 +44,7 @@ async function assertIsolatedInstance(browser) {
 const SETTINGS_TABS = [
   'general', 'appearance', 'personalization', 'providers', 'shortcuts', 'storage', 'usage', 'ghosts',
   'builtin-tools', 'computer-use', 'pi-extensions', 'remote-control', 'shared-tasks', 'im-bot',
-  'voice-input', 'agent-island', 'cindy-make', 'import', 'help', 'about',
+  'voice-input', 'agent-island', 'aibert-make', 'import', 'help', 'about',
 ];
 const PAGES = ['/cc-agent/new', '/cc-agent/new-dialogue', '/cc-agent/scheduled', '/cc-agent/orca/new',
   '/bots/list', '/bots/roster', '/bots/market', '/issues', '/skillhub', '/plugins'];

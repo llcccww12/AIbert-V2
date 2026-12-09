@@ -8,7 +8,7 @@ import { makeSourceCheckoutPath, makeTaskWorktreePath } from '../sourcePaths.js'
 vi.mock('node:fs/promises', () => ({ lstat: vi.fn() }));
 vi.mock('../../i18n.desktop.js', () => ({ t: (key: string) => key }));
 
-const userData = path.join(os.tmpdir(), 'cindy-make-access-fixture');
+const userData = path.join(os.tmpdir(), 'aibert-make-access-fixture');
 const workingDir = makeTaskWorktreePath(userData, 'task-run');
 const worktreeGit = path.join(workingDir, '.git');
 const sourceGit = path.join(makeSourceCheckoutPath(userData), '.git');
@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 describe('Cindy Make project send access', () => {
-  it.each(['personal-build', 'cindy-make'])('protects a missing %s merge workspace', async (layout) => {
+  it.each(['personal-build', 'aibert-make'])('protects a missing %s merge workspace', async (layout) => {
     const mergeDir = path.join(userData, layout, 'merge-worktrees', '12345678-1234-1234-1234-123456789abc');
     vi.mocked(lstat).mockRejectedValue(Object.assign(new Error('missing'), { code: 'ENOENT' }));
     const send = vi.fn(async () => 'accepted');

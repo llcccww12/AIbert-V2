@@ -54,7 +54,7 @@ async function reaches(
  * Whether the automatic task-worktree install must skip lifecycle scripts and
  * pnpm hooks.
  *
- * Sync can take over `cindy-personal` content pushed to the user's fork by anyone
+ * Sync can take over `aibert-personal` content pushed to the user's fork by anyone
  * with write access to it. Installing that content would run its `postinstall` or
  * `.pnpmfile.cjs` at task creation, before anyone looks at it. Content is considered
  * verified — adopted by the user — once a generated personal version covers it:

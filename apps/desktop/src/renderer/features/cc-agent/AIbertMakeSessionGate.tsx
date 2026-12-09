@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIBERT_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
 import { getSessionFor } from '@/lib/makerTransport';
 import { registerViewedSessionSource } from '@/lib/sessionAttentionStore';
@@ -57,7 +57,7 @@ export function AIbertMakeSessionGate({ sessionId, children, sessionSnapshot, re
   const [failure, setFailure] = useState<{ id: string; reason: ReturnType<typeof sessionEntryFailure> } | null>(null);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (CINDY_MAKE_ENABLED && !renderPage || !sessionId || knownSource !== undefined) return;
+    if (AIBERT_MAKE_ENABLED && !renderPage || !sessionId || knownSource !== undefined) return;
     let cancelled = false;
     setFailure(null);
     void getSessionFor(sessionId).then(session => {
@@ -78,7 +78,7 @@ export function AIbertMakeSessionGate({ sessionId, children, sessionSnapshot, re
     if (!sessionId || source === undefined || !isDataOwnerGenerationCurrent(owner)) return;
     return registerViewedSessionSource(sessionId, source, owner);
   }, [sessionId, source, owner]);
-  if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(source)) {
+  if (!AIBERT_MAKE_ENABLED && isAIbertMakeSource(source)) {
     return <Navigate to="/cc-agent" replace />;
   }
   if (source === 'plugin-page' && renderPage) {
@@ -90,7 +90,7 @@ export function AIbertMakeSessionGate({ sessionId, children, sessionSnapshot, re
     return remembered && remembered.session.id === sessionId && isDataOwnerGenerationCurrent(remembered.owner)
       ? renderPage(remembered.session) : null;
   }
-  if ((!CINDY_MAKE_ENABLED || renderPage) && sessionId && source === undefined) {
+  if ((!AIBERT_MAKE_ENABLED || renderPage) && sessionId && source === undefined) {
     return failure?.id === sessionId
       ? <SessionEntryError reason={failure.reason} onRetry={() => setRetry(value => value + 1)} />
       : null;

@@ -7,7 +7,7 @@ export const MAKE_GIT_IDENTITY = [
   '-c',
   'user.name=Cindy Make',
   '-c',
-  'user.email=cindy-make@localhost.invalid',
+  'user.email=aibert-make@localhost.invalid',
   '-c',
   'commit.gpgSign=false',
   '-c',
@@ -54,7 +54,7 @@ export async function backupLocalHistory(
   const tree = await snapshotContent(git, cwd);
   const index = (await git(['write-tree'], cwd)).trim();
   if (![head, tree, index].every((value) => HASH.test(value))) throw historyError('gitFailed');
-  const root = 'refs/cindy-make/history-backups/' + id;
+  const root = 'refs/aibert-make/history-backups/' + id;
   await git(['update-ref', root + '/head', head], cwd);
   await git(['update-ref', root + '/files', tree], cwd);
   await git(['update-ref', root + '/index', index], cwd);
@@ -87,7 +87,7 @@ export async function commitLocalFiles(
         ...MAKE_GIT_IDENTITY,
         'commit',
         '--signoff',
-        '--author=Cindy Make <cindy-make@localhost.invalid>',
+        '--author=Cindy Make <aibert-make@localhost.invalid>',
         '-m',
         message,
       ],

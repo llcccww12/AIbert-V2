@@ -48,7 +48,7 @@ export async function prepareCindyMakeTest(
         .limit(1);
       if (
         !session ||
-        session.source !== 'cindy-make' ||
+        session.source !== 'aibert-make' ||
         session.remoteHostId ||
         session.status !== 'active' ||
         !session.workingDir ||

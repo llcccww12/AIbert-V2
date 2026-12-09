@@ -4,7 +4,7 @@ import { deriveAvailableModels } from '../catalog-to-descriptors.js';
 
 const build = vi.hoisted(() => ({ region: 'global' as 'global' | 'cn' | 'dev' }));
 vi.mock('../../../shared/brandRegion.js', () => ({
-  get CURRENT_CINDY_REGION() { return build.region; },
+  get CURRENT_AIBERT_REGION() { return build.region; },
 }));
 
 import {

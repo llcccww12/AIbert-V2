@@ -69,7 +69,7 @@ it('lets a signed-in AIbert account retry when its server cannot load shared tas
   fireEvent.click(screen.getByRole('button', { name: 'sharedTask.retryAction' }));
   expect(await screen.findByText('First owned task')).toBeTruthy();
 });
-it.each(['cindy-make', 'cindy-make-merge'])('filters %s from owned and joined account management without the host upgrading', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('filters %s from owned and joined account management without the host upgrading', async source => {
   state.rawSessions.mockReturnValue([]);
   state.invoke.mockImplementation(async (_peer, _channel, [sessionId]) => ({ id: sessionId, source }));
   state.findById.mockReturnValue({ id: owned[0].sessionId, source });
@@ -86,7 +86,7 @@ it.each(['cindy-make', 'cindy-make-merge'])('filters %s from owned and joined ac
   expect(state.account).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'close' }));
 });
 
-it.each(['cindy-make', 'cindy-make-merge'])('commits ordinary joined shares while %s cleanup fails and retries on focus', async source => {
+it.each(['aibert-make', 'aibert-make-merge'])('commits ordinary joined shares while %s cleanup fails and retries on focus', async source => {
   const hidden = { ...joinedTask, sharedTaskId: 'hidden-share', sessionId: 'hidden-task', title: 'Hidden Make share' };
   ownedItems = []; joinedItems = [hidden, joinedTask];
   state.rawSessions.mockImplementation((deviceId: string) => joinedItems
@@ -116,8 +116,8 @@ it.each(['cindy-make', 'cindy-make-merge'])('commits ordinary joined shares whil
 });
 
 it.each([
-  ['cindy-make', false], ['cindy-make-merge', false],
-  ['cindy-make', true], ['cindy-make-merge', true],
+  ['aibert-make', false], ['aibert-make-merge', false],
+  ['aibert-make', true], ['aibert-make-merge', true],
 ] as const)('undoes a legacy %s invitation before showing success or entering (link=%s)', async (source, automatic) => {
   ownedItems = []; joinedItems = [];
   state.rawSessions.mockReturnValue([]);
@@ -160,7 +160,7 @@ it('does not revoke a new account when hidden join metadata arrives late', async
   state.invoke.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   open(); fill();
   await waitFor(() => expect(finish).toBeTypeOf('function'));
-  await act(async () => { setDataOwnerGeneration('other'); finish({ id: joinedTask.sessionId, source: 'cindy-make' }); });
+  await act(async () => { setDataOwnerGeneration('other'); finish({ id: joinedTask.sessionId, source: 'aibert-make' }); });
   expect(state.account).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'leave' }));
   expect(state.closeLink).not.toHaveBeenCalled();
   expect(state.setSessions).not.toHaveBeenCalled();

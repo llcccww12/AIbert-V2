@@ -29,7 +29,7 @@ const { providersState, authState, regionState, detectState, exitLocalModeMock }
 
 // 与 hook 内 `../../shared/brandRegion` 解析到同一模块(都落 src/shared/)。
 vi.mock('../../shared/brandRegion', () => ({
-  get CURRENT_CINDY_REGION() {
+  get CURRENT_AIBERT_REGION() {
     return regionState.value;
   },
 }));

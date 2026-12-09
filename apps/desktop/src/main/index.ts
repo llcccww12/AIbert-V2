@@ -13,7 +13,7 @@ import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { exit, stderr } from 'node:process';
 import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY, brandExecutableName } from '@aibert/maker-shared/brand-identity';
 import { refreshBrowserRuntimeConfigDir } from '@aibert/browser-control-runtime/config-dir';
-import { CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../shared/brandRegion.js';
 import { resolveRegionUserDataDirName } from './regionUserData.js';
 import { createLogger, initLogger } from './logger.js';
 import { configureUserDataDir, configureAppDataDir } from './userDataPath.js';
@@ -60,7 +60,7 @@ configureLinuxPasswordStore({
 // 读取之前完成区域映射。
 const regionUserDataDirName = resolveRegionUserDataDirName({
   isPackaged: app.isPackaged,
-  region: CURRENT_CINDY_REGION,
+  region: CURRENT_AIBERT_REGION,
   argv: process.argv,
   envUserDataDir: process.env.XDT_USER_DATA_DIR,
 });
@@ -71,7 +71,7 @@ if (regionUserDataDirName && !instanceConfig) {
   }
 }
 if (app.isPackaged && BRAND_IDENTITY === AIBERT_BRAND_IDENTITY) {
-  app.setName(brandExecutableName(CURRENT_CINDY_REGION));
+  app.setName(brandExecutableName(CURRENT_AIBERT_REGION));
 }
 // A verified version handoff retains the launching original's profile and keychain identity.
 prepareCindyVersionStartup();
@@ -329,7 +329,7 @@ const desktopDevInstanceOptions = (() => {
     rootDir,
     commit,
     mode,
-    region: CURRENT_CINDY_REGION,
+    region: CURRENT_AIBERT_REGION,
     passive: devFlags.schedulerPassive,
     isolated: devFlags.profileKind === 'isolated-sandbox',
     isolationIntent: devFlags.isolated,

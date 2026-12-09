@@ -3,7 +3,7 @@ import { startMakeDoctor } from '../aibertMakeDoctor';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import {
   MAKE_DOCTOR_CHECK_IDS,
-  type CindyMakeGlobalState,
+  type AIbertMakeGlobalState,
   type MakeDoctorReport,
 } from '../../../shared/aibertMakeDoctor';
 
@@ -28,12 +28,12 @@ describe('Main-owned progress in the doctor card', () => {
     async (request) => {
       type Api = NonNullable<Parameters<typeof startMakeDoctor>[1]>;
       const commandListeners = new Set<Parameters<Api['onDesktopCommandTriggered']>[0]>();
-      const stateListeners = new Set<(state: CindyMakeGlobalState) => void>();
+      const stateListeners = new Set<(state: AIbertMakeGlobalState) => void>();
       const completions = new Map<
         string,
         (result: { success: boolean; doctorReport: MakeDoctorReport }) => void
       >();
-      const onCindyMakeState = vi.fn((listener: (state: CindyMakeGlobalState) => void) => {
+      const onCindyMakeState = vi.fn((listener: (state: AIbertMakeGlobalState) => void) => {
         stateListeners.add(listener);
         return () => {
           stateListeners.delete(listener);
@@ -52,8 +52,8 @@ describe('Main-owned progress in the doctor card', () => {
             completions.set(ctx!.doctorRunId!, resolve);
           }),
       };
-      const firstRun = startMakeDoctor(onReport, api, 'cindy-make', { request });
-      const secondRun = startMakeDoctor(onReport, api, 'cindy-make', { request: 'change B' });
+      const firstRun = startMakeDoctor(onReport, api, 'aibert-make', { request });
+      const secondRun = startMakeDoctor(onReport, api, 'aibert-make', { request: 'change B' });
       const firstProgress: MakeDoctorReport = {
         ...done(firstRun),
         mode: 'prepare',
@@ -62,7 +62,7 @@ describe('Main-owned progress in the doctor card', () => {
         upstream: { status: 'searching', items: [] },
       };
       for (const listener of commandListeners)
-        listener({ command: 'cindy-make', doctorReport: firstProgress });
+        listener({ command: 'aibert-make', doctorReport: firstProgress });
       for (const listener of stateListeners)
         listener({
           environmentPrepare: {
@@ -106,10 +106,10 @@ describe('Main-owned progress in the doctor card', () => {
     const executeDesktopCommand = vi.fn((_command, ctx) => {
       expect(listener).toBeDefined();
       listener!({
-        command: 'cindy-make-doctor',
+        command: 'aibert-make-doctor',
         doctorReport: { ...done(ctx.doctorRunId), status: 'running' },
       });
-      listener!({ command: 'cindy-make-doctor', doctorReport: done('another-run') });
+      listener!({ command: 'aibert-make-doctor', doctorReport: done('another-run') });
       return new Promise<{ success: boolean; doctorReport: MakeDoctorReport }>((resolve) => {
         complete = resolve;
       });
@@ -123,7 +123,7 @@ describe('Main-owned progress in the doctor card', () => {
         return unsubscribe;
       },
     });
-    expect(executeDesktopCommand).toHaveBeenCalledWith('cindy-make-doctor', { doctorRunId: runId });
+    expect(executeDesktopCommand).toHaveBeenCalledWith('aibert-make-doctor', { doctorRunId: runId });
     expect(getMakeDoctorReport(runId)).toMatchObject({ status: 'running', platform: 'win32' });
     expect(getMakeDoctorReport('another-run')).toBeUndefined();
     // Final push may be missed when the view changes; the returned result is authoritative.
@@ -181,7 +181,7 @@ describe('Main-owned progress in the doctor card', () => {
           },
           executeDesktopCommand: async (_command, ctx) => {
             listener({
-              command: 'cindy-make',
+              command: 'aibert-make',
               doctorReport: {
                 ...done(ctx!.doctorRunId!),
                 mode: 'prepare',
@@ -201,7 +201,7 @@ describe('Main-owned progress in the doctor card', () => {
             throw new Error('private diagnostic');
           },
         },
-        'cindy-make',
+        'aibert-make',
         { request: 'fix scrolling' },
       );
       await vi.waitFor(() => expect(getMakeDoctorReport(runId)?.status).toBe('failed'));

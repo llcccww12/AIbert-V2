@@ -1,28 +1,28 @@
 /**
  * Cindy Make code task identity shared by Main and Renderer.
  *
- * A code task created from the /cindy-make dialog is persisted as
- * `sessions.source = 'cindy-make'`; Main derives everything else from that row
+ * A code task created from the /aibert-make dialog is persisted as
+ * `sessions.source = 'aibert-make'`; Main derives everything else from that row
  * (the `cindy_make` MCP server, the per-turn task note, the completion card).
  * Ordinary tasks never carry the marker, even inside the same source checkout.
  */
-import type { CindyMakeBuildDiagnostic } from './aibertMakeBuildDiagnostic.js';
+import type { AIbertMakeBuildDiagnostic } from './aibertMakeBuildDiagnostic.js';
 
-export const CINDY_MAKE_SESSION_SOURCE = 'cindy-make' as const;
+export const AIBERT_MAKE_SESSION_SOURCE = 'aibert-make' as const;
 
 /**
  * Session-scoped `vendorOptions` marker hydrated from the persisted source at
  * every start. Scalar on purpose: queued-item sanitisation keeps only scalars.
  */
-export const CINDY_MAKE_VENDOR_OPTION_KEY = 'aibertMakeSession' as const;
+export const AIBERT_MAKE_VENDOR_OPTION_KEY = 'aibertMakeSession' as const;
 
-export const CINDY_MAKE_MCP_SERVER_NAME = 'cindy_make' as const;
-export const CINDY_MAKE_REPORT_COMPLETE_TOOL = 'report_complete' as const;
+export const AIBERT_MAKE_MCP_SERVER_NAME = 'cindy_make' as const;
+export const AIBERT_MAKE_REPORT_COMPLETE_TOOL = 'report_complete' as const;
 
 export function isCindyMakeVendorOptions(
   vendorOptions: Readonly<Record<string, unknown>> | undefined | null,
 ): boolean {
-  return vendorOptions?.[CINDY_MAKE_VENDOR_OPTION_KEY] === true;
+  return vendorOptions?.[AIBERT_MAKE_VENDOR_OPTION_KEY] === true;
 }
 
 /**
@@ -30,12 +30,12 @@ export function isCindyMakeVendorOptions(
  * `report_complete` has ended; Renderer derives the completion card from it.
  * Only code-verified facts: the model no longer supplies a summary.
  */
-export interface CindyMakeCompletionMeta {
+export interface AIbertMakeCompletionMeta {
   reportedAt: number;
   /** Explicitly returned to editing; this completion must not replace input again. */
   continuedAt?: number;
-  test?: CindyMakeTestState;
-  personal?: CindyMakePersonalBuildState;
+  test?: AIbertMakeTestState;
+  personal?: AIbertMakePersonalBuildState;
   lastAction?: 'test' | 'build';
   /** Changed files in the task workspace; absent when Git could not answer. */
   changedFiles?: number;
@@ -49,10 +49,10 @@ export interface CindyMakeCompletionMeta {
   branch?: string;
 }
 
-export interface CindyMakeTestState {
+export interface AIbertMakeTestState {
   status: 'starting' | 'ready' | 'failed' | 'stopped';
   /** Optional startup detail; older completions retain the broad status. */
-  step?: CindyMakeTestStep;
+  step?: AIbertMakeTestStep;
   error?:
     | 'unavailable'
     | 'changed'
@@ -63,10 +63,10 @@ export interface CindyMakeTestState {
     | 'stopFailed';
 }
 
-export type CindyMakeTestStep =
+export type AIbertMakeTestStep =
   'waiting' | 'environment' | 'workspace' | 'stopping' | 'dependencies' | 'assets' | 'launching';
 
-export interface CindyMakePersonalBuildState {
+export interface AIbertMakePersonalBuildState {
   status:
     | 'waiting'
     | 'syncing'
@@ -87,11 +87,11 @@ export interface CindyMakePersonalBuildState {
   /** Optional detail within checking; old records/clients retain the broad status. */
   checkStep?: 'dependencies' | 'tests' | 'types';
   /** Bounded, structured progress records; raw process output never crosses into the UI. */
-  logs?: CindyMakeBuildLogEntry[];
+  logs?: AIbertMakeBuildLogEntry[];
   /** Latest scrubbed process line for the current stage; replaced, never appended to history. */
   outputLine?: string;
   /** Sanitized failure excerpt; absent on builds made before diagnostic capture was added. */
-  diagnostic?: CindyMakeBuildDiagnostic;
+  diagnostic?: AIbertMakeBuildDiagnostic;
   /** Cancellation is pending until owned processes and disposable outputs are cleaned. */
   stopping?: boolean;
   startedAt?: number;
@@ -123,7 +123,7 @@ export interface CindyMakePersonalBuildState {
     | 'interrupted';
 }
 
-export type CindyMakeBuildLogStep =
+export type AIbertMakeBuildLogStep =
   | 'environment'
   | 'original'
   | 'syncing'
@@ -139,12 +139,12 @@ export type CindyMakeBuildLogStep =
   | 'failed'
   | 'cancelled';
 
-export interface CindyMakeBuildLogEntry {
-  step: CindyMakeBuildLogStep;
+export interface AIbertMakeBuildLogEntry {
+  step: AIbertMakeBuildLogStep;
   at: number;
 }
 
-const CINDY_MAKE_BUILD_LOG_STEPS = new Set<CindyMakeBuildLogStep>([
+const AIBERT_MAKE_BUILD_LOG_STEPS = new Set<AIbertMakeBuildLogStep>([
   'environment',
   'original',
   'syncing',
@@ -162,16 +162,16 @@ const CINDY_MAKE_BUILD_LOG_STEPS = new Set<CindyMakeBuildLogStep>([
 ]);
 
 /** Validate persisted log entries before they cross the Main/Renderer boundary. */
-export function parseCindyMakeBuildLogs(value: unknown): CindyMakeBuildLogEntry[] | undefined {
+export function parseCindyMakeBuildLogs(value: unknown): AIbertMakeBuildLogEntry[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const logs = value
     .filter(
       (entry): entry is { step: unknown; at: unknown } => !!entry && typeof entry === 'object',
     )
     .filter(
-      (entry): entry is CindyMakeBuildLogEntry =>
+      (entry): entry is AIbertMakeBuildLogEntry =>
         typeof entry.step === 'string' &&
-        CINDY_MAKE_BUILD_LOG_STEPS.has(entry.step as CindyMakeBuildLogStep) &&
+        AIBERT_MAKE_BUILD_LOG_STEPS.has(entry.step as AIbertMakeBuildLogStep) &&
         typeof entry.at === 'number' &&
         Number.isFinite(entry.at),
     )
@@ -182,10 +182,10 @@ export function parseCindyMakeBuildLogs(value: unknown): CindyMakeBuildLogEntry[
 
 /** Add one stable, localizable entry when a build crosses a visible stage. */
 export function appendCindyMakeBuildLog(
-  previous: CindyMakePersonalBuildState | undefined,
-  next: CindyMakePersonalBuildState,
+  previous: AIbertMakePersonalBuildState | undefined,
+  next: AIbertMakePersonalBuildState,
   at = Date.now(),
-): CindyMakePersonalBuildState {
+): AIbertMakePersonalBuildState {
   if (
     next.buildId &&
     next.buildId === previous?.buildId &&
@@ -200,7 +200,7 @@ export function appendCindyMakeBuildLog(
     previous.syncLatestSource !== undefined
   )
     next = { ...next, syncLatestSource: previous.syncLatestSource };
-  const step: CindyMakeBuildLogStep | undefined =
+  const step: AIbertMakeBuildLogStep | undefined =
     next.status === 'waiting'
       ? next.preparationStep
       : next.status === 'merging' && next.mergeStep
@@ -209,7 +209,7 @@ export function appendCindyMakeBuildLog(
           : 'cleaning-merge'
         : next.status === 'checking'
           ? next.checkStep
-            ? (('checking-' + next.checkStep) as CindyMakeBuildLogStep)
+            ? (('checking-' + next.checkStep) as AIbertMakeBuildLogStep)
             : 'checking-dependencies'
           : next.status === 'failed'
             ? next.error === 'cancelled'
@@ -228,7 +228,7 @@ export function appendCindyMakeBuildLog(
 /** Only known failure codes may cross from build processes or saved records into UI. */
 export function parseCindyMakeBuildError(
   value: unknown,
-): NonNullable<CindyMakePersonalBuildState['error']> {
+): NonNullable<AIbertMakePersonalBuildState['error']> {
   switch (value) {
     case 'unavailable':
     case 'changed':
@@ -247,5 +247,5 @@ export function parseCindyMakeBuildError(
   }
 }
 
-export type CindyMakeTestAction =
+export type AIbertMakeTestAction =
   'start' | 'continue' | 'status' | 'build' | 'open-build' | 'resume-start' | 'resume-build';

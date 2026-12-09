@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { app } from 'electron';
-import type { CindyMakeSyncDone, CindyMakeSyncState } from '../../shared/aibertMakeSync.js';
+import type { AIbertMakeSyncDone, AIbertMakeSyncState } from '../../shared/aibertMakeSync.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 import { createLogger } from '../logger.js';
@@ -10,7 +10,7 @@ import { PersonalSync, type PersonalSyncRecord } from './personalSync.js';
 import { hasUnbuiltPersonalChanges, personalRemoteForSync } from './personalRemoteRuntime.js';
 import { PERSONAL_UPSTREAM_REF } from './sourceContent.js';
 import { runSourceGit } from './sourceGit.js';
-import { CINDY_PERSONAL_BRANCH, makeSourceCheckoutPath, makeSourceRoot } from './sourcePaths.js';
+import { AIBERT_PERSONAL_BRANCH, makeSourceCheckoutPath, makeSourceRoot } from './sourcePaths.js';
 import { readCurrentCindySourceStatus } from './sourcePreparation.js';
 import { validateCindyMakeTaskStart } from './taskRuntime.js';
 import {
@@ -46,7 +46,7 @@ export function parseSyncRecord(raw: string | null): PersonalSyncRecord {
   const record: PersonalSyncRecord = {};
   if (typeof saved.waiting === 'string' && OPERATION_ID.test(saved.waiting))
     record.waiting = saved.waiting;
-  const done = saved.done as Partial<CindyMakeSyncDone> | undefined;
+  const done = saved.done as Partial<AIbertMakeSyncDone> | undefined;
   if (done && typeof done === 'object' && Number.isSafeInteger(done.at)) {
     const text = (value: unknown) =>
       typeof value === 'string' && value.length > 0 && value.length <= 128 ? value : undefined;
@@ -65,7 +65,7 @@ export function parseSyncRecord(raw: string | null): PersonalSyncRecord {
   return record;
 }
 
-const log = createLogger('cindy-make');
+const log = createLogger('aibert-make');
 let sync: PersonalSync | undefined;
 
 /** Called at bootstrap after the source-merge lifecycle and the GitHub binding. */
@@ -100,7 +100,7 @@ export function configurePersonalSync(): void {
     target: resolveSyncTarget,
     base: async () => {
       const recorded = await readCommit(PERSONAL_UPSTREAM_REF);
-      const personal = await readCommit(`refs/heads/${CINDY_PERSONAL_BRANCH}`);
+      const personal = await readCommit(`refs/heads/${AIBERT_PERSONAL_BRANCH}`);
       // The recorded base is trusted only as the personal tip's ancestor — the
       // same clamp as the source-status and merge-runtime reads: an interrupted
       // move leaves "old tip + new base", and Sync seeing that base would skip
@@ -124,7 +124,7 @@ export function configurePersonalSync(): void {
     },
     isAncestor,
     unbuilt: async () => {
-      const commit = await readCommit(`refs/heads/${CINDY_PERSONAL_BRANCH}`);
+      const commit = await readCommit(`refs/heads/${AIBERT_PERSONAL_BRANCH}`);
       if (!commit) return false;
       const tree = (await git(['rev-parse', `${commit}^{tree}`])).trim();
       return hasUnbuiltPersonalChanges(commit, tree);
@@ -150,8 +150,8 @@ export function configurePersonalSync(): void {
   cindyMakeManager.subscribe((state) => sync?.operationChanged(state.upstreamMerge));
 }
 
-/** IPC body for `app:cindy-make-sync`; local Desktop only, no device-link grant. */
-export async function actPersonalSync(raw: unknown): Promise<CindyMakeSyncState> {
+/** IPC body for `app:aibert-make-sync`; local Desktop only, no device-link grant. */
+export async function actPersonalSync(raw: unknown): Promise<AIbertMakeSyncState> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     throwIpcError('INVALID_PARAMS', 'Invalid sync request');
   const { action, createOptions, side } = raw as Record<string, unknown>;

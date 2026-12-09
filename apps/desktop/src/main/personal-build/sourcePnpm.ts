@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { access, mkdtemp, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type { CindyMakeTaskPreparation } from '../../shared/aibertMakeDoctor.js';
+import type { AIbertMakeTaskPreparation } from '../../shared/aibertMakeDoctor.js';
 import { createMakeBuildOutput } from './buildDiagnostic.js';
 import { createMakeBuildLineOutput } from './buildProgress.js';
 
@@ -68,8 +68,8 @@ export async function withUnverifiedPnpmEnv<T>(
 
 export function parseMakeDependencyProgress(
   text: string,
-  previous?: CindyMakeTaskPreparation['dependencies'],
-): CindyMakeTaskPreparation['dependencies'] {
+  previous?: AIbertMakeTaskPreparation['dependencies'],
+): AIbertMakeTaskPreparation['dependencies'] {
   const matches = [
     ...text.matchAll(
       /Progress: resolved ([0-9]+), reused ([0-9]+), downloaded ([0-9]+), added ([0-9]+)/g,
@@ -145,7 +145,7 @@ export async function runSourcePnpm(
   args: readonly string[],
   cwd: string,
   signal: AbortSignal,
-  onProgress?: (progress: NonNullable<CindyMakeTaskPreparation['dependencies']>) => void,
+  onProgress?: (progress: NonNullable<AIbertMakeTaskPreparation['dependencies']>) => void,
   onOutput?: (line: string) => void,
 ): Promise<void> {
   signal.throwIfAborted();
@@ -187,7 +187,7 @@ export async function runSourcePnpm(
         });
     let tail = '';
     let lastProgress = '';
-    let previousProgress: CindyMakeTaskPreparation['dependencies'];
+    let previousProgress: AIbertMakeTaskPreparation['dependencies'];
     const collect = (chunk: string) => {
       output.append(chunk);
       tail = (tail + chunk).slice(-OUTPUT_TAIL_CHARS);

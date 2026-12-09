@@ -33,7 +33,7 @@
 
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { allUserDataDirNames } from '@aibert/maker-shared/brand-identity';
-import { CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../shared/brandRegion.js';
 import { createLogger } from './logger';
 
 const log = createLogger('claude-orphan-reaper');
@@ -64,7 +64,7 @@ export function buildClaudePathMarkers(dirNames: readonly string[]): string[] {
 const XDT_CLAUDE_PATH_MARKERS = [
   // 只认领本区域(+ 历史)userData 下的进程:同机双装时另一区域实例的
   // Claude 子进程属于对方,跨区域匹配会把人家活着的 agent 树误杀。
-  ...buildClaudePathMarkers(allUserDataDirNames(CURRENT_CINDY_REGION)),
+  ...buildClaudePathMarkers(allUserDataDirNames(CURRENT_AIBERT_REGION)),
   // Dev checkouts (and their current/legacy managed worktrees) launch the pinned binary from
   // <repo>/apps/claude-code-bin/<platform-arch>/ — without these markers a
   // dev-spawned orphan is misclassified as an external install and spared,

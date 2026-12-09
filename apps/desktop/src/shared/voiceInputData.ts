@@ -25,7 +25,7 @@ export {
   VOICE_INPUT_HISTORY_HEADER,
 } from '@aibert/voice-input-core';
 
-import { CURRENT_CINDY_REGION } from './brandRegion';
+import { CURRENT_AIBERT_REGION } from './brandRegion';
 import { SUPPORTED_LOCALES, type SupportedLocale } from './locale';
 import type { IpcErrorCode } from './ipc-errors';
 
@@ -534,7 +534,7 @@ function getMacNativeShortcutKey(shortcut: VoiceInputShortcut): string | null {
 
 export function getDefaultVoiceInputSettings(
   platform?: string,
-  region: AppRegion = CURRENT_CINDY_REGION,
+  region: AppRegion = CURRENT_AIBERT_REGION,
 ): VoiceInputSettings {
   return {
     // Global cannot assume a spoken language; the Mainland China build uses
@@ -565,7 +565,7 @@ export function getDefaultVoiceInputSettings(
 export function normalizeVoiceInputSettings(
   raw: unknown,
   platform?: string,
-  region: AppRegion = CURRENT_CINDY_REGION,
+  region: AppRegion = CURRENT_AIBERT_REGION,
 ): VoiceInputSettings {
   const defaults = getDefaultVoiceInputSettings(platform, region);
   if (!raw || typeof raw !== 'object') return defaults;

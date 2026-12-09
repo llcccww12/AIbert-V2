@@ -13,7 +13,7 @@ import type { GhostInstallConsentRequest } from '../../../shared/ghostInstallCon
 import { findInstalledGhostForDeliveryTarget, findInstalledGhostByInstanceId, installedGhostStoragePart } from '../../../shared/pluginIdentity.js';
 import { obtainGhostInstallConsent } from '../ghostInstallConsent.js';
 import { createDesktopGhostPackageInstaller } from '../ghostPackageInstall.desktop.js';
-import { ghostInstallApprovalToken, ghostRequiresCindyAccount } from '../../../shared/ghost.js';
+import { ghostInstallApprovalToken, ghostRequiresAIbertAccount } from '../../../shared/ghost.js';
 import { createGhostProductionCallbacks } from './ghostProductionCallbacksFixture.js';
 import { GhostManager, type GhostManagerOptions } from '../GhostManager.js';
 import { effectiveInstallOrigin } from '../ghostInstallReceipt.js';
@@ -592,7 +592,7 @@ it('keeps an account-free local copy usable beside a same-ID account-managed mar
   }>({ functions: ['isGhostAvailableForActiveSession', 'availableGhosts', 'findGhostForInstanceId', 'listAvailableGhostsAsync'] });
   const callbacks = create({ managerSingleton: manager, getGhostManager: () => manager,
     isAppSessionBoundaryPending: () => false, getAppCapabilities: () => ({ canUseCindyAccountServices: false }),
-    findInstalledGhostByInstanceId, ghostRequiresCindyAccount,
+    findInstalledGhostByInstanceId, ghostRequiresAIbertAccount,
     listInstalledGhostsAsync: async () => [root, local],
   });
   expect(callbacks.findGhostForInstanceId(local.instanceKey)).toEqual(local);

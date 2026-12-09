@@ -73,7 +73,7 @@ import {
   type ApplyPriorityResult,
 } from '../agent-process-priority';
 import type { AgentProcessPriority } from '../maker-host/agent-resource-settings-store';
-import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
+import { CURRENT_AIBERT_REGION } from '../../shared/brandRegion.js';
 
 const fakeLog = { info: vi.fn(), warn: vi.fn(), debug: vi.fn() };
 
@@ -244,7 +244,7 @@ describe('agent process priority watcher', () => {
 
 describe('agent process discovery', () => {
   // userData 目录名按当前构建区域取(测试环境默认 global → AIbertGlobal),不写死区域
-  const userDataDir = allUserDataDirNames(CURRENT_CINDY_REGION)[0].toLowerCase();
+  const userDataDir = allUserDataDirNames(CURRENT_AIBERT_REGION)[0].toLowerCase();
   const claudeCmd = `/users/me/library/application support/${userDataDir}/claude-code/2.1.219/claude --setting-sources user`;
   const codexCmd = `/users/me/library/application support/${userDataDir}/codex/0.145.0/codex app-server`;
   const codexPackageCmd = `/users/me/library/application support/${userDataDir}/codex-package/0.153.0/bin/codex app-server`;

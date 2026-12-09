@@ -17,20 +17,20 @@ import { AIbertMakeDependencyProgress } from '@/components/personal-build/AIbert
 import { AIbertMakeHistoryPanel } from '@/components/personal-build/AIbertMakeHistoryPanel';
 import { AIbertMakeVersionsPanel } from '@/components/personal-build/AIbertMakeVersionsPanel';
 import {
-  CindyMakeSyncStatus,
+  AIbertMakeSyncStatus,
   cindyMakeSyncTaskOptions,
 } from '@/components/personal-build/AIbertMakeSync';
 import {
-  CindyMakeStorageCard,
-  CindyMakeStorageRow,
+  AIbertMakeStorageCard,
+  AIbertMakeStorageRow,
   useCindyMakePersonalRemote,
 } from '@/components/personal-build/AIbertMakePersonalRemote';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
 } from '@/contexts/dataOwnerGeneration';
-import type { CindyMakeMergeState } from '../../../shared/aibertMakeMerge';
-import type { CindyMakeHistoryState } from '../../../shared/aibertMakeHistory';
+import type { AIbertMakeMergeState } from '../../../shared/aibertMakeMerge';
+import type { AIbertMakeHistoryState } from '../../../shared/aibertMakeHistory';
 import type { PersonalVersionsState } from '../../../shared/personalVersions';
 import { useCindyMakeState } from '@/lib/aibertMakeState';
 import { cancelMakeDoctor, startMakeDoctor } from '@/lib/aibertMakeDoctor';
@@ -38,20 +38,20 @@ import { useCindyMakeSettings } from '@/lib/aibertMakeSettings';
 import { toast } from '@/lib/toast';
 import { extractIpcError } from '@/utils/ipcError';
 import type { MakeDoctorReport, MakeSourceStatus } from '../../../shared/aibertMakeDoctor';
-import type { CindyMakeSyncState } from '../../../shared/aibertMakeSync';
+import type { AIbertMakeSyncState } from '../../../shared/aibertMakeSync';
 
-const CINDY_MAKE_SETTINGS_TABS = ['versions', 'environment'] as const;
-type CindyMakeSettingsTab = (typeof CINDY_MAKE_SETTINGS_TABS)[number];
+const AIBERT_MAKE_SETTINGS_TABS = ['versions', 'environment'] as const;
+type AIbertMakeSettingsTab = (typeof AIBERT_MAKE_SETTINGS_TABS)[number];
 
 export function AIbertMakeSection() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<CindyMakeSettingsTab>('versions');
+  const [activeTab, setActiveTab] = useState<AIbertMakeSettingsTab>('versions');
   const tabId = useId();
   const { forceManagedTools, setForceManagedTools } = useCindyMakeSettings();
   const [createOpen, setCreateOpen] = useState(false);
   const [report, setReport] = useState<MakeDoctorReport>();
   const makeState = useCindyMakeState();
-  const [historyState, setHistoryState] = useState<CindyMakeHistoryState>();
+  const [historyState, setHistoryState] = useState<AIbertMakeHistoryState>();
   const buildRunning =
     !!historyState?.build && !['ready', 'failed'].includes(historyState.build.status);
   const buildRunningRef = useRef(buildRunning);
@@ -240,7 +240,7 @@ export function AIbertMakeSection() {
         toast.error(t('aibertMakeDoctor.failed'));
       },
       undefined,
-      'cindy-make',
+      'aibert-make',
       { ...sourceRun, signal: controller.signal },
     );
     return () => controller.abort();
@@ -250,7 +250,7 @@ export function AIbertMakeSection() {
     startMakeDoctor(
       setReport,
       undefined,
-      runMode === 'check' ? 'cindy-make-doctor' : 'cindy-make',
+      runMode === 'check' ? 'aibert-make-doctor' : 'aibert-make',
       {
         forceManagedTools,
         signal: controller.signal,
@@ -319,7 +319,7 @@ export function AIbertMakeSection() {
           className="self-start"
           value={activeTab}
           onValueChange={setActiveTab}
-          options={CINDY_MAKE_SETTINGS_TABS.map((tab) => ({
+          options={AIBERT_MAKE_SETTINGS_TABS.map((tab) => ({
             value: tab,
             label: t('settings.aibertMake.tabs.' + tab),
             id: tabId + '-' + tab + '-tab',
@@ -414,7 +414,7 @@ export function AIbertMakeSection() {
               {t('settings.aibertMake.create.title')}
             </Button>
             {showStorageCard && remoteState && (
-              <CindyMakeStorageCard
+              <AIbertMakeStorageCard
                 state={remoteState}
                 pending={personalRemote.pending}
                 preparing={saveAfterPrepare}
@@ -451,7 +451,7 @@ export function AIbertMakeSection() {
                   : undefined
               }
             >
-              <CindyMakeSourceStatusCard
+              <AIbertMakeSourceStatusCard
                 status={sourceStatus}
                 changes={
                   historyState?.items.filter((item) =>
@@ -502,7 +502,7 @@ export function AIbertMakeSection() {
                   setSourceRun({ makeAction: 'clear-source', forceManagedTools });
                 }}
               />
-              <CindyMakeStorageRow
+              <AIbertMakeStorageRow
                 state={remoteState}
                 pending={personalRemote.pending}
                 act={personalRemote.act}
@@ -522,7 +522,7 @@ export function AIbertMakeSection() {
   );
 }
 
-function CindyMakeSourceStatusCard({
+function AIbertMakeSourceStatusCard({
   status,
   changes,
   preparing = false,
@@ -554,11 +554,11 @@ function CindyMakeSourceStatusCard({
   onPrepare?: () => void;
   onStop?: () => void;
   onClear?: () => void | Promise<void>;
-  merge?: CindyMakeMergeState;
+  merge?: AIbertMakeMergeState;
   mergeBlocked?: boolean;
   buildRunning?: boolean;
   updating?: boolean;
-  sync?: CindyMakeSyncState;
+  sync?: AIbertMakeSyncState;
   /** A Sync request is pending or running. */
   syncing?: boolean;
   onSync?: () => void;
@@ -618,7 +618,7 @@ function CindyMakeSourceStatusCard({
               )}
             {status?.status === 'ready' && !preparing && (
               <div className="mt-2">
-                <CindyMakeSyncStatus
+                <AIbertMakeSyncStatus
                   state={sync}
                   onAbandon={onAbandon}
                   abandoning={abandoning}

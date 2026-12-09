@@ -48,7 +48,7 @@ import {
   readDisabledBuiltinPluginIds,
 } from './codexBuiltinToolPolicy.js';
 import {
-  CINDY_MAKE_MCP_SERVER_NAME,
+  AIBERT_MAKE_MCP_SERVER_NAME,
   isCindyMakeVendorOptions,
 } from '../../shared/aibertMakeSession.js';
 import { pluginIdForKnownProviderName } from '../maker-host/plugins/builtin-plugins.js';
@@ -212,7 +212,7 @@ async function getPiExtraSpawnConfig(
       if (server.name === 'aibert_memory' && sessionCtx?.memoryEnabled !== true) return false;
       // Cindy Make 个人版工具只给带标记的任务;匿名会话与普通任务一律不见(fail-closed)。
       if (
-        server.name === CINDY_MAKE_MCP_SERVER_NAME
+        server.name === AIBERT_MAKE_MCP_SERVER_NAME
         && !isCindyMakeVendorOptions(sessionCtx?.vendorOptions)
       ) return false;
       // Telegram Bot API 直通只给带 Telegram 渠道标记的会话(专线 chat / 伙伴绑了 Telegram);

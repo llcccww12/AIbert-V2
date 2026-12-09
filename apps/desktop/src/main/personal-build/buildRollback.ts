@@ -1,13 +1,13 @@
-import type { CindyMakeHistoryStore, MakeBuildRollbackEntry } from './historyStore.js';
+import type { AIbertMakeHistoryStore, MakeBuildRollbackEntry } from './historyStore.js';
 import { hasPendingBuild, dropPendingBuild } from './pendingBuild.js';
 import { contentRef, snapshotContent, taskContentRef, type ContentGit } from './sourceContent.js';
-import { CINDY_PERSONAL_BRANCH } from './sourcePaths.js';
+import { AIBERT_PERSONAL_BRANCH } from './sourcePaths.js';
 
 type IsPublishedCommit = (commit: string) => boolean;
 
 /** Shared by failed generation and retrying a confirmed cancellation after restart. */
 export async function rollbackUnbuiltHistory(
-  store: CindyMakeHistoryStore,
+  store: AIbertMakeHistoryStore,
   source: string,
   git: ContentGit,
   isPublishedCommit: IsPublishedCommit,
@@ -35,7 +35,7 @@ export async function restoreBuildSource(
   const head = (await git(['rev-parse', 'HEAD'], source)).trim();
   const tree = await snapshotContent(git, source);
   if (
-    (await git(['rev-parse', '--abbrev-ref', 'HEAD'], source)).trim() !== CINDY_PERSONAL_BRANCH ||
+    (await git(['rev-parse', '--abbrev-ref', 'HEAD'], source)).trim() !== AIBERT_PERSONAL_BRANCH ||
     (await git(['status', '--porcelain'], source)).trim()
   )
     throw new Error('Personal source changed');
@@ -47,7 +47,7 @@ export async function restoreBuildSource(
   }
   if (head !== after.commit || tree !== after.tree) throw new Error('Personal source changed');
   // Retain the failed candidate independently of the personal branch and task worktree.
-  await git(['update-ref', 'refs/cindy-make/failed-builds/' + after.commit, after.commit], source);
+  await git(['update-ref', 'refs/aibert-make/failed-builds/' + after.commit, after.commit], source);
   await git(['reset', '--keep', before.commit], source);
   if (
     (await git(['rev-parse', 'HEAD'], source)).trim() !== before.commit ||
@@ -62,7 +62,7 @@ export async function restoreBuildSource(
  * contains. These are exactly the receipts a failed generation would undo.
  */
 function unbuiltHistoryEntries(
-  records: ReturnType<CindyMakeHistoryStore['list']>,
+  records: ReturnType<AIbertMakeHistoryStore['list']>,
   head: { commit: string; tree: string },
   isPublishedCommit: IsPublishedCommit,
 ): MakeBuildRollbackEntry[] {
@@ -99,7 +99,7 @@ function unbuiltHistoryEntries(
 
 /** A personal version with such integrations is still provisional and must not be shared. */
 export function hasUnbuiltHistory(
-  store: CindyMakeHistoryStore,
+  store: AIbertMakeHistoryStore,
   head: { commit: string; tree: string },
   isPublishedCommit: IsPublishedCommit,
 ): boolean {
@@ -116,7 +116,7 @@ export function hasUnbuiltHistory(
  * no receipts for it" never reads as "nothing is pending".
  */
 export function hasUnbuiltPersonalChanges(
-  store: CindyMakeHistoryStore,
+  store: AIbertMakeHistoryStore,
   recordRoot: string,
   head: { commit: string; tree: string },
   isPublishedCommit: IsPublishedCommit,
@@ -131,7 +131,7 @@ export function hasUnbuiltPersonalChanges(
 
 /** Build cleanup owns only the consecutive integrations not present in a saved version. */
 export function historyBuildRollback(
-  store: CindyMakeHistoryStore,
+  store: AIbertMakeHistoryStore,
   source: string,
   isPublishedCommit: IsPublishedCommit = () => false,
   recordRoot?: string,

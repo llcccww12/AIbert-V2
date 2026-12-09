@@ -120,7 +120,7 @@ export function AIbertMakeDoctorCard({
       .getSnapshot(sessionId)
       .messages.find(
         (row) =>
-          (row.systemCardType === 'cindy-make' || row.systemCardType === 'cindy-make-doctor') &&
+          (row.systemCardType === 'aibert-make' || row.systemCardType === 'aibert-make-doctor') &&
           (row.systemCardData?.report as MakeDoctorReport | undefined)?.runId === liveReport.runId,
       );
     if (message)

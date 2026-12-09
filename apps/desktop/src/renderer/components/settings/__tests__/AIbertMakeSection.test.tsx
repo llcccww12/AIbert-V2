@@ -4,22 +4,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { isValidElement } from 'react';
 import { AIbertMakeSection } from '../AIbertMakeSection';
-import type { CindyMakeMergeState, CindyMakeMergeRequest } from '../../../../shared/aibertMakeMerge';
-import type { CindyMakePersonalBuildState } from '../../../../shared/aibertMakeSession';
-import type { CindyMakeSyncRequest, CindyMakeSyncState } from '../../../../shared/aibertMakeSync';
+import type { AIbertMakeMergeState, AIbertMakeMergeRequest } from '../../../../shared/aibertMakeMerge';
+import type { AIbertMakePersonalBuildState } from '../../../../shared/aibertMakeSession';
+import type { AIbertMakeSyncRequest, AIbertMakeSyncState } from '../../../../shared/aibertMakeSync';
 import { startMakeDoctor } from '@/lib/aibertMakeDoctor';
 import { setCindyMakeForceManagedTools } from '@/lib/aibertMakeSettings';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { toast } from '@/lib/toast';
 import type {
-  CindyMakeGlobalState,
+  AIbertMakeGlobalState,
   MakeDoctorReport,
   MakeSourceStatus,
 } from '../../../../shared/aibertMakeDoctor';
 
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>()),
-  CINDY_MAKE_ENABLED: true,
+  AIBERT_MAKE_ENABLED: true,
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -55,7 +55,7 @@ function harness(
   history: {
     busy: boolean;
     activeWork?: boolean;
-    build?: CindyMakePersonalBuildState;
+    build?: AIbertMakePersonalBuildState;
     canBuild?: boolean;
   } = {
     busy: false,
@@ -63,8 +63,8 @@ function harness(
 ) {
   const listeners = new Set<Listener>();
   const sourceListeners = new Set<(status: MakeSourceStatus) => void>();
-  const stateListeners = new Set<(state: CindyMakeGlobalState) => void>();
-  let globalState: CindyMakeGlobalState = {};
+  const stateListeners = new Set<(state: AIbertMakeGlobalState) => void>();
+  let globalState: AIbertMakeGlobalState = {};
   const runs = new Map<string, (result: Result) => void>();
   const api = {
     getCindyMakeSettings: vi.fn(async () => ({ syncLatestBeforeBuild: false })),
@@ -72,20 +72,20 @@ function harness(
       syncLatestBeforeBuild: enabled,
     })),
     aibertMakeMerge: vi.fn(
-      async (_request: CindyMakeMergeRequest): Promise<CindyMakeMergeState | undefined> =>
+      async (_request: AIbertMakeMergeRequest): Promise<AIbertMakeMergeState | undefined> =>
         undefined,
     ),
     aibertMakeSync: vi.fn(
-      async (_request: CindyMakeSyncRequest): Promise<CindyMakeSyncState> => ({
+      async (_request: AIbertMakeSyncRequest): Promise<AIbertMakeSyncState> => ({
         running: true,
         step: 'resuming',
       }),
     ),
-    getCindyMakeState: vi.fn(async (): Promise<CindyMakeGlobalState> => ({
+    getCindyMakeState: vi.fn(async (): Promise<AIbertMakeGlobalState> => ({
       ...globalState,
       source: globalState.source ?? (await api.getCindyMakeSourceStatus()),
     })),
-    onCindyMakeState: (listener: (state: CindyMakeGlobalState) => void) => {
+    onCindyMakeState: (listener: (state: AIbertMakeGlobalState) => void) => {
       stateListeners.add(listener);
       return () => {
         stateListeners.delete(listener);
@@ -182,7 +182,7 @@ function harness(
       runs.get(runId)!({ success: true, doctorReport: report });
     });
   };
-  const pushState = async (state: CindyMakeGlobalState) => {
+  const pushState = async (state: AIbertMakeGlobalState) => {
     await act(async () => {
       globalState = state;
       for (const listener of stateListeners) listener(state);
@@ -428,7 +428,7 @@ describe('Settings > Cindy Make', () => {
           behind: 6,
         },
       };
-      const previous: CindyMakeMergeState = {
+      const previous: AIbertMakeMergeState = {
         id: 'previous-update',
         status: 'merged',
         ref: 'main',
@@ -466,12 +466,12 @@ describe('Settings > Cindy Make', () => {
             .getAttribute('aria-busy'),
         ).toBe('true');
       }
-      const finalState: CindyMakeMergeState = {
+      const finalState: AIbertMakeMergeState = {
         ...current,
         status: result,
         ...(result === 'failed' ? { error: 'gitFailed' as const } : {}),
       };
-      const ended: CindyMakeSyncState =
+      const ended: AIbertMakeSyncState =
         result === 'merged'
           ? { done: { at: 1, ref: 'main' } }
           : { error: 'failed' };
@@ -545,7 +545,7 @@ describe('Settings > Cindy Make', () => {
       personalAhead: 0,
       personalBehind: 4,
     };
-    const merge: CindyMakeMergeState = {
+    const merge: AIbertMakeMergeState = {
       id: 'merge',
       status: 'fetching',
       ref: 'main',
@@ -706,7 +706,7 @@ describe('Settings > Cindy Make', () => {
     });
     renderVersions(<AIbertMakeSection />);
     const source: MakeSourceStatus = { status: 'ready', path: '/managed/source', ref: 'main' };
-    const conflict: CindyMakeMergeState = {
+    const conflict: AIbertMakeMergeState = {
       id: 'update',
       status: 'conflict',
       ref: 'main',
@@ -838,7 +838,7 @@ describe('Settings > Cindy Make', () => {
     'keeps a %s upstream task outside the unfinished production list',
     async (status) => {
       const h = harness();
-      const merge: CindyMakeMergeState = {
+      const merge: AIbertMakeMergeState = {
         id: 'abcd-merge',
         status,
         ref: 'main',
@@ -968,7 +968,7 @@ describe('Settings > Cindy Make', () => {
       ),
     ).toBe(false);
     fireEvent.click(screen.getByText('aibertMake.prepare.stop'));
-    expect(environment.api.executeDesktopCommand).toHaveBeenLastCalledWith('cindy-make', {
+    expect(environment.api.executeDesktopCommand).toHaveBeenLastCalledWith('aibert-make', {
       doctorRunId: preparationId,
       doctorAction: 'cancel',
     });
@@ -989,7 +989,7 @@ describe('Settings > Cindy Make', () => {
       { id: 'node', status: 'missing' },
     ]);
     expect(screen.getByText('aibertMake.prepare.install')).toBeTruthy();
-    expect(environment.starts().filter(([command]) => command === 'cindy-make')).toHaveLength(1);
+    expect(environment.starts().filter(([command]) => command === 'aibert-make')).toHaveLength(1);
     second.unmount();
     expect(environment.stateListeners.size).toBe(0);
     await environment.complete(preparationId, '24.16.0');
@@ -997,7 +997,7 @@ describe('Settings > Cindy Make', () => {
 
   it('ignores a stale initial snapshot after newer preparation progress arrives', async () => {
     const environment = harness();
-    let resolveSnapshot!: (state: CindyMakeGlobalState) => void;
+    let resolveSnapshot!: (state: AIbertMakeGlobalState) => void;
     environment.api.getCindyMakeState.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
@@ -1023,7 +1023,7 @@ describe('Settings > Cindy Make', () => {
       }),
     );
     fireEvent.click(screen.getByText('aibertMake.prepare.stop'));
-    expect(environment.api.executeDesktopCommand).toHaveBeenLastCalledWith('cindy-make', {
+    expect(environment.api.executeDesktopCommand).toHaveBeenLastCalledWith('aibert-make', {
       doctorRunId: 'new-preparation',
       doctorAction: 'cancel',
     });
@@ -1031,7 +1031,7 @@ describe('Settings > Cindy Make', () => {
 
   it('keeps the fresh check when an unobserved preparation completes before a stale active snapshot', async () => {
     const environment = harness();
-    let resolveSnapshot!: (state: CindyMakeGlobalState) => void;
+    let resolveSnapshot!: (state: AIbertMakeGlobalState) => void;
     environment.api.getCindyMakeState.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
@@ -1070,7 +1070,7 @@ describe('Settings > Cindy Make', () => {
 
   it('does not let a delayed initial snapshot undo an explicit recheck', async () => {
     const environment = harness();
-    let resolveSnapshot!: (state: CindyMakeGlobalState) => void;
+    let resolveSnapshot!: (state: AIbertMakeGlobalState) => void;
     environment.api.getCindyMakeState.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
@@ -1127,14 +1127,14 @@ describe('Settings > Cindy Make', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(entry));
     expect(environment.starts()).toHaveLength(1);
-    expect(environment.starts()[0][0]).toBe('cindy-make-doctor');
+    expect(environment.starts()[0][0]).toBe('aibert-make-doctor');
   });
 
   it('checks on each entry without creating a task or starting preparation, and allows recheck after all passed', async () => {
     const h = harness();
     const first = renderEnvironment(<AIbertMakeSection />);
     expect(h.starts()).toHaveLength(1);
-    expect(h.starts()[0][0]).toBe('cindy-make-doctor');
+    expect(h.starts()[0][0]).toBe('aibert-make-doctor');
     await h.complete(h.starts()[0][1].doctorRunId!, '22.23.2');
     const environmentCard = screen.getByRole('region', { name: 'aibertMakeDoctor.title' });
     const status = within(environmentCard).getByRole('status');
@@ -1151,7 +1151,7 @@ describe('Settings > Cindy Make', () => {
     first.unmount();
     renderEnvironment(<AIbertMakeSection />);
     expect(h.starts()).toHaveLength(3);
-    expect(h.starts().every(([name]) => name === 'cindy-make-doctor')).toBe(true);
+    expect(h.starts().every(([name]) => name === 'aibert-make-doctor')).toBe(true);
   });
 
   it('opens Cindy’s managed tools folder from the section header', async () => {
@@ -1166,12 +1166,12 @@ describe('Settings > Cindy Make', () => {
     const h = harness();
     const source: MakeSourceStatus = {
       status: 'ready',
-      path: 'C:\\Users\\test\\cindy-make\\source',
+      path: 'C:\\Users\\test\\aibert-make\\source',
       channel: 'dev',
       version: '0.0.0-dev',
       ref: 'main',
       commit: '0123456789abcdef',
-      branch: 'cindy-personal',
+      branch: 'aibert-personal',
       currentBranch: 'main',
       baseCommit: 'b'.repeat(40),
       mainCommit: 'c'.repeat(40),
@@ -1253,7 +1253,7 @@ describe('Settings > Cindy Make', () => {
       fireEvent.click(within(sourceCard).getByText('settings.aibertMake.source.stop'));
       expect(h.api.cancelCindyMakeSource).toHaveBeenCalledTimes(1);
       // Settings itself never started a doctor run for this job.
-      expect(h.starts().filter(([name]) => name === 'cindy-make')).toHaveLength(0);
+      expect(h.starts().filter(([name]) => name === 'aibert-make')).toHaveLength(0);
       await h.pushSource({ status: 'cancelled', path: 'C:\\managed\\source', error: 'cancelled' });
       expect(within(sourceCard).getByText('settings.aibertMake.source.retry')).toBeTruthy();
       expect(
@@ -1317,7 +1317,7 @@ describe('Settings > Cindy Make', () => {
     const h = harness();
     const source: MakeSourceStatus = {
       status: 'failed',
-      path: 'C:\\Users\\test\\cindy-make\\source',
+      path: 'C:\\Users\\test\\aibert-make\\source',
       channel: 'dev',
       version: '0.0.0-dev',
       ref: 'main',
@@ -1349,7 +1349,7 @@ describe('Settings > Cindy Make', () => {
     const h = harness();
     const source: MakeSourceStatus = {
       status: 'missing',
-      path: 'C:\\Users\\test\\cindy-make\\source',
+      path: 'C:\\Users\\test\\aibert-make\\source',
     };
     h.api.getCindyMakeSourceStatus = vi.fn(async () => source);
     vi.stubGlobal('electronAPI', {
@@ -1370,7 +1370,7 @@ describe('Settings > Cindy Make', () => {
     fireEvent.click(screen.getByText('settings.aibertMake.source.prepare'));
     expect(screen.getByText('settings.aibertMake.source.stop')).toBeTruthy();
     expect(h.starts()).toHaveLength(2);
-    expect(h.starts()[1][0]).toBe('cindy-make');
+    expect(h.starts()[1][0]).toBe('aibert-make');
     expect(h.starts()[1][1].makeAction).toBe('prepare-source');
 
     cleanup();
@@ -1419,7 +1419,7 @@ describe('Settings > Cindy Make', () => {
     const h = harness();
     const source: MakeSourceStatus = {
       status: 'ready',
-      path: 'C:\\Users\\test\\cindy-make\\source',
+      path: 'C:\\Users\\test\\aibert-make\\source',
       channel: 'dev',
       ref: 'main',
       commit: '0123456789abcdef',
@@ -1441,7 +1441,7 @@ describe('Settings > Cindy Make', () => {
     renderVersions(<AIbertMakeSection />);
     fireEvent.click(await screen.findByRole('button', { name: 'settings.aibertMake.source.reset' }));
     await waitFor(() => expect(h.starts()).toHaveLength(2));
-    expect(h.starts()[1][0]).toBe('cindy-make');
+    expect(h.starts()[1][0]).toBe('aibert-make');
     expect(h.starts()[1][1].makeAction).toBe('clear-source');
   });
 
@@ -1497,7 +1497,7 @@ describe('Settings > Cindy Make', () => {
       h
         .starts()
         .slice(1)
-        .every(([name, ctx]) => name === 'cindy-make' && ctx.makeAction === 'prepare-source'),
+        .every(([name, ctx]) => name === 'aibert-make' && ctx.makeAction === 'prepare-source'),
     ).toBe(true);
     expect(within(sourceCard).getByText('settings.aibertMake.source.stop')).toBeTruthy();
     expect(environmentCard.textContent).toBe(previousEnvironment);
@@ -1525,7 +1525,7 @@ describe('Settings > Cindy Make', () => {
     ).toContain('aibertMakeDoctor.passed');
     fireEvent.click(screen.getByText('aibertMakeDoctor.recheck'));
     expect(h.starts()).toHaveLength(3);
-    expect(h.starts()[2][0]).toBe('cindy-make-doctor');
+    expect(h.starts()[2][0]).toBe('aibert-make-doctor');
     fireEvent.click(screen.getByRole('tab', { name: 'settings.aibertMake.tabs.versions' }));
     expect(screen.getByText('settings.aibertMake.source.stop')).toBeTruthy();
     expect(
@@ -1583,19 +1583,19 @@ describe('Settings > Cindy Make', () => {
     expect(screen.queryByText('18.0.0')).toBeNull();
     fireEvent.click(screen.getByText('aibertMake.prepare.install'));
     expect(h.starts()).toHaveLength(3);
-    expect(h.starts()[2][0]).toBe('cindy-make');
+    expect(h.starts()[2][0]).toBe('aibert-make');
     expect(h.starts()[2][1].forceManagedTools).toBe(true);
     view.unmount();
     expect(h.listeners.size).toBe(0);
-    const runId = startMakeDoctor(vi.fn(), h.api, 'cindy-make');
-    expect(h.api.executeDesktopCommand).toHaveBeenLastCalledWith('cindy-make', {
+    const runId = startMakeDoctor(vi.fn(), h.api, 'aibert-make');
+    expect(h.api.executeDesktopCommand).toHaveBeenLastCalledWith('aibert-make', {
       doctorRunId: runId,
       forceManagedTools: true,
     });
     await h.complete(runId, '22.23.2');
     setCindyMakeForceManagedTools(false);
-    const normalRun = startMakeDoctor(vi.fn(), h.api, 'cindy-make');
-    expect(h.api.executeDesktopCommand).toHaveBeenLastCalledWith('cindy-make', {
+    const normalRun = startMakeDoctor(vi.fn(), h.api, 'aibert-make');
+    expect(h.api.executeDesktopCommand).toHaveBeenLastCalledWith('aibert-make', {
       doctorRunId: normalRun,
     });
     await h.complete(normalRun, '24.1.0');
@@ -1608,7 +1608,7 @@ describe('Settings > Cindy Make', () => {
     expect(h.listeners.size).toBe(1);
     view.unmount();
     expect(h.listeners.size).toBe(0);
-    expect(h.api.executeDesktopCommand).not.toHaveBeenCalledWith('cindy-make-doctor', {
+    expect(h.api.executeDesktopCommand).not.toHaveBeenCalledWith('aibert-make-doctor', {
       doctorRunId: runId,
       doctorAction: 'cancel',
     });

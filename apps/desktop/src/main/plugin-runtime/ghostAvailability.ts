@@ -8,7 +8,7 @@
 
 import { getAppCapabilities } from '../appCapabilities.js';
 import { isAppSessionBoundaryPending } from '../appSessionState.js';
-import { ghostRequiresCindyAccount, type InstalledGhost } from '../../shared/ghost.js';
+import { ghostRequiresAIbertAccount, type InstalledGhost } from '../../shared/ghost.js';
 import {
   findInstalledGhostByInstanceId,
   installedGhostStoragePart,
@@ -39,18 +39,18 @@ export function isGhostAvailableForSessionIn(managerSingleton: GhostAvailability
   const ghostId = identity?.ghostId ?? id;
   if (getAppCapabilities().canUseCindyAccountServices) return true;
   const exact = managerSingleton?.findInstalledInstance(id);
-  if (exact) return !ghostRequiresCindyAccount(exact.manifest);
+  if (exact) return !ghostRequiresAIbertAccount(exact.manifest);
   const ghosts = managerSingleton?.list() ?? [];
   const target = findInstalledGhostByInstanceId(ghosts, id);
-  return target ? !ghostRequiresCindyAccount(target.manifest)
-    : !ghosts.some(ghost => ghost.manifest.id === ghostId && ghostRequiresCindyAccount(ghost.manifest));
+  return target ? !ghostRequiresAIbertAccount(target.manifest)
+    : !ghosts.some(ghost => ghost.manifest.id === ghostId && ghostRequiresAIbertAccount(ghost.manifest));
 }
 
 export function availableGhostsIn(getGhostManager: () => GhostAvailabilityManager): InstalledGhost[] {
   if (isAppSessionBoundaryPending()) return [];
   const accountServices = getAppCapabilities().canUseCindyAccountServices;
   return getGhostManager().list()
-    .filter(ghost => accountServices || !ghostRequiresCindyAccount(ghost.manifest));
+    .filter(ghost => accountServices || !ghostRequiresAIbertAccount(ghost.manifest));
 }
 
 export function findGhostForInstanceIdIn(
@@ -90,5 +90,5 @@ export async function listAvailableGhostsFrom(
   // The scan already supplies each exact instance. Looking up its bare id again
   // can fall back to N full scans (and confuse same-name namespace instances).
   const accountServices = getAppCapabilities().canUseCindyAccountServices;
-  return ghosts.filter(ghost => accountServices || !ghostRequiresCindyAccount(ghost.manifest));
+  return ghosts.filter(ghost => accountServices || !ghostRequiresAIbertAccount(ghost.manifest));
 }

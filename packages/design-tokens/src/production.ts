@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { TokenNormalizedSet } from "@terrazzo/parser";
 
-export const EXTENSION = "com.cindy.desktop";
+export const EXTENSION = "com.aibert.desktop";
 export type SourceToken = {
   $type: string;
   $value: unknown;

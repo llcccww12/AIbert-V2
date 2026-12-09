@@ -18,9 +18,9 @@ import {
 } from '@aibert/maker-shared/brand-identity';
 
 /** 本构建的区域(构建期烘焙;dev 默认 global)。 */
-export const CURRENT_CINDY_REGION: AppRegion = resolveAppRegion(
+export const CURRENT_AIBERT_REGION: AppRegion = resolveAppRegion(
   import.meta.env?.VITE_AIBERT_AUTH_REGION,
 );
 
 /** 本构建的系统身份 id(Windows AUMID / macOS bundle id)。 */
-export const CURRENT_APP_ID: string = brandAppId(CURRENT_CINDY_REGION);
+export const CURRENT_APP_ID: string = brandAppId(CURRENT_AIBERT_REGION);

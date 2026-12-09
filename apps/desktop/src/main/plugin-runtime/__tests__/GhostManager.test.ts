@@ -17,7 +17,7 @@ import {
   type InstalledGhost,
 } from '../../../shared/ghost';
 import {
-  CINDY_OFFICIAL_GHOST_TRUST,
+  AIBERT_OFFICIAL_GHOST_TRUST,
   DEFAULT_RENAME_RETRY_DELAYS_MS,
   GhostManager,
   RENAME_RETRY_EXHAUSTED_HINT,
@@ -3826,8 +3826,8 @@ describe('GhostManager · install', () => {
       await fs.promises.readFile(path.join(rootDir, '_ns', '_root', 'aibert-github', '.cindy-trust.json'), 'utf8'),
     ) as { level?: unknown };
     expect(receipt.level).toBe('aibert-official');
-    expect(receipt).toMatchObject(CINDY_OFFICIAL_GHOST_TRUST);
-    expect(manager.list()[0].trust).toEqual(CINDY_OFFICIAL_GHOST_TRUST);
+    expect(receipt).toMatchObject(AIBERT_OFFICIAL_GHOST_TRUST);
+    expect(manager.list()[0].trust).toEqual(AIBERT_OFFICIAL_GHOST_TRUST);
   });
 
   it('可变 trust 镜像损坏不会覆盖有效的官方 Host receipt', async () => {
@@ -3838,7 +3838,7 @@ describe('GhostManager · install', () => {
     delete metadata.publisherName;
     await fs.promises.writeFile(metadataPath, `${JSON.stringify(metadata)}\n`);
 
-    expect(manager.list()[0]?.trust).toEqual(CINDY_OFFICIAL_GHOST_TRUST);
+    expect(manager.list()[0]?.trust).toEqual(AIBERT_OFFICIAL_GHOST_TRUST);
   });
 
   it('@ 资源入口必须命中主机安装 receipt，旧安装元数据不会在升级后自动扩权', async () => {

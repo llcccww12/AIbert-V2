@@ -61,7 +61,7 @@ beforeEach(() => {
   h.profile = path.join(os.tmpdir(), 'make-recovery-test');
   h.session = {
     id: 'task',
-    source: 'cindy-make',
+    source: 'aibert-make',
     status: 'active',
     workingDir: path.join(h.profile, 'personal-build', 'worktrees', 'run'),
     clearedAt: null,

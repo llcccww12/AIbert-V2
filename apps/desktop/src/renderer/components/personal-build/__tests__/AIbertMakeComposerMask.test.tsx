@@ -53,7 +53,7 @@ describe('Cindy Make input replacement', () => {
       const phase = getCindyMakeComposerPhase({
         session: {
           id: 'make-session',
-          source: 'cindy-make',
+          source: 'aibert-make',
           clearedAt: null,
           lastTurnEndedAt: null,
           interruptedTurnStartedAt: null,

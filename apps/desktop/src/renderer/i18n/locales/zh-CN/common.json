@@ -22456,7 +22456,7 @@
     "advancedSettings": "高级设置"
   },
   "aibertMakeDoctor": {
-    "description": "检查本机构建 AIbert 所需的环境。用法：/cindy-make-doctor",
+    "description": "检查本机构建 AIbert 所需的环境。用法：/aibert-make-doctor",
     "title": "AIbert Make · 环境检查",
     "scope": "检查本机已有工具",
     "limits": "本次只检查，不安装或拉取源码。通过基础检查后，构建时仍需检查源码和项目依赖。",
@@ -22471,8 +22471,8 @@
     "recheck": "重新检查",
     "timeout": "检查超时，请确认工具能正常启动后重试。",
     "commandUnavailable": "命令清单尚未就绪，或当前运行版本尚未包含此命令。请稍后重试或更新 AIbert。",
-    "usage": "环境检查不需要参数或附件。请单独发送 /cindy-make-doctor。",
-    "localOnly": "目前请在本机 Desktop 使用 /cindy-make-doctor；暂不支持 SSH 或设备互联。",
+    "usage": "环境检查不需要参数或附件。请单独发送 /aibert-make-doctor。",
+    "localOnly": "目前请在本机 Desktop 使用 /aibert-make-doctor；暂不支持 SSH 或设备互联。",
     "checks": {
       "platform": "系统与架构",
       "git": "Git",
@@ -22530,9 +22530,9 @@
         "incomplete": "本次准备未完成，尚未开始制作。关闭后不会创建制作任务，已准备好的环境和源码会保留。"
       }
     },
-    "description": "检查并准备本机工具，开始制作个人版 AIbert。用法：/cindy-make [修改需求]",
-    "localOnly": "/cindy-make 暂仅支持本机桌面任务。请切回本机后使用。",
-    "usage": "请在 /cindy-make 后填写要修改的内容，例如 /cindy-make 修复消息流闪烁。空指令不会开始环境检查。环境检查暂不支持附件、引用或批注。",
+    "description": "检查并准备本机工具，开始制作个人版 AIbert。用法：/aibert-make [修改需求]",
+    "localOnly": "/aibert-make 暂仅支持本机桌面任务。请切回本机后使用。",
+    "usage": "请在 /aibert-make 后填写要修改的内容，例如 /aibert-make 修复消息流闪烁。空指令不会开始环境检查。环境检查暂不支持附件、引用或批注。",
     "request": "修改需求",
     "prepare": {
       "scope": "复用兼容工具，自动下载安装缺少的便携工具",
@@ -22758,7 +22758,7 @@
         "different": "SHA 与本地 main 不同，差距未知",
         "unknown": "与本地 main 的差距未知"
       },
-      "personal": "cindy-personal"
+      "personal": "aibert-personal"
     },
     "versions": {
       "title": "我的版本",

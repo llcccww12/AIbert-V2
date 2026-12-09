@@ -31,7 +31,7 @@ function harness() {
   return { environment, publish, registry };
 }
 
-describe('/cindy-make-doctor command', () => {
+describe('/aibert-make-doctor command', () => {
   it('Doctor remains check-only even if a preparer is available', async () => {
     const { environment } = harness();
     const prepare = vi.fn();
@@ -54,7 +54,7 @@ describe('/cindy-make-doctor command', () => {
         }),
     );
     const command = createMakeDoctorCommand({
-      name: 'cindy-make',
+      name: 'aibert-make',
       environment,
       prepare,
       publish: vi.fn(),
@@ -81,12 +81,12 @@ describe('/cindy-make-doctor command', () => {
   it('is discoverable and returns the same terminal snapshot as progress', async () => {
     const { registry, publish } = harness();
     expect(registry.list()).toContainEqual({
-      name: 'cindy-make-doctor',
+      name: 'aibert-make-doctor',
       kind: 'desktop',
       description: 'Check local tools',
       meta: 'AIbert',
     });
-    const result = await registry.execute('cindy-make-doctor', {
+    const result = await registry.execute('aibert-make-doctor', {
       senderWebContentsId: 1,
       doctorRunId: 'abc',
     });
@@ -102,14 +102,14 @@ describe('/cindy-make-doctor command', () => {
   ])('rejects unsupported or invalid context before running tools: %j', async (extra) => {
     const { registry, environment, publish } = harness();
     await expect(
-      registry.execute('cindy-make-doctor', { senderWebContentsId: 1, ...extra } as never),
+      registry.execute('aibert-make-doctor', { senderWebContentsId: 1, ...extra } as never),
     ).rejects.toThrow();
     expect(environment).not.toHaveBeenCalled();
     expect(publish).not.toHaveBeenCalled();
   });
   it('requires an invoking Desktop window', async () => {
     const { registry, environment } = harness();
-    await expect(registry.execute('cindy-make-doctor', {})).rejects.toThrow('INVALID_PARAMS');
+    await expect(registry.execute('aibert-make-doctor', {})).rejects.toThrow('INVALID_PARAMS');
     expect(environment).not.toHaveBeenCalled();
   });
 
@@ -117,7 +117,7 @@ describe('/cindy-make-doctor command', () => {
     const { environment } = harness();
     const prepare = vi.fn();
     const command = createMakeDoctorCommand({
-      name: 'cindy-make',
+      name: 'aibert-make',
       environment,
       prepare,
       publish: vi.fn(),
@@ -162,21 +162,21 @@ describe('/cindy-make-doctor command', () => {
       native: vi.fn(),
       storage: vi.fn(),
     });
-    const pending = registry.execute('cindy-make-doctor', {
+    const pending = registry.execute('aibert-make-doctor', {
       senderWebContentsId: 1,
       doctorRunId: 'active',
     });
     await expect(
-      registry.execute('cindy-make-doctor', {
+      registry.execute('aibert-make-doctor', {
         senderWebContentsId: 2,
         doctorRunId: 'active',
         doctorAction: 'cancel',
       }),
     ).rejects.toThrow('another window');
     await expect(
-      registry.execute('cindy-make-doctor', { senderWebContentsId: 1, doctorRunId: 'active' }),
+      registry.execute('aibert-make-doctor', { senderWebContentsId: 1, doctorRunId: 'active' }),
     ).rejects.toThrow('already running');
-    await registry.execute('cindy-make-doctor', {
+    await registry.execute('aibert-make-doctor', {
       senderWebContentsId: 1,
       doctorRunId: 'active',
       doctorAction: 'cancel',
@@ -218,7 +218,7 @@ describe('Make upstream workflow', () => {
       },
     );
     const command = createMakeDoctorCommand({
-      name: 'cindy-make',
+      name: 'aibert-make',
       environment,
       publish,
       prepare,
@@ -789,7 +789,7 @@ describe('Make source preparation action', () => {
   ) {
     const publish = vi.fn();
     const command = createMakeDoctorCommand({
-      name: 'cindy-make',
+      name: 'aibert-make',
       environment: () => environment,
       prepareSource,
       publish,
@@ -807,7 +807,7 @@ describe('Make source preparation action', () => {
         mode: 'prepare',
         status: 'completed',
         checks: [],
-        source: { status: 'ready', path: 'C:\\cindy-make\\source', ref: 'main' },
+        source: { status: 'ready', path: 'C:\\aibert-make\\source', ref: 'main' },
       };
       publishReport(report);
       return report;
@@ -844,7 +844,7 @@ describe('Make source preparation action', () => {
       mode: 'prepare' as const,
       status: 'completed' as const,
       checks: MAKE_DOCTOR_CHECK_IDS.map((id) => ({ id, status: 'passed' as const })),
-      source: { status: 'ready' as const, path: 'C:\\cindy-make\\source', ref: 'main' },
+      source: { status: 'ready' as const, path: 'C:\\aibert-make\\source', ref: 'main' },
     }));
     const h = commandWith(readyEnvironment(), prepareSource);
     const result = await h.command.execute({
@@ -866,7 +866,7 @@ describe('Make source preparation action', () => {
       mode: 'prepare' as const,
       status: 'completed' as const,
       checks: MAKE_DOCTOR_CHECK_IDS.map((id) => ({ id, status: 'passed' as const })),
-      source: { status: 'missing' as const, path: 'C:\\cindy-make\\source' },
+      source: { status: 'missing' as const, path: 'C:\\aibert-make\\source' },
     }));
     const h = commandWith(readyEnvironment(), prepareSource);
     const result = await h.command.execute({

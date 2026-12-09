@@ -2,7 +2,7 @@
  * agent-net 中继(`agent-net-relay-v1`,实验,默认关闭):在已加入的设备之间转发 agent-net 数据报。
  * 数据报由两端的 agent-net 核心加密和认证,中继只看路由头,不解析内容。方案见 docs/agent-net-plan.md 第 7 步。
  *
- * - 入口 `/api/device-link/agent-net`,WebSocket 升级时校验 `CindyRelay` 凭证,和设备连接共用端口、证书与 Nginx(公网是 443)。
+ * - 入口 `/api/device-link/agent-net`,WebSocket 升级时校验 `AIbertRelay` 凭证,和设备连接共用端口、证书与 Nginx(公网是 443)。
  * - 只收发二进制帧:`[类型 1][设备号长度 1][设备号 UTF-8][数据报…]`,数据报是 `[长度 2,大端][内容]` 首尾相接,一帧可带多个。
  *   类型 1 是数据报。设备发出时设备号是收件设备;中继转发时换成发件设备,取自凭证,不信任帧内字段。
  * - 和 UDP 一样不保证送到:收件设备不在线、积压太多、帧不合格时直接丢掉,不回错误。重传和加密都在两端。

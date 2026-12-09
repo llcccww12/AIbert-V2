@@ -1,16 +1,16 @@
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { app, net } from 'electron';
-import type { CindyMakeMergeState, MakeFeatureMergePlan } from '../../shared/aibertMakeMerge.js';
-import type { CindyMakeTaskOptions } from '../../shared/aibertMakeDoctor.js';
-import type { CindyMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
+import type { AIbertMakeMergeState, MakeFeatureMergePlan } from '../../shared/aibertMakeMerge.js';
+import type { AIbertMakeTaskOptions } from '../../shared/aibertMakeDoctor.js';
+import type { AIbertMakePersonalBuildState } from '../../shared/aibertMakeSession.js';
 import { personalBuildError } from './personalBuild.js';
 import { captureMakeHistoryStore } from './historyOwner.js';
 import { readAtomicFileSync, atomicWriteFileSync } from '../utils/atomicWriteFile.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { captureDataOwnerBroadcastScope } from '../device-link/broadcast-tap.js';
 import { createLogger } from '../logger.js';
-import { CINDY_PERSONAL_BRANCH, makeSourceRoot, makeSourceCheckoutPath } from './sourcePaths.js';
+import { AIBERT_PERSONAL_BRANCH, makeSourceRoot, makeSourceCheckoutPath } from './sourcePaths.js';
 import { PERSONAL_UPSTREAM_REF, snapshotContent } from './sourceContent.js';
 import { rollbackUnbuiltHistory } from './buildRollback.js';
 import { recordPendingBuild } from './pendingBuild.js';
@@ -55,7 +55,7 @@ import {
   type MergeGit,
 } from './upstreamMerge.js';
 
-const log = createLogger('cindy-make');
+const log = createLogger('aibert-make');
 const OFFICIAL_URL = 'https://github.com/makecindy/cindy.git';
 let controller: UpstreamMergeController | undefined;
 let syncTarget: (() => Promise<SyncTarget>) | undefined;
@@ -76,7 +76,7 @@ const ownerKey = () => stableOwner(captureDataOwnerBroadcastScope().ownerScopeKe
 
 function recordAppliedMerge(
   userData: string,
-  state: CindyMakeMergeState,
+  state: AIbertMakeMergeState,
   isCurrent: () => boolean,
 ): void {
   if (
@@ -107,7 +107,7 @@ function recordAppliedMerge(
 /** The Git adoption can survive a crash before its result reaches the state file. */
 async function recoverAppliedMergeReceipt(
   userData: string,
-  state: CindyMakeMergeState,
+  state: AIbertMakeMergeState,
   git: MergeGit,
   isCurrent: () => boolean,
 ): Promise<void> {
@@ -132,7 +132,7 @@ async function recoverAppliedMergeReceipt(
     return commit;
   };
   const commit =
-    state.commit ?? (await retainedCommit('refs/cindy-make/features/' + state.id + '/after'));
+    state.commit ?? (await retainedCommit('refs/aibert-make/features/' + state.id + '/after'));
   if (!commit) return;
   if (!state.feature || !state.baselineCommit || !state.baselineTree)
     throw mergeError('unavailable');
@@ -141,7 +141,7 @@ async function recoverAppliedMergeReceipt(
   // authorizes reinserting a receipt for a change no longer in the source.
   if (head === state.baselineCommit && head !== commit) return;
   if (head !== commit) {
-    if ((await retainedCommit('refs/cindy-make/failed-builds/' + commit)) === commit) return;
+    if ((await retainedCommit('refs/aibert-make/failed-builds/' + commit)) === commit) return;
     throw mergeError('baselineChanged');
   }
   const tree = (await command(['rev-parse', commit + '^{tree}'], source)).trim();
@@ -151,7 +151,7 @@ async function recoverAppliedMergeReceipt(
     (await command(['rev-parse', state.baselineCommit + '^{tree}'], source)).trim() !==
       state.baselineTree ||
     (await command(['rev-parse', '--abbrev-ref', 'HEAD'], source)).trim() !==
-      CINDY_PERSONAL_BRANCH ||
+      AIBERT_PERSONAL_BRANCH ||
     (await command(['status', '--porcelain'], source)).trim() ||
     (await snapshotContent(command, source)) !== tree
   )
@@ -179,7 +179,7 @@ export function configureUpstreamMerge(isRunning: (id: string) => boolean): void
       );
   };
   // Settings names the official version the personal version is on now.
-  const recordOfficialRef = async (state: CindyMakeMergeState) => {
+  const recordOfficialRef = async (state: AIbertMakeMergeState) => {
     if (state.status === 'merged' && !state.feature && !state.remote && state.ref)
       await recordCindySourceRef(root, state.ref).catch(() => undefined);
     return state;
@@ -301,7 +301,7 @@ export function configureUpstreamMerge(isRunning: (id: string) => boolean): void
         // shared history of the two recovers the base that tip really sits on.
         const tip = (
           await command(
-            ['rev-parse', '--verify', '--quiet', 'refs/heads/cindy-personal^{commit}'],
+            ['rev-parse', '--verify', '--quiet', 'refs/heads/aibert-personal^{commit}'],
             checkout,
           ).catch(() => '')
         ).trim();
@@ -442,7 +442,7 @@ export function configureUpstreamMerge(isRunning: (id: string) => boolean): void
   }
 }
 
-export async function actUpstreamMerge(raw: unknown): Promise<CindyMakeMergeState | undefined> {
+export async function actUpstreamMerge(raw: unknown): Promise<AIbertMakeMergeState | undefined> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     throwIpcError('INVALID_PARAMS', 'Invalid upstream merge request');
   const { action, createOptions, operationId } = raw as Record<string, unknown>;
@@ -495,8 +495,8 @@ export async function resolveSyncTarget(): Promise<SyncTarget> {
 /** Sync's official update: pinned to the version it showed, resolving conflicts in a task. */
 export async function updateForSync(
   target: { ref: string; commit: string },
-  options?: CindyMakeTaskOptions,
-): Promise<CindyMakeMergeState | undefined> {
+  options?: AIbertMakeTaskOptions,
+): Promise<AIbertMakeMergeState | undefined> {
   if (!controller || unavailable) throw mergeError('unavailable');
   return controller.update(options, undefined, { target, autoResolve: true });
 }
@@ -504,8 +504,8 @@ export async function updateForSync(
 /** Sync's combine with the GitHub version, resolving conflicts in a task. */
 export async function combineForSync(
   remote: { commit: string; base: string },
-  options?: CindyMakeTaskOptions,
-): Promise<CindyMakeMergeState | undefined> {
+  options?: AIbertMakeTaskOptions,
+): Promise<AIbertMakeMergeState | undefined> {
   if (!controller || unavailable) throw mergeError('unavailable');
   return controller.combine(remote, options, true);
 }
@@ -513,7 +513,7 @@ export async function combineForSync(
 /** Sync's "use it anyway" for a result that does not carry every personal change. */
 export async function acceptForSync(
   operationId: string,
-): Promise<CindyMakeMergeState | undefined> {
+): Promise<AIbertMakeMergeState | undefined> {
   if (!controller || unavailable) throw mergeError('unavailable');
   return controller.acceptMissing(operationId);
 }
@@ -525,14 +525,14 @@ export function hasRetainedSourceOperation(): boolean {
 }
 
 /** The retained source operation, if any (Sync shows and continues it). */
-export function sourceOperation(): CindyMakeMergeState | undefined {
+export function sourceOperation(): AIbertMakeMergeState | undefined {
   return controller && !unavailable ? controller.status() : undefined;
 }
 
 /** A retained source operation Sync must finish first: open its task if it has none yet. */
 export async function resumeForSync(
-  options?: CindyMakeTaskOptions,
-): Promise<CindyMakeMergeState | undefined> {
+  options?: AIbertMakeTaskOptions,
+): Promise<AIbertMakeMergeState | undefined> {
   if (!controller || unavailable) throw mergeError('unavailable');
   return controller.resumeForSync(options);
 }
@@ -540,7 +540,7 @@ export async function resumeForSync(
 /** Sync's Abandon: stop the conflict task and discard the candidate; nothing is adopted. */
 export async function abandonForSync(
   operationId: string,
-): Promise<CindyMakeMergeState | undefined> {
+): Promise<AIbertMakeMergeState | undefined> {
   if (!controller || unavailable) throw mergeError('unavailable');
   return controller.abandon(operationId);
 }
@@ -548,9 +548,9 @@ export async function abandonForSync(
 /** Only Main passes verified task facts here; renderer requests go through history admission. */
 export async function integrateMakeHistory(
   plan: MakeFeatureMergePlan,
-  options?: CindyMakeTaskOptions,
+  options?: AIbertMakeTaskOptions,
   signal?: AbortSignal,
-): Promise<CindyMakeMergeState | undefined> {
+): Promise<AIbertMakeMergeState | undefined> {
   if (!controller || unavailable) throw mergeError('unavailable');
   return controller.feature(plan, options, signal);
 }
@@ -563,7 +563,7 @@ export function assertUpstreamMergeTaskWritable(sessionId: string): void {
 /** Update the personal baseline before its task branch is created. */
 export async function syncSourceBeforeCindyMakeTask(
   signal: AbortSignal,
-  options?: CindyMakeTaskOptions,
+  options?: AIbertMakeTaskOptions,
 ): Promise<void> {
   signal.throwIfAborted();
   if (!controller || unavailable) throw mergeError('unavailable');
@@ -577,7 +577,7 @@ export async function syncSourceBeforeCindyMakeTask(
 /** Optional build preflight: expose source sync as one build step and keep its errors localizable. */
 export async function syncSourceBeforeCindyMakeBuild(
   signal: AbortSignal,
-  publish: (state: CindyMakePersonalBuildState) => Promise<void>,
+  publish: (state: AIbertMakePersonalBuildState) => Promise<void>,
 ): Promise<void> {
   await publish({ status: 'syncing', syncLatestSource: true });
   try {
@@ -594,15 +594,15 @@ export async function syncSourceBeforeCindyMakeBuild(
 
 /** Wait without holding a Git or task route lock: the resolution task needs both to finish. */
 export async function waitForMakeHistoryMerge(
-  state: CindyMakeMergeState | undefined,
+  state: AIbertMakeMergeState | undefined,
   signal: AbortSignal,
-  publish: (state: CindyMakePersonalBuildState) => Promise<void>,
+  publish: (state: AIbertMakePersonalBuildState) => Promise<void>,
 ): Promise<void> {
   if (!controller || !state) throw personalBuildError('unavailable');
-  let step: CindyMakePersonalBuildState['mergeStep'];
+  let step: AIbertMakePersonalBuildState['mergeStep'];
   let sessionId: string | undefined;
   let writes = Promise.resolve();
-  let result: CindyMakeMergeState;
+  let result: AIbertMakeMergeState;
   try {
     result = await controller.waitForCompletion(state.id, signal, (next) => {
       const nextStep =
@@ -638,7 +638,7 @@ export async function waitForMakeHistoryMerge(
 
 export async function finishMakeHistoryCleanup(
   signal: AbortSignal,
-  publish: (state: CindyMakePersonalBuildState) => Promise<void>,
+  publish: (state: AIbertMakePersonalBuildState) => Promise<void>,
 ): Promise<void> {
   signal.throwIfAborted();
   const state = controller?.status();

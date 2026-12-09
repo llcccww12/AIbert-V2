@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { inspectCindyFile, readCindyZipEntry } from '../reader';
+import { inspectAIbertFile, readCindyZipEntry } from '../reader';
 
 let root: string;
 beforeEach(async () => { root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-file-reader-')); });
@@ -30,13 +30,13 @@ describe('Cindy file identification', () => {
       'aibert.json': '{"formatVersion":999,"type":"future"}',
     }, prefix);
     const before = await fs.readFile(file);
-    expect(await inspectCindyFile(file)).toEqual({ type: 'plugin' });
+    expect(await inspectAIbertFile(file)).toEqual({ type: 'plugin' });
     expect(await fs.readFile(file)).toEqual(before);
   });
 
   it.each(['', 'wrapped/'])('identifies a declared theme and binds it to package bytes (%s)', async (prefix) => {
     const file = await archive({ 'aibert.json': JSON.stringify(manifest), 'themes/light.json': '{}' }, prefix);
-    const result = await inspectCindyFile(file);
+    const result = await inspectAIbertFile(file);
     expect(result.type).toBe('theme');
     if (result.type !== 'theme') return;
     expect(result.manifest).toEqual(manifest);
@@ -49,13 +49,13 @@ describe('Cindy file identification', () => {
     { ...manifest, formatVersion: 3 },
   ])('reports unsupported types and newer formats without plugin fallback: %j', async (value) => {
     const file = await archive({ 'aibert.json': JSON.stringify(value) });
-    await expect(inspectCindyFile(file)).rejects.toMatchObject({ code: 'unsupported' });
+    await expect(inspectAIbertFile(file)).rejects.toMatchObject({ code: 'unsupported' });
     expect(await fs.readdir(root)).toEqual(['sample.cindy']);
   });
 
   it('recognizes v2 resource declarations while preserving v1 dispatch', async () => {
     const value = { ...manifest, formatVersion: 2, resources: [{ id: 'body', kind: 'font', path: 'assets/body.ttf' }] };
-    const result = await inspectCindyFile(await archive({ 'aibert.json': JSON.stringify(value) }));
+    const result = await inspectAIbertFile(await archive({ 'aibert.json': JSON.stringify(value) }));
     expect(result).toMatchObject({ type: 'theme', manifest: value });
   });
 
@@ -68,11 +68,11 @@ describe('Cindy file identification', () => {
     JSON.stringify({ ...manifest, formatVersion: 2, resources: [{ id: 'bg', kind: 'script', path: 'code.js' }] }),
     JSON.stringify({ ...manifest, formatVersion: 2, resources: [{ id: 'bg', kind: 'image', path: 'a.png' }, { id: 'bg', kind: 'image', path: 'b.png' }] }),
   ])('keeps invalid declarations separate from unsupported types: %s', async (value) => {
-    await expect(inspectCindyFile(await archive({ 'aibert.json': value }))).rejects.toMatchObject({ code: 'invalid' });
+    await expect(inspectAIbertFile(await archive({ 'aibert.json': value }))).rejects.toMatchObject({ code: 'invalid' });
   });
 
   it('rejects unsafe original paths even if JSZip canonicalizes them', async () => {
-    await expect(inspectCindyFile(await archive({
+    await expect(inspectAIbertFile(await archive({
       'aibert.json': JSON.stringify(manifest), '../escape.txt': 'escape',
     }))).rejects.toMatchObject({ code: 'invalid' });
   });
@@ -83,14 +83,14 @@ describe('Cindy file identification', () => {
     zip.file('AIBERT.JSON', '{}');
     const file = path.join(root, 'sample.aibert');
     await fs.writeFile(file, await zip.generateAsync({ type: 'nodebuffer' }));
-    await expect(inspectCindyFile(file)).rejects.toMatchObject({ code: 'invalid' });
+    await expect(inspectAIbertFile(file)).rejects.toMatchObject({ code: 'invalid' });
     zip.remove('AIBERT.JSON');
     zip.file('asset.png', '/outside', { unixPermissions: 0o120777 });
     await fs.writeFile(file, await zip.generateAsync({ type: 'nodebuffer', platform: 'UNIX' }));
-    await expect(inspectCindyFile(file)).rejects.toMatchObject({ code: 'invalid' });
+    await expect(inspectAIbertFile(file)).rejects.toMatchObject({ code: 'invalid' });
     zip.remove('asset.png');
     zip.file('aibert.json', ' '.repeat(256 * 1024 + 1));
     await fs.writeFile(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
-    await expect(inspectCindyFile(file)).rejects.toMatchObject({ code: 'invalid' });
+    await expect(inspectAIbertFile(file)).rejects.toMatchObject({ code: 'invalid' });
   });
 });

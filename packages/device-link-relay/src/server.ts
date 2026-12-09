@@ -1,6 +1,6 @@
 /**
  * 中转服务入口:一个 HTTP(S) 服务同时承载
- * - `/api/device-link/ws`:设备 WebSocket(握手时校验 `CindyRelay` 凭证);
+ * - `/api/device-link/ws`:设备 WebSocket(握手时校验 `AIbertRelay` 凭证);
  * - `/api/device-link/*`:与官方 relay 同形的 REST(设备、媒体);
  * - `/api/device-link/relay/*`:自建中转独有的加入与管理接口、媒体签名地址;
  * - `/api/device-link/agent-net`:agent-net 数据报转发(实验,`agentNet` 打开时才有,见 `agentNet.ts`)。

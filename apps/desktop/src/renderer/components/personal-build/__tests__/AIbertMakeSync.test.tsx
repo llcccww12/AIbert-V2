@@ -9,19 +9,19 @@ import en from '@/i18n/locales/en/common.json';
 import zhTW from '@/i18n/locales/zh-TW/common.json';
 import ja from '@/i18n/locales/ja/common.json';
 import ko from '@/i18n/locales/ko/common.json';
-import { CindyMakeSyncStatus } from '../AIbertMakeSync';
+import { AIbertMakeSyncStatus } from '../AIbertMakeSync';
 import {
-  CINDY_MAKE_SYNC_ERRORS,
-  CINDY_MAKE_SYNC_STEPS,
-  type CindyMakeSyncState,
-  type CindyMakeSyncWaiting,
+  AIBERT_MAKE_SYNC_ERRORS,
+  AIBERT_MAKE_SYNC_STEPS,
+  type AIbertMakeSyncState,
+  type AIbertMakeSyncWaiting,
 } from '../../../../shared/aibertMakeSync';
 
 const locales = { 'zh-CN': zhCN, 'zh-TW': zhTW, en, ja, ko };
 async function show(
-  state: CindyMakeSyncState,
+  state: AIbertMakeSyncState,
   locale: keyof typeof locales = 'zh-CN',
-  props: Partial<Parameters<typeof CindyMakeSyncStatus>[0]> = {},
+  props: Partial<Parameters<typeof AIbertMakeSyncStatus>[0]> = {},
 ) {
   const i18n = createInstance();
   await i18n.init({
@@ -33,7 +33,7 @@ async function show(
   return render(
     <MemoryRouter>
       <I18nextProvider i18n={i18n}>
-        <CindyMakeSyncStatus state={state} {...props} />
+        <AIbertMakeSyncStatus state={state} {...props} />
       </I18nextProvider>
     </MemoryRouter>,
   );
@@ -41,7 +41,7 @@ async function show(
 
 afterEach(cleanup);
 
-const waits: CindyMakeSyncWaiting[] = [
+const waits: AIbertMakeSyncWaiting[] = [
   { kind: 'combine', reason: 'working', sessionId: 'task' },
   { kind: 'official', reason: 'working', sessionId: 'task' },
   { kind: 'official', reason: 'input', sessionId: 'task' },
@@ -142,10 +142,10 @@ describe('Sync status line', () => {
   it.each(Object.keys(locales) as (keyof typeof locales)[])(
     'has complete copy for every step, wait and error in %s',
     async (locale) => {
-      const states: CindyMakeSyncState[] = [
-        ...CINDY_MAKE_SYNC_STEPS.map((step) => ({ running: true, step })),
+      const states: AIbertMakeSyncState[] = [
+        ...AIBERT_MAKE_SYNC_STEPS.map((step) => ({ running: true, step })),
         ...waits.map((waiting) => ({ waiting })),
-        ...CINDY_MAKE_SYNC_ERRORS.map((error) => ({ error })),
+        ...AIBERT_MAKE_SYNC_ERRORS.map((error) => ({ error })),
         { done: { at: 1, ref: 'main' } },
         { done: { at: 1, ref: 'v1.2.0', held: 'v1.3.0' } },
         { done: { at: 1, ahead: true } },

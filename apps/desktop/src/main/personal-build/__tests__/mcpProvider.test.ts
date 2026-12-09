@@ -5,9 +5,9 @@ import type { McpProviderContext } from '@aibert/maker-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  CINDY_MAKE_MCP_SERVER_NAME,
-  CINDY_MAKE_REPORT_COMPLETE_TOOL,
-  CINDY_MAKE_VENDOR_OPTION_KEY,
+  AIBERT_MAKE_MCP_SERVER_NAME,
+  AIBERT_MAKE_REPORT_COMPLETE_TOOL,
+  AIBERT_MAKE_VENDOR_OPTION_KEY,
 } from '../../../shared/aibertMakeSession';
 import { createCindyMakeMcpProvider, isCindyMakeServerVisible } from '../mcpProvider';
 
@@ -15,7 +15,7 @@ import { createCindyMakeMcpProvider, isCindyMakeServerVisible } from '../mcpProv
 const feature = vi.hoisted(() => ({ enabled: true }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
   ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
-  get CINDY_MAKE_ENABLED() { return feature.enabled; },
+  get AIBERT_MAKE_ENABLED() { return feature.enabled; },
 }));
 beforeEach(() => { feature.enabled = true; });
 
@@ -24,9 +24,9 @@ const logger = { info: vi.fn(), warn: vi.fn() };
 function marked(sessionId = 'make-1'): McpProviderContext {
   return {
     agentKind: 'claude-code',
-    workingDir: 'C:\\cindy-make\\source',
+    workingDir: 'C:\\aibert-make\\source',
     sessionId,
-    vendorOptions: { [CINDY_MAKE_VENDOR_OPTION_KEY]: true },
+    vendorOptions: { [AIBERT_MAKE_VENDOR_OPTION_KEY]: true },
   };
 }
 
@@ -38,11 +38,11 @@ async function callReportComplete(
   const config = provider.toClaudeSdkConfig?.(ctx) as { instance: McpServer } | null;
   if (!config) throw new Error('server not registered');
   const [clientTx, serverTx] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'cindy-make-test', version: '0.0.0' });
+  const client = new Client({ name: 'aibert-make-test', version: '0.0.0' });
   await Promise.all([config.instance.connect(serverTx), client.connect(clientTx)]);
   try {
     const tools = await client.listTools();
-    const result = await client.callTool({ name: CINDY_MAKE_REPORT_COMPLETE_TOOL, arguments: {} });
+    const result = await client.callTool({ name: AIBERT_MAKE_REPORT_COMPLETE_TOOL, arguments: {} });
     return { result, tools, reportCompletion };
   } finally {
     await client.close();
@@ -63,8 +63,8 @@ describe('cindy_make provider visibility', () => {
     expect(
       isCindyMakeServerVisible({
         agentKind: 'claude-code',
-        workingDir: 'C:\\cindy-make\\source',
-        vendorOptions: { [CINDY_MAKE_VENDOR_OPTION_KEY]: 'yes' },
+        workingDir: 'C:\\aibert-make\\source',
+        vendorOptions: { [AIBERT_MAKE_VENDOR_OPTION_KEY]: 'yes' },
       }),
     ).toBe(false);
   });
@@ -78,7 +78,7 @@ describe('cindy_make provider visibility', () => {
     );
     expect(isCindyMakeServerVisible({ agentKind: 'codex', workingDir: 'C:\\repo' })).toBe(false);
     const provider = createCindyMakeMcpProvider({ reportCompletion: vi.fn(), logger });
-    expect(provider.name).toBe(CINDY_MAKE_MCP_SERVER_NAME);
+    expect(provider.name).toBe(AIBERT_MAKE_MCP_SERVER_NAME);
     expect(
       provider.toClaudeSdkConfig?.({ agentKind: 'claude-code', workingDir: 'C:\\repo' }),
     ).toBeNull();
@@ -88,7 +88,7 @@ describe('cindy_make provider visibility', () => {
 describe('cindy_make report_complete', () => {
   it('exposes a single parameterless tool and registers the completion for a marked session', async () => {
     const { result, tools, reportCompletion } = await callReportComplete(marked());
-    expect(tools.tools.map((tool) => tool.name)).toEqual([CINDY_MAKE_REPORT_COMPLETE_TOOL]);
+    expect(tools.tools.map((tool) => tool.name)).toEqual([AIBERT_MAKE_REPORT_COMPLETE_TOOL]);
     expect(tools.tools[0]?.inputSchema.properties ?? {}).toEqual({});
     expect(reportCompletion).toHaveBeenCalledWith('make-1');
     expect(result.isError).toBeFalsy();

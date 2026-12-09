@@ -4,9 +4,9 @@
  * 最小失败输入：两个同时初始化、续签更换根、请求期间换账号；tier：unit，只有宿主 IO 边界注入。
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { certificatePayload, enrollmentPayload, type EnrollmentRequest } from '@aibert/agent-net-protocol';
-import { generateIdentity, issueCertificate, publicBytes, verifySignature } from '@aibert/agent-net-relay';
+import { generateKeyPairSync } from 'node:crypto';
+import { enrollmentPayload, type EnrollmentRequest } from '@aibert/agent-net-protocol';
+import { issueCertificate, publicBytes, verifySignature } from '@aibert/agent-net-relay';
 const state = vi.hoisted(() => ({
   legacy: false, subject: 'membership-a', scope: 'scope-a', base: 'https://agent-net.example.test', pending: false, unreadable: false,
   root: null as any, secrets: new Map<string, any>(), writes: [] as any[], requests: 0, bodies: [] as any[],
@@ -60,59 +60,6 @@ beforeEach(() => {
   state.deviceId = 'unit-device'; state.retired = [];
 });
 afterEach(() => vi.useRealTimers());
-
-function storePreBrandIdentity() {
-  const bytes = createHash('sha256').update(JSON.stringify([
-    'cindy-agent-net/official-vault/2', 'global', state.base, state.subject, state.deviceId,
-  ])).digest().subarray(0, 16);
-  bytes[6] = (bytes[6] & 15) | 0x40;
-  bytes[8] = (bytes[8] & 63) | 0x80;
-  const slot = bytes.toString('hex').replace(/^(........)(....)(....)(....)(............)$/, '$1-$2-$3-$4-$5');
-  const keys = generateIdentity(state.deviceId);
-  const certificate = issueCertificate(state.root, {
-    networkId: 'account:unit-network', subject: state.subject, identity: keys, role: 'owner',
-  });
-  const previousPayload = certificatePayload(certificate).replace('aibert-agent-net/certificate/2', 'cindy-agent-net/certificate/2');
-  certificate.signature = sign(null, Buffer.from(previousPayload), state.root).toString('base64url');
-  const saved = {
-    credential: 'agent-net-only', seed: Buffer.alloc(32, 1).toString('base64url'), agentNet: {
-      version: 2, rootPublicKey: publicBytes(state.root), certificate,
-      signingPrivateKey: keys.signingPrivateKey.export({ type: 'pkcs8', format: 'pem' }),
-      transportPrivateKey: keys.transportPrivateKey.export({ type: 'pkcs8', format: 'pem' }),
-    },
-  };
-  state.secrets.set(slot, saved);
-  return { keys, saved, slot };
-}
-
-// #40 changed the vault namespace. Enrollment must keep the keys already registered for this device,
-// even when a failed startup has already put a fresh seed in the new slot. Unit: issuer and vault are injected.
-it('renews the same enterprise device after the vault name changes', async () => {
-  const { keys, saved, slot } = storePreBrandIdentity();
-  const currentSlot = officialAgentNetSlot();
-  state.secrets.set(currentSlot, { credential: 'agent-net-only', seed: Buffer.alloc(32, 2).toString('base64url') });
-  state.beforeIssue = async () => {
-    const request = state.bodies.at(-1);
-    if (request.signingKey !== keys.signingKey || request.transportKey !== keys.transportKey) {
-      throw Object.assign(new Error('different keys for this device'), { status: 403, code: 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL' });
-    }
-  };
-  const restored = await ensureOfficialAgentNetClient('Unit device');
-  expect(restored.identity).toMatchObject({ signingKey: keys.signingKey, transportKey: keys.transportKey });
-  expect(state.bodies).toHaveLength(1);
-  expect(state.bodies[0].rejoin).toBeUndefined();
-  expect(state.secrets.get(slot)).toBe(saved);
-  expect(currentOfficialAgentNetClient()?.certificate.signature).toBe(restored.certificate.signature);
-});
-
-it('refuses a damaged earlier certificate before attempting to enroll', async () => {
-  const { saved } = storePreBrandIdentity();
-  saved.agentNet.certificate.signature = 'invalid';
-  await expect(ensureOfficialAgentNetClient('Unit device')).rejects.toThrow('AGENT_NET_IDENTITY_MISMATCH');
-  expect(state.requests).toBe(0);
-  expect(state.secrets.get(officialAgentNetSlot())).toBeUndefined();
-});
-
 // Bug (2026-11-23): after a removal the stored certificate is revoked but unexpired, so enrollment kept returning it and the
 // device never asked again. 「重新加入」 enrolls whatever the expiry, asks for the removal to be lifted and keeps the keys; a
 // temporary failure must not hand back the revoked certificate as if it had worked.

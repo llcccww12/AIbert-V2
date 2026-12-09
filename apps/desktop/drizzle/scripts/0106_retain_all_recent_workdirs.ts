@@ -7,7 +7,7 @@ function canonicalize(raw: string, platform: NodeJS.Platform): string | null {
     if (/^[A-Za-z]:\/$/.test(path)) break;
     path = path.slice(0, -1);
   }
-  if (path.includes('/.aibert-worktrees/') || path.includes('/.xdt-worktrees/')) {
+  if (path.includes('/.cindy-worktrees/') || path.includes('/.xdt-worktrees/')) {
     return null;
   }
   return path || null;

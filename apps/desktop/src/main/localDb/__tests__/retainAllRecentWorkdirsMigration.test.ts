@@ -139,7 +139,7 @@ describe('0106 retain all recent workdirs migration', () => {
     });
     seedSession({
       id: 'managed',
-      path: '/workspace/project/.aibert-worktrees/task-a',
+      path: '/workspace/project/.cindy-worktrees/task-a',
       timestamp: 2_000,
     });
     seedSession({ id: 'local', path: '/workspace/local', timestamp: 3_000 });

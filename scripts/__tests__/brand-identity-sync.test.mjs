@@ -85,6 +85,16 @@ test('AIbert packaging paths mirror the selected Desktop executable names', () =
   assert.deepEqual(actual, expected);
 });
 
+test('ci/lib.mjs PACKAGED_APP_NAME mirrors brandIdentity.executableName', () => {
+  const libSource = readSource('apps/desktop/scripts/ci/lib.mjs');
+  const value = extractLiteral(
+    libSource,
+    /export const PACKAGED_APP_NAME = '([^']+)';/,
+    'ci/lib.mjs PACKAGED_APP_NAME',
+  );
+  assert.equal(value, EXECUTABLE_NAME);
+});
+
 test('smoke-packaged.mjs PACKAGED_APP_NAME mirrors brandIdentity.executableName', () => {
   const smokeSource = readSource('apps/desktop/scripts/smoke-packaged.mjs');
   const value = extractLiteral(

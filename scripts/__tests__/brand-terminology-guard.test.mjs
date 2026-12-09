@@ -137,11 +137,25 @@ test('source audit reports retained references and rejects private deployment fi
   // Release guard: a mobile namespace with an escaped newline still exposes the old name.
   write('apps/mobile/src/i18n/locales/ko/devices.json', JSON.stringify({ widgetGuide: '설정\nCindy를 검색하세요.' }));
   write('aibert-platform/deploy/relay.Dockerfile', 'RUN pnpm --filter @cindy/relay build\n');
+  // Hardened blind-spot checks: .cindy / cindy:// / cindy_helper in locales must not be
+  // exempted by compatibility keywords; native widgets, installer copy, and script protocol are guarded.
+  write('apps/desktop/src/renderer/i18n/locales/de/common.json', JSON.stringify({
+    legacyHint: 'Import a legacy .cindy package or open cindy://settings-link/general',
+  }));
+  write('apps/desktop/src/main/agentTool.ts', 'const server = "' + 'cindy_' + 'helper";\n');
+  write('apps/desktop/src/main/scheduler-host/runner.ts', 'const proto = "cindy-script/1";\n');
+  write('apps/desktop/native/desktop-widgets/MacWidgetSupport.swift', 'let body = "Cindy에 로그인하면";\n');
+  write('apps/desktop/resources/installer-directory-messages.nsh', '!define CINDY_INSTALLER_DISPLAY_NAME "Cindy"\n');
   const blocked = audit();
   assert.equal(blocked.status, 1, blocked.stderr);
   assert.deepEqual(JSON.parse(blocked.stdout).blockers, [
     { file: 'aibert-platform/deploy/relay.Dockerfile', line: 1, rule: 'old-workspace-filter-in-deployment' },
+    { file: 'apps/desktop/native/desktop-widgets/MacWidgetSupport.swift', line: 1, rule: 'old-brand-in-native-widget-copy' },
+    { file: 'apps/desktop/resources/installer-directory-messages.nsh', line: 1, rule: 'old-brand-in-installer-copy' },
+    { file: 'apps/desktop/src/main/agentTool.ts', line: 1, rule: 'old-agent-tool-in-source' },
+    { file: 'apps/desktop/src/main/scheduler-host/runner.ts', line: 1, rule: 'old-script-protocol-in-source' },
     { file: 'apps/desktop/src/main/updateService.ts', line: 1, rule: 'old-brand-in-desktop-update-copy' },
+    { file: 'apps/desktop/src/renderer/i18n/locales/de/common.json', line: 1, rule: 'old-brand-in-locale-value' },
     { file: 'apps/desktop/src/renderer/i18n/locales/zh-CN/cloud.json', line: 1, rule: 'old-brand-in-locale-value' },
     { file: 'apps/mobile/src/i18n/locales/ko/devices.json', line: 1, rule: 'old-brand-in-locale-value' },
     { file: 'config/endpoint.private.json.example', line: 1, rule: 'old-service-in-private-deployment' },
@@ -151,4 +165,50 @@ test('source audit reports retained references and rejects private deployment fi
     { file: 'docs/guide.md', line: 1, rule: 'old-command-in-usage' },
   ]);
   assert.doesNotMatch(blocked.stdout, /https:\/\//);
+});
+
+// Hardened terminology guard: catches retired helper tool identifier and old brand/suffix/scheme
+// in both desktop and mobile locales while preserving explicit test/doc exemptions.
+test('brand CLI rejects retired helper identifier and old brand tokens in desktop and mobile locales', (t) => {
+  const cwd = mkdtempSync(path.join(os.tmpdir(), 'brand-locale-guard-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  const write = (relativePath, content) => {
+    const target = path.join(cwd, relativePath);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  const scan = () => spawnSync(process.execPath, [guard], { cwd, encoding: 'utf8' });
+
+  git('init', '-q');
+  write('apps/desktop/src/renderer/i18n/locales/en/common.json', JSON.stringify({
+    mention: 'Post on X mentioning @askmycindy',
+    clean: 'Welcome to {{appName}} (.aibert)',
+  }));
+  write('apps/desktop/src/main/__tests__/legacy.test.ts', 'const legacy = "' + 'cindy_' + 'helper";\n');
+  git('add', '--', '.');
+  assert.equal(scan().status, 0);
+
+  write('apps/desktop/src/renderer/i18n/locales/de/common.json', JSON.stringify({
+    pkg: 'Import .cindy file',
+  }));
+  write('apps/mobile/src/i18n/locales/ko/devices.json', JSON.stringify({
+    guide: 'Cindy에 로그인하세요',
+  }));
+  git('add', '--', '.');
+  const localeBlocked = scan();
+  assert.equal(localeBlocked.status, 1);
+  assert.match(localeBlocked.stderr, /de\/common\.json.*pkg/);
+  assert.match(localeBlocked.stderr, /ko\/devices\.json.*guide/);
+
+  write('apps/desktop/src/renderer/i18n/locales/de/common.json', JSON.stringify({ pkg: 'Import .aibert file' }));
+  write('apps/mobile/src/i18n/locales/ko/devices.json', JSON.stringify({ guide: '{{appName}}에 로그인하세요' }));
+  write('apps/desktop/src/main/tool.ts', 'const mcp = "' + 'cindy_' + 'helper";\n');
+  git('add', '--', '.');
+  const helperBlocked = scan();
+  assert.equal(helperBlocked.status, 1);
+  assert.match(helperBlocked.stderr, /tool\.ts:1.*aibert_helper/);
 });

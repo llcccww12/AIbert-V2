@@ -8,6 +8,10 @@ import process from 'node:process';
 // Never put source lines, URL credentials or environment values in the report.
 const oldName = /cindy/i;
 const oldWord = /(?<![\w.@/-])cindy(?![\w-]|\.[\w-])/i;
+const oldAgentTool = new RegExp('\\b' + 'cindy_' + 'helper\\b', 'i');
+const oldPackageExt = /(?<![\w-])\.cindy\b/i;
+const oldDeepLink = /\bcindy(?:[a-z-]+)?:\/\//i;
+const oldScriptProtocol = /\b(?:cindy-script\/1|CINDY_PRECHECK_OK)\b/;
 const oldService = /(?:https?|wss?):\/\/[^\s"'<>]*\bcindy\.(?:app|cn|com\.cn)\b/i;
 const oldRepository = /https?:\/\/(?:github\.com|api\.github\.com\/repos|raw\.githubusercontent\.com)\/makecindy\/cindy(?=[\s./?'"<#]|$)/i;
 const oldServerSetup = /(?<![\w-])cindy-server(?![\w-])|--cindy-auth\b|\.cindy\/chat-server-dev\b|["']auth["']\s*:\s*["']cindy["']/i;
@@ -60,9 +64,19 @@ function rulesForLine(file, line, visibleMarkdown, role) {
   if (visibleMarkdown !== null && oldProductHelp.test(visibleMarkdown)) rules.push('old-product-instructions');
   if (visibleMarkdown !== null && currentGuide.test(file) && oldWord.test(visibleMarkdown)
     && role === 'other-source-reference') rules.push('old-brand-in-current-guide');
-  if (localeFile.test(file) && role === 'other-source-reference'
-    && oldWord.test(line.replace(/^\s*"[^"]+"\s*:/, '').replace(/\\[nrt]/g, ' '))) {
-    rules.push('old-brand-in-locale-value');
+  if (localeFile.test(file)) {
+    const localeValue = line.replace(/^\s*"[^"]+"\s*:/, '').replace(/\\[nrt]/g, ' ');
+    if (oldWord.test(localeValue) || oldAgentTool.test(localeValue)
+      || oldPackageExt.test(localeValue) || oldDeepLink.test(localeValue)
+      || oldScriptProtocol.test(localeValue)) {
+      rules.push('old-brand-in-locale-value');
+    }
+  }
+  if (oldAgentTool.test(line) && file !== 'docs/dev-rules/plugin-security-and-authoring.md') {
+    rules.push('old-agent-tool-in-source');
+  }
+  if (oldScriptProtocol.test(line) && !compatibility.test(line) && !markdownFile.test(file)) {
+    rules.push('old-script-protocol-in-source');
   }
   if (oldCommand.test(line) && !compatibility.test(line)) rules.push('old-command-in-usage');
   if (/^prototypes\/.*\.html$/i.test(file) && oldWord.test(line)) rules.push('old-product-in-prototype');
@@ -74,6 +88,14 @@ function rulesForLine(file, line, visibleMarkdown, role) {
   if (deliveryConfig && /--filter\s+["']?@cindy\//i.test(line)) rules.push('old-workspace-filter-in-deployment');
   if (/(?:^|\/)(?:\.env\.example|Info\.plist|macos-input-Info\.plist)$/i.test(file)
     && oldWord.test(line) && !compatibility.test(line)) rules.push('old-brand-in-build-metadata');
+  if (/^apps\/desktop\/native\/desktop-widgets\/.*\.swift$/.test(file) && oldWord.test(line)) {
+    rules.push('old-brand-in-native-widget-copy');
+  }
+  if (/^apps\/desktop\/resources\/installer.*\.nsh$/.test(file)
+    && /(?:MessageBox|LangString|!define\s+CINDY_INSTALLER_DISPLAY_NAME)\b/i.test(line)
+    && oldWord.test(line)) {
+    rules.push('old-brand-in-installer-copy');
+  }
   if (/^apps\/desktop\/src\/main\/(?:updateService\.ts|agent-app-update\/agentAppUpdateService\.ts)$/.test(file)
     && /\b(?:message|reason):|^\s*['"`]|\breturn\s+['"`]/.test(line)
     && oldWord.test(line)) rules.push('old-brand-in-desktop-update-copy');

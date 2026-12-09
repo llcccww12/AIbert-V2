@@ -149,7 +149,7 @@ describe('wallpaper keyboard navigation', () => {
 
   it('wraps across both ends and lets End select an existing custom image', async () => {
     const user = userEvent.setup();
-    saved.customWallpaperUrl = 'cindy-media://client-wallpaper/' + 'a'.repeat(64) + '.webp';
+    saved.customWallpaperUrl = 'aibert-media://client-wallpaper/' + 'a'.repeat(64) + '.webp';
     view();
     act(() => tile('none').focus());
     await user.keyboard('{ArrowLeft}');

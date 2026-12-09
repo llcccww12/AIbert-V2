@@ -430,7 +430,7 @@ it('themes the first load and updates other-view content without reloading or hi
   }
 });
 it('inserts an existing image part into the HTML and hides its duplicate attachment tile', () => {
-  const change = vi.fn(), url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  const change = vi.fn(), url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
   render(<GhostCardForm disabled={false} onChange={change} fields={[
     { name: 'bodyHtml', label: 'Body', kind: 'mail-html', value: '<html><body><p>Hello</p></body></html>' },
     { name: 'attachmentItems', label: 'Files', kind: 'mail-attachments', value: JSON.stringify([{ key: 'part', filename: 'card.png', mimeType: 'image/png', previewUrl: url }]) },
@@ -438,7 +438,7 @@ it('inserts an existing image part into the HTML and hides its duplicate attachm
   fireEvent.click(screen.getByRole('button', { name: 'chat.ghostCall.mailInsertImage' }));
   const values = change.mock.calls.at(-1)![0];
   expect(values.bodyHtml).toContain('src="cid:image-1@cindy.local"');
-  expect(values.bodyHtml).not.toContain('cindy-media:');
+  expect(values.bodyHtml).not.toContain('aibert-media:');
   expect(values.bodyHtml).toMatch(/<\/p><\/body><\/html>$/);
   expect(JSON.parse(values.attachmentItems)).toHaveLength(1);
   expect(screen.queryByRole('button', { name: 'chat.ghostCall.mailInsertImage' })).toBeNull();
@@ -501,7 +501,7 @@ it('autosaves simple HTML text edits and the plain alternative, keeps the caret 
   expect(saved.bodyHtml).toContain('<p>你好<br><b>Cherry</b></p>');
   expect(saved.bodyHtml).toContain('<style>p{color:red}</style>');
   expect(saved.bodyHtml).toContain('src="cid:card"');
-  expect(saved.bodyHtml).not.toContain('cindy-media:');
+  expect(saved.bodyHtml).not.toContain('aibert-media:');
   rerender(<GhostCardForm fields={fields.map(f => ({ ...f, value: saved[f.name] }))} disabled={false} onChange={change} />);
   expect(frame.srcdoc).toBe(src);
   expect(doc.querySelector('[data-cindy-mail-run="0"]')).toBe(input);
@@ -518,7 +518,7 @@ it('autosaves simple HTML text edits and the plain alternative, keeps the caret 
 // Unit: CodeQL #409 exposed DOM marker -> image source restoration. Existing
 // save tests only covered unresolved CID images, not Host-backed preview URLs.
 it('restores only Host-backed CID references when serializing an edited body', () => {
-  const change = vi.fn(), url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  const change = vi.fn(), url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
   render(<MailHtmlPreview value={'<p>Body</p><img src="cid:real@example.test">'} images={[{ cid: 'real@example.test', url }]} onChange={change} />);
   const frame = screen.getByTitle('chat.ghostCall.mailPreview') as HTMLIFrameElement, doc = frame.contentDocument!;
   doc.open(); doc.write(frame.srcdoc); doc.close(); fireEvent.load(frame);
@@ -526,12 +526,12 @@ it('restores only Host-backed CID references when serializing an edited body', (
   expect(image.getAttribute('src')).toBe(url);
   fireEvent.input(paragraph);
   expect(change.mock.calls.at(-1)![0]).toContain('src="cid:real@example.test"');
-  expect(change.mock.calls.at(-1)![0]).not.toContain('cindy-media:');
+  expect(change.mock.calls.at(-1)![0]).not.toContain('aibert-media:');
   image.setAttribute('data-cindy-mail-cid', 'forged-reference');
   fireEvent.input(paragraph);
   const saved = change.mock.calls.at(-1)![0];
   expect(saved).not.toContain('forged-reference');
-  expect(saved).not.toContain('cindy-media:');
+  expect(saved).not.toContain('aibert-media:');
 });
 it('native WebView binding emits only composed plain text and respects the read-only switch', () => {
   const doc = document.implementation.createHTMLDocument('mail');
@@ -574,7 +574,7 @@ it('preserves the authored document and opens an image attachment without editin
   expect(safe).toContain('.card{border-radius:12px');
   expect(safe).toContain('class="card"');
   expect(safe).toContain('background-color: ivory');
-  const url = `cindy-media://blobs/${'a'.repeat(64)}.png`, change = vi.fn();
+  const url = `aibert-media://blobs/${'a'.repeat(64)}.png`, change = vi.fn();
   render(<GhostCardForm disabled={false} onChange={change} fields={[
     { name: 'attachmentItems', label: 'Files', kind: 'mail-attachments', value: JSON.stringify([{ key: 'part', filename: 'card.png', mimeType: 'image/png', bytes: 1024, previewUrl: url }]) },
   ]} />);

@@ -70,7 +70,7 @@ async function publishPluginAppResult(
       if (!/^[a-f0-9]{64}$/.test(hash) || !await ghostCanRead(hash, config.plugin.instance)) continue;
       const info = await getBlobInfo(hash);
       if (info) attachments.push({ type: 'resource_link', name: `${hash.slice(0, 12)}${info.ext}`,
-        uri: `cindy-media://blobs/${hash}${info.ext}`, mimeType: info.mimeType, size: info.bytes });
+        uri: `aibert-media://blobs/${hash}${info.ext}`, mimeType: info.mimeType, size: info.bytes });
     }
     // Handoff copies are references only; the View signs a read URL while the copy is live.
     for (const file of handoffFiles)

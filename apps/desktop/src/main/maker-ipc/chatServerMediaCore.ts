@@ -135,7 +135,7 @@ export function createChatMediaCore(ports: ChatMediaPorts, api: ChatApi, current
             const stat = await fs.stat(attachment.path); await checkFile();
             if (!stat.isFile() || stat.size > maxSize) throw new Error('ATTACHMENT_TOO_LARGE');
           }
-          const bytes = attachment.readBytes ? await attachment.readBytes() : attachment.url?.startsWith('cindy-media://') ? (await ports.readMedia(attachment.url)).buffer
+          const bytes = attachment.readBytes ? await attachment.readBytes() : attachment.url?.startsWith('aibert-media://') ? (await ports.readMedia(attachment.url)).buffer
             : attachment.path ? await fs.readFile(attachment.path) : null;
           await checkFile();
           if (!bytes || !bytes.length) throw new Error('ATTACHMENT_UNAVAILABLE');

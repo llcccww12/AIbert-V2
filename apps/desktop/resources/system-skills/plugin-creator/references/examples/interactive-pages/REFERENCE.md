@@ -106,7 +106,7 @@ updateModelContext 会将数据交给 AI，不要把页面私有内容整包提�
 ## 文件
 
 工具在 content 返回 `{type:'resource_link',uri,name,mimeType?}`。Library URI 如
-`library:exports/result.pdf`，媒体 URI 如 `cindy-media://blobs/<hash>.<ext>`。页面
+`library:exports/result.pdf`，媒体 URI 如 `aibert-media://blobs/<hash>.<ext>`。页面
 读取该内容块的 `_meta['cindy/file'].url` 用于预览或读取，不拼 URL，不暴露本机路径。
 URL 是临时的；持久保存 ref、媒体指纹或 Library 相对路径。
 

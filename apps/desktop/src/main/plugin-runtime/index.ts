@@ -2770,7 +2770,7 @@ export function getGhostAgentSlot(): GhostAgentSlot {
   return agentSlotSingleton;
 }
 
-/** maker-ipc 完成初始化后注入真实会话 runner；保持 cindy-brain 不反向依赖它。 */
+/** maker-ipc 完成初始化后注入真实会话 runner；保持 aibert-brain 不反向依赖它。 */
 export function setGhostAgentTurnRunner(runner: GhostAgentTurnRunner | null): void {
   getGhostAgentSlot().setRunner(runner);
 }
@@ -2794,7 +2794,7 @@ export function setGhostAgentModelLocationSources(sources: {
   readGhostAgentRemoteStatus = sources?.readRemoteStatus ?? null;
 }
 
-/** maker-ipc 完成初始化后注入「切到这条可见任务」；保持 cindy-brain 不反向依赖 deepLink。 */
+/** maker-ipc 完成初始化后注入「切到这条可见任务」；保持 aibert-brain 不反向依赖 deepLink。 */
 export function setGhostSessionRevealer(reveal: ((sessionId: string) => void) | null): void {
   getGhostAgentSlot().setRevealSession(reveal);
   getGhostErrandSlot().setRevealSession(reveal);
@@ -4953,7 +4953,7 @@ let workspaceSlotSingleton: GhostWorkspaceSlot | null = null;
  * 工作区会话槽单例(workspace):资格审/限速/目录授权/判重在 GhostWorkspaceSlot,
  * 这里只组装 Electron 系统对话框、确认卡桥(lane='workspace')、在途 callId
  * 反查(cardService)与会话目录快照;真实的判重/创建/聚焦服务由 maker-ipc
- * 初始化完成后经 setGhostWorkspaceSessionService 注入(保持 cindy-brain 不
+ * 初始化完成后经 setGhostWorkspaceSessionService 注入(保持 aibert-brain 不
  * 反向依赖 maker-ipc)。
  */
 export function getGhostWorkspaceSlot(): GhostWorkspaceSlot {
@@ -5035,7 +5035,7 @@ export function getGhostWorkspaceSlot(): GhostWorkspaceSlot {
   return workspaceSlotSingleton;
 }
 
-/** maker-ipc 完成初始化后注入判重/创建/聚焦服务;保持 cindy-brain 不反向依赖它。 */
+/** maker-ipc 完成初始化后注入判重/创建/聚焦服务;保持 aibert-brain 不反向依赖它。 */
 export function setGhostWorkspaceSessionService(service: WorkspaceSessionService | null): void {
   getGhostWorkspaceSlot().setSessionService(service);
 }
@@ -5046,7 +5046,7 @@ let libraryExtraDirSync: LibraryExtraDirSyncFn | null = null;
 /** 最近一次成功把库根写入 extraDirs 的插件;焦点刷新只复用它,不抓清单第一个。 */
 let libraryExtraDirOwnerGhostId: string | null = null;
 
-/** maker-ipc 注入:把 library 根同步进当前 Mivo 会话 extraDirs。cindy-brain 不反向依赖 register。 */
+/** maker-ipc 注入:把 library 根同步进当前 Mivo 会话 extraDirs。aibert-brain 不反向依赖 register。 */
 export function setGhostLibraryExtraDirSync(sync: LibraryExtraDirSyncFn | null): void {
   libraryExtraDirSync = sync;
 }
@@ -5321,7 +5321,7 @@ function isVideoCatalogProviderReady(providerId: string): boolean {
 
 type LegacyCindyMediaAction = 'generate' | 'edit';
 
-/** 旧 cindy-request 类目清单只保留其固定通道对当前动作真正可执行的 XD 模型。 */
+/** 旧 aibert-request 类目清单只保留其固定通道对当前动作真正可执行的 XD 模型。 */
 function isXdMediaModelExecutableForCatalog(
   kind: CindyCapabilityKind,
   modelId: string,
@@ -5383,7 +5383,7 @@ function getCatalogMediaConfig(
     const xdMediaModelIds = getXdGatewayModels()
       .filter((model) => model.mode === 'image_generation' || model.mode === 'video_generation')
       .map((model) => model.id);
-    // 旧 cindy-request 偏好不携带 providerId；同一完整 modelId 同时来自 XD 与
+    // 旧 aibert-request 偏好不携带 providerId；同一完整 modelId 同时来自 XD 与
     // 第三方时必须让托管默认来源先参与 first-wins，避免静默改用第三方凭证计费。
     const orderedProviders =
       kind === 'embed'
@@ -5404,7 +5404,7 @@ function getCatalogMediaConfig(
         (providerId === 'xd' && kind !== 'embed'
           ? isModelDisabledWithUniqueLegacyBasename(access, providerId, modelId, xdMediaModelIds)
           : isModelDisabled(access, providerId, modelId)) ||
-        // active catalog 保留 Gateway 原始媒体事实源；旧 cindy-request 的同步目录
+        // active catalog 保留 Gateway 原始媒体事实源；旧 aibert-request 的同步目录
         // 必须在消费边界复用已缓存的 Guide 预检结果，不能暴露这版客户端不可执行的型号。
         (providerId === 'xd' && !isXdMediaModelExecutableForCatalog(kind, modelId, action)) ||
         // 向量:目录是热更的,可能给出客户端还不认识的型号 id(比 EmbeddingModelId
@@ -7620,7 +7620,7 @@ export function getGhostLibrarySlot(): GhostLibrarySlot {
   if (!librarySlotSingleton) {
     const bindingStore = new LibraryBindingStore({
       getFile: () => ownerScopedUserDataPath('libraries-binding.json'),
-      // 受管根 = 整个 userData(owners 树/cindy-brain/ghost-* 都在其内),
+      // 受管根 = 整个 userData(owners 树/aibert-brain/ghost-* 都在其内),
       // 自定义库根不得落在宿主数据区里。
       getManagedRoots: () => [app.getPath('userData')],
       getDefaultRoot: (ghostId) => ownerScopedUserDataPath('libraries', ghostId),
@@ -7695,7 +7695,7 @@ export function getGhostLibrarySlot(): GhostLibrarySlot {
         clipboard.writeImage(image);
       },
     });
-    // 面板只读投影(cindy-ghost://<id>/library/<relPath>)的解析器:与电子脑
+    // 面板只读投影(aibert-ghost://<id>/library/<relPath>)的解析器:与电子脑
     // read 同源校验(binding 根 + vault 路径纪律),失败折叠 404。
     setGhostLibraryFileResolver((ghostId, relPath) =>
       librarySlotSingleton
@@ -9315,7 +9315,7 @@ type GhostUninstallLedgerPreparer = (target: string | InstalledGhost) => GhostUn
 let prepareGhostUninstallLedgerCompletion: GhostUninstallLedgerPreparer | null = null;
 
 /**
- * 由 Plugin Market 在 IPC 注册期注入账本桥接，保持 cindy-brain 不反向依赖
+ * 由 Plugin Market 在 IPC 注册期注入账本桥接，保持 aibert-brain 不反向依赖
  * 市场服务。preparer 在卸载开始前捕获 owner，返回的 completion 只在卸载成功后执行。
  */
 export function setGhostUninstallLedgerPreparer(preparer: GhostUninstallLedgerPreparer): void {
@@ -10029,7 +10029,7 @@ export function registerGhostIpc(): void {
     read: readHostModelPreferences,
     apply: applyHostModelFavorite,
   }));
-  // 面板唤醒电子脑(cindy-ghost://<id>/wake 供片分支):面板零桥,唤醒经它
+  // 面板唤醒电子脑(aibert-ghost://<id>/wake 供片分支):面板零桥,唤醒经它
   // 自己的协议通道进来。只对"已装且唤醒"的意识放行;熔断态不清账(重载 /
   // 重新唤醒才 resetFuse),spawn 幂等所以重复唤醒零成本。
   setGhostWakeHandler(async (ghostId) => {
@@ -10581,7 +10581,7 @@ export function registerGhostIpc(): void {
   // ── 管子(脑机接口)main 侧 handler(docs/dev-rules/plugin-security-and-authoring.md)──────────────
   // 身份不信任 sender 自报,一律按 webContents id 反查绑定表验身。
   // 上行白名单:tool-result(交卷,派发器配对验身)/ tool-progress(长任务
-  // 心跳续命,派发器配对验身)/ host-request(公开宿主上下文)/ cindy-request(cindy 槽
+  // 心跳续命,派发器配对验身)/ host-request(公开宿主上下文)/ aibert-request(cindy 槽
   // 代办,返回值即结果)/ card-update(卡槽③供片,cardService 校验链)/
   // notify(系统提示,notifySlot 资格审+限速)/ fs-request(fs 槽代写文件,
   // fsSlot 三档守门)/ agent-request(Agent 新回合,一次性用户票或后台权限
@@ -10665,8 +10665,8 @@ export function registerGhostIpc(): void {
       return readGhostResourceUsage(id, kind, () => !event.sender.isDestroyed() &&
         ghostIdForLogicWebContents(event.sender.id) === id && isGhostAvailableForActiveSession(id));
     }
-    // cindy-request = 请 Cindy 本体代办;旧名 model-request 静默兼容(更名前的老包)。
-    if (type === 'cindy-request' || type === 'model-request') {
+    // aibert-request = 请 Cindy 本体代办;旧名 model-request 静默兼容(更名前的老包)。
+    if (type === 'aibert-request' || type === 'model-request') {
       const callId = (payload as { callId?: unknown } | null)?.callId;
       const sessionId = getPluginTaskSourceSessionId(id, typeof callId === 'string' ? callId : undefined);
       return withCindyMediaBillingSession(sessionId, () =>
@@ -11435,7 +11435,7 @@ export function registerGhostIpc(): void {
   // 只由宿主 renderer(可信应用层)调用——意识面板零桥碰不到 IPC。
   // 校验链与 preview 闸同纪律(纯逻辑在 previewGate.resolveGhostPanelMedia):
   // 形状严校验 → 账本归属绑定 URL 里声明的意识 id → mime 以账本为准。
-  // 图片 / 视频都放行:图片换发 cindy-media:// 地址(引渡侧走会话缓存复制的
+  // 图片 / 视频都放行:图片换发 aibert-media:// 地址(引渡侧走会话缓存复制的
   // 图片附件链路);视频附带指纹仓磁盘路径 + 体积(不复制字节,引渡侧落成与
   // 「从系统拖 .mp4 进聊天」同款的 file 类别路径附件)。失败统一 NOT_FOUND
   // (调用方 toast / 静默即可,无需区分原因)。
@@ -12533,7 +12533,7 @@ function getGhostPreviewGate(): GhostPreviewGate {
 /**
  * 面板预览导航的主机侧处理(webview-security 拦下 /preview/ 导航后调用):
  * 过闸(形状/焦点/限速/归属/mime,见 previewGate.ts)→ 把主机拼装的
- * cindy-media:// 地址推给宿主窗口 renderer 弹 ImageLightbox。
+ * aibert-media:// 地址推给宿主窗口 renderer 弹 ImageLightbox。
  * 一切失败静默(仅 debug 日志),不给沙箱探测面。
  */
 export function handleGhostPreviewNavigation(
@@ -12825,7 +12825,7 @@ let ghostsChangedObserver: ((ghosts: InstalledGhost[]) => void) | null = null;
 
 /**
  * bootstrap 注入:装/卸/启停/换版广播的 main 侧同步观察者(当前消费方:插件面板
- * 独立窗口 controller 的 reconcile)。保持 cindy-brain 不反向依赖窗口模块
+ * 独立窗口 controller 的 reconcile)。保持 aibert-brain 不反向依赖窗口模块
  * (与 setGhostAgentTurnRunner 同款倒置)。
  */
 export function setGhostsChangedObserver(

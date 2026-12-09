@@ -185,7 +185,7 @@ describe('createProject', () => {
   // old managed worktrees, and must never leak across an account switch.
   it.each([
     { projectDir: '/repo', workingDir: '/sibling-worktree', workspaceKind: 'project', expected: '/repo', remoteHostId: null },
-    { projectDir: null, workingDir: '/repo/.cindy-worktrees/task', workspaceKind: 'project', expected: '/repo', remoteHostId: null },
+    { projectDir: null, workingDir: '/repo/.aibert-worktrees/task', workspaceKind: 'project', expected: '/repo', remoteHostId: null },
     { projectDir: '/old-project', workingDir: '/dialogue', workspaceKind: 'dialogue', expected: null, remoteHostId: null },
     { projectDir: '/remote/repo', workingDir: '/remote/worktree', workspaceKind: 'project', expected: '/remote/repo', remoteHostId: 'ssh-host' },
   ])('reads membership without registering cwd: $workingDir', async ({ expected, ...row }) => {
@@ -265,7 +265,7 @@ describe('createProject', () => {
         id: 'caller', remoteHostId: null,
         workspaceKind: mode === 'dialogue' ? 'dialogue' : 'project',
         projectDir: mode === 'legacy' ? null : projectDir,
-        workingDir: mode === 'legacy' ? path.join(directory, '.cindy-worktrees', 'child') : '/other-checkout',
+        workingDir: mode === 'legacy' ? path.join(directory, '.aibert-worktrees', 'child') : '/other-checkout',
       }]);
       expect(await resolveSessionProject({ callerSessionId: 'caller',
         ...(mode === 'explicit-dialogue' ? { projectDir: null } : {}),
@@ -281,7 +281,7 @@ describe('createProject', () => {
   // entries may match, and an explicit or inherited choice always wins over cwd.
   it.each([
     { name: 'a subdirectory of the project', workingDir: ['packages', 'app'], expected: 'project' },
-    { name: 'a managed worktree of the project', workingDir: ['.cindy-worktrees', 'task'], expected: 'project' },
+    { name: 'a managed worktree of the project', workingDir: ['.aibert-worktrees', 'task'], expected: 'project' },
     { name: 'the nearer of two nested projects', workingDir: ['inner', 'src'], expected: 'inner' },
     { name: 'the repository, not a sibling registered worktree', workingDir: ['.worktrees', 'b'], siblingFirst: true, expected: 'project' },
     { name: 'the visible ancestor of a removed project', workingDir: ['inner', 'src'], hideInner: true, expected: 'project' },
@@ -458,7 +458,7 @@ describe('createProject', () => {
     });
     expect(h.upsert).not.toHaveBeenCalled();
   });
-  it.for(['.cindy-worktrees', '.xdt-worktrees'])(
+  it.for(['.aibert-worktrees', '.xdt-worktrees'])(
     'rejects %s aliases before registration',
     async (managedName, ctx) => {
       const managed = path.join(directory, managedName, 'task');
@@ -488,7 +488,7 @@ describe('createProject', () => {
     await writeFile(file, 'contents');
     expect(await run(file)).toMatchObject({ errorCode: 'NOT_A_DIRECTORY' });
     expect(await run('relative')).toMatchObject({ errorCode: 'INVALID_ARGS' });
-    expect(await run(path.join(directory, '.cindy-worktrees', 'task'))).toMatchObject({
+    expect(await run(path.join(directory, '.aibert-worktrees', 'task'))).toMatchObject({
       errorCode: 'INVALID_ARGS',
     });
     expect(h.upsert).not.toHaveBeenCalled();

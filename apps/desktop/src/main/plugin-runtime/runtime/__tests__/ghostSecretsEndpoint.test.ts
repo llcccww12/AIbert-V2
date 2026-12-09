@@ -96,7 +96,7 @@ function call(args: {
   });
 }
 
-describe('cindy-brain · ghostSecretsEndpoint(user 凭证只写通道,意识收单)', () => {
+describe('aibert-brain · ghostSecretsEndpoint(user 凭证只写通道,意识收单)', () => {
   it('GET /secrets → 200 + 每条 user 凭证的 {key, saved}(无明文;短值无 tail)', async () => {
     const vault = memVault({ api_key: 'sk-secret' }); // 9 字符 < 12,不产指纹
     const out = await call({

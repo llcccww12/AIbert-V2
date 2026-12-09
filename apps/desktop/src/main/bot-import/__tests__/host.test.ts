@@ -100,7 +100,7 @@ beforeEach(async () => {
   vi.mocked(getBotRemoteResourceSource).mockReset().mockImplementation(async () => { if (!h.created) throw new Error('[NOT_FOUND]'); return { canonicalSessionId: 'chat' } as never; });
   vi.mocked(createBotProfile).mockReset().mockImplementation(async input => { h.created = true; h.botId = (input as { id: string }).id; return {} as never; });
   vi.mocked(createMessage).mockReset();
-  h.profile = { config: {} }; h.importMedia.mockReset().mockResolvedValue('cindy-media://blobs/fixture.png');
+  h.profile = { config: {} }; h.importMedia.mockReset().mockResolvedValue('aibert-media://blobs/fixture.png');
   h.writeProfile.mockReset().mockImplementation(async (_root, _bot, patch) => { h.profile = { ...h.profile, ...patch }; }); h.importDocument.mockReset().mockResolvedValue(undefined);
   vi.mocked(decodeBotAvatarImage).mockReset();
   vi.mocked(discoverImportSources).mockReset().mockImplementation(async () => [h.snapshot.source]);
@@ -1855,7 +1855,7 @@ it('retains managed media by ledger reference without copying its bytes into exe
   const result = await withBotProfileLocks([accepted.botId], () => getCompanionImportResult(selection.requestId));
   expect(result?.status).toBe('complete');
   expect(h.importMedia).toHaveBeenCalledWith(accepted.botId, 'chat', image, expect.any(Function));
-  expect(h.importDocument).toHaveBeenCalledWith(accepted.botId, expect.any(String), 'memory/image.png', '![memory/image.png](cindy-media://blobs/fixture.png)', 'reference');
+  expect(h.importDocument).toHaveBeenCalledWith(accepted.botId, expect.any(String), 'memory/image.png', '![memory/image.png](aibert-media://blobs/fixture.png)', 'reference');
   const environment = await h.store.read(h.root, accepted.botId, () => {});
   expect(environment?.files).toEqual({ 'scripts/report.py': script.toString('base64') });
   expect(environment?.memoryFiles).toEqual({});

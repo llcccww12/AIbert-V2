@@ -16,7 +16,7 @@ export function isAibertMediaBlobUrl(url: string): boolean {
 
 /** Use the existing blob identity when addressing stores, caches or older peers. */
 export function toCompatibleMediaBlobUrl(url: string): string {
-  return isAibertMediaBlobUrl(url) ? "cindy-media" + url.slice(AIBERT_MEDIA_SCHEME.length) : url;
+  return isAibertMediaBlobUrl(url) ? "aibert-media" + url.slice(AIBERT_MEDIA_SCHEME.length) : url;
 }
 
 /** Presentation only. A source is an opaque reference resolved by its existing host. */

@@ -72,7 +72,7 @@ describe('resolve interaction source boundary', () => {
     const decision = {
       kind: 'ask_user_question',
       answers: {},
-      attachments: [{ id: '1', category: 'image', url: `cindy-media://blobs/${'a'.repeat(64)}.png`, mimeType: 'image/png' }],
+      attachments: [{ id: '1', category: 'image', url: `aibert-media://blobs/${'a'.repeat(64)}.png`, mimeType: 'image/png' }],
     };
     expect(() => fromDeviceLink(decision)).toThrow(
       '[PERMISSION_DENIED] question image attachments are only supported on the local Desktop',
@@ -81,7 +81,7 @@ describe('resolve interaction source boundary', () => {
       fromDeviceLink({
         kind: 'ask_user_question',
         answers: {},
-        images: [{ url: `cindy-media://blobs/${'b'.repeat(64)}.png`, mimeType: 'image/png' }],
+        images: [{ url: `aibert-media://blobs/${'b'.repeat(64)}.png`, mimeType: 'image/png' }],
       }),
     ).toThrow(
       '[PERMISSION_DENIED] question image attachments are only supported on the local Desktop',

@@ -9,7 +9,7 @@ export function isManagedMarkdownMediaUrl(src: string | undefined): src is strin
 }
 
 /**
- * 解码后的「原始媒体 URL」：已编码的 `cindy-remote-media://m/<b64>/<b64>` 没有可见
+ * 解码后的「原始媒体 URL」：已编码的 `aibert-remote-media://m/<b64>/<b64>` 没有可见
  * 扩展名，判类型必须解出内层 URL 再看 scheme 与扩展名；解不出(或不是远程媒体 URL)
  * 时按原 URL 判定。
  */

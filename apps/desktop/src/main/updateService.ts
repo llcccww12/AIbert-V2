@@ -1989,7 +1989,7 @@ function executeUpdateLinux(debPath: string, installation: LinuxUserInstallation
   const lockFilePath = getUpdateLockPath();
   const logDir = path.join(app.getPath('userData'), 'logs');
   fs.mkdirSync(logDir, { recursive: true });
-  const logPath = path.join(logDir, 'cindy-update.log');
+  const logPath = path.join(logDir, 'aibert-update.log');
   const pid = process.pid;
 
   if (!debPath.toLowerCase().endsWith('.deb') || !fs.existsSync(debPath)) {

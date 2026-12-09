@@ -69,7 +69,7 @@ describe('Markdown local image path encoding', () => {
 
   it('does not alter already-routable media URLs', () => {
     for (const url of [
-      `cindy-media://blobs/${'a'.repeat(64)}.png`,
+      `aibert-media://blobs/${'a'.repeat(64)}.png`,
       'xdt-file://local/?path=%2Ftmp%2Falready-routed.png',
       'https://example.com/image%20name.png',
       'data:image/png;base64,AAAA',

@@ -469,14 +469,14 @@ test('shared send blocks broken inline images and permits an explicit correction
 
 test('shared formatting derives missing plain text and replaces a preview URL with its attachment CID', async () => {
   const f = fixture({ richText: true });
-  f.externalEdit({ body: '', bodyHtml: '<html><body style="color:red"><p>Hello</p><p>World<img src="cindy-media://image"></p></body></html>',
-    attachments: [{ key: 'image', filename: 'photo.png', mimeType: 'image/png', bytes: 123, contentId: 'photo@test', previewUrl: 'cindy-media://image' }] });
+  f.externalEdit({ body: '', bodyHtml: '<html><body style="color:red"><p>Hello</p><p>World<img src="aibert-media://image"></p></body></html>',
+    attachments: [{ key: 'image', filename: 'photo.png', mimeType: 'image/png', bytes: 123, contentId: 'photo@test', previewUrl: 'aibert-media://image' }] });
   await f.present();
   assert.ok((await f.tool('send')).ok);
   const sent = f.writes.find(x => x.send).fields;
   assert.match(sent.body, /Hello\n+World/);
   assert.match(sent.bodyHtml, /src="cid:photo@test"/);
-  assert.doesNotMatch(sent.bodyHtml, /cindy-media:/);
+  assert.doesNotMatch(sent.bodyHtml, /aibert-media:/);
 });
 
 // #6404: src/background/inline-style tests missed stylesheet and srcset paths.
@@ -499,13 +499,13 @@ for (const name of ['bodyHtml', 'quoteHtml']) for (const syntax of ['css', 'srcs
 
 test('shared formatting preserves styles and srcset descriptors while reconnecting image bytes', async () => {
   const f = fixture({ richText: true });
-  const html = '<style>.photo{background:url("cindy-media://image")}</style><picture><source srcset="data:image/png;base64,AAAA 1x, cindy-media://image 2x"><img src="cid:photo@test"></picture>';
+  const html = '<style>.photo{background:url("aibert-media://image")}</style><picture><source srcset="data:image/png;base64,AAAA 1x, aibert-media://image 2x"><img src="cid:photo@test"></picture>';
   f.externalEdit({ bodyHtml: html, quoteHtml: html,
-    attachments: [{ key: 'image', filename: 'photo.png', mimeType: 'image/png', bytes: 123, contentId: 'photo@test', previewUrl: 'cindy-media://image' }] });
+    attachments: [{ key: 'image', filename: 'photo.png', mimeType: 'image/png', bytes: 123, contentId: 'photo@test', previewUrl: 'aibert-media://image' }] });
   await f.present();
   const shown = Object.fromEntries(f.cards.findLast(c => c.draft).draft.fields.map(x => [x.name, x.value]));
   for (const name of ['bodyHtml', 'quoteHtml']) {
-    assert.doesNotMatch(shown[name], /cindy-media:/);
+    assert.doesNotMatch(shown[name], /aibert-media:/);
     const doc = new DOMParser().parseFromString(shown[name], 'text/html');
     assert.match(doc.querySelector('style').textContent, /url\("cid:photo@test"\)/);
     assert.equal(doc.querySelector('source').getAttribute('srcset'), 'data:image/png;base64,AAAA 1x, cid:photo@test 2x');
@@ -893,11 +893,11 @@ test('identical concurrent edits converge without rewriting; overlapping replace
 
 test('HTML style and typing changes merge while preview-only attachment changes do not conflict', async () => {
   const f = fixture({ richText: true });
-  const file = { key: 'image', filename: 'image.png', mimeType: 'image/png', bytes: 20, contentId: 'image@cindy.local', previewUrl: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' };
+  const file = { key: 'image', filename: 'image.png', mimeType: 'image/png', bytes: 20, contentId: 'image@cindy.local', previewUrl: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' };
   f.externalEdit({ attachments: [file] }); await f.present();
   const values = f.values();
   f.restart();
-  f.externalEdit({ bodyHtml: '<p style="color:blue">Original</p>', attachments: [{ ...file, contentId: '<image@cindy.local>', previewUrl: 'cindy-media://blobs/' + 'b'.repeat(64) + '.png' }] });
+  f.externalEdit({ bodyHtml: '<p style="color:blue">Original</p>', attachments: [{ ...file, contentId: '<image@cindy.local>', previewUrl: 'aibert-media://blobs/' + 'b'.repeat(64) + '.png' }] });
   await f.card('change', { ...values, body: 'Dear Original', bodyHtml: '<p style="color:red">Dear Original</p>' });
   await f.flush();
   assert.equal(f.current().editor.bodyHtml, '<p style="color:blue">Dear Original</p>');

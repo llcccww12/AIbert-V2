@@ -137,7 +137,7 @@ describe("original settings generated bridge", () => {
   });
   it("routes fetch and asynchronous XHR through one settings request and preserves original HTTP results", async () => {
     const f = fixture();
-    const fetchWork = f.window.fetch("cindy-ghost://test/kv", {
+    const fetchWork = f.window.fetch("aibert-ghost://test/kv", {
       method: "PUT",
       body: '{"mode":"manual"}',
     });

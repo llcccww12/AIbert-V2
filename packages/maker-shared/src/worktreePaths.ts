@@ -23,7 +23,7 @@ export const LEGACY_MANAGED_WORKTREE_DIR_NAME = '.xdt-worktrees';
 /** 所有受 AIbert 生命周期管理的 worktree 目录名,新目录必须排在第一位。 */
 export const MANAGED_WORKTREE_DIR_NAMES = [
   MANAGED_WORKTREE_DIR_NAME,
-  '.cindy-worktrees',
+  '.aibert-worktrees',
   LEGACY_MANAGED_WORKTREE_DIR_NAME,
 ] as const;
 

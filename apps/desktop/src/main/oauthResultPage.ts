@@ -314,7 +314,7 @@ interface GhostOAuthResultCopy {
 }
 
 /**
- * Ghost(意识)OAuth 回调页文案。生产(cindy-brain/ghostOauthFlow)与 preview
+ * Ghost(意识)OAuth 回调页文案。生产(aibert-brain/ghostOauthFlow)与 preview
  * 脚本共用这一份表——callback copy builder 生产/preview 合一(PR0b-callback),
  * 防止两处各维护一份翻译产生漂移。
  */

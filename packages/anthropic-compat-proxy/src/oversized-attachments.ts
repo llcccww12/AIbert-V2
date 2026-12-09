@@ -80,7 +80,7 @@ export async function collectRecoverableBody(
         reserved += required;
       }
       if (!file && bytes > limit) {
-        directory = await mkdtemp(path.join(tmpdir(), 'cindy-request-'));
+        directory = await mkdtemp(path.join(tmpdir(), 'aibert-request-'));
         filePath = path.join(directory, 'body.json');
         file = await open(filePath, 'wx', 0o600);
         for (const previous of chunks) await file.writeFile(previous);
@@ -135,7 +135,7 @@ export async function recoverOversizedMessage(
     const required = message.length * 4;
     const allocationUnit = await reserveDisk(required);
     reserved += required;
-    directory = await mkdtemp(path.join(tmpdir(), 'cindy-request-'));
+    directory = await mkdtemp(path.join(tmpdir(), 'aibert-request-'));
     const filePath = path.join(directory, 'body.json');
     await writeFile(filePath, message, { flag: 'wx', mode: 0o600 });
     signal.throwIfAborted();

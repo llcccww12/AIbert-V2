@@ -265,7 +265,7 @@ function realisticColumns(random: () => number, index: number, createdAt: number
     lastActivityAt: updatedAt,
     agentKind,
     orcaRole: later && index % 11 === 0 ? 'lead' : null,
-    worktreePath: random() < 0.3 ? `${workingDir}/.cindy-worktrees/${pick(random, PROJECT_WORDS)}-${pick(random, PROJECT_WORDS)}` : null,
+    worktreePath: random() < 0.3 ? `${workingDir}/.aibert-worktrees/${pick(random, PROJECT_WORDS)}-${pick(random, PROJECT_WORDS)}` : null,
     usedProjectContext: random() < 0.6,
     codexHistoryHasProductPrompt: agentKind === 'codex' ? true : null,
     codexPlanJson: agentKind === 'codex'

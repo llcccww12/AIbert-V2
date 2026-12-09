@@ -49,7 +49,7 @@ beforeEach(async () => {
 afterEach(async () => { await rm(h.root, { recursive: true, force: true }); });
 
 it('keeps a missing legacy worktree distinct and removes only that association', async () => {
-  const worktree = path.join(h.root, '.cindy-worktrees', 'worker');
+  const worktree = path.join(h.root, '.aibert-worktrees', 'worker');
   const file = path.join(botProfileDir(h.root, 'bot-1'), 'workbench.json');
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, JSON.stringify({ directories: [h.root, worktree].map(directory => ({ path: directory, addedAt: 'old' })), tasks: {} }));

@@ -13,12 +13,12 @@ const f = vi.hoisted(() => ({
   images: vi.fn(),
 }));
 vi.mock('../../../local-media/blobStore.desktop', () => ({
-  parseBlobUrl: (url: string) => url.startsWith('cindy-media://blobs/'),
+  parseBlobUrl: (url: string) => url.startsWith('aibert-media://blobs/'),
   resolveSafe: () => ({ absPath: '/blob/image', hash: 'hash', mimeType: 'image/png' }),
 }));
 vi.mock('../../../local-media/blobStore', () => ({
   createBlobStore: () => ({
-    parseBlobUrl: (url: string) => url.startsWith('cindy-media://blobs/'),
+    parseBlobUrl: (url: string) => url.startsWith('aibert-media://blobs/'),
     resolveSafe: () => ({ absPath: '/blob/image', hash: 'hash', mimeType: 'image/png' }),
   }),
 }));
@@ -62,7 +62,7 @@ beforeEach(() => {
 describe('history image bytes and account cache', () => {
   it.each(['wecom', 'dingtalk'])('attaches indexed %s images in the selected lane and discards them on account change', async channel => {
     const scope = { ...lane, provider: `${channel}-personal:bot` };
-    const ref = { fileId: 'cindy-media://blobs/one.png', name: 'screen.png', mimeType: 'image/png' };
+    const ref = { fileId: 'aibert-media://blobs/one.png', name: 'screen.png', mimeType: 'image/png' };
     f.images.mockResolvedValue({ imageRefs: [ref, { ...ref, fileId: 'file:///private' }] });
     f.blobInfo.mockResolvedValue({ mimeType: 'image/png', bytes: png.length });
     f.stat.mockResolvedValue({ isFile: () => true, size: png.length });
@@ -75,7 +75,7 @@ describe('history image bytes and account cache', () => {
   });
   it('requires the current account ledger even when a managed blob exists on disk', async () => {
     const input = args();
-    input.ref.fileId = 'cindy-media://blobs/hash.png';
+    input.ref.fileId = 'aibert-media://blobs/hash.png';
     f.blobInfo.mockResolvedValue(null);
     expect(await readGroupHistoryImage(input)).toBeNull();
     expect(f.read).not.toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe('history image bytes and account cache', () => {
   });
   it('reports cleaned managed media as unavailable', async () => {
     const input = args();
-    input.ref.fileId = 'cindy-media://blobs/hash.png';
+    input.ref.fileId = 'aibert-media://blobs/hash.png';
     f.blobInfo.mockResolvedValue({ hash: 'hash' });
     f.stat.mockRejectedValue(Object.assign(new Error('missing'), { code: 'ENOENT' }));
     expect(await readGroupHistoryImage(input)).toBeNull();

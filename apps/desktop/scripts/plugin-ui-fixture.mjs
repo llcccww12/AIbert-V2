@@ -20,7 +20,7 @@ export async function pluginUiFixture(raw = false, allowed, probes = false) {
     const args=message.args||{};let result;
     if(message.tool==='file_probe'){
       aibert.send({type:'tool-progress',callId:message.callId,progress:1,total:2,message:'Reading'});
-      setTimeout(()=>aibert.send({type:'tool-result',callId:message.callId,ok:true,result:{content:[{type:'resource_link',name:'fixture.txt',uri:'library:fixture.txt',mimeType:'text/plain'},{type:'resource_link',name:'picked.png',uri:'cindy-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png',mimeType:'image/png'}]}}),350);return;
+      setTimeout(()=>aibert.send({type:'tool-result',callId:message.callId,ok:true,result:{content:[{type:'resource_link',name:'fixture.txt',uri:'library:fixture.txt',mimeType:'text/plain'},{type:'resource_link',name:'picked.png',uri:'aibert-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png',mimeType:'image/png'}]}}),350);return;
     }
     if(message.tool==='draft_form')result={content:[{type:'text',text:'Draft: '+args.title}],structuredContent:args,_meta:{viewOnly:'metadata-for-the-view'}};
     else if(message.tool==='create_application')result={content:[{type:'text',text:'已创建模拟申请 '+(++count)}],structuredContent:args};

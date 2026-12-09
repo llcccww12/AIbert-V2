@@ -45,9 +45,9 @@ vi.mock('../imageCacheStore.desktop.js', () => ({
   collectSessionImageUrls: vi.fn(() => []),
 }));
 
-// cindy-media:媒体 mime 物化走总仓 ingest,mock 记调用。
+// aibert-media:媒体 mime 物化走总仓 ingest,mock 记调用。
 const BLOB_HASH = 'a'.repeat(64);
-const BLOB_URL = `cindy-media://blobs/${BLOB_HASH}.png`;
+const BLOB_URL = `aibert-media://blobs/${BLOB_HASH}.png`;
 const ingestMedia = vi.hoisted(() => vi.fn());
 vi.mock('../local-media/ingest.js', () => ({ ingestMedia }));
 const removeRefById = vi.hoisted(() => vi.fn(async () => 1));
@@ -148,8 +148,8 @@ describe('peer attachment materialization', () => {
     const hashA = 'b'.repeat(64);
     const hashB = 'c'.repeat(64);
     ingestMedia
-      .mockResolvedValueOnce({ hash: hashA, ext: '.png', mimeType: 'image/png', bytes: 11, url: `cindy-media://blobs/${hashA}.png`, deduplicated: false, refIds: ['ref-a'] })
-      .mockResolvedValueOnce({ hash: hashB, ext: '.png', mimeType: 'image/png', bytes: 11, url: `cindy-media://blobs/${hashB}.png`, deduplicated: false, refIds: ['ref-b'] });
+      .mockResolvedValueOnce({ hash: hashA, ext: '.png', mimeType: 'image/png', bytes: 11, url: `aibert-media://blobs/${hashA}.png`, deduplicated: false, refIds: ['ref-a'] })
+      .mockResolvedValueOnce({ hash: hashB, ext: '.png', mimeType: 'image/png', bytes: 11, url: `aibert-media://blobs/${hashB}.png`, deduplicated: false, refIds: ['ref-b'] });
     deleteZeroRefBlobRecord.mockResolvedValue(true);
     const refA = buildPeerAttachmentRef({ ticket: 'aaaaaaaa-0000-0000-0000-00000000000a', size: 11, sha256: hashA, mimeType: 'image/png' });
     const refB = buildPeerAttachmentRef({ ticket: 'aaaaaaaa-0000-0000-0000-00000000000b', size: 11, sha256: hashB, mimeType: 'image/png' });
@@ -235,7 +235,7 @@ beforeEach(() => {
   removeRefById.mockResolvedValue(1);
   deleteZeroRefBlobRecord.mockResolvedValue(false);
   blobResolveSafe.mockImplementation((url: string) => ({
-    absPath: `/blobs/${url.slice('cindy-media://blobs/'.length)}`,
+    absPath: `/blobs/${url.slice('aibert-media://blobs/'.length)}`,
     mimeType: 'image/png',
     hash: BLOB_HASH,
   }));
@@ -429,13 +429,13 @@ describe('materializeQueuedOssAttachmentsDeferred — 出方向 files[] + persis
     });
     expect(copyFromPath).toHaveBeenCalledTimes(1);
 
-    // files[]:图片喂 agent 走 url=cindy-media://(normalizeUserMessage 再解析)。
+    // files[]:图片喂 agent 走 url=aibert-media://(normalizeUserMessage 再解析)。
     const f = out.files as Array<{ url: string; path: string; base64?: unknown }>;
     expect(f[0].url).toBe(BLOB_URL);
     expect(f[0].path).toBe(`/blobs/${BLOB_HASH}.png`);
     expect(f[0].base64).toBeUndefined();
 
-    // persistedContent:images 引用走 url=cindy-media://(可渲染),files 引用走 path=老 cache 绝对路径。
+    // persistedContent:images 引用走 url=aibert-media://(可渲染),files 引用走 path=老 cache 绝对路径。
     const pc = JSON.parse(out.persistedContent) as {
       images: Array<{ url: string }>;
       files: Array<{ path: string }>;
@@ -461,7 +461,7 @@ describe('materializeQueuedOssAttachmentsDeferred — 出方向 files[] + persis
     expect(removeRemote).not.toHaveBeenCalled();
   });
 
-  it('images[].url 为被控端本机绝对路径图片(手机文件浏览器发送)→ 读字节入总仓改写为 cindy-media://,不删源文件', async () => {
+  it('images[].url 为被控端本机绝对路径图片(手机文件浏览器发送)→ 读字节入总仓改写为 aibert-media://,不删源文件', async () => {
     // 手机文件浏览器「发送到会话」的远程图片:写侧只有 fs 路径,不物化的话
     // coerceImageRef 只认托管协议,两端聊天记录都不渲染缩略图。
     const item = {
@@ -530,7 +530,7 @@ describe('materializeQueuedOssAttachmentsDeferred — 出方向 files[] + persis
       url: `/fixture/${name}.png`, mimeType: 'image/png', originalName: `${name}.png`,
     }));
     const blobs = ['a', 'b', 'c'].map((letter, i) => ({
-      hash: letter.repeat(64), ext: '.png', url: `cindy-media://blobs/${letter.repeat(64)}.png`, refIds: [`ref-${i}`],
+      hash: letter.repeat(64), ext: '.png', url: `aibert-media://blobs/${letter.repeat(64)}.png`, refIds: [`ref-${i}`],
     }));
     const fault = new Error('fixture fault after source read');
     let next = 0;

@@ -36,7 +36,7 @@ describe('WeChat media staging validation', () => {
       attachmentKind: 'image',
       fileName: 'wechat-image.png',
       mimeType: 'image/png',
-      storage: 'cindy-media',
+      storage: 'aibert-media',
     });
     expect(__testing.detectWechatMedia({ kind: 'image' }, Buffer.from('not-image'))).toBeNull();
   });
@@ -80,7 +80,7 @@ describe('WeChat media staging validation', () => {
       ext: '.png',
       mimeType: 'image/png',
       bytes: 8,
-      url: `cindy-media://blobs/${hash}.png`,
+      url: `aibert-media://blobs/${hash}.png`,
       deduplicated: false,
       refIds: [],
     });

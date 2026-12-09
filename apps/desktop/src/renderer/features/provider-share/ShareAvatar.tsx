@@ -41,7 +41,7 @@ export function ShareAvatar({
       />
     );
   }
-  // 有的主题里 chip 色与卡片底几乎一样(cindy-dark 甚至更暗)，细边保证首字头像在任何底色上都是一个圆。
+  // 有的主题里 chip 色与卡片底几乎一样(aibert-dark 甚至更暗)，细边保证首字头像在任何底色上都是一个圆。
   return (
     <span
       aria-hidden="true"

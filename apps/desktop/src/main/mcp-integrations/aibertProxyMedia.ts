@@ -81,7 +81,7 @@ export function getCindyProxyMediaService(): CindyProxyMediaService {
   if (!artService) {
     artServiceBaseUrl = getGatewayBaseUrl();
     // 产物存储走 cindy-media 媒体总仓(规则 25;内容寻址 blob,
-    // URL = cindy-media://blobs/<hash>.<ext>)。老 lizi-art-media 目录冻结只读,
+    // URL = aibert-media://blobs/<hash>.<ext>)。老 lizi-art-media 目录冻结只读,
     // 历史 xdt-image:// 地址由 resolveLegacyImageRef 继续服务(改历史图场景)。
     const mediaStore = createBlobImageStorage({
       resolveLegacyImageRef: (ref) => resolveXdtImage(ref),

@@ -1188,7 +1188,7 @@ export class McpAppsHost {
           const files: AgentInputSerializedFile[] = [];
           if (view.files) {
             for (const block of content) {
-              if (block.type !== 'resource_link' || !block.uri.startsWith('cindy-media:')) continue;
+              if (block.type !== 'resource_link' || !block.uri.startsWith('aibert-media:')) continue;
               const info = await view.files.describeGranted(block.uri);
               if (!info.mimeType.startsWith('image/')) continue;
               files.push({ id: randomUUID(), name: block.name, originalName: block.name,

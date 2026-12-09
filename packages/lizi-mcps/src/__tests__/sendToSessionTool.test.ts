@@ -300,7 +300,7 @@ describe('send_to_session tool', () => {
         wakeKind: 'created',
         targetTitle: 'PR #638',
         targetLastUserSendAt: null,
-        worktreePath: '/repo/.cindy-worktrees/auto-abc123',
+        worktreePath: '/repo/.aibert-worktrees/auto-abc123',
       },
     });
     const res = await registry.call('send_to_session', {
@@ -314,7 +314,7 @@ describe('send_to_session tool', () => {
     expect(parse(res)).toMatchObject({
       ok: true,
       wake_kind: 'created',
-      worktree_path: '/repo/.cindy-worktrees/auto-abc123',
+      worktree_path: '/repo/.aibert-worktrees/auto-abc123',
     });
   });
 
@@ -327,7 +327,7 @@ describe('send_to_session tool', () => {
       result: {
         ok: true, targetSessionId: 'tgt-2', agentKind: 'claude-code', wakeKind: 'created',
         targetTitle: 'PR #638', targetLastUserSendAt: null,
-        worktreePath: '/repo/.cindy-worktrees/auto-abc123',
+        worktreePath: '/repo/.aibert-worktrees/auto-abc123',
         worktreeBaseRef: 'refs/remotes/origin/release/2.x', worktreeBaseStaleReason: 'fetch-failed',
         providerDeviceId: null,
       },

@@ -11,7 +11,7 @@ import { registerCindyMediaProtocolHandler } from '../aibertMediaProtocol';
 import { openClientWallpaperVideo } from '../blobStore.desktop';
 
 const hash = 'a'.repeat(64);
-const url = `cindy-media://client-wallpaper/${hash}.mp4`;
+const url = `aibert-media://client-wallpaper/${hash}.mp4`;
 let filePath: string;
 let handler: (request: Request) => Promise<Response>;
 let files: FileHandle[];
@@ -19,7 +19,7 @@ let streams: fs.ReadStream[];
 
 beforeEach(() => {
   h.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wallpaper-range-'));
-  filePath = path.join(h.dir, 'cindy-media', 'client-wallpaper', 'aa', `${hash}.mp4`);
+  filePath = path.join(h.dir, 'aibert-media', 'client-wallpaper', 'aa', `${hash}.mp4`);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, '0123456789');
   vi.clearAllMocks();

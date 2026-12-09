@@ -34,7 +34,7 @@ function installed(
   base: GhostManifest,
   approval: GhostInstallApproval = { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
 ): InstalledGhost {
-  return { manifest: base, dir: '/userData/cindy-brain/weather-chip', enabled: true, approval };
+  return { manifest: base, dir: '/userData/aibert-brain/weather-chip', enabled: true, approval };
 }
 
 describe('plugin install consent', () => {

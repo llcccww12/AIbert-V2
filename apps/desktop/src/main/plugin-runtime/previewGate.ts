@@ -3,12 +3,12 @@
  *
  * 面板 webview 是零桥沙箱(docs/dev-rules/plugin-security-and-authoring.md),不给它开任何
  * JS API;预览走**声明式链接拦截**:面板作者把 <img> 包进
- * `<a href="cindy-ghost://<id>/preview/<指纹><后缀>">`,导航被主机的
+ * `<a href="aibert-ghost://<id>/preview/<指纹><后缀>">`,导航被主机的
  * will-navigate 闸(webview-security)拦下、翻译成"在主窗口弹 ImageLightbox"。
  *
  * 安全模型(与 /media/ 供图接待员同一纪律):
  * - 跨边界只有指纹字符串:指纹按 SHA-256 形状严格校验、只当查账钥匙,
- *   不参与任何路径拼接;lightbox 最终加载的 cindy-media:// 地址由主机拼装,
+ *   不参与任何路径拼接;lightbox 最终加载的 aibert-media:// 地址由主机拼装,
  *   面板给的字符串没有机会变成任意 URL(防注入是结构性的);
  * - 归属查账(ghostCanRead):只能预览自己名下 / 挂自己画廊的产物;
  * - 内容类型以账本 mime 为准(不信 URL 后缀):第一期只放行 image/*;
@@ -334,7 +334,7 @@ export class GhostExternalLinkGate {
 
 /**
  * 预览闸:一次导航请求 → 校验链(形状 → 焦点 → 限速 → 归属 → mime)→
- * 主机拼装的 cindy-media:// 地址。任何一环不过即结构化拒绝,调用方只记
+ * 主机拼装的 aibert-media:// 地址。任何一环不过即结构化拒绝,调用方只记
  * 日志、绝不回传差异给沙箱。
  */
 export class GhostPreviewGate {

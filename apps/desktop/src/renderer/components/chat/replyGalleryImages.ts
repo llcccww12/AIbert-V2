@@ -45,7 +45,7 @@ const SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
 const WINDOWS_ABSOLUTE_RE = /^[A-Za-z]:[\\/]/;
 // The schemes the reply renderer lets through to <img>; anything else renders empty.
 const RENDERED_SCHEME_RE =
-  /^(?:https?:|data:|file:|xdt-(?:image|video|file|audio):|cindy-media:|cindy-remote-media:)/i;
+  /^(?:https?:|data:|file:|xdt-(?:image|video|file|audio):|aibert-media:|aibert-remote-media:)/i;
 
 function rendersAsImage(target: string): boolean {
   return !SCHEME_RE.test(target) || WINDOWS_ABSOLUTE_RE.test(target) || RENDERED_SCHEME_RE.test(target);

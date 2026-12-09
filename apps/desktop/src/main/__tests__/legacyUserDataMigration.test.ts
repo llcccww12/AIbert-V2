@@ -291,7 +291,7 @@ describe('runLegacyUserDataMigration', () => {
     memfs.addDir(USER_DATA);
     memfs.addFile(path.join(USER_DATA, 'cindy-u1.db'), 'existing-new-db');
     memfs.addFile(path.join(LEGACY, 'xdt-maker-u1.db'), 'legacy-db', 1);
-    memfs.addFile(path.join(LEGACY, 'cindy-media', 'a.png'), 'legacy-a');
+    memfs.addFile(path.join(LEGACY, 'aibert-media', 'a.png'), 'legacy-a');
     const { deps, phases } = makeDeps(memfs);
 
     const result = await runLegacyUserDataMigration('u1', deps);
@@ -304,7 +304,7 @@ describe('runLegacyUserDataMigration', () => {
       browserProfileCopied: false,
     });
     expect(memfs.read(path.join(USER_DATA, 'cindy-u1.db'))).toBe('existing-new-db');
-    expect(memfs.read(path.join(USER_DATA, 'cindy-media', 'a.png'))).toBe('legacy-a');
+    expect(memfs.read(path.join(USER_DATA, 'aibert-media', 'a.png'))).toBe('legacy-a');
     expect(phases).toEqual(['confirm', 'running', 'done']);
     expect(readMarker(memfs)).toMatchObject({ sourceDb: null, mediaCopied: true });
   });
@@ -313,7 +313,7 @@ describe('runLegacyUserDataMigration', () => {
     const memfs = createMemFs();
     memfs.addDir(USER_DATA);
     memfs.addDir(LEGACY);
-    memfs.addFile(path.join(LEGACY, 'cindy-media', 'b.mp4'), 'video');
+    memfs.addFile(path.join(LEGACY, 'aibert-media', 'b.mp4'), 'video');
     const { deps } = makeDeps(memfs);
 
     const result = await runLegacyUserDataMigration('u1', deps);
@@ -326,37 +326,37 @@ describe('runLegacyUserDataMigration', () => {
       browserProfileCopied: false,
     });
     expect(memfs.has(path.join(USER_DATA, 'cindy-u1.db'))).toBe(false);
-    expect(memfs.read(path.join(USER_DATA, 'cindy-media', 'b.mp4'))).toBe('video');
+    expect(memfs.read(path.join(USER_DATA, 'aibert-media', 'b.mp4'))).toBe('video');
   });
 
   it('cindy-media 递归 merge:同名同字节的目标文件不覆盖,缺的补齐', async () => {
     const memfs = createMemFs();
     memfs.addDir(USER_DATA);
     memfs.addDir(LEGACY);
-    memfs.addFile(path.join(LEGACY, 'cindy-media', 'blobs', 'a.png'), 'legacy-a');
-    memfs.addFile(path.join(LEGACY, 'cindy-media', 'blobs', 'b.png'), 'legacy-b');
+    memfs.addFile(path.join(LEGACY, 'aibert-media', 'blobs', 'a.png'), 'legacy-a');
+    memfs.addFile(path.join(LEGACY, 'aibert-media', 'blobs', 'b.png'), 'legacy-b');
     // 同字节数(8)不同内容:视为已存在成品,保留不覆盖。
-    memfs.addFile(path.join(USER_DATA, 'cindy-media', 'blobs', 'a.png'), 'newer-a!');
+    memfs.addFile(path.join(USER_DATA, 'aibert-media', 'blobs', 'a.png'), 'newer-a!');
     const { deps } = makeDeps(memfs);
 
     const result = await runLegacyUserDataMigration('u1', deps);
 
     expect(result).toMatchObject({ status: 'migrated', mediaCopied: true });
-    expect(memfs.read(path.join(USER_DATA, 'cindy-media', 'blobs', 'a.png'))).toBe('newer-a!');
-    expect(memfs.read(path.join(USER_DATA, 'cindy-media', 'blobs', 'b.png'))).toBe('legacy-b');
+    expect(memfs.read(path.join(USER_DATA, 'aibert-media', 'blobs', 'a.png'))).toBe('newer-a!');
+    expect(memfs.read(path.join(USER_DATA, 'aibert-media', 'blobs', 'b.png'))).toBe('legacy-b');
   });
 
   it('cindy-media 字节数不一致的同名文件 = 截断残留 → 重拷修复', async () => {
     const memfs = createMemFs();
     memfs.addDir(USER_DATA);
     memfs.addDir(LEGACY);
-    memfs.addFile(path.join(LEGACY, 'cindy-media', 'blobs', 'a.png'), 'full-content');
-    memfs.addFile(path.join(USER_DATA, 'cindy-media', 'blobs', 'a.png'), 'trunc'); // 上次截断
+    memfs.addFile(path.join(LEGACY, 'aibert-media', 'blobs', 'a.png'), 'full-content');
+    memfs.addFile(path.join(USER_DATA, 'aibert-media', 'blobs', 'a.png'), 'trunc'); // 上次截断
     const { deps } = makeDeps(memfs);
 
     await runLegacyUserDataMigration('u1', deps);
 
-    expect(memfs.read(path.join(USER_DATA, 'cindy-media', 'blobs', 'a.png'))).toBe('full-content');
+    expect(memfs.read(path.join(USER_DATA, 'aibert-media', 'blobs', 'a.png'))).toBe('full-content');
   });
 
   it('db 半成品防线:崩溃残留的 .mtoc-tmp 被清理重拷,最终名一次 rename 入位', async () => {
@@ -409,7 +409,7 @@ describe('runLegacyUserDataMigration', () => {
     const memfs = createMemFs();
     memfs.addDir(USER_DATA);
     memfs.addFile(path.join(LEGACY, 'xdt-maker-u1.db'), 'db', 1);
-    memfs.addFile(path.join(LEGACY, 'cindy-media', 'a.png'), 'a');
+    memfs.addFile(path.join(LEGACY, 'aibert-media', 'a.png'), 'a');
     vi.spyOn(memfs.fsDeps, 'copyFile').mockRejectedValue(new Error('disk full'));
     const { deps, phases } = makeDeps(memfs);
 

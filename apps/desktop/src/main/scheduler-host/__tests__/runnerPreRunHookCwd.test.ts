@@ -157,7 +157,7 @@ describe('MakerScheduleRunner pre-run hook cwd 解析', () => {
   // user message. Existing tests retired it before hooks. Minimal unit case:
   // archived target with a recycled managed worktree; hook must see restored files.
   it.each([false, true])('restores the same archived task and its worktree before the hook (persistent=%s)', async (persistentSession) => {
-    const target = { status: 'archived', workingDir: '/repo/.cindy-worktrees/task' };
+    const target = { status: 'archived', workingDir: '/repo/.aibert-worktrees/task' };
     mocks.getSessionRowSnapshot.mockImplementation(async () => ({ ...target }));
     mocks.restoreArchivedSessionForSend.mockImplementation(async () => { target.status = 'active'; });
     mocks.getManagedWorktreeReadinessForSession.mockImplementation(async () => {
@@ -204,7 +204,7 @@ describe('MakerScheduleRunner pre-run hook cwd 解析', () => {
   });
 
   it('does not run the hook with an unrestored worktree snapshot', async () => {
-    const target = { status: 'archived', workingDir: '/repo/.cindy-worktrees/task' };
+    const target = { status: 'archived', workingDir: '/repo/.aibert-worktrees/task' };
     mocks.getSessionRowSnapshot.mockImplementation(async () => ({ ...target }));
     mocks.restoreArchivedSessionForSend.mockImplementation(async () => { target.status = 'active'; });
     mocks.getManagedWorktreeReadinessForSession.mockResolvedValue('retry');
@@ -215,7 +215,7 @@ describe('MakerScheduleRunner pre-run hook cwd 解析', () => {
   });
 
   it.each(['archived', 'deleted'])('does not restore files when a managed target becomes %s while acquiring its route lock', async (status) => {
-    const workingDir = '/repo/.cindy-worktrees/task';
+    const workingDir = '/repo/.aibert-worktrees/task';
     mocks.getSessionRowSnapshot.mockResolvedValueOnce({ status: 'active', workingDir })
       .mockResolvedValue({ status, workingDir });
     const { runner } = createRunner(vi.fn() as never);
@@ -417,7 +417,7 @@ describe('MakerScheduleRunner pre-run hook cwd 解析', () => {
     it('falls back to the unrestored-worktree conversation workspace for hooks and stays on it in the same runtime', async () => {
       const { tempRoot, ownerRoot } = await setupOwnerRoot();
       const sessionId = 'gone-hook-owner';
-      const missingWorktree = path.join(tempRoot, 'repo', '.cindy-worktrees', 'calm-panini');
+      const missingWorktree = path.join(tempRoot, 'repo', '.aibert-worktrees', 'calm-panini');
       const expectedFallback = worktreeConversationFallbackDir(
         path.join(ownerRoot, 'dialogues'),
         sessionId,
@@ -455,7 +455,7 @@ describe('MakerScheduleRunner pre-run hook cwd 解析', () => {
     it('starts the bound session in the fallback dir, prepends the recovery note once, and consumes it on accept', async () => {
       const { tempRoot, ownerRoot } = await setupOwnerRoot();
       const sessionId = 'gone-send-owner';
-      const missingWorktree = path.join(tempRoot, 'repo', '.cindy-worktrees', 'gone-send');
+      const missingWorktree = path.join(tempRoot, 'repo', '.aibert-worktrees', 'gone-send');
       const expectedFallback = worktreeConversationFallbackDir(
         path.join(ownerRoot, 'dialogues'),
         sessionId,
@@ -528,7 +528,7 @@ describe('MakerScheduleRunner pre-run hook cwd 解析', () => {
     it('closes and rebuilds an idle live session on the gone worktree in direct-send mode, and defers while busy', async () => {
       const { tempRoot, ownerRoot } = await setupOwnerRoot();
       const sessionId = 'gone-live-owner';
-      const missingWorktree = path.join(tempRoot, 'repo', '.cindy-worktrees', 'gone-live');
+      const missingWorktree = path.join(tempRoot, 'repo', '.aibert-worktrees', 'gone-live');
       const expectedFallback = worktreeConversationFallbackDir(
         path.join(ownerRoot, 'dialogues'),
         sessionId,
@@ -650,7 +650,7 @@ describe('MakerScheduleRunner pre-run hook cwd 解析', () => {
 
     it('fails closed when fallback allocation fails, and checks expectedPreRunWorkingDir against the persisted path', async () => {
       const { tempRoot, ownerRoot } = await setupOwnerRoot();
-      const missingWorktree = path.join(tempRoot, 'repo', '.cindy-worktrees', 'gone-fail');
+      const missingWorktree = path.join(tempRoot, 'repo', '.aibert-worktrees', 'gone-fail');
       mocks.getSessionRowSnapshot.mockImplementation(async () => ({ status: 'active', workingDir: missingWorktree }));
       mocks.getManagedWorktreeReadinessForSession.mockResolvedValue('gone');
 

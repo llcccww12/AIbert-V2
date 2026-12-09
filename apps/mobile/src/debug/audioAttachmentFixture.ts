@@ -1,6 +1,6 @@
 export const AUDIO_ATTACHMENT_FIXTURE = 'visual-companion-audio';
 
-const audioUrl = (digit: string) => `cindy-media://blobs/${digit.repeat(64)}.wav`;
+const audioUrl = (digit: string) => `aibert-media://blobs/${digit.repeat(64)}.wav`;
 export const audioFixtureTracks = [
   { title: 'PCM WAV · 40 kHz Stereo', xdt_audio_url: audioUrl('1') },
   { title: 'PCM WAV · Retry after read failure', xdt_audio_url: audioUrl('2') },

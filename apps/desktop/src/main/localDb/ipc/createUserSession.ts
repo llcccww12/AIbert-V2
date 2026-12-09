@@ -274,7 +274,7 @@ export async function createUserSession(body: unknown, ports: UserSessionCreateP
       void touchRecentWorkdir(insertRow.projectDir ?? insertRow.workingDir, now);
     }
     // 订阅槽①旁路通知(fire-and-forget,动态 import 防环):意识旁听会话创建。
-    // 资格过滤(用户主会话)与订阅者快路径都在 cindy-brain 内部,这里零判断。
+    // 资格过滤(用户主会话)与订阅者快路径都在 aibert-brain 内部,这里零判断。
     ports.notifyPluginSessionCreated({ sessionId: id, ...(row.workingDir ? { workdir: row.workingDir } : {}) });
     // 新建 session 必然无 message，直接拼 0，免一次 join。
     return sessionToCamel({ ...row, messageCount: 0 });

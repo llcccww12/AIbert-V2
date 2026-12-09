@@ -119,7 +119,7 @@ export async function grantAttachmentsToGhost(
       }
       return {
         ok: false,
-        message: `附件地址无法解析:${url}(接受 xdt-image://<会话ID>/<文件名>、cindy-media://blobs/<指纹>.<后缀>,或该媒体在本机图片缓存 / 媒体总仓内的绝对路径)`,
+        message: `附件地址无法解析:${url}(接受 xdt-image://<会话ID>/<文件名>、aibert-media://blobs/<指纹>.<后缀>,或该媒体在本机图片缓存 / 媒体总仓内的绝对路径)`,
       };
     }
   }

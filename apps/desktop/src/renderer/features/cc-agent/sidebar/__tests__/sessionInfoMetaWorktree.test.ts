@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 const managed: SessionWorktreeInfo = {
-  path: '/repo/.cindy-worktrees/steady-goodall',
+  path: '/repo/.aibert-worktrees/steady-goodall',
   name: 'steady-goodall',
   branch: 'cindy/steady-goodall',
   source: 'managed',

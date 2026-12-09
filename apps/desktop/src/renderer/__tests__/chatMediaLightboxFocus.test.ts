@@ -50,7 +50,7 @@ describe('ChatImageView 键盘交互(真实 ImageLightbox / ModelLightbox)', () 
   // 须在任何一次成功加载之前运行(成功后元素已注册,不再走加载路径)。
   it('shows the inline error when the 3D viewer code fails to load, and retry recovers', async () => {
     modelViewerPackage.fail = true;
-    const url = 'cindy-media://blobs/' + 'f'.repeat(64) + '.glb';
+    const url = 'aibert-media://blobs/' + 'f'.repeat(64) + '.glb';
     await act(async () => {
       render(React.createElement(ModelLightbox, { source: { kind: 'blob', url }, onClose: vi.fn() }));
       await vi.dynamicImportSettled();
@@ -76,7 +76,7 @@ describe('ChatImageView 键盘交互(真实 ImageLightbox / ModelLightbox)', () 
   // lightbox unit harness, with fake time to detect delayed unwanted closure.
   it('reports a model load error and keeps the preview open', async () => {
     const onClose = vi.fn();
-    const url = 'cindy-media://blobs/' + 'f'.repeat(64) + '.glb';
+    const url = 'aibert-media://blobs/' + 'f'.repeat(64) + '.glb';
     render(React.createElement(ModelLightbox, { source: { kind: 'blob', url }, onClose }));
     const viewer = await waitForModelViewer();
     vi.useFakeTimers();
@@ -128,12 +128,12 @@ describe('ChatImageView 键盘交互(真实 ImageLightbox / ModelLightbox)', () 
   it('Enter 打开模型预览:焦点进入 lightbox,Esc 延迟关闭后回到触发器', async () => {
     render(
       React.createElement(ChatImageView, {
-        src: 'cindy-media://blobs/' + 'e'.repeat(64) + '.png',
+        src: 'aibert-media://blobs/' + 'e'.repeat(64) + '.png',
         filename: 'model-preview.png',
         variant: 'tool-output',
         modelFile: {
           provider: 'cindy',
-          url: 'cindy-media://blobs/' + 'f'.repeat(64) + '.glb',
+          url: 'aibert-media://blobs/' + 'f'.repeat(64) + '.glb',
           format: 'GLB',
         },
       }),

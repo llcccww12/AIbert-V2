@@ -1590,7 +1590,7 @@ function fakeAttachments() {
         category: image ? 'image' : 'file',
         mimeType: image ? 'image/png' : 'application/pdf',
         size: 1,
-        url: image ? `cindy-media://blobs/${'a'.repeat(64)}.png` : null,
+        url: image ? `aibert-media://blobs/${'a'.repeat(64)}.png` : null,
         path: image ? null : `/files/${name}`,
       };
     }),

@@ -190,7 +190,7 @@ describe('parseUserContent — array input (SDK content blocks)', () => {
   });
 
   it('restores persisted IM image blocks from cindy-media URLs', () => {
-    const url = `cindy-media://blobs/${ATTACHMENT_SHA256}.png`;
+    const url = `aibert-media://blobs/${ATTACHMENT_SHA256}.png`;
     const blocks = [
       {
         type: 'image',

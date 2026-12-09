@@ -31,7 +31,7 @@ export function validateCustomVideoBody(body: Record<string, unknown>, image: bo
     const ref = body.image as Record<string, unknown> | undefined;
     if (!ref || Array.isArray(ref) || Object.keys(ref).length !== 1 || typeof ref.url !== 'string' || !ref.url) throw new Error('图生视频必须提供一张图片: image: {url}');
     // Local managed refs are expanded after this check, through the media store.
-    if (!/^(cindy-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(ref.url)) throw new Error('图生视频需要有效的图片引用');
+    if (!/^(aibert-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(ref.url)) throw new Error('图生视频需要有效的图片引用');
   }
 }
 
@@ -51,7 +51,7 @@ function validateXaiVideo15Body(body: Record<string, unknown>, image: boolean): 
     throw new Error('视频画幅不受支持');
   const frame = (value: unknown) => {
     if (!plainObject(value) || Object.keys(value).length !== 1 || typeof value.url !== 'string' ||
-        !/^(cindy-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(value.url))
+        !/^(aibert-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(value.url))
       throw new Error('图片必须是有效的 image: {url} 引用');
   };
   if (body.image !== undefined) frame(body.image);
@@ -118,7 +118,7 @@ function validateMinimaxContent(content: unknown, image: boolean): void {
     if (typeof role !== 'string' || !MINIMAX_FRAME_ROLES.includes(role)) throw new Error('图片 role 只能是 first_frame 或 last_frame');
     const ref = item.image_url;
     if (!plainObject(ref) || Object.keys(ref).length !== 1 || typeof ref.url !== 'string' || !ref.url) throw new Error('图片必须写成 image_url: {url}');
-    if (!/^(cindy-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(ref.url)) throw new Error('图生视频需要有效的图片引用');
+    if (!/^(aibert-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(ref.url)) throw new Error('图生视频需要有效的图片引用');
     return role;
   });
   if (new Set(roles).size !== roles.length) throw new Error('首帧和尾帧各最多一张');
@@ -138,7 +138,7 @@ function validateOpenaiVideoBody(body: Record<string, unknown>, image: boolean):
     if (!image || body.content !== undefined) throw new Error('input_reference 仅用于图生视频，且不能与 content 混用');
     const refs = Array.isArray(body.input_reference) ? body.input_reference : [body.input_reference];
     if (refs.length < 1 || refs.length > 2 || refs.some(ref => typeof ref !== 'string' ||
-      !/^(cindy-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(ref))) {
+      !/^(aibert-media:\/\/blobs\/|xdt-image:\/\/|data:image\/(png|jpeg|webp);base64,|https:\/\/)/.test(ref))) {
       throw new Error('input_reference 必须提供 1–2 条有效的图片引用');
     }
   } else if (body.content !== undefined || image) validateMinimaxContent(body.content, image);

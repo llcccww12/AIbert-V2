@@ -27,7 +27,7 @@
    "owner": "D1"
   },
   {
-   "glob": "apps/desktop/src/renderer/cindy-brain/__tests__/ghostPanelTheme.test.ts",
+   "glob": "apps/desktop/src/renderer/aibert-brain/__tests__/ghostPanelTheme.test.ts",
    "reason": "D1 Ghost 注入单测(含 hex 样例)",
    "owner": "D1"
   },
@@ -57,7 +57,7 @@
    "owner": "D1+D2"
   },
   {
-   "glob": "apps/desktop/src/main/cindy-brain/forge.ts",
+   "glob": "apps/desktop/src/main/aibert-brain/forge.ts",
    "reason": "FORGE_GUIDE §5 主题条:意识契约回退值示例 var(--panel-bg, #f7f7f5) 等(D1 同步)",
    "owner": "D1"
   },

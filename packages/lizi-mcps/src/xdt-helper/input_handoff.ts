@@ -142,7 +142,7 @@ export function registerInputHandoffTool(
       purpose: HANDOFF_PURPOSE.describe('One short sentence for the owner, e.g. "Sign in to Example to continue setup".'),
       note: HANDOFF_NOTE.optional().describe('Optional extra context for the owner, e.g. "I do not know which sign-in option your organization uses". Shown labelled as from you.'),
       target: HANDOFF_TARGET.optional().describe('The window that shows the step. Pass {} for the frontmost app. Mutually exclusive with image.'),
-      image: STRING(4096).optional().describe('A fresh screenshot containing the sign-in QR code: local image path (relative to the task folder or absolute) or cindy-media:// URL. Mutually exclusive with target; completion is confirmed by the owner.'),
+      image: STRING(4096).optional().describe('A fresh screenshot containing the sign-in QR code: local image path (relative to the task folder or absolute) or aibert-media:// URL. Mutually exclusive with target; completion is confirmed by the owner.'),
       fields: z.array(z.object({
         label: STRING(200),
         contentType: z.enum(['text', 'username', 'password', 'one-time-code']),

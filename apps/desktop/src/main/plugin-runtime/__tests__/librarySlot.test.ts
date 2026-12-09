@@ -2039,7 +2039,7 @@ describe('GhostLibrarySlot', () => {
     expect(libraryAvailableRef({ authorized: true, hash, ext: 'png', confirmed: true }))
       .toBe(`library:assets/${hash.slice(0, 2)}/${hash}/blob.png`);
     expect(libraryAvailableRef({ authorized: false, hash, ext: 'png', confirmed: true }))
-      .toBe(`cindy-media://blobs/${hash}.png`);
+      .toBe(`aibert-media://blobs/${hash}.png`);
     expect(libraryAvailableRef({ authorized: false, hash, ext: 'svg', confirmed: true })).toBeNull();
     expect(libraryAvailableRef({ authorized: true, hash, ext: 'png', confirmed: false })).toBeNull();
   });
@@ -2199,7 +2199,7 @@ describe('GhostLibrarySlot', () => {
     expect(resolveLibraryAssetPath(rootA, ref)).toBe(path.join(rootA, ...rel.split('/')));
     expect(resolveLibraryAssetPath(rootB, ref)).toBe(path.join(rootB, ...rel.split('/')));
     expect(resolveLibraryAssetPath(rootA, `library:assets/${hash.slice(0, 2)}/${hash}/preview.webp`)).toBeNull();
-    expect(resolveLibraryAssetPath(rootA, `cindy-media://blobs/${hash}.png`)).toBeNull();
+    expect(resolveLibraryAssetPath(rootA, `aibert-media://blobs/${hash}.png`)).toBeNull();
     expect(resolveLibraryAssetPath(rootA, path.join(rootA, rel))).toBeNull();
     expect(resolveLibraryAssetPath('relative-root', ref)).toBeNull();
   });

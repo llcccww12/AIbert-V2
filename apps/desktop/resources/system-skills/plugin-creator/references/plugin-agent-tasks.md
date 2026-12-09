@@ -207,7 +207,7 @@ if (role.ok && role.isPrimary && role.localSchedule === 'none') {
 
 ## 4.11.2a 新建插件页面任务
 
-声明 `agent.tasks`，并在 `mcpApps.host.views` 中为同一插件声明 `scope: "task"` 的具名页面。页面资源从 `mcpApps.ui.resources` 取得。插件批准后，先用 `cindy.tasks.capabilities()` 检查 `operations` 是否含 `createPage` 和 `updatePage`。
+声明 `agent.tasks`，并在 `mcpApps.host.views` 中为同一插件声明 `scope: "task"` 的具名页面。页面资源从 `mcpApps.ui.resources` 取得。插件批准后，先用 `aibert.tasks.capabilities()` 检查 `operations` 是否含 `createPage` 和 `updatePage`。
 
 - `createPage({ requestKey, title, viewId })` 登记一个原生任务条目。请求键最多 128 字符，标题最多 100 字符，`viewId` 引用获准的任务视图。用同一组字段和请求键重试会返回同一任务。用同一个模板登记不同对象时，每个对象使用自己的请求键。
 - `updatePage({ taskId, title?, hoverText?, preview?, phase?, unread?: true })` 至少提供一个更新字段。只能更新同一插件所属的页面任务。省略的字段保留现值，`hoverText: null` 和 `preview: null` 清除对应文字。两种操作均返回 `{ taskId, title, status, viewId }`，状态为 `active` 或 `archived`。更新保留归档与置顶结果，已移除任务按任务找不到处理。
@@ -227,7 +227,7 @@ await cindy.tasks.updatePage({ taskId, phase: 'completed', preview: '已检查 3
 
 ### 作为任务主页面
 
-使用 [插件页面任务](plugin-agent-tasks.md#4112a-新建插件页面任务) 中的 `cindy.tasks.createPage` 把已获准的 `scope: "task"` 视图绑定到任务。宿主会在已打开任务的页面上下文中提供 `cindy.source.{instanceId,viewId,sessionId}` 和 `cindy.context.{sessionId,task}`，`task` 包含 `title` 与 `status`。标题与归档变化按现有 SDK host-context 事件更新。业务参数请由插件按 Session ID 读取。
+使用 [插件页面任务](plugin-agent-tasks.md#4112a-新建插件页面任务) 中的 `aibert.tasks.createPage` 把已获准的 `scope: "task"` 视图绑定到任务。宿主会在已打开任务的页面上下文中提供 `cindy.source.{instanceId,viewId,sessionId}` 和 `cindy.context.{sessionId,task}`，`task` 包含 `title` 与 `status`。标题与归档变化按现有 SDK host-context 事件更新。业务参数请由插件按 Session ID 读取。
 
 纯静态 HTML 可以在该具名视图声明中设置 `readyWhen: "document-load"`。此时实际文档加载完成即就绪，页面无需接入 SDK。省略此字段时，任务主页面以 MCP Apps SDK 初始化成功为就绪，包括加载后稍晚才启动 SDK 的页面。宿主仅在就绪页面处于前台时自动标读。该字段只接受 `scope: "task"` 的视图声明，且只影响任务主页面。
 
@@ -238,13 +238,13 @@ await cindy.tasks.updatePage({ taskId, phase: 'completed', preview: '已检查 3
 先按业务选择：
 - 当前 Agent 已在处理你的工具：返回数据让它继续，不新建任务。
 - 用户在稿件面板提交修改：`cindy.agent.run({mode: 'continue', ...})` 继续已关联原任务。OpenDesign 当前采用这一方式。
-- 独立完成一项工作：`cindy.tasks.create` 新建普通任务，再用 `send` 开始执行。保存 taskId 后可继续同一任务。
+- 独立完成一项工作：`aibert.tasks.create` 新建普通任务，再用 `send` 开始执行。保存 taskId 后可继续同一任务。
 - 需要更新插件页面：查询 `getRun/listRuns` 与 `readMessages`；没有默认回叫，不自动唤醒伙伴或 Agent。
 
 用户界面统一叫「新建任务」「打开任务」「继续任务」。任务能使用什么模型、工具和权限，由普通任务配置与用户授权决定。
 插件身份／业务关联在调用方保存，不把普通任务做成另一种产品对象。伙伴的完成回叫只属于伙伴自己的流程。
 
-声明 `"agent": { "tasks": true }` 后，逻辑页可使用 `cindy.tasks`。它是独立权限，
+声明 `"agent": { "tasks": true }` 后，逻辑页可使用 `aibert.tasks`。它是独立权限，
 旧 `errand` 声明不自动取得该权限。任务默认可见：出现在任务列表，用户可查看和接手。
 安装时已明确展示并确认的任务能力不重复询问；否则首次使用时通过现有宿主权限界面确认并记录独立批准。旧版保存的未知字段不会自动授权。
 用户拒绝或确认界面不可用时返回 `PERMISSION_DENIED`，不影响插件其它功能；不得自动循环重试确认。
@@ -364,14 +364,14 @@ IM 里的一个提问，Agent 常常用 `send_to_session` 开一件任务去做�
 既有 requestWriteAccess 仅支持 acceptEdits/auto；启用卡片保留原写回规则，隐藏时只改目标 Session。
 不接受自报 confirmed。权限参与幂等摘要，同键修改返回冲突；缺省旧请求可重放，旧 Host 未声明支持时不发新参数。
 
-原有 `cindy.tasks` 的归属限制不变。先调用 `capabilities()` 获取实际支持操作。当前仅支持本插件创建的本机普通任务：
+原有 `aibert.tasks` 的归属限制不变。先调用 `capabilities()` 获取实际支持操作。当前仅支持本插件创建的本机普通任务：
 `models`、`create`、`get`、`setModel`、`list`、`send`、`getRun`、`listRuns`、`readMessages`、`cancel`、`setHidden`、`archive`。
 `archive({taskId})` 归档自有的空闲任务（忙时 `TASK_BUSY`），用户可恢复，没有删除接口；按视频等开新任务的插件，切换时归档上一条。
 可对自有任务调用 `startTeam({taskId})` 启用 Orca 主任务，并用 `getTeam({taskId})` 读取实际协同状态。通过此插件 API 启用团队需经用户授权 Auto；开启团队不创建 Worker，也不改写全局 Worker 权限偏好，后续 Worker 使用普通 Orca 创建权限流程。
-插件直接调用的 `cindy.tasks` 仍只能管理本插件创建的任务；这些任务及其 Worker 中的 Agent 则按普通任务权限使用 `aibert_helper`、`aibert_memory` 等已连接工具，包括账号级历史、跨任务操作和个人插件投稿。协调仍可使用独立 Orca 工具，插件通过 `readMessages/getTeam` 读取自己的结果。任务创建来源不参与 Agent 工具授权；插件消息标签不额外收窄任务权限，原本要求用户当场输入的操作仍按通用规则判断。卸载撤销归属后，插件不能继续管理旧任务；保留任务中的 Agent 仍按任务权限工作。撤销不保证停止已接受执行，也不构成通用执行沙箱。
+插件直接调用的 `aibert.tasks` 仍只能管理本插件创建的任务；这些任务及其 Worker 中的 Agent 则按普通任务权限使用 `aibert_helper`、`aibert_memory` 等已连接工具，包括账号级历史、跨任务操作和个人插件投稿。协调仍可使用独立 Orca 工具，插件通过 `readMessages/getTeam` 读取自己的结果。任务创建来源不参与 Agent 工具授权；插件消息标签不额外收窄任务权限，原本要求用户当场输入的操作仍按通用规则判断。卸载撤销归属后，插件不能继续管理旧任务；保留任务中的 Agent 仍按任务权限工作。撤销不保证停止已接受执行，也不构成通用执行沙箱。
 若插件需要记录批次，可在首次派发前调用 `setTeamPlan({taskId,plan:{concurrency,task,items}})`；每项包含 `label, workingDir, route, task`。`task` 是插件自己的说明，不是用户原话，也不会改变 Agent 的 Auto 审阅或工具权限。计划登记后不可改写。`releaseWorker({taskId,workerId,completedAt})` 按 Worker ID 和成功完成凭据归档自有团队中的空闲 Worker，改名不影响释放；插件按 Worker ID 保存自己的结果和批次进度。没有计划的任务及 Worker 照常使用普通任务权限。
 
-插件直接调用 `cindy.tasks` 时仍需当前插件批准和自有任务归属。Agent 使用公共 Orca 工具创建、调度或管理 Worker 时，按普通任务的账号、权限档、团队成员关系和操作凭证检查；任务创建来源、插件输入标签、插件计划与卸载状态不额外设限。Worker 目录、模型和运行位置沿普通 Orca 规则，目录不是持续的 OS 隔离保证。
+插件直接调用 `aibert.tasks` 时仍需当前插件批准和自有任务归属。Agent 使用公共 Orca 工具创建、调度或管理 Worker 时，按普通任务的账号、权限档、团队成员关系和操作凭证检查；任务创建来源、插件输入标签、插件计划与卸载状态不额外设限。Worker 目录、模型和运行位置沿普通 Orca 规则，目录不是持续的 OS 隔离保证。
 
 `models()` 返回统一目录可选项的完整 route、efforts 和 supportsFastMode。用户明确选择后将 route 原样传给 create，或用 `setModel({taskId, expectedRevision, route})` 修改已有自有任务。运行中按普通任务的安全边界切换，不修改应用默认。两方法使用前检查 capabilities.operations。
 
@@ -442,7 +442,7 @@ const task = await cindy.tasks.create({ requestKey, title, route: selection.rout
 **后台任务（可选，需声明 `hiddenTasks`）**。任务默认可见。只有身份卡写了
 `"agent": { "tasks": true, "hiddenTasks": true }`（详情页与安装/更新确认中单列一项权限），
 插件才能把**自己创建的**任务放到后台：不进任务列表、会话搜索、未结束提示、新任务通知与灵动岛，
-手机任务列表同样不显示。它不改变任务权限、模型或执行方式，也不扩大插件直接调用 `cindy.tasks` 的任务范围。
+手机任务列表同样不显示。它不改变任务权限、模型或执行方式，也不扩大插件直接调用 `aibert.tasks` 的任务范围。
 未声明时 `create({hidden:true})` 与 `setHidden` 返回 `PERMISSION_DENIED`；
 `capabilities().hiddenTasks` 表示当前插件是否已声明。用户始终可以在插件详情页「后台任务」
 看到这些任务、打开查看，或「显示到任务列表」接手；插件被卸载时它们会自动恢复显示。
@@ -572,7 +572,7 @@ instanceId、generation、outcome（completed/failed/cancelled/interrupted）及
   用户拒绝首次确认后，可在插件详情页点「确认任务查看权限」重新允许；插件不要反复调用来触发确认。
   不含消息、计划、文件或费用；不含对话、伙伴、Worker、隐藏、SSH 远程及记录在其他电脑上的任务。只把 Agent 执行来源换到其他电脑或供应商分享的本机任务照常列出。未登记或已删除的项目返回 `TARGET_UNAVAILABLE`。
 - `openTask({taskId})`：在主窗口打开该任务；AIbert 未在前台时不抢焦点。只接受 `projectTasks` 能列出的任务，否则返回 `TARGET_UNAVAILABLE`。返回 `{opened:true}`。
-- 只读，不能发送消息、修改、归档或停止任务；需要这些操作请改用 `cindy.tasks` / `cindy.targets` 并声明对应权限。状态变化不推送，插件自行按需刷新。
+- 只读，不能发送消息、修改、归档或停止任务；需要这些操作请改用 `aibert.tasks` / `cindy.targets` 并声明对应权限。状态变化不推送，插件自行按需刷新。
 
 `openSession({sessionId, deviceId?})` 可在桌面主窗口打开本机或同账号其他电脑上的可见普通会话，包括独立对话。除 `agent.observe` 外，还需声明并获批 `agent.hostTools: ['history']`。先检测 `typeof cindy.observe?.openSession === 'function'`。远程目标传设备 ID 和原始会话 ID 两个字段。如 `list_sessions` 返回 `deviceId::sessionId`，取该设备组的 ID 并移除会话 ID 的设备前缀。省略设备或传 `local` 表示本机。宿主按指定设备核验目标，返回 `{opened:true}` 表示已交给原生导航；不可见或不存在返回 `TARGET_UNAVAILABLE`，远程连接不可用返回 `REMOTE_UNAVAILABLE`。本方法只导航，不返回会话数据。
 

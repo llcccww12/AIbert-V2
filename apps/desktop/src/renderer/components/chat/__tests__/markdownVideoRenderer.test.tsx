@@ -81,7 +81,7 @@ describe('MarkdownRenderer rich local media', () => {
     expect(audio?.getAttribute('src')).toBe(`xdt-audio://local/?path=${encodeURIComponent(expectedPath)}`);
   });
 
-  it.each(['xdt-audio://local/?path=%2Fmusic%2Fa.mp3', 'cindy-media://blobs/a.mp3', 'https://example.com/a.mp3'])('preserves playable audio URL %s', src => {
+  it.each(['xdt-audio://local/?path=%2Fmusic%2Fa.mp3', 'aibert-media://blobs/a.mp3', 'https://example.com/a.mp3'])('preserves playable audio URL %s', src => {
     const view = render(<MarkdownRenderer workingDir="/workspace" content={richMedia('audio', src)} renderRichAnswers />);
     expect(view.container.querySelector('audio')?.getAttribute('src')).toBe(src);
   });
@@ -107,7 +107,7 @@ describe('MarkdownRenderer rich local media', () => {
 
 describe('MarkdownRenderer managed video targets', () => {
   it.each([
-    'cindy-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4',
+    'aibert-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp4',
     'xdt-video://lizi-art-media-videos/generated.webm',
   ])('routes managed video %s in Markdown image syntax to the video preview', (src) => {
 
@@ -135,7 +135,7 @@ describe('MarkdownRenderer managed video targets', () => {
 
     const video = screen.getByTestId('markdown-video');
     const rewritten = parseRemoteMediaUrl(video.getAttribute('data-src') ?? '');
-    // 远程会话里必须改写到 cindy-remote-media://，否则控制端拿自己的协议库取不到视频。
+    // 远程会话里必须改写到 aibert-remote-media://，否则控制端拿自己的协议库取不到视频。
     expect(rewritten).not.toBeNull();
     expect(rewritten?.origUrl).toBe('xdt-video://local/generated.mp4');
     expect(rewritten?.origin).toEqual({ kind: 'device', deviceId: 'dev-1' });

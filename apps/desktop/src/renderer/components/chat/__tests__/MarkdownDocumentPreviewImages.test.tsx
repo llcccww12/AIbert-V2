@@ -4,7 +4,7 @@
  * - Exercises real TextLightbox + real MarkdownRenderer + MarkdownCarouselBlock
  *   + ImageLightbox (without mocking MarkdownRenderer).
  * - Value: catches regressions in local/relative/HTML/carousel image rendering,
- *   remote session cindy-remote-media:// rewriting, document-level gallery
+ *   remote session aibert-remote-media:// rewriting, document-level gallery
  *   navigation, and Escape layer ordering (ImageLightbox closes before TextLightbox).
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -133,7 +133,7 @@ describe('TextLightbox Markdown document image preview', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('rewrites Markdown document images to cindy-remote-media:// in remote device sessions', async () => {
+  it('rewrites Markdown document images to aibert-remote-media:// in remote device sessions', async () => {
     vi.useFakeTimers();
     setupElectronApi(SAMPLE_MD);
 
@@ -156,7 +156,7 @@ describe('TextLightbox Markdown document image preview', () => {
     const srcs = Array.from(document.querySelectorAll('img')).map((el) => el.getAttribute('src'));
     expect(srcs).toHaveLength(2);
     for (const src of srcs) {
-      expect(src).toMatch(/^cindy-remote-media:\/\/m\//);
+      expect(src).toMatch(/^aibert-remote-media:\/\/m\//);
     }
   });
 });

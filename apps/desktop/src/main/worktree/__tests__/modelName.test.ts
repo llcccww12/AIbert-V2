@@ -1,7 +1,7 @@
 /**
  * 测试价值
  * - 生产入口与可观察结果：generateModelWorktreeName（worktree:generate-name 的主体）返回的名字
- *   直接成为 `.cindy-worktrees/<name>` 目录与 `cindy/<name>` 分支；null 表示沿用随机名。
+ *   直接成为 `.aibert-worktrees/<name>` 目录与 `cindy/<name>` 分支；null 表示沿用随机名。
  * - 规则依据：worktree 名必须满足 validateWorktreeName（git ref / Windows / POSIX 路径安全，≤20）；
  *   取名是可选增强，模型失败或超出预算时不得阻塞创建。
  * - 现有覆盖缺口：新入口，此前只有随机名。

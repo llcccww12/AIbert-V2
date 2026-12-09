@@ -23,7 +23,7 @@ function userInstall(home: string, ...dirs: string[]) {
   const release = path.join(prefix, 'releases', '0.1.150');
   fs.mkdirSync(release, { recursive: true });
   fs.writeFileSync(path.join(release, 'Cindy'), '', { mode: 0o755 });
-  fs.writeFileSync(path.join(prefix, '.cindy-user-install'), 'cindy-user-install-v1:cn\n');
+  fs.writeFileSync(path.join(prefix, '.aibert-user-install'), 'cindy-user-install-v1:cn\n');
   fs.symlinkSync('releases/0.1.150', path.join(prefix, 'current'));
   fs.writeFileSync(path.join(prefix, 'launch'), '#!/bin/sh\n', { mode: 0o755 });
   return { prefix: fs.realpathSync(prefix), execPath: path.join(prefix, 'current', 'Cindy') };

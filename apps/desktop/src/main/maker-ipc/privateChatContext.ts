@@ -49,7 +49,7 @@ export async function prependPrivateChatContext(message: HandoffWireMessage, con
     if (extra.length + images.length >= 6) { missing = true; break; }
     if (getCurrentDbClientSnapshot() !== context.owner) throw new Error('OWNER_CHANGED');
     try {
-      const blob = /^cindy-media:\/\/blobs\/([a-f0-9]{64})\.(?:png|jpe?g|gif|webp)$/i.exec(url);
+      const blob = /^aibert-media:\/\/blobs\/([a-f0-9]{64})\.(?:png|jpe?g|gif|webp)$/i.exec(url);
       const prefix = `xdt-image://${context.sourceSessionId}/`;
       const legacy = url.startsWith(prefix) && /^[^/\\?#]+$/.test(url.slice(prefix.length));
       if (!legacy && (!blob || !await sessionCanRead(blob[1]!, context.sourceSessionId, context.owner.client.drizzle))) {

@@ -174,7 +174,7 @@ async function migrateGitignore(workspace: string, v1: boolean): Promise<boolean
   if (!info.isFile()) throw new Error('.gitignore is not a regular file');
   const current = await fs.readFile(file, 'utf8');
   const updated = current.replace(/^(\!?\/?)\.cindy\/memory(?=\/)/gm, (_line, negation) => `${negation}${MEMORY_DIR}`)
-    .replaceAll('.cindy-memory-migration-v1.json', MEMORY_STORE_RECEIPT)
+    .replaceAll('.aibert-memory-migration-v1.json', MEMORY_STORE_RECEIPT)
     .replaceAll(LEGACY_IGNORE_COMMENTS[0], BLOCK_COMMENT)
     .replaceAll(LEGACY_IGNORE_COMMENTS[1], '# AIbert: version core MEMORY.md in project Git');
   const core = `${MEMORY_DIR}/MEMORY.md`;

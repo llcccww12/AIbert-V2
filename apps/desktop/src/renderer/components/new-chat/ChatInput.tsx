@@ -9828,7 +9828,7 @@ export function ChatInput({
               if (insertSessionLinkDrop(e)) {
                 return;
               }
-              // 意识面板拖来的产物(cindy-ghost:// 媒体地址):走引渡链路——
+              // 意识面板拖来的产物(aibert-ghost:// 媒体地址):走引渡链路——
               // main 验归属后,图片落图片附件、视频落路径引用的 file 附件(托盘可见)。
               // 键用 storageKey(= draftKey ?? sessionId):新建会话草稿态没有
               // sessionId,附件落草稿命名空间,发送时 rehomeDraftAttachments 迁移。

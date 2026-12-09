@@ -47,13 +47,13 @@ describe('workingDir normalization', () => {
   });
 
   it('groups current and legacy managed worktrees under their base repo', () => {
-    expect(normalizeWorkingDirForGrouping('/repo/.cindy-worktrees/new-one/src')).toBe('/repo');
+    expect(normalizeWorkingDirForGrouping('/repo/.aibert-worktrees/new-one/src')).toBe('/repo');
     expect(normalizeWorkingDirForGrouping('/repo/.xdt-worktrees/old-one/src')).toBe('/repo');
   });
 
   it('keeps user-managed worktrees on their runtime path for project settings', () => {
     expect(
-      normalizeWorkingDirForProjectSettings('/repo/.cindy-worktrees/managed/src'),
+      normalizeWorkingDirForProjectSettings('/repo/.aibert-worktrees/managed/src'),
     ).toBe('/repo');
     expect(normalizeWorkingDirForProjectSettings('/repo/.worktrees/imported/src')).toBe(
       '/repo/.worktrees/imported/src',

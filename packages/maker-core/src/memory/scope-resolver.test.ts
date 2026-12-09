@@ -250,7 +250,7 @@ describe('resolveMemoryScopeKey — fake probe 回落与缓存', () => {
     const abs = (p: string) => (process.platform === 'win32' ? `C:${p}` : p);
     let calls = 0;
     const base = probeFor(
-      abs('/repo/.cindy-worktrees/feat'),
+      abs('/repo/.aibert-worktrees/feat'),
       abs('/repo/.git/worktrees/feat'),
       abs('/repo/.git'),
       abs('/repo'),
@@ -259,10 +259,10 @@ describe('resolveMemoryScopeKey — fake probe 回落与缓存', () => {
       calls += 1;
       return base(args, cwd);
     };
-    const first = await resolveMemoryScopeKey(abs('/repo/.cindy-worktrees/feat/apps/a'), null, {
+    const first = await resolveMemoryScopeKey(abs('/repo/.aibert-worktrees/feat/apps/a'), null, {
       execGit: probe,
     });
-    const second = await resolveMemoryScopeKey(abs('/repo/.cindy-worktrees/feat/apps/a'), null, {
+    const second = await resolveMemoryScopeKey(abs('/repo/.aibert-worktrees/feat/apps/a'), null, {
       execGit: probe,
     });
     expect(first).toBe(path.join(abs('/repo'), 'apps', 'a'));
@@ -303,12 +303,12 @@ describe('resolveMemoryScopeKey — fake probe 回落与缓存', () => {
     'Windows 风格路径: git 正斜杠输出 + 反斜杠 cwd 混合归一化',
     async () => {
       const probe = probeFor(
-        'C:/repo/.cindy-worktrees/feat',
+        'C:/repo/.aibert-worktrees/feat',
         'C:/repo/.git/worktrees/feat',
         'C:/repo/.git',
         'C:/repo',
       );
-      const key = await resolveMemoryScopeKey('C:\\repo\\.cindy-worktrees\\feat\\apps\\a', null, {
+      const key = await resolveMemoryScopeKey('C:\\repo\\.aibert-worktrees\\feat\\apps\\a', null, {
         execGit: probe,
       });
       expect(key).toBe('C:\\repo\\apps\\a');

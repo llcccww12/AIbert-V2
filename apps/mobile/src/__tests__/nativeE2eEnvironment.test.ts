@@ -339,7 +339,7 @@ describe('native e2e developer workflows', () => {
     const { name } = await host.invoke('worktree:suggest-name', [{ baseRepo: '/repo' }]);
     const request = { sessionId: 'created', baseRepo: '/repo', name, sourceBranch: branches.branches[1], recoveryKey: 'fixture-recovery-key' };
     const result = await host.invoke('worktree:create', [request]);
-    expect(result).toMatchObject({ ok: true, meta: { path: `/repo/.cindy-worktrees/${name}`, branch: `xdt/${name}`, sourceBranch: branches.branches[1] } });
+    expect(result).toMatchObject({ ok: true, meta: { path: `/repo/.aibert-worktrees/${name}`, branch: `xdt/${name}`, sourceBranch: branches.branches[1] } });
     await expect(host.invoke('worktree:discard-precreated', [{ sessionId: 'created', recoveryKey: 'wrong-key' }])).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
     expect(await host.invoke('worktree:discard-precreated', [{ sessionId: 'created', recoveryKey: request.recoveryKey }])).toEqual({ discarded: true, branchDeleted: true });
     await host.invoke('worktree:create', [request]);

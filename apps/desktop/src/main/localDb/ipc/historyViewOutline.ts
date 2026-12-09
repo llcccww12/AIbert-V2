@@ -11,7 +11,7 @@ import { messages } from '../schema';
  * Plain-text tool output (Codex stores most results this way) is folded like a
  * JSON result; otherwise one long turn exhausts the scan budget on outlines alone.
  * Media and card payloads require JSON, so plain text can only carry `xdt-file://`
- * links or a bare `cindy-media://` URL. Real deliveries are short; long logs that
+ * links or a bare `aibert-media://` URL. Real deliveries are short; long logs that
  * merely mention those schemes are folded too.
  */
 export function historyOutlineContent(): SQL<string> {
@@ -19,7 +19,7 @@ export function historyOutlineContent(): SQL<string> {
   return sql<string>`CASE
     WHEN ${messages.role} = 'tool_result' AND NOT json_valid(${body})
       AND NOT (length(${body}) <= 16384
-        AND (instr(${body}, 'xdt-file://') > 0 OR instr(${body}, 'cindy-media://') > 0))
+        AND (instr(${body}, 'xdt-file://') > 0 OR instr(${body}, 'aibert-media://') > 0))
       THEN json_quote(CASE WHEN instr(${body}, '<tool_use_error>') > 0 THEN '<tool_use_error>' ELSE '' END)
     WHEN NOT json_valid(${body}) THEN ${body}
     WHEN ${messages.role} = 'thinking' THEN json_object('isRedacted', json(CASE
@@ -50,7 +50,7 @@ export function historyOutlineContent(): SQL<string> {
             FROM json_each(${body}, '$.input.changes')), '[]')))
         END)
     WHEN ${messages.role} = 'tool_result'
-      AND instr(${body}, 'xdt_') = 0 AND instr(${body}, 'xdt-file:') = 0 AND instr(${body}, 'cindy-media:') = 0
+      AND instr(${body}, 'xdt_') = 0 AND instr(${body}, 'xdt-file:') = 0 AND instr(${body}, 'aibert-media:') = 0
       -- A send_to_session receipt stays readable: the teammate chat lists the task it started.
       AND NOT (length(${body}) <= 16384 AND instr(${body}, '"target_session_id"') > 0 AND instr(${body}, '"wake_kind"') > 0)
       THEN json_quote(CASE WHEN instr(${body}, '<tool_use_error>') > 0 OR CASE

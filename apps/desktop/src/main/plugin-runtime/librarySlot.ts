@@ -131,7 +131,7 @@ export function isLibraryBlobRelPath(relPath: string): boolean {
 /**
  * 插件回执 available 引用:协议形状不动,只改值。
  * 已授权 + confirmed → library:assets/<2>/<hash>/blob.<ext>;
- * 未授权维持 cindy-media://;SVG 未授权无备胎(返回 null);
+ * 未授权维持 aibert-media://;SVG 未授权无备胎(返回 null);
  * writing/unconfirmed/unavailable 不放开直读。
  */
 export function libraryAvailableRef(input: {
@@ -144,7 +144,7 @@ export function libraryAvailableRef(input: {
   const ext = input.ext.replace(/^\./, '');
   if (input.authorized) return `library:${libraryBlobRelPath(input.hash, ext)}`;
   if (ext.toLowerCase() === 'svg') return null;
-  return `cindy-media://blobs/${input.hash}.${ext}`;
+  return `aibert-media://blobs/${input.hash}.${ext}`;
 }
 
 export { parseLibraryAssetRef, resolveLibraryAssetPath } from '@aibert/maker-core';
@@ -585,7 +585,7 @@ export class GhostLibrarySlot {
   }
 
   /**
-   * 面板投影(cindy-ghost://<id>/library/<relPath>)的宿主侧解析:返回已存在
+   * 面板投影(aibert-ghost://<id>/library/<relPath>)的宿主侧解析:返回已存在
    * 普通文件的绝对路径,或 null(折叠 404)。经 binding 现解 + vault 路径纪律,
    * 与 read 同源校验——面板与电子脑看到同一个库。
    */
@@ -598,7 +598,7 @@ export class GhostLibrarySlot {
   }
 
   /**
-   * 面板投影(cindy-ghost://<id>/library/<relPath>)的宿主侧解析:返回已存在
+   * 面板投影(aibert-ghost://<id>/library/<relPath>)的宿主侧解析:返回已存在
    * 普通文件的绝对路径,或 null(折叠 404)。资格审与 dispatch 同源——插件
    * 停用或更新后移除能力时投影一并熄灭(review:面板路由不复查授权)。
    */

@@ -179,7 +179,7 @@ export type ToolMediaKind = 'image' | 'video' | 'audio';
  */
 export interface ToolMediaModelFileCindy {
   provider: 'cindy';
-  /** cindy-media://blobs/<指纹>.glb — <model-viewer> 可直接 fetch 的总仓地址。 */
+  /** aibert-media://blobs/<指纹>.glb — <model-viewer> 可直接 fetch 的总仓地址。 */
   url: string;
   /** 模型格式(意识链路当前总是 'GLB')。 */
   format: string;
@@ -209,7 +209,7 @@ export interface ToolAudioTrack {
    * ChatAudioCard path stays binary-compatible.
    */
   kind: 'music' | 'sound_effect';
-  /** `<audio>` src:cindy-media://blobs/…或历史 xdt-audio://local/?path=…。 */
+  /** `<audio>` src:aibert-media://blobs/…或历史 xdt-audio://local/?path=…。 */
   audioUrl: string;
   /** xdt-image://... cover art (Suno gives one per track); optional. */
   coverUrl?: string;
@@ -249,7 +249,7 @@ function parseModelFiles(raw: unknown): ToolMediaModelFile[] {
       // model-viewer 仅原生支持 glTF 系,且总仓扩展名白名单当前只收 .glb
       // (.gltf 不在白名单,协议取件必失败,放行只会产出坏查看器)。
       const url = typeof mo.url === 'string' ? mo.url : null;
-      if (!url || (!url.startsWith('cindy-media://') && !isAibertMediaBlobUrl(url))) continue;
+      if (!url || (!url.startsWith('aibert-media://') && !isAibertMediaBlobUrl(url))) continue;
       if (!url.toLowerCase().endsWith('.glb')) continue;
       const format = typeof mo.format === 'string' && mo.format ? mo.format : 'GLB';
       out.push({ provider: 'cindy', url, format });
@@ -274,7 +274,7 @@ function parseAudioTracks(raw: unknown): ToolAudioTrack[] {
     if (!audioUrl || !isToolAudioUrl(audioUrl)) continue;
     const coverUrl =
       typeof obj.cover_url === 'string' &&
-      (obj.cover_url.startsWith('xdt-image://') || obj.cover_url.startsWith('cindy-media://') || isAibertMediaBlobUrl(obj.cover_url))
+      (obj.cover_url.startsWith('xdt-image://') || obj.cover_url.startsWith('aibert-media://') || isAibertMediaBlobUrl(obj.cover_url))
         ? obj.cover_url
         : undefined;
     // kind 字段是新增 — 老版本 server / 历史 message 没带,默认按 'music' 渲染保
@@ -296,24 +296,24 @@ function parseAudioTracks(raw: unknown): ToolAudioTrack[] {
 
 /**
  * 图卡接受的取件协议:历史 xdt-image://(只读)+ 媒体总仓
- * cindy-media://(媒体总仓,内容寻址;意识 gen_image 等新链路的产物)。
+ * aibert-media://(媒体总仓,内容寻址;意识 gen_image 等新链路的产物)。
  * cindy-media 是图还是视频由落盘后缀定,放进 xdt_image_urls 字段即当图渲染。
  */
 function isToolImageUrl(url: string): boolean {
-  return url.startsWith('xdt-image://') || url.startsWith('cindy-media://') || isAibertMediaBlobUrl(url);
+  return url.startsWith('xdt-image://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
 }
 
 /** 视频卡接受的取件协议(与图卡同款双世界;cindy-media 后缀即视频的才会被塞进 xdt_video_urls)。 */
 function isToolVideoUrl(url: string): boolean {
-  return url.startsWith('xdt-video://') || url.startsWith('cindy-media://') || isAibertMediaBlobUrl(url);
+  return url.startsWith('xdt-video://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
 }
 
 /**
  * 音频卡接受的取件协议:历史 xdt-audio://(退役 lizi_mivo MCP 的历史消息,
- * 只读)+ 媒体总仓 cindy-media://(意识 xd-mivo 等当前链路的产物)。
+ * 只读)+ 媒体总仓 aibert-media://(意识 xd-mivo 等当前链路的产物)。
  */
 function isToolAudioUrl(url: string): boolean {
-  return url.startsWith('xdt-audio://') || url.startsWith('cindy-media://') || isAibertMediaBlobUrl(url);
+  return url.startsWith('xdt-audio://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
 }
 
 /**
@@ -448,7 +448,7 @@ function extractParsedToolResultMedia(toolResult: string, parsed: Record<string,
       }
     }
     // 协议白名单与图卡同款双世界:老 xdt-video://(遗产只读)+ 新
-    // cindy-media://(意识 gen_video 等新链路产物)。
+    // aibert-media://(意识 gen_video 等新链路产物)。
     if (typeof parsed.xdt_video_url === 'string' && isToolVideoUrl(parsed.xdt_video_url)) {
       items.push({
         kind: 'video',

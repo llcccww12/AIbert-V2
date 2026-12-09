@@ -103,7 +103,7 @@ it('applies the owning project to a worktree on each turn and preserves legacy t
     workspaceKind: 'project',
     source: 'desktop',
     projectDir: main,
-    workingDir: path.join(main, '.cindy-worktrees', 'one'),
+    workingDir: path.join(main, '.aibert-worktrees', 'one'),
     remoteHostId: null,
     extraDirs: JSON.stringify([reference]),
     writableDirs: '[]',

@@ -134,7 +134,7 @@ describe('shared IM context persistence', () => {
 
 describe('IM message persistence content', () => {
   it('retains a managed file URL so message persistence pins the media blob', () => {
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.mp4`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.mp4`;
     const attachment: IMAttachment = {
       kind: 'file',
       absPath: 'C:\\managed\\clip.mp4',

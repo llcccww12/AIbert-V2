@@ -85,7 +85,7 @@ describe('cancelled worktree draft recovery across restarts', () => {
     await store.activate('alice');
     const initial = message();
     initial.creation = {
-      draft: { workingDir: '/repo/.cindy-worktrees/failed', firstMessage: initial.item.text } as NonNullable<DurableOutboxRecord['creation']>['draft'],
+      draft: { workingDir: '/repo/.aibert-worktrees/failed', firstMessage: initial.item.text } as NonNullable<DurableOutboxRecord['creation']>['draft'],
       originalWorkingDir: '/repo/subdir', deviceName: 'Mac', planModeArm: false, restorePermissionMode: null,
     };
     initial.uploads = [{ slot: 0, fileName: 'slot-0.png', name: 'image.png', kind: 'image', size: 12 }];
@@ -123,7 +123,7 @@ describe('cancelled worktree draft recovery across restarts', () => {
     const store = createDurableOutbox(storage);
     await store.activate('alice');
     const initial = message();
-    initial.creation = { draft: { workingDir: 'D:\\repo\\.cindy-worktrees\\failed' } as NonNullable<DurableOutboxRecord['creation']>['draft'],
+    initial.creation = { draft: { workingDir: 'D:\\repo\\.aibert-worktrees\\failed' } as NonNullable<DurableOutboxRecord['creation']>['draft'],
       deviceName: 'PC', planModeArm: false, restorePermissionMode: null };
     const row = cancelledCreationDraft(initial);
     expect(row.creation?.draft.workingDir).toBe('D:\\repo');

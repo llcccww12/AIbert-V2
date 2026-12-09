@@ -29,7 +29,7 @@ afterEach(() => {
   cleanup();
 });
 
-const blob = (char: string) => `cindy-media://blobs/${char.repeat(64)}.png`;
+const blob = (char: string) => `aibert-media://blobs/${char.repeat(64)}.png`;
 const step = (key: 'chat.media.prevImage' | 'chat.media.nextImage') =>
   fireEvent.click(screen.getByRole('button', { name: i18n.t(key) }));
 

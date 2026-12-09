@@ -102,7 +102,7 @@ export function runtimeEnv(c, configFile, manifest = {}) {
 function brains(c) {
   const roots = [], owners = path.join(c.runtime.dataDir, 'owners');
   if (fs.existsSync(owners)) for (const d of fs.readdirSync(owners, { withFileTypes: true })) {
-    const b = path.join(owners, d.name, 'cindy-brain');
+    const b = path.join(owners, d.name, 'aibert-brain');
     if (d.isDirectory() && fs.existsSync(b)) roots.push(b);
   }
   return roots;

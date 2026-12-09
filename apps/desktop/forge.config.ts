@@ -1390,14 +1390,14 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
       [
         'windows-host',
         '--bin',
-        'cindy-windows-desktop-host.exe',
-        'cindy-windows-desktop-host.exe',
+        'aibert-windows-desktop-host.exe',
+        'aibert-windows-desktop-host.exe',
       ],
       [
         'windows-host',
         '--lib',
         'cindy_windows_desktop_host.dll',
-        'cindy-windows-desktop-host.node',
+        'aibert-windows-desktop-host.node',
       ],
     ] as const) {
       const root = path.join(__dirname, 'native', 'remote-desktop', helper);

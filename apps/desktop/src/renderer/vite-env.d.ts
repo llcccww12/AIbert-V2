@@ -1586,12 +1586,12 @@ interface ElectronAPI {
       callback: (payload: { states: Record<string, string> }) => void,
     ) => () => void;
     /** 面板「点开产物大图」推送:main 拦下 /preview/ 导航并过闸后,推主机拼装的
-     *  cindy-media:// 地址与媒体类别,GhostMediaLightboxHost 按 kind 弹
+     *  aibert-media:// 地址与媒体类别,GhostMediaLightboxHost 按 kind 弹
      *  ImageLightbox / VideoLightbox。 */
     onPreviewMedia: (
       callback: (payload: { ghostId: string; src: string; kind: 'image' | 'video' }) => void,
     ) => () => void;
-    /** 面板媒体换发:把 cindy-ghost:// 媒体地址换发成宿主可用的 cindy-media://
+    /** 面板媒体换发:把 aibert-ghost:// 媒体地址换发成宿主可用的 aibert-media://
      *  地址(main 验指纹形状 + 账本归属 + mime;不合格统一 NOT_FOUND)。
      *  purpose 缺省 'attach'(拖拽引渡落附件);'menu' 是面板右键菜单通道。
      *  图片 / 视频都放行:图片只回地址(kind 缺省按图片兜底,兼容旧 main);

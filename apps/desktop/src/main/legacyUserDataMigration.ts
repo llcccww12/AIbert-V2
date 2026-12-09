@@ -46,7 +46,7 @@ const fsp = originalFs.promises;
 export const LEGACY_MIGRATION_MARKER_FILENAME = 'mToc';
 
 /** 老目录里媒体总仓的目录名(与新 userData 下同名,原样平移)。 */
-const CINDY_MEDIA_DIR_NAME = 'cindy-media';
+const CINDY_MEDIA_DIR_NAME = 'aibert-media';
 
 /**
  * 老目录里无文件夹对话工作目录的根目录名(与新 userData 下同名,原样平移;

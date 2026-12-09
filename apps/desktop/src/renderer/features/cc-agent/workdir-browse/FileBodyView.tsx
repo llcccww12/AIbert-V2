@@ -948,7 +948,7 @@ export const FileBodyView = forwardRef<FileBodyHandle, FileBodyViewProps>(functi
   // Markdown live-preview 图片的相对路径基准 = 被预览文件自己的父目录(不是
   // workdir 根):`docs/readme.md` 里的 `![](./img/a.png)` 必须解析到
   // `<workdir>/docs/img/a.png`。远程会话(device-link / SSH)一并计算远端父目录,
-  // 由 markdownImageLivePreview 经 imageRemoteOrigin 改写到 cindy-remote-media://
+  // 由 markdownImageLivePreview 经 imageRemoteOrigin 改写到 aibert-remote-media://
   // (SSH 越出 workdir 自动拒绝,不会读控制端本机磁盘)。
   const imageBaseDir = (() => {
     if (!relPath || renderable.kind !== 'markdown') return undefined;

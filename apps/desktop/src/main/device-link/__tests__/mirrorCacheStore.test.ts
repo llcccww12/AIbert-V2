@@ -182,14 +182,14 @@ describe('内联媒体字节剥离', () => {
         content: {
           text: 'hi',
           images: [
-            { url: 'cindy-media://blobs/abc.png', mimeType: 'image/png', base64: 'AAAABBBB' },
+            { url: 'aibert-media://blobs/abc.png', mimeType: 'image/png', base64: 'AAAABBBB' },
           ],
         },
       }),
     ]);
     const content = only.content as { text: string; images: Array<Record<string, unknown>> };
     expect(content.text).toBe('hi');
-    expect(content.images[0].url).toBe('cindy-media://blobs/abc.png');
+    expect(content.images[0].url).toBe('aibert-media://blobs/abc.png');
     expect(content.images[0].mimeType).toBe('image/png');
     expect(content.images[0]).not.toHaveProperty('base64');
   });

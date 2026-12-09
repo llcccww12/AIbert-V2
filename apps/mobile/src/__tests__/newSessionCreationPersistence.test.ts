@@ -68,7 +68,7 @@ import { appendNewSessionEditComposer, findNewSessionEditDraft, withNewSessionCr
 // Creation-recovery rules require bytes to survive reservation failures, lost replies,
 // deletion and resubmission; source fragments previously hid parser and type mismatches.
 function worktreeCreatedResult(request: WorktreeCreateRequest): MobileWorktreeCreateResult {
-  return { ok: true, meta: { ...request, path: '/repo/.cindy-worktrees/new', branch: 'cindy/new',
+  return { ok: true, meta: { ...request, path: '/repo/.aibert-worktrees/new', branch: 'cindy/new',
     createdAt: '2026-10-23T00:00:00.000Z' } };
 }
 
@@ -550,7 +550,7 @@ it('persists the draft and attachments before reserving and dispatching worktree
   await h.run();
   expect(h.bindings.maker.worktree.create).toHaveBeenCalledOnce();
   expect(getCurrentMobileOutboxRecords()[0]).toMatchObject({ suspended: false,
-    creation: { originalWorkingDir: '/repo', draft: { workingDir: '/repo/.cindy-worktrees/new' } } });
+    creation: { originalWorkingDir: '/repo', draft: { workingDir: '/repo/.aibert-worktrees/new' } } });
 });
 
 it('recovers the input after a lost create reply and cold outbox activation', async () => {
@@ -623,7 +623,7 @@ it('retries a cancelled draft under one durable key and patches its new worktree
   expect(getCurrentMobileOutboxRecords()).toHaveLength(1);
   expect(getCurrentMobileOutboxRecords()[0]).toMatchObject({ storageSessionId: 'session-1',
     item: { sessionId: 'retry-session', clientId: 'message' }, suspended: true,
-    creation: { editReady: true, draft: { workingDir: '/repo/.cindy-worktrees/new' } } });
+    creation: { editReady: true, draft: { workingDir: '/repo/.aibert-worktrees/new' } } });
   expect(getCurrentMobileOutboxRecords()[0].creation?.cancelled).toBeUndefined();
 });
 

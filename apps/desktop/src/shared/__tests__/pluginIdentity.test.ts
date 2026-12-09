@@ -203,8 +203,8 @@ describe('plugin logical identity', () => {
     expect(pluginStoragePart(root)).not.toBe(pluginStoragePart(enterprise));
     const cases = [
       [{}, '_ns/acme/helper', '_ns__acme__helper'],
-      [{ dir: '/userData/cindy-brain/helper' }, 'helper', 'helper'],
-      [{ dir: '/userData/cindy-brain/_ns/acme/helper' }, '_ns/acme/helper', '_ns__acme__helper'],
+      [{ dir: '/userData/aibert-brain/helper' }, 'helper', 'helper'],
+      [{ dir: '/userData/aibert-brain/_ns/acme/helper' }, '_ns/acme/helper', '_ns__acme__helper'],
     ] as const;
     for (const [physical, relId, storagePart] of cases) {
       const ghost = { manifest: { id: 'helper' }, namespace: 'acme', ...physical };
@@ -216,7 +216,7 @@ describe('plugin logical identity', () => {
   it('binds mutation tickets to the owner, physical installation and approval', () => {
     const ghost = {
       manifest: { id: 'helper' },
-      dir: '/userData/cindy-brain/helper',
+      dir: '/userData/aibert-brain/helper',
       namespace: 'acme',
       approval: { state: 'approved' as const, revision: 'receipt-1' },
     };
@@ -227,8 +227,8 @@ describe('plugin logical identity', () => {
     expect(installedGhostMutationTargetToken({ ...ghost }, 'owner-1')).toBe(token);
     expect(installedGhostMutationTargetToken(ghost, 'owner-2')).not.toBe(token);
     for (const changed of [
-      { ...ghost, dir: '/other/cindy-brain/helper' },
-      { ...ghost, dir: '/userData/cindy-brain/_ns/acme/helper' },
+      { ...ghost, dir: '/other/aibert-brain/helper' },
+      { ...ghost, dir: '/userData/aibert-brain/_ns/acme/helper' },
       { ...ghost, approval: { state: 'approved' as const, revision: 'receipt-2' } },
       { ...ghost, namespace: null },
     ]) {
@@ -238,7 +238,7 @@ describe('plugin logical identity', () => {
 
   it('keeps legacy, root and organization distinct in mutation tickets', () => {
     const ghost = {
-      manifest: { id: 'helper' }, dir: '/userData/cindy-brain/helper',
+      manifest: { id: 'helper' }, dir: '/userData/aibert-brain/helper',
       approval: { state: 'approved' as const, revision: 'receipt-1' },
     };
     const namespaces = [{}, { namespace: null }, { namespace: 'acme' }];
@@ -253,7 +253,7 @@ describe('plugin logical identity', () => {
   it('addresses an in-place install by its instance key, not a logical alias', () => {
     const stamped = {
       manifest: { id: 'helper' }, namespace: 'acme',
-      dir: '/userData/cindy-brain/helper',
+      dir: '/userData/aibert-brain/helper',
       instanceKey: 'helper',
     };
     expect(findInstalledGhostByInstanceId([stamped], 'helper')).toBe(stamped);
@@ -265,17 +265,17 @@ describe('plugin logical identity', () => {
     const root = {
       manifest: { id: 'helper' },
       namespace: null,
-      dir: '/userData/cindy-brain/helper',
+      dir: '/userData/aibert-brain/helper',
     };
     const enterprise = {
       manifest: { id: 'helper' },
       namespace: 'acme',
-      dir: '/userData/cindy-brain/_ns/acme/helper',
+      dir: '/userData/aibert-brain/_ns/acme/helper',
     };
     const inPlace = {
       manifest: { id: 'xd-feishu' },
       namespace: 'xd',
-      dir: '/userData/cindy-brain/xd-feishu',
+      dir: '/userData/aibert-brain/xd-feishu',
     };
     const ghosts = [root, enterprise, inPlace];
 
@@ -298,7 +298,7 @@ describe('plugin logical identity', () => {
     const inPlace = {
       manifest: { id: 'xd-feishu' },
       namespace: 'xd',
-      dir: '/userData/cindy-brain/xd-feishu',
+      dir: '/userData/aibert-brain/xd-feishu',
     };
     expect(pluginInstallRelId(installedGhostLogicalIdentity(inPlace))).toBe('_ns/xd/xd-feishu');
     expect(pluginStoragePart(installedGhostLogicalIdentity(inPlace))).toBe('_ns__xd__xd-feishu');
@@ -310,7 +310,7 @@ describe('plugin logical identity', () => {
       installedGhostPhysicalKeys({
         manifest: { id: 'helper' },
         namespace: 'acme',
-        dir: '/userData/cindy-brain/_ns/acme/helper',
+        dir: '/userData/aibert-brain/_ns/acme/helper',
       }),
     ).toEqual({
       relId: '_ns/acme/helper',

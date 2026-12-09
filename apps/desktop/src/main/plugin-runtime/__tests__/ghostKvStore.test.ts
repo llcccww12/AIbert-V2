@@ -17,7 +17,7 @@ import {
  * 纯 Node + tmpdir(规范 23:测试路径一律 os.tmpdir(),收尾清理),
  * 不 mock electron——rootDir 经工厂注入正是为此。
  */
-describe('cindy-brain · ghostKvStore(意识自定义参数持久化)', () => {
+describe('aibert-brain · ghostKvStore(意识自定义参数持久化)', () => {
   let root: string;
   let store: GhostKvStore;
 

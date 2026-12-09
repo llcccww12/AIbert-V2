@@ -87,10 +87,10 @@ describe('buildRewindDraftAttachments', () => {
     const attachments = buildRewindDraftAttachments({
       images: [
         {
-          url: 'cindy-media://blobs/burned.png',
+          url: 'aibert-media://blobs/burned.png',
           mimeType: 'image/png',
           originalName: 'shot-annotated.png',
-          annotationSourceUrl: 'cindy-media://blobs/source.jpg',
+          annotationSourceUrl: 'aibert-media://blobs/source.jpg',
           annotationStrokes: strokes,
         },
       ],
@@ -99,8 +99,8 @@ describe('buildRewindDraftAttachments', () => {
     expect(attachments).toHaveLength(1);
     expect(attachments[0]).toMatchObject({
       name: 'shot-annotated.png',
-      path: 'cindy-media://blobs/source.jpg',
-      url: 'cindy-media://blobs/source.jpg',
+      path: 'aibert-media://blobs/source.jpg',
+      url: 'aibert-media://blobs/source.jpg',
       ext: '.jpg',
       mimeType: 'image/jpeg',
       category: 'image',
@@ -245,13 +245,13 @@ describe('cleanupRemovedCachedImage', () => {
 
 describe('dropMissingAnnotationSources', () => {
   const annotated = {
-    url: 'cindy-media://blobs/burned.png',
+    url: 'aibert-media://blobs/burned.png',
     mimeType: 'image/png',
     originalName: 'shot-annotated.png',
-    annotationSourceUrl: 'cindy-media://blobs/gone.png',
+    annotationSourceUrl: 'aibert-media://blobs/gone.png',
     annotationStrokes: [{ points: [{ x: 0.5, y: 0.5 }] }],
   };
-  const plain = { url: 'cindy-media://blobs/plain.png', mimeType: 'image/png', originalName: 'p.png' };
+  const plain = { url: 'aibert-media://blobs/plain.png', mimeType: 'image/png', originalName: 'p.png' };
 
   it('detects which image lists need a source probe', () => {
     expect(hasRestorableAnnotationSources([plain])).toBe(false);
@@ -264,10 +264,10 @@ describe('dropMissingAnnotationSources', () => {
     const images = await dropMissingAnnotationSources([plain, annotated], probe);
 
     expect(probe).toHaveBeenCalledTimes(1);
-    expect(probe).toHaveBeenCalledWith('cindy-media://blobs/gone.png');
+    expect(probe).toHaveBeenCalledWith('aibert-media://blobs/gone.png');
     expect(images[0]).toBe(plain);
     expect(images[1]).toEqual({
-      url: 'cindy-media://blobs/burned.png',
+      url: 'aibert-media://blobs/burned.png',
       mimeType: 'image/png',
       originalName: 'shot-annotated.png',
       // 烧录图本身带红线:保留标注身份。
@@ -275,8 +275,8 @@ describe('dropMissingAnnotationSources', () => {
     });
     const [attachment] = buildRewindDraftAttachments({ images: [images[1]] });
     expect(attachment).toMatchObject({
-      url: 'cindy-media://blobs/burned.png',
-      path: 'cindy-media://blobs/burned.png',
+      url: 'aibert-media://blobs/burned.png',
+      path: 'aibert-media://blobs/burned.png',
       baseAnnotated: true,
     });
     expect(attachment.annotationStrokes).toBeUndefined();
@@ -297,10 +297,10 @@ describe('dropMissingAnnotationSources', () => {
 
 describe('startRewindSourceProbe (rewind draft timing)', () => {
   const annotated = {
-    url: 'cindy-media://blobs/burned.png',
+    url: 'aibert-media://blobs/burned.png',
     mimeType: 'image/png',
     originalName: 'shot-annotated.png',
-    annotationSourceUrl: 'cindy-media://blobs/gone.png',
+    annotationSourceUrl: 'aibert-media://blobs/gone.png',
     annotationStrokes: [{ points: [{ x: 0.5, y: 0.5 }] }],
   };
 
@@ -317,7 +317,7 @@ describe('startRewindSourceProbe (rewind draft timing)', () => {
     // 探测完成后(例如确认框还开着时)再提交:丢失的原图退回烧录图。
     expect(handle.imagesForDraft()).toEqual([
       {
-        url: 'cindy-media://blobs/burned.png',
+        url: 'aibert-media://blobs/burned.png',
         mimeType: 'image/png',
         originalName: 'shot-annotated.png',
         baseAnnotated: true,
@@ -327,7 +327,7 @@ describe('startRewindSourceProbe (rewind draft timing)', () => {
 
   it('does not probe at all when no image carries restorable annotations', () => {
     const probe = vi.fn(async () => false);
-    const plain = [{ url: 'cindy-media://blobs/p.png', mimeType: 'image/png', originalName: 'p.png' }];
+    const plain = [{ url: 'aibert-media://blobs/p.png', mimeType: 'image/png', originalName: 'p.png' }];
     const handle = startRewindSourceProbe(plain, probe);
     expect(probe).not.toHaveBeenCalled();
     expect(handle.imagesForDraft()).toBe(plain);

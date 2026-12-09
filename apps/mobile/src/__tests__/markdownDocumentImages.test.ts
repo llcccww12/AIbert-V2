@@ -145,8 +145,8 @@ describe('collectMarkdownDocumentImages + progressive fetch + gallery', () => {
     expect(
       appendRemoteMediaMaxBytes('xdt-file://open?path=%2Ftmp%2Fanim.gif&maxBytes=9999&v=1', 1024),
     ).toBe('xdt-file://open?path=%2Ftmp%2Fanim.gif&maxBytes=1024&v=1');
-    expect(appendRemoteMediaMaxBytes('cindy-media://blobs/abc.png', 1024)).toBe(
-      'cindy-media://blobs/abc.png',
+    expect(appendRemoteMediaMaxBytes('aibert-media://blobs/abc.png', 1024)).toBe(
+      'aibert-media://blobs/abc.png',
     );
   });
 

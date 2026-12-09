@@ -691,7 +691,7 @@ async function resolveNewSessionConfig(
  *  art 等生成图迁移后均为此形态)。与 IM turnRunner 同判据——只认老协议会让
  *  hook Slack 拿不到任何生成图(2026-07-16 实踩)。 */
 function isRenderableImageUrl(u: string): boolean {
-  return u.startsWith('xdt-image://') || u.startsWith('cindy-media://');
+  return u.startsWith('xdt-image://') || u.startsWith('aibert-media://');
 }
 
 /**
@@ -1643,10 +1643,10 @@ export function createMakerHookSessionRunner(
       // 入站附件: 解码后图片/文件分流(server 2026-07 起全 MIME 转发) ->
       //   - 图片写入 cindy-media 媒体总仓(规则 25;不再通过 imageCacheStore
       //     切换): sendContent 用本地绝对 path 的 image block(maker 要 path
-      //     而非 base64 / URL), 落库用 cindy-media:// URL(parseUserContent 只认
+      //     而非 base64 / URL), 落库用 aibert-media:// URL(parseUserContent 只认
       //     {text,images:ImageRef[]} 形态, 裸 path 的 image block 会被忽略);
       //   - 其它受支持媒体(视频/音频/模型)同样写 cindy-media；agent 仍拿
-      //     blob 的绝对路径，消息持久化只保存 cindy-media:// 地址；
+      //     blob 的绝对路径，消息持久化只保存 aibert-media:// 地址；
       //   - 真正的非媒体文件写 hook 附件目录(userData/hook-attachments/<sessionId>/,
       //     文件名消毒 + 随机前缀防碰撞): sendContent 用 file block(cc/codex
       //     adapter 原生支持, 能否消费交给 agent), 落库 files:[{name,path}]

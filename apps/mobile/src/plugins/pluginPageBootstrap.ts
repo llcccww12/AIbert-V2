@@ -106,7 +106,7 @@ export function bootstrap(config: PageConfig) {
     if (
       url.origin !== "https://plugin.invalid" &&
       !(
-        url.protocol === "cindy-ghost:" && url.host === config.document.pluginId
+        url.protocol === "aibert-ghost:" && url.host === config.document.pluginId
       )
     )
       throw new Error("PLUGIN_ORIGIN_DENIED");

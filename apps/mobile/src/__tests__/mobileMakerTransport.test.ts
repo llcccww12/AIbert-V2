@@ -223,7 +223,7 @@ describe("mobile maker transport", () => {
         const presignGet = vi.fn(async () => ({ getUrl, expiresAt: "2099-01-01T00:00:00Z" }));
         const maker = createMobileMakerTransport({ deviceId: "d", invoke: invoke as RemoteInvoke });
         const resolved = await resolveMobileRemoteMedia(
-          { kind, url: `cindy-media://blobs/${"a".repeat(64)}.${extension}` },
+          { kind, url: `aibert-media://blobs/${"a".repeat(64)}.${extension}` },
           { fetchRemoteMedia: maker.fetchRemoteMedia, presignGet },
         );
         expect(isDirectPreviewableMediaUrl(resolved.url)).toBe(true);
@@ -245,7 +245,7 @@ describe("mobile maker transport", () => {
         const presignGet = vi.fn();
         const maker = createMobileMakerTransport({ deviceId: "d", invoke: invoke as RemoteInvoke });
         const resolved = await resolveMobileRemoteMedia(
-          { kind, url: `cindy-media://blobs/${"a".repeat(64)}.${extension}` },
+          { kind, url: `aibert-media://blobs/${"a".repeat(64)}.${extension}` },
           { fetchRemoteMedia: maker.fetchRemoteMedia, presignGet },
         );
         expect(isDirectPreviewableMediaUrl(resolved.url)).toBe(true);
@@ -1026,7 +1026,7 @@ describe("mobile maker transport", () => {
       ],
       [
         "device-link:media:fetch",
-        [{ url: `cindy-media://blobs/${'a'.repeat(64)}.png`, prepareOnly: true, metadataOnly: true }],
+        [{ url: `aibert-media://blobs/${'a'.repeat(64)}.png`, prepareOnly: true, metadataOnly: true }],
       ],
       [
         "device-link:voice:transcribe",
@@ -1113,7 +1113,7 @@ describe("mobile maker transport", () => {
     });
     await maker.worktree.discardPrecreated({
       sessionId: "preset-session-1",
-      path: "/repo/.cindy-worktrees/auto-abc123",
+      path: "/repo/.aibert-worktrees/auto-abc123",
     });
     await maker.worktree.discardPrecreated({
       sessionId: "preset-session-2",
@@ -1153,7 +1153,7 @@ describe("mobile maker transport", () => {
         [
           {
             sessionId: "preset-session-1",
-            path: "/repo/.cindy-worktrees/auto-abc123",
+            path: "/repo/.aibert-worktrees/auto-abc123",
           },
         ],
       ],

@@ -7,7 +7,7 @@
  * 本模块只做纯文本解析, 上传/发送由各渠道 streamingText 自己实现。
  *
  * 引用形态(与 legacy feishuBot/replyClient.ts 对齐):
- *   图片  `![alt](xdt-image://...)` 或 `![alt](cindy-media://...)`(媒体总仓
+ *   图片  `![alt](xdt-image://...)` 或 `![alt](aibert-media://...)`(媒体总仓
  *         当前地址,生成图与集成图片均为此形态)
  *   文件  `[name](xdt-file:///abs/path)`
  */
@@ -49,7 +49,7 @@ function refStartsAt(text: string, openBracket: number): boolean {
 
   const urlStart = altEnd + 2;
   return image
-    ? text.startsWith('xdt-image://', urlStart) || text.startsWith('cindy-media://', urlStart)
+    ? text.startsWith('xdt-image://', urlStart) || text.startsWith('aibert-media://', urlStart)
     : text.startsWith('xdt-file://', urlStart);
 }
 
@@ -103,8 +103,8 @@ function parseXdtRefs(text: string): ParsedXdtRef[] {
     const scheme = image
       ? text.startsWith('xdt-image://', urlStart)
         ? 'xdt-image://'
-        : text.startsWith('cindy-media://', urlStart)
-          ? 'cindy-media://'
+        : text.startsWith('aibert-media://', urlStart)
+          ? 'aibert-media://'
           : null
       : text.startsWith('xdt-file://', urlStart)
         ? 'xdt-file://'

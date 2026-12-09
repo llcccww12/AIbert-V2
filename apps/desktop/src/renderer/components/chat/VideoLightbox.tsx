@@ -146,7 +146,7 @@ function VideoLightboxContent({
     };
   }, []);
 
-  const canRevealInFolder = src.startsWith('xdt-video://') || src.startsWith('cindy-media://');
+  const canRevealInFolder = src.startsWith('xdt-video://') || src.startsWith('aibert-media://');
 
   async function handleRevealInFolder(): Promise<void> {
     const res = await window.electronAPI.showItemInFolder({ url: src });

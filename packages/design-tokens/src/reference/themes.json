@@ -573,7 +573,7 @@
           }
         }
       },
-      "cindy-dark": {
+      "aibert-dark": {
         "value-surface": {
           "$type": "color",
           "$value": {
@@ -3828,7 +3828,7 @@
           }
         }
       },
-      "cindy-light": {
+      "aibert-light": {
         "value-surface": {
           "$type": "color",
           "$value": {

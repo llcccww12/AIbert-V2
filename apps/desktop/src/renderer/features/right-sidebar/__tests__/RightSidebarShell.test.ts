@@ -1113,7 +1113,7 @@ describe('RightSidebarShell empty state', () => {
     expect(document.querySelector('webview')).toBeNull();
     view.rerender(createElement(RightSidebarShell, { ...props, deviceLinkDeviceId: device }));
     if (device === null) {
-      await waitFor(() => expect(document.querySelector('webview')?.getAttribute('src')).toBe('cindy-ghost://alpha/task.html?session=s1'));
+      await waitFor(() => expect(document.querySelector('webview')?.getAttribute('src')).toBe('aibert-ghost://alpha/task.html?session=s1'));
       expect(getBucket('s1').activeTabId).toBe('plugin-task');
       expect(onAllTabsClosed).not.toHaveBeenCalled();
       expect(tabsIpc.setActive).not.toHaveBeenCalled();

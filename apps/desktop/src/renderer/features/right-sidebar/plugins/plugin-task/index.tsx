@@ -4,7 +4,7 @@ import { pluginSourceTooltip } from '@aibert/maker-shared/mcp-apps';
  *
  * 与全局页签 plugin-view 相反:页签存在各任务自己的页签桶里(本地数据库,随任务
  * 持久化),切换任务时随任务切换。一个任务里每个插件实例至多一个任务页页签,由
- * 插件逻辑页经 `cindy.taskView()` 打开或聚焦(lib/openPluginTaskTab.ts)。
+ * 插件逻辑页经 `aibert.taskView()` 打开或聚焦(lib/openPluginTaskTab.ts)。
  *
  * 页面与 mainView / panel 同一条 webview 路(ghostPanelBody.tsx):插件专属分区、
  * 零桥、主机注入主题;页签头由 Cindy 绘制,没有地址栏。页面经查询参数

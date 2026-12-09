@@ -514,7 +514,7 @@ static int connect_stream(void) {
     return -1;
   pw_core_add_listener(g.core, &g.core_listener, &core_events, NULL);
   g.stream = pw_stream_new(
-      g.core, "Cindy remote desktop",
+      g.core, "AIbert remote desktop",
       pw_properties_new(PW_KEY_MEDIA_TYPE, "Video", PW_KEY_MEDIA_CATEGORY,
                         "Capture", PW_KEY_MEDIA_ROLE, "Screen", NULL));
   if (!g.stream)

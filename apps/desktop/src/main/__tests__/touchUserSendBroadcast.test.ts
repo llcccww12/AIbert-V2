@@ -311,9 +311,9 @@ describe('touchUserSendInDb 广播 sessions:patched(device-link 项目归属收�
   it.each([
     ['desktop', '/repo', '/repo'],
     ['plugin', '/plugin-repo', '/plugin-repo'],
-    ['desktop', '/repo/.cindy-worktrees/task-a', '/repo'],
+    ['desktop', '/repo/.aibert-worktrees/task-a', '/repo'],
     ['desktop', '/repo/.xdt-worktrees/task-a', '/repo'],
-    ['desktop', 'D:/repo/.cindy-worktrees/task-a', 'D:/repo'],
+    ['desktop', 'D:/repo/.aibert-worktrees/task-a', 'D:/repo'],
   ])('persists %s project activity for %s at send time', async (source, workingDir, projectDir) => {
     const atMs = 1_700_000_000_000;
     h.selectResults.push([

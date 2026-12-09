@@ -422,7 +422,7 @@ export interface AIbertGhostsMcpDeps {
     signal?: AbortSignal;
     /**
      * 媒体过户(可选):会话里用户媒体或当前 Agent / Core 工具生成结果的
-     * 地址(xdt-image:// / cindy-media://blobs/ / 本机绝对路径,主机归一化并验归属)。
+     * 地址(xdt-image:// / aibert-media://blobs/ / 本机绝对路径,主机归一化并验归属)。
      * host 把每张图落媒体总仓、给目标意识记可读引用(人工确认的引渡才形成
      * 按张永久授权；工作目录/Full Access 等 Host 代办交接不冒充用户授权),
      * 再以指纹数组注入 args.attachments 交给意识。工具生成结果也必须由

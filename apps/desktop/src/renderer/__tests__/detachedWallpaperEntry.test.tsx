@@ -79,8 +79,8 @@ it.each(['sidebar'] as const)(
         decode = vi.fn().mockResolvedValue(undefined);
       },
     );
-    const imageUrl = 'cindy-media://client-wallpaper/' + 'b'.repeat(64) + '.webp';
-    const videoUrl = 'cindy-media://client-wallpaper/' + 'c'.repeat(64) + '.mp4';
+    const imageUrl = 'aibert-media://client-wallpaper/' + 'b'.repeat(64) + '.webp';
+    const videoUrl = 'aibert-media://client-wallpaper/' + 'c'.repeat(64) + '.mp4';
     const ensureImage = vi.fn().mockResolvedValue(imageUrl);
     const ensureVideo = vi.fn().mockResolvedValue(videoUrl);
     document.body.innerHTML = '<div id="root"></div>';
@@ -154,7 +154,7 @@ it.each(['sidebar'] as const)(
     expect(document.documentElement.style.getPropertyValue('--app-wallpaper-veil')).not.toBe(
       lightVeil,
     );
-    const url = 'cindy-media://client-wallpaper/' + 'a'.repeat(64) + '.webp';
+    const url = 'aibert-media://client-wallpaper/' + 'a'.repeat(64) + '.webp';
     await act(async () =>
       changed({ ...DEFAULT_APPEARANCE_SETTINGS, wallpaperId: 'custom', customWallpaperUrl: url }),
     );
@@ -172,7 +172,7 @@ it.each(['sidebar'] as const)(
       ['paper-local', 'paper-light-local', { ...DEFAULT_APPEARANCE_SETTINGS,
         uiFamily: 'Georgia', density: 0.9, motion: 0, wallpaperId: 'custom', customWallpaperUrl: url }],
       ['default', 'default-light', DEFAULT_APPEARANCE_SETTINGS],
-      ['cindy', 'cindy-light', DEFAULT_APPEARANCE_SETTINGS],
+      ['cindy', 'aibert-light', DEFAULT_APPEARANCE_SETTINGS],
     ] as const) {
       snapshot = settings;
       localStorage.setItem('theme.familyId', family);

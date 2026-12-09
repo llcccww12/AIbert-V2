@@ -156,7 +156,7 @@ type StartupGhostToolApprovalResolver = (name: string) => (GhostToolApprovalFact
 }) | null;
 let startupGhostToolApprovalResolver: StartupGhostToolApprovalResolver | null = null;
 
-/** Main 启动时注册（cindy-brain `registerGhostIpc`）；未注册时插件调用一律按会话审批。 */
+/** Main 启动时注册（aibert-brain `registerGhostIpc`）；未注册时插件调用一律按会话审批。 */
 export function setGhostToolApprovalResolver(
   resolver: GhostToolApprovalResolver | null,
   startupResolver: StartupGhostToolApprovalResolver | null = null,

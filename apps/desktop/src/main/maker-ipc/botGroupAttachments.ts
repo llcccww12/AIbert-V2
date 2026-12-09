@@ -130,7 +130,7 @@ export function createBotGroupAttachmentStore(deps: {
 
     /** Picked on this computer: images are already in the media store, files stay in place. */
     const local = async (entry: AttachmentEntry): Promise<BotGroupAttachment | null> => {
-      if (entry.category === 'image' && entry.url?.startsWith('cindy-media://')) {
+      if (entry.category === 'image' && entry.url?.startsWith('aibert-media://')) {
         const blob = blobStore.parseBlobUrl(entry.url);
         if (!blob) return null;
         const size = await isRegularFile(blobStore.resolveSafe(entry.url).absPath);

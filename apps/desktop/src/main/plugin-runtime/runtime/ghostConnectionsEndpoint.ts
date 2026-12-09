@@ -3,7 +3,7 @@
  * 通道——"地址 + 凭证成对多条"凭证形态,自建实例场景)。与
  * ghostSecretsEndpoint / ghostOauthEndpoint 同拓扑:与 Electron 解耦、单测
  * 直接覆盖(规范 14),唯一调用方是 electronSandboxAdapter 的
- * cindy-ghost:// 协议 handler(经 index.ts 注入的闭包供清单、管理器与
+ * aibert-ghost:// 协议 handler(经 index.ts 注入的闭包供清单、管理器与
  * 受信确认弹窗)。
  *
  * 协议(意识 settingsHtml 页面用,`fetch('/connections')`):

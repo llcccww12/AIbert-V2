@@ -196,31 +196,31 @@ describe('cross-machine project snapshots', () => {
       'add',
       '-b',
       'other',
-      path.join('.cindy-worktrees', 'other-task'),
+      path.join('.aibert-worktrees', 'other-task'),
     );
-    await fs.writeFile(path.join(source, '.cindy-worktrees', 'other-task', 'file'), 'not mine\n');
-    await fs.mkdir(path.join(source, '.cindy-worktrees', 'notes'));
-    await fs.writeFile(path.join(source, '.cindy-worktrees', 'notes', 'n'), 'mine too\n');
+    await fs.writeFile(path.join(source, '.aibert-worktrees', 'other-task', 'file'), 'not mine\n');
+    await fs.mkdir(path.join(source, '.aibert-worktrees', 'notes'));
+    await fs.writeFile(path.join(source, '.aibert-worktrees', 'notes', 'n'), 'mine too\n');
     const snapshot = await snapshotWorkspace(source, artifacts, randomUUID());
     expect(Object.keys(snapshot.archive.files).sort()).toEqual([
-      '.cindy-worktrees',
-      '.cindy-worktrees/notes',
-      '.cindy-worktrees/notes/n',
+      '.aibert-worktrees',
+      '.aibert-worktrees/notes',
+      '.aibert-worktrees/notes/n',
       'draft',
     ]);
     await restoreWorkspace(snapshot, artifacts, target);
-    expect(await fs.readFile(path.join(target, '.cindy-worktrees', 'notes', 'n'), 'utf8')).toBe(
+    expect(await fs.readFile(path.join(target, '.aibert-worktrees', 'notes', 'n'), 'utf8')).toBe(
       'mine too\n',
     );
-    await expect(fs.stat(path.join(target, '.cindy-worktrees', 'other-task'))).rejects.toThrow();
+    await expect(fs.stat(path.join(target, '.aibert-worktrees', 'other-task'))).rejects.toThrow();
     expect(
-      await fs.readFile(path.join(source, '.cindy-worktrees', 'other-task', 'file'), 'utf8'),
+      await fs.readFile(path.join(source, '.aibert-worktrees', 'other-task', 'file'), 'utf8'),
     ).toBe('not mine\n');
   });
   it("counts only project content, not other tasks' registered worktrees", async () => {
     await fs.writeFile(path.join(source, 'a'), 'a');
-    await fs.mkdir(path.join(source, '.cindy-worktrees', 'notes'), { recursive: true });
-    await fs.writeFile(path.join(source, '.cindy-worktrees', 'notes', 'n'), 'xy');
+    await fs.mkdir(path.join(source, '.aibert-worktrees', 'notes'), { recursive: true });
+    await fs.writeFile(path.join(source, '.aibert-worktrees', 'notes', 'n'), 'xy');
     await fs.mkdir(path.join(source, '.xdt-worktrees', 'stale'), { recursive: true });
     await fs.writeFile(path.join(source, '.xdt-worktrees', 'stale', 'old'), 'zzz');
     // A plain directory excludes nothing, even with stray `.git` metadata at its root.
@@ -238,14 +238,14 @@ describe('cross-machine project snapshots', () => {
       'add',
       '-b',
       'other',
-      path.join('.cindy-worktrees', 'other-task'),
+      path.join('.aibert-worktrees', 'other-task'),
     );
     // Only the registered worktree is skipped; user folders beside it and an unregistered
     // folder in a managed container are still project content.
     expect(await estimateWorkspace(source, () => {})).toEqual({ fileCount: 3, bytes: 6 });
     // Deleted outside Git and its path reused for ordinary files: the stale (prunable)
     // registration must not hide them.
-    const reused = path.join(source, '.cindy-worktrees', 'other-task');
+    const reused = path.join(source, '.aibert-worktrees', 'other-task');
     await fs.rm(reused, { recursive: true });
     await fs.mkdir(reused);
     await fs.writeFile(path.join(reused, 'r'), 'four');
@@ -253,13 +253,13 @@ describe('cross-machine project snapshots', () => {
     expect(await estimateWorkspace(source, () => {})).toEqual({ fileCount: 4, bytes: 10 });
   });
   it('keeps same-named folders of a plain directory', async () => {
-    await fs.mkdir(path.join(source, '.cindy-worktrees'));
-    await fs.writeFile(path.join(source, '.cindy-worktrees', 'notes'), 'user file\n');
+    await fs.mkdir(path.join(source, '.aibert-worktrees'));
+    await fs.writeFile(path.join(source, '.aibert-worktrees', 'notes'), 'user file\n');
     const before = await inventoryWorktree(source);
     const snapshot = await snapshotWorkspace(source, artifacts, randomUUID());
     await restoreWorkspace(snapshot, artifacts, target);
     expect(await inventoryWorktree(target)).toEqual(before);
-    expect(Object.keys(before)).toContain(path.join('.cindy-worktrees', 'notes'));
+    expect(Object.keys(before)).toContain(path.join('.aibert-worktrees', 'notes'));
   });
   it('refuses to overwrite a destination directory', async () => {
     await fs.writeFile(path.join(source, 'source'), 'copy');

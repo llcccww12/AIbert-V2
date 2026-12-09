@@ -799,7 +799,7 @@ describe('chat interaction controls', () => {
   });
 
   it('shows the Thread root and reply attachments as pictures, chips and honest states, never as body text', async () => {
-    const image = { id: 'img', name: 'clipboard-1791877522388.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/img.png', path: null };
+    const image = { id: 'img', name: 'clipboard-1791877522388.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/img.png', path: null };
     const loading = { id: 'late', name: 'late.png', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'loading' };
     const lost = { id: 'lost', name: 'spec.pdf', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'unavailable' };
     const file = { id: 'doc', name: 'notes.md', category: 'text', mimeType: 'text/markdown', size: 1, url: null, path: '/tmp/notes.md' };
@@ -823,7 +823,7 @@ describe('chat interaction controls', () => {
     let arrived = false;
     const latest = { ...message, id: 'latest', sequence: 60, content: 'Latest reply' };
     const older = (ready: boolean) => ({ ...message, id: 'older', sequence: 5, content: 'Earlier reply', attachments: [ready
-      ? { id: 'old', name: 'old.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/old.png', path: null }
+      ? { id: 'old', name: 'old.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/old.png', path: null }
       : { id: 'old', name: 'old.png', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'loading' }] });
     mocks.thread.mockImplementation(async ({ before }: { before?: number }) => before === undefined
       ? { ok: true, root: message, replies: [latest], hasMore: true }
@@ -989,7 +989,7 @@ describe('chat interaction controls', () => {
 
     const mediaId = '60000000-0000-4000-8000-000000000511';
     const loadingAttachment = { id: mediaId, name: 'diagram.png', category: 'file' as const, mimeType: '', size: 0, url: null, path: null, state: 'loading' as const };
-    const settledAttachment = { id: mediaId, name: 'diagram.png', category: 'image' as const, mimeType: 'image/png', size: 1024, url: 'cindy-media://blobs/settled-thread.png', path: null };
+    const settledAttachment = { id: mediaId, name: 'diagram.png', category: 'image' as const, mimeType: 'image/png', size: 1024, url: 'aibert-media://blobs/settled-thread.png', path: null };
 
     render(<ChatThreadPanel group={{ ...group, id: 'room-thread-race' }} rootId="root-race" onClose={vi.fn()} />);
     await waitFor(() => expect(mocks.thread).toHaveBeenCalledOnce());
@@ -1009,7 +1009,7 @@ describe('chat interaction controls', () => {
     });
 
     await waitFor(() => {
-      const images = document.querySelectorAll('img[src="cindy-media://blobs/settled-thread.png"]');
+      const images = document.querySelectorAll('img[src="aibert-media://blobs/settled-thread.png"]');
       expect(images.length).toBeGreaterThanOrEqual(2);
     });
     // Must not trigger a follow-up full thread() refetch for the attachments push.
@@ -1092,7 +1092,7 @@ describe('chat interaction controls', () => {
   // #8084 / r4429774858: also-send must carry its image before the main share receipt arrives.
   it('sends an image-only thread draft, keeps it on failure and clears it after retry', async () => {
     const image = { id: 'thread-photo', name: 'photo.png', ext: '.png', category: 'image' as const,
-      mimeType: 'image/png', size: 12, path: '', url: 'cindy-media://blobs/photo.png' };
+      mimeType: 'image/png', size: 12, path: '', url: 'aibert-media://blobs/photo.png' };
     Object.assign(window.electronAPI, {
       getFilePath: () => '/fixture/photo.png',
       cacheImageFromPath: vi.fn(async () => ({ url: image.url })),
@@ -1137,7 +1137,7 @@ describe('chat interaction controls', () => {
   // Unit: real panel/hook, one deferred image cache, close then reopen on either side of completion.
   it.each(['before', 'after'] as const)('keeps a pending image when the thread reopens %s cache completion', async reopen => {
     const scope = botGroupThreadDraftKey(group.id, 'root');
-    const url = 'cindy-media://blobs/late-thread-photo.png';
+    const url = 'aibert-media://blobs/late-thread-photo.png';
     let finishCache!: (value: { url: string }) => void;
     const cached = new Promise<{ url: string }>(resolve => { finishCache = resolve; });
     const cacheImageFromPath = vi.fn(() => cached);
@@ -1169,7 +1169,7 @@ describe('chat interaction controls', () => {
   it('preserves a newer attachment draft when an earlier thread upload settles after reopening', async () => {
     const scope = botGroupThreadDraftKey(group.id, 'root');
     const file = { id: 'thread-photo', name: 'photo.png', ext: '.png', category: 'image' as const,
-      mimeType: 'image/png', size: 12, path: '', url: 'cindy-media://blobs/photo.png' };
+      mimeType: 'image/png', size: 12, path: '', url: 'aibert-media://blobs/photo.png' };
     saveDraft(scope, { text: null, attachments: [file] });
     let finish!: (value: { ok: true; messageId: string }) => void;
     mocks.reply.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
@@ -1195,8 +1195,8 @@ describe('chat interaction controls', () => {
   it('keeps an in-flight thread attempt and its prepared media across panel remounts', async () => {
     const scope = botGroupThreadDraftKey(group.id, 'root');
     const file: AttachedFile = { id: 'remount-photo', name: 'photo.png', ext: '.png', category: 'image',
-      size: 12, mimeType: 'image/png', path: '', url: 'cindy-media://blobs/remount-original.png' };
-    const prepared = { ...file, url: 'cindy-media://blobs/remount-burned.png', annotated: true };
+      size: 12, mimeType: 'image/png', path: '', url: 'aibert-media://blobs/remount-original.png' };
+    const prepared = { ...file, url: 'aibert-media://blobs/remount-burned.png', annotated: true };
     saveDraft(scope, { text: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'with image' }] }] }, attachments: [file] });
     let finishBurn!: (files: AttachedFile[]) => void;
     let finishReply!: (result: { ok: false; errorCode: 'REQUEST_TIMEOUT' }) => void;
@@ -1232,8 +1232,8 @@ describe('chat interaction controls', () => {
   it.each(['edit', 'discard'] as const)('releases failed thread prepared media after %s', async boundary => {
     const scope = botGroupThreadDraftKey(group.id, 'root');
     const file: AttachedFile = { id: 'held-photo', name: 'photo.png', ext: '.png', category: 'image',
-      size: 12, mimeType: 'image/png', path: '', url: 'cindy-media://blobs/held-original.png' };
-    const prepared = { ...file, url: 'cindy-media://blobs/held-burned.png', annotated: true };
+      size: 12, mimeType: 'image/png', path: '', url: 'aibert-media://blobs/held-original.png' };
+    const prepared = { ...file, url: 'aibert-media://blobs/held-burned.png', annotated: true };
     saveDraft(scope, { text: null, attachments: [file] });
     mocks.materialize.mockResolvedValueOnce([prepared]);
     mocks.reply.mockResolvedValueOnce({ ok: false, errorCode: 'INVALID_ATTACHMENT' });

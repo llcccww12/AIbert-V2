@@ -93,7 +93,7 @@ export function ThemeBrandLockup({ theme, className, testId, textOnly }: ThemeBr
       </h1>
     );
   }
-  if (ALBERT_DESKTOP_BRAND && (!theme?.brand || theme.id === 'cindy-light' || theme.id === 'cindy-dark')) {
+  if (ALBERT_DESKTOP_BRAND && (!theme?.brand || theme.id === 'aibert-light' || theme.id === 'aibert-dark')) {
     return (
       <div data-testid={testId} className={cn('flex h-[50px] items-center gap-[9px]', className)}>
         <img src={albertIcon} alt="" draggable={false} className="size-[50px] select-none object-contain" />

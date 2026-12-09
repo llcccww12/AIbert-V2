@@ -92,7 +92,7 @@ describe('working directory conversation recovery', () => {
   it('reuses recovery files across restarts while isolating owners, tasks and original worktrees', async () => {
     const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-fallback-'));
     roots.push(root);
-    const original = path.join(root, 'repo', '.cindy-worktrees', 'missing');
+    const original = path.join(root, 'repo', '.aibert-worktrees', 'missing');
     const fallback = worktreeConversationFallbackDir(root, 'task', original);
     const allocate = async () => { await fsp.mkdir(fallback, { recursive: true }); return fallback; };
     const first = createWorkingDirectoryRecovery(fsp, allocate);
@@ -108,7 +108,7 @@ describe('working directory conversation recovery', () => {
   });
 
   it('continues in a conversation directory after Git restore fails without touching the worktree', async () => {
-    const original = path.resolve('/repo/.cindy-worktrees/missing');
+    const original = path.resolve('/repo/.aibert-worktrees/missing');
     const fallback = path.resolve('/owned/dialogues/task');
     const io = { stat: vi.fn(async () => ({ isDirectory: () => true })), mkdir: vi.fn(), findFallback: vi.fn(async () => '/ordinary-recovery') };
     const allocate = vi.fn(async () => fallback);
@@ -134,7 +134,7 @@ describe('working directory conversation recovery', () => {
     let finish!: (dir: string) => void;
     const allocate = vi.fn(() => new Promise<string>((resolve) => { finish = resolve; }));
     const recovery = createWorkingDirectoryRecovery({ stat: vi.fn(), mkdir: vi.fn() }, allocate);
-    const pending = recovery.recover('task', '/repo/.cindy-worktrees/task', undefined, [], 'unrestored-worktree');
+    const pending = recovery.recover('task', '/repo/.aibert-worktrees/task', undefined, [], 'unrestored-worktree');
     await vi.waitFor(() => expect(allocate).toHaveBeenCalledOnce());
     if (operation === 'clear') recovery.clear();
     else if (operation === 'discard') recovery.discard('task');
@@ -149,7 +149,7 @@ describe('working directory conversation recovery', () => {
     const recovery = createWorkingDirectoryRecovery({ stat: vi.fn(), mkdir }, async () => {
       throw Object.assign(new Error('disk full'), { code: 'ENOSPC' });
     });
-    expect(await recovery.recover('task', '/repo/.cindy-worktrees/task', undefined, [], 'unrestored-worktree')).toBe(false);
+    expect(await recovery.recover('task', '/repo/.aibert-worktrees/task', undefined, [], 'unrestored-worktree')).toBe(false);
     expect(mkdir).not.toHaveBeenCalled();
     expect(recovery.peek('task')).toBeNull();
   });

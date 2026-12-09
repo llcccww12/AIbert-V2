@@ -23,7 +23,7 @@ import type {
 } from '../../../src/shared/orca-worker-project';
 
 const inherited: WorkerProjectInfo = {
-  directory: '/projects/cindy/.cindy-worktrees/worker-picker',
+  directory: '/projects/cindy/.aibert-worktrees/worker-picker',
   baseRepo: '/projects/cindy',
   branch: 'feat/worker-project-picker',
   headState: 'branch',

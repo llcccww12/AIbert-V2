@@ -33,7 +33,7 @@ const log = createLogger('github-issue/my-issues');
 const DEFAULT_CACHE_TTL_MS = 60_000;
 /**
  * 可选 GitHub 增强的整体超时。插件通道默认工具超时是 330s
- * (cindy-brain/pipeDispatcher),而增强与平台通道是 Promise.all 并行等的 ——
+ * (aibert-brain/pipeDispatcher),而增强与平台通道是 Promise.all 并行等的 ——
  * 不设短超时,插件卡住时账本与平台结果早已就绪也会被加载态遮上五分半。
  * 增强只是加成,超时就当「没有增强」,绝不拖累主列表。
  */

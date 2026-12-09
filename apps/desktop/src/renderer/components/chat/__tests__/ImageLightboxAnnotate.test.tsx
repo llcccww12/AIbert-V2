@@ -21,7 +21,7 @@ import { galleryImagePreviewItem } from '@/components/chat/ImageGalleryContext';
 import { ImageLightbox } from '@/components/chat/ImageLightbox';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog-provider';
 
-const SRC = 'cindy-media://blobs/source.png';
+const SRC = 'aibert-media://blobs/source.png';
 
 type Stroke = { points: Array<{ x: number; y: number }> };
 
@@ -382,14 +382,14 @@ describe('ImageLightbox annotate mode', () => {
         src={SRC}
         onClose={onClose}
         initialStrokes={[{ points: [{ x: 0.2, y: 0.2 }, { x: 0.4, y: 0.4 }] }]}
-        annotationFallbackSrc="cindy-media://blobs/burned.png"
+        annotationFallbackSrc="aibert-media://blobs/burned.png"
       />,
     );
     expect(lightboxImage().getAttribute('src')).toBe(SRC);
 
     fireEvent.error(lightboxImage());
 
-    expect(lightboxImage().getAttribute('src')).toBe('cindy-media://blobs/burned.png');
+    expect(lightboxImage().getAttribute('src')).toBe('aibert-media://blobs/burned.png');
     loadImage(lightboxImage());
     expect(committedPaths('stroke')).toHaveLength(0);
     expect(onClose).not.toHaveBeenCalled();
@@ -422,13 +422,13 @@ describe('ImageLightbox annotate mode', () => {
 // #8356 r4436061975: selecting a persisted annotation from a mixed collection must
 // load the unburned source and allow removing old strokes. Previous tests opened it directly.
 it('keeps persisted strokes editable after switching collection items', () => {
-  const burned = 'cindy-media://blobs/burned.png';
+  const burned = 'aibert-media://blobs/burned.png';
   render(<ChatSessionFileProvider value={{ sessionId: 'task', workingDir: '/repo', origin: { kind: 'local' } }}><AttachmentCollectionPreview
     items={[
       galleryImagePreviewItem({ src: burned, annotationSourceUrl: SRC, annotationStrokes: [{ points: [{ x: 0.2, y: 0.2 }, { x: 0.4, y: 0.4 }] }] }, 'annotated'),
-      galleryImagePreviewItem({ src: 'cindy-media://blobs/other.png' }, 'other'),
+      galleryImagePreviewItem({ src: 'aibert-media://blobs/other.png' }, 'other'),
     ]}
-    source="cindy-media://blobs/other.png" onClose={vi.fn()}
+    source="aibert-media://blobs/other.png" onClose={vi.fn()}
   /></ChatSessionFileProvider>);
   fireEvent.click(screen.getByRole('button', { name: label('attachmentPreview.previous') }));
   expect(lightboxImage().getAttribute('src')).toBe(SRC);

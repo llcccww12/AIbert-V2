@@ -93,7 +93,7 @@ configurePluginAppearanceApply(async settings => {
     AbortSignal.timeout(30000), () => {}) as { status: 'applied' | 'saved' | 'failed' };
 });
 const tool = (name: string, description: string, properties: Record<string, object>, required: string[] = []): Tool => ({
-  name: `cindy.ui.${name}`, description, inputSchema: { type: 'object', properties, required, additionalProperties: false },
+  name: `aibert.ui.${name}`, description, inputSchema: { type: 'object', properties, required, additionalProperties: false },
 });
 
 /** Resolve declarations in Main. A page never chooses an instance, task or resource. */
@@ -189,7 +189,7 @@ export function bindPluginUiResource(caller: string, sessionId: string | null, i
       await assertOperation(); signal.throwIfAborted();
       if (!tools.some(tool => tool.name === name)) throw new Error('MCP_APP_TOOL_NOT_VISIBLE');
       switch (name) {
-        case 'cindy.ui.composerAction': {
+        case 'aibert.ui.composerAction': {
           const { phase, status, message } = args;
           if (phase === 'start' && Object.keys(args).length === 1) {
             const reply = await rendererAction(caller, { kind: 'composer-action-start', sessionId, composerAction }, signal, assertOperation);
@@ -204,18 +204,18 @@ export function bindPluginUiResource(caller: string, sessionId: string | null, i
           return result(await rendererAction(caller, { kind: 'composer-action-finish', sessionId, composerAction,
             status, message }, signal, assertOperation));
         }
-        case 'cindy.ui.settings':
+        case 'aibert.ui.settings':
           if (!['get', 'update', 'reset'].includes(String(args.operation))) throw new Error('MCP_APP_INVALID_REQUEST');
           return result(await manageAppSettings({ operation: args.operation as 'get' | 'update' | 'reset',
             section: `plugins.${instance}`, patch: args.patch as Record<string, unknown> | undefined }, assertOperation));
-        case 'cindy.ui.open': {
+        case 'aibert.ui.open': {
           if (args.input !== undefined && (!args.input || typeof args.input !== 'object' || Array.isArray(args.input))) throw new Error('MCP_APP_INVALID_REQUEST');
           const target = entry.host.views?.find(view => view.id === args.viewId);
           if (!target || target.scope === 'task' && sessionId === null) throw new Error('MCP_APP_SOURCE_UNAVAILABLE');
           return result(await rendererAction(caller, { kind: 'open', instanceId: instance, viewId: target.id,
             sessionId: target.scope === 'task' ? sessionId : null, input: args.input }, signal, assertOperation));
         }
-        case 'cindy.ui.draft':
+        case 'aibert.ui.draft':
           if (args.mode === 'read') {
             if (args.offset !== undefined && (!Number.isSafeInteger(args.offset) || (args.offset as number) < 0) ||
               args.revision !== undefined && typeof args.revision !== 'string' || (args.offset as number) > 0 && typeof args.revision !== 'string')
@@ -234,7 +234,7 @@ export function bindPluginUiResource(caller: string, sessionId: string | null, i
           return result(await rendererAction(caller, { kind: 'draft', sessionId, mode: args.mode,
             ...(document === undefined ? { text: args.text } : { document }), revision: args.revision,
             ...(composerAction ? { composerAction } : {}) }, signal, assertOperation));
-        case 'cindy.ui.appearance': {
+        case 'aibert.ui.appearance': {
           const { readAppearanceSettings } = await import('../appearance-settings-store.js');
           const { updateAppearanceFromSettings } = await import('../appearance-settings-ipc.js');
           assertCurrent(); signal.throwIfAborted();
@@ -257,7 +257,7 @@ export function bindPluginUiResource(caller: string, sessionId: string | null, i
           }
           return result(await updateAppearanceFromSettings(args.patch, { ifRevision: args.ifRevision, assertCurrent }));
         }
-        case 'cindy.ui.visibility': {
+        case 'aibert.ui.visibility': {
           const window = callerWindow(caller);
           if (args.visible !== undefined && typeof args.visible !== 'boolean') throw new Error('MCP_APP_INVALID_REQUEST');
           const layoutWindow = isRsbWindowWebContentsId(window.webContents.id) ? getDeepLinkMainWindow() : window;

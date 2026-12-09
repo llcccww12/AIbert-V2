@@ -70,7 +70,7 @@ export interface IngestedMedia {
   ext: string;
   mimeType: string;
   bytes: number;
-  /** `cindy-media://blobs/<hash><ext>`——消息/渲染端持有的永久地址。 */
+  /** `aibert-media://blobs/<hash><ext>`——消息/渲染端持有的永久地址。 */
   url: string;
   /** 命中既有内容(全局去重)时为 true。 */
   deduplicated: boolean;
@@ -97,10 +97,10 @@ export function createMediaIngest(ports: MediaIngestPorts) {
     db?: LedgerDb,
   ): Promise<IngestedMedia> {
     if (params.assertStillValid && !db) {
-      throw new Error('cindy-media: guarded ingest requires an explicit database');
+      throw new Error('aibert-media: guarded ingest requires an explicit database');
     }
     if (params.assertStillValid && params.refs.length > 0 && !params.refCompensationScope) {
-      throw new Error('cindy-media: guarded ingest requires a reference compensation scope');
+      throw new Error('aibert-media: guarded ingest requires a reference compensation scope');
     }
     params.assertStillValid?.();
     // writeBlob 只在最终实际内容 hash 正确时返回;损坏/symlink/目录不会被当成去重。
@@ -172,7 +172,7 @@ export function createMediaIngest(ports: MediaIngestPorts) {
     mimeType: 'image/webp' | 'video/mp4';
   }): Promise<blobStore.WrittenBlob> {
     if (params.mimeType !== 'image/webp' && params.mimeType !== 'video/mp4')
-      throw new Error('cindy-media: unsupported client wallpaper type');
+      throw new Error('aibert-media: unsupported client wallpaper type');
     return blobStore.writeBlob({ ...params, scope: 'client-wallpaper' });
   }
   return { ingestMedia, supportedMime, ingestClientWallpaper };

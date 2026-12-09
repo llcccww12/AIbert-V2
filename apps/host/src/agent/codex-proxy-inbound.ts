@@ -2,7 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { InboundAdmissionCtx, InboundRejection } from '@aibert/anthropic-compat-proxy';
 
 /** The header this runtime's Codex processes carry to its loopback proxies. */
-export const CODEX_PROXY_TOKEN_HEADER = 'x-cindy-proxy-token';
+export const CODEX_PROXY_TOKEN_HEADER = 'x-aibert-proxy-token';
 /**
  * Its value reaches Codex only through this environment variable (named by
  * env_http_headers, so the command line carries the name, not the value). The commands
@@ -18,7 +18,7 @@ export const CODEX_PROXY_TOKEN_ENV = 'CINDY_CODEX_PROXY_TOKEN';
 const REJECTION: InboundRejection = {
   status: 403,
   code: 'inbound_credentials_required',
-  message: 'This local proxy only accepts requests from the Codex processes Cindy started.',
+  message: 'This local proxy only accepts requests from the Codex processes AIbert started.',
 };
 
 const sameToken = (candidate: string, expected: string): boolean => {

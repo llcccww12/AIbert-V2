@@ -29,7 +29,7 @@ const {
 
 describe('relocateGhostWorkdirPrefs', () => {
   beforeEach(() => {
-    scope.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-ghost-prefs-relocate-'));
+    scope.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-ghost-prefs-relocate-'));
   });
 
   afterEach(() => {

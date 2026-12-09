@@ -55,7 +55,7 @@ type BannerPhase = 'hidden' | 'restorable' | 'restoring';
 type BannerVariant = 'missing' | 'pending';
 type RestoreFailureReason = 'gone' | 'no-worktree' | 'git-error' | 'unknown';
 
-/** 托管 worktree 的名字就是目录名(`<baseRepo>/.cindy-worktrees/<name>`),兼容两种分隔符。 */
+/** 托管 worktree 的名字就是目录名(`<baseRepo>/.aibert-worktrees/<name>`),兼容两种分隔符。 */
 function worktreeNameFromPath(worktreePath: string): string {
   return worktreePath.split(/[\\/]/).filter(Boolean).pop() ?? '';
 }

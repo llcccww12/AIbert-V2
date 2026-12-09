@@ -46,7 +46,7 @@ settingsHeight(此时主机不注入上述响应式规则,超出部分由你的�
 
 **外链(前往控制台)**:设置区/面板里可以放普通同页
 `<a href="https://…">`。主机会拦下导航并交给系统默认浏览器,沙箱页自身永远
-不离开 `cindy-ghost://`。合法地址按以下顺序处理:
+不离开 `aibert-ghost://`。合法地址按以下顺序处理:
 
 1. href 与身份卡既有 `network.secrets[].url` 或 `node.secretBindings[].url`
    **逐字一致**时直接打开(保持存量插件兼容);href 最好从声明原样复制;

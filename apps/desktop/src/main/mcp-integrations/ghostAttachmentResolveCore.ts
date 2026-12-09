@@ -7,7 +7,7 @@
  *      缓存内绝对路径、丢会话段地址(历史会话图缓存);
  *   2. 媒体总仓 blob —— 聊天附件或当前 Agent 工具结果进入总仓(cindy-media)后,
  *      落盘身份就是总仓 blob,模型手里的地址是 blob 绝对路径(prompt 附件
- *      路径透传)或 cindy-media://blobs/ 地址。绝对路径按文件名解出指纹后
+ *      路径透传)或 aibert-media://blobs/ 地址。绝对路径按文件名解出指纹后
  *      用 resolveHashRef 反推规范路径逐字节比对(分桶目录 = 指纹前两位),
  *      杜绝构造路径;媒体类型与扩展名由 blobStore 白名单和账本共同约束;
  *   3. maker-core 缩图缓存(默认 os.tmpdir()/maker-core-image-resize)——

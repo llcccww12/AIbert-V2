@@ -25,7 +25,7 @@ export function useImageLoadFailure(src: string | undefined, streaming = false) 
     let cancelled = false;
     // These protocols intentionally disallow renderer fetch (CORS). Reuse the
     // existing preload reader; only Main's confirmed ENOENT means "missing".
-    if (src?.startsWith('cindy-media://') || src?.startsWith('xdt-image://')) {
+    if (src?.startsWith('aibert-media://') || src?.startsWith('xdt-image://')) {
       void window.electronAPI?.readCachedImageAsBase64({ url: src }).then(
         () => {
           if (!cancelled) {

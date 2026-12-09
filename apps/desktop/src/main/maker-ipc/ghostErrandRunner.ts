@@ -1,7 +1,7 @@
 /**
  * ghostErrandRunner —— 插件「派活取件(errand)」的主机执行器(maker-ipc 侧)。
  *
- * errandSlot(cindy-brain)只负责资格审/频控/任务表;真正的干活链在这里:
+ * errandSlot(aibert-brain)只负责资格审/频控/任务表;真正的干活链在这里:
  *
  *   通过普通任务模型校验解析用户配置(pluginTaskPrefsStore)
  *     → 确保专属 errand 会话(映射存 prefs;失效/配置关键项变更则重建;

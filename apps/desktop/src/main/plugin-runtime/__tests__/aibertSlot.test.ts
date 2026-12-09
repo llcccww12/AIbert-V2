@@ -141,7 +141,7 @@ function makeSlot(overrides: FixtureDeps = {}): {
   );
   const imageCapabilities = vi.fn(() => null);
   const resolveOwnedMedia = vi.fn(async (_ghostId: string, hash: string) => ({
-    absPath: `/disk/${hash}.png`, url: `cindy-media://blobs/${hash}.png`,
+    absPath: `/disk/${hash}.png`, url: `aibert-media://blobs/${hash}.png`,
   }));
   const getImageConfig = vi.fn(() => ({
     models: [
@@ -159,7 +159,7 @@ function makeSlot(overrides: FixtureDeps = {}): {
     defaults: { standard: 'seedance-fast', draft: 'seedance-fast', best: 'seedance-pro' },
   }));
   const saveGhostMedia = vi.fn(async () => ({
-    url: 'cindy-media://blobs/abc.png',
+    url: 'aibert-media://blobs/abc.png',
     hash: 'a'.repeat(64),
     ext: '.png',
   }));
@@ -168,7 +168,7 @@ function makeSlot(overrides: FixtureDeps = {}): {
   const sniffDepositMime = vi.fn((buffer: Uint8Array) => sniffMediaMime(buffer));
   const depositMedia = vi.fn(
     async (params: { buffer: Uint8Array; mimeType: string }) => ({
-      url: 'cindy-media://blobs/dep.png',
+      url: 'aibert-media://blobs/dep.png',
       hash: 'd'.repeat(64),
       ext: '.png',
       bytes: params.buffer.byteLength,
@@ -216,7 +216,7 @@ function makeSlot(overrides: FixtureDeps = {}): {
       const generated = await generators[request.kind](params);
       const dims = request.kind.endsWith('image') ? probeImageSize(generated.buffer) : null;
       return {
-        url: 'cindy-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png',
+        url: 'aibert-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png',
         mimeType: generated.mimeType, bytes: generated.buffer.byteLength,
         ...(dims ?? {}),
         ...('videoParams' in generated ? { videoParams: generated.videoParams } : {}),
@@ -258,13 +258,13 @@ function makeSlot(overrides: FixtureDeps = {}): {
   };
 }
 
-const REQ = { type: 'cindy-request', kind: 'gen_image', prompt: '一只猫' };
+const REQ = { type: 'aibert-request', kind: 'gen_image', prompt: '一只猫' };
 const HASH_S = '5'.repeat(64);
-const EDIT_REQ = { type: 'cindy-request', kind: 'edit_image', prompt: '加顶帽子', hashes: [HASH_S] };
+const EDIT_REQ = { type: 'aibert-request', kind: 'edit_image', prompt: '加顶帽子', hashes: [HASH_S] };
 
 describe('Core 媒体兼容入口', () => {
   it('改图把归属校验得到的受管引用交给 Core，保留视频适配器所需的路径', async () => {
-    const url = `cindy-media://blobs/${HASH_S}.png`;
+    const url = `aibert-media://blobs/${HASH_S}.png`;
     const output = { url, hash: HASH_S, ext: '.png', mimeType: 'image/png', bytes: 1 };
     const invokeMedia = vi.fn(async () => output);
     const { slot } = makeSlot({
@@ -281,7 +281,7 @@ describe('Core 媒体兼容入口', () => {
 
   it('保留 Core 已入仓的结果，不要求再次生成图片字节', async () => {
     const media = {
-      url: `cindy-media://blobs/${'a'.repeat(64)}.png`,
+      url: `aibert-media://blobs/${'a'.repeat(64)}.png`,
       hash: 'a'.repeat(64), ext: '.png', mimeType: 'image/png',
       bytes: 1024, width: 512, height: 512,
     };
@@ -435,7 +435,7 @@ describe('载荷校验', () => {
   it('aspectRatio 不收视频:视频带图像画幅 → 明拒且不触发生成', async () => {
     const { slot, generateVideo } = makeSlot();
     const videoBad = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'gen_video',
       prompt: '一只猫奔跑',
       aspectRatio: '2:3',
@@ -448,7 +448,7 @@ describe('载荷校验', () => {
 
 describe('Cindy Web Search', () => {
   const SEARCH_REQ = {
-    type: 'cindy-request',
+    type: 'aibert-request',
     kind: 'search_web',
     query: '  Cindy Web Search  ',
     provider: 'cindy',
@@ -689,9 +689,9 @@ describe('Cindy Web Search', () => {
 });
 
 describe('视频画面参数', () => {
-  const VIDEO_REQ = { type: 'cindy-request', kind: 'gen_video', prompt: '一只猫奔跑' };
+  const VIDEO_REQ = { type: 'aibert-request', kind: 'gen_video', prompt: '一只猫奔跑' };
   const EDIT_VIDEO_REQ = {
-    type: 'cindy-request',
+    type: 'aibert-request',
     kind: 'edit_video',
     prompt: '让它动起来',
     hashes: [HASH_S],
@@ -758,7 +758,7 @@ describe('视频画面参数', () => {
   it('音频开关是视频专用:图像类代办带 audio → 明拒且不触发生成', async () => {
     const { slot, generateImage } = makeSlot();
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'gen_image',
       prompt: '一只猫',
       audio: true,
@@ -896,7 +896,7 @@ describe('目录空清单 = 能力暂不可用', () => {
       getVideoConfig: vi.fn(() => EMPTY_CONFIG) as unknown as CindySlotDeps['getVideoConfig'],
     });
     const bad = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'gen_video',
       prompt: '一只猫奔跑',
     });
@@ -964,13 +964,13 @@ describe('媒体选型没有逐插件覆盖(2026-10 起只走系统默认)', () 
     expect(generateImage).toHaveBeenLastCalledWith({ prompt: '一只猫', model: 'gemini-3-pro-image' });
     await slot.handleModelRequest('art', EDIT_REQ);
     expect(editImage).toHaveBeenLastCalledWith(expect.objectContaining({ model: 'gpt-image-2' }));
-    await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'gen_video', prompt: '一只猫奔跑' });
+    await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'gen_video', prompt: '一只猫奔跑' });
     expect(generateVideo).toHaveBeenLastCalledWith(expect.objectContaining({ model: 'seedance-fast' }));
   });
 });
 
 describe('视频代办(gen_video / edit_video)', () => {
-  const VREQ = { type: 'cindy-request', kind: 'gen_video', prompt: '一只猫奔跑' };
+  const VREQ = { type: 'aibert-request', kind: 'gen_video', prompt: '一只猫奔跑' };
 
   it('gen_video happy path:走视频白名单默认款,产物同一条落仓链路', async () => {
     const { slot, generateVideo, getVideoConfig, saveGhostMedia } = makeSlot();
@@ -998,7 +998,7 @@ describe('视频代办(gen_video / edit_video)', () => {
   it('edit_video:参考图归属校验后按路径注入;上限 2 张,超限拒', async () => {
     const { slot, editVideo, getVideoConfig, resolveOwnedMedia } = makeSlot();
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_video',
       prompt: '让它动起来',
       hashes: [HASH_S],
@@ -1014,7 +1014,7 @@ describe('视频代办(gen_video / edit_video)', () => {
       refMode: 'first_and_last_frame',
     });
     const over = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_video',
       prompt: 'x',
       hashes: Array(3).fill(HASH_S),
@@ -1026,7 +1026,7 @@ describe('视频代办(gen_video / edit_video)', () => {
   it('refMode:reference_image → 上限放宽到 9 张并原样透传', async () => {
     const { slot, editVideo } = makeSlot();
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_video',
       prompt: '[Image 1] 的人穿着 [Image 2] 的衣服',
       refMode: 'reference_image',
@@ -1044,7 +1044,7 @@ describe('视频代办(gen_video / edit_video)', () => {
   it('refMode:reference_image 超过 9 张 → 协议层粗筛拒', async () => {
     const { slot, editVideo } = makeSlot();
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_video',
       prompt: 'x',
       refMode: 'reference_image',
@@ -1067,7 +1067,7 @@ describe('视频代办(gen_video / edit_video)', () => {
       })) as unknown as CindySlotDeps['videoCapabilities'],
     });
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_video',
       prompt: 'x',
       refMode: 'reference_image',
@@ -1090,7 +1090,7 @@ describe('视频代办(gen_video / edit_video)', () => {
     });
     // 协议层首尾帧上限是 2,这个型号只吃 1 张(happyhorse i2v 的情形)
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_video',
       prompt: 'x',
       hashes: [HASH_S, HASH_S],
@@ -1103,7 +1103,7 @@ describe('视频代办(gen_video / edit_video)', () => {
   it('refMode 值域粗筛 + 只认 edit_video(带错代办类型明拒)', async () => {
     const { slot } = makeSlot();
     const bogus = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_video',
       prompt: 'x',
       refMode: 'last_frame_only',
@@ -1173,7 +1173,7 @@ describe('代办链路', () => {
     const r = await slot.handleModelRequest('art', REQ);
     expect(r).toEqual({
       ok: true,
-      url: 'cindy-media://blobs/abc.png',
+      url: 'aibert-media://blobs/abc.png',
       hash: 'a'.repeat(64),
       ext: '.png',
       // 实际选型随结果回传(主机权威信息,意识 note/用户可见)。
@@ -1237,7 +1237,7 @@ describe('代办链路', () => {
       expect(params.ownerScopeKey).toBe('cloud:owner-a:1');
       ownerScopeKey = 'cloud:owner-b:2';
       return {
-        url: 'cindy-media://blobs/abc.png',
+        url: 'aibert-media://blobs/abc.png',
         hash: 'a'.repeat(64),
         ext: '.png',
       };
@@ -1445,7 +1445,7 @@ describe('改图代办(edit_image)', () => {
   it('任一源图不在本意识名下 → 整单拒(统一话术)', async () => {
     const { slot, editImage } = makeSlot({
       resolveOwnedMedia: vi.fn(async (_g: string, hash: string) =>
-        hash === HASH_S ? { absPath: `/disk/${hash}.png`, url: `cindy-media://blobs/${hash}.png` } : null,
+        hash === HASH_S ? { absPath: `/disk/${hash}.png`, url: `aibert-media://blobs/${hash}.png` } : null,
       ) as unknown as CindySlotDeps['resolveOwnedMedia'],
     });
     const r = await slot.handleModelRequest('art', {
@@ -1463,7 +1463,7 @@ describe('改图代办(edit_image)', () => {
       async (_ghostId: string, hash: string, taskOwnerScopeKey: string) => {
         expect(taskOwnerScopeKey).toBe('cloud:owner-a:1');
         ownerScopeKey = 'cloud:owner-b:2';
-        return { absPath: `/disk/${hash}.png`, url: `cindy-media://blobs/${hash}.png` };
+        return { absPath: `/disk/${hash}.png`, url: `aibert-media://blobs/${hash}.png` };
       },
     );
     const editImage = vi.fn();
@@ -1485,7 +1485,7 @@ describe('改图代办(edit_image)', () => {
     const HASH = 'a'.repeat(64);
     const blob = `assets/${HASH.slice(0, 2)}/${HASH}/blob.png`;
     const resolveOwnedMedia = vi.fn(async (_g: string, key: string) =>
-      key === blob ? { absPath: `/library/${blob}`, url: `cindy-media://blobs/${HASH}.png` } : null,
+      key === blob ? { absPath: `/library/${blob}`, url: `aibert-media://blobs/${HASH}.png` } : null,
     );
     const { slot, editImage } = makeSlot({
       resolveOwnedMedia,
@@ -1532,7 +1532,7 @@ describe('管子续命挂钩(同步视频代办 hold/release)', () => {
       videoExpectedSeconds: vi.fn(() => 300),
     } as Partial<CindySlotDeps>);
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'gen_video',
       prompt: '一只猫奔跑',
       callId: 'call-9',
@@ -1553,7 +1553,7 @@ describe('管子续命挂钩(同步视频代办 hold/release)', () => {
       }),
     } as Partial<CindySlotDeps>);
     const failed = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'gen_video',
       prompt: 'x',
       callId: 'call-f',
@@ -1563,10 +1563,10 @@ describe('管子续命挂钩(同步视频代办 hold/release)', () => {
     expect(releasePipeCall).toHaveBeenCalledWith('art', 'call-f');
 
     holdPipeCall.mockClear();
-    await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'gen_video', prompt: 'x' });
+    await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'gen_video', prompt: 'x' });
     expect(holdPipeCall).not.toHaveBeenCalled(); // 未署名单不 hold
 
-    await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'gen_image', prompt: 'x', callId: 'c' });
+    await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'gen_image', prompt: 'x', callId: 'c' });
     expect(holdPipeCall).not.toHaveBeenCalled(); // 图片代办不 hold
   });
 });
@@ -1583,7 +1583,7 @@ describe('异步任务(mode:submit / query_job)', () => {
   }
 
   const SUBMIT_REQ = {
-    type: 'cindy-request',
+    type: 'aibert-request',
     kind: 'gen_video',
     prompt: '一只猫奔跑',
     mode: 'submit',
@@ -1602,17 +1602,17 @@ describe('异步任务(mode:submit / query_job)', () => {
     const jobId = (r as { jobId: string }).jobId;
     expect(jobId.length).toBeGreaterThan(10);
 
-    const q1 = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId });
+    const q1 = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId });
     expect(q1).toMatchObject({ ok: true, status: 'running' });
 
     d.resolve({ buffer: new Uint8Array([7, 8, 9]), mimeType: 'video/mp4' });
     await vi.waitFor(async () => {
-      const q = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId });
-      expect(q).toMatchObject({ ok: true, status: 'done', url: 'cindy-media://blobs/abc.png' });
+      const q = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId });
+      expect(q).toMatchObject({ ok: true, status: 'done', url: 'aibert-media://blobs/abc.png' });
     });
     expect(saveGhostMedia).toHaveBeenCalledWith(expect.objectContaining({ ghostId: 'art', callId: 'call-a' }));
     // 完成结果 TTL 内可反复查(幂等)。
-    const again = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId });
+    const again = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId });
     expect(again).toMatchObject({ ok: true, status: 'done' });
   });
 
@@ -1622,7 +1622,7 @@ describe('异步任务(mode:submit / query_job)', () => {
     const r = await slot.handleModelRequest('art', SUBMIT_REQ);
     const jobId = (r as { jobId: string }).jobId;
 
-    const q = await slot.handleModelRequest('other', { type: 'cindy-request', kind: 'query_job', jobId });
+    const q = await slot.handleModelRequest('other', { type: 'aibert-request', kind: 'query_job', jobId });
     expect(q).toMatchObject({ ok: false });
     expect((q as { message: string }).message).toContain('查无此任务');
     d.resolve({ buffer: new Uint8Array([1]), mimeType: 'video/mp4' });
@@ -1636,7 +1636,7 @@ describe('异步任务(mode:submit / query_job)', () => {
 
     d.reject(new Error('通道爆炸'));
     await vi.waitFor(async () => {
-      const q = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId });
+      const q = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId });
       expect(q).toMatchObject({ ok: false });
       expect((q as { message: string }).message).toContain('生成视频失败:通道爆炸');
     });
@@ -1667,7 +1667,7 @@ describe('异步任务(mode:submit / query_job)', () => {
   it('图像代办不支持 submit;mode 乱值拒;jobId 形状不合法拒', async () => {
     const { slot, generateImage } = makeSlot();
     const img = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'gen_image',
       prompt: 'x',
       mode: 'submit',
@@ -1677,13 +1677,13 @@ describe('异步任务(mode:submit / query_job)', () => {
     expect(generateImage).not.toHaveBeenCalled();
 
     expect(
-      await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'gen_video', prompt: 'x', mode: 'async' }),
+      await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'gen_video', prompt: 'x', mode: 'async' }),
     ).toMatchObject({ ok: false });
     expect(
-      await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId: '' }),
+      await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId: '' }),
     ).toMatchObject({ ok: false });
     expect(
-      await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId: 'x'.repeat(65) }),
+      await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId: 'x'.repeat(65) }),
     ).toMatchObject({ ok: false });
   });
 
@@ -1701,16 +1701,16 @@ describe('异步任务(mode:submit / query_job)', () => {
       jobIds.push((r as { jobId: string }).jobId);
       // 让后台链落定(失败出 running 态),下一单才不会被在途闸拦。
       await vi.waitFor(async () => {
-        const q = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId: jobIds[i] });
+        const q = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId: jobIds[i] });
         expect(q).toMatchObject({ ok: false });
       });
     }
 
     // 最早的记录已被限额淘汰(话术与过期一致:查无此任务)。
-    const oldest = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId: jobIds[0] });
+    const oldest = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId: jobIds[0] });
     expect((oldest as { message: string }).message).toContain('查无此任务');
     // 最近完成的仍在保留窗内可查(失败原因原样返回)。
-    const latest = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId: jobIds[19] });
+    const latest = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId: jobIds[19] });
     expect((latest as { message: string }).message).toContain('立即失败');
   });
 
@@ -1724,11 +1724,11 @@ describe('异步任务(mode:submit / query_job)', () => {
 
       d.resolve({ buffer: new Uint8Array([1]), mimeType: 'video/mp4' });
       await vi.advanceTimersByTimeAsync(0); // flush 后台链 microtasks
-      const done = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId });
+      const done = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId });
       expect(done).toMatchObject({ ok: true, status: 'done' });
 
       vi.advanceTimersByTime(31 * 60_000);
-      const gone = await slot.handleModelRequest('art', { type: 'cindy-request', kind: 'query_job', jobId });
+      const gone = await slot.handleModelRequest('art', { type: 'aibert-request', kind: 'query_job', jobId });
       expect(gone).toMatchObject({ ok: false });
       expect((gone as { message: string }).message).toContain('查无此任务');
     } finally {
@@ -1747,14 +1747,14 @@ describe('寄存(deposit_media / release_media)', () => {
   const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
   const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
   const depositReq = (data: unknown, extra: Record<string, unknown> = {}) => ({
-    type: 'cindy-request',
+    type: 'aibert-request',
     kind: 'deposit_media',
     data,
     ...extra,
   });
-  const releaseReq = (hash: unknown) => ({ type: 'cindy-request', kind: 'release_media', hash });
+  const releaseReq = (hash: unknown) => ({ type: 'aibert-request', kind: 'release_media', hash });
 
-  // #7924 / 4423005283, unit: real pick importer + cindy-request entry.
+  // #7924 / 4423005283, unit: real pick importer + aibert-request entry.
   // Existing single-entry quota tests miss a legacy deposit started by pick progress.
   // Only one PNG fits; both used to pass the same balance. A failed import must also
   // release the quota operation so the following legacy deposit can succeed.
@@ -1768,7 +1768,7 @@ describe('寄存(deposit_media / release_media)', () => {
         depositUsageBytes: async () => used,
         depositMedia: async () => {
           used += PNG.length;
-          return { url: 'cindy-media://blobs/legacy.png', hash: 'd'.repeat(64), ext: '.png', bytes: PNG.length, deduplicated: false };
+          return { url: 'aibert-media://blobs/legacy.png', hash: 'd'.repeat(64), ext: '.png', bytes: PNG.length, deduplicated: false };
         },
       });
       let second: ReturnType<typeof slot.handleModelRequest> | undefined;
@@ -1778,7 +1778,7 @@ describe('寄存(deposit_media / release_media)', () => {
         deposit: async () => {
           if (failImport) throw new Error('disk write failed');
           used += PNG.length;
-          return { url: 'cindy-media://blobs/picked.png' };
+          return { url: 'aibert-media://blobs/picked.png' };
         },
         importLibrary: async () => { throw new Error('not used'); },
         progress: () => bytes => {
@@ -1799,7 +1799,7 @@ describe('寄存(deposit_media / release_media)', () => {
     const r = await slot.handleModelRequest('art', depositReq(b64(PNG), { label: '拖入的参考图' }));
     expect(r).toMatchObject({
       ok: true,
-      url: 'cindy-media://blobs/dep.png',
+      url: 'aibert-media://blobs/dep.png',
       hash: 'd'.repeat(64),
       ext: '.png',
       bytes: PNG.byteLength,
@@ -1816,12 +1816,12 @@ describe('寄存(deposit_media / release_media)', () => {
     // 归属账本认寄存物(生产由 ledger.ghostCanRead 的 ghost-deposit 分支保证)。
     const { slot, editImage } = makeSlot({
       resolveOwnedMedia: vi.fn(async (_g: string, hash: string) =>
-        hash === HASH_D ? { absPath: `/disk/${hash}.png`, url: `cindy-media://blobs/${hash}.png` } : null,
+        hash === HASH_D ? { absPath: `/disk/${hash}.png`, url: `aibert-media://blobs/${hash}.png` } : null,
       ),
     } as Partial<CindySlotDeps>);
     const dep = await slot.handleModelRequest('art', depositReq(b64(PNG)));
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'edit_image',
       prompt: '背景换成雪山',
       hashes: [(dep as { hash: string }).hash],
@@ -1991,7 +1991,7 @@ describe('寄存(deposit_media / release_media)', () => {
 });
 
 describe('快问快答(oneshot_text)', () => {
-  const ONESHOT = { type: 'cindy-request', kind: 'oneshot_text', prompt: '总结一下' };
+  const ONESHOT = { type: 'aibert-request', kind: 'oneshot_text', prompt: '总结一下' };
   const withText = (deps: Partial<CindySlotDeps> = {}) =>
     makeSlot({
       getGhost: () =>
@@ -2394,7 +2394,7 @@ describe('anyInflightWork（更新重启阻断探针）', () => {
     } as unknown as Partial<CindySlotDeps>);
 
     const pending = slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'deposit_media',
       data: Buffer.from(PNG_BYTES).toString('base64'),
     });
@@ -2411,7 +2411,7 @@ describe('anyInflightWork（更新重启阻断探针）', () => {
     } as unknown as Partial<CindySlotDeps>);
 
     const r = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'deposit_media',
       data: Buffer.from(PNG_BYTES).toString('base64'),
     });
@@ -2436,7 +2436,7 @@ describe('anyInflightWork（更新重启阻断探针）', () => {
     } as unknown as Partial<CindySlotDeps>);
 
     const res = await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'gen_video',
       prompt: '一只猫奔跑',
       mode: 'submit',
@@ -2451,7 +2451,7 @@ describe('anyInflightWork（更新重启阻断探针）', () => {
 });
 
 describe('文本转向量(embed_text)', () => {
-  const EMBED = { type: 'cindy-request', kind: 'embed_text', texts: ['一段内容'] };
+  const EMBED = { type: 'aibert-request', kind: 'embed_text', texts: ['一段内容'] };
   /** 4 维假向量:维度只需要"可辨认",不必真跑模型。 */
   const fakeVec = (seed: number): number[] => [seed, seed + 0.1, seed + 0.2, seed + 0.3];
   const withEmbed = (deps: Partial<CindySlotDeps> = {}) =>
@@ -2683,7 +2683,7 @@ describe('文本转向量 · 上下文化(documents)', () => {
   const CTX_MODEL = 'voyage/voyage-context-4';
   const DOCS = [['一篇的 chunk1', '一篇的 chunk2', '一篇的 chunk3'], ['二篇只有一块']];
   const REQ = {
-    type: 'cindy-request',
+    type: 'aibert-request',
     kind: 'embed_text',
     model: CTX_MODEL,
     documents: DOCS,
@@ -2821,7 +2821,7 @@ describe('文本转向量 · 上下文化(documents)', () => {
  *     占掉一格,配了并发上限的插件从此单单被拒。
  */
 describe('文本转向量(embed_text)· 失败码与时间预算', () => {
-  const EMBED = { type: 'cindy-request', kind: 'embed_text', texts: ['一段内容'] };
+  const EMBED = { type: 'aibert-request', kind: 'embed_text', texts: ['一段内容'] };
   const embedCfg = () => ({
     models: [{ id: 'voyage/voyage-4', label: 'Voyage 4' }],
     defaults: {
@@ -2953,7 +2953,7 @@ describe('文本转向量(embed_text)· 失败码与时间预算', () => {
     } as unknown as Partial<CindySlotDeps>);
     await slot.handleModelRequest('art', EMBED);
     await slot.handleModelRequest('art', {
-      type: 'cindy-request',
+      type: 'aibert-request',
       kind: 'embed_text',
       model: 'voyage/voyage-context-4',
       documents: [['chunk']],

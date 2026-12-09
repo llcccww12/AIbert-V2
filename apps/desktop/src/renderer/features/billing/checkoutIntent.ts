@@ -6,12 +6,12 @@
  */
 
 const LEGACY_STORAGE_KEYS = [
-  'cindy.billing.checkout-intent.v1',
+  'aibert.billing.checkout-intent.v1',
 ] as const;
 
 const LEGACY_STORAGE_KEY_PREFIXES = [
-  'cindy.billing.checkout-intent.v2',
-  'cindy.billing.plan-change-intent.v1',
+  'aibert.billing.checkout-intent.v2',
+  'aibert.billing.plan-change-intent.v1',
 ] as const;
 
 /**

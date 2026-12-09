@@ -375,7 +375,7 @@ describe('DiscordIM guild channel inbound', () => {
     const download = deferredFetch();
     const discard = vi.fn(async () => undefined);
     const media = {
-      cacheImage: vi.fn(async () => ({ absPath: '/b/x.png', url: 'cindy-media://x', discard })),
+      cacheImage: vi.fn(async () => ({ absPath: '/b/x.png', url: 'aibert-media://x', discard })),
       getCachedImage: vi.fn(async () => null),
       resolveMediaUrl: vi.fn(() => null),
     };
@@ -397,7 +397,7 @@ describe('DiscordIM guild channel inbound', () => {
   it('drops queued work from a previous bot identity after the gateway app id changes', async () => {
     const download = deferredFetch();
     const media = {
-      cacheImage: vi.fn(async () => ({ absPath: '/b/x.png', url: 'cindy-media://x', discard: vi.fn(async () => undefined) })),
+      cacheImage: vi.fn(async () => ({ absPath: '/b/x.png', url: 'aibert-media://x', discard: vi.fn(async () => undefined) })),
       getCachedImage: vi.fn(async () => null),
       resolveMediaUrl: vi.fn(() => null),
     };

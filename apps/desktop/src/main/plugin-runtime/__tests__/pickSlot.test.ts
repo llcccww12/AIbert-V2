@@ -294,7 +294,7 @@ describe('file selection', () => {
   it('imports selected files without paths for non-Node plugins and can issue a single-file deposit', async () => {
     const { slot } = makeSlot({ getGhost: () => pickGhost({ node: false }),
       showFileDialog: async () => ['/selected/image.png'],
-      importFiles: async (_id, _paths, input) => { input.assertCurrent(); return { ok: true, name: 'image.png', files: [{ name: 'image.png', size: 3, mimeType: 'image/png', ref: 'cindy-media://blobs/image.png' }] }; },
+      importFiles: async (_id, _paths, input) => { input.assertCurrent(); return { ok: true, name: 'image.png', files: [{ name: 'image.png', size: 3, mimeType: 'image/png', ref: 'aibert-media://blobs/image.png' }] }; },
     });
     const result = await slot.handleRequest('pick-ghost', { mode: 'file', into: 'media', deposit: true });
     expect(result).toMatchObject({ ok: true, files: [{ deposit: { token: 't' } }] });

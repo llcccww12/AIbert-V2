@@ -424,13 +424,13 @@ describe('messageMarkdown', () => {
   it('classifies managed video Markdown links for the mobile media viewer', () => {
     const hash = 'a'.repeat(64);
     expect(parseMobileMarkdownInlines(
-      `播放 [海洋视频](cindy-media://blobs/${hash}.mp4) 继续`,
+      `播放 [海洋视频](aibert-media://blobs/${hash}.mp4) 继续`,
     )).toEqual([
       { type: 'text', text: '播放 ' },
       {
         type: 'link',
         text: '海洋视频',
-        url: `cindy-media://blobs/${hash}.mp4`,
+        url: `aibert-media://blobs/${hash}.mp4`,
         managedMediaKind: 'video',
       },
       { type: 'text', text: ' 继续' },
@@ -438,11 +438,11 @@ describe('messageMarkdown', () => {
 
     for (const extension of ['webm', 'mov']) {
       expect(parseMobileMarkdownInlines(
-        `[video](cindy-media://blobs/${hash}.${extension})`,
+        `[video](aibert-media://blobs/${hash}.${extension})`,
       )).toEqual([{
         type: 'link',
         text: 'video',
-        url: `cindy-media://blobs/${hash}.${extension}`,
+        url: `aibert-media://blobs/${hash}.${extension}`,
         managedMediaKind: 'video',
       }]);
     }
@@ -451,9 +451,9 @@ describe('messageMarkdown', () => {
   it('keeps unsupported or malformed cindy-media links as literal text', () => {
     const hash = 'a'.repeat(64);
     for (const input of [
-      `[image](cindy-media://blobs/${hash}.png)`,
-      '[video](cindy-media://blobs/not-a-sha.mp4)',
-      `[video](cindy-media://other/${hash}.mp4)`,
+      `[image](aibert-media://blobs/${hash}.png)`,
+      '[video](aibert-media://blobs/not-a-sha.mp4)',
+      `[video](aibert-media://other/${hash}.mp4)`,
     ]) {
       expect(parseMobileMarkdownInlines(input)).toEqual([{ type: 'text', text: input }]);
     }
@@ -977,11 +977,11 @@ describe('messageMarkdown', () => {
   });
 
   it('keeps cindy-remote-media urls as literal text (no mobile resolver support)', () => {
-    // cindy-remote-media:// 不在手机 resolver 门(isPayloadDesktopLocalMediaUrl)内,点开必失败;
+    // aibert-remote-media:// 不在手机 resolver 门(isPayloadDesktopLocalMediaUrl)内,点开必失败;
     // 不收进白名单,保持字面文本(codex P2)。xdt-image / xdt-file 仍正常解析。
-    expect(parseMobileMarkdownInlines('![图](cindy-remote-media://host/a.png)')
+    expect(parseMobileMarkdownInlines('![图](aibert-remote-media://host/a.png)')
       .some((inline) => inline.type === 'image')).toBe(false);
-    expect(parseMobileMarkdownInlines('<img src="cindy-remote-media://host/a.png">')
+    expect(parseMobileMarkdownInlines('<img src="aibert-remote-media://host/a.png">')
       .some((inline) => inline.type === 'image')).toBe(false);
     expect(parseMobileMarkdownInlines('![图](xdt-file://workspace/a.png)')).toEqual([
       { type: 'image', alt: '图', url: 'xdt-file://workspace/a.png' },
@@ -1117,19 +1117,19 @@ describe('messageMarkdown', () => {
   });
 
   it('parses cindy-media blob markdown images as non-direct images (媒体总仓新地址)', () => {
-    // 媒体总仓迁移后生成图的 Markdown 形态是 ![](cindy-media://blobs/<指纹>.<ext>);
+    // 媒体总仓迁移后生成图的 Markdown 形态是 ![](aibert-media://blobs/<指纹>.<ext>);
     // 与 xdt-image 同口径:解析为 image inline、scheme 归一小写、非直连走 resolver。
-    expect(parseMobileMarkdownInlines('![生成图](cindy-media://blobs/aa11bb22cc33.png)')).toEqual([
-      { type: 'image', alt: '生成图', url: 'cindy-media://blobs/aa11bb22cc33.png' },
+    expect(parseMobileMarkdownInlines('![生成图](aibert-media://blobs/aa11bb22cc33.png)')).toEqual([
+      { type: 'image', alt: '生成图', url: 'aibert-media://blobs/aa11bb22cc33.png' },
     ]);
     expect(parseMobileMarkdownInlines('<img src="CINDY-MEDIA://blobs/a.png">')).toEqual([
-      { type: 'image', alt: '', url: 'cindy-media://blobs/a.png' },
+      { type: 'image', alt: '', url: 'aibert-media://blobs/a.png' },
     ]);
-    expect(isMobileMarkdownImageDirectUrl('cindy-media://blobs/a.png')).toBe(false);
+    expect(isMobileMarkdownImageDirectUrl('aibert-media://blobs/a.png')).toBe(false);
   });
 
   it('parses remote images with standard optional titles without exposing Markdown source', () => {
-    for (const url of ['cindy-media://blobs/a.png', 'xdt-image://cache/a.png', 'https://example.com/shot(1).png']) {
+    for (const url of ['aibert-media://blobs/a.png', 'xdt-image://cache/a.png', 'https://example.com/shot(1).png']) {
       for (const destination of [`${url} "真实截图"`, `${url} '截图'`, `${url} (截图)`, `<${url}> "截图"`]) {
         expect(parseMobileMarkdownInlines(`![验收](${destination})`)).toEqual([
           { type: 'image', alt: '验收', url },
@@ -1725,7 +1725,7 @@ describe('automatic Markdown image fetch scope', () => {
   it('requires workdir for file previews but not for already managed media', () => {
     expect(mobileMarkdownManagedImagePreviewUrl(pathUrl('/repo/a.png'))).toBeNull();
     expect(mobileMarkdownManagedImagePreviewUrl('shot.png')).toBeNull();
-    expect(mobileMarkdownManagedImagePreviewUrl('cindy-media://blobs/a.png')).toBe('cindy-media://blobs/a.png');
+    expect(mobileMarkdownManagedImagePreviewUrl('aibert-media://blobs/a.png')).toBe('aibert-media://blobs/a.png');
     expect(mobileMarkdownManagedImagePreviewUrl('xdt-image://session/a.png')).toBe('xdt-image://session/a.png');
   });
 

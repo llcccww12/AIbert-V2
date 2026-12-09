@@ -3,7 +3,7 @@ import { buildMobileMessageRenderItems } from '@/session/messageRenderModel';
 import { getRemoteResource } from '@/device-link/remoteResources';
 import { normalizeRemoteMessages } from '@/session/messageNormalize';
 import type { RemoteMessage } from '@/session/types';
-const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
 function messages(content: unknown): RemoteMessage[] {
   return [
     { id: 'use', clientId: 'use', sessionId: 's', role: 'tool_use', toolUseId: 'u', content: { toolName: 'mcp__aibert__ghost_call', toolUseId: 'u', input: {} }, createdAt: '2026-01-01T00:00:00Z', agentMeta: null },

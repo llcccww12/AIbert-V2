@@ -330,7 +330,7 @@ node 详单**不接受** `command` / `args` / `shell` / `env` 或其它自造字
 自己的设置页或面板读取对应类型的模型目录；生成请求仍由当前 Agent 发起。
 类目与动作:`image`(`generate`=出图 / `edit`=改图)、`video`(`generate`=
 文生视频 / `edit`=图生视频,参考图怎么用由 `refMode` 决定:首尾帧 1–2 张,
-或多张参考图,详见 §4 的 cindy-request 视频段)、`media`(`deposit`=把手里的
+或多张参考图,详见 §4 的 aibert-request 视频段)、`media`(`deposit`=把手里的
 媒体字节存进媒体库,§4.0.1)、`text`(`oneshot`=快问快答,§4.0.2)、
 `embed`(`text`=文本转向量,§4.0.3)、`search`(`web`=AIbert 托管
 公网搜索,见 §4 的 `search_web` 段)。

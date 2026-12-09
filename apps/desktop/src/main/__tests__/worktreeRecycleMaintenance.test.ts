@@ -67,7 +67,7 @@ import { worktreeResourceId } from '../worktree/resourceLock';
 
 function record(sessionId = 'owner', nextAttemptAt = 0): WorktreeRecycleRecord {
   const baseRepo = path.resolve('test-repo');
-  const worktreePath = path.join(baseRepo, '.cindy-worktrees', sessionId);
+  const worktreePath = path.join(baseRepo, '.aibert-worktrees', sessionId);
   return {
     version: 1, id: worktreeResourceId(worktreePath), generation: 'one', phase: 'pending',
     meta: { sessionId, path: worktreePath, baseRepo, name: sessionId, branch: 'cindy/' + sessionId, sourceBranch: 'main', createdAt: '2026-09-08T00:00:00Z' },
@@ -203,12 +203,12 @@ describe('startup recovery snapshot cleanup', () => {
       worktreeOwner = id,
     ): WorktreeRecycleRecord => ({
       ...saved(worktreeOwner, phase),
-      id: worktreeResourceId(path.join(path.resolve('test-repo'), '.cindy-worktrees', id)),
+      id: worktreeResourceId(path.join(path.resolve('test-repo'), '.aibert-worktrees', id)),
       generation,
       meta: {
         ...saved(worktreeOwner, phase).meta,
         sessionId: worktreeOwner,
-        path: path.join(path.resolve('test-repo'), '.cindy-worktrees', id),
+        path: path.join(path.resolve('test-repo'), '.aibert-worktrees', id),
       },
       snapshot: undefined,
       archive: { file: archiveFile, encryptedKey: '', iv: '', tag: '', files: {} },
@@ -485,8 +485,8 @@ describe('durable worktree maintenance', () => {
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-dev-drift-'));
     try {
       const repoDir = path.join(tmp, 'repo');
-      const driftedPath = path.join(repoDir, '.cindy-worktrees', 'drifted');
-      const replacedPath = path.join(repoDir, '.cindy-worktrees', 'replaced');
+      const driftedPath = path.join(repoDir, '.aibert-worktrees', 'drifted');
+      const replacedPath = path.join(repoDir, '.aibert-worktrees', 'replaced');
       await fs.mkdir(driftedPath, { recursive: true });
       await fs.mkdir(replacedPath, { recursive: true });
       const driftedStat = await fs.lstat(driftedPath, { bigint: true });
@@ -536,9 +536,9 @@ describe('durable worktree maintenance', () => {
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-sparse-sub-migrate-'));
     try {
       const repoDir = path.join(tmp, 'repo');
-      const sparsePath = path.join(repoDir, '.cindy-worktrees', 'sparse-wt');
-      const submodulePath = path.join(repoDir, '.cindy-worktrees', 'submodule-wt');
-      const plainPath = path.join(repoDir, '.cindy-worktrees', 'plain-wt');
+      const sparsePath = path.join(repoDir, '.aibert-worktrees', 'sparse-wt');
+      const submodulePath = path.join(repoDir, '.aibert-worktrees', 'submodule-wt');
+      const plainPath = path.join(repoDir, '.aibert-worktrees', 'plain-wt');
       for (const wt of [sparsePath, submodulePath, plainPath]) {
         await fs.mkdir(wt, { recursive: true });
         await fs.writeFile(path.join(wt, '.git'), 'gitdir: ../../.git/worktrees/x\n');

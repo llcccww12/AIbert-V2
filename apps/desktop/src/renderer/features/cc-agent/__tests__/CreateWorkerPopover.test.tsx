@@ -3270,7 +3270,7 @@ describe('local Worker project selection', () => {
   // Review P1: explicit same-repository choices were silently replaced by inheritance.
   // Unit/jsdom: exercise the actual native-picker callback and submitted form fields.
   // PR #7933 P2: a saved release branch must not replace HEAD within the same repo.
-  it.each(['/repo/apps/api', '/repo/.cindy-worktrees/other', '/repo'])(
+  it.each(['/repo/apps/api', '/repo/.aibert-worktrees/other', '/repo'])(
     'submits the explicitly browsed same-repository directory %s', async (directory) => {
       const inherited = {...project, directory: '/repo/apps/web', baseRepo: '/repo/'};
       window.electronAPI.getNewMakerWorktreeBranchPreference = vi.fn().mockResolvedValue({baseRepo: '/repo', sourceBranch: 'release', revision: 1});

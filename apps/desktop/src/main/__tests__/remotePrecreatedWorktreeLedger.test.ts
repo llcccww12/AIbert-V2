@@ -99,7 +99,7 @@ describe('remotePrecreatedWorktreeLedger Main store', () => {
   it('never lets an equal-time persisted phase downgrade a retain-only memory phase', () => {
     const precreated: PendingRemotePrecreatedWorktree = {
       ...first,
-      path: '/repo/.cindy-worktrees/session-1',
+      path: '/repo/.aibert-worktrees/session-1',
       phase: 'precreated',
     };
     expect(registerRemotePrecreatedWorktreeLedgerRecord(precreated)).toBe(true);

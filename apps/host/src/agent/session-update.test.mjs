@@ -885,7 +885,7 @@ const writeRegistry = (f, text) => writeFileSync(path.join(f.profile, 'worktrees
 
 test('move: the worktree registry decides ownership; no registry is no binding, an unreadable one refuses the move', { timeout: 30_000 }, async t => {
   const f = await fixture(t);
-  const worktree = moveDir(f, path.join('repo', '.cindy-worktrees', 'feature'));
+  const worktree = moveDir(f, path.join('repo', '.aibert-worktrees', 'feature'));
   const elsewhere = moveDir(f, 'elsewhere');
   const unchanged = async (id, patch, check) => {
     const before = await f.row(id);
@@ -924,7 +924,7 @@ test('move: the worktree registry decides ownership; no registry is no binding, 
   }
   // A move inside the bound worktree, and a move to a dialogue, stay allowed.
   writeRegistry(f, JSON.stringify({ worktrees: { 'wt-bound': { path: worktree } } }));
-  await f.update('wt-bound', { workingDir: moveDir(f, path.join('repo', '.cindy-worktrees', 'feature', 'sub')) });
+  await f.update('wt-bound', { workingDir: moveDir(f, path.join('repo', '.aibert-worktrees', 'feature', 'sub')) });
   await f.update('wt-bound', { workspaceKind: 'dialogue' });
   assert.equal((await f.row('wt-bound')).workspaceKind, 'dialogue');
 });

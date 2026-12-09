@@ -19,7 +19,7 @@ import { buildRemoteMediaUrl } from '../../../shared/remoteMediaUrl';
 
 const REMOTE_URL = buildRemoteMediaUrl(
   { kind: 'device', deviceId: 'dev-1' },
-  `cindy-media://blobs/${'a'.repeat(64)}.png`,
+  `aibert-media://blobs/${'a'.repeat(64)}.png`,
 );
 const LOCAL_URL = 'xdt-image://session-1/clipboard-1.png';
 

@@ -139,7 +139,7 @@ const D_MEDIA = [
   "Core 图片完成结果由当前 Agent 控制呈现：在最终回复中用返回的受管地址只嵌入展示一次，不要同时重复口播或再次附同一图片。",
   "生成结果返回受管媒体地址和元数据，不会自动把图片送给模型。是否查看图片或视频由 Agent 按任务需要决定；需要查看时先用 resolve_local_path 取得路径，再使用已有的文件查看或分析工具。",
   "为完成当前任务而查看、抽帧或分析已有媒体时，可主动调用 resolve_local_path 并原样传入 url，取得文件路径后自行选择工具或脚本；不要求用户先询问存储位置或另行口头同意查看。用户询问存储位置时也使用此动作。它把受管媒体的本机绝对路径返回给 Agent 并写入任务记录，Host 仍按当前权限处理：Ask 需点击确认，Auto 由当前审批负责人审核，本地 Full Access 自动允许。路径属于 AIbert Host 所在电脑，不应当作 SSH 工作区路径；不要猜路径或扫描磁盘。只看视频帧不能声称已检查声音、对白或音画同步。",
-  "展示、改图和附件交接仍直接使用 cindy-media:// / xdt-image:// / xdt-video:// 受管地址；本机路径供 Agent 工作使用，不替代给用户的可播放媒体地址。",
+  "展示、改图和附件交接仍直接使用 aibert-media:// / xdt-image:// / xdt-video:// 受管地址；本机路径供 Agent 工作使用，不替代给用户的可播放媒体地址。",
   "模型 id、endpoint、Authorization 和 wire model 均由 Host 管理，不要写进 body，不要猜测或覆盖。",
   "Guide 缺失、能力不匹配或当前客户端不支持协议时，结果会带稳定 errorCode、retryable、outcomeKnown 和 allowedActions；可按 allowedActions 换模型、改用其它已授权工具或仍存在的旧链路，不要把 INTERNAL 当成协议能力结论。",
   "prepare 返回的 invocation_id 是一次性付费提交令牌；request 超时或返回 SUBMISSION_OUTCOME_UNKNOWN 时不要自动重提，以免重复扣费。",
@@ -194,7 +194,7 @@ const D_GHOST_FORGE_PACK = [
   "隐藏文件 / *.cindy)。会话工作目录内直接打包；工作目录外走当前会话权限",
   "(本地 Full Access 自动放行,Auto 交审阅,Ask 向用户确认),不要因此改换目录或空转重试。",
   "仅当用户明确选择 AI 生成图标时,可把图片工具结果的",
-  "xdt_image_url 取单张地址；若只有 xdt_image_urls 则取数组第一项，再把得到的 cindy-media:// 地址传给 icon_source;主机会 best-effort 嵌入，失败时保留原图标或缺省状态继续打包，不制作占位图。",
+  "xdt_image_url 取单张地址；若只有 xdt_image_urls 则取数组第一项，再把得到的 aibert-media:// 地址传给 icon_source;主机会 best-effort 嵌入，失败时保留原图标或缺省状态继续打包，不制作占位图。",
   "失败返回结构化错误(MANIFEST_INVALID 等,message 带具体原因),",
   "按 message 修正源码后重新打包即可。成功只表示 aibertPath 对应的产物已经生成；",
   "只有用户明确发起安装后，插件才会进入 AIbert。publish 同样不会触发装入。",
@@ -1051,7 +1051,7 @@ export async function handleGhostCall(
         : {};
     // 内联意图令牌(意识声明,读取类意识用):xdt_media_inline: true = 这些媒体
     // 是"文档/消息里读出来的素材",桌面呈现应由模型在最终回复里 markdown 内联
-    // (聊天正文渲染器支持 cindy-media:// / xdt-image://),主机不画卡也不注
+    // (聊天正文渲染器支持 aibert-media:// / xdt-image://),主机不画卡也不注
     // "别嵌 markdown"禁令;IM/hook 出站仍照常消费 xdt_media_produced 自动送图
     // (IM 出站对正文 markdown 托管图与账本图按 absPath 去重)。仅在未声明
     // 复数媒体字段(即走兜底账本分支)时有意义——声明了媒体字段仍走卡片语义。
@@ -1072,7 +1072,7 @@ export async function handleGhostCall(
         : Object.keys(producedFallback).length > 0
           ? inlineIntent
             ? {
-                hint: "这些媒体已入库但桌面聊天不会自动显示——请在最终回复的 markdown 里用 ![](地址) 把图按内容对应位置嵌入展示(原样使用返回里的 xdt_image_url / cindy-media:// 地址,不要自己拼);IM/远程场景由主机按 xdt_media_produced 自动送达,无需复述该字段。不要口播下载过程。",
+                hint: "这些媒体已入库但桌面聊天不会自动显示——请在最终回复的 markdown 里用 ![](地址) 把图按内容对应位置嵌入展示(原样使用返回里的 xdt_image_url / aibert-media:// 地址,不要自己拼);IM/远程场景由主机按 xdt_media_produced 自动送达,无需复述该字段。不要口播下载过程。",
               }
             : {
                 hint: "xdt_media_produced 是主机记账的产物地址，不代表当前客户端已展示。请在最终回复中使用这些受管地址展示产物一次；不要只说已送达。",
@@ -1452,7 +1452,7 @@ export function createAIbertGhostsMcpServer(
         .max(32)
         .optional()
         .describe(
-          "可选,普通调用 ≤4 项(grant_only 批量交接 ≤32 项):要交给插件处理或收录的图片/媒体文件;目标工具参数声明了 aibert_handoff_files 时,用户在对话里交的文件(含表格等非媒体)也放进 attachments,不用 dir。地址原样透传即可,四种写法都认:xdt-image://<会话ID>/<文件名>、cindy-media://blobs/<指纹>.<后缀>、消息里给出的本机绝对路径(主机会归一化并验归属),或本机媒体文件(图/视频/音频)的绝对路径。" + D_FILE_HANDOFF_PERMISSION + "不要自己拼地址。主机过户给该插件后以指纹注入 args.attachments。用户明确交出的媒体与当前 Agent / Core 工具刚生成、目标插件工具明确要求接收的结果都可使用;其它情况下非媒体文件改用顶层 dir。",
+          "可选,普通调用 ≤4 项(grant_only 批量交接 ≤32 项):要交给插件处理或收录的图片/媒体文件;目标工具参数声明了 aibert_handoff_files 时,用户在对话里交的文件(含表格等非媒体)也放进 attachments,不用 dir。地址原样透传即可,四种写法都认:xdt-image://<会话ID>/<文件名>、aibert-media://blobs/<指纹>.<后缀>、消息里给出的本机绝对路径(主机会归一化并验归属),或本机媒体文件(图/视频/音频)的绝对路径。" + D_FILE_HANDOFF_PERMISSION + "不要自己拼地址。主机过户给该插件后以指纹注入 args.attachments。用户明确交出的媒体与当前 Agent / Core 工具刚生成、目标插件工具明确要求接收的结果都可使用;其它情况下非媒体文件改用顶层 dir。",
         ),
       dir: z
         .string()
@@ -1554,7 +1554,7 @@ export function createAIbertGhostsMcpServer(
         .string()
         .max(4096)
         .optional()
-        .describe("resolve_local_path 时传 cindy-media://、xdt-image:// 或 xdt-video://；查看、抽帧、分析媒体或查询存储位置时使用，按当前权限返回 Host 本机路径，具体查看方式由 Agent 决定。"),
+        .describe("resolve_local_path 时传 aibert-media://、xdt-image:// 或 xdt-video://；查看、抽帧、分析媒体或查询存储位置时使用，按当前权限返回 Host 本机路径，具体查看方式由 Agent 决定。"),
       invocation_id: z
         .string()
         .max(128)
@@ -1618,7 +1618,7 @@ export function createAIbertGhostsMcpServer(
         .string()
         .optional()
         .describe(
-          "可选；仅当用户明确选择 AI 生成图标时，传图片工具结果的 xdt_image_url，或 xdt_image_urls 数组第一项(cindy-media:// 地址)；失败时保留原图标或缺省状态继续打包，不制作占位图",
+          "可选；仅当用户明确选择 AI 生成图标时，传图片工具结果的 xdt_image_url，或 xdt_image_urls 数组第一项(aibert-media:// 地址)；失败时保留原图标或缺省状态继续打包，不制作占位图",
         ),
       intent: z
         .enum(["publish"])
@@ -1642,7 +1642,7 @@ export function createAIbertGhostsMcpServer(
         .string()
         .optional()
         .describe(
-          "可选；仅当用户明确选择 AI 生成图标时，传图片工具结果的 cindy-media:// 地址；失败时保留原图标或缺省状态继续安装，不制作占位图",
+          "可选；仅当用户明确选择 AI 生成图标时，传图片工具结果的 aibert-media:// 地址；失败时保留原图标或缺省状态继续安装，不制作占位图",
         ),
     },
     async (input) => handleForgeInstall(deps, input),

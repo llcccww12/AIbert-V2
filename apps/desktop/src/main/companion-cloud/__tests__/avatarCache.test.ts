@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { companionAvatarKey, createCompanionAvatarCache, type CompanionAvatarCacheDeps } from '../avatarCache.js';
 
 const HASH = 'a'.repeat(64);
-const BLOB = `cindy-media://blobs/${HASH}.png`;
+const BLOB = `aibert-media://blobs/${HASH}.png`;
 const CLOUD = 'https://cdn.example.com/cindy/public/avatar/owner/793983c0.png';
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 
@@ -11,7 +11,7 @@ function setup(overrides: Partial<CompanionAvatarCacheDeps> = {}) {
   let clock = 0;
   const account = { key: 'owner-a', current: true };
   const get = vi.fn(async (key: string) => store.get(key) ?? null);
-  const put = vi.fn(async (key: string, _bytes: Uint8Array, _mimeType: string) => { const url = `cindy-media://blobs/${'b'.repeat(64)}.png`; store.set(key, url); return url; });
+  const put = vi.fn(async (key: string, _bytes: Uint8Array, _mimeType: string) => { const url = `aibert-media://blobs/${'b'.repeat(64)}.png`; store.set(key, url); return url; });
   const deps = {
     localBlob: vi.fn(async (_url: string): Promise<string | null> => null),
     get, put,
@@ -45,7 +45,7 @@ describe('companion avatar cache', () => {
     expect(await t.cache.resolve({ avatar: CLOUD })).toBeNull();
     expect(t.deps.fetchPublic).not.toHaveBeenCalled();
     const copy = await t.cache.resolve({ avatar: CLOUD, fetch: true });
-    expect(copy).toMatch(/^cindy-media:\/\/blobs\//);
+    expect(copy).toMatch(/^aibert-media:\/\/blobs\//);
     expect(t.deps.put).toHaveBeenCalledWith(`companion-avatar:${CLOUD}`, PNG, 'image/png');
     // Offline from now on: the copy still answers, nothing is fetched again.
     vi.mocked(t.deps.fetchPublic).mockRejectedValue(new Error('offline'));
@@ -61,7 +61,7 @@ describe('companion avatar cache', () => {
 
   it('copies another computer\'s avatar through device-link', async () => {
     const t = setup();
-    expect(await t.cache.resolve({ avatar: BLOB, deviceId: 'laptop', fetch: true })).toMatch(/^cindy-media:/);
+    expect(await t.cache.resolve({ avatar: BLOB, deviceId: 'laptop', fetch: true })).toMatch(/^aibert-media:/);
     expect(t.deps.fetchFromDevice).toHaveBeenCalledWith('laptop', BLOB);
   });
 
@@ -95,7 +95,7 @@ describe('companion avatar cache', () => {
     finish[0]!();
     expect(await first).toBeNull();
     finish[1]!();
-    expect(await second).toMatch(/^cindy-media:\/\/blobs\//);
+    expect(await second).toMatch(/^aibert-media:\/\/blobs\//);
     expect(t.deps.put).toHaveBeenCalledOnce();
   });
 });

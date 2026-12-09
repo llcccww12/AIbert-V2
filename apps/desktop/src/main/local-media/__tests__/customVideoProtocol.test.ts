@@ -32,7 +32,7 @@ describe('custom xAI Videos protocol', () => {
   // /v1/videos 回归：标准图片输入在付费边界不得被当作未知字段；原测试只有 MiniMax content。
   // unit，最小输入为 prompt + 一条受管图片引用；仍拒绝非图片、超量、混合格式和文生视频引用。
   it('validates relay input_reference as one or two images without MiniMax content', () => {
-    const ref = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const ref = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     for (const input_reference of [ref, [ref, 'https://images.example/last.png']]) {
       expect(() => validateCustomVideoBody({ prompt: 'move', input_reference }, true, 'openai-videos')).not.toThrow();
     }
@@ -129,7 +129,7 @@ describe('custom xAI Videos protocol', () => {
     expect(() => validateCustomVideoBody({ prompt: 'cat', ...extra }, false)).toThrow();
   });
   it('requires exactly one image and leaves implicit aspect ratio to the upstream', () => {
-    const body = { prompt: 'move gently', image: { url: `cindy-media://blobs/${'a'.repeat(64)}.png` } };
+    const body = { prompt: 'move gently', image: { url: `aibert-media://blobs/${'a'.repeat(64)}.png` } };
     expect(() => validateCustomVideoBody(body, true)).not.toThrow();
     expect(body).not.toHaveProperty('aspect_ratio');
     for (const image of [undefined, [], { url: 'file:///private/file' }, { url: 'data:video/mp4;base64,AA==' }, { url: 'https://example.com/p.png', last_frame: 'other' }]) {

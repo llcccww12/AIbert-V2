@@ -24,7 +24,7 @@ import { AcpUpdateTranslator } from '../../../../../packages/maker-core/src/agen
 
 const GHOST_TOOL = 'mcp__aibert__ghost_call';
 const HASH = 'a'.repeat(64);
-const IMG = `cindy-media://blobs/${HASH}.png`;
+const IMG = `aibert-media://blobs/${HASH}.png`;
 
 const mkGhostCall = (id: string, ghostId = 'aibert-art', tool = 'gen_image'): ChatMessage => ({
   clientId: id,
@@ -236,7 +236,7 @@ describe('ghost_card · settled 配对', () => {
   // Unit regression: tool media and aibert-ui independently displayed the same
   // generated video. The existing Markdown image cases do not cover components.
   it('prefers a completed rich video over its tool fallback within the same turn', () => {
-    const url = `cindy-media://blobs/${HASH}.mp4`;
+    const url = `aibert-media://blobs/${HASH}.mp4`;
     const body = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'v', kind: 'video', props: { src: url } }) + '\n```';
     const tool = [mkGhostCall('video'), mkResult('result', 'tu-video', { xdt_video_urls: [url], xdt_image_urls: [IMG] })];
     const answer: ChatMessage = { clientId: 'answer', role: 'assistant', content: body };
@@ -366,7 +366,7 @@ describe('ghost_card · settled 配对', () => {
       toolName: 'mcp__lizi_art__call_tool',
       toolInput: {},
     };
-    const otherImg = `cindy-media://blobs/${'b'.repeat(64)}.png`;
+    const otherImg = `aibert-media://blobs/${'b'.repeat(64)}.png`;
     const items = itemsOf(
       [
         mkGhostCall('g1'),
@@ -607,7 +607,7 @@ describe('ghost_card · 媒体回锚(xdt_anchor_card_id)', () => {
     const card = items.find((item) => item.type === 'ghost_card');
     expect(card && card.type === 'ghost_card' ? card.media : undefined).toBeUndefined();
   });
-  const VIDEO = `cindy-media://blobs/${'c'.repeat(64)}.mp4`;
+  const VIDEO = `aibert-media://blobs/${'c'.repeat(64)}.mp4`;
   // 提交调用(开卡)+ 轮询调用(出媒体带锚)的标准两段式消息流。
   const submitAndPoll = (pollBody: Record<string, unknown>, pollGhostId = 'xd-mivo') => [
     mkGhostCall('g1', 'xd-mivo', 'submit_gen_video'),
@@ -719,7 +719,7 @@ describe('ghost_card · 媒体回锚(xdt_anchor_card_id)', () => {
 });
 
 describe('ghost_card · 音频入卡令牌(xdt_audio_in_card,验证后才压基座)', () => {
-  const AUDIO = `cindy-media://blobs/${'d'.repeat(64)}.mp3`;
+  const AUDIO = `aibert-media://blobs/${'d'.repeat(64)}.mp3`;
   const pollWithAudio = (pollGhostId = 'xd-mivo') => [
     mkGhostCall('g1', 'xd-mivo', 'submit_gen_music'),
     mkResult('r1', 'tu-g1', { ok: true, xdt_card_id: 'call-1' }),
@@ -861,7 +861,7 @@ describe('ghost_card · data-ghost-placement="turn-end"', () => {
 });
 
 describe('ghost_card · 图片入卡令牌(xdt_images_in_card,验证后才压基座)', () => {
-  const IMG = `cindy-media://blobs/${'f'.repeat(64)}.png`;
+  const IMG = `aibert-media://blobs/${'f'.repeat(64)}.png`;
   const pollWithImage = (pollGhostId = 'xd-mivo') => [
     mkGhostCall('g1', 'xd-mivo', 'submit_gen_image'),
     mkResult('r1', 'tu-g1', { ok: true, xdt_card_id: 'call-1' }),

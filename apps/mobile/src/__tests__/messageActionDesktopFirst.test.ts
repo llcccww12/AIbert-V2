@@ -64,7 +64,7 @@ beforeEach(async () => {
   __test_internals.reset(); child.mockClear(); mediaPreview.mockClear();
   await i18n.changeLanguage('zh-CN');
 });
-const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
 /** A Read call whose saved history result carries one desktop-held image. */
 function decodedReadImageTool() {
   const base = { sessionId: 'image-task', toolUseId: 'read-image', agentMeta: null,

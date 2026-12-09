@@ -49,7 +49,7 @@ export function captureRemoteMediaCacheValidity(): () => void {
 /** Managed attachment identities are immutable. File-system URLs must be revalidated. */
 export function isImmutableRemoteMedia(url: string): boolean {
   return (
-    /^cindy-media:\/\/blobs\/[a-f0-9]{64}\.[a-z0-9]+$/.test(url) ||
+    /^aibert-media:\/\/blobs\/[a-f0-9]{64}\.[a-z0-9]+$/.test(url) ||
     /^xdt-image:\/\/[^/?#]+\/[^/?#]+$/.test(url)
   );
 }
@@ -94,7 +94,7 @@ export function createSentImageRetainer(device: string) {
  * Capture the database and owner before downloading so late work cannot enter a new account. */
 export function remoteMediaPersistentCache(device: string, url: string) {
   if (!isImmutableRemoteMedia(url)) return null;
-  return persistentImageCache([device, url], url.startsWith('cindy-media://')
+  return persistentImageCache([device, url], url.startsWith('aibert-media://')
     ? url.split('/').pop()!.split('.')[0] : undefined);
 }
 

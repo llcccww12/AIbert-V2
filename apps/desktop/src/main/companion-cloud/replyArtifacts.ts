@@ -1,6 +1,6 @@
 /**
  * The files a companion's reply refers to (cloud-companions.md §4): generated media by their
- * `cindy-media://` address, and files the reply names inside the companion's own work folder
+ * `aibert-media://` address, and files the reply names inside the companion's own work folder
  * (`documents/report.docx`, a Markdown link, an `xdt-file://` link). They go to the room with the
  * reply so a computer that takes the companion over can open them. Only what the reply names and
  * what exists inside the task's own folder is sent; nothing else on the disk is ever read.
@@ -93,7 +93,7 @@ export function toolResultImageUrls(rawContent: string | null): string[] {
   if (!record || record._xdt_render_image === false) return [];
   const produced = Array.isArray(record.xdt_media_produced) ? record.xdt_media_produced.filter(url => typeof url === 'string' && PRODUCED_IMAGE_EXT.test(url)) : [];
   const candidates = [record.xdt_image_url, ...(Array.isArray(record.xdt_image_urls) ? record.xdt_image_urls : []), ...produced];
-  return [...new Set(candidates.filter((url): url is string => typeof url === 'string' && /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+$/.test(url)))];
+  return [...new Set(candidates.filter((url): url is string => typeof url === 'string' && /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+$/.test(url)))];
 }
 
 const ATTACHMENT_NAME_MAX = 60;

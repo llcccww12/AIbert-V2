@@ -241,7 +241,7 @@ describe('remote history preserves original folding', () => {
     if (work.type !== 'work_group') throw new Error('Missing work');
     work.deferred!.setVisible!(true, false);
     await vi.waitFor(() => expect([...view.getSnapshot().details.values()].every((state) => state.complete)).toBe(true));
-    const current = rows.map((item) => item.id === 'id-5' ? { ...item, content: JSON.stringify({ xdt_image_url: 'cindy-media://blobs/image.png' }) } : item);
+    const current = rows.map((item) => item.id === 'id-5' ? { ...item, content: JSON.stringify({ xdt_image_url: 'aibert-media://blobs/image.png' }) } : item);
     const snapshot = { ...view.getSnapshot(), items: projectHistoryView(current, false) };
     const output = buildMobileHistoryRenderItems({ view, snapshot, messages: [], streaming: false, sessionId: 'session' });
     const tools = (items: MobileMessageRenderItem[]): string[] => items.flatMap((item): string[] => item.type === 'work_group' ? tools(item.children)
@@ -261,7 +261,7 @@ describe('remote history preserves original folding', () => {
     if (work.type !== 'work_group') throw new Error('Missing work');
     work.deferred!.setVisible!(true, false);
     await vi.waitFor(() => expect([...view.getSnapshot().details.values()].every((state) => state.complete)).toBe(true));
-    const current = rows.map((item) => item.id === 'id-3' ? { ...item, content: JSON.stringify({ xdt_image_url: 'cindy-media://blobs/image.png' }) } : item);
+    const current = rows.map((item) => item.id === 'id-3' ? { ...item, content: JSON.stringify({ xdt_image_url: 'aibert-media://blobs/image.png' }) } : item);
     const snapshot = { ...view.getSnapshot(), items: projectHistoryView(current, false) };
     const output = buildMobileHistoryRenderItems({ view, snapshot, messages: [], streaming: false, sessionId: 'session' });
     expect(outline(output)).toEqual(outline(buildMobileMessageRenderItems(current)));
@@ -283,10 +283,10 @@ describe('remote history preserves original folding', () => {
 
   it.each([
     ['media inside a contiguous tool segment', [row(0, 'user', 'Work'), call(1), row(2, 'tool_result', 'ok', 'tool-1'),
-      call(3), row(4, 'tool_result', JSON.stringify({ xdt_image_url: 'cindy-media://blobs/image.png' }), 'tool-3'),
+      call(3), row(4, 'tool_result', JSON.stringify({ xdt_image_url: 'aibert-media://blobs/image.png' }), 'tool-3'),
       call(5), row(6, 'tool_result', 'ok', 'tool-5'), row(7, 'assistant', 'Done')]],
     ['progress and source-code markers', [row(0, 'user', 'Work'), row(1, 'assistant', 'Checking'), call(2),
-      row(3, 'tool_result', 'source contains <tool_use_error> and cindy-media:', 'tool-2'), thought(4),
+      row(3, 'tool_result', 'source contains <tool_use_error> and aibert-media:', 'tool-2'), thought(4),
       row(5, 'assistant', 'Next'), call(6), row(7, 'tool_result', 'ok', 'tool-6'), row(8, 'assistant', 'Done')]],
     ['pure actions', [row(0, 'user', 'Work'), thought(1), call(2), row(3, 'tool_result', 'ok', 'tool-2'), row(4, 'assistant', 'Done')]],
     ['omitted thinking', [row(0, 'user', 'Work'), row(1, 'thinking', { text: '', durationMs: 0 }), row(2, 'assistant', 'Done')]],

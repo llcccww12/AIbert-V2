@@ -31,7 +31,7 @@ it('waits for Main import before seeding the host, preserves historical unread a
   window.localStorage.clear();
   const owner = { dataOwnerId: 'owner-1', generation: 1 };
   setDataOwnerGeneration(owner.dataOwnerId, owner.generation); resetBotReadStateForTests();
-  window.localStorage.setItem('cindy.bots.readState.v1.owner-1', JSON.stringify({ existing: 100, 'group:existing': 100 }));
+  window.localStorage.setItem('aibert.bots.readState.v1.owner-1', JSON.stringify({ existing: 100, 'group:existing': 100 }));
   const fixture = botReadStateFixture();
   let release!: () => void;
   const importing = new Promise<void>(resolve => { release = resolve; });

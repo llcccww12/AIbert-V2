@@ -438,13 +438,13 @@ describe('botGroupOutbox', () => {
 
   describe('attachments of a confirmed message', () => {
     const local = (id: string, name: string): BotGroupAttachment => ({
-      id, name, category: 'image', mimeType: 'image/png', size: 1, url: `cindy-media://blobs/${id}.png`, path: '/tmp/' + name,
+      id, name, category: 'image', mimeType: 'image/png', size: 1, url: `aibert-media://blobs/${id}.png`, path: '/tmp/' + name,
     });
     /** A server copy not downloaded yet keeps id and name only. */
     const placeholder = (id: string, name: string): BotGroupAttachment => ({
       id, name, category: 'image', mimeType: 'image/png', size: 1, url: null, path: null,
     });
-    const usable = (id: string, name: string): BotGroupAttachment => ({ ...placeholder(id, name), url: `cindy-media://blobs/${id}.png` });
+    const usable = (id: string, name: string): BotGroupAttachment => ({ ...placeholder(id, name), url: `aibert-media://blobs/${id}.png` });
 
     it('keeps each local preview until its server copy is usable, under the server id, in send order', () => {
       const mine = [local('l1', 'a.png'), local('l2', 'b.png')];
@@ -469,7 +469,7 @@ describe('botGroupOutbox', () => {
     it('carries the previews from the pending bubble onto the real message, then lets them go', async () => {
       mocks.send.mockResolvedValueOnce({ ok: true, messageId: 'm1' });
       const file = { id: 'l1', name: 'a.png', path: '/tmp/a.png', size: 1, category: 'image', mimeType: 'image/png',
-        url: 'cindy-media://blobs/l1.png', type: 'image' } as unknown as AttachedFile;
+        url: 'aibert-media://blobs/l1.png', type: 'image' } as unknown as AttachedFile;
       enqueueBotGroupSend(draft({ text: '' }, { files: [file] }));
       await flush();
       const shownLocal = getBotGroupOutbox('g1')[0]!.attachments;
@@ -488,7 +488,7 @@ describe('botGroupOutbox', () => {
     it('drops the previews of a message deleted before its server copies were usable', async () => {
       mocks.send.mockResolvedValueOnce({ ok: true, messageId: 'm1' });
       const file = { id: 'l1', name: 'a.png', path: '/tmp/a.png', size: 1, category: 'image', mimeType: 'image/png',
-        url: 'cindy-media://blobs/l1.png', type: 'image' } as unknown as AttachedFile;
+        url: 'aibert-media://blobs/l1.png', type: 'image' } as unknown as AttachedFile;
       enqueueBotGroupSend(draft({ text: '' }, { files: [file] }));
       await flush();
       noteBotGroupTimeline('g1', [msg({ id: 'm1', sequence: 1, attachments: [placeholder('s1', 'a.png')] })], beginBotGroupTimelineRead());
@@ -516,7 +516,7 @@ describe('botGroupOutbox', () => {
       mocks.send.mockReturnValueOnce(pending.promise);
       noteBotGroupTimeline('g1', [], beginBotGroupTimelineRead());
       const file = { id: 'l1', name: 'a.png', path: '/tmp/a.png', size: 1, category: 'image', mimeType: 'image/png',
-        url: 'cindy-media://blobs/l1.png', type: 'image' } as unknown as AttachedFile;
+        url: 'aibert-media://blobs/l1.png', type: 'image' } as unknown as AttachedFile;
       enqueueBotGroupSend(draft({ text: '看图' }, { files: [file] }));
       await flush();
       const copy = msg({ id: 'm1', sequence: 1, content: '看图', attachments: [placeholder('s1', 'a.png')] });
@@ -557,11 +557,11 @@ describe('botGroupOutbox', () => {
   describe('drawn annotations', () => {
     const original = {
       id: 'l1', name: 'photo.png', path: '/tmp/photo.png', size: 1, category: 'image', mimeType: 'image/png', type: 'image',
-      url: 'cindy-media://blobs/original.png', annotationStrokes: [{ points: [{ x: 1, y: 1 }] }],
+      url: 'aibert-media://blobs/original.png', annotationStrokes: [{ points: [{ x: 1, y: 1 }] }],
     } as unknown as AttachedFile;
     const burned = {
-      ...original, name: 'photo-annotated.png', url: 'cindy-media://blobs/burned.png', annotated: true,
-      annotationSourceUrl: 'cindy-media://blobs/original.png',
+      ...original, name: 'photo-annotated.png', url: 'aibert-media://blobs/burned.png', annotated: true,
+      annotationSourceUrl: 'aibert-media://blobs/original.png',
     } as unknown as AttachedFile;
 
     it('shows the burned-in copy as soon as it is ready and burns once for every (re)try', async () => {
@@ -575,13 +575,13 @@ describe('botGroupOutbox', () => {
       finishBurn([burned]);
       await flush();
       expect(getBotGroupOutbox('g1')[0]!.attachments).toEqual([
-        expect.objectContaining({ name: 'photo-annotated.png', url: 'cindy-media://blobs/burned.png' }),
+        expect.objectContaining({ name: 'photo-annotated.png', url: 'aibert-media://blobs/burned.png' }),
       ]);
       retryBotGroupSend('g1', 'c1');
       await flush();
       expect(mocks.materialize).toHaveBeenCalledTimes(1);
       expect(mocks.send.mock.calls.map(([input]) => input.attachments?.[0]?.url)).toEqual([
-        'cindy-media://blobs/burned.png', 'cindy-media://blobs/burned.png',
+        'aibert-media://blobs/burned.png', 'aibert-media://blobs/burned.png',
       ]);
     });
 
@@ -612,7 +612,7 @@ describe('botGroupOutbox', () => {
       retryBotGroupSend('g1', 'drawn');
       await flush();
       expect(mocks.materialize).toHaveBeenCalledTimes(2);
-      expect(mocks.send.mock.calls[1]![0].attachments?.[0]?.url).toBe('cindy-media://blobs/burned.png');
+      expect(mocks.send.mock.calls[1]![0].attachments?.[0]?.url).toBe('aibert-media://blobs/burned.png');
     });
 
     it('tries the burn again on 重试 after it failed', async () => {
@@ -625,14 +625,14 @@ describe('botGroupOutbox', () => {
       retryBotGroupSend('g1', 'c1');
       await flush();
       expect(mocks.materialize).toHaveBeenCalledTimes(2);
-      expect(mocks.send.mock.calls[0]![0].attachments?.[0]?.url).toBe('cindy-media://blobs/burned.png');
+      expect(mocks.send.mock.calls[0]![0].attachments?.[0]?.url).toBe('aibert-media://blobs/burned.png');
     });
   });
 
   describe('holding files outside the draft', () => {
     const file = {
       id: 'f1', name: 'shot.png', path: '/staged/shot.bin', size: 1, category: 'image', mimeType: 'image/png', type: 'image',
-      url: 'cindy-media://blobs/shot.png',
+      url: 'aibert-media://blobs/shot.png',
     } as unknown as AttachedFile;
 
     it('protects the media of messages still held from storage cleanup until they are settled', async () => {
@@ -640,12 +640,12 @@ describe('botGroupOutbox', () => {
       mocks.send.mockReturnValueOnce(pending.promise);
       enqueueBotGroupSend(draft({ text: '' }, { files: [file] }));
       await flush();
-      expect(mocks.protectedUrls).toEqual(['cindy-media://blobs/shot.png']);
+      expect(mocks.protectedUrls).toEqual(['aibert-media://blobs/shot.png']);
       pending.resolve({ ok: true, messageId: 'm1' });
       await flush();
-      expect(mocks.protectedUrls).toEqual(['cindy-media://blobs/shot.png']);
+      expect(mocks.protectedUrls).toEqual(['aibert-media://blobs/shot.png']);
       noteBotGroupTimeline('g1', [msg({ id: 'm1', sequence: 1, attachments: [
-        { id: 's1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/server.png', path: null },
+        { id: 's1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/server.png', path: null },
       ] })], beginBotGroupTimelineRead());
       expect(mocks.protectedUrls).toEqual([]);
     });
@@ -734,11 +734,11 @@ describe('botGroupOutbox', () => {
     it('on an account switch with no group open: a queued send settles the outbox when its turn comes', async () => {
       const inFlight = deferred();
       mocks.send.mockReturnValueOnce(inFlight.promise);
-      const shot = { ...staged('queued'), category: 'image', url: 'cindy-media://blobs/queued.png' } as unknown as AttachedFile;
+      const shot = { ...staged('queued'), category: 'image', url: 'aibert-media://blobs/queued.png' } as unknown as AttachedFile;
       enqueueBotGroupSend(draft({ clientId: 'flying' }));
       enqueueBotGroupSend(draft({ clientId: 'queued' }, { files: [shot] }));
       await flush();
-      expect(mocks.protectedUrls).toEqual(['cindy-media://blobs/queued.png']);
+      expect(mocks.protectedUrls).toEqual(['aibert-media://blobs/queued.png']);
       // Nothing calls into the outbox after the switch: the queue itself notices it.
       mocks.owner = 2;
       inFlight.resolve({ ok: true, messageId: 'm-late' });
@@ -927,7 +927,7 @@ describe('botGroupOutbox', () => {
 
   describe('previews of confirmed messages', () => {
     const image = (id: string) =>
-      ({ id, name: `${id}.png`, path: `/tmp/${id}.png`, size: 1, category: 'image', mimeType: 'image/png', type: 'image', url: `cindy-media://blobs/${id}.png` }) as unknown as AttachedFile;
+      ({ id, name: `${id}.png`, path: `/tmp/${id}.png`, size: 1, category: 'image', mimeType: 'image/png', type: 'image', url: `aibert-media://blobs/${id}.png` }) as unknown as AttachedFile;
     const loading = (messageId: string, name: string) => msg({ id: messageId, sequence: 1, attachments: [
       { id: `media-${messageId}`, name, category: 'image', mimeType: 'image/png', size: 1, url: null, path: null },
     ] });
@@ -1141,12 +1141,12 @@ it('keeps the existing attachment serializer shape through Main claim, prepared 
   const bridge = coordinatedBridge();
   mocks.send.mockResolvedValueOnce({ ok: true, messageId: 'image-message' });
   const file = { id: 'image-id', name: 'marked.png', path: '/staged/marked.png', ext: '.png', size: 12,
-    category: 'image', mimeType: 'image/png', type: 'image', url: 'cindy-media://blobs/marked.png', baseAnnotated: true } as AttachedFile;
+    category: 'image', mimeType: 'image/png', type: 'image', url: 'aibert-media://blobs/marked.png', baseAnnotated: true } as AttachedFile;
   await enqueueBotGroupSend(draft({ text: '看标注' }, { files: [file] }));
   await vi.waitFor(() => expect(mocks.send).toHaveBeenCalledTimes(1));
   expect(mocks.send.mock.calls[0]![0].attachments).toEqual([{ id: 'image-id', name: 'marked.png',
     originalName: 'marked.png', path: '/staged/marked.png', ext: '.png', size: 12,
-    category: 'image', mimeType: 'image/png', url: 'cindy-media://blobs/marked.png', annotated: true }]);
+    category: 'image', mimeType: 'image/png', url: 'aibert-media://blobs/marked.png', annotated: true }]);
   await flush();
   expect((await bridge.snapshot()).entries[0]).toMatchObject({ status: 'sent', messageId: 'image-message' });
 });

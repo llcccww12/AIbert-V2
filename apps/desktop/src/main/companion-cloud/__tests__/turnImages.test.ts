@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as schema from '../../localDb/schema.js';
 import { readTurnImageUrls } from '../turnImages.js';
 
-const HASH = (c: string) => `cindy-media://blobs/${c.repeat(64)}.png`;
+const HASH = (c: string) => `aibert-media://blobs/${c.repeat(64)}.png`;
 
 describe('readTurnImageUrls', () => {
   let orm: ReturnType<typeof drizzle<typeof schema>>;

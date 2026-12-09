@@ -615,7 +615,7 @@ describe('nodeRuntimeBroker · Electron utilityProcess 适配', () => {
         const options = fork.mock.calls[0][2];
         expect(options).toHaveProperty(
           'serviceName',
-          `cindy-ghost-node:demo${childArgs === undefined ? '' : ':child'}`,
+          `aibert-ghost-node:demo${childArgs === undefined ? '' : ':child'}`,
         );
         if (platform === 'darwin') {
           expect(options).toHaveProperty('disclaim', false);
@@ -700,7 +700,7 @@ describe('nodeRuntimeBroker · Electron utilityProcess 适配', () => {
       expect.objectContaining({
         cwd: os.tmpdir(),
         stdio: ['ignore', 'pipe', 'pipe'],
-        serviceName: 'cindy-ghost-node:demo',
+        serviceName: 'aibert-ghost-node:demo',
         env: expect.objectContaining({
           CINDY_GHOST_ID: 'demo',
         }),

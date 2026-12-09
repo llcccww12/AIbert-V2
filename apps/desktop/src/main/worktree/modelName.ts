@@ -4,7 +4,7 @@
  * The random adjective-surname name stays the default and the fallback. When the user
  * turns the option on, the new-task flow asks the auxiliary model for a short English
  * name that says what the task is for (e.g. `fix-login-timeout`), so the folder
- * `.cindy-worktrees/<name>` and the branch `cindy/<name>` are recognisable at a glance.
+ * `.aibert-worktrees/<name>` and the branch `cindy/<name>` are recognisable at a glance.
  *
  * The result is only a candidate: creation still validates it and resolves collisions
  * (`-2`, `-3`, ...) exactly like an explicit name. Any failure returns null and the caller

@@ -391,9 +391,9 @@ export function extractPayloadToolResultMedia(toolResult: string): ExtractedPayl
   // 图片/视频双协议:老 xdt-image/xdt-video(历史消息)+ 新 cindy-media(媒体总仓
   // 迁移后 art/mivo/codex 生成产物的地址形态,字段名不变、值换协议)。
   const isManagedImageUrl = (url: string): boolean =>
-    url.startsWith('xdt-image://') || url.startsWith('cindy-media://') || isAibertMediaBlobUrl(url);
+    url.startsWith('xdt-image://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
   const isManagedVideoUrl = (url: string): boolean =>
-    url.startsWith('xdt-video://') || url.startsWith('cindy-media://') || isAibertMediaBlobUrl(url);
+    url.startsWith('xdt-video://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
   if (typeof parsed.xdt_image_url === 'string' && isManagedImageUrl(parsed.xdt_image_url)) {
     push('image', parsed.xdt_image_url, undefined, actions);
   }
@@ -416,9 +416,9 @@ export function extractPayloadToolResultMedia(toolResult: string): ExtractedPayl
   }
 
   // 音频双世界:老 _xdt_audio_tracks + xdt-audio://(退役 lizi_mivo MCP 历史消息)
-  // + 新 xdt_audio_tracks + cindy-media://(意识 xd-mivo 等,aibert-tools hoist 上提)。
+  // + 新 xdt_audio_tracks + aibert-media://(意识 xd-mivo 等,aibert-tools hoist 上提)。
   const isManagedAudioUrl = (url: string): boolean =>
-    url.startsWith('xdt-audio://') || url.startsWith('cindy-media://') || isAibertMediaBlobUrl(url);
+    url.startsWith('xdt-audio://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
   const rawAudioTracks = parsed.xdt_audio_tracks ?? parsed._xdt_audio_tracks;
   const audioTracks = Array.isArray(rawAudioTracks) ? rawAudioTracks : [];
   for (const raw of audioTracks) {
@@ -464,7 +464,7 @@ export function managedToolMediaKind(url: unknown): 'image' | 'video' | 'audio' 
   if (url.startsWith('xdt-image://')) return 'image';
   if (url.startsWith('xdt-video://')) return 'video';
   if (url.startsWith('xdt-audio://')) return 'audio';
-  const match = /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.([a-z0-9]+)$/.exec(toCompatibleMediaBlobUrl(url));
+  const match = /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.([a-z0-9]+)$/.exec(toCompatibleMediaBlobUrl(url));
   if (!match) return null;
   if (/^(png|jpe?g|gif|webp|avif|bmp|svg)$/.test(match[1])) return 'image';
   if (/^(mp4|webm|mov|m4v)$/.test(match[1])) return 'video';
@@ -628,7 +628,7 @@ export function extractPayloadToolResultFiles(text: string): PayloadToolFile[] {
   if (parsed?._xdt_render_image === false) return [];
   const files: PayloadToolFile[] = [];
   const add = (url: unknown, title?: unknown) => {
-    if (typeof url !== 'string' || !/^(?:xdt-file:\/\/[^\s]+|cindy-media:\/\/blobs\/[0-9a-f]{64}\.glb)$/.test(toCompatibleMediaBlobUrl(url))) return;
+    if (typeof url !== 'string' || !/^(?:xdt-file:\/\/[^\s]+|aibert-media:\/\/blobs\/[0-9a-f]{64}\.glb)$/.test(toCompatibleMediaBlobUrl(url))) return;
     let name = url.split('/').pop()!;
     if (url.startsWith('xdt-file://')) {
       const path = absoluteToolFilePath(url);
@@ -1053,9 +1053,9 @@ export function isPayloadDesktopLocalMediaUrl(url: unknown): url is string {
       || url.startsWith('xdt-video://')
       || url.startsWith('xdt-file://')
       || url.startsWith('xdt-audio://')
-      // 媒体总仓内容寻址 blob(cindy-media://blobs/<指纹>.<ext>):desktop 的
+      // 媒体总仓内容寻址 blob(aibert-media://blobs/<指纹>.<ext>):desktop 的
       // device-link mediaFetch 已支持按此协议解析取件,手机端同样走 resolver。
-      || url.startsWith('cindy-media://') || isAibertMediaBlobUrl(url)
+      || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url)
     )
   );
 }

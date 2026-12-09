@@ -62,7 +62,7 @@ export function createHostGeneratedImages(deps: {
     readSource: async (_sessionId, image, session) => {
       if (image.pathOrigin === 'remote-agent') throw new Error('REMOTE_SOURCE_REQUIRED');
       if (session.remoteHostId) throw new Error('REMOTE_SOURCE_REQUIRED');
-      const managed = image.url?.startsWith('cindy-media://') ? hostBlobStore.resolveSafe(image.url) : undefined;
+      const managed = image.url?.startsWith('aibert-media://') ? hostBlobStore.resolveSafe(image.url) : undefined;
       if (managed) {
         try { return await readGeneratedImageFile(managed.absPath); }
         catch (error) { if (!image.path) throw error; }

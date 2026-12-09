@@ -109,7 +109,7 @@ const log = createLogger('im/host');
 
 /** IM 托管媒体 URL → 绝对路径:媒体总仓 cindy-media 与历史 xdt-image 双协议。 */
 function resolveManagedImageAbsPath(url: string): string {
-  return url.startsWith('cindy-media://')
+  return url.startsWith('aibert-media://')
     ? resolveCindyMediaUrl(url).absPath
     : resolveXdtImageUrl(url).absPath;
 }

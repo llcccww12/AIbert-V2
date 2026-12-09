@@ -388,7 +388,7 @@ describe("WecomIM routing and ownership", () => {
     const mediaDir = join(tmpdir(), `cindy-wecom-outbound-${randomUUID()}`);
     const filePath = join(mediaDir, "report.txt");
     const imagePath = join(mediaDir, "chart.png");
-    const imageUrl = "cindy-media://blobs/chart.png";
+    const imageUrl = "aibert-media://blobs/chart.png";
     host.media = {
       getCachedImage: async () => null,
       cacheImage: async () => ({ absPath: imagePath, url: imageUrl }),
@@ -417,7 +417,7 @@ describe("WecomIM routing and ownership", () => {
         markdown: { content: "done" },
       });
       expect(JSON.stringify(client.sendMessage.mock.calls)).not.toContain("xdt-file://");
-      expect(JSON.stringify(client.sendMessage.mock.calls)).not.toContain("cindy-media://");
+      expect(JSON.stringify(client.sendMessage.mock.calls)).not.toContain("aibert-media://");
       expect(client.uploadMedia).toHaveBeenCalledTimes(2);
       expect(client.sendMediaMessage).toHaveBeenCalledTimes(2);
       expect(host.media.resolveMediaUrl).toHaveBeenCalledWith(imageUrl);
@@ -431,7 +431,7 @@ describe("WecomIM routing and ownership", () => {
     const { host, secrets } = createHost();
     secrets.set("wecom-owner-user-id", "owner");
     const client = new FakeClient();
-    const imageUrl = "cindy-media://blobs/missing.png";
+    const imageUrl = "aibert-media://blobs/missing.png";
     host.media = {
       getCachedImage: async () => null,
       cacheImage: async () => ({ absPath: "unused", url: imageUrl }),
@@ -722,7 +722,7 @@ describe("WecomIM routing and ownership", () => {
       getCachedImage: async () => null,
       cacheImage: async () => ({
         absPath: "C:\\managed\\photo.jpg",
-        url: "cindy-media://image",
+        url: "aibert-media://image",
       }),
       resolveMediaUrl: () => null,
     };
@@ -764,7 +764,7 @@ describe("WecomIM routing and ownership", () => {
     client.downloadFile.mockImplementationOnce(() => download.promise);
     const cacheImage = vi.fn(async () => ({
       absPath: "C:\\managed\\photo.jpg",
-      url: "cindy-media://image",
+      url: "aibert-media://image",
     }));
     host.media = {
       getCachedImage: vi.fn(async () => null),
@@ -840,7 +840,7 @@ describe("WecomIM routing and ownership", () => {
     accountActive = false;
     staged.resolve({
       absPath: "C:\\managed\\photo.jpg",
-      url: "cindy-media://image",
+      url: "aibert-media://image",
       discard,
     });
     await vi.waitFor(() => expect(discard).toHaveBeenCalledOnce());
@@ -866,7 +866,7 @@ describe("WecomIM routing and ownership", () => {
         absPath: "C:\\managed\\photo.jpg",
         get url() {
           accountActive = false;
-          return "cindy-media://image";
+          return "aibert-media://image";
         },
         discard,
       })),
@@ -944,7 +944,7 @@ describe("WecomIM routing and ownership", () => {
     accountActive = false;
     lookup.resolve({
       absPath: "C:\\managed\\photo.jpg",
-      url: "cindy-media://image",
+      url: "aibert-media://image",
       mimeType: "image/jpeg",
     });
     await flush();
@@ -1128,10 +1128,10 @@ describe("WecomIM routing and ownership", () => {
   ])("uses the native $msgtype default MIME when the downloaded name has no extension", async ({ event, msgtype, body, filename, mime, store }) => {
     const { host, secrets } = createHost();
     secrets.set("wecom-owner-user-id", "owner");
-    const cacheImage = vi.fn(async () => ({ absPath: "/blobs/x", url: "cindy-media://blobs/x", discard: vi.fn(async () => {}) }));
+    const cacheImage = vi.fn(async () => ({ absPath: "/blobs/x", url: "aibert-media://blobs/x", discard: vi.fn(async () => {}) }));
     const cacheMedia = vi.fn(async ({ mimeType }: { mimeType: string }) => ({
       absPath: "/blobs/x",
-      url: "cindy-media://blobs/x",
+      url: "aibert-media://blobs/x",
       mimeType,
       discard: vi.fn(async () => {}),
     }));
@@ -1183,7 +1183,7 @@ describe("WecomIM routing and ownership", () => {
     const { host, secrets } = createHost();
     secrets.set("wecom-owner-user-id", "owner");
     const stage = vi.fn();
-    const cacheImage = vi.fn(async () => ({ absPath: "/blobs/p.png", url: "cindy-media://blobs/p.png", discard: vi.fn(async () => {}) }));
+    const cacheImage = vi.fn(async () => ({ absPath: "/blobs/p.png", url: "aibert-media://blobs/p.png", discard: vi.fn(async () => {}) }));
     host.files = { stage };
     host.media = { cacheImage, getCachedImage: vi.fn(async () => null), resolveMediaUrl: () => null } as never;
     const client = new FakeClient();
@@ -1219,7 +1219,7 @@ describe("WecomIM routing and ownership", () => {
     const stage = vi.fn();
     const cacheMedia = vi.fn(async ({ mimeType }: { mimeType: string }) => {
       if (!accepted) throw new Error("unsupported mime type");
-      return { absPath: "/blobs/v.mp4", url: "cindy-media://blobs/v.mp4", mimeType, discard: vi.fn(async () => {}) };
+      return { absPath: "/blobs/v.mp4", url: "aibert-media://blobs/v.mp4", mimeType, discard: vi.fn(async () => {}) };
     });
     host.files = { stage };
     host.media = {
@@ -1251,7 +1251,7 @@ describe("WecomIM routing and ownership", () => {
     expect(cacheMedia).toHaveBeenCalledTimes(1);
     if (accepted) {
       expect(received[0]?.attachments).toEqual([
-        { kind: "file", absPath: "/blobs/v.mp4", originalName: name, mimeType: "video/mp4", url: "cindy-media://blobs/v.mp4" },
+        { kind: "file", absPath: "/blobs/v.mp4", originalName: name, mimeType: "video/mp4", url: "aibert-media://blobs/v.mp4" },
       ]);
     } else {
       expect(received[0]?.attachments).toEqual([]);
@@ -1299,7 +1299,7 @@ describe("WecomIM routing and ownership", () => {
     client.downloadFile.mockImplementationOnce(() => download.promise);
     const cacheMedia = vi.fn(async () => ({
       absPath: "C:\\managed\\clip.mp4",
-      url: `cindy-media://blobs/${"a".repeat(64)}.mp4`,
+      url: `aibert-media://blobs/${"a".repeat(64)}.mp4`,
       mimeType: "video/mp4",
     }));
     host.media = {
@@ -1344,7 +1344,7 @@ describe("WecomIM routing and ownership", () => {
     const client = new FakeClient();
     const cacheMedia = vi.fn(async () => ({
       absPath: "C:\\managed\\clip.mp4",
-      url: `cindy-media://blobs/${"a".repeat(64)}.mp4`,
+      url: `aibert-media://blobs/${"a".repeat(64)}.mp4`,
       mimeType: "video/mp4",
     }));
     host.media = {
@@ -1422,7 +1422,7 @@ describe("WecomIM routing and ownership", () => {
     accountActive = false;
     staged.resolve({
       absPath: "C:\\managed\\clip.mp4",
-      url: `cindy-media://blobs/${"a".repeat(64)}.mp4`,
+      url: `aibert-media://blobs/${"a".repeat(64)}.mp4`,
       mimeType: "video/mp4",
       discard,
     });
@@ -1441,7 +1441,7 @@ describe("WecomIM routing and ownership", () => {
     });
     const cacheMedia = vi.fn(async () => ({
       absPath: "C:\\managed\\clip.mp4",
-      url: `cindy-media://blobs/${"a".repeat(64)}.mp4`,
+      url: `aibert-media://blobs/${"a".repeat(64)}.mp4`,
       mimeType: "video/mp4",
     }));
     host.media = {
@@ -1480,7 +1480,7 @@ describe("WecomIM routing and ownership", () => {
         absPath: "C:\\managed\\clip.mp4",
         originalName: "clip.mp4",
         mimeType: "video/mp4",
-        url: `cindy-media://blobs/${"a".repeat(64)}.mp4`,
+        url: `aibert-media://blobs/${"a".repeat(64)}.mp4`,
       },
     ]);
   });

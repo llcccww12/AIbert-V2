@@ -172,9 +172,9 @@ it.each(['matching-index', 'untracked-collision', 'ignored-collision', 'ignored-
 it('attributes subdirectories and symlinks to the deepest checkout, excludes SSH, and blocks occupied branches', async () => {
   const f = fixture();
   fs.mkdirSync(path.join(f.repo, 'sub'));
-  const linked = path.join(f.repo, '.cindy-worktrees', 'linked');
+  const linked = path.join(f.repo, '.aibert-worktrees', 'linked');
   git(f.repo, 'worktree', 'add', linked, 'feature');
-  fs.appendFileSync(path.join(f.repo, '.git', 'info', 'exclude'), '\n.cindy-worktrees/\n');
+  fs.appendFileSync(path.join(f.repo, '.git', 'info', 'exclude'), '\n.aibert-worktrees/\n');
   const alias = path.join(root, `alias-${sequence}`);
   fs.symlinkSync(path.join(f.repo, 'sub'), alias, 'junction');
   const task = (id: string, workDir: string, running: boolean): CheckoutActivity => ({

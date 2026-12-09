@@ -66,7 +66,7 @@ describe('main entry startup', () => {
     const writes = vi.spyOn(Storage.prototype, 'setItem');
     try {
       const app = launch('/cc-agent/one');
-      const key = 'cindy.mainEntry.v1.owner.account-a';
+      const key = 'aibert.mainEntry.v1.owner.account-a';
       const count = () => writes.mock.calls.filter(([name]) => name === key).length;
       const initial = count();
       expect(localStorage.getItem(key)).toBe('tasks');
@@ -154,7 +154,7 @@ describe('main entry startup', () => {
   it('keeps signed-out and invalid preferences on the existing default', () => {
     rememberMainEntry(null, '/bots');
     expect(readMainEntryRoute(null)).toBe('/cc-agent');
-    localStorage.setItem('cindy.mainEntry.v1.owner.account-a', '/bots/specific');
+    localStorage.setItem('aibert.mainEntry.v1.owner.account-a', '/bots/specific');
     expect(readMainEntryRoute('account-a')).toBe('/cc-agent');
   });
   it('degrades to the default when browser storage is unavailable', () => {

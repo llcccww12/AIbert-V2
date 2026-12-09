@@ -31,7 +31,7 @@ describe('controller Review attachment authorization', () => {
     ['inline dotenv', { name: '.env', base64: 'ZmFrZQ==' }],
     ['inline key', { name: 'id_rsa', base64: 'ZmFrZQ==' }],
     ['cached label', { name: '.env.local', url: 'xdt-image://task/ordinary.txt' }],
-    ['cached original name', { name: 'ordinary.txt', originalName: 'id_rsa', url: 'cindy-media://blobs/ordinary.txt' }],
+    ['cached original name', { name: 'ordinary.txt', originalName: 'id_rsa', url: 'aibert-media://blobs/ordinary.txt' }],
     ['masked name', { name: '.env', originalName: 'ordinary.txt', base64: 'ZmFrZQ==' }],
     ['source path', { name: 'ordinary.txt', path: path.join(os.tmpdir(), 'fake-review-fixture', '.env') }],
     ['alternate path', { name: 'ordinary.txt', url: 'xdt-image://task/ordinary.txt', path: path.join(os.tmpdir(), 'fake-review-fixture', 'id_rsa') }],

@@ -370,7 +370,7 @@ describe('conversationSearch remote project aliases', () => {
     });
     try {
       for (let i = 0; i < 200; i += 1) insertSearchSession(db, `recent-${i}`, 1000 + i, null);
-      const worktree = `${root}/.cindy-worktrees/branch`;
+      const worktree = `${root}/.aibert-worktrees/branch`;
       for (const id of ['older', 'worktree', 'archived', 'hidden', 'worker', 'dialogue', 'ssh']) {
         insertSearchSession(db, id, 10, null);
         db.prepare('UPDATE sessions SET working_dir = ? WHERE id = ?').run(root, id);

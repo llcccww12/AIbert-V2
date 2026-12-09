@@ -4,7 +4,7 @@ import { GhostMediaHandoverTargetTracker } from '../ghostMediaHandoverTargetTrac
 import { resolveGhostPanelMedia } from '../previewGate';
 
 const hash = 'a'.repeat(64);
-const uri = 'cindy-ghost://helper/media/' + hash + '.png';
+const uri = 'aibert-ghost://helper/media/' + hash + '.png';
 
 describe('Ghost media handover targets', () => {
   it.each(['media', 'preview'])('keeps same-name root and organization %s drags isolated through a cascade', async (shape) => {
@@ -12,7 +12,7 @@ describe('Ghost media handover targets', () => {
     const sources = ['helper', '_ns__acme__helper', '_ns__other__helper'];
     const tokens = sources.map((instanceId) => tracker.register({ ghostId: 'helper', instanceId, isCurrent: () => true }));
     expect(new Set(tokens).size).toBe(3);
-    const dragUri = 'cindy-ghost://helper/' + shape + '/' + hash + '.png';
+    const dragUri = 'aibert-ghost://helper/' + shape + '/' + hash + '.png';
     for (const position of [1, 0, 2, 1]) {
       const target = tracker.resolve(tokens[position], dragUri);
       expect(target).toEqual({ ghostId: 'helper', instanceId: sources[position] });
@@ -20,7 +20,7 @@ describe('Ghost media handover targets', () => {
       await expect(resolveGhostPanelMedia(dragUri, 'attach', {
         ghostCanRead,
         getBlobInfo: async () => ({ ext: '.png', mimeType: 'image/png' }),
-        blobUrl: () => 'cindy-media://blobs/image.png',
+        blobUrl: () => 'aibert-media://blobs/image.png',
         blobAbsPath: () => '/blobs/image.png', statSize: async () => 42,
       }, target!)).resolves.toMatchObject({ kind: 'image' });
       expect(ghostCanRead).toHaveBeenCalledWith(hash, sources[position]);
@@ -35,7 +35,7 @@ describe('Ghost media handover targets', () => {
     await expect(resolveGhostPanelMedia(uri, 'attach', {
       ghostCanRead,
       getBlobInfo: async () => ({ ext: '.png', mimeType: 'image/png' }),
-      blobUrl: () => 'cindy-media://blobs/image.png',
+      blobUrl: () => 'aibert-media://blobs/image.png',
       blobAbsPath: () => '/blobs/image.png', statSize: async () => 42,
     }, target!)).resolves.toBeNull();
     expect(ghostCanRead).toHaveBeenCalledExactlyOnceWith(hash, '_ns__acme__helper');

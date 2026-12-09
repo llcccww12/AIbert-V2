@@ -37,7 +37,7 @@ export function bindDesktopImRuntime(): void {
     persistUserMessage: input => persistUserMessage(input),
     enqueueDurableWrite: (_sessionId, label, write) => enqueueDurableWrite(label, write),
     redactToolInputForUntrustedBoundary: (...args) => redactToolInputForUntrustedBoundary(...args),
-    resolveImageUrl: url => (url.startsWith('cindy-media://') ? resolveMedia(url) : resolveImage(url)).absPath,
+    resolveImageUrl: url => (url.startsWith('aibert-media://') ? resolveMedia(url) : resolveImage(url)).absPath,
     materializeTaskImageText: (...args) => materializeTaskImageText(...args),
     getTaskDefaults: () => getDesktopCcPrefs() ?? undefined,
     resolveLenientSessionRoute: (...args) => resolveLenientSessionRoute(...args),

@@ -13,8 +13,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 const uploadFixture = vi.hoisted(() => ({ materialize: vi.fn() }));
-const image = `cindy-media://blobs/${'b'.repeat(64)}.png`;
-const audio = `cindy-media://blobs/${'c'.repeat(64)}.mp3`;
+const image = `aibert-media://blobs/${'b'.repeat(64)}.png`;
+const audio = `aibert-media://blobs/${'c'.repeat(64)}.mp3`;
 const request = { ref: { collectionId: 'plugin-results', kind: 'card', id: JSON.stringify(['s', 'c']) }, client: { protocolVersion: 1, primitives: [] } };
 const context = { controllerDeviceId: 'phone' };
 

@@ -883,7 +883,7 @@ function isGhostGuestOwnerActive(owner: GhostGuestOwnerIdentity): boolean {
 
 /**
  * settingsHtml 与 panel 共用的 Ghost guest 导航接线。策略仍集中在
- * previewGate / cindy-brain；这里仅保证普通 will-navigate 被主机接管，
+ * previewGate / aibert-brain；这里仅保证普通 will-navigate 被主机接管，
  * popup 路径继续一律拒绝，并把 did-attach 时的真实 hostContents 原样传入。
  */
 export function installGhostGuestNavigationHandlers(
@@ -1008,7 +1008,7 @@ export function installWebviewHardener(): void {
       }
       // 意识面板分支:声明了意识分区的 webview 必须验明正身——
       // 分区/地址/已装清单三对齐才放行并保留专属分区;验证失败直接拒附加
-      // (绝不回落到浏览器分区,那会让 cindy-ghost:// 内容跑进错误 session)。
+      // (绝不回落到浏览器分区,那会让 aibert-ghost:// 内容跑进错误 session)。
       if (typeof params.partition === 'string' && params.partition.startsWith(GHOST_PARTITION_PREFIX)) {
         const authorized = authorizeGhostWebviewAttach(
           webPreferences as unknown as Record<string, unknown>,

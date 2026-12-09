@@ -108,7 +108,7 @@ describe.each(['regular', 'redirected'] as const)('client wallpaper media scope 
   // and the requirement that the alias cannot be used for private UI files.
   it('serves the same attachment range and hash through both schemes', async () => {
     const media = await store.writeBlob({ buffer: Buffer.from('0123456789'), mimeType: 'video/mp4' });
-    const alias = media.url.replace('cindy-media:', 'aibert-media:');
+    const alias = media.url.replace('aibert-media:', 'aibert-media:');
     registerCindyMediaProtocolHandler();
     for (const url of [media.url, alias]) {
       const handler = h.handle.mock.calls.find(([scheme]) => url.startsWith(scheme + ':'))?.[1];
@@ -120,12 +120,12 @@ describe.each(['regular', 'redirected'] as const)('client wallpaper media scope 
     expect(h.touch.mock.calls).toEqual([[media.hash], [media.hash]]);
     const handleAlias = h.handle.mock.calls.find(([scheme]) => scheme === 'aibert-media')?.[1];
     const wallpaper = await ingestClientWallpaper({ buffer: Buffer.from('private'), mimeType: 'image/webp' });
-    expect((await handleAlias(new Request(wallpaper.url.replace('cindy-media:', 'aibert-media:')))).status).toBe(403);
+    expect((await handleAlias(new Request(wallpaper.url.replace('aibert-media:', 'aibert-media:')))).status).toBe(403);
     expect((await handleAlias(new Request(alias + '?extra=1'))).status).toBe(403);
   });
 
   it('keeps account URL parsers strict and rejects noncanonical client paths and other media types', async () => {
-    const url = `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`;
+    const url = `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`;
     expect(store.parseBlobUrl(url)).toBeNull();
     expect(() => store.resolveSafe(url)).toThrow('invalid url');
     for (const bad of [
@@ -149,7 +149,7 @@ describe.each(['regular', 'redirected'] as const)('client wallpaper media scope 
     'rejects a linked %s without reading, writing or deleting its target', async (level) => {
       const bytes = Buffer.from('private');
       const hash = createHash('sha256').update(bytes).digest('hex');
-      const parts = ['cindy-media', 'client-wallpaper', hash.slice(0, 2), `${hash}.webp`];
+      const parts = ['aibert-media', 'client-wallpaper', hash.slice(0, 2), `${hash}.webp`];
       const depth = ['media', 'scope', 'bucket', 'file'].indexOf(level);
       const external = path.join(scratch, 'outside');
       const target = level === 'file' ? path.join(external, 'private.webp') : path.join(external, ...parts.slice(depth + 1));
@@ -162,7 +162,7 @@ describe.each(['regular', 'redirected'] as const)('client wallpaper media scope 
       const fixture = level === 'file' ? fileSymlinkFixture(target, link) : undefined;
       if (!fixture) fs.symlinkSync(external, link, directoryLinkType);
       try {
-        const url = `cindy-media://client-wallpaper/${hash}.webp`;
+        const url = `aibert-media://client-wallpaper/${hash}.webp`;
         await expect(store.readClientWallpaperFile(url)).rejects.toThrow('symlink');
         await expect(store.deleteBlobFile(hash, '.webp', 'client-wallpaper')).rejects.toThrow('symlink');
         await expect(ingestClientWallpaper({ buffer: bytes, mimeType: 'image/webp' })).rejects.toThrow('symlink');

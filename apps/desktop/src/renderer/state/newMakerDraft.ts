@@ -365,7 +365,7 @@ function makeDefault(): NewMakerDraft {
 
 /**
  * New Maker 的默认工作目录表示"项目入口",不是某次会话的隔离运行目录。
- * Cindy 自己创建的 worktree 固定在 `<repo>/.cindy-worktrees/<name>` 下；品牌
+ * Cindy 自己创建的 worktree 固定在 `<repo>/.aibert-worktrees/<name>` 下；品牌
  * 迁移前的 `<repo>/.xdt-worktrees/<name>` 也继续识别。如果历史 localStorage
  * 或未来调用方误把它写进 draft,这里折回项目根目录,避免再次新建 Maker 时
  * 默认落到 worktree 里并触发"已在 worktree 中"。

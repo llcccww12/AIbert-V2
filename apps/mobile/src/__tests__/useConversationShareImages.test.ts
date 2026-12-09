@@ -108,7 +108,7 @@ const source: ConversationShareMessage = {
   clientId: "user",
   kind: "user",
   body: "",
-  attachments: [{ kind: "image", name: "paste", uri: "cindy-media://paste" }],
+  attachments: [{ kind: "image", name: "paste", uri: "aibert-media://paste" }],
 };
 const media = {
   url: "data:image/png;base64,aGVsbG8=",
@@ -151,7 +151,7 @@ describe("share image readiness", () => {
     video.frames.mockImplementation(() => stage === "thumbnail" ? pending : Promise.resolve([{ release: video.releaseFrame }]));
     if (stage === "render") video.render.mockImplementation(() => pending);
     video.save.mockImplementation(() => pending);
-    const url = "cindy-media://blobs/cancel.mp4";
+    const url = "aibert-media://blobs/cancel.mp4";
     const message: ConversationShareMessage = { clientId: "cancel-video", kind: "assistant", body: "```aibert-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "v", kind: "video", props: { src: url } }) + "\n```" };
     const resolve = vi.fn<ResolveRemoteMediaFn>(async () => ({ ...media, url: "file:///app/cache/cancel.mp4", mimeType: "video/mp4", protectLocalFile: () => video.releaseSource }));
     await act(async () => root.render(createElement(Probe, { messages: [message], resolve })));
@@ -193,7 +193,7 @@ describe("share image readiness", () => {
         height: 360,
         base64: "Y292ZXI=",
       });
-      const url = "cindy-media://blobs/clip.mp4";
+      const url = "aibert-media://blobs/clip.mp4";
       const message: ConversationShareMessage = {
         clientId: "video",
         kind: "assistant",
@@ -260,7 +260,7 @@ describe("share image readiness", () => {
     const resolve = vi.fn<ResolveRemoteMediaFn>(async () => ({ ...media, url: uri }));
     await act(async () => root.render(createElement(Probe, { messages: [source], resolve })));
     await startShare();
-    expect((await ready)[0]?.images?.get("cindy-media://paste")).toEqual({
+    expect((await ready)[0]?.images?.get("aibert-media://paste")).toEqual({
       uri: media.url, width: 40, height: 20,
     });
     expect(Image.getSize).toHaveBeenCalledWith(uri);
@@ -275,7 +275,7 @@ describe("share image readiness", () => {
     const resolve = vi.fn<ResolveRemoteMediaFn>(async () => media);
     await act(async () => root.render(createElement(Probe, { messages: [source], resolve })));
     await startShare();
-    expect((await ready)[0]?.images?.get("cindy-media://paste")).toEqual({
+    expect((await ready)[0]?.images?.get("aibert-media://paste")).toEqual({
       uri: media.url, width: 40, height: 20,
     });
     const tempUri = vi.mocked(Image.getSize).mock.calls[0]![0];
@@ -292,7 +292,7 @@ describe("share image readiness", () => {
     const resolve = vi.fn<ResolveRemoteMediaFn>(async () => ({ ...media, url: uri }));
     await act(async () => root.render(createElement(Probe, { messages: [source], resolve })));
     await startShare();
-    expect((await ready)[0]?.images?.get("cindy-media://paste")).toEqual({
+    expect((await ready)[0]?.images?.get("aibert-media://paste")).toEqual({
       uri, width: 40, height: 20,
     });
     const tempUri = vi.mocked(Image.getSize).mock.calls[0]![0];
@@ -415,7 +415,7 @@ describe("share image readiness", () => {
         { resolve: fetch },
         { maxConcurrent: 1 },
       );
-      const busy = queue.request({ kind: "image", url: "cindy-media://busy" });
+      const busy = queue.request({ kind: "image", url: "aibert-media://busy" });
       const resolve: ResolveRemoteMediaFn = (request, opts) =>
         queue.request(request, opts);
       await act(async () =>
@@ -462,7 +462,7 @@ describe("share image readiness", () => {
       { resolve: fetch },
       { maxConcurrent: 1 },
     );
-    const busy = queue.request({ kind: "image", url: "cindy-media://busy" });
+    const busy = queue.request({ kind: "image", url: "aibert-media://busy" });
     const resolve: ResolveRemoteMediaFn = (request, opts) =>
       queue.request(request, opts);
     await act(async () =>
@@ -471,7 +471,7 @@ describe("share image readiness", () => {
     await startShare();
     const other = queue.request({
       kind: "image",
-      url: "cindy-media://paste",
+      url: "aibert-media://paste",
       thumbnail: true,
     });
     await act(async () => current.cancel());
@@ -532,7 +532,7 @@ describe("share image readiness", () => {
   it.each([
     "cindy-oss-attach://upload/paste",
     "xdt-oss-attach://upload/paste",
-    "cindy-media://blobs/paste",
+    "aibert-media://blobs/paste",
     "xdt-image://paste",
   ])(
     "reads the latest %s thumbnail on each share without background preparation",
@@ -579,7 +579,7 @@ describe("share image readiness", () => {
 
   it("falls back to the controlled resolver if a registered thumbnail cannot be read", async () => {
     thumbs.entries.set(
-      "cindy-media://paste",
+      "aibert-media://paste",
       "file:///app/sent-attachment-thumbs/paste.png",
     );
     thumbs.reads.mockRejectedValueOnce(new Error("file removed"));
@@ -588,7 +588,7 @@ describe("share image readiness", () => {
       root.render(createElement(Probe, { messages: [source], resolve })),
     );
     await startShare();
-    expect((await ready)[0]?.images?.get("cindy-media://paste")?.uri).toBe(
+    expect((await ready)[0]?.images?.get("aibert-media://paste")?.uri).toBe(
       media.url,
     );
     expect(resolve).toHaveBeenCalledTimes(1);
@@ -599,13 +599,13 @@ describe("share image readiness", () => {
     async (reverse) => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       thumbs.entries.set(
-        "cindy-media://remaining",
+        "aibert-media://remaining",
         "file:///app/remaining.png",
       );
-      thumbs.entries.set("cindy-media://next", "file:///app/next.png");
+      thumbs.entries.set("aibert-media://next", "file:///app/next.png");
       let finish!: (value: typeof media) => void;
       const resolve = vi.fn<ResolveRemoteMediaFn>(async ({ url }) => {
-        if (url === "cindy-media://paste") return media;
+        if (url === "aibert-media://paste") return media;
         return new Promise((done) => {
           finish = done;
         });
@@ -622,12 +622,12 @@ describe("share image readiness", () => {
                       {
                         kind: "image",
                         name: "slow image",
-                        uri: "cindy-media://slow",
+                        uri: "aibert-media://slow",
                       },
                       {
                         kind: "image",
                         name: "remaining image",
-                        uri: "cindy-media://remaining",
+                        uri: "aibert-media://remaining",
                       },
                       ...source.attachments!,
                     ]
@@ -636,12 +636,12 @@ describe("share image readiness", () => {
                       {
                         kind: "image" as const,
                         name: "slow image",
-                        uri: "cindy-media://slow",
+                        uri: "aibert-media://slow",
                       },
                       {
                         kind: "image" as const,
                         name: "remaining image",
-                        uri: "cindy-media://remaining",
+                        uri: "aibert-media://remaining",
                       },
                     ]) as ConversationShareMessage["attachments"],
               },
@@ -650,7 +650,7 @@ describe("share image readiness", () => {
                 kind: "assistant",
                 body: "keep the next message",
                 attachments: [
-                  { kind: "image", name: "next", uri: "cindy-media://next" },
+                  { kind: "image", name: "next", uri: "aibert-media://next" },
                 ],
               },
             ],
@@ -669,12 +669,12 @@ describe("share image readiness", () => {
       ]);
       expect(result[0]?.images?.size).toBe(2);
       expect(result[1]?.images?.size).toBe(1);
-      expect(result[0]?.images?.get("cindy-media://paste")?.uri).toBe(
+      expect(result[0]?.images?.get("aibert-media://paste")?.uri).toBe(
         media.url,
       );
       expect(
         result[0]?.attachments?.find(
-          (attachment) => attachment.uri === "cindy-media://slow",
+          (attachment) => attachment.uri === "aibert-media://slow",
         )?.name,
       ).toBe("slow image");
       expect(resolve).toHaveBeenCalledTimes(2);
@@ -711,7 +711,7 @@ describe("share image readiness", () => {
     await startShare();
     await act(async () => root.render(render()));
     await act(async () => finish(media));
-    expect((await ready)[0]?.images?.get("cindy-media://paste")?.uri).toBe(
+    expect((await ready)[0]?.images?.get("aibert-media://paste")?.uri).toBe(
       media.url,
     );
     expect(current.messages).toHaveLength(1);
@@ -767,7 +767,7 @@ describe("share image readiness", () => {
     await startShare();
     const clickedReady = ready;
     thumbs.entries.set(
-      "cindy-media://paste",
+      "aibert-media://paste",
       "file:///app/sent-attachment-thumbs/new.png",
     );
     await act(async () =>
@@ -781,7 +781,7 @@ describe("share image readiness", () => {
     await act(async () => finish(media));
     const snapshot = await clickedReady;
     expect(snapshot[0]?.body).toBe("clicked text");
-    expect(snapshot[0]?.images?.get("cindy-media://paste")?.uri).toBe(
+    expect(snapshot[0]?.images?.get("aibert-media://paste")?.uri).toBe(
       media.url,
     );
     expect(current.messages).toBe(snapshot);

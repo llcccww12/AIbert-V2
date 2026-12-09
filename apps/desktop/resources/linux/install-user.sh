@@ -32,7 +32,7 @@ archive=$(realpath -e -- "$archive")
 prefix=$(realpath -m -- "$prefix")
 user_home=$(realpath -e -- "$HOME")
 [[ $prefix == "$user_home/"* && $prefix != "$user_home" ]] || fail 'PREFIX must be inside your home directory.'
-marker="$prefix/.cindy-user-install"
+marker="$prefix/.aibert-user-install"
 if [[ -e $prefix ]]; then
   [[ -d $prefix && -f $marker && ! -L $marker ]] || fail 'Existing PREFIX is not a managed Cindy install; choose an empty new path.'
 else

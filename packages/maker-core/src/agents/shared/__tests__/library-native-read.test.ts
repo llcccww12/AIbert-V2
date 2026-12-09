@@ -29,7 +29,7 @@ describe('task library native read context', () => {
 
   it.each([
     `library:assets/ab/${hash}/blob.png`, `library:assets/aa/${hash}/preview.webp`,
-    `library:assets/aa/${hash}/../blob.png`, `cindy-media://blobs/${hash}.png`, '/absolute/blob.png',
+    `library:assets/aa/${hash}/../blob.png`, `aibert-media://blobs/${hash}.png`, '/absolute/blob.png',
   ])('rejects non-canonical blob reference %s', (value) => {
     expect(parseLibraryAssetRef(value)).toBeNull();
   });

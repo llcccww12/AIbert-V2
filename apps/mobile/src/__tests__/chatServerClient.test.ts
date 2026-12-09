@@ -762,7 +762,7 @@ describe('direct Chat Server client', () => {
   it('preserves public, preset and emoji avatars while rejecting private or credentialed addresses', () => {
     const data = snapshot();
     const avatars = ['https://avatars.example.invalid/a.png', 'cindy://avatar/preset/cindy', '🐱',
-      'http://avatars.example.invalid/a.png', 'https://user:secret@avatars.example.invalid/a.png', 'cindy-media://avatar/a.png'];
+      'http://avatars.example.invalid/a.png', 'https://user:secret@avatars.example.invalid/a.png', 'aibert-media://avatar/a.png'];
     data.members = avatars.map((avatar, index) => ({ ...data.members[0], id: id(index + 10), avatar }));
     const members = chatGroupView({ snapshot: data, messages: [], before: null }, id(1)).members;
     expect(chatRoomRow(data.room, data, id(1)).groupMembers).toEqual(members.map(({ botId, name, avatar, avatarUrl, avatarColor }) => ({ botId, name, avatar, avatarUrl, avatarColor })));
@@ -1530,7 +1530,7 @@ it('projects group thread summaries with participation and persistent @mention t
     replyCount: 1,
     content: [{
       type: 'card',
-      namespace: 'cindy.task',
+      namespace: 'aibert.task',
       schemaRevision: 2,
       fallback: '[任务] 修复 Windows 提示 · 空闲',
       data: { taskId: 't-1', deviceId: null, title: '修复 Windows 提示', state: 'idle', requesterName: 'Peer', botName: 'Helper' },

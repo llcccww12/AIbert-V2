@@ -48,7 +48,7 @@ describe('wallpaper catalog compatibility', () => {
     },
   );
   it('accepts a managed custom MP4 and rejects video URLs outside the wallpaper scope', () => {
-    const url = `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
+    const url = `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
     expect(normalizeAppearanceSettings({ customWallpaperUrl: url }).customWallpaperUrl).toBe(url);
     for (const invalid of [
       url + '?x=1',
@@ -75,7 +75,7 @@ describe('wallpaper catalog compatibility', () => {
     },
   );
   it('accepts only canonical host-owned custom artwork and never legacy paths or CSS', () => {
-    const url = `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`;
+    const url = `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`;
     expect(
       normalizeAppearanceSettings({ wallpaperId: 'custom', customWallpaperUrl: url }),
     ).toMatchObject({ wallpaperId: 'custom', customWallpaperUrl: url });

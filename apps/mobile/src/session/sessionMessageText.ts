@@ -44,7 +44,7 @@ const MAX_EMPHASIS_REPARSE_DEPTH = 4;
 
 /**
  * 解析器把加粗 / 斜体 / 删除线里的内容当整段文字交出(内嵌图片、`<img>`、嵌套强调都不展开),
- * 摘要里需要再解析一层,否则 `**![](cindy-media://…)**` 又会露出原文。
+ * 摘要里需要再解析一层,否则 `**![](aibert-media://…)**` 又会露出原文。
  */
 function inlinesPlainText(inlines: readonly MobileMarkdownInline[], depth = 0): string {
   return inlines.map((inline) => {

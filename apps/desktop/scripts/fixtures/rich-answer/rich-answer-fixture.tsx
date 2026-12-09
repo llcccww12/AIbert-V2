@@ -17,7 +17,7 @@ function answerSource(overLimit: boolean) {
       : node.props,
   })).join('\n');
 }
-const invalidImageSource = JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'image', kind: 'image', props: { src: 'cindy-media://__SCALE__', alt: '图片对比' } });
+const invalidImageSource = JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'image', kind: 'image', props: { src: 'aibert-media://__SCALE__', alt: '图片对比' } });
 function Example({ readOnly, invalidImage, overLimit }: { readOnly: boolean; invalidImage: boolean; overLimit: boolean }) {
   const [messages, setMessages] = useState<string[]>([]);
   return <main style={{ padding: 16, maxWidth: 560, margin: '0 auto' }}>

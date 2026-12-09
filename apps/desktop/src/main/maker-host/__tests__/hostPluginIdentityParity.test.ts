@@ -110,7 +110,7 @@ describe('plugin identity and managed Skills: desktop production functions and t
     const owner = mode === 'local' ? LOCAL_DATA_OWNER_ID : `parity-${mode}`;
     const ownerRoot = path.join(profile, 'owners', dataOwnerStorageKey(owner));
     const manager = new GhostManager({
-      getRootDir: () => path.join(ownerRoot, 'cindy-brain'),
+      getRootDir: () => path.join(ownerRoot, 'aibert-brain'),
       getStateDir: () => path.join(ownerRoot, 'ghost-install-state'),
       getOwnerContextKey: () => dataOwnerStorageKey(owner),
       getLocale: () => 'en',

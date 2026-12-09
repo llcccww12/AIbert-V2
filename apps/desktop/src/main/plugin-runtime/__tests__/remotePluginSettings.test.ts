@@ -213,7 +213,7 @@ function fixture(namespace: string | null = null,
     });
     cleanup.push(() => closeRemotePluginSettings(host, view.id));
     const fetch = (path: string, init?: RequestInit) =>
-      mock.handlers.get(view.partition)!(new Request('cindy-ghost://example' + path, init));
+      mock.handlers.get(view.partition)!(new Request('aibert-ghost://example' + path, init));
     return { view, fetch };
   };
   return {

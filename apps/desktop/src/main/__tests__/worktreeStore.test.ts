@@ -98,7 +98,7 @@ describe('worktreeStore', () => {
   it('does not publish metadata when the locked mutation guard fails', async () => {
     const store = await import('../worktree/worktreeStore');
     const meta: WorktreeMeta = {
-      sessionId: 'guarded', name: 'guarded', path: '/repo/.cindy-worktrees/guarded',
+      sessionId: 'guarded', name: 'guarded', path: '/repo/.aibert-worktrees/guarded',
       baseRepo: '/repo', branch: 'cindy/guarded', sourceBranch: 'main',
       createdAt: '2026-05-26T00:00:00.000Z', ephemeral: false,
     };

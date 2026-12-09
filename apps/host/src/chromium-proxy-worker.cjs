@@ -31,7 +31,7 @@ const READINESS_PROBE = 'https://cindy-proxy-helper.invalid/';
 const profile = process.env.CINDY_PROXY_WORKER_PROFILE;
 if (!profile) throw new Error('PROXY_WORKER_PROFILE_REQUIRED');
 app.setPath('userData', profile);
-app.setName('Cindy Proxy');
+app.setName('AIbert Proxy');
 app.dock?.hide();
 app.disableHardwareAcceleration();
 

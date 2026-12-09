@@ -57,7 +57,7 @@ describe('message render shared model', () => {
   // Unit regression: a generated video appeared both as a tool artifact and a
   // aibert-ui video. Existing URL dedupe covered only tools within one segment.
   it('keeps rich-answer media once per turn without losing other artifacts or tool history', () => {
-    const url = 'cindy-media://blobs/video.mp4';
+    const url = 'aibert-media://blobs/video.mp4';
     const body = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'v', kind: 'video', props: { src: url } }) + '\n```';
     const tool = message({ kind: 'tool', source: source('video', {}, 1), media: [{ kind: 'video', url }, { kind: 'image', url: 'other.png' }] });
     const answer = message({ kind: 'assistant', source: source('answer', body, 2), body, turnCompleted: true });
@@ -72,7 +72,7 @@ describe('message render shared model', () => {
   });
 
   it('still drops media the reply shows when the same tool result also carries a turn-end card', () => {
-    const url = 'cindy-media://blobs/video.mp4';
+    const url = 'aibert-media://blobs/video.mp4';
     const body = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'v', kind: 'video', props: { src: url } }) + '\n```';
     const tool = message({ kind: 'tool', source: source('video', {}, 1), media: [{ kind: 'video', url }, { kind: 'image', url: 'other.png' }],
       cardIds: ['turn-end-card'], turnEndCardIds: ['turn-end-card'] });

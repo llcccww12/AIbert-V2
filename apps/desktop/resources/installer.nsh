@@ -126,14 +126,14 @@
 ; Runs before removing files, including the old-version uninstall during upgrade.
 ; Never leave a SYSTEM service referring to a removed or partially updated image.
 !macro customUnInit
-  IfFileExists "$INSTDIR\resources\tools\remote-desktop\cindy-windows-desktop-host.exe" 0 cindy_remote_service_done
-  nsExec::ExecToStack '"$INSTDIR\resources\tools\remote-desktop\cindy-windows-desktop-host.exe" --uninstall'
+  IfFileExists "$INSTDIR\resources\tools\remote-desktop\aibert-windows-desktop-host.exe" 0 cindy_remote_service_done
+  nsExec::ExecToStack '"$INSTDIR\resources\tools\remote-desktop\aibert-windows-desktop-host.exe" --uninstall'
   Pop $R0
   Pop $R1
   ${If} $R0 != 0
     ; Per-user uninstallers may lack service permissions. Keep the direct path
     ; first so missing services (including ordinary per-user installs) need no UAC.
-    nsExec::ExecToStack '"$INSTDIR\resources\tools\remote-desktop\cindy-windows-desktop-host.exe" --elevate-uninstall'
+    nsExec::ExecToStack '"$INSTDIR\resources\tools\remote-desktop\aibert-windows-desktop-host.exe" --elevate-uninstall'
     Pop $R0
     Pop $R1
   ${EndIf}

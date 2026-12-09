@@ -121,12 +121,12 @@ describe('Bot read positions', () => {
   });
   it('imports all legacy and old-PR sources before seed/ack, preserves corruption and reimports after rollback', async () => {
     stop(); resetBotReadStateForTests();
-    localStorage.setItem('cindy.bots.readState.v1.owner-1', JSON.stringify({ legacy: 90 }));
-    localStorage.setItem('cindy.remoteBots.v1.owner-1', '{broken');
-    localStorage.setItem('cindy.remoteBotReads.v1.owner-1', JSON.stringify([{ deviceId: 'd', id: 'b', readAt: 250 }]));
-    localStorage.setItem('cindy.bots.readState.v1.mark."owner-1".["seed",100,"initial"]', '1');
-    localStorage.setItem('cindy.bots.readState.v1.mark."owner-1".["seed",150]', '1');
-    localStorage.setItem('cindy.remoteBotReads.v1.entry."owner-1".["e","b",40,"initial"]', '1');
+    localStorage.setItem('aibert.bots.readState.v1.owner-1', JSON.stringify({ legacy: 90 }));
+    localStorage.setItem('aibert.remoteBots.v1.owner-1', '{broken');
+    localStorage.setItem('aibert.remoteBotReads.v1.owner-1', JSON.stringify([{ deviceId: 'd', id: 'b', readAt: 250 }]));
+    localStorage.setItem('aibert.bots.readState.v1.mark."owner-1".["seed",100,"initial"]', '1');
+    localStorage.setItem('aibert.bots.readState.v1.mark."owner-1".["seed",150]', '1');
+    localStorage.setItem('aibert.remoteBotReads.v1.entry."owner-1".["e","b",40,"initial"]', '1');
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
     const bridge = { ...fixture.bridge, botReadState: vi.fn(async (request: BotReadStateRequest) => { await gate; return fixture.bridge.botReadState(request); }) };
@@ -140,9 +140,9 @@ describe('Bot read positions', () => {
     release(); await ready();
     await vi.waitFor(() => expect(getBotLastReadAt('seed')).toBe(160));
     expect(getBotLastReadAt('legacy')).toBe(90);
-    expect(getBotReadStateSyncStatus().corruptSources).toContain('cindy.remoteBots.v1.owner-1');
-    expect(localStorage.getItem('cindy.remoteBots.v1.owner-1')).toBe('{broken');
-    localStorage.setItem('cindy.bots.readState.v1.owner-1', JSON.stringify({ legacy: 300 }));
+    expect(getBotReadStateSyncStatus().corruptSources).toContain('aibert.remoteBots.v1.owner-1');
+    expect(localStorage.getItem('aibert.remoteBots.v1.owner-1')).toBe('{broken');
+    localStorage.setItem('aibert.bots.readState.v1.owner-1', JSON.stringify({ legacy: 300 }));
     await reload(); expect(getBotLastReadAt('legacy')).toBe(300);
   });
   it('blocks on inaccessible legacy storage, retains queued ack and retries without treating failure as empty', async () => {
@@ -151,7 +151,7 @@ describe('Bot read positions', () => {
     stop = startBotReadStateSync(); markBotRead('b', 150); seedMissingBotReadState(['b'], 500);
     await vi.waitFor(() => expect(getBotReadStateSyncStatus().phase).toBe('error'));
     expect((await fixture.bridge.botReadState({ owner: { dataOwnerId: 'owner-1', generation: 1 }, action: 'snapshot' })).positions).toEqual([]);
-    get.mockRestore(); localStorage.setItem('cindy.bots.readState.v1.owner-1', JSON.stringify({ b: 200 }));
+    get.mockRestore(); localStorage.setItem('aibert.bots.readState.v1.owner-1', JSON.stringify({ b: 200 }));
     window.dispatchEvent(new Event('focus')); await ready();
     expect(getBotLastReadAt('b')).toBe(200);
   });
@@ -247,7 +247,7 @@ describe('Bot read positions', () => {
       get: vi.fn(async () => ({ ownerId: 'owner-1', positions: host })), update, onChanged: (callback: typeof push) => { push = callback; return () => { push = undefined; }; },
     } } } };
     try {
-      window.localStorage.setItem('cindy.bots.readState.v1.owner-1', JSON.stringify({ 'bot-1': 5_000, 'bot-2': 3_000 }));
+      window.localStorage.setItem('aibert.bots.readState.v1.owner-1', JSON.stringify({ 'bot-1': 5_000, 'bot-2': 3_000 }));
       stop(); resetBotReadStateForTests(); stop = startBotReadStateSync(); await ready();
       setBotReadStateOwner('owner-1');
       // Upgrade migration: the host only takes what it has no position for.

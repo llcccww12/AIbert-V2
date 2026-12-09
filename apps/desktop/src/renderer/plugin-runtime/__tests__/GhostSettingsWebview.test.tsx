@@ -200,7 +200,7 @@ describe('GhostSettingsWebview layout ownership', () => {
     const open = vi.fn().mockRejectedValueOnce(new Error('TIMEOUT')).mockResolvedValue({
       id: 'view-b',
       partition: 'remote-plugin-settings:view-b',
-      src: 'cindy-ghost://example-settings-layout/settings.html',
+      src: 'aibert-ghost://example-settings-layout/settings.html',
     });
     vi.stubGlobal('electronAPI', {
       ghosts: {
@@ -245,7 +245,7 @@ describe('GhostSettingsWebview layout ownership', () => {
     const open = vi.fn(async () => ({
       id: 'view-b',
       partition: 'remote-plugin-settings:view-b',
-      src: 'cindy-ghost://example-settings-layout/settings.html',
+      src: 'aibert-ghost://example-settings-layout/settings.html',
     }));
     vi.stubGlobal('electronAPI', {
       ghosts: {
@@ -325,7 +325,7 @@ describe('GhostSettingsWebview layout ownership', () => {
   });
   it('keeps an in-place settings page on its physical WebView partition', () => {
     const { ghost, view, webview } = renderSettings();
-    expect(webview.getAttribute('partition')).toBe('cindy-ghost-example-settings-layout');
+    expect(webview.getAttribute('partition')).toBe('aibert-ghost-example-settings-layout');
     view.rerender(
       <GhostSettingsWebview
         ghost={{
@@ -337,7 +337,7 @@ describe('GhostSettingsWebview layout ownership', () => {
       />,
     );
     expect(view.container.querySelector('webview')?.getAttribute('partition')).toBe(
-      'cindy-ghost-example-settings-layout',
+      'aibert-ghost-example-settings-layout',
     );
   });
   it('keeps account status visible and the plugin form collapsed without a duplicate title', () => {

@@ -47,7 +47,7 @@ export function normalizeIntegrationMime(raw: string): string {
 }
 
 export interface IntegrationCacheHit {
-  /** `cindy-media://blobs/<hash>.<ext>`(聊天渲染用)。 */
+  /** `aibert-media://blobs/<hash>.<ext>`(聊天渲染用)。 */
   url: string;
   /** 仓内绝对路径(喂 agent / 出站回传用)。 */
   absPath: string;

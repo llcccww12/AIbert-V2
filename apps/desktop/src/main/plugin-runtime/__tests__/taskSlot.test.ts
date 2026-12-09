@@ -90,7 +90,7 @@ describe('plugin task pipe', () => {
   it('round-trips collapsed context with screenshots while model history retains the full material', () => {
     const message = buildPluginMessage('Look here', 'Window text and pointer coordinates', 'Attached context');
     const persisted = JSON.stringify({ ...message,
-      images: [{ url: 'cindy-media://blobs/example.png', mimeType: 'image/png', originalName: 'window.png' }] });
+      images: [{ url: 'aibert-media://blobs/example.png', mimeType: 'image/png', originalName: 'window.png' }] });
     const parsed = parseUserContent(persisted);
     const range = parsed.pastedTextRanges![0]!;
     expect(parsed.text.slice(0, range.start).trim()).toBe('Look here');

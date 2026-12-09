@@ -27,7 +27,7 @@ import type { ShareOptions } from '../../../src/shared/share';
 
 const q = new URLSearchParams(location.search);
 const english = q.get('region') === 'global';
-const themes = { light: defaultLight, dark: defaultDark, 'cindy-light': cindyLight, 'cindy-dark': cindyDark };
+const themes = { light: defaultLight, dark: defaultDark, 'aibert-light': cindyLight, 'aibert-dark': cindyDark };
 themeService.applyTheme(themes[q.get('theme') as keyof typeof themes] ?? defaultLight);
 document.documentElement.dataset.platform = 'mac';
 await i18next.use(initReactI18next).init({ lng: english ? 'en' : 'zh-CN', resources: { 'zh-CN': { translation: zh }, en: { translation: en } }, interpolation: { escapeValue: false } });

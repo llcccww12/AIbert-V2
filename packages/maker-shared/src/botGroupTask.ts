@@ -7,7 +7,7 @@
 import type { BotGroupMessageView } from './botGroupChat';
 import { readBotCollaborationMeta, type BotCollaborationMeta } from './botCollaboration';
 
-export const BOT_GROUP_TASK_NAMESPACE = 'cindy.task';
+export const BOT_GROUP_TASK_NAMESPACE = 'aibert.task';
 export const BOT_GROUP_TASK_SCHEMA_REVISION = 1;
 
 /** What the card said when it was posted; the owner's clients read the live row instead. */

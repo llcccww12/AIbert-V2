@@ -73,7 +73,7 @@ let client: DbClient;
 let work: string;
 beforeAll(() => bindImRuntimeFixture({
   materializeTaskImageText,
-  resolveImageUrl: url => (url.startsWith('cindy-media://') ? resolveSafe(url) : resolveCachedImage(url)).absPath,
+  resolveImageUrl: url => (url.startsWith('aibert-media://') ? resolveSafe(url) : resolveCachedImage(url)).absPath,
 }));
 beforeEach(async () => {
   state.root = await fs.mkdtemp(path.join(os.tmpdir(), 'task-image-'));
@@ -301,7 +301,7 @@ describe('task image delivery', () => {
     await fs.writeFile(source, PNG);
     const text = `![shared](${source})`;
     const row = insert(text);
-    const url = `cindy-media://blobs/${createHash('sha256').update(PNG).digest('hex')}.png`;
+    const url = `aibert-media://blobs/${createHash('sha256').update(PNG).digest('hex')}.png`;
     let otherCommit: ReturnType<typeof commitMessageMediaRefs> | undefined;
     state.afterIngest = async () => {
       raw.prepare('INSERT INTO messages VALUES (?, ?, ?, ?, ?, NULL)')
@@ -381,7 +381,7 @@ describe('task image delivery', () => {
     expect(await restoreTaskImageRows(client, [row])).toEqual([row]);
     const persisted = raw.prepare('SELECT content FROM messages').get() as { content: string };
     const url = taskImageReferences(JSON.parse(persisted.content))[0].url;
-    expect(url).toMatch(/^cindy-media:/);
+    expect(url).toMatch(/^aibert-media:/);
     await fs.rm(source);
     await reconcileMediaRefCompensationsForOwner({
       ownerId: 'test-owner',
@@ -406,7 +406,7 @@ describe('task image delivery', () => {
     // The old caller gets its original row, but the committed message and pin survive.
     expect(await restoreTaskImageRows(client, [row])).toEqual([row]);
     expect(raw.prepare('SELECT content FROM messages').get()).toEqual({
-      content: expect.stringContaining('cindy-media://'),
+      content: expect.stringContaining('aibert-media://'),
     });
     expect(raw.prepare('SELECT count(*) AS n FROM media_refs').get()).toEqual({ n: 1 });
     state.valid = true;
@@ -456,7 +456,7 @@ describe('task image delivery', () => {
         state.root,
         'owners',
         dataOwnerStorageKey('test-owner'),
-        'cindy-media',
+        'aibert-media',
         'ref-compensation-v1',
       );
       const pending = (await fs.readdir(journalDir)).filter((name) =>
@@ -492,7 +492,7 @@ describe('task image delivery', () => {
     const row = insert(`![before](${pathToFileURL(source).href.replace(/^file:/, 'xdt-image:')})`);
     const [saved] = await restoreTaskImageRows(client, [row]);
     const url = taskImageReferences(JSON.parse(saved.content))[0].url;
-    expect(url).toMatch(/^cindy-media:\/\/blobs\/[a-f0-9]{64}\.png$/);
+    expect(url).toMatch(/^aibert-media:\/\/blobs\/[a-f0-9]{64}\.png$/);
     await fs.rm(source);
     expect(await fs.readFile(resolveSafe(url).absPath)).toEqual(PNG);
     expect(raw.prepare('SELECT content FROM messages').get()).toEqual({ content: saved.content });
@@ -556,7 +556,7 @@ describe('task image delivery', () => {
     expect(personal.absPaths).toHaveLength(1);
     expect(personal.text).toBe('hostless');
     const [saved] = await restoreTaskImageRows(client, [insert(text)]);
-    expect(JSON.parse(saved.content)).toContain('cindy-media://');
+    expect(JSON.parse(saved.content)).toContain('aibert-media://');
     await fs.rm(source);
     const hook = await collectOutboundAttachments(JSON.parse(saved.content), [], {
       resolveImageUrl: resolveSafe,
@@ -577,7 +577,7 @@ describe('task image delivery', () => {
     const text = `![preview](${source})`;
     const row = insert(text);
     expect(await restoreTaskImageRows(client, [row])).toEqual([row]);
-    expect(await materializeTaskImageText('s', text)).toContain('cindy-media://');
+    expect(await materializeTaskImageText('s', text)).toContain('aibert-media://');
     expect(raw.prepare('SELECT count(*) AS n FROM media_refs').get()).toEqual({ n: 1 });
   });
 
@@ -590,7 +590,7 @@ describe('task image delivery', () => {
       materializeTaskImageText('s', text),
     ]);
     expect(results[0]).toBe(results[1]);
-    expect(results[0]).toContain('cindy-media://');
+    expect(results[0]).toContain('aibert-media://');
     expect(raw.prepare('SELECT count(*) AS n FROM media_refs').get()).toEqual({ n: 1 });
   });
 
@@ -619,7 +619,7 @@ describe('task image delivery', () => {
     const [saved] = await restoreTaskImageRows(client, [row]);
     expect(JSON.parse(saved.content)).toContain(`\`${image}\``);
     expect(JSON.parse(saved.content)).toContain(`![missing](${work}/absent.png)`);
-    expect(taskImageReferences(JSON.parse(saved.content))[0].url).toMatch(/^cindy-media:/);
+    expect(taskImageReferences(JSON.parse(saved.content))[0].url).toMatch(/^aibert-media:/);
   });
 
   it.each(['remote', 'outside', 'other-scratch', 'symlink', 'not-image'])(
@@ -760,7 +760,7 @@ it.each([true, false])('removes shared private definitions in both channels (rea
     expect(body).toContain('[w]: https://example.org/page');
     expect(body).not.toContain(target);
     expect(body).not.toContain('/private/ignored-duplicate.png');
-    expect(body).not.toContain('cindy-media://');
+    expect(body).not.toContain('aibert-media://');
     expect(body).not.toContain('[p]');
   }
   expect(personal.absPaths).toHaveLength(readable ? 1 : 0);
@@ -778,23 +778,23 @@ describe('Markdown image contract', () => {
     const source = path.join(path.sep, 'work', 'shot.png');
     const image = `![pic](${source})`;
     const text = `\`${image}\`\n\n\`\`\`md\n${image}\n\`\`\`\n\n<img src="${source}">\n\n- ${image}\n\n|pic|\n|---|\n|${image}|\n\n![ref][p]\n\n[p]: ${source}\n`;
-    const importImage = vi.fn(async () => 'cindy-media://blobs/test.png');
+    const importImage = vi.fn(async () => 'aibert-media://blobs/test.png');
     const result = await materializeTaskImageMarkdown(text, { importImage });
     expect(importImage).toHaveBeenCalledTimes(1);
     expect(result.text).toContain(`\`${image}\``);
     expect(result.text).toContain(`\`\`\`md\n${image}\n\`\`\``);
     expect(result.text).toContain('<img src=');
-    expect(result.text).toContain('- ![pic](cindy-media://blobs/test.png)');
-    expect(result.text).toContain('|![pic](cindy-media://blobs/test.png)|');
-    expect(result.text).toContain('![ref](cindy-media://blobs/test.png)');
+    expect(result.text).toContain('- ![pic](aibert-media://blobs/test.png)');
+    expect(result.text).toContain('|![pic](aibert-media://blobs/test.png)|');
+    expect(result.text).toContain('![ref](aibert-media://blobs/test.png)');
   });
 
   it('removes unused image definitions and retargets shared links to the persisted image', () => {
     const source = '![image][p]\n\n[p]: /tmp/a.png';
-    const replacements = new Map([['/tmp/a.png', 'cindy-media://blobs/test.png']]);
+    const replacements = new Map([['/tmp/a.png', 'aibert-media://blobs/test.png']]);
     expect(rewriteTaskImageReferences(source, replacements)).not.toContain('/tmp/a.png');
     const shared = `[download][p]\n${source}`;
-    expect(rewriteTaskImageReferences(shared, replacements)).toContain('[p]: <cindy-media://blobs/test.png>');
+    expect(rewriteTaskImageReferences(shared, replacements)).toContain('[p]: <aibert-media://blobs/test.png>');
     expect(rewriteTaskImageReferences(shared, replacements)).not.toContain('/tmp/a.png');
   });
 
@@ -818,8 +818,8 @@ describe('Markdown image contract', () => {
       [local, 'cap', true],
       ['C:\\Users\\me\\My Pictures\\b.JPG', null, true],
     ]);
-    expect(rewriteTaskImageReferences(text, new Map([[local, 'cindy-media://blobs/test.png']]))).toBe(
-      `**Before** ![a](cindy-media://blobs/test.png "cap") and ![b](C:\\Users\\me\\My Pictures\\b.JPG)`,
+    expect(rewriteTaskImageReferences(text, new Map([[local, 'aibert-media://blobs/test.png']]))).toBe(
+      `**Before** ![a](aibert-media://blobs/test.png "cap") and ![b](C:\\Users\\me\\My Pictures\\b.JPG)`,
     );
   });
 
@@ -849,8 +849,8 @@ describe('Markdown image contract', () => {
     const ref = taskImageReferences(text)[0];
     expect(ref.url).toBe('/tmp/a (1).png');
     expect(
-      rewriteTaskImageReferences(text, new Map([[ref.url, 'cindy-media://blobs/test.png']])),
-    ).toBe('before ![a](cindy-media://blobs/test.png "caption") after');
+      rewriteTaskImageReferences(text, new Map([[ref.url, 'aibert-media://blobs/test.png']])),
+    ).toBe('before ![a](aibert-media://blobs/test.png "caption") after');
   });
 });
 

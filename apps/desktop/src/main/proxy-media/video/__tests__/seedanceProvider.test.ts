@@ -35,7 +35,7 @@ describe('seedance provider · capabilities', () => {
   /**
    * 反向不变量:2.0 provider **不得**承载 2.5 的 alias。
    *
-   * capabilities 是 per-provider 而非 per-alias(run.ts 与 cindy-brain 的
+   * capabilities 是 per-provider 而非 per-alias(run.ts 与 aibert-brain 的
    * getGhostVideoCapabilities 取的都是 `provider.capabilities`),所以把 2.5 挂成
    * 这里的第三个 alias 会让它整份继承下面这些 2.0 的值域 —— 时长被卡在
    * 4/6/8/10(2.5 的 4–30 长片一律明拒)、画幅没有 adaptive、后缀串还照 2.0

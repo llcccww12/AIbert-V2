@@ -17,7 +17,7 @@ it('shares image downloads and never displays bytes belonging to the previous ow
   Object.assign(window, { electronAPI: { deviceLink: { invoke: h.read } } });
   const element = document.createElement('div');
   const root = createRoot(element);
-  const icon = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  const icon = `aibert-media://blobs/${'a'.repeat(64)}.png`;
   const image = 'data:image/png;base64,YQ==';
   const props = { value: icon, projectKey: 'local:/repo', projectName: 'Repo', deviceId: 'pc' };
   const render = async (overrides = {}) =>
@@ -65,7 +65,7 @@ it('shares image downloads and never displays bytes belonging to the previous ow
     expect(h.read).toHaveBeenCalledTimes(4);
     await act(async () => settle(image));
     expect(element.querySelectorAll('img')).toHaveLength(2);
-    await render({ value: `cindy-media://blobs/${'b'.repeat(64)}.png`, deviceId: 'other' });
+    await render({ value: `aibert-media://blobs/${'b'.repeat(64)}.png`, deviceId: 'other' });
     expect(element.querySelector('img')).toBeNull();
     expect(h.read).toHaveBeenCalledTimes(5);
   } finally {
@@ -82,7 +82,7 @@ it.each(['empty', 'denied'] as const)('removes cached images after a %s refresh'
   h.read.mockResolvedValue('data:image/png;base64,YQ==');
   const element = document.createElement('div');
   const root = createRoot(element);
-  const props = { value: `cindy-media://blobs/${'c'.repeat(64)}.png`, projectKey: '/repo', projectName: 'Repo', deviceId: 'pc' };
+  const props = { value: `aibert-media://blobs/${'c'.repeat(64)}.png`, projectKey: '/repo', projectName: 'Repo', deviceId: 'pc' };
   const render = () => root.render(<><ProjectIcon {...props} /><ProjectIcon {...props} /></>);
   const now = vi.spyOn(Date, 'now');
   try {

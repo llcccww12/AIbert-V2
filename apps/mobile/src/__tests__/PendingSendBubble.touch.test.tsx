@@ -496,11 +496,11 @@ it.each(['queued', 'uploading', 'sending', 'settling', 'editing', 'failed'] as c
   },
 );
 it('opens the host original rather than its local thumbnail and preserves the queue menu', () => {
-  show({ thumbs: [{ key: 'a-slot-0', uri: 'file:///photo.jpg', ossRef: 'cindy-media://blobs/photo.jpg',
+  show({ thumbs: [{ key: 'a-slot-0', uri: 'file:///photo.jpg', ossRef: 'aibert-media://blobs/photo.jpg',
     uploading: false }], attachmentCount: 1 }, 'a');
   act(() => host.querySelector<HTMLElement>('[data-testid="pendingSend.image.a-slot-0"]')!.click());
   expect(openImage.mock.calls[0][0].media).toMatchObject({
-    url: 'cindy-media://blobs/photo.jpg', previewable: false,
+    url: 'aibert-media://blobs/photo.jpg', previewable: false,
   });
   expect(select).not.toHaveBeenCalled();
   expect(host.querySelector('[data-testid="pendingSend.queueStatus.a"]')).not.toBeNull();

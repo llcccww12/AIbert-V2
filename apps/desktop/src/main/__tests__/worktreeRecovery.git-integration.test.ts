@@ -104,7 +104,7 @@ describe('worktree recovery with real Git', () => {
   afterAll(async () => { await fs.rm(state.root, { recursive: true, force: true }); });
 
   const createFixture = async (name: string) => {
-    const worktree = path.join(repo, '.cindy-worktrees', name);
+    const worktree = path.join(repo, '.aibert-worktrees', name);
     await git(repo, 'worktree', 'add', '-b', `cindy/${name}`, worktree, 'main');
     await fs.writeFile(path.join(worktree, 'draft.txt'), `${name} contents\n`);
     const meta: WorktreeMeta = { sessionId: name, generation: `${name}-generation`, name, path: worktree, baseRepo: repo, branch: `cindy/${name}`, sourceBranch: 'main', createdAt: '2026-09-08T00:00:00Z' };
@@ -434,7 +434,7 @@ process.stdin.on('end', () => process.exit(0));
   }, 30_000);
 
   it('restores detached HEAD, staged-only bytes, unstaged and untracked files without keeping ignored files', async () => {
-    const worktree = path.join(repo, '.cindy-worktrees', 'recover');
+    const worktree = path.join(repo, '.aibert-worktrees', 'recover');
     await git(repo, 'worktree', 'add', '-b', 'cindy/recover', worktree, 'main');
     await git(worktree, 'checkout', '--detach');
     const head = await git(worktree, 'rev-parse', 'HEAD');
@@ -676,7 +676,7 @@ process.stdin.on('end', () => process.exit(0));
   }, 30_000);
 
   it('taking a snapshot never modifies the original index or working files', async () => {
-    const worktree = path.join(repo, '.cindy-worktrees', 'snapshot');
+    const worktree = path.join(repo, '.aibert-worktrees', 'snapshot');
     await git(repo, 'worktree', 'add', '-b', 'cindy/snapshot', worktree, 'main');
     await fs.writeFile(path.join(worktree, 'tracked.txt'), 'staged\n');
     await git(worktree, 'add', 'tracked.txt');
@@ -997,7 +997,7 @@ process.stdin.on('end', () => process.exit(0));
     await git(parentRepo, '-c', 'protocol.file.allow=always', 'submodule', 'add', childOrigin, 'vendor/sub');
     await git(parentRepo, 'commit', '-m', 'declare submodule');
 
-    const wtPath = path.join(parentRepo, '.cindy-worktrees', 'uninit-sub');
+    const wtPath = path.join(parentRepo, '.aibert-worktrees', 'uninit-sub');
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     await git(parentRepo, 'worktree', 'add', '-b', 'cindy/uninit-sub', wtPath, 'main');
     await fs.writeFile(path.join(wtPath, 'app.txt'), 'v2\n');
@@ -1047,7 +1047,7 @@ process.stdin.on('end', () => process.exit(0));
     await git(sparseRepo, 'commit', '-m', 'base');
     await git(sparseRepo, 'sparse-checkout', 'set', '--no-cone', '/*', '!/*/', '/included/');
 
-    const wtPath = path.join(sparseRepo, '.cindy-worktrees', 'sparse-wt');
+    const wtPath = path.join(sparseRepo, '.aibert-worktrees', 'sparse-wt');
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     await git(sparseRepo, 'worktree', 'add', '-b', 'cindy/sparse-wt', wtPath, 'main');
     await expect(fs.stat(path.join(wtPath, 'excluded', 'b.txt'))).rejects.toMatchObject({ code: 'ENOENT' });

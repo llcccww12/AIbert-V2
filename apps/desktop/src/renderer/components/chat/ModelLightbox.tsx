@@ -59,7 +59,7 @@ export type ModelLightboxSource =
        *  url 直接作为 <model-viewer src>(协议 supportFetchAPI 已开),不走
        *  任何 IPC 懒下载。 */
       kind: 'blob';
-      /** cindy-media://blobs/<指纹>.glb */
+      /** aibert-media://blobs/<指纹>.glb */
       url: string;
       /** Chat thumbnail src, shown as <model-viewer poster> during parse. */
       poster?: string;

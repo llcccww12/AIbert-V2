@@ -162,7 +162,7 @@ export interface RecentLocalProjectEntry {
  * - null/undefined/空字符串 → null
  * - 反斜杠 → 正斜杠
  * - 去除末尾 `/`，但保留单一根（`/` 或 `D:/`）
- * - **worktree 归一**：`<repo>/.cindy-worktrees/<name>`（兼容历史
+ * - **worktree 归一**：`<repo>/.aibert-worktrees/<name>`（兼容历史
  *   `.xdt-worktrees`）/ `<repo>/.worktrees/<name>` /
  *   `<repo>/.claude/worktrees/<name>` → `<repo>`
  *   （schedule / issue-triage / imported Codex session 的实际 cwd 可能是 worktree

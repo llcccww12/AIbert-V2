@@ -2257,7 +2257,7 @@ export class GhostNetworkSlot {
     signal: AbortSignal, assertCurrent: () => void,
     progress?: (bytes: number | undefined, total: number | undefined, message: string) => void,
   ): Promise<{ body: Uint8Array; boundary: string } | { error: string; limitBytes?: number; errorCode?: string }> {
-    const boundary = `----cindy-ghost-${randomUUID()}`;
+    const boundary = `----aibert-ghost-${randomUUID()}`;
     const encoder = new TextEncoder();
     const chunks: Uint8Array[] = [];
     let total = 0;
@@ -2397,7 +2397,7 @@ export class GhostNetworkSlot {
     if (uploadDir.fileField !== undefined && deposit.files.length !== 1) {
       return { error: `uploadDir.fileField 要求票据恰含 1 个文件(实际 ${deposit.files.length} 个)——请让主 agent 用 ghost_call 的 dir 参数过户单个文件` };
     }
-    const boundary = `----cindy-ghost-${randomUUID()}`;
+    const boundary = `----aibert-ghost-${randomUUID()}`;
     const encoder = new TextEncoder();
     const chunks: Uint8Array[] = [];
     // 普通字段在文件段之前;值里的 "{bytes}" 替换成全部文件的总字节数

@@ -94,7 +94,7 @@ configureGhostSnapshotProcess((parentDir) => utilityProcess.fork(
   path.join(__dirname, 'ghostSnapshotWorkerProcess.js'), [], {
     cwd: parentDir,
     stdio: ['ignore', 'ignore', 'pipe'],
-    serviceName: 'cindy-ghost-snapshot',
+    serviceName: 'aibert-ghost-snapshot',
   },
 ));
 

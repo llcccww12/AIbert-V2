@@ -133,13 +133,13 @@ describe('buildHandoffText', () => {
     const text = buildHandoffText([msg('user', {
       text: '这个改服务端能兼容吗',
       images: [
-        { originalName: 'clipboard-shot.png', url: 'cindy-media://blobs/abc.png' },
+        { originalName: 'clipboard-shot.png', url: 'aibert-media://blobs/abc.png' },
         { originalName: 'inline.png', url: 'data:image/png;base64,AA==' },
       ],
       files: [{ name: 'contract.pdf', path: '/tmp/contract.pdf' }],
     })], opts);
     expect(text).toContain('这个改服务端能兼容吗');
-    expect(text).toContain('clipboard-shot.png · cindy-media://blobs/abc.png');
+    expect(text).toContain('clipboard-shot.png · aibert-media://blobs/abc.png');
     expect(text).toContain('inline.png');
     expect(text).toContain('file contract.pdf');
     expect(text).not.toContain('/tmp/contract.pdf');
@@ -165,12 +165,12 @@ describe('buildHandoffText', () => {
       text: '正文',
       images: [{
         originalName: 'bad\n[name].png',
-        url: 'cindy-media://blobs/line\n[break].png',
+        url: 'aibert-media://blobs/line\n[break].png',
       }],
       files: [{ name: 'doc\n[private].pdf', path: '/work/one;  two\r\n\t[private].pdf' }],
     })], opts);
     expect(text).toContain('bad name.png');
-    expect(text).toContain('cindy-media://blobs/line break.png');
+    expect(text).toContain('aibert-media://blobs/line break.png');
     expect(text).toContain('doc private.pdf');
     expect(text).not.toContain('/work/');
     expect(text).not.toContain('bad\n[name]');
@@ -181,7 +181,7 @@ describe('buildHandoffText', () => {
       text: '这条请求必须保留，即使附件清单太长。',
       images: Array.from({ length: 4 }, (_, i) => ({
         originalName: `image-${i}-${'n'.repeat(110)}.png`,
-        url: `cindy-media://blobs/${'u'.repeat(280)}-${i}.png`,
+        url: `aibert-media://blobs/${'u'.repeat(280)}-${i}.png`,
       })),
       files: [],
     };
@@ -193,7 +193,7 @@ describe('buildHandoffText', () => {
   it('adds the newest attachment marker first after preserving both user requests', () => {
     const images = (label: string) => Array.from({ length: 4 }, (_, index) => ({
       originalName: label + index + 'a'.repeat(100) + '.png',
-      url: 'cindy-media://blobs/' + 'a'.repeat(270) + index + '.png',
+      url: 'aibert-media://blobs/' + 'a'.repeat(270) + index + '.png',
     }));
     const result = buildHandoff([
       msg('user', { text: 'Initial request', images: images('old-'), files: [] }),
@@ -229,7 +229,7 @@ describe('buildHandoffText', () => {
       text: '不要丢掉这条用户请求',
       images: [{
         originalName: 'n'.repeat(120),
-        url: `cindy-media://blobs/${'u'.repeat(280)}`,
+        url: `aibert-media://blobs/${'u'.repeat(280)}`,
       }],
       files: [],
     })], { ...opts, targetContextWindow: 2_000 });
@@ -238,7 +238,7 @@ describe('buildHandoffText', () => {
 
   it('uses a bounded placeholder instead of emitting a truncated image address', () => {
     const longName = `${'n'.repeat(200)}.png`;
-    const longUrl = `cindy-media://blobs/${'u'.repeat(400)}`;
+    const longUrl = `aibert-media://blobs/${'u'.repeat(400)}`;
     const text = buildHandoffText([msg('user', {
       text: '图片地址过长',
       images: [{ originalName: longName, url: longUrl }],
@@ -255,18 +255,18 @@ describe('buildHandoffText', () => {
     const messages = [
       msg('user', { text: literal, images: [], files: [] }),
       msg('tool_result', { fullText: 'tool result omitted by caller' }),
-      msg('user', { text: '查看这张图', images: [{ originalName: 'latest.png', url: 'cindy-media://blobs/latest.png' }], files: [] }),
+      msg('user', { text: '查看这张图', images: [{ originalName: 'latest.png', url: 'aibert-media://blobs/latest.png' }], files: [] }),
     ];
     const text = buildHandoffText(messages, { ...opts, targetContextWindow: 8_000, includeToolResults: false });
     expect(text).toContain('(Some records omitted');
     expect(text).toContain(literal);
-    expect(text).toContain('image latest.png · cindy-media://blobs/latest.png');
+    expect(text).toContain('image latest.png · aibert-media://blobs/latest.png');
   });
 
   it('does not add a blank line when an image-only user message is replayed', () => {
     const text = buildHandoffText([msg('user', {
       text: '',
-      images: [{ originalName: 'only.png', url: 'cindy-media://blobs/only.png' }],
+      images: [{ originalName: 'only.png', url: 'aibert-media://blobs/only.png' }],
       files: [],
     })], opts);
     expect(text).toContain('[User]\n[Attachment references:');

@@ -223,7 +223,7 @@ it.each(['restart-kv', 'restart-credential', 'reinstall', 'reinstall-blocked'] a
         }
       },
       createDesktopGhostUninstallDataCleanup, createGhostKvStore, ownerScopedUserDataPath, activeOwnerScopeKey,
-      brainRootDir: () => ownerScopedUserDataPath('cindy-brain'), getResolvedMainLocale: () => 'en',
+      brainRootDir: () => ownerScopedUserDataPath('aibert-brain'), getResolvedMainLocale: () => 'en',
       loadGhostTrustRegistry: () => ({}), isTrustedBundledSource: () => false,
       listBuiltinSeedIds: () => [], builtinSeedRootDirs: () => [], readBuiltinSeededIds: () => [],
       getPluginMarketLedger: () => marketLedger, projectPluginInstallationSource, projectPluginPublishingSource,

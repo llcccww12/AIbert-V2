@@ -14,7 +14,7 @@ describe('history reading projection', () => {
     if (kind === 'app') call.agentMeta = { mcpApp: true };
     const rows = [row(0, 'user', 'Work'), call];
     if (kind !== 'pending') rows.push({ ...row(2, 'tool_result', kind === 'card'
-      ? JSON.stringify({ xdt_card_id: 'card' }) : kind === 'media' ? 'cindy-media://blobs/image.png' : 'ready'), toolUseId: 'plugin' });
+      ? JSON.stringify({ xdt_card_id: 'card' }) : kind === 'media' ? 'aibert-media://blobs/image.png' : 'ready'), toolUseId: 'plugin' });
     const projected = projectHistoryView(rows, true, true);
     expect(projected.flatMap(item => item.type === 'messages' ? item.messages : []).map(message => message.id))
       .toContain('1');
@@ -172,7 +172,7 @@ describe('history reading projection', () => {
       row(2, 'assistant', '# Deliverable\nA useful result'),
       { ...row(3, 'tool_use', { toolName: 'AskUserQuestion', input: {} }), toolUseId: 'ask' },
       { ...row(4, 'tool_use', { toolName: 'Read', input: {} }), toolUseId: 'media' },
-      { ...row(5, 'tool_result', 'cindy-media://blobs/example.png'), toolUseId: 'media' },
+      { ...row(5, 'tool_result', 'aibert-media://blobs/example.png'), toolUseId: 'media' },
       row(6, 'assistant', 'Done')];
     const projected = projectHistoryView(rows, false);
     const visible = projected.flatMap((item) => item.type === 'messages' ? item.messages : []);

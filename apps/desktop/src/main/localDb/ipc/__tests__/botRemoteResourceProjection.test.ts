@@ -94,7 +94,7 @@ describe('bot remote resource projection', () => {
   });
 
   it('keeps managed artwork portable without rendering its address as emoji text', () => {
-    const avatar = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const avatar = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     expect(botRemoteCollectionItemFromSource({ ...source, avatar }).display.avatar).toMatchObject({
       kind: 'media',
       value: avatar,

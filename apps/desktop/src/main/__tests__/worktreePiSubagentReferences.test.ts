@@ -39,7 +39,7 @@ describe('detached Pi Subagent worktree references', () => {
 
   beforeEach(async () => {
     state.root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-pi-refs-'));
-    worktree = path.join(state.root, 'repo', '.cindy-worktrees', 'original');
+    worktree = path.join(state.root, 'repo', '.aibert-worktrees', 'original');
     await fs.mkdir(worktree, { recursive: true });
     state.rows = [{
       id: 'parent', status: 'archived', source: 'desktop', currentDatabase: true,
@@ -80,7 +80,7 @@ describe('detached Pi Subagent worktree references', () => {
   });
 
   it('preserves current and registered parent paths as well as the durable cwd', async () => {
-    const registered = path.join(state.root, 'repo', '.cindy-worktrees', 'registered');
+    const registered = path.join(state.root, 'repo', '.aibert-worktrees', 'registered');
     state.metas = [{
       sessionId: 'parent', path: registered, name: 'registered', baseRepo: path.dirname(path.dirname(registered)),
       branch: 'cindy/registered', sourceBranch: 'main', createdAt: '2026-09-08T00:00:00.000Z',

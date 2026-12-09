@@ -84,7 +84,7 @@ describe('group list mirror', () => {
   // Unit: real sync push entry, without mounting the deleted group's chat view.
   it.each(['deleted', 'hidden'] as const)('discards closed thread drafts on an authoritative %s push', async boundary => {
     const scope = botGroupThreadDraftKey('g1', 'closed-root');
-    const url = 'cindy-media://blobs/closed-thread.png';
+    const url = 'aibert-media://blobs/closed-thread.png';
     saveDraft(scope, { text: null, attachments: [{ id: 'closed-photo', name: 'photo.png', ext: '.png',
       category: 'image', mimeType: 'image/png', size: 12, path: '', url }] });
     const stop = startBotGroupSync();

@@ -1377,7 +1377,7 @@ it('opens cross-device source labels while redacted sources remain inert', () =>
 });
 
 it('opens managed audio on tap and reflects the viewer states on the message card', async () => {
-  const url = `cindy-media://blobs/${'a'.repeat(64)}.wav`;
+  const url = `aibert-media://blobs/${'a'.repeat(64)}.wav`;
   const tool = { ...msg('voice-tool', { toolName: 'mcp:cindy:ghost_call', toolUseId: 'voice-call' }, null), role: 'tool_use' as const };
   const result = { ...msg('voice-result', { xdt_audio_tracks: [{ title: 'Voice sample', xdt_audio_url: url }] }, null),
     role: 'tool_result' as const, toolUseId: 'voice-call' };
@@ -1430,7 +1430,7 @@ it.each([true, false])('aligns tool audio to the reply column when a Bot portrai
   const final = { ...msg('reply', 'Here is the audio.', { assistantPhase: 'final_answer', turnCompleted: true }), role: 'assistant' as const };
   const items = buildMobileMessageRenderItems([tool, result, final]).map(item => item.type === 'tool_media'
     ? { ...item, tools: item.tools.map(entry => ({ ...entry,
-      files: [{ kind: 'file' as const, title: 'Readme.pdf', url: `cindy-media://blobs/${'b'.repeat(64)}.pdf` }],
+      files: [{ kind: 'file' as const, title: 'Readme.pdf', url: `aibert-media://blobs/${'b'.repeat(64)}.pdf` }],
     })) }
     : item);
   const mounted = mount([], { items, companion, companionAvatar: <i data-testid="partner-portrait" /> });

@@ -198,7 +198,7 @@ let reactionRevisionSequence = 0;
 export function isRetiredGroupWelcomeInput(item: { clientId: string; retrySourceClientId?: string; persistedContent: string }): boolean {
   const groupInput = item.clientId.startsWith('bot-group:') || item.retrySourceClientId?.startsWith('bot-group:');
   return Boolean(groupInput) && extractPlainText(item.persistedContent).startsWith(
-    `${UI_ACTION_TRIGGER_PREFIX}You are participating as yourself in a Cindy group chat. The host has validated a server-issued event confirming that a real human joined this group.`);
+    `${UI_ACTION_TRIGGER_PREFIX}You are participating as yourself in a AIbert group chat. The host has validated a server-issued event confirming that a real human joined this group.`);
 }
 /** Realtime change types that can never end or revoke an execution lease. */
 const CHATTER_CHANGES = new Set(['message.created', 'message.updated', 'reaction.changed', 'pin.changed', 'read.changed']);

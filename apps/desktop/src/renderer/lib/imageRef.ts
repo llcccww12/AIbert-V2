@@ -227,9 +227,9 @@ export function parseUserContent(content: unknown): UserMessageContent {
  * `originalName`, but messages already stored with `name` must keep
  * rendering). Output is always normalised to `originalName`.
  */
-/** 可渲染的托管图片地址:历史 xdt-image:// 或媒体总仓 cindy-media://。 */
+/** 可渲染的托管图片地址:历史 xdt-image:// 或媒体总仓 aibert-media://。 */
 function isManagedImageUrl(url: string): boolean {
-  return url.startsWith('xdt-image://') || url.startsWith('cindy-media://');
+  return url.startsWith('xdt-image://') || url.startsWith('aibert-media://');
 }
 
 function coerceImageRef(x: unknown): ImageRef | null {

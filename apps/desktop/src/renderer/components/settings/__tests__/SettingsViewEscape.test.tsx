@@ -322,9 +322,9 @@ describe('SettingsView Escape', () => {
     for (const [wallpaperId, customWallpaperUrl, visible] of [
       ['cindy-window', '', false],
       ['night-launch', '', false],
-      ['custom', `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`, true],
-      ['custom', `cindy-media://client-wallpaper/${'b'.repeat(64)}.webp`, false],
-      ['none', `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`, false],
+      ['custom', `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`, true],
+      ['custom', `aibert-media://client-wallpaper/${'b'.repeat(64)}.webp`, false],
+      ['none', `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`, false],
     ] as const) {
       act(() => publish({ ...DEFAULT_APPEARANCE_SETTINGS, wallpaperVisibility: 0, wallpaperId, customWallpaperUrl }));
       expect(screen.queryAllByRole('option')).toHaveLength(visible ? 1 : 0);

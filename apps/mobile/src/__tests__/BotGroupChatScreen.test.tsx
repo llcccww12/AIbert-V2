@@ -2452,11 +2452,11 @@ describe('group attachments', () => {
     const data = group();
     data.messages = [
       message('a1', 1, { authorKind: 'user', content: '', attachments: [
-        { id: 'x1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 5, url: 'cindy-media://blobs/abc.png', path: null },
+        { id: 'x1', name: 'shot.png', category: 'image', mimeType: 'image/png', size: 5, url: 'aibert-media://blobs/abc.png', path: null },
         { id: 'x2', name: 'brief.pdf', category: 'pdf', mimeType: 'application/pdf', size: 9, url: null, path: null },
       ] }),
       message('a2', 2, { authorKind: 'user', content: '文字和图', attachments: [
-        { id: 'x3', name: 'more.jpg', category: 'image', mimeType: 'image/jpeg', size: 5, url: 'cindy-media://blobs/def.jpg', path: null },
+        { id: 'x3', name: 'more.jpg', category: 'image', mimeType: 'image/jpeg', size: 5, url: 'aibert-media://blobs/def.jpg', path: null },
       ] }),
     ];
     await render(data);
@@ -2467,9 +2467,9 @@ describe('group attachments', () => {
     const strip = users[0]!.querySelector('[data-testid="attachmentStrip"]')!;
     expect(strip.getAttribute('data-align')).toBe('right');
     const image = strip.querySelector('[data-testid="attachment.image"]') as HTMLButtonElement;
-    expect(image.getAttribute('data-uri')).toBe('cindy-media://blobs/abc.png');
+    expect(image.getAttribute('data-uri')).toBe('aibert-media://blobs/abc.png');
     await act(async () => { image.click(); });
-    expect(byId('lightbox')?.getAttribute('data-url')).toBe('cindy-media://blobs/abc.png');
+    expect(byId('lightbox')?.getAttribute('data-url')).toBe('aibert-media://blobs/abc.png');
     expect(byId('lightbox')?.getAttribute('data-count')).toBe('1');
     // Sent order: the picture's strip, then the file's own strip (a strip draws pictures first).
     const strips = [...users[0]!.querySelectorAll('[data-testid="attachmentStrip"]')];

@@ -37,7 +37,7 @@ function harness() {
   const ghostCanRead = vi.fn(async () => true);
   const preview = new GhostPreviewGate({ ghostCanRead,
     getBlobInfo: async () => ({ mimeType: 'image/png', ext: '.png' }),
-    blobUrl: (hash, ext) => 'cindy-media://blobs/' + hash + ext });
+    blobUrl: (hash, ext) => 'aibert-media://blobs/' + hash + ext });
   const api = load({ availableGhosts: () => ghosts, findInstalledGhostByInstanceId, resolveInstalledGhost,
     installedGhostPhysicalKeys,
     modelPickerSingleton: { cancel: cancelModelPicker },
@@ -54,7 +54,7 @@ function harness() {
     installedGhostLogicalIdentity, installedGhostStoragePart, pluginStoragePart, parsePluginStoragePart,
     resolveGhostWebviewPartitionClaim, ownerScopedGhostPartitionForInstalledGhost, ghostWebviewEntryPaths,
     getActiveAppSession: () => ({ mode: 'cloud', dataOwnerId: 'owner', generation: 1 }),
-    GHOST_SCHEME: 'cindy-ghost', ensureGhostProtocolRegistered: vi.fn(), GhostCardActionDispatcher,
+    GHOST_SCHEME: 'aibert-ghost', ensureGhostProtocolRegistered: vi.fn(), GhostCardActionDispatcher,
     getGhostCardService: () => ({ callInfoOf: () => null, reopenForAction: vi.fn() }),
     getGhostCard: async () => ({ ghostId: storedId, sessionId: 'old-user-task' }),
     getGhostRuntime: () => ({ stateOf: () => 'running', spawn: vi.fn(async () => ({ ok: true })), stop }),
@@ -102,21 +102,21 @@ describe('production plugin instance boundaries', () => {
     const ghost = layout === 'root' ? fixture.root : fixture.organization;
     if (layout === 'organization') ghost.dir = '/ghosts/_ns/acme/helper';
     const id = installedGhostStoragePart(ghost), hash = 'a'.repeat(64);
-    await expect(fixture.resolveMobilePluginMedia(id, 'cindy-ghost://helper/preview/' + hash + '.jpg', () => true))
+    await expect(fixture.resolveMobilePluginMedia(id, 'aibert-ghost://helper/preview/' + hash + '.jpg', () => true))
       .resolves.toEqual({ path: '/media/' + hash + '.png', mediaKind: 'image' });
     expect(fixture.ghostCanRead).toHaveBeenCalledWith(hash, id);
-    await expect(fixture.resolveMobilePluginMedia(id, 'cindy-ghost://other/preview/' + hash + '.png', () => true))
+    await expect(fixture.resolveMobilePluginMedia(id, 'aibert-ghost://other/preview/' + hash + '.png', () => true))
       .resolves.toBeNull();
     fixture.ghosts.splice(fixture.ghosts.indexOf(ghost), 1);
-    await expect(fixture.resolveMobilePluginMedia(id, 'cindy-ghost://helper/preview/' + hash + '.png', () => true))
+    await expect(fixture.resolveMobilePluginMedia(id, 'aibert-ghost://helper/preview/' + hash + '.png', () => true))
       .resolves.toBeNull();
   });
   it.each(['panel.html', 'settings.html'])('attaches the logical root %s beside an in-place enterprise twin', (entry) => {
     const fixture = harness();
-    expect(fixture.resolveGhostWebviewAttach('cindy-ghost-_root__helper', 'cindy-ghost://helper/' + entry)?.ghost).toBe(fixture.root);
-    expect(fixture.resolveGhostWebviewAttach('cindy-ghost-helper', 'cindy-ghost://helper/' + entry)?.ghost)
+    expect(fixture.resolveGhostWebviewAttach('aibert-ghost-_root__helper', 'aibert-ghost://helper/' + entry)?.ghost).toBe(fixture.root);
+    expect(fixture.resolveGhostWebviewAttach('aibert-ghost-helper', 'aibert-ghost://helper/' + entry)?.ghost)
       .toBe(fixture.organization);
-    expect(fixture.resolveGhostWebviewAttach('cindy-ghost-helper', 'cindy-ghost://helper/undeclared.html')).toBeNull();
+    expect(fixture.resolveGhostWebviewAttach('aibert-ghost-helper', 'aibert-ghost://helper/undeclared.html')).toBeNull();
   });
 
   it('never redirects a persisted physical card owner to a logical root after uninstall', async () => {

@@ -214,7 +214,7 @@ export async function openRemotePluginSettings(
       // The app renderer may be exiting. Reporting must not stop lease cleanup.
     }
   };
-  const origin = 'cindy-ghost://' + doc.manifestId;
+  const origin = 'aibert-ghost://' + doc.manifestId;
   const src = origin + '/' + doc.entry;
   const internal = '/__cindy_remote_settings_' + randomUUID();
   let exchange: ((request: PluginOauthRequest) => Promise<unknown>) | undefined;
@@ -379,7 +379,7 @@ export async function openRemotePluginSettings(
       const url = new URL(details.url);
       answer({
         cancel: !(
-          (url.protocol === 'cindy-ghost:' && url.hostname === doc.manifestId) ||
+          (url.protocol === 'aibert-ghost:' && url.hostname === doc.manifestId) ||
           ['data:', 'blob:'].includes(url.protocol) ||
           (url.protocol === 'https:' && details.resourceType === 'image')
         ),
@@ -389,7 +389,7 @@ export async function openRemotePluginSettings(
     }
   });
   const failure = () => new Response(null, { status: 503 });
-  ses.protocol.handle('cindy-ghost', async (request) => {
+  ses.protocol.handle('aibert-ghost', async (request) => {
     try {
       assertCurrent();
       const url = new URL(request.url);
@@ -519,7 +519,7 @@ export async function openRemotePluginSettings(
       clearTimeout(attachDeadline);
       views.delete(partition);
       host.removeListener('destroyed', view.close);
-      ses.protocol.unhandle('cindy-ghost');
+      ses.protocol.unhandle('aibert-ghost');
       if (guest && !guest.isDestroyed()) guest.close();
       void ses.clearStorageData().catch(() => {});
     },
@@ -537,7 +537,7 @@ export async function openRemotePluginSettings(
           assertCurrent();
           const target = new URL(url);
           if (
-            target.protocol === 'cindy-ghost:' &&
+            target.protocol === 'aibert-ghost:' &&
             target.hostname === doc.manifestId &&
             doc.files.some((f) => '/' + f.path === target.pathname)
           )

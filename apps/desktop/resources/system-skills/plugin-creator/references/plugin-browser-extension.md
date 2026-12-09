@@ -6,7 +6,7 @@
 
 ```json
 "browserExtension": {
-  "protocol": "cindy-browser-extension/3",
+  "protocol": "aibert-browser-extension/3",
   "extensionIds": ["dmbhhhdijpeaibfeocdcjhfefkgpkeef"],
   "nativeHost": { "name": "com.example.browser", "binary": "native-host/bin" },
   "pageControl": true

@@ -579,7 +579,7 @@ describe('same-harness native relocation', () => {
           text: '这个改服务端能兼容吗',
           images: [{
             originalName: 'clipboard-shot.png',
-            url: 'cindy-media://blobs/abc.png',
+            url: 'aibert-media://blobs/abc.png',
             // A byte-like field must never be inspected or copied into handoff.
             data: 'base64-should-not-be-read',
           }],
@@ -603,7 +603,7 @@ describe('same-harness native relocation', () => {
     expect(boundary.handoff).toContain('[User]');
     expect(boundary.handoff).toContain('这个改服务端能兼容吗');
     expect(boundary.handoff).toContain('clipboard-shot.png');
-    expect(boundary.handoff).toContain('cindy-media://blobs/abc.png');
+    expect(boundary.handoff).toContain('aibert-media://blobs/abc.png');
     expect(boundary.handoff).toContain('resolve_local_path');
     expect(boundary.handoff).not.toContain('base64-should-not-be-read');
   });
@@ -620,7 +620,7 @@ describe('same-harness native relocation', () => {
         role: 'user',
         content: {
           text: '请看附件',
-          images: [{ originalName: 'screen.png', url: 'cindy-media://blobs/guest-hash.png' }],
+          images: [{ originalName: 'screen.png', url: 'aibert-media://blobs/guest-hash.png' }],
           files: [
             { name: 'spec.md', path: inside },
             { name: 'raw.txt', filePath: outside },
@@ -646,7 +646,7 @@ describe('same-harness native relocation', () => {
     if (typeof next === 'string' || typeof next.content !== 'string') throw new Error('expected a text send');
     for (const name of ['spec.md', 'raw.txt', 'report.md']) expect(next.content).toContain('file ' + name);
     for (const path of [inside, outside, aliased]) expect(next.content).not.toContain(path);
-    expect(next.content).toContain('screen.png · cindy-media://blobs/guest-hash.png');
+    expect(next.content).toContain('screen.png · aibert-media://blobs/guest-hash.png');
   });
 
   // #9973, unit: ordinary and Orca Lead switches must deliver early constraints

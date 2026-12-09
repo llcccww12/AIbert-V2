@@ -61,7 +61,7 @@ const mocks = vi.hoisted(() => {
     ...patch,
   })),
   chooseBotAvatar: vi.fn(async () => ({
-    avatar: `cindy-media://blobs/${'a'.repeat(64)}.png`,
+    avatar: `aibert-media://blobs/${'a'.repeat(64)}.png`,
     avatarColor: 'violet',
   })),
   openPath: vi.fn(async (): Promise<{ success: boolean; error?: string }> => ({ success: true })),
@@ -974,7 +974,7 @@ describe('Bot settings unified autosave', () => {
     const source = vi.fn(async () => ({ canceled: false, previewDataUrl: 'data:image/png;base64,c2Ry' }));
     window.electronAPI.localDb.bots.chooseAvatarSource = source;
     window.electronAPI.profileChooseAvatar = vi.fn(async () => { throw new Error('Local mode has no account'); });
-    const previous = `cindy-media://blobs/${'b'.repeat(64)}.png`;
+    const previous = `aibert-media://blobs/${'b'.repeat(64)}.png`;
     try {
       renderSettings({ avatar: previous });
       const upload = () => {
@@ -991,7 +991,7 @@ describe('Bot settings unified autosave', () => {
       await screen.findByRole('alertdialog');
       fireEvent.click(screen.getByRole('button', { name: 'settings.userProfile.edit.crop.done' }));
       await waitFor(() => expect(mocks.chooseBotAvatar).toHaveBeenCalledExactlyOnceWith('bot-1', 'Y3JvcHBlZA=='));
-      expect(document.querySelector('img')?.getAttribute('src')).toBe(`cindy-media://blobs/${'a'.repeat(64)}.png`);
+      expect(document.querySelector('img')?.getAttribute('src')).toBe(`aibert-media://blobs/${'a'.repeat(64)}.png`);
       expect(mocks.updateBotProfile).not.toHaveBeenCalled();
       expect(source).toHaveBeenCalledTimes(2);
       expect(window.electronAPI.profileChooseAvatar).not.toHaveBeenCalled();

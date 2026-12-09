@@ -11,8 +11,8 @@ vi.mock('../../localDb/client/current.js', () => ({ getCurrentDbClientSnapshot: 
 vi.mock('../blobStore.desktop.js', () => ({
   extForMime: (mime: string) => ({ 'image/png': '.png', 'image/jpeg': '.jpg', 'video/mp4': '.mp4' } as Record<string, string>)[mime],
   supportedMime: (mime: string) => ['image/png', 'image/jpeg', 'video/mp4'].includes(mime),
-  blobUrl: (hash: string, ext: string) => `cindy-media://blobs/${hash}${ext}`,
-  resolveSafe: (url: string) => ({ absPath: `/media/${url.slice('cindy-media://blobs/'.length)}` }),
+  blobUrl: (hash: string, ext: string) => `aibert-media://blobs/${hash}${ext}`,
+  resolveSafe: (url: string) => ({ absPath: `/media/${url.slice('aibert-media://blobs/'.length)}` }),
 }));
 vi.mock('../ingest.js', () => ({ ingestMedia: state.ingest }));
 // The IM file tree, rooted in a temporary folder: staging, then the task's own folder.
@@ -43,7 +43,7 @@ import { collectPluginAttachmentPayloadTexts, withParsedPluginMessageAttachments
 const bytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const base64 = bytes.toString('base64');
 const hash = createHash('sha256').update(bytes).digest('hex');
-const url = `cindy-media://blobs/${hash}.png`;
+const url = `aibert-media://blobs/${hash}.png`;
 // Minimal ISO BMFF header: ftyp isom/mp41 → video/mp4.
 const video = Buffer.from([0, 0, 0, 24, ...Buffer.from('ftypisom'), 0, 0, 2, 0, ...Buffer.from('isommp41')]);
 const document = Buffer.from('%PDF-1.7 quarterly report');
@@ -53,7 +53,7 @@ const withImages = <T>(deliver: (files: AgentInputSerializedFile[]) => Promise<T
 const ingested = (input: { buffer: Buffer; mimeType: string }) => {
   const digest = createHash('sha256').update(input.buffer).digest('hex');
   const ext = input.mimeType === 'video/mp4' ? '.mp4' : '.png';
-  return { url: `cindy-media://blobs/${digest}${ext}`, mimeType: input.mimeType, ext, bytes: input.buffer.length };
+  return { url: `aibert-media://blobs/${digest}${ext}`, mimeType: input.mimeType, ext, bytes: input.buffer.length };
 };
 afterEach(() => {
   state.ingest.mockReset();
@@ -102,7 +102,7 @@ describe('plugin message attachment delivery', () => {
     );
     const videoUrl = ingested({ buffer: video, mimeType: 'video/mp4' }).url;
     expect(delivered.files).toMatchObject([
-      { category: 'file', mimeType: 'video/mp4', url: videoUrl, path: `/media/${videoUrl.slice('cindy-media://blobs/'.length)}`, name: 'clip.mp4' },
+      { category: 'file', mimeType: 'video/mp4', url: videoUrl, path: `/media/${videoUrl.slice('aibert-media://blobs/'.length)}`, name: 'clip.mp4' },
       { category: 'file', mimeType: 'application/octet-stream', ext: '.pdf', name: 'report.pdf' },
     ]);
     expect(delivered.files[1]).not.toHaveProperty('url');

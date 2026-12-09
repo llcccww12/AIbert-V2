@@ -79,7 +79,7 @@ describe('last successful new task takes precedence over the viewed task', () =>
   const remote = { deviceId: 'computer-a', deviceName: 'A', remoteHostId: null, workingDir: '/project' };
 
   it('recalls the same computer and base project from another task or from Settings', () => {
-    rememberCreatedTaskWorkspace('owner-a', { ...remote, workingDir: '/project/.cindy-worktrees/task' });
+    rememberCreatedTaskWorkspace('owner-a', { ...remote, workingDir: '/project/.aibert-worktrees/task' });
     origins.set('task-b', 'computer-b');
     for (const route of ['/cc-agent/task-b', '/settings', '/cc-agent/new']) {
       expect(makeGenericNewMakerRouteState(route)).toEqual({ workspacePrompt: 'generic', restoreLastCreatedWorkspace: true });
@@ -110,7 +110,7 @@ describe('per-device workspace memory when switching computers in new task', () 
   it('remembers each computer’s last selected project independently and collapses managed worktrees', () => {
     rememberDeviceTaskWorkspace('owner-a', null, {
       remoteHostId: null,
-      workingDir: '/local/cindy/.cindy-worktrees/task-1',
+      workingDir: '/local/cindy/.aibert-worktrees/task-1',
     });
     rememberDeviceTaskWorkspace('owner-a', 'studio-a', {
       remoteHostId: null,

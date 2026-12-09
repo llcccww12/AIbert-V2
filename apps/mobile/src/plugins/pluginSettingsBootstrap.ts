@@ -141,7 +141,7 @@ export function settingsBootstrap(config: SettingsBootstrapConfig) {
   scope.__cindySettingsTheme(config.theme);
   const urlFor = (input: string) => {
     const url = new URL(input, location.href);
-    if (url.protocol === "cindy-ghost:" && url.hostname === config.manifestId)
+    if (url.protocol === "aibert-ghost:" && url.hostname === config.manifestId)
       return new URL(url.pathname + url.search + url.hash, location.origin);
     if (url.origin !== location.origin)
       throw new Error("PLUGIN_SETTINGS_NETWORK_BLOCKED");

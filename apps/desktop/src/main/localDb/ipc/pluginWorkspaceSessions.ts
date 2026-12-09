@@ -2,7 +2,7 @@ import { openSession } from '../sessionOpening.js';
 /**
  * pluginWorkspaceSessions —— workspace 槽的会话判重与创建(main 侧服务)。
  *
- * 服务 cindy-brain/workspaceSlot(经 maker-ipc register 注入),两个入口:
+ * 服务 aibert-brain/workspaceSlot(经 maker-ipc register 注入),两个入口:
  * - findActiveSessionByWorkdir:按"侧边栏同一工作区"口径判重——
  *   normalizeWorkingDirForGrouping 比较(worktree 折叠到主仓,与
  *   renderer projectGrouping 的 projectIdentityKey 同源),只看本机
@@ -14,7 +14,7 @@ import { openSession } from '../sessionOpening.js';
  *   insert → recent-workdirs → 意识旁听通知);广播与意识旁听通知都由
  *   注入方(register.ts)提供——main 禁止运行时动态 import
  *   (docs/dev-rules/architecture-invariants.md §2),这里不直接触碰
- *   cindy-brain 与窗口。
+ *   aibert-brain 与窗口。
  *
  * source='plugin' 的语义:projectGrouping 对零消息的 plugin 会话豁免草稿
  * 判定(否则空会话会掉「未分类」,插件"落到已有工作区分组"的目的不成立)。
@@ -86,7 +86,7 @@ export async function createPluginDraftSession(params: {
     agentDeviceId?: string;
   };
   /**
-   * 意识旁听通知(cindy-brain notifyGhostSessionEvent,由 register 静态注入;
+   * 意识旁听通知(aibert-brain notifyGhostSessionEvent,由 register 静态注入;
    * fire-and-forget,失败不阻断创建)。
    */
   notifySessionCreated?: (info: { sessionId: string; workdir?: string }) => void;
@@ -110,7 +110,7 @@ export async function createPluginDraftSession(params: {
     throw error;
   }
   if (insertRow.projectDir) void touchRecentWorkdir(insertRow.projectDir, now);
-  // 订阅槽①旁路通知(意识旁听会话创建):经注入回调触达 cindy-brain,
+  // 订阅槽①旁路通知(意识旁听会话创建):经注入回调触达 aibert-brain,
   // 失败仅日志——旁听是 best-effort,不阻断创建。
   try {
     params.notifySessionCreated?.({

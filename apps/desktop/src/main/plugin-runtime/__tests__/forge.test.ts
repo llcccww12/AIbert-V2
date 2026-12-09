@@ -610,11 +610,11 @@ describe('packGhostDir', () => {
   });
 
   it('rejects a source directory that contains a Host-managed root', async () => {
-    // 源目录是受管根的**祖先**:单向判定放行时,递归打包会走进 cindy-brain /
+    // 源目录是受管根的**祖先**:单向判定放行时,递归打包会走进 aibert-brain /
     // ghost-install-state,把已安装插件字节、批准 receipt 与技能快照一并打进 .cindy。
     // 只要在 owner 数据目录里放一个 ghost.json 就能触发,所以判定必须双向。
     const ownerData = path.join(workDir, 'owner-data');
-    const managedRoot = path.join(ownerData, 'cindy-brain');
+    const managedRoot = path.join(ownerData, 'aibert-brain');
     await fs.promises.mkdir(managedRoot, { recursive: true });
     await fs.promises.writeFile(
       path.join(managedRoot, 'receipt.json'),
@@ -1615,7 +1615,7 @@ describe('scaffoldGhostDir', () => {
   it('拒绝把骨架落进 Host 受管根:根内、后代、大小写别名与 junction 别名都不行', async () => {
     // 受管根恰好落在会话工作目录里(用户把 userData 当工作目录打开的情形):
     // 工作目录检查放行,受管根检查必须接着挡住。
-    const managedRoot = path.join(workDir, 'cindy-brain');
+    const managedRoot = path.join(workDir, 'aibert-brain');
     const installedDir = path.join(managedRoot, 'demo');
     await fs.promises.mkdir(installedDir, { recursive: true });
     const scaffold = (dir: string, forbidden: readonly string[]) =>
@@ -1669,7 +1669,7 @@ describe('scaffoldGhostDir', () => {
         {
           sessionWorkdir: workDir,
           forbiddenRootDirs: [
-            path.join(workDir, 'cindy-brain'),
+            path.join(workDir, 'aibert-brain'),
             path.join(workDir, 'ghost-install-state'),
           ],
         },
@@ -2141,7 +2141,7 @@ describe('FORGE_GUIDE', () => {
       '`library`、`deviceSync`、`sessionContext`',
       '4.10.2 同账号电脑间的插件资料同步',
       '"deviceSync": true',
-      'cindy.deviceSync',
+      'aibert.deviceSync',
       'SYNC_RESULT_UNKNOWN',
       '两段式',
       'call_tool',
@@ -2149,7 +2149,7 @@ describe('FORGE_GUIDE', () => {
       'errorCode',
       'CONFIRM_REQUIRED',
       'JSON.stringify',
-      'cindy-request',
+      'aibert-request',
       'card-update',
       "type: 'notify'",
       'notify 能力',
@@ -2310,7 +2310,7 @@ describe('FORGE_GUIDE', () => {
       '不受插件沙箱约束',
       // 工作区会话(workspace):目录亲选/确认卡授权,判重复用。
       '创建工作区会话(workspace 能力)',
-      'cindy.workspace',
+      'aibert.workspace',
       "kind: 'ensure-session'",
       // 一级插件主视图:v3 直接字段、locale 与沙箱边界。
       '一级主视图(mainView 能力)',

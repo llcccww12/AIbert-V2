@@ -61,7 +61,7 @@ const sessions = [
   remoteHostId: null,
   deviceLinkDeviceId: null,
   workspaceKind: id === 'waiting' ? 'dialogue' : 'project',
-  workingDir: id === 'waiting' ? '/dialogue/runtime' : (id === 'ready' || id === 'done' ? '/workspace/Cindy/.cindy-worktrees/topic' : '/workspace/Website'),
+  workingDir: id === 'waiting' ? '/dialogue/runtime' : (id === 'ready' || id === 'done' ? '/workspace/Cindy/.aibert-worktrees/topic' : '/workspace/Website'),
   _count: { messages: 5 },
 })) as Session[];
 const runningSessionIds = new Set(['running', 'waiting']);
@@ -367,7 +367,7 @@ function HealthSpecimen({ mode }: { mode: 'single' | 'multi' | 'worktree' }) {
             id: 'a'.repeat(64),
             generation: 'g1',
             name: 'clever-turing',
-            path: '/workspace/Cindy/.cindy-worktrees/clever-turing',
+            path: '/workspace/Cindy/.aibert-worktrees/clever-turing',
             state: 'paused',
             failures: 1,
             reason: 'conflict',

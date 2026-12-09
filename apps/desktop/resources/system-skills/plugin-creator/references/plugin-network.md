@@ -52,7 +52,7 @@ const r = await aibert.fetch({
 //   超 1MB 的大文本响应与媒体取件共享全局通道(同时只读一单),通道忙时
 //   返回 ok:false「大响应通道正忙」——稍后重试即可,小响应不受影响。
 // 媒体成功(as:'media' 且响应是受支持媒体):
-//   { ok:true, status, headers, media: { url: 'cindy-media://blobs/<指纹>.<后缀>', hash, ext, bytes } }
+//   { ok:true, status, headers, media: { url: 'aibert-media://blobs/<指纹>.<后缀>', hash, ext, bytes } }
 //   **字节不进你的沙箱**:主机直接落媒体总仓、记到你名下(与 cindy 代办产物同等待遇:
 //   可当改图源图、可上画廊、交卷 xdt_image_urls 可渲染)。受支持类型 = 图片(png/jpg/
 //   webp/gif)/ 视频(mp4/webm/mov)/ 音频(mp3/wav/m4a/ogg)/ 3D(glb);上限 256MB,

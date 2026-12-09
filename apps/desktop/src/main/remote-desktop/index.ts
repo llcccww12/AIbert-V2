@@ -269,7 +269,7 @@ function warnIfXWaylandCapture(): void {
   displayBackendLog.warn(
     `Electron is running on X11 (XWayland) inside a Wayland session (${evidence.join(', ')}). ` +
       'Remote desktop capture will likely show a black screen with only the pointer. ' +
-      'Start Cindy from the Wayland session environment (XDG_SESSION_TYPE=wayland and ' +
+      'Start AIbert from the Wayland session environment (XDG_SESSION_TYPE=wayland and ' +
       'WAYLAND_DISPLAY set) or with --ozone-platform=wayland.',
   );
 }

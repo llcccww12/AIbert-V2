@@ -564,7 +564,7 @@ describe('rewriteOutboundMedia — enqueue files 形态', () => {
   it.each([
     ['cached HTML', 'xdt-image://sess/report.html', 'report.html', 'text/html'],
     ['absolute PDF path', undefined, 'report.pdf', 'application/pdf'],
-    ['media blob', `cindy-media://blobs/${SHA256}.png`, 'picture.png', 'image/png'],
+    ['media blob', `aibert-media://blobs/${SHA256}.png`, 'picture.png', 'image/png'],
   ])('preserves host-owned %s when sending an existing queue item', async (_label, url, name, mimeType) => {
     // These POSIX paths describe the remote host, regardless of the test platform.
     const hostPath = `/remote/cache/sess/${name}`;

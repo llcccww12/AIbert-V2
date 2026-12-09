@@ -26,7 +26,7 @@ describe("tool process media", () => {
   });
   it("preserves sibling metadata and media references while truncating long structured results", () => {
     const refs = [
-      { kind: 'image' as const, url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' },
+      { kind: 'image' as const, url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' },
     ];
     const input = JSON.stringify({
       ok: true,
@@ -47,7 +47,7 @@ describe("tool process media", () => {
 
   it('falls back to a bounded text-only result when metadata alone exceeds the budget', () => {
     const refs = [
-      { kind: 'image' as const, url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' },
+      { kind: 'image' as const, url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' },
     ];
     const input = JSON.stringify({ text: 'note', data: 'x'.repeat(9000) });
     const output = withToolProcessMedia(input, refs);
@@ -63,7 +63,7 @@ describe("tool process media", () => {
     const refs = [
       {
         kind: "image" as const,
-        url: "cindy-media://blobs/" + "a".repeat(64) + ".png",
+        url: "aibert-media://blobs/" + "a".repeat(64) + ".png",
       },
     ];
     const text = withToolProcessMedia(

@@ -118,7 +118,7 @@ function makeSlot(overrides: Partial<NetworkSlotDeps> = {}): {
     key === 'brave_api_key' ? 'BSA-secret' : key === 'tavily_api_key' ? 'tvly-secret' : null,
   );
   const saveGhostMedia = vi.fn(async () => ({
-    url: 'cindy-media://blobs/abc.png',
+    url: 'aibert-media://blobs/abc.png',
     hash: 'a'.repeat(64),
     ext: '.png',
   }));
@@ -1262,7 +1262,7 @@ describe('networkSlot · 响应收敛', () => {
       }) as unknown as NetworkSlotDeps['fetchImpl'],
       saveGhostMedia: (async () => {
         await gate;
-        return { url: 'cindy-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
+        return { url: 'aibert-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
       }) as unknown as NetworkSlotDeps['saveGhostMedia'],
     });
     // 媒体单占住全局闸(卡在落仓)。
@@ -1340,7 +1340,7 @@ describe('networkSlot · 媒体模式(as:media,字节不进沙箱)', () => {
     });
     expect(r.ok && 'media' in r).toBe(true);
     if (r.ok && 'media' in r) {
-      expect(r.media.url).toBe('cindy-media://blobs/abc.png');
+      expect(r.media.url).toBe('aibert-media://blobs/abc.png');
       expect(r.media.ext).toBe('.png');
       expect(r.media.bytes).toBe(pngBytes.byteLength);
       expect('body' in r).toBe(false);
@@ -1541,7 +1541,7 @@ describe('networkSlot · 媒体模式(as:media,字节不进沙箱)', () => {
       },
       saveGhostMedia: (async () => {
         await gate;
-        return { url: 'cindy-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
+        return { url: 'aibert-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
       }) as unknown as NetworkSlotDeps['saveGhostMedia'],
     });
     const media = slot.handleFetchRequest('web-search', { url: BRAVE_URL, as: 'media' });
@@ -1597,7 +1597,7 @@ describe('networkSlot · 媒体模式(as:media,字节不进沙箱)', () => {
       fetchImpl: fetchImpl as unknown as NetworkSlotDeps['fetchImpl'],
       saveGhostMedia: (async () => {
         await gate;
-        return { url: 'cindy-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
+        return { url: 'aibert-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
       }) as unknown as NetworkSlotDeps['saveGhostMedia'],
     });
     const media = slot.handleFetchRequest('web-search', { url: BRAVE_URL, as: 'media' });
@@ -1667,7 +1667,7 @@ describe('networkSlot · 媒体模式(as:media,字节不进沙箱)', () => {
       fetchImpl: async () => streamResponse(),
       saveGhostMedia: async () => {
         await blocked;
-        return { url: 'cindy-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
+        return { url: 'aibert-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
       },
     });
     const first = slot.handleFetchRequest('web-search', { url: BRAVE_URL, as: 'media' });
@@ -1725,7 +1725,7 @@ describe('networkSlot · 媒体模式(as:media,字节不进沙箱)', () => {
       fetchImpl: fetchImpl as unknown as NetworkSlotDeps['fetchImpl'],
       saveGhostMedia: (async () => {
         await gate;
-        return { url: 'cindy-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
+        return { url: 'aibert-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
       }) as unknown as NetworkSlotDeps['saveGhostMedia'],
     });
     const media = slot.handleFetchRequest('web-search', { url: BRAVE_URL, as: 'media' });
@@ -1913,7 +1913,7 @@ describe('networkSlot · 媒体模式(as:media,字节不进沙箱)', () => {
       fetchImpl: async () => pngResponse(),
       saveGhostMedia: (async () => {
         await gate;
-        return { url: 'cindy-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
+        return { url: 'aibert-media://blobs/abc.png', hash: 'a'.repeat(64), ext: '.png' };
       }) as unknown as NetworkSlotDeps['saveGhostMedia'],
     });
     const first = slot.handleFetchRequest('web-search', { url: BRAVE_URL, as: 'media' });
@@ -2616,7 +2616,7 @@ describe('networkSlot · 上传通道(upload,字节不进沙箱)', () => {
 
     const { text, init } = bodyOf(fetchImpl);
     expect(init.method).toBe('POST');
-    const boundaryMatch = /^multipart\/form-data; boundary=(----cindy-ghost-[0-9a-f-]+)$/.exec(init.headers['Content-Type']);
+    const boundaryMatch = /^multipart\/form-data; boundary=(----aibert-ghost-[0-9a-f-]+)$/.exec(init.headers['Content-Type']);
     expect(boundaryMatch, init.headers['Content-Type']).toBeTruthy();
     const boundary = boundaryMatch![1];
     // 两个 part + 收尾分界符;字段名缺省 file;文件名 = 指纹前 16 位 + 总仓后缀。

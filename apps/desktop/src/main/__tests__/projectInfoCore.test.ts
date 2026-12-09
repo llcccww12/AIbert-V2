@@ -91,7 +91,7 @@ beforeEach(() => {
   h.setDirectories.mockResolvedValue(undefined);
   h.validateDirectories.mockImplementation(async (_key, directories) => directories);
   h.rename.mockResolvedValue(undefined);
-  h.importImage.mockResolvedValue(`cindy-media://blobs/${'a'.repeat(64)}.png`);
+  h.importImage.mockResolvedValue(`aibert-media://blobs/${'a'.repeat(64)}.png`);
   h.icons['local:/repo'] = '🚀';
   h.pending = false;
   h.stamp = { dataOwnerId: 'a', ownerGeneration: 1 };
@@ -191,7 +191,7 @@ it('rejects a media address from a different project before reading or writing b
       ...h.stamp,
       projectKey: 'local:/repo',
       field: 'icon',
-      value: `cindy-media://blobs/${'a'.repeat(64)}.png`,
+      value: `aibert-media://blobs/${'a'.repeat(64)}.png`,
     }),
   ).rejects.toThrow('INVALID_PARAMS');
   expect(h.set).not.toHaveBeenCalled();
@@ -206,7 +206,7 @@ it('stores an uploaded image address together with the name, then releases the o
   });
   expect(h.set).toHaveBeenCalledWith(
     'local:/repo',
-    `cindy-media://blobs/${'a'.repeat(64)}.png`,
+    `aibert-media://blobs/${'a'.repeat(64)}.png`,
     expect.any(Function),
   );
   expect(h.rename).toHaveBeenCalledWith(
@@ -219,12 +219,12 @@ it('stores an uploaded image address together with the name, then releases the o
 });
 
 it('reads only the image attached to the requested project', async () => {
-  h.icons['local:/repo'] = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  h.icons['local:/repo'] = `aibert-media://blobs/${'a'.repeat(64)}.png`;
   expect(await readProjectIconImage({ projectKey: 'local:/different' })).toBeNull();
   expect(h.readImage).not.toHaveBeenCalled();
 });
 it('never returns image bytes after the account changes during a read', async () => {
-  h.icons['local:/repo'] = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  h.icons['local:/repo'] = `aibert-media://blobs/${'a'.repeat(64)}.png`;
   h.readImage.mockImplementationOnce(async () => {
     h.stamp = { dataOwnerId: 'b', ownerGeneration: 2 };
     return 'data:image/png;base64,AAAA';
@@ -329,7 +329,7 @@ it('does not silently collapse a selected task worktree into a new project regis
     saveFromHost({
       ...h.stamp,
       create: true,
-      projectKey: 'local:/repo/.cindy-worktrees/task',
+      projectKey: 'local:/repo/.aibert-worktrees/task',
       field: 'profile',
       value: { directories: [] },
     }),

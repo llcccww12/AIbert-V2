@@ -107,7 +107,7 @@ async function migrate(project: string, teammate: boolean): Promise<MigrationRes
       }
       const memory = path.join(target, 'memory');
       if ((await lstatIfPresent(memory))?.isDirectory()
-        && !await mergeEntry(path.join(memory, '.cindy-memory-migration-v1.json'), path.join(memory, '.aibert-memory-migration-v1.json'))) {
+        && !await mergeEntry(path.join(memory, '.aibert-memory-migration-v1.json'), path.join(memory, '.aibert-memory-migration-v1.json'))) {
         complete = false;
       }
     }

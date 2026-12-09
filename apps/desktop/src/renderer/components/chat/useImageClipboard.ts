@@ -19,7 +19,7 @@ const log = createLogger('ImageClipboard');
 
 /** Only local resources have a file reference. Never unwrap remote media URLs. */
 export function localImageFileParams(src: string): { url?: string; filePath?: string } | null {
-  if (src.startsWith('xdt-image://') || src.startsWith('cindy-media://')) return { url: src };
+  if (src.startsWith('xdt-image://') || src.startsWith('aibert-media://')) return { url: src };
   const filePath = xdtFileUrlToPath(src);
   return filePath ? { filePath } : null;
 }

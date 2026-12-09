@@ -32,7 +32,7 @@
 
 ### 查询会话状态（Desktop）
 
-重启、错过归档事件或收到 `dropped` 后，电子脑可用 `cindy.sessionStates({ sessionIds })`
+重启、错过归档事件或收到 `dropped` 后，电子脑可用 `aibert.sessionStates({ sessionIds })`
 对账，对应管子消息 `{ type: 'session-state-request', sessionIds }`。插件须已安装、已启用、
 整体安装批准有效，且 `subscribe.topics` 包含 `session`。不需要 `control` 或 `history`，
 也没有额外确认。
@@ -49,7 +49,7 @@
   `HOST_NOT_READY`（账号或数据库尚未就绪／在途上下文已切换）、`INTERNAL`（状态读取失败）。
   调用通道拒绝、传输失败也不是会话状态。
 
-旧版 Desktop 没有 `cindy.sessionStates`，调用前检查该方法。方法存在时，不能把拒绝或查询
+旧版 Desktop 没有 `aibert.sessionStates`，调用前检查该方法。方法存在时，不能把拒绝或查询
 失败当成旧版，也不能把失败当成 `active`。该接口仅支持 Desktop，独立 Node Host 未接入。
 
 ```js

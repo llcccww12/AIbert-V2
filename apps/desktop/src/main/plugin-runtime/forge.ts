@@ -1487,7 +1487,7 @@ export async function packGhostDir(
   for (const forbiddenRoot of options?.forbiddenRootDirs ?? []) {
     const resolvedForbiddenRoot = await resolveThroughExistingAncestor(forbiddenRoot);
     // 双向:源目录落在受管根内要拒(拿已安装插件当源码),源目录是受管根祖先也要拒
-    //(递归打包会走进 cindy-brain / ghost-install-state / seed 根,把已装字节、批准
+    //(递归打包会走进 aibert-brain / ghost-install-state / seed 根,把已装字节、批准
     // receipt、技能快照打进 .cindy)。
     if (
       isPathInsideDir(resolvedForbiddenRoot, realSourceDir) ||

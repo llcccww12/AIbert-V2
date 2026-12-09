@@ -1396,7 +1396,7 @@ function rewritePiAgentMetaForImport(
  * 还原一个媒体文件到 B 机对应位置。
  * - session 图片(老包里的 xdt-image per-session 地址)→ **入媒体总仓**(导入
  *   是新写入,不再往 cc-agent/images 添字节),URL 重写为
- *   cindy-media://(消息 content 本来就要重写);入仓失败回落老目录写法;
+ *   aibert-media://(消息 content 本来就要重写);入仓失败回落老目录写法;
  * - reserved 缓存(feishu/art/confluence/jira 图、video、model)→ 写回同名位置
  *   (目标路径同样来自 resolveSafe 验证过的 URL),已存在则跳过复用,URL 不变
  *   (这些 URL 不重写,文件必须在老位置才解析得到——服务老地址属存量豁免);

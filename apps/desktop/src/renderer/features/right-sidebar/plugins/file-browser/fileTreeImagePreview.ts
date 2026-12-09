@@ -13,7 +13,7 @@ interface FileTreeImagePreviewUrlOptions {
 /**
  * 把文件树图片定位成 ImageLightbox 可读的 URL。
  *
- * 远程来源必须成功改写到 cindy-remote-media://；若路径逃出 SSH workdir 等原因
+ * 远程来源必须成功改写到 aibert-remote-media://；若路径逃出 SSH workdir 等原因
  * 导致改写被拒绝，则返回 null，不能误读控制端本机的同名绝对路径。
  */
 export function buildFileTreeImagePreviewUrl({

@@ -19,7 +19,7 @@ const STAT_BATCH = 64;
 /**
  * Directories (relative to `root`) a copy leaves behind: other tasks' Cindy worktrees, i.e.
  * linked worktrees Git has registered for this repository that live in a managed container
- * (`.cindy-worktrees/<name>`). Anything else in those folders is ordinary project content,
+ * (`.aibert-worktrees/<name>`). Anything else in those folders is ordinary project content,
  * and a root that is not itself a repository root excludes nothing.
  */
 export async function managedWorktreeExclusions(root: string): Promise<string[]> {

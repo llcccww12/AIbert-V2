@@ -70,7 +70,7 @@ function fixture() {
       "ui/settings.html",
       '<html><head><link rel="stylesheet" href="./style.css"><script type="module" src="./main.js"></script></head><body>Original</body></html>',
     ],
-    ["ui/main.js", 'import "./child.js"; fetch("cindy-ghost://test/kv");'],
+    ["ui/main.js", 'import "./child.js"; fetch("aibert-ghost://test/kv");'],
     ["ui/child.js", 'export const label = "original";'],
     ["ui/style.css", 'body { background-image: url("./icon.svg"); }'],
     ["ui/icon.svg", '<svg xmlns="http://www.w3.org/2000/svg"></svg>'],

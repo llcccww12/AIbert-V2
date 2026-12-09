@@ -1,6 +1,6 @@
 /**
  * orcaImageAttachments.test.ts — Orca images 入参地址解析回归。
- * 锁两类来源: 会话受管地址(cindy-media:// / xdt-image://)与任意本机绝对路径;
+ * 锁两类来源: 会话受管地址(aibert-media:// / xdt-image://)与任意本机绝对路径;
  * 非图片与不可解析一律 null。
  */
 
@@ -24,9 +24,9 @@ const cacheRoot = path.join(userDataDir, 'cc-agent', 'images');
 const sessionId = 'sess-orca-img';
 const cachedFilename = 'aaaa1111-bbbb-2222-cccc-3333dddd4444-1700000000002.png';
 const blobHash = 'e'.repeat(64);
-const blobPath = path.join(userDataDir, 'cindy-media', 'blobs', 'ee', `${blobHash}.png`);
+const blobPath = path.join(userDataDir, 'aibert-media', 'blobs', 'ee', `${blobHash}.png`);
 const videoBlobHash = 'f'.repeat(64);
-const videoBlobPath = path.join(userDataDir, 'cindy-media', 'blobs', 'ff', `${videoBlobHash}.mp4`);
+const videoBlobPath = path.join(userDataDir, 'aibert-media', 'blobs', 'ff', `${videoBlobHash}.mp4`);
 const plainDir = path.join(os.tmpdir(), `orca-img-plain-${randomUUID()}`);
 const plainPath = path.join(plainDir, 'screenshot.png');
 const textPath = path.join(plainDir, 'notes.txt');
@@ -49,7 +49,7 @@ describe('resolveOrcaImageAttachmentInput', () => {
       absPath: path.join(cacheRoot, sessionId, cachedFilename),
       mimeType: 'image/png',
     });
-    expect(resolveOrcaImageAttachmentInput(`cindy-media://blobs/${blobHash}.png`)).toEqual({
+    expect(resolveOrcaImageAttachmentInput(`aibert-media://blobs/${blobHash}.png`)).toEqual({
       absPath: blobPath,
       mimeType: 'image/png',
     });
@@ -66,7 +66,7 @@ describe('resolveOrcaImageAttachmentInput', () => {
     expect(resolveOrcaImageAttachmentInput(textPath)).toBeNull();
     expect(resolveOrcaImageAttachmentInput(path.join(plainDir, 'missing.png'))).toBeNull();
     expect(resolveOrcaImageAttachmentInput('relative/a.png')).toBeNull();
-    expect(resolveOrcaImageAttachmentInput(`cindy-media://blobs/${videoBlobHash}.mp4`)).toBeNull();
-    expect(resolveOrcaImageAttachmentInput(`cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`)).toBeNull();
+    expect(resolveOrcaImageAttachmentInput(`aibert-media://blobs/${videoBlobHash}.mp4`)).toBeNull();
+    expect(resolveOrcaImageAttachmentInput(`aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`)).toBeNull();
   });
 });

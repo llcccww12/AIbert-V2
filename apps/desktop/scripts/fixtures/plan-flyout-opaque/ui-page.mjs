@@ -46,7 +46,7 @@ export default {
     });
 
     assert.ok(
-      colors.theme === 'cindy-light' || colors.theme === 'cindy-dark',
+      colors.theme === 'aibert-light' || colors.theme === 'aibert-dark',
       `expected CINDY theme, got ${colors.theme}`,
     );
 

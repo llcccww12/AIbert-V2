@@ -209,7 +209,7 @@ export async function addRef(params: AddRefParams, db: LedgerDb = defaultDb()): 
   // message ref 的生命周期靠 removeSessionRefs 按出生会话连坐清理,漏传
   // originSessionId 的引用将永远无人回收——契约升级为代码级断言(规则 9)。
   if (params.refKind === 'message' && !params.originSessionId) {
-    throw new Error('cindy-media: message ref requires originSessionId');
+    throw new Error('aibert-media: message ref requires originSessionId');
   }
   const id = params.id ?? randomUUID();
   await db

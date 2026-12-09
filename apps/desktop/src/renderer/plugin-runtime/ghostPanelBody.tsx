@@ -97,7 +97,7 @@ export function GhostPanelError({
 export interface GhostPanelMediaMenuState {
   x: number;
   y: number;
-  /** 主机拼装的 cindy-media:// 地址(过闸产物,直接喂通用媒体 IPC)。 */
+  /** 主机拼装的 aibert-media:// 地址(过闸产物,直接喂通用媒体 IPC)。 */
   url: string;
   kind: 'image' | 'video';
 }
@@ -294,7 +294,7 @@ export function GhostWebviewBody({
     };
     // 右键产物 cell → 宿主自绘菜单(复制文件 / 打开所在目录,与聊天媒体同款)。
     // context-menu 是 Chromium 对真实右键的原生上报,guest 脚本 dispatchEvent
-    // 触发不了;地址过 main 闸(形状/归属/mime)换发 cindy-media:// 后才弹,
+    // 触发不了;地址过 main 闸(形状/归属/mime)换发 aibert-media:// 后才弹,
     // 非本意识名下的产物静默不弹(与预览闸同纪律,不给沙箱差异面)。
     const onContextMenu = (e: ContextMenuEvent) => {
       const uri = pickGhostPanelMediaUri(e.params, manifest.id);

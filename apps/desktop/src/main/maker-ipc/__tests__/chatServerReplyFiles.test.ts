@@ -187,7 +187,7 @@ describe('group reply file delivery', () => {
   });
 
   it('retains file positions relative to the body passed to image preparation', async () => {
-    const image = '![chart](cindy-media://blobs/' + 'a'.repeat(64) + '.png)';
+    const image = '![chart](aibert-media://blobs/' + 'a'.repeat(64) + '.png)';
     const body = `[report](&lt;${pdf}&gt;) ${image} [data][r]\n\n[r]: <./ordered.json>`;
     await fs.writeFile(path.join(work, 'ordered.json'), '{}');
     const result = await prepareChatReplyFiles(body, 'lane', () => {});
@@ -240,7 +240,7 @@ describe('group reply file delivery', () => {
 
   it('keeps remote protocols and anchors out of local file delivery', async () => {
     scope.snapshot = null;
-    const text = '[anchor](#report) [mail](mailto:a@example.test) [media](cindy-media://blobs/a) [web](https://example.test/report.pdf)';
+    const text = '[anchor](#report) [mail](mailto:a@example.test) [media](aibert-media://blobs/a) [web](https://example.test/report.pdf)';
     expect(await prepareChatReplyFiles(text, 'lane', () => {})).toEqual({ text, attachments: [] });
   });
 
@@ -259,7 +259,7 @@ describe('group reply file delivery', () => {
 
   it('does not access session scope for ordinary text, remote links, fenced examples or images', async () => {
     scope.snapshot = null;
-    const text = '```md\n[example](./x.pdf)\n```\n![img](cindy-media://blobs/example.png)\n[web](https://example.test)';
+    const text = '```md\n[example](./x.pdf)\n```\n![img](aibert-media://blobs/example.png)\n[web](https://example.test)';
     expect(await prepareChatReplyFiles(text, 'lane', () => { throw new Error('unexpected'); })).toEqual({ text, attachments: [] });
   });
 

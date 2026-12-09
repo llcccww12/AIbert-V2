@@ -1,7 +1,7 @@
 /**
  * Static assembly seam for the ChatGPT subscription image channel.
  *
- * cindy-brain must not runtime-import the full maker-host auth graph: Rollup would
+ * aibert-brain must not runtime-import the full maker-host auth graph: Rollup would
  * emit a lazy chunk that can re-enter the Desktop Main bundle. bootstrap-electron
  * wires these callbacks from its existing static maker-host imports before IPC
  * registration, while tests can exercise the image channel without that graph.

@@ -558,7 +558,7 @@ export type BotGroupAttachmentCategory = 'image' | 'pdf' | 'text' | 'office' | '
 /**
  * An attachment as a composer hands it over, in the same serialized shape as a task
  * message attachment. On this computer `path` is the local file (a pasted image has a
- * placeholder) and an image carries its `cindy-media://` `url`; a phone sends its upload
+ * placeholder) and an image carries its `aibert-media://` `url`; a phone sends its upload
  * reference in `path` (and `url` for an image).
  */
 export interface BotGroupAttachmentInput {
@@ -582,7 +582,7 @@ export interface BotGroupAttachment {
   category: BotGroupAttachmentCategory;
   mimeType: string;
   size: number;
-  /** Images: the `cindy-media://` address; controllers read it through remote media. */
+  /** Images: the `aibert-media://` address; controllers read it through remote media. */
   url: string | null;
   /** The file on this computer; always null in a controller's copy. */
   path: string | null;

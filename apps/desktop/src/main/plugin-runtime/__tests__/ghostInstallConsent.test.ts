@@ -48,7 +48,7 @@ function installed(
 ): InstalledGhost {
   return {
     manifest: base,
-    dir: '/userData/cindy-brain/weather-chip',
+    dir: '/userData/aibert-brain/weather-chip',
     enabled: true,
     approval,
   };

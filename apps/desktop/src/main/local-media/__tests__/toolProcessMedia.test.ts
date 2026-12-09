@@ -9,7 +9,7 @@ import { materializeSshRemoteMedia } from '../../file-browser/ssh-media';
 vi.mock('node:fs/promises', () => ({ default: { readFile: vi.fn() } }));
 vi.mock('../../file-browser/ssh-media', () => ({ materializeSshRemoteMedia: vi.fn() }));
 vi.mock('../ingest', () => ({
-  ingestMedia: vi.fn(async () => ({ url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' })),
+  ingestMedia: vi.fn(async () => ({ url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' })),
 }));
 const db = {} as LedgerDb;
 setToolProcessMediaRemoteReader(materializeSshRemoteMedia);
@@ -21,7 +21,7 @@ describe('native tool media materialization', () => {
   it('ingests verified bytes and collapses repeated refs', async () => {
     const image = { kind: 'image' as const, data: png.toString('base64'), mimeType: 'image/png' };
     expect(await materializeToolProcessMedia([image, image], db, () => {})).toEqual([
-      { kind: 'image', url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' },
+      { kind: 'image', url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.png' },
     ]);
     expect(ingestMedia).toHaveBeenCalledWith(
       expect.objectContaining({ buffer: png, mimeType: 'image/png', refs: [] }),

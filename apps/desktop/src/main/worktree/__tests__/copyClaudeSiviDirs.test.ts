@@ -68,7 +68,7 @@ describe('buildWorktreeAddArgs', () => {
   it('带 --no-track:远端引用为起点时不给 cindy/* 分支挂 branch.<name>.remote/merge 跟踪配置', () => {
     const args = buildWorktreeAddArgs(
       'cindy/auto-x1',
-      '/repo/.cindy-worktrees/auto-x1',
+      '/repo/.aibert-worktrees/auto-x1',
       'refs/remotes/origin/main',
     );
     // --no-track 抑制 branch.autoSetupMerge 的默认行为:新分支不产生 upstream
@@ -80,7 +80,7 @@ describe('buildWorktreeAddArgs', () => {
     expect(noTrackIdx).toBeLessThan(bIdx); // 在 -b 之前,作用于分支创建
     expect(args.slice(-3)).toEqual([
       'cindy/auto-x1',
-      '/repo/.cindy-worktrees/auto-x1',
+      '/repo/.aibert-worktrees/auto-x1',
       'refs/remotes/origin/main',
     ]);
   });

@@ -1522,7 +1522,7 @@ describe('花名册 / ghost_list 过滤', () => {
       for (const result of [
         await handleGhostInfo(deps, target),
         await handleGhostManual(deps, target),
-        await handleGhostCall(deps, { ...target, tool: 'run', attachments: ['cindy-media://blobs/example.png'] }),
+        await handleGhostCall(deps, { ...target, tool: 'run', attachments: ['aibert-media://blobs/example.png'] }),
       ]) {
         expect(result.isError).toBe(true);
         expect(JSON.parse((result.content[0] as { text: string }).text)).toMatchObject({ ok: false, errorCode: 'GHOST_NOT_FOUND' });
@@ -1556,7 +1556,7 @@ describe('花名册 / ghost_list 过滤', () => {
       const results = [
         await handleGhostInfo(deps, wrong),
         await handleGhostManual(deps, wrong),
-        await handleGhostCall(deps, { ...wrong, tool: 'run', attachments: ['cindy-media://blobs/example.png'] }),
+        await handleGhostCall(deps, { ...wrong, tool: 'run', attachments: ['aibert-media://blobs/example.png'] }),
       ];
       const target = { ghost_id: listed.id, namespace: listed.namespace };
       for (const result of results) {
@@ -2497,7 +2497,7 @@ describe('Cindy media 本机路径揭示', () => {
     const generated = {
       ok: true,
       status: 'completed',
-      xdt_image_urls: [`cindy-media://blobs/${'a'.repeat(64)}.png`],
+      xdt_image_urls: [`aibert-media://blobs/${'a'.repeat(64)}.png`],
     };
     callCindyMediaMock.mockResolvedValueOnce(generated);
     const commit = vi.spyOn(chatAttachments, 'commitMessageMediaRefs')
@@ -2516,7 +2516,7 @@ describe('Cindy media 本机路径揭示', () => {
   });
 
   it('只在用户点击允许后把已解析路径返回给 Agent', async () => {
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({
       ok: true,
       url,
@@ -2532,7 +2532,7 @@ describe('Cindy media 本机路径揭示', () => {
     expect(confirmRequestMock).toHaveBeenCalledWith(
       'media-path',
       expect.objectContaining({
-        ghostId: 'cindy-media',
+        ghostId: 'aibert-media',
         ghostName: `${BRAND_NAME} Media`,
         lane: 'reveal_path',
         items: [
@@ -2549,7 +2549,7 @@ describe('Cindy media 本机路径揭示', () => {
   it.each((['claude-code', 'codex', 'pi'] as const).flatMap((agentKind) =>
     (['session_closed', 'session_aborted'] as const).map((reason) => ({ agentKind, reason })),
   ))('$agentKind keeps $reason distinct from user denial on media and file handoffs', async ({ agentKind, reason }) => {
-    const url = `cindy-media://blobs/${'b'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'b'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     confirmRequestMock.mockResolvedValue({ confirmed: false, allowDirs: false, reason });
     const deps = makeDeps(agentKind, `cancel-${agentKind}-${reason}`);
@@ -2566,7 +2566,7 @@ describe('Cindy media 本机路径揭示', () => {
   // 复盘(2026-11):主人在手机上点不了只在电脑上出现的确认卡,超时被报成 DENIED 且叫 Agent
   // 「提醒用户后重试」,伙伴连等 4 轮。超时要有独立错误码,并说清是没人确认、别自动重试。
   it('确认卡超时与用户拒绝区分开,并告诉 Agent 不要自动重试', async () => {
-    const url = `cindy-media://blobs/${'c'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'c'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     confirmRequestMock.mockResolvedValue({ confirmed: false, allowDirs: false, reason: 'timeout' });
     const deps = makeDeps('claude-code', 'confirm-timeout');
@@ -2588,7 +2588,7 @@ describe('Cindy media 本机路径揭示', () => {
   });
 
   it('用户拒绝或调用缺少会话语境时不把路径放进工具结果', async () => {
-    const url = `cindy-media://blobs/${'b'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'b'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({
       ok: true,
       url,
@@ -3605,7 +3605,7 @@ describe('Host Auto review', () => {
     liveGrantStateMock.mockReturnValue({ permissionMode, remoteHostId: null, isCurrent: () => false });
     const file = path.join(outsideDir, `plan-${permissionMode}.png`);
     fs.writeFileSync(file, 'png');
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: file, mime_type: 'image/png' });
     const deps = makeDeps('claude-code', `plan-${permissionMode}`);
     expect(await deps.callMedia?.({ action: 'resolve_local_path', url })).toMatchObject({ ok: false, errorCode: 'LOCAL_PATH_REVEAL_DENIED' });
@@ -3617,7 +3617,7 @@ describe('Host Auto review', () => {
   it.each(['auto', 'ask'] as const)('%s cannot return media or hand off files after captured authority changes during approval', async (permissionMode) => {
     const file = path.join(outsideDir, `late-plan-${permissionMode}.png`);
     fs.writeFileSync(file, 'png');
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: file, mime_type: 'image/png' });
     for (const kind of ['media', 'handoff']) {
       let current = true;
@@ -3641,7 +3641,7 @@ describe('Host Auto review', () => {
       queueMicrotask(() => { current = false; });
       return { permissionMode: 'bypassPermissions', remoteHostId: null, isCurrent: () => current };
     });
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     expect(await makeDeps('codex', 'late-full-media').callMedia?.({ action: 'resolve_local_path', url })).toMatchObject({ ok: false, errorCode: 'LOCAL_PATH_REVEAL_DENIED' });
     expect(confirmRequestMock).not.toHaveBeenCalled();
@@ -3651,7 +3651,7 @@ describe('Host Auto review', () => {
     let permissionMode = 'bypassPermissions';
     const reviewAction = vi.fn();
     liveGrantStateMock.mockImplementation(() => ({ permissionMode, remoteHostId: null, reviewAction }));
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     const deps = makeDeps(agentKind, 'full-media');
     expect(await deps.callMedia?.({ action: 'resolve_local_path', url })).toMatchObject({ ok: true });
@@ -3668,7 +3668,7 @@ describe('Host Auto review', () => {
       if (failure === 'lookup') throw new Error('registry unavailable');
       return { permissionMode: 'auto', remoteHostId: null, reviewAction };
     });
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     for (const confirmed of [true, false]) {
       confirmRequestMock.mockResolvedValueOnce({ confirmed, allowDirs: false });
@@ -3681,7 +3681,7 @@ describe('Host Auto review', () => {
   it.each(['allow', 'block', 'ask'] as const)('media path reveal obeys AI %s', async (verdict) => {
     const reviewAction = vi.fn(async () => ({ verdict, reason: 'reviewed' }));
     liveGrantStateMock.mockReturnValue({ permissionMode: 'auto', remoteHostId: null, reviewAction });
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     const result = await makeDeps('pi', 'auto-media').callMedia?.({ action: 'resolve_local_path', url });
     expect(reviewAction).toHaveBeenCalledOnce();
@@ -3733,7 +3733,7 @@ describe('Host Auto review', () => {
     const deps = makeDeps('codex', 'single-review');
     const request = { ghostId: 'art', tool: 'run', args: {}, attachments: [file] };
     expect(await deps.callGhostTool(request)).toMatchObject({ ok: autoReviewOwner === 'native' });
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     expect(await deps.callMedia?.({ action: 'resolve_local_path', url })).toMatchObject({ ok: autoReviewOwner === 'native' });
     expect(reviewAction).toHaveBeenCalledTimes(autoReviewOwner === 'native' ? 0 : 2);
@@ -3751,7 +3751,7 @@ describe('Host Auto review', () => {
     liveGrantStateMock.mockReturnValue({ permissionMode: 'auto', autoReviewOwner: 'native',
       remoteHostId: state === 'remote' ? 'ssh-host' : null,
       isCurrent: state === 'unknown' ? undefined : () => state !== 'expired', reviewAction });
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     callCindyMediaMock.mockResolvedValue({ ok: true, url, local_path: process.execPath, mime_type: 'image/png' });
     expect(await makeDeps('codex', 'native-boundary').callMedia?.({ action: 'resolve_local_path', url })).toMatchObject({ ok: false });
     expect(reviewAction).toHaveBeenCalledTimes(state === 'expired' ? 0 : 1);
@@ -3867,7 +3867,7 @@ describe('market install live authority', () => {
       's1-instance',
       expect.objectContaining({
         kind: 'permission',
-        toolName: 'cindy.plugin.install',
+        toolName: 'aibert.plugin.install',
         metadata: { hostOwnedConfirmation: 'plugin_install' },
       }),
       expect.any(AbortSignal),
@@ -4312,7 +4312,7 @@ describe('「我的浏览器」取代插件自有页面工具', () => {
       ],
       manual: { items: [{ dir: 'manual/browser', name: 'browser', description: 'browser manual' }] },
       browserExtension: {
-        protocol: 'cindy-browser-extension/3',
+        protocol: 'aibert-browser-extension/3',
         extensionIds: ['a'.repeat(32)],
         pageControl: true,
         pageControlReplaces: { tools: ['browser_read', 'browser_act'], manual: ['browser'] },

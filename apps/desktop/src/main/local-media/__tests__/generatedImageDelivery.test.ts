@@ -836,7 +836,7 @@ describe('native image delivery', () => {
               'task',
               'new-message',
               'assistant',
-              JSON.stringify(`cindy-media://blobs/${hash}.png`),
+              JSON.stringify(`aibert-media://blobs/${hash}.png`),
               at + 1,
             );
       };
@@ -868,7 +868,7 @@ describe('native image delivery', () => {
         const released = await captureGeneratedImageStorage().journal.read('task:task', id);
         expect(released).toMatchObject({
           state: 'released',
-          blobUrl: expect.stringMatching(/^cindy-media:/),
+          blobUrl: expect.stringMatching(/^aibert-media:/),
         });
         await controller().reconcile();
       } else await delivery;

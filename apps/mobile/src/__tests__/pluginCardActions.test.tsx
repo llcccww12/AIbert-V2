@@ -665,7 +665,7 @@ describe("native plugin card deliberate actions", () => {
     });
     const container = document.createElement('div'), root = createRoot(container);
     unmount = () => act(() => root.unmount());
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`, key = '12345678-1234-1234-1234-123456789abc';
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`, key = '12345678-1234-1234-1234-123456789abc';
     const fields = [...['to','cc','bcc','subject','body'].map(name => ({ name, label: name, value: '' })),
       { name: 'bodyHtml', label: 'HTML', kind: 'hidden', value: '<style>.card{color:red}</style><p>Keep</p>' },
       { name: 'attachmentItems', label: 'Files', kind: 'mail-attachments', value: JSON.stringify([
@@ -682,7 +682,7 @@ describe("native plugin card deliberate actions", () => {
     await act(async () => [...container.querySelectorAll('button')].find(b => b.textContent === 'plugins.mailInsertImage')!.click());
     const inserted = dispatch.mock.calls.at(-1)![0] as any;
     expect(inserted.input.formValues.bodyHtml).toContain('src="cid:image-1@cindy.local"');
-    expect(inserted.input.formValues.bodyHtml).not.toContain('cindy-media:');
+    expect(inserted.input.formValues.bodyHtml).not.toContain('aibert-media:');
     expect(JSON.parse(inserted.input.formValues.attachmentItems)).toHaveLength(2);
     expect(container.textContent).not.toContain('plugins.mailInsertImage');
     expect(container.textContent).not.toContain('photo.png');
@@ -700,7 +700,7 @@ describe("native plugin card deliberate actions", () => {
     const html = '<p>Hello</p><img src="cid:logo">';
     h.resolve.mockResolvedValue({ url: 'data:image/png;base64,aGVsbG8=', previewable: true });
     await act(async () => root.render(createElement(MobileMailHtmlPreview, {
-      html, deviceId: 'device', images: [{ cid: 'logo', url: `cindy-media://blobs/${'a'.repeat(64)}.png` }],
+      html, deviceId: 'device', images: [{ cid: 'logo', url: `aibert-media://blobs/${'a'.repeat(64)}.png` }],
     })));
     const preview = container.querySelector('[data-testid="html-preview"]')!;
     expect(h.inject.mock.calls.some(([script]) => script.includes('data:image/png;base64,aGVsbG8='))).toBe(true);

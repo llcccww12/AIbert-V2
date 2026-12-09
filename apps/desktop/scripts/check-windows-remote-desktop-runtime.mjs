@@ -157,9 +157,9 @@ try {
     .trim()
     .split(/\r?\n/)[0];
   assert.ok(dumpbin, 'MSVC dumpbin is required');
-  const hostName = 'cindy-windows-desktop-host.exe';
+  const hostName = 'aibert-windows-desktop-host.exe';
   const inputName = 'cindy-windows-desktop-input.exe';
-  const addonName = 'cindy-windows-desktop-host.node';
+  const addonName = 'aibert-windows-desktop-host.node';
   const artifacts = [
     [path.join(host, hostName), hostName],
     [path.join(input, inputName), inputName],

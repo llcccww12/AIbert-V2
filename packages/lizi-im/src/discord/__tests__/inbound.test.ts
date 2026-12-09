@@ -135,7 +135,7 @@ describe('normalizeInboundMessage', () => {
         absPath: '/blobs/att-1.png',
         originalName: 'photo.png',
         mimeType: 'image/png',
-        url: 'cindy-media://blobs/att-1.png',
+        url: 'aibert-media://blobs/att-1.png',
       },
     ]);
     expect(event.unsupported).toEqual([]);
@@ -177,7 +177,7 @@ describe('normalizeInboundMessage', () => {
         absPath: '/blobs/att-1.png',
         originalName: 'photo.png',
         mimeType: 'image/png',
-        url: 'cindy-media://blobs/att-1.png',
+        url: 'aibert-media://blobs/att-1.png',
       },
       { kind: 'file', absPath: '/staged/notes.pdf', originalName: 'notes.pdf', mimeType: 'application/pdf' },
       {
@@ -185,14 +185,14 @@ describe('normalizeInboundMessage', () => {
         absPath: '/blobs/att-3.bin',
         originalName: 'clip.mp4',
         mimeType: 'video/mp4',
-        url: 'cindy-media://blobs/att-3.bin',
+        url: 'aibert-media://blobs/att-3.bin',
       },
       {
         kind: 'file',
         absPath: '/blobs/att-4.bin',
         originalName: 'voice.ogg',
         mimeType: 'audio/ogg',
-        url: 'cindy-media://blobs/att-4.bin',
+        url: 'aibert-media://blobs/att-4.bin',
       },
     ]);
     expect(event.unsupported).toEqual([]);
@@ -2122,14 +2122,14 @@ function makeMedia() {
     discards,
     cacheImage: vi.fn(async ({ token }: { token: string; buffer: Uint8Array; mimeType: string; integration: string }) => ({
       absPath: `/blobs/${token}.png`,
-      url: `cindy-media://blobs/${token}.png`,
+      url: `aibert-media://blobs/${token}.png`,
     })),
     cacheMedia: vi.fn(async ({ token, mimeType }: { token: string; buffer: Uint8Array; mimeType: string; integration: string }) => {
       const discard = vi.fn(async () => {});
       discards.push(discard);
       return {
         absPath: `/blobs/${token}.bin`,
-        url: `cindy-media://blobs/${token}.bin`,
+        url: `aibert-media://blobs/${token}.bin`,
         mimeType,
         discard,
       };

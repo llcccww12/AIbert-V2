@@ -260,7 +260,7 @@ it('queues attachment-only internal sends while rejecting empty and context-only
   const end = source.indexOf('  const welcomeDispatchReceipts', start);
   const send = new Function(...Object.keys(bindings), compile(source.slice(start, end) + '\nreturn sendToSessionInternal;'))(...Object.values(bindings));
   const image = { id: 'image', name: 'photo.png', path: '', ext: '.png', size: 4,
-    category: 'image', mimeType: 'image/png', url: 'cindy-media://blobs/photo.png' };
+    category: 'image', mimeType: 'image/png', url: 'aibert-media://blobs/photo.png' };
   const base = { targetSessionId: 'task', clientId: 'plugin-task:image', message: '', forceQueue: true };
   await expect(send({ ...base, files: [image] })).resolves.toMatchObject({ ok: true, wakeKind: 'queued' });
   const queued = await enqueue.mock.results[0]!.value;

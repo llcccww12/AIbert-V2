@@ -397,13 +397,13 @@ describe('sniffImageMime', () => {
 
 describe('remote-media source', () => {
   it('classifies cindy-remote-media urls', () => {
-    expect(classifyLightboxMediaUrl('cindy-remote-media://m/abc/def').kind).toBe('remote-media');
+    expect(classifyLightboxMediaUrl('aibert-remote-media://m/abc/def').kind).toBe('remote-media');
   });
 
   it('caches remote-media bytes for session sends', async () => {
     const deps = makeDeps();
     const result = await createLightboxMediaHandlers(deps).cacheForSession({
-      url: 'cindy-remote-media://m/abc/def',
+      url: 'aibert-remote-media://m/abc/def',
       sessionId: 'target',
     });
     expect(deps.fetchRemoteMediaImage).toHaveBeenCalled();
@@ -413,11 +413,11 @@ describe('remote-media source', () => {
   it('save-as streams remote media to the chosen path without image collection', async () => {
     const deps = makeDeps();
     const result = await createLightboxMediaHandlers(deps).saveAs({
-      url: 'cindy-remote-media://m/abc/def',
+      url: 'aibert-remote-media://m/abc/def',
     });
     expect(result.canceled).toBe(false);
     expect(deps.saveRemoteMedia).toHaveBeenCalledWith(
-      { kind: 'remote-media', url: 'cindy-remote-media://m/abc/def' }, '/downloads/out.png',
+      { kind: 'remote-media', url: 'aibert-remote-media://m/abc/def' }, '/downloads/out.png',
     );
     expect(deps.fetchRemoteMediaImage).not.toHaveBeenCalled();
     expect(deps.writeFile).not.toHaveBeenCalled();
@@ -426,7 +426,7 @@ describe('remote-media source', () => {
   it('open-with-default-app drops remote bytes into a temp file and opens it', async () => {
     const deps = makeDeps();
     await createLightboxMediaHandlers(deps).openWithDefaultApp({
-      url: 'cindy-remote-media://m/abc/def',
+      url: 'aibert-remote-media://m/abc/def',
     });
     const written = (deps.writeFile as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
     // 生产用 path.join 拼临时路径,win32 下是反斜杠,前缀比较走 normalize。
@@ -438,9 +438,9 @@ describe('remote-media source', () => {
   it('open-with-default-app reuses a stable per-URL temp path (no unbounded growth)', async () => {
     const deps = makeDeps();
     const handlers = createLightboxMediaHandlers(deps);
-    await handlers.openWithDefaultApp({ url: 'cindy-remote-media://m/abc/def' });
-    await handlers.openWithDefaultApp({ url: 'cindy-remote-media://m/abc/def' });
-    await handlers.openWithDefaultApp({ url: 'cindy-remote-media://m/abc/other' });
+    await handlers.openWithDefaultApp({ url: 'aibert-remote-media://m/abc/def' });
+    await handlers.openWithDefaultApp({ url: 'aibert-remote-media://m/abc/def' });
+    await handlers.openWithDefaultApp({ url: 'aibert-remote-media://m/abc/other' });
     const writes = (deps.writeFile as ReturnType<typeof vi.fn>).mock.calls.map(
       (c) => c[0] as string,
     );
@@ -451,7 +451,7 @@ describe('remote-media source', () => {
   it('readImageBytes serves http and remote-media, rejects image-cache sources', async () => {
     const deps = makeDeps();
     const handlers = createLightboxMediaHandlers(deps);
-    const remote = await handlers.readImageBytes({ url: 'cindy-remote-media://m/abc/def' });
+    const remote = await handlers.readImageBytes({ url: 'aibert-remote-media://m/abc/def' });
     expect(remote.mimeType).toBe('image/jpeg');
     // xdt-image:// renderer 直读 readCachedImageAsBase64,不走本 IPC。
     await expect(handlers.readImageBytes({ url: 'xdt-image://s/i.png' })).rejects.toThrow(

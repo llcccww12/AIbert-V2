@@ -23,7 +23,7 @@ type WindowsManifestReader = (key: string) => string | null;
 export interface NativeBindingOptions {
   /** 注册名(身份卡 browserExtension.nativeHost.name)。 */
   hostName: string;
-  /** 包内平台二进制目录:`<binaryDir>/<platform>-<arch>/cindy-browser-native[.exe]`。 */
+  /** 包内平台二进制目录:`<binaryDir>/<platform>-<arch>/aibert-browser-native[.exe]`。 */
   binaryDir: string;
   platform?: NodeJS.Platform;
   arch?: string;
@@ -215,7 +215,7 @@ $values = @(foreach ($key in $keys) {
    * cut that one off until it restarts.
    */
   async function unregisterIfUnused(): Promise<void> {
-    const ours = path.join(root, 'cindy-browser-native' + (platform === 'win32' ? '.exe' : ''));
+    const ours = path.join(root, 'aibert-browser-native' + (platform === 'win32' ? '.exe' : ''));
     const registered = await registeredBinary();
     if (registered !== null && registered !== ours) return;
     const dir = path.join(root, 'connections');
@@ -296,7 +296,7 @@ $values = @(foreach ($key in $keys) {
     try {
       options.assertCurrent?.();
       await privateDirectory(root);
-      const binaryName = 'cindy-browser-native' + (platform === 'win32' ? '.exe' : '');
+      const binaryName = 'aibert-browser-native' + (platform === 'win32' ? '.exe' : '');
       const binary = path.join(root, binaryName);
       const registered = await registeredBinary(binary, reader);
       if (registered !== null && registered !== binary) {
@@ -417,7 +417,7 @@ $values = @(foreach ($key in $keys) {
     if (state === 'ready') {
       try {
         const registered = JSON.parse(readBoundedFileNoFollowSync(registrationFile, 65536)?.toString('utf8') ?? '') as { path?: unknown };
-        if (registered.path !== path.join(root, 'cindy-browser-native' + (platform === 'win32' ? '.exe' : '')))
+        if (registered.path !== path.join(root, 'aibert-browser-native' + (platform === 'win32' ? '.exe' : '')))
           return 'unavailable';
       } catch { return 'unavailable'; }
     }

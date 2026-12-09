@@ -24,7 +24,7 @@ function makeParams(overrides: Partial<LinuxUpdateScriptParams> = {}): LinuxUpda
     sizeBytes: STAGED_SIZE,
     exePath: '/usr/lib/cindy/Cindy',
     lockFilePath: '/tmp/cindy-update.lock',
-    logPath: '/tmp/cindy-update.log',
+    logPath: '/tmp/aibert-update.log',
     ...overrides,
   };
 }
@@ -94,10 +94,10 @@ describe('buildLinuxUpdateScript structure', () => {
   it('never hands the user-replaceable log path to the elevated root shell', () => {
     // 只取 ELEVATED 提权段本体(到结束引号为止),外层用户 shell 的重定向不在此列。
     const elevated = script.slice(script.indexOf('ELEVATED='), script.indexOf("fi'", script.indexOf('ELEVATED=')) + 3);
-    expect(elevated).not.toContain('cindy-update.log');
+    expect(elevated).not.toContain('aibert-update.log');
     // 日志重定向由外层用户 shell 完成,提权进程只写 stdout/stderr。
     expect(script).toContain(
-      `"$PKEXEC" /bin/bash -c "$ELEVATED" bash '${STAGED_SHA}' '/tmp/cindy-0.0.2-amd64.deb' ${STAGED_SIZE} >> '/tmp/cindy-update.log' 2>&1`,
+      `"$PKEXEC" /bin/bash -c "$ELEVATED" bash '${STAGED_SHA}' '/tmp/cindy-0.0.2-amd64.deb' ${STAGED_SIZE} >> '/tmp/aibert-update.log' 2>&1`,
     );
   });
 
@@ -120,7 +120,7 @@ describe('buildLinuxUpdateScript structure', () => {
     expect(elevated).toContain('dd if="$2" of="$TMP/update.deb" iflag=nofollow,nonblock');
     expect(elevated).toContain('if [ "$WRITTEN" != "$3" ]; then');
     expect(script).toContain(
-      `"$PKEXEC" /bin/bash -c "$ELEVATED" bash '${STAGED_SHA}' '/tmp/cindy-0.0.2-amd64.deb' ${STAGED_SIZE} >> '/tmp/cindy-update.log' 2>&1`,
+      `"$PKEXEC" /bin/bash -c "$ELEVATED" bash '${STAGED_SHA}' '/tmp/cindy-0.0.2-amd64.deb' ${STAGED_SIZE} >> '/tmp/aibert-update.log' 2>&1`,
     );
   });
 

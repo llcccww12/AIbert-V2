@@ -1537,7 +1537,7 @@ describe('maker SEND transaction', () => {
     const command = 'pi install npm:context-mode';
     const persistedContent = JSON.stringify({
       text: command,
-      images: [{ url: 'cindy-media://image' }],
+      images: [{ url: 'aibert-media://image' }],
     });
 
     await transaction.sendToAgentAccepted('session-1', command, undefined, {
@@ -1574,7 +1574,7 @@ describe('maker SEND transaction', () => {
           clientId: 'attachment-client',
           content: JSON.stringify({
             text: 'Review the image',
-            images: [{ url: 'cindy-media://blobs/image.webp' }],
+            images: [{ url: 'aibert-media://blobs/image.webp' }],
           }),
         },
       },
@@ -2049,7 +2049,7 @@ describe('maker SEND transaction', () => {
       content: [{ type: 'text', text: 'read this' }, { type: 'file', path: filePath }],
     }, undefined, { persistUserMessage: { clientId: 'attachment-input', content: 'read this' } });
 
-    for (const brokenPath of ['', 'clipboard://paste-1', 'xdt-image://private', 'cindy-media://private']) {
+    for (const brokenPath of ['', 'clipboard://paste-1', 'xdt-image://private', 'aibert-media://private']) {
       await expect(send(brokenPath)).rejects.toMatchObject({
         code: 'DEVICE_LINK_MEDIA_TRANSFER_FAILED',
         message: '[DEVICE_LINK_MEDIA_TRANSFER_FAILED] Attachment transfer failed',
@@ -2135,7 +2135,7 @@ describe('maker SEND transaction', () => {
       return accept(message, options);
     });
     const tx = createMakerSendTransaction(deps);
-    const image = { type: 'image', path: 'cindy-media://blobs/' + 'b'.repeat(64) + '.png' };
+    const image = { type: 'image', path: 'aibert-media://blobs/' + 'b'.repeat(64) + '.png' };
     const text = { type: 'text', text: 'retain this text' };
     const pdf = { type: 'file', path: ref };
     const message = { type: 'user', content: [text, image, pdf] };
@@ -2788,7 +2788,7 @@ describe('maker SEND transaction', () => {
     // 目录并阻塞):这时既不能先关掉旧 runtime 再在重建时报 WORKDIR_MISSING,也不能
     // 在旧 cwd(主仓)里执行 —— 会话属于那个 worktree,消息不该落到别处。
     const liveSession = createSession({ workDir: '/data/old-project' });
-    const worktreeDir = '/repo/.cindy-worktrees/steady-goodall';
+    const worktreeDir = '/repo/.aibert-worktrees/steady-goodall';
     const { deps } = createDeps({
       getSession: () => liveSession,
       readSessionWorkingDirFromDb: vi.fn(async () => worktreeDir),
@@ -2810,7 +2810,7 @@ describe('maker SEND transaction', () => {
   it('rebuilds into a ready persisted managed worktree after cwd drift', async () => {
     // stat 说不存在、就绪检查说 ready —— 证明走的是 worktree 就绪口径而非纯 stat。
     const liveSession = createSession({ workDir: '/data/old-project' });
-    const worktreeDir = '/repo/.cindy-worktrees/steady-goodall';
+    const worktreeDir = '/repo/.aibert-worktrees/steady-goodall';
     const rebuilt = createSession({ workDir: worktreeDir });
     const { deps } = createDeps({
       getSession: () => liveSession,
@@ -2841,7 +2841,7 @@ describe('maker SEND transaction', () => {
     // 探测 DB 目录的结果用不上,而托管 worktree 的就绪探测可能触发一次真实 restore。
     const liveSession = createSession({ workDir: '/data/old-project' });
     const recoveredDir = '/userData/dialogues/recovered';
-    const worktreeDir = '/repo/.cindy-worktrees/steady-goodall';
+    const worktreeDir = '/repo/.aibert-worktrees/steady-goodall';
     const rebuilt = createSession({ workDir: recoveredDir });
     const { deps } = createDeps({
       getSession: () => liveSession,
@@ -2980,7 +2980,7 @@ describe('maker SEND transaction', () => {
 
   it.each(['error', 'missing'] as const)('does not bootstrap a queued fallback without the DB binding (%s)', async (failure) => {
     const fallback = '/owned/dialogues/worktree-recovery/key';
-    const original = '/repo/.cindy-worktrees/task';
+    const original = '/repo/.aibert-worktrees/task';
     let dbReady = false;
     const { deps } = createDeps({
       getSession: () => undefined,
@@ -3003,7 +3003,7 @@ describe('maker SEND transaction', () => {
   });
 
   it.each([true, false])('rechecks the DB worktree after restarting with a queued fallback (restored: %s)', async (restored) => {
-    const original = '/repo/.cindy-worktrees/task';
+    const original = '/repo/.aibert-worktrees/task';
     const fallback = '/owned/dialogues/worktree-recovery/key';
     let current: MakerSendTransactionSession | undefined;
     const check = vi.fn(async (_id: string, _dir: string | undefined | null) => true);
@@ -3031,7 +3031,7 @@ describe('maker SEND transaction', () => {
   });
 
   it.each([false, true])('sends once after an unrestorable worktree falls back (live runtime: %s)', async (live) => {
-    const original = path.resolve('/repo/.cindy-worktrees/missing');
+    const original = path.resolve('/repo/.aibert-worktrees/missing');
     const fallback = path.resolve('/owned/dialogues/task');
     const recovery = createWorkingDirectoryRecovery({
       stat: vi.fn(async () => ({ isDirectory: () => true })), mkdir: vi.fn(),

@@ -158,7 +158,7 @@ describe("mobile remote media", () => {
     const findLocalImage = vi.fn(async () => ({ uri: 'file:///doc/sent.png', size: 100, mimeType: 'image/png' }));
     const fetchRemoteMedia = vi.fn(async () => { throw new Error('NOT_CONNECTED'); });
     const presignGet = vi.fn();
-    const media = { kind: 'image' as const, url: `cindy-media://blobs/${'a'.repeat(64)}.png` };
+    const media = { kind: 'image' as const, url: `aibert-media://blobs/${'a'.repeat(64)}.png` };
     const deps = { findLocalImage, fetchRemoteMedia, presignGet };
     await expect(resolveMobileRemoteMedia(media, deps, { thumbnail })).resolves.toMatchObject({
       url: 'file:///doc/sent.png', size: 100, ossKey: '', expiresAt: REMOTE_MEDIA_NEVER_EXPIRES,
@@ -392,7 +392,7 @@ describe("mobile remote media", () => {
     }));
     const presignGet = vi.fn();
     const resolved = await resolveMobileRemoteMedia(
-      { kind, url: `cindy-media://blobs/${"a".repeat(64)}.bin` },
+      { kind, url: `aibert-media://blobs/${"a".repeat(64)}.bin` },
       { fetchRemoteMedia, presignGet },
     );
     expect(resolved.url).toBe(`data:${mimeType};base64,${inlineBase64}`);
@@ -408,7 +408,7 @@ describe("mobile remote media", () => {
   ] as const)("keeps a usable inline $kind URL after cache handling (hit=$diskHit)", async ({ kind, mimeType, diskHit }) => {
     const inlineBase64 = "UklGRg==";
     const resolved = await resolveMobileRemoteMedia(
-      { kind, url: `cindy-media://blobs/${"a".repeat(64)}.bin` },
+      { kind, url: `aibert-media://blobs/${"a".repeat(64)}.bin` },
       { fetchRemoteMedia: async () => ({ ossKey: "", mimeType, size: 4, inlineBase64 }), presignGet: vi.fn() },
       kind === "image" ? { thumbnail: true } : undefined,
     );

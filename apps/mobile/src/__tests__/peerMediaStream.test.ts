@@ -26,7 +26,7 @@ beforeEach(() => {
   });
   h.bridge.mockResolvedValue({ isOpen: () => false });
 });
-const open = (current = () => true, signal?: AbortSignal) => openPeerMediaStream('device', 'cindy-media://video', metadata, current, signal);
+const open = (current = () => true, signal?: AbortSignal) => openPeerMediaStream('device', 'aibert-media://video', metadata, current, signal);
 it('uses the verified probe and shares repeated native tail requests without retransfer', async () => {
   const result = await open();
   expect(result).toEqual(metadata);

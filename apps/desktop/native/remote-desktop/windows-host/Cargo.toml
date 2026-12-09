@@ -1,5 +1,5 @@
 [package]
-name = "cindy-windows-desktop-host"
+name = "aibert-windows-desktop-host"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"

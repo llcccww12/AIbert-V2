@@ -271,7 +271,7 @@ describe("DingTalkIM", () => {
       getCachedImage: vi.fn(async () => null),
       cacheImage: vi.fn(async () => ({
         absPath: "/media/image.png",
-        url: "cindy-media://image.png",
+        url: "aibert-media://image.png",
       })),
       resolveMediaUrl: vi.fn(() => null),
       fetchRemoteImage,
@@ -483,7 +483,7 @@ describe("DingTalkIM", () => {
       getCachedImage: vi.fn(async () => null),
       cacheImage: vi.fn(async () => ({
         absPath: "/media/image.png",
-        url: "cindy-media://image.png",
+        url: "aibert-media://image.png",
       })),
       resolveMediaUrl: vi.fn(() => null),
       fetchRemoteImage,
@@ -737,7 +737,7 @@ describe("DingTalkIM", () => {
       getCachedImage: vi.fn(async () => null),
       cacheImage: vi.fn(async () => ({
         absPath: "/media/image.png",
-        url: "cindy-media://image.png",
+        url: "aibert-media://image.png",
       })),
       resolveMediaUrl: vi.fn(() => null),
     };
@@ -792,7 +792,7 @@ describe("DingTalkIM", () => {
       getCachedImage: vi.fn(async () => null),
       cacheImage: vi.fn(async () => ({
         absPath: "/media/image.png",
-        url: "cindy-media://image.png",
+        url: "aibert-media://image.png",
       })),
       resolveMediaUrl: vi.fn(() => null),
     };

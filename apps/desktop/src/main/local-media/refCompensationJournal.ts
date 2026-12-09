@@ -88,7 +88,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
       getUserDataDir(),
       'owners',
       ownerStorageKey,
-      'cindy-media',
+      'aibert-media',
       JOURNAL_DIRECTORY,
     );
   }
@@ -104,7 +104,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
       isAppSessionBoundaryPending() ||
       activeOwnerScopeKey() !== expectedOwnerScopeKey
     ) {
-      throw new Error('cindy-media: cannot capture compensation journal outside a stable owner');
+      throw new Error('aibert-media: cannot capture compensation journal outside a stable owner');
     }
     const ownerStorageKey = dataOwnerStorageKey(ownerId);
     return {
@@ -117,7 +117,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
           activeOwnerScopeKey() !== expectedOwnerScopeKey ||
           current.dataOwnerId !== ownerId
         ) {
-          throw new Error('cindy-media: data owner changed during reference ingest');
+          throw new Error('aibert-media: data owner changed during reference ingest');
         }
       },
     };
@@ -135,7 +135,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
   async function assertSafeJournalDirectory(journalDir: string): Promise<void> {
     const info = await lstat(journalDir);
     if (!info.isDirectory() || info.isSymbolicLink()) {
-      throw new Error('cindy-media: reference compensation path is not a safe directory');
+      throw new Error('aibert-media: reference compensation path is not a safe directory');
     }
   }
 
@@ -243,7 +243,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
         });
       });
       throw Object.assign(
-        new Error('cindy-media: reference journal commit durability is uncertain'),
+        new Error('aibert-media: reference journal commit durability is uncertain'),
         { code: 'REF_JOURNAL_COMMIT_UNCERTAIN', cause: error },
       );
     }
@@ -260,10 +260,10 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
     compensate: (refId: string) => Promise<unknown>;
   }): Promise<T> {
     if (params.refIds.length === 0 || !params.refIds.every((id) => UUID_PATTERN.test(id))) {
-      throw new Error('cindy-media: invalid staged reference id');
+      throw new Error('aibert-media: invalid staged reference id');
     }
     if (!OWNER_KEY_PATTERN.test(params.scope.ownerStorageKey)) {
-      throw new Error('cindy-media: invalid compensation owner namespace');
+      throw new Error('aibert-media: invalid compensation owner namespace');
     }
     params.scope.assertStillValid();
     await mkdir(params.scope.journalDir, { recursive: true, mode: 0o700 });
@@ -279,7 +279,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
         return withCrossProcessLock(shards[index].paths.lock,
           { label: 'cindy-media-ref-compensation', waitMs: JOURNAL_LOCK_WAIT_MS },
           async status => {
-            if (!status.held) throw new Error('cindy-media: reference compensation journal lock unavailable');
+            if (!status.held) throw new Error('aibert-media: reference compensation journal lock unavailable');
             return locked(index + 1);
           });
       }

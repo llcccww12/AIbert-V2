@@ -51,7 +51,7 @@ describe('hook request ledger', () => {
   it('stores managed video references and drops them after receipt or expiry', () => {
     const saved = record('x-video');
     saved.delivery = 'pending';
-    saved.media = [{ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4`, refId: 'pin',
+    saved.media = [{ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4`, refId: 'pin',
       name: 'clip.mp4', mimeType: 'video/mp4', bytes: 6 * 1024 * 1024 }];
     const released: unknown[] = [];
     let now = saved.completedAt;
@@ -69,7 +69,7 @@ describe('hook request ledger', () => {
     restored.prune!();
     expect(restored.get('conn-1', 'x-video')?.media).toBeUndefined();
     expect(released).toHaveLength(2);
-    expect(fs.readFileSync(filePath(), 'utf8')).not.toContain('cindy-media://');
+    expect(fs.readFileSync(filePath(), 'utf8')).not.toContain('aibert-media://');
     saved.completedAt = now;
     saved.turnEnd!.attachments = [{ name: 'clip.mp4', mimeType: 'video/mp4', dataBase64: 'AAAA' }];
     expect(restored.set(saved)).toBe(false);

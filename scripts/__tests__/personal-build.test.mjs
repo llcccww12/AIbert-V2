@@ -468,7 +468,7 @@ test('browser seeds build native hosts before hashing and reject incomplete pack
     for (const os of ['darwin', 'linux', 'win32']) for (const arch of ['x64', 'arm64']) {
       const dir = path.join(process.argv[3], os + '-' + arch);
       fs.mkdirSync(dir, {recursive:true});
-      fs.writeFileSync(path.join(dir, 'cindy-browser-native' + (os === 'win32' ? '.exe' : '')), 'fixture');
+      fs.writeFileSync(path.join(dir, 'aibert-browser-native' + (os === 'win32' ? '.exe' : '')), 'fixture');
     }
   `);
   const dest = path.join(root, 'complete');

@@ -68,7 +68,7 @@ describe('createBlobImageStorage.saveImage(生成图入仓)', () => {
   it('零引用入仓,返回字段形状对齐 @aibert/mcps SavedImage 契约', async () => {
     const storage = generatedMedia.createBlobImageStorage({ resolveLegacyImageRef: legacyResolve }, db);
     const saved = await storage.saveImage(PNG_BYTES.toString('base64'), 'image/png');
-    expect(saved.xdtImageUrl).toBe(`cindy-media://blobs/${PNG_HASH}.png`);
+    expect(saved.xdtImageUrl).toBe(`aibert-media://blobs/${PNG_HASH}.png`);
     expect(saved.fileId).toBe(PNG_HASH);
     expect(saved.filename).toBe(`${PNG_HASH}.png`);
     expect(saved.bytes).toBe(PNG_BYTES.byteLength);
@@ -92,7 +92,7 @@ describe('createBlobImageStorage.resolveImageRef(改图源图三分支)', () => 
     const saved = await storage.saveImage(PNG_BYTES.toString('base64'), 'image/png');
     await expect(storage.resolveImageRef(saved.xdtImageUrl)).resolves.toBe(saved.originalPath);
     await expect(
-      storage.resolveImageRef(`cindy-media://blobs/${'e'.repeat(64)}.png`),
+      storage.resolveImageRef(`aibert-media://blobs/${'e'.repeat(64)}.png`),
     ).rejects.toThrow(/missing on disk/);
   });
 
@@ -118,7 +118,7 @@ describe('createBlobVideoStorage.saveVideo(生成视频入仓)', () => {
   it('mp4 入仓零引用,字段形状对齐 SavedVideo 契约;mov 白名单已补', async () => {
     const storage = generatedMedia.createBlobVideoStorage(db);
     const saved = await storage.saveVideo(MP4_BYTES, 'video/mp4');
-    expect(saved.xdtVideoUrl).toBe(`cindy-media://blobs/${MP4_HASH}.mp4`);
+    expect(saved.xdtVideoUrl).toBe(`aibert-media://blobs/${MP4_HASH}.mp4`);
     expect(saved.mime).toBe('video/mp4');
     expect(fs.existsSync(saved.originalPath)).toBe(true);
     expect(db.select().from(schema.mediaRefs).all()).toHaveLength(0);
@@ -149,11 +149,11 @@ describe('materializeGeneratedImage(codex 生成图物化,thin adapter 的逻辑
   const deps = {
     verifyManagedUrl: vi.fn(async (_url: string) => {}),
     ingestFromPath: vi.fn(async ({ originalName }: { sourcePath: string; originalName?: string }) => ({
-      url: `cindy-media://blobs/${'b'.repeat(64)}.png`,
+      url: `aibert-media://blobs/${'b'.repeat(64)}.png`,
       filename: originalName ?? 'x.png',
     })),
     ingestBuffer: vi.fn(async () => ({
-      url: `cindy-media://blobs/${'c'.repeat(64)}.png`,
+      url: `aibert-media://blobs/${'c'.repeat(64)}.png`,
       filename: `${'c'.repeat(64)}.png`,
     })),
   };
@@ -174,12 +174,12 @@ describe('materializeGeneratedImage(codex 生成图物化,thin adapter 的逻辑
     const saved = await generatedMedia.materializeGeneratedImage({
       ...source, path: '/other-computer/image.png', pathOrigin: 'remote-agent',
     }, deps);
-    expect(saved?.url).toBe(`cindy-media://blobs/${'c'.repeat(64)}.png`);
+    expect(saved?.url).toBe(`aibert-media://blobs/${'c'.repeat(64)}.png`);
     expect(deps.ingestFromPath).not.toHaveBeenCalled();
     expect(deps.ingestBuffer).toHaveBeenCalledWith({ buffer: PNG_BYTES, mimeType: 'image/png' });
     deps.ingestFromPath.mockReset();
     deps.ingestFromPath.mockImplementation(async ({ originalName }) => ({
-      url: `cindy-media://blobs/${'b'.repeat(64)}.png`, filename: originalName ?? 'x.png',
+      url: `aibert-media://blobs/${'b'.repeat(64)}.png`, filename: originalName ?? 'x.png',
     }));
   });
 
@@ -203,10 +203,10 @@ describe('materializeGeneratedImage(codex 生成图物化,thin adapter 的逻辑
     );
     expect(legacy).toEqual({ url: 'xdt-image://sess-1/pic.png', filename: 'pic.png' });
     const blob = await generatedMedia.materializeGeneratedImage(
-      { url: `cindy-media://blobs/${'d'.repeat(64)}.png` },
+      { url: `aibert-media://blobs/${'d'.repeat(64)}.png` },
       deps,
     );
-    expect(blob?.url).toBe(`cindy-media://blobs/${'d'.repeat(64)}.png`);
+    expect(blob?.url).toBe(`aibert-media://blobs/${'d'.repeat(64)}.png`);
     expect(blob?.filename).toBe(`${'d'.repeat(64)}.png`);
     expect(deps.ingestFromPath).not.toHaveBeenCalled();
     expect(deps.ingestBuffer).not.toHaveBeenCalled();
@@ -214,7 +214,7 @@ describe('materializeGeneratedImage(codex 生成图物化,thin adapter 的逻辑
   });
 
   it('拒绝不存在的受管地址；有实际文件时重新导入当前 Host', async () => {
-    const url = `cindy-media://blobs/${'e'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'e'.repeat(64)}.png`;
     deps.verifyManagedUrl.mockRejectedValueOnce(new Error('missing'));
     await expect(generatedMedia.materializeGeneratedImage({ url }, deps)).rejects.toThrow('missing');
     expect(deps.ingestFromPath).not.toHaveBeenCalled();

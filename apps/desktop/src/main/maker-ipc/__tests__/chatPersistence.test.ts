@@ -12,7 +12,7 @@ vi.mock('../../appSessionState.js', () => ({
 }));
 vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => 'https://chat.example' }));
 vi.mock('../../localDb/client/current.js', () => ({ getDbClient: () => ({ drizzle: {} }) }));
-vi.mock('../../local-media/blobStore.desktop.js', () => ({ parseBlobUrl: (url: string) => url === 'cindy-media://blob/held.png' ? { hash: 'held' } : null }));
+vi.mock('../../local-media/blobStore.desktop.js', () => ({ parseBlobUrl: (url: string) => url === 'aibert-media://blob/held.png' ? { hash: 'held' } : null }));
 vi.mock('../../local-media/ledger.js', () => ({ hasRef: async () => false, pinBlob: state.pin, addRef: state.add,
   removeRefById: state.remove, removeRefs: state.remove }));
 import { chatSendJournal } from '../chatSendJournal.js';
@@ -59,7 +59,7 @@ it('restores independent queued messages and holds media until a durable removal
   const owner = state.owner;
   const entry = { input: { groupId: 'room', clientId: 'client-a', text: 'saved', mentions: { all: false, botIds: [] } }, createdAt: 1,
     draft: 'saved', signature: 'saved', attachmentScope: 'room', after: 0, tracked: [], attachments: [],
-    status: 'sending' as const, files: [{ url: 'cindy-media://blob/held.png' }] };
+    status: 'sending' as const, files: [{ url: 'aibert-media://blob/held.png' }] };
   await accessBotGroupOutbox({ action: 'put', owner, entry });
   await accessBotGroupOutbox({ action: 'put', owner, entry: { ...entry, input: { ...entry.input, clientId: 'client-b' }, files: [] } });
   expect(state.pin).toHaveBeenCalledWith('held', expect.anything());

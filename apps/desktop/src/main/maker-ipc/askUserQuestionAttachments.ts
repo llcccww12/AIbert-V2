@@ -64,7 +64,7 @@ export function validateAskUserQuestionAttachments(raw: unknown): AskUserQuestio
       throwIpcError('INVALID_PARAMS', 'question attachments must be valid images');
     }
     const url = typeof item.url === 'string' && item.url ? item.url : undefined;
-    if (url && !url.startsWith('cindy-media://') && !url.startsWith('xdt-image://')) {
+    if (url && !url.startsWith('aibert-media://') && !url.startsWith('xdt-image://')) {
       throwIpcError('INVALID_PARAMS', 'unsupported question image url');
     }
     const base64 = typeof item.base64 === 'string' && item.base64 ? item.base64 : undefined;
@@ -85,7 +85,7 @@ export function validateAskUserQuestionAttachments(raw: unknown): AskUserQuestio
       ...(base64 ? { base64 } : {}),
       ...(item.annotated === true ? { annotated: true } : {}),
       ...(typeof item.annotationSourceUrl === 'string' && item.annotationSourceUrl
-        && (item.annotationSourceUrl.startsWith('cindy-media://') || item.annotationSourceUrl.startsWith('xdt-image://'))
+        && (item.annotationSourceUrl.startsWith('aibert-media://') || item.annotationSourceUrl.startsWith('xdt-image://'))
         ? { annotationSourceUrl: item.annotationSourceUrl }
         : {}),
       ...(Array.isArray(item.annotationStrokes) ? { annotationStrokes: item.annotationStrokes as AskUserQuestionImageAttachment['annotationStrokes'] } : {}),

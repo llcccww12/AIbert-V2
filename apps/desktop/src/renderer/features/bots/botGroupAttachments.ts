@@ -1,7 +1,7 @@
 /**
  * 群聊附件的 renderer 侧转换（docs/product-rules/bot-group-chat.md §3.1）。
  *
- * 托盘沿用普通聊天的 `useAttachments`：图片照常缓存进媒体总仓（`cindy-media://`），
+ * 托盘沿用普通聊天的 `useAttachments`：图片照常缓存进媒体总仓（`aibert-media://`），
  * 其余文件就地用本机路径。`useAttachments` 只在有 scope 时才走缓存（否则落内存
  * base64，main 会拒收），而 main 的图片缓存并不按 scope 落盘——所以给每个群一个
  * 稳定、不会与真实任务 id 撞上的 scope，同时用作输入框草稿键。

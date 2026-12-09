@@ -134,7 +134,7 @@ export function xdtFileUrlToPath(url: string): string | null {
 export async function loadImageSourceBase64(
   src: string,
 ): Promise<{ base64: string; mimeType: string }> {
-  if (src.startsWith('xdt-image://') || src.startsWith('cindy-media://')) {
+  if (src.startsWith('xdt-image://') || src.startsWith('aibert-media://')) {
     return window.electronAPI.readCachedImageAsBase64({ url: src });
   }
   const base64Match = parseBase64DataUrl(src, /^data:(image\/[a-z0-9+.-]+);base64$/i);
@@ -156,7 +156,7 @@ export async function loadImageSourceBase64(
   if (
     xdtFileUrlToPath(src) !== null ||
     /^https?:\/\//.test(src) ||
-    src.startsWith('cindy-remote-media://')
+    src.startsWith('aibert-remote-media://')
   ) {
     const res = await window.electronAPI.readImageBytes({ url: src });
     return { base64: res.base64, mimeType: cleanImageMime(res.mimeType) };
@@ -168,11 +168,11 @@ export async function loadImageSourceBase64(
 export function isImageBytesReachable(src: string): boolean {
   return (
     src.startsWith('xdt-image://') ||
-    src.startsWith('cindy-media://') ||
+    src.startsWith('aibert-media://') ||
     xdtFileUrlToPath(src) !== null ||
     /^data:image\//i.test(src) ||
     /^https?:\/\//.test(src) ||
-    src.startsWith('cindy-remote-media://')
+    src.startsWith('aibert-remote-media://')
   );
 }
 

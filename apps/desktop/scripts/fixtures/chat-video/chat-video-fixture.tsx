@@ -15,7 +15,7 @@ function MenuSample({ lightbox }: { lightbox: boolean }) {
     // directly because the isolated UI runner has no Cindy protocol handlers.
     document.querySelector('video')!.src = src;
   }, []);
-  const localSrc = 'cindy-media://blobs/ui-video.webm';
+  const localSrc = 'aibert-media://blobs/ui-video.webm';
   return (
     <>
       {lightbox ? (

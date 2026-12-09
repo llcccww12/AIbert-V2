@@ -11,7 +11,7 @@ const createHandler = createGhostProductionCallbacks<{
 }>({ callbacks: { handler: ['ipcMain.handle', 'ghosts:resolve-panel-media'] } });
 
 const hash = 'a'.repeat(64);
-const uri = 'cindy-ghost://helper/preview/' + hash + '.png';
+const uri = 'aibert-ghost://helper/preview/' + hash + '.png';
 
 function harness() {
   const root = { manifest: { id: 'helper', version: '1.0.0' }, dir: '/plugins/helper', namespace: null, approval: { state: 'approved', revision: 'root-receipt' } } as InstalledGhost;
@@ -30,7 +30,7 @@ function harness() {
     ghostInstallMutationTargetFor: (instanceId: string) => installed.get(instanceId)?.approval.state === 'approved'
       ? (installed.get(instanceId)?.approval as { revision: string }).revision : null,
     ledger,
-    blobStore: { blobUrl: () => 'cindy-media://blobs/image.png', resolveHashRef: () => ({ absPath: '/blobs/image.png' }) },
+    blobStore: { blobUrl: () => 'aibert-media://blobs/image.png', resolveHashRef: () => ({ absPath: '/blobs/image.png' }) },
     fs: { promises: { stat: async () => ({ size: 42 }) } },
   });
   const token = ghostMediaHandoverTargetTracker.register({

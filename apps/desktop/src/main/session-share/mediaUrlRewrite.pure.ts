@@ -14,7 +14,7 @@
  *   xdt-audio://local/?path=<percent-encoded-abs-path>
  *
  * 内容寻址类(cindy-media 媒体总仓,docs/dev-rules/media-storage-and-protocols.md):
- *   cindy-media://blobs/{sha256}.{ext}  — 地址=内容指纹,跨机器天然稳定,
+ *   aibert-media://blobs/{sha256}.{ext}  — 地址=内容指纹,跨机器天然稳定,
  *                                         导入端写回本机字节仓即可,**永不重写**
  *
  * 重写策略:URL 在 content JSON 字符串里以原样子串出现(路径部分已 percent-encode,
@@ -28,7 +28,7 @@ export type MediaScheme =
   | 'xdt-model'
   | 'xdt-file'
   | 'xdt-audio'
-  | 'cindy-media';
+  | 'aibert-media';
 
 export const MEDIA_SCHEMES: readonly MediaScheme[] = [
   'xdt-image',
@@ -36,7 +36,7 @@ export const MEDIA_SCHEMES: readonly MediaScheme[] = [
   'xdt-model',
   'xdt-file',
   'xdt-audio',
-  'cindy-media',
+  'aibert-media',
 ];
 
 /** 与 imageCacheStore.collectSessionImageUrls 相同的 URL 边界字符集。 */

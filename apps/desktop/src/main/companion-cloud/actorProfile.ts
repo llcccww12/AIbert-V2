@@ -28,7 +28,7 @@ export async function publishCompanionActorProfile(input: {
   let avatar = actor.avatar ?? null;
   if (!input.keepCloudAvatar) {
     const saved = profile.avatar;
-    source = saved?.startsWith('cindy-media://') ? createHash('sha256').update(saved).digest('hex') : null;
+    source = saved?.startsWith('aibert-media://') ? createHash('sha256').update(saved).digest('hex') : null;
     avatar = source && actor.avatarSource === source ? avatar : saved || null;
     if (source && actor.avatarSource !== source) {
       const media = await input.readAvatar(saved!);

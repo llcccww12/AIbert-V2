@@ -6938,7 +6938,7 @@ function CCAgentSessionContent({
           ) {
             return;
           }
-          // 意识面板拖来的产物(cindy-ghost:// 媒体地址,不带 files):落在聊天区
+          // 意识面板拖来的产物(aibert-ghost:// 媒体地址,不带 files):落在聊天区
           // 任意位置都算数,与 ChatInput 自己的 onDrop 同一条引渡链路——
           // main 验归属后图片落图片附件、视频落路径引用的 file 附件(托盘可见)。
           const ghostMediaUri = getGhostMediaHandoverFromDataTransfer(e.dataTransfer);

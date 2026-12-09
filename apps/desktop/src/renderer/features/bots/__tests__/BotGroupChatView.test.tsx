@@ -374,8 +374,8 @@ beforeEach(() => {
   for (const root of ['u1', 'b1', 'q1', 'm']) clearDraft(botGroupThreadDraftKey('g1', root));
   mocks.toastWarning.mockReset();
   mocks.filePaths = new Map();
-  mocks.cacheImageFromBuffer.mockReset().mockResolvedValue({ url: 'cindy-media://blobs/pasted.png', filename: 'pasted.png' });
-  mocks.cacheImageFromPath.mockReset().mockResolvedValue({ url: 'cindy-media://blobs/photo.png', filename: 'photo.png' });
+  mocks.cacheImageFromBuffer.mockReset().mockResolvedValue({ url: 'aibert-media://blobs/pasted.png', filename: 'pasted.png' });
+  mocks.cacheImageFromPath.mockReset().mockResolvedValue({ url: 'aibert-media://blobs/photo.png', filename: 'photo.png' });
   resetBotReadStateForTests();
   resetBotGroupOutboxForTests();
   mocks.groupId = 'g1';
@@ -1392,7 +1392,7 @@ describe('BotGroupChatView', () => {
     mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ serverBacked: true, messages: [msg({
       attachments: [{ id: 'attachment', name: kind === 'image' ? 'photo.png' : 'note.md', category: kind === 'image' ? 'image' : 'text',
         mimeType: kind === 'image' ? 'image/png' : 'text/markdown', size: 10,
-        url: kind === 'image' ? 'cindy-media://blobs/photo.png' : null, path: kind === 'image' ? null : '/tmp/note.md' }],
+        url: kind === 'image' ? 'aibert-media://blobs/photo.png' : null, path: kind === 'image' ? null : '/tmp/note.md' }],
     })] }) });
     Object.assign(window.electronAPI, { readTextFilePreview: vi.fn().mockResolvedValue({ success: true, data: 'Preview note content', size: 20 }) });
     const user = userEvent.setup();
@@ -1533,7 +1533,7 @@ describe('BotGroupChatView', () => {
     let arrived = false;
     const latest = msg({ id: 'latest', sequence: 300, content: 'Latest question' });
     const older = () => msg({ id: 'older', sequence: 4, content: 'Earlier picture', attachments: [arrived
-      ? { id: 'old', name: 'old.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/old.png', path: null }
+      ? { id: 'old', name: 'old.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/old.png', path: null }
       : { id: 'old', name: 'old.png', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'loading' }] });
     mocks.getBotGroup.mockImplementation(async (_id: string, options?: { beforeSequence?: number }) => ({ ok: true, group: options?.beforeSequence
       ? detail({ messages: [older()], hasMoreBefore: false })
@@ -1552,7 +1552,7 @@ describe('BotGroupChatView', () => {
   it('retries an attachment that failed on an earlier page when a later change arrives', async () => {
     let attempt: 'failed' | 'ready' = 'failed';
     const older = () => msg({ id: 'older', sequence: 4, content: 'Earlier picture', attachments: [attempt === 'ready'
-      ? { id: 'old', name: 'old.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/old.png', path: null }
+      ? { id: 'old', name: 'old.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/old.png', path: null }
       : { id: 'old', name: 'old.png', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'unavailable' }] });
     mocks.getBotGroup.mockImplementation(async (_id: string, options?: { beforeSequence?: number }) => ({ ok: true, group: options?.beforeSequence
       ? detail({ messages: [older()], hasMoreBefore: false })
@@ -1571,7 +1571,7 @@ describe('BotGroupChatView', () => {
     let arrived = false;
     const olderSequences = [600, 500, 400, 300, 200, 100];
     const older = (sequence: number) => msg({ id: `older-${sequence}`, sequence, content: `Earlier ${sequence}`, attachments: [arrived
-      ? { id: `a${sequence}`, name: `a${sequence}.png`, category: 'image', mimeType: 'image/png', size: 1, url: `cindy-media://blobs/a${sequence}.png`, path: null }
+      ? { id: `a${sequence}`, name: `a${sequence}.png`, category: 'image', mimeType: 'image/png', size: 1, url: `aibert-media://blobs/a${sequence}.png`, path: null }
       : { id: `a${sequence}`, name: `a${sequence}.png`, category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'loading' }] });
     // "Load earlier" asks before the oldest shown message; a refresh asks before a loading one (+1).
     mocks.getBotGroup.mockImplementation(async (_id: string, options?: { beforeSequence?: number }) => {
@@ -1615,7 +1615,7 @@ describe('BotGroupChatView', () => {
     await act(async () => mocks.pushes.forEach(push => push({
       groupId: 'g1',
       change: 'attachments',
-      attachments: [{ id: mediaId, name: 'clipboard.png', category: 'image', mimeType: 'image/png', size: 12, url: 'cindy-media://blobs/clipboard.png', path: null }],
+      attachments: [{ id: mediaId, name: 'clipboard.png', category: 'image', mimeType: 'image/png', size: 12, url: 'aibert-media://blobs/clipboard.png', path: null }],
     })));
     expect(await screen.findByAltText('clipboard.png')).toBeTruthy();
     expect(screen.queryByText('chat.imageMissing.loading')).toBeNull();
@@ -2654,7 +2654,7 @@ describe('BotGroupChatView', () => {
   // Unit: real group view, one saved thread image, authoritative deletion/access loss.
   it.each(['deleted', 'hidden', 'NOT_FOUND', 'PERMISSION_DENIED'] as const)('discards thread attachment drafts after %s', async boundary => {
     const scope = botGroupThreadDraftKey('g1', 'u1');
-    const url = 'cindy-media://blobs/deleted-thread.png';
+    const url = 'aibert-media://blobs/deleted-thread.png';
     saveDraft(scope, { text: null, attachments: [{ id: 'deleted-thread', name: 'photo.png', ext: '.png',
       category: 'image', mimeType: 'image/png', size: 12, path: '', url }] });
     const token = captureDraftDiscardToken(scope);
@@ -3039,7 +3039,7 @@ describe('BotGroupChatView', () => {
 
       mocks.getBotGroup.mockResolvedValue({
         ok: true,
-        group: detail({ messages: [...detail().messages, msg({ id: 'u2', sequence: 5, attachments: [{ ...image, url: 'cindy-media://blobs/server.png', path: null }] })] }),
+        group: detail({ messages: [...detail().messages, msg({ id: 'u2', sequence: 5, attachments: [{ ...image, url: 'aibert-media://blobs/server.png', path: null }] })] }),
       });
       pushMessages();
       await waitFor(() => expect(screen.getByAltText('photo.png').getAttribute('src')).toContain('server.png'));
@@ -3099,7 +3099,7 @@ describe('BotGroupChatView', () => {
       await waitFor(() => expect(getBotGroupOutbox('g1')).toEqual([]));
       expect(getBotGroupOutboxPreviews('g1').size).toBe(1);
 
-      const image = { id: 's1', name: 'photo.png', category: 'image' as const, mimeType: 'image/png', size: 7, url: 'cindy-media://blobs/server.png', path: null };
+      const image = { id: 's1', name: 'photo.png', category: 'image' as const, mimeType: 'image/png', size: 7, url: 'aibert-media://blobs/server.png', path: null };
       mocks.getBotGroup.mockResolvedValueOnce({
         ok: true,
         group: detail({ messages: [msg({ id: 'u-old', sequence: 0, attachments: [image] })], hasMoreBefore: false }),
@@ -4208,7 +4208,7 @@ describe('BotGroupChatView', () => {
 
       pickFiles([diskFile('report.pdf', 'application/pdf'), diskFile('photo.png', 'image/png')]);
       expect(await screen.findByText('report.pdf')).toBeTruthy();
-      expect((await screen.findByAltText('photo.png')).getAttribute('src')).toBe('cindy-media://blobs/photo.png');
+      expect((await screen.findByAltText('photo.png')).getAttribute('src')).toBe('aibert-media://blobs/photo.png');
       // Images go through the normal cache path under the group's own scope.
       expect(mocks.cacheImageFromPath).toHaveBeenCalledWith(
         expect.objectContaining({ sessionId: 'bot-group:g1', sourcePath: '/tmp/photo.png' }),
@@ -4283,7 +4283,7 @@ describe('BotGroupChatView', () => {
       expect(lastSend()).toMatchObject({
         text: '',
         attachments: [
-          { name: 'photo.png', category: 'image', url: 'cindy-media://blobs/photo.png', path: '/tmp/photo.png' },
+          { name: 'photo.png', category: 'image', url: 'aibert-media://blobs/photo.png', path: '/tmp/photo.png' },
         ],
       });
       expect(mocks.stopBotGroupRound).not.toHaveBeenCalled();
@@ -4404,7 +4404,7 @@ describe('BotGroupChatView', () => {
                   category: 'image',
                   mimeType: 'image/png',
                   size: 10,
-                  url: 'cindy-media://blobs/abc.png',
+                  url: 'aibert-media://blobs/abc.png',
                   path: null,
                 },
                 {
@@ -4429,7 +4429,7 @@ describe('BotGroupChatView', () => {
                   category: 'image',
                   mimeType: 'image/png',
                   size: 10,
-                  url: 'cindy-media://blobs/def.png',
+                  url: 'aibert-media://blobs/def.png',
                   path: null,
                 },
               ],
@@ -4439,7 +4439,7 @@ describe('BotGroupChatView', () => {
       });
       renderView();
       const image = await screen.findByAltText('截图.png');
-      expect(image.getAttribute('src')).toBe('cindy-media://blobs/abc.png');
+      expect(image.getAttribute('src')).toBe('aibert-media://blobs/abc.png');
       const bubble = image.closest('[data-testid="bot-group-self-bubble"]')!;
       const chip = screen.getByRole('button', { name: '报告.pdf' });
       expect(bubble.contains(chip)).toBe(true);
@@ -4477,7 +4477,7 @@ describe('BotGroupChatView', () => {
               authorName: 'chris',
               content: '',
               attachments: [
-                { id: 'p3', name: 'photo.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/photo.png', path: null },
+                { id: 'p3', name: 'photo.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/photo.png', path: null },
                 { id: 'p4', name: '', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'unavailable' },
               ],
             }),
@@ -5313,7 +5313,7 @@ describe('thread previews and posting to the main chat', () => {
       });
       const attachment = msg({ id: 'attachment-message', sequence: 3, content: 'Preview image',
         attachments: [{ id: 'image', name: 'photo.png', category: 'image', mimeType: 'image/png',
-          size: 10, url: 'cindy-media://blobs/photo.png', path: null }],
+          size: 10, url: 'aibert-media://blobs/photo.png', path: null }],
       });
       const root = msg({ id: 'root', content: 'Root' });
       const data = detail({ serverBacked: true, messages: context === 'topic' ? [root] : [answer, attachment] });
@@ -7235,9 +7235,9 @@ describe('sidebar topic reply navigation', () => {
     const latestMediaId = '60000000-0000-4000-8000-000000000611';
     const olderMediaId = '60000000-0000-4000-8000-000000000612';
     const loadingLatest = { id: latestMediaId, name: 'latest.png', category: 'file' as const, mimeType: '', size: 0, url: null, path: null, state: 'loading' as const };
-    const settledLatest = { id: latestMediaId, name: 'latest.png', category: 'image' as const, mimeType: 'image/png', size: 1024, url: 'cindy-media://blobs/settled-latest.png', path: null };
+    const settledLatest = { id: latestMediaId, name: 'latest.png', category: 'image' as const, mimeType: 'image/png', size: 1024, url: 'aibert-media://blobs/settled-latest.png', path: null };
     const loadingOlder = { id: olderMediaId, name: 'older.png', category: 'file' as const, mimeType: '', size: 0, url: null, path: null, state: 'loading' as const };
-    const settledOlder = { id: olderMediaId, name: 'older.png', category: 'image' as const, mimeType: 'image/png', size: 1024, url: 'cindy-media://blobs/settled-older.png', path: null };
+    const settledOlder = { id: olderMediaId, name: 'older.png', category: 'image' as const, mimeType: 'image/png', size: 1024, url: 'aibert-media://blobs/settled-older.png', path: null };
 
     mocks.getBotGroup.mockImplementation((_groupId: string, options?: { cacheOnly?: boolean; beforeSequence?: number }) => {
       if (options?.cacheOnly) return Promise.resolve({ ok: false, errorCode: 'NOT_FOUND' });
@@ -7264,7 +7264,7 @@ describe('sidebar topic reply navigation', () => {
       });
     });
 
-    await waitFor(() => expect(document.querySelector('img[src="cindy-media://blobs/settled-latest.png"]')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('img[src="aibert-media://blobs/settled-latest.png"]')).toBeTruthy());
 
     // Now test the same race during loadOlder().
     fireEvent.click(await screen.findByRole('button', { name: 'bots.groupChat.timeline.loadEarlier' }));
@@ -7284,7 +7284,7 @@ describe('sidebar topic reply navigation', () => {
       });
     });
 
-    await waitFor(() => expect(document.querySelector('img[src="cindy-media://blobs/settled-older.png"]')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('img[src="aibert-media://blobs/settled-older.png"]')).toBeTruthy());
   });
 
   // Basis: bot-group-chat.md §10「群聊里的话题索引与提示」— verifies header 邀请/话题/设置 order, quiet unread dot,

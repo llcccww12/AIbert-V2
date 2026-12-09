@@ -83,7 +83,7 @@ describe('worktree:discard-precreated IPC handler', () => {
       { sessionId: 'session-1' },
       {
         sessionId: 'session-1',
-        path: '/repo/.cindy-worktrees/one',
+        path: '/repo/.aibert-worktrees/one',
         recoveryKey: 'recovery-key-123456',
       },
       { sessionId: 'session-1', recoveryKey: 123 },
@@ -122,7 +122,7 @@ describe('worktree:discard-precreated IPC handler', () => {
     await expect(
       harness.invoke(WORKTREE_DISCARD_PRECREATED_CHANNEL, {
         sessionId: 'session-1',
-        path: '/repo/.cindy-worktrees/one',
+        path: '/repo/.aibert-worktrees/one',
       }),
     ).resolves.toEqual({ discarded: true, branchDeleted: true });
 
@@ -173,7 +173,7 @@ describe('worktree:discard-precreated IPC handler', () => {
     await expect(
       harness.invoke(WORKTREE_DISCARD_PRECREATED_CHANNEL, {
         sessionId: 'session-1',
-        path: '/repo/.cindy-worktrees/one',
+        path: '/repo/.aibert-worktrees/one',
       }),
     ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
     expect(deps.discard).not.toHaveBeenCalled();
@@ -220,7 +220,7 @@ describe('worktree:discard-precreated IPC handler', () => {
     await expect(
       harness.invoke(WORKTREE_DISCARD_PRECREATED_CHANNEL, {
         sessionId: 'session-1',
-        path: '/repo/.cindy-worktrees/one',
+        path: '/repo/.aibert-worktrees/one',
       }),
     ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
   });
@@ -235,7 +235,7 @@ describe('worktree:discard-precreated IPC handler', () => {
     await expect(
       harness.invoke(WORKTREE_DISCARD_PRECREATED_CHANNEL, {
         sessionId: 'session-1',
-        path: '/repo/.cindy-worktrees/one',
+        path: '/repo/.aibert-worktrees/one',
       }),
     ).resolves.toEqual({ discarded: true });
   });

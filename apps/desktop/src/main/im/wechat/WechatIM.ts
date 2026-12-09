@@ -1998,7 +1998,7 @@ function isWechatTaskAttachment(value: unknown): value is WechatTaskAttachment {
   const item = value as Partial<WechatTaskAttachment>;
   return (
     (item.kind === 'image' || item.kind === 'file') &&
-    (item.storage === 'cindy-media' || item.storage === 'file') &&
+    (item.storage === 'aibert-media' || item.storage === 'file') &&
     typeof item.absPath === 'string' &&
     typeof item.originalName === 'string' &&
     typeof item.mimeType === 'string' &&

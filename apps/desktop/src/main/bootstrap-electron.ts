@@ -2091,7 +2091,7 @@ function attemptStartEmbeddingHost(): void {
   }
 }
 
-// 插件向量 consumer 的懒启动接线:cindy-brain 的 embed.text 走
+// 插件向量 consumer 的懒启动接线:aibert-brain 的 embed.text 走
 // ensureEmbeddingServiceForPluginVector(), 由它回调这里完成真正的启动 (启动需要
 // DbClient / api key / gateway url 这些只有 bootstrap 有的依赖)。
 registerEmbeddingHostLazyStart(attemptStartEmbeddingHost);
@@ -3139,7 +3139,7 @@ setMainWindowAccessorForBackend((op) => {
 });
 setEnsureHostForBackend((sessionId) => rsbWindowController.ensureOpenForAutomation({ sessionId }));
 setIsDetachedForBackend(() => readRsbWindowSettings().detached);
-// 「我的浏览器」后端经 browserExtension 插件槽拿页面控制桥接;槽归 cindy-brain,
+// 「我的浏览器」后端经 browserExtension 插件槽拿页面控制桥接;槽归 aibert-brain,
 // 这里倒置依赖,browser.ts 不反向 import 插件基座。
 setUserBrowserPageControlProvider(
   () => getGhostBrowserExtensionSlot().getPageControl(),
@@ -3366,10 +3366,10 @@ authManager.setStableOwnerPostCommitTask(async ({ reason, scopeKey, dataOwnerId 
 //   xdt-audio:        local audio files (<audio>, Range 同 video 手动处理)
 //   xdt-model:        mivo 3D model cache — <model-viewer> 用 fetch() 拉模型,
 //                     supportFetchAPI 丢失即静默白屏,勿动
-//   cindy-remote-media: device-link 入方向媒体(被控端字节经 OSS 中转)
-//   cindy-ghost:      意识沙箱文件供片(handler 挂在每意识专属 session 分区,
+//   aibert-remote-media: device-link 入方向媒体(被控端字节经 OSS 中转)
+//   aibert-ghost:      意识沙箱文件供片(handler 挂在每意识专属 session 分区,
 //                     只认自己安装目录;docs/dev-rules/plugin-security-and-authoring.md)
-//   cindy-media:      媒体总仓字节仓取件窗口(内容寻址 blob;新写入媒体的
+//   aibert-media:      媒体总仓字节仓取件窗口(内容寻址 blob;新写入媒体的
 //                     统一协议,历史 xdt-* 协议只读兼容)
 protocol.registerSchemesAsPrivileged([
   {
@@ -7876,7 +7876,7 @@ const registerIpcHandlers = () => {
       // 无人值守要连「有远程设备在看会话」都让路,手动重启是用户主动发起的,只该关心
       // 「这一下会打断哪些正在跑的活」。四个活动来源的聚合与 fail-closed 口径见
       // relaunchBusyActivity.ts,handler 与 sender 断言见 relaunchBusyActivityIpc.ts;
-      // 这里只提供来源 —— 本进程唯一能同时看到 maker、cindy-brain 与 scheduler 三侧的位置。
+      // 这里只提供来源 —— 本进程唯一能同时看到 maker、aibert-brain 与 scheduler 三侧的位置。
       //
       // 不进 device-link allowlist:updater 类 channel 按 allowlist 顶部注释属「永不放行」,
       // 且远程控制端不会代替用户点被控端的更新重启。
@@ -9756,7 +9756,7 @@ const registerIpcHandlers = () => {
           } catch (err) {
             return { success: false, error: err instanceof Error ? err.message : String(err) };
           }
-        } else if (params?.url?.startsWith('cindy-media://')) {
+        } else if (params?.url?.startsWith('aibert-media://')) {
           // 媒体总仓 blob(意识产物等):与 xdt-image 同为本机缓存,走总仓解析。
           try {
             absPath = cindyMediaBlobStore.resolveSafe(params.url).absPath;
@@ -9814,7 +9814,7 @@ const registerIpcHandlers = () => {
           } catch (err) {
             return { success: false, error: err instanceof Error ? err.message : String(err) };
           }
-        } else if (params?.url?.startsWith('cindy-media://')) {
+        } else if (params?.url?.startsWith('aibert-media://')) {
           // 媒体总仓 blob:kind 按落盘 mime 定(图/视频共用同一协议)。
           try {
             const resolved = cindyMediaBlobStore.resolveSafe(params.url);
@@ -9894,7 +9894,7 @@ const registerIpcHandlers = () => {
       isPathAllowed,
       realpath: (absPath) => fs.promises.realpath(absPath),
       resolveImageCacheUrl: (url) =>
-        url.startsWith('cindy-media://')
+        url.startsWith('aibert-media://')
           ? cindyMediaBlobStore.resolveSafe(url)
           : url.startsWith('xdt-video://')
             ? videoCacheStore.resolveSafe(url)
@@ -10014,10 +10014,10 @@ const registerIpcHandlers = () => {
 
   // ── Image local cache IPC handlers (image-local-cache M3) ──
   // 规则 25:粘贴/拖拽写入走 cindy-media 媒体总仓,返回
-  // cindy-media:// 内容寻址地址。历史 draft/committed 状态机由引用计数替代:
+  // aibert-media:// 内容寻址地址。历史 draft/committed 状态机由引用计数替代:
   // 此处只写 blob 不挂引用(=草稿),发送时 register.ts 挂 session-attachment
   // 引用(=晋升)。sessionId 参数保留兼容 renderer 签名,不再决定落盘位置。
-  // F1: drag drop → blob 仓,returns cindy-media:// url
+  // F1: drag drop → blob 仓,returns aibert-media:// url
   ipcMain.handle(
     'image-cache:from-path',
     async (
@@ -10031,7 +10031,7 @@ const registerIpcHandlers = () => {
     },
   );
 
-  // F1: clipboard paste → blob 仓,returns cindy-media:// url
+  // F1: clipboard paste → blob 仓,returns aibert-media:// url
   ipcMain.handle(
     'image-cache:from-buffer',
     async (
@@ -10151,7 +10151,7 @@ const registerIpcHandlers = () => {
 
     // 各窗口草稿附件 URL 上报(composerDraftStore mutator 尾部推送;多窗口
     // 时清理取全窗口并集,防误删别的窗口的草稿图)。fire-and-forget send。
-    ipcMain.on('cindy-media:report-draft-urls', (event, urls: string[]) => {
+    ipcMain.on('aibert-media:report-draft-urls', (event, urls: string[]) => {
       registerWindowDraftUrls(event.sender, urls);
     });
 
@@ -10194,17 +10194,17 @@ const registerIpcHandlers = () => {
       assertTrustedAppRendererEvent(event);
       return revokeLocalAgentConnections(connectionId, () => assertTrustedAppRendererEvent(event));
     });
-    ipcMain.handle('cindy-media:storage-stats', (event) => {
+    ipcMain.handle('aibert-media:storage-stats', (event) => {
       assertTrustedAppRendererEvent(event);
       return storageHandlers.stats();
     });
-    registerCloudDomainCall('cindy-media:storage-stats', () => storageHandlers.stats());
-    ipcMain.handle('cindy-media:storage-scan', (event, params: { draftUrls: string[]; scope?: 'remote-media' }) => {
+    registerCloudDomainCall('aibert-media:storage-stats', () => storageHandlers.stats());
+    ipcMain.handle('aibert-media:storage-scan', (event, params: { draftUrls: string[]; scope?: 'remote-media' }) => {
       assertTrustedAppRendererEvent(event);
       return storageHandlers.scan(params);
     });
     ipcMain.handle(
-      'cindy-media:storage-cleanup',
+      'aibert-media:storage-cleanup',
       (
         event,
         params: {
@@ -10220,12 +10220,12 @@ const registerIpcHandlers = () => {
         return storageHandlers.cleanup(params);
       },
     );
-    ipcMain.handle('cindy-media:storage-reconcile', () => storageHandlers.reconcile());
-    ipcMain.handle('cindy-media:legacy-images-open-dir', (event) => {
+    ipcMain.handle('aibert-media:storage-reconcile', () => storageHandlers.reconcile());
+    ipcMain.handle('aibert-media:legacy-images-open-dir', (event) => {
       assertTrustedAppRendererEvent(event);
       return storageHandlers.openLegacyImagesDir();
     });
-    ipcMain.handle('cindy-media:legacy-images-clear', (event) =>
+    ipcMain.handle('aibert-media:legacy-images-clear', (event) =>
       runFixedDirectoryIpcAction('legacy-images-clear', async () => {
         assertTrustedAppRendererEvent(event);
         const confirmed = await confirmFixedDirectoryClear(event, {
@@ -10238,11 +10238,11 @@ const registerIpcHandlers = () => {
         return { cleared: true };
       }),
     );
-    ipcMain.handle('cindy-media:chat-attachments-open-dir', (event) => {
+    ipcMain.handle('aibert-media:chat-attachments-open-dir', (event) => {
       assertTrustedAppRendererEvent(event);
       return storageHandlers.openChatAttachmentsDir();
     });
-    ipcMain.handle('cindy-media:chat-attachments-clear', (event) =>
+    ipcMain.handle('aibert-media:chat-attachments-clear', (event) =>
       runFixedDirectoryIpcAction('chat-attachments-clear', async () => {
         assertTrustedAppRendererEvent(event);
         const ownerScope = captureActiveChatAttachmentRoot();
@@ -10744,7 +10744,7 @@ const registerIpcHandlers = () => {
         // cindy-media blob 是内容寻址共享字节,chip 移除不删任何东西——
         // 同内容可能被其它消息/画廊引用,删字节必误伤;未发送的无引用 blob
         // 由回收器收走。历史 xdt-image 草稿维持物理删除。
-        if (typeof url === 'string' && url.startsWith('cindy-media://')) continue;
+        if (typeof url === 'string' && url.startsWith('aibert-media://')) continue;
         try {
           await imageCacheStore.removeFile(url);
         } catch (err) {

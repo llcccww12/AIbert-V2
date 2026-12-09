@@ -22,7 +22,7 @@ describe('restoreCloudAvatar', () => {
   });
 
   // #6897: replacement values must never become an edit to the cloud identity.
-  it.each([null, '', 'http://cdn.example/avatar.png', `cindy-media://blobs/${'a'.repeat(64)}.png`])(
+  it.each([null, '', 'http://cdn.example/avatar.png', `aibert-media://blobs/${'a'.repeat(64)}.png`])(
     'marks a nonportable cloud avatar %s as a local stand-in', async avatar => {
       fetchPublicImageBytes.mockReset();
       await expect(restoreCloudAvatar(avatar)).resolves.toEqual({ portable: '🤖', fallback: true });

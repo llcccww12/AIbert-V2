@@ -77,7 +77,7 @@ bootstrap_legacy_linux() (
   if [[ -z $prefix ]]; then
     default_prefix="$user_home/.local/opt/cindy"
     if [[ $region == cn ]]; then
-      legacy_marker="$default_prefix/.cindy-user-install"
+      legacy_marker="$default_prefix/.aibert-user-install"
       if [[ ! -L $default_prefix && -f $legacy_marker && ! -L $legacy_marker && $(< "$legacy_marker") == cindy-user-install-v1:cn ]]; then
         prefix=$default_prefix
       else
@@ -88,7 +88,7 @@ bootstrap_legacy_linux() (
       prefix=$default_prefix
       suffix=0
       while [[ -e $prefix || -L $prefix ]]; do
-        marker="$prefix/.cindy-user-install"
+        marker="$prefix/.aibert-user-install"
         if [[ ! -L $prefix && -f $marker && ! -L $marker ]]; then
           identity=$(< "$marker")
           [[ $identity == "cindy-user-install-v1:$region" || $identity == cindy-user-install-v1:pending ]] && break
@@ -109,7 +109,7 @@ bootstrap_legacy_linux() (
   validate_prefix() {
     [[ ! -L $prefix && $(realpath -m -- "$prefix") == "$prefix" ]] || fail 'PREFIX changed during installation; retry.'
     if [[ -e $prefix ]]; then
-      marker="$prefix/.cindy-user-install"
+      marker="$prefix/.aibert-user-install"
       [[ -d $prefix && -O $prefix && -f $marker && ! -L $marker && -O $marker ]] || fail 'Existing PREFIX is not a managed, user-owned installation.'
       identity=$(< "$marker")
       [[ $identity == "cindy-user-install-v1:$region" || $identity == cindy-user-install-v1:pending ]] || fail 'Do not mix release regions in one installation.'

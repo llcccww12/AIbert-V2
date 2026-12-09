@@ -202,7 +202,7 @@ describe('electronSandboxAdapter owner partition', () => {
     ensureGhostProtocolRegistered(installed);
     const handler = harness.sessions.get(ownerScopedGhostPartitionForInstalledGhost(installed, harness.activeOwner)!)!.protocolHandler!;
     target = 'replacement';
-    const readUrl = vi.fn(() => 'cindy-ghost://' + installed.manifest.id + '/kv');
+    const readUrl = vi.fn(() => 'aibert-ghost://' + installed.manifest.id + '/kv');
     const request = { get url() { return readUrl(); } } as Request;
     expect((await handler(request)).status).toBe(403);
     expect(readUrl).not.toHaveBeenCalled();
@@ -214,7 +214,7 @@ describe('electronSandboxAdapter owner partition', () => {
     const installed = { ...ghost('unapproved-' + (approval?.state ?? 'missing')), approval } as InstalledGhost;
     ensureGhostProtocolRegistered(installed);
     const handler = harness.sessions.get(ownerScopedGhostPartitionForInstalledGhost(installed, harness.activeOwner)!)!.protocolHandler!;
-    expect((await handler(new Request('cindy-ghost://' + installed.manifest.id + '/kv', { method: 'PUT' }))).status).toBe(403);
+    expect((await handler(new Request('aibert-ghost://' + installed.manifest.id + '/kv', { method: 'PUT' }))).status).toBe(403);
     expect(kvEndpoint.readBoundedBodyText).not.toHaveBeenCalled();
   });
 
@@ -226,12 +226,12 @@ describe('electronSandboxAdapter owner partition', () => {
     const firstPartition = ownerScopedGhostPartitionForInstalledGhost(installed, harness.activeOwner)!;
     const oldHandler = harness.sessions.get(firstPartition)!.protocolHandler!;
     harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
-    expect((await oldHandler(new Request('cindy-ghost://owner-aba/'))).status).toBe(403);
+    expect((await oldHandler(new Request('aibert-ghost://owner-aba/'))).status).toBe(403);
     harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-a', generation: 3 };
     ensureGhostProtocolRegistered(installed);
     const currentPartition = ownerScopedGhostPartitionForInstalledGhost(installed, harness.activeOwner)!;
-    expect((await oldHandler(new Request('cindy-ghost://owner-aba/'))).status).toBe(403);
-    expect((await harness.sessions.get(currentPartition)!.protocolHandler!(new Request('cindy-ghost://owner-aba/'))).status).toBe(200);
+    expect((await oldHandler(new Request('aibert-ghost://owner-aba/'))).status).toBe(403);
+    expect((await harness.sessions.get(currentPartition)!.protocolHandler!(new Request('aibert-ghost://owner-aba/'))).status).toBe(200);
     expect(currentPartition).not.toBe(firstPartition);
   });
 
@@ -244,7 +244,7 @@ describe('electronSandboxAdapter owner partition', () => {
     const installed = ghost('delayed-receipt-read');
     ensureGhostProtocolRegistered(installed);
     const handler = harness.sessions.get(ownerScopedGhostPartitionForInstalledGhost(installed, harness.activeOwner)!)!.protocolHandler!;
-    const pending = handler(new Request('cindy-ghost://delayed-receipt-read/media-models?type=image'));
+    const pending = handler(new Request('aibert-ghost://delayed-receipt-read/media-models?type=image'));
     expect(provider).toHaveBeenCalledOnce();
     target = 'replacement';
     finishProvider({ ok: true, type: 'image', models: [], defaultModelId: null, defaultProviderId: null });
@@ -266,12 +266,12 @@ describe('electronSandboxAdapter owner partition', () => {
     target = 'receipt-replacement';
     const replacement = { ...original, approval: { state: 'approved' as const, revision: '00000000-0000-4000-8000-000000000002' } };
     ensureGhostProtocolRegistered(replacement);
-    expect((await oldHandler(new Request('cindy-ghost://fresh-receipt-write/kv', { method: 'PUT' }))).status).toBe(403);
+    expect((await oldHandler(new Request('aibert-ghost://fresh-receipt-write/kv', { method: 'PUT' }))).status).toBe(403);
     expect(write).not.toHaveBeenCalled();
     expect(kvEndpoint.readBoundedBodyText).not.toHaveBeenCalled();
     const newPartition = ownerScopedGhostPartitionForInstalledGhost(replacement, harness.activeOwner)!;
     expect(newPartition).not.toBe(oldPartition);
-    expect((await harness.sessions.get(newPartition)!.protocolHandler!(new Request('cindy-ghost://fresh-receipt-write/kv', { method: 'PUT' }))).status).toBe(204);
+    expect((await harness.sessions.get(newPartition)!.protocolHandler!(new Request('aibert-ghost://fresh-receipt-write/kv', { method: 'PUT' }))).status).toBe(204);
     expect(write).toHaveBeenCalledExactlyOnceWith('fresh-receipt-write', { source: 'current' });
     expect(captureTarget).toHaveBeenCalledTimes(2);
   });
@@ -315,8 +315,8 @@ describe('electronSandboxAdapter owner partition', () => {
     kvEndpoint.readBoundedBodyText.mockReturnValue(new Promise<string>((resolve) => { finishBody = resolve; }));
     const installed = ghost('cred-' + pathname.split('/')[1].slice(0, 4) + '-' + transition);
     ensureGhostProtocolRegistered(installed);
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:' + installed.manifest.id))!.protocolHandler!;
-    const pending = handler(new Request('cindy-ghost://' + installed.manifest.id + pathname, { method }));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:' + installed.manifest.id))!.protocolHandler!;
+    const pending = handler(new Request('aibert-ghost://' + installed.manifest.id + pathname, { method }));
     if (transition === 'replacement') currentTarget = 'approved-replacement';
     if (transition === 'invalid') currentTarget = null;
     if (transition === 'owner') harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
@@ -347,9 +347,9 @@ describe('electronSandboxAdapter owner partition', () => {
       isTargetCurrent: (_ghostId, expected) => target === expected,
     });
     ensureGhostProtocolRegistered(installed);
-    const partition = approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:' + installed.manifest.id + ':ns:acme');
+    const partition = approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:' + installed.manifest.id + ':ns:acme');
     const handler = harness.sessions.get(partition)!.protocolHandler!;
-    const pending = handler(new Request('cindy-ghost://' + installed.manifest.id + '/kv', { method: 'PUT' }));
+    const pending = handler(new Request('aibert-ghost://' + installed.manifest.id + '/kv', { method: 'PUT' }));
     if (transition === 'replacement') target = 'approved-replacement';
     if (transition === 'invalid') target = null;
     if (transition === 'owner') harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
@@ -369,8 +369,8 @@ describe('electronSandboxAdapter owner partition', () => {
     });
     const installed = ghost('kv-unavailable-' + String(target));
     ensureGhostProtocolRegistered(installed);
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:' + installed.manifest.id))!.protocolHandler!;
-    expect((await handler(new Request('cindy-ghost://' + installed.manifest.id + '/kv', { method: 'PUT' }))).status).toBe(403);
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:' + installed.manifest.id))!.protocolHandler!;
+    expect((await handler(new Request('aibert-ghost://' + installed.manifest.id + '/kv', { method: 'PUT' }))).status).toBe(403);
     expect(kvEndpoint.readBoundedBodyText).not.toHaveBeenCalled();
     expect(write).not.toHaveBeenCalled();
   });
@@ -387,8 +387,8 @@ describe('electronSandboxAdapter owner partition', () => {
       isTargetCurrent: (_ghostId, expected) => expected === 'approved-original',
     });
     ensureGhostProtocolRegistered(ghost('kv-unchanged'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:kv-unchanged'))!.protocolHandler!;
-    const pending = handler(new Request('cindy-ghost://kv-unchanged/kv', { method: 'PUT' }));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:kv-unchanged'))!.protocolHandler!;
+    const pending = handler(new Request('aibert-ghost://kv-unchanged/kv', { method: 'PUT' }));
     finishBody('{"source":"current"}');
     expect((await pending).status).toBe(204);
     expect(write).toHaveBeenCalledExactlyOnceWith('kv-unchanged', { source: 'current' });
@@ -398,12 +398,12 @@ describe('electronSandboxAdapter owner partition', () => {
   it('keeps an in-place organization session on its directory key and separates a later root install', () => {
     const organization = { ...ghost('shared'), namespace: 'acme' };
     ensureGhostProtocolRegistered(organization);
-    expect(harness.sessions.has(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:shared:ns:acme'))).toBe(true);
-    expect(harness.sessions.has(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:_ns__acme__shared:ns:acme'))).toBe(false);
+    expect(harness.sessions.has(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:shared:ns:acme'))).toBe(true);
+    expect(harness.sessions.has(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:_ns__acme__shared:ns:acme'))).toBe(false);
     ensureGhostProtocolRegistered({ ...ghost('shared'), namespace: null, dir: '/plugins/_ns/_root/shared' });
     expect(harness.sessions.size).toBe(2);
     expect(harness.sessions.has(approvedPartition(
-      'cindy-ghost-owner:cloud:opaque-owner-a:_root__shared:root',
+      'aibert-ghost-owner:cloud:opaque-owner-a:_root__shared:root',
       1,
       '/plugins/_ns/_root/shared',
     ))).toBe(true);
@@ -414,31 +414,31 @@ describe('electronSandboxAdapter owner partition', () => {
     ensureGhostProtocolRegistered({ ...ghost('legacy-shared'), namespace: 'acme' });
     ensureGhostProtocolRegistered({ ...ghost('legacy-shared'), namespace: null });
     expect([...harness.sessions.keys()]).toEqual([
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:legacy-shared'),
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:legacy-shared:ns:acme'),
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:legacy-shared:root'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:legacy-shared'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:legacy-shared:ns:acme'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:legacy-shared:root'),
     ]);
   });
 
   it('refuses new protocol requests from a legacy WebView after namespace commit', async () => {
     ensureGhostProtocolRegistered(ghost('committed-legacy'));
-    const oldHandler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:committed-legacy'))?.protocolHandler;
+    const oldHandler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:committed-legacy'))?.protocolHandler;
     revokeLegacyGhostProtocolPartition('committed-legacy');
-    expect((await oldHandler?.(new Request('cindy-ghost://committed-legacy/kv')))?.status).toBe(403);
+    expect((await oldHandler?.(new Request('aibert-ghost://committed-legacy/kv')))?.status).toBe(403);
     expect(kvEndpoint.handleGhostKvRequest).not.toHaveBeenCalled();
     ensureGhostProtocolRegistered({ ...ghost('committed-legacy'), namespace: null });
-    const rootHandler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:committed-legacy:root'))?.protocolHandler;
-    expect((await rootHandler?.(new Request('cindy-ghost://committed-legacy/')))?.status).toBe(200);
+    const rootHandler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:committed-legacy:root'))?.protocolHandler;
+    expect((await rootHandler?.(new Request('aibert-ghost://committed-legacy/')))?.status).toBe(200);
   });
 
   it('serves an in-place organization commit from a fresh session while the legacy one stays revoked', async () => {
     ensureGhostProtocolRegistered(ghost('committed-org'));
-    const oldHandler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:committed-org'))?.protocolHandler;
+    const oldHandler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:committed-org'))?.protocolHandler;
     revokeLegacyGhostProtocolPartition('committed-org');
     ensureGhostProtocolRegistered({ ...ghost('committed-org'), namespace: 'acme' });
-    const orgHandler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:committed-org:ns:acme'))?.protocolHandler;
-    expect((await orgHandler?.(new Request('cindy-ghost://committed-org/')))?.status).toBe(200);
-    expect((await oldHandler?.(new Request('cindy-ghost://committed-org/')))?.status).toBe(403);
+    const orgHandler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:committed-org:ns:acme'))?.protocolHandler;
+    expect((await orgHandler?.(new Request('aibert-ghost://committed-org/')))?.status).toBe(200);
+    expect((await oldHandler?.(new Request('aibert-ghost://committed-org/')))?.status).toBe(403);
   });
   it('同 ghostId 的不同 owner 使用不同的非持久 session，并显式拒绝权限和下载', () => {
     const installed = ghost('same-ghost');
@@ -454,10 +454,10 @@ describe('electronSandboxAdapter owner partition', () => {
     });
 
     const sessionA = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:same-ghost'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:same-ghost'),
     );
     const sessionB = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-b:same-ghost', 2),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-b:same-ghost', 2),
     );
     for (const registered of [sessionA, sessionB]) {
       expect(registered).toBeDefined();
@@ -486,8 +486,8 @@ describe('electronSandboxAdapter owner partition', () => {
 
     expect(harness.fromPartition).toHaveBeenCalledTimes(2);
     expect([...harness.sessions.keys()]).toEqual([
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:generation-stable'),
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:generation-stable', 2),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:generation-stable'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:generation-stable', 2),
     ]);
   });
 
@@ -503,9 +503,9 @@ describe('electronSandboxAdapter owner partition', () => {
       generation: 1,
     });
     const sessionA = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:stale-request'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:stale-request'),
     );
-    const routeRead = vi.fn(() => 'cindy-ghost://stale-request/kv');
+    const routeRead = vi.fn(() => 'aibert-ghost://stale-request/kv');
     const request = {
       get url() {
         return routeRead();
@@ -540,14 +540,14 @@ describe('electronSandboxAdapter owner partition', () => {
     });
     harness.activeOwner.generation = 99;
     const registered = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:active-request'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:active-request'),
     );
 
     const bootResponse = await registered?.protocolHandler?.(
-      new Request('cindy-ghost://active-request/'),
+      new Request('aibert-ghost://active-request/'),
     );
     const contextResponse = await registered?.protocolHandler?.(
-      new Request('cindy-ghost://active-request/app-context'),
+      new Request('aibert-ghost://active-request/app-context'),
     );
 
     expect(bootResponse?.status).toBe(403);
@@ -561,12 +561,12 @@ describe('electronSandboxAdapter owner partition', () => {
     installed.manifest.mainView = { html: 'main-view.html' };
     ensureGhostProtocolRegistered(installed);
     const registered = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:https-image-csp'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:https-image-csp'),
     );
 
     for (const pathname of ['/', '/panel.html', '/settings.html', '/main-view.html', '/other.html']) {
       const response = await registered?.protocolHandler?.(
-        new Request(`cindy-ghost://https-image-csp${pathname}`),
+        new Request(`aibert-ghost://https-image-csp${pathname}`),
       );
       const csp = response?.headers.get('content-security-policy');
       expect(csp, pathname).toContain("img-src 'self' data: blob: https:");
@@ -581,7 +581,7 @@ describe('electronSandboxAdapter owner partition', () => {
   it('插件 session 只额外放行 HTTPS image，同源资源保持放行', () => {
     ensureGhostProtocolRegistered(ghost('https-image-network'));
     const registered = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:https-image-network'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:https-image-network'),
     );
     const handler = registered?.beforeRequest.mock.calls[0]?.[0] as
       | ((
@@ -599,8 +599,8 @@ describe('electronSandboxAdapter owner partition', () => {
     };
 
     expect(isCancelled('https://images.example.com/logo.png', 'image')).toBe(false);
-    expect(isCancelled('cindy-ghost://https-image-network/panel.html', 'mainFrame')).toBe(false);
-    expect(isCancelled('cindy-ghost://https-image-network/icon.png', 'image')).toBe(false);
+    expect(isCancelled('aibert-ghost://https-image-network/panel.html', 'mainFrame')).toBe(false);
+    expect(isCancelled('aibert-ghost://https-image-network/icon.png', 'image')).toBe(false);
 
     for (const [url, resourceType] of [
       ['http://images.example.com/logo.png', 'image'],
@@ -613,7 +613,7 @@ describe('electronSandboxAdapter owner partition', () => {
       ['wss://example.com/socket', 'webSocket'],
       ['ftp://example.com/logo.png', 'image'],
       ['not a valid URL', 'image'],
-      ['cindy-ghost://other-ghost/icon.png', 'image'],
+      ['aibert-ghost://other-ghost/icon.png', 'image'],
     ] as const) {
       expect(isCancelled(url, resourceType), `${resourceType} ${url}`).toBe(true);
     }
@@ -625,7 +625,7 @@ describe('electronSandboxAdapter owner partition', () => {
     embed.manifest.node = { entry: 'node/worker.cjs', protocol: 'json-rpc-stdio' };
     ensureGhostProtocolRegistered(embed);
     const registered = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:loopback-embed'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:loopback-embed'),
     );
     const handler = registered?.beforeRequest.mock.calls[0]?.[0] as
       | ((details: Record<string, unknown>, callback: (result: { cancel: boolean }) => void) => void)
@@ -636,7 +636,7 @@ describe('electronSandboxAdapter owner partition', () => {
       handler?.(details, callback);
       return callback.mock.calls[0]?.[0].cancel as boolean;
     };
-    const panelUrl = 'cindy-ghost://loopback-embed/panel.html';
+    const panelUrl = 'aibert-ghost://loopback-embed/panel.html';
     const page = 'http://127.0.0.1:50365/control?udid=x';
     // 面板把本机页面装进 <iframe>
     expect(cancelled({ url: page, resourceType: 'subFrame', frame: { url: 'about:blank', parent: { url: panelUrl } } })).toBe(false);
@@ -662,7 +662,7 @@ describe('electronSandboxAdapter owner partition', () => {
       { url: 'http://127.0.0.1:1/other', resourceType: 'xhr', frame: { url: page } },
       { url: 'ws://127.0.0.1:1/socket', resourceType: 'webSocket', frame: { url: page } },
       { url: 'http://10.0.0.5:50365/x', resourceType: 'xhr', frame: { url: page } },
-      { url: page, resourceType: 'subFrame', frame: { url: 'about:blank', parent: { url: 'cindy-ghost://other-ghost/panel.html' } } },
+      { url: page, resourceType: 'subFrame', frame: { url: 'about:blank', parent: { url: 'aibert-ghost://other-ghost/panel.html' } } },
       { url: page, resourceType: 'subFrame', frame: { url: 'about:blank', parent: { url: 'https://evil.example/' } } },
       // 更深的子帧跨到另一个回环端口/主机:拒绝
       { url: 'http://127.0.0.1:1/control?udid=x', resourceType: 'subFrame', frame: { url: 'about:blank', parent: { url: page } } },
@@ -673,7 +673,7 @@ describe('electronSandboxAdapter owner partition', () => {
     ]) {
       expect(cancelled(details), JSON.stringify(details)).toBe(true);
     }
-    const response = await registered?.protocolHandler?.(new Request('cindy-ghost://loopback-embed/panel.html'));
+    const response = await registered?.protocolHandler?.(new Request('aibert-ghost://loopback-embed/panel.html'));
     expect(response?.headers.get('content-security-policy')).toContain("frame-src 'self' http://127.0.0.1:* http://localhost:*");
   });
 
@@ -687,14 +687,14 @@ describe('electronSandboxAdapter owner partition', () => {
       const installed = ghost(id);
       mutate(installed.manifest as unknown as Record<string, unknown>);
       ensureGhostProtocolRegistered(installed);
-      const registered = harness.sessions.get(approvedPartition(`cindy-ghost-owner:cloud:opaque-owner-a:${id}`));
+      const registered = harness.sessions.get(approvedPartition(`aibert-ghost-owner:cloud:opaque-owner-a:${id}`));
       const handler = registered?.beforeRequest.mock.calls[0]?.[0] as
         | ((details: Record<string, unknown>, callback: (result: { cancel: boolean }) => void) => void)
         | undefined;
       const callback = vi.fn();
-      handler?.({ url: 'http://127.0.0.1:50365/control', resourceType: 'subFrame', frame: { url: 'about:blank', parent: { url: `cindy-ghost://${id}/panel.html` } } }, callback);
+      handler?.({ url: 'http://127.0.0.1:50365/control', resourceType: 'subFrame', frame: { url: 'about:blank', parent: { url: `aibert-ghost://${id}/panel.html` } } }, callback);
       expect(callback.mock.calls[0]?.[0].cancel, id).toBe(true);
-      const response = await registered?.protocolHandler?.(new Request(`cindy-ghost://${id}/panel.html`));
+      const response = await registered?.protocolHandler?.(new Request(`aibert-ghost://${id}/panel.html`));
       expect(response?.headers.get('content-security-policy'), id).not.toContain('frame-src');
     }
   });
@@ -705,7 +705,7 @@ describe('electronSandboxAdapter owner partition', () => {
     ensureGhostProtocolRegistered(installed);
 
     const registered = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:https-image-listener-once'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:https-image-listener-once'),
     );
     expect(harness.fromPartition).toHaveBeenCalledOnce();
     expect(registered?.beforeRequest).toHaveBeenCalledOnce();
@@ -727,10 +727,10 @@ describe('electronSandboxAdapter owner partition', () => {
       generation: 1,
     });
     const registered = harness.sessions.get(
-      approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:inflight-request'),
+      approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:inflight-request'),
     );
     const pending = registered?.protocolHandler?.(
-      new Request('cindy-ghost://inflight-request/media-models?type=image'),
+      new Request('aibert-ghost://inflight-request/media-models?type=image'),
     );
     await vi.waitFor(() => expect(provider).toHaveBeenCalledOnce());
 
@@ -770,7 +770,7 @@ describe('electronSandboxAdapter owner partition', () => {
     const handle = electronSandboxAdapter.create(ghost('panel-owner'));
 
     expect(harness.browserWindowOptions[0]?.webPreferences).toMatchObject({
-      partition: approvedPartition('cindy-ghost-owner:local:opaque-local-owner:panel-owner', 4),
+      partition: approvedPartition('aibert-ghost-owner:local:opaque-local-owner:panel-owner', 4),
     });
     expect(
       (harness.browserWindowOptions[0]?.webPreferences as { partition: string }).partition,
@@ -814,7 +814,7 @@ describe('Host model picker endpoint', () => {
     const provider = vi.fn().mockResolvedValue({ ok: true, route });
     setGhostModelPickerProvider(provider);
     ensureGhostProtocolRegistered(ghost('model-picker'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:model-picker'))!.protocolHandler!;
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:model-picker'))!.protocolHandler!;
     for (const [url, method, body, status] of [
       ['model-picker/model-picker', 'GET', undefined, 405],
       ['other/model-picker', 'POST', '{}', 403],
@@ -822,11 +822,11 @@ describe('Host model picker endpoint', () => {
       ['model-picker/model-picker', 'POST', '{"mobilePageId":"other"}', 400],
       ['model-picker/model-picker', 'POST', '{', 400],
     ] as const) {
-      const result = await handler(new Request('cindy-ghost://' + url, { method, body }));
+      const result = await handler(new Request('aibert-ghost://' + url, { method, body }));
       expect(result.status).toBe(status);
     }
     expect(provider).not.toHaveBeenCalled();
-    const result = await handler(new Request('cindy-ghost://model-picker/model-picker', { method: 'POST', body: '{}' }));
+    const result = await handler(new Request('aibert-ghost://model-picker/model-picker', { method: 'POST', body: '{}' }));
     expect(await result.json()).toEqual({ ok: true, route });
     expect(result.headers.get('cache-control')).toBe('no-store');
     expect(provider.mock.calls[0][0]).toBe('model-picker');
@@ -836,8 +836,8 @@ describe('Host model picker endpoint', () => {
     let finish!: (value: import('../../../../shared/pluginModelPicker').PluginModelPickerResult) => void;
     setGhostModelPickerProvider(() => new Promise(resolve => { finish = resolve; }));
     ensureGhostProtocolRegistered(ghost('model-picker-owner'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:model-picker-owner'))!.protocolHandler!;
-    const pending = handler(new Request('cindy-ghost://model-picker-owner/model-picker', { method: 'POST', body: '{}' }));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:model-picker-owner'))!.protocolHandler!;
+    const pending = handler(new Request('aibert-ghost://model-picker-owner/model-picker', { method: 'POST', body: '{}' }));
     await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
     harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
     finish({ ok: true, route: { agentKind: 'codex', providerId: 'provider', model: 'model', effort: '', fastMode: false } });
@@ -851,30 +851,30 @@ describe('read-only agent model directory', () => {
     const provider = vi.fn().mockResolvedValue({ ok: true, models: [] });
     setGhostAgentModelsProvider(provider);
     ensureGhostProtocolRegistered({ ...ghost('shared-models'), namespace: 'acme', dir: '/plugins/_ns/acme/shared-models' });
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:_ns__acme__shared-models:ns:acme', 1, '/plugins/_ns/acme/shared-models'))?.protocolHandler;
-    expect((await handler?.(new Request('cindy-ghost://shared-models/agent-models')))?.status).toBe(200);
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:_ns__acme__shared-models:ns:acme', 1, '/plugins/_ns/acme/shared-models'))?.protocolHandler;
+    expect((await handler?.(new Request('aibert-ghost://shared-models/agent-models')))?.status).toBe(200);
     expect(provider).toHaveBeenCalledWith('_ns__acme__shared-models');
   });
   it('serves no-store metadata without accepting writes or query overrides', async () => {
     const provider = vi.fn().mockResolvedValue({ ok: true, models: [] });
     setGhostAgentModelsProvider(provider);
     ensureGhostProtocolRegistered(ghost('agent-directory'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-directory'))!.protocolHandler!;
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-directory'))!.protocolHandler!;
     for (const [url, method, status] of [
       ['agent-directory/agent-models', 'GET', 200],
       ['agent-directory/agent-models', 'POST', 405],
       ['agent-directory/agent-models?owner=other', 'GET', 400],
       ['other/agent-models', 'GET', 403],
     ] as const) {
-      const response = await handler(new Request('cindy-ghost://' + url, { method }));
+      const response = await handler(new Request('aibert-ghost://' + url, { method }));
       expect(response.status).toBe(status);
     }
     expect(provider).toHaveBeenCalledExactlyOnceWith('agent-directory');
-    const response = await handler(new Request('cindy-ghost://agent-directory/agent-models'));
+    const response = await handler(new Request('aibert-ghost://agent-directory/agent-models'));
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.json()).toEqual({ ok: true, models: [] });
     provider.mockRejectedValue(new Error('secret upstream details'));
-    const failed = await handler(new Request('cindy-ghost://agent-directory/agent-models'));
+    const failed = await handler(new Request('aibert-ghost://agent-directory/agent-models'));
     expect(failed.status).toBe(503);
     expect(await failed.text()).not.toContain('secret');
   });
@@ -882,12 +882,12 @@ describe('read-only agent model directory', () => {
     let finish!: (value: { ok: true; models: [] }) => void;
     setGhostAgentModelsProvider(() => new Promise(resolve => { finish = resolve; }));
     ensureGhostProtocolRegistered(ghost('agent-owner'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-owner'))!.protocolHandler!;
-    const pending = handler(new Request('cindy-ghost://agent-owner/agent-models'));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-owner'))!.protocolHandler!;
+    const pending = handler(new Request('aibert-ghost://agent-owner/agent-models'));
     harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
     finish({ ok: true, models: [] });
     expect((await pending).status).toBe(403);
-    expect((await handler(new Request('cindy-ghost://agent-owner/agent-models'))).status).toBe(403);
+    expect((await handler(new Request('aibert-ghost://agent-owner/agent-models'))).status).toBe(403);
   });
 
   it('appends locations on unparameterized GET and still calls the provider with one argument', async () => {
@@ -898,8 +898,8 @@ describe('read-only agent model directory', () => {
     });
     setGhostAgentModelsProvider(provider);
     ensureGhostProtocolRegistered(ghost('agent-locations'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-locations'))!.protocolHandler!;
-    const response = await handler(new Request('cindy-ghost://agent-locations/agent-models'));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-locations'))!.protocolHandler!;
+    const response = await handler(new Request('aibert-ghost://agent-locations/agent-models'));
     expect(response.status).toBe(200);
     expect(provider).toHaveBeenCalledExactlyOnceWith('agent-locations');
     expect(await response.json()).toEqual({
@@ -913,14 +913,14 @@ describe('read-only agent model directory', () => {
     const provider = vi.fn().mockResolvedValue({ ok: true, models: [{ id: 'local' }] });
     setGhostAgentModelsProvider(provider);
     ensureGhostProtocolRegistered(ghost('agent-bad-query'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-bad-query'))!.protocolHandler!;
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-bad-query'))!.protocolHandler!;
     for (const path of [
       'agent-models?agent_device_id=a&agent_device_id=b',
       'agent-models?agent_device_id=',
       `agent-models?agent_device_id=${'x'.repeat(129)}`,
       'agent-models?agent_device_id=ok&extra=1',
     ]) {
-      const response = await handler(new Request('cindy-ghost://agent-bad-query/' + path));
+      const response = await handler(new Request('aibert-ghost://agent-bad-query/' + path));
       expect(response.status).toBe(400);
       expect(await response.text()).toBe('');
     }
@@ -938,8 +938,8 @@ describe('read-only agent model directory', () => {
     });
     setGhostAgentModelsProvider(provider);
     ensureGhostProtocolRegistered(ghost('agent-remote'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-remote'))!.protocolHandler!;
-    const response = await handler(new Request('cindy-ghost://agent-remote/agent-models?agent_device_id=claude'));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-remote'))!.protocolHandler!;
+    const response = await handler(new Request('aibert-ghost://agent-remote/agent-models?agent_device_id=claude'));
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(provider).toHaveBeenCalledExactlyOnceWith('agent-remote', 'claude');
@@ -951,15 +951,15 @@ describe('read-only agent model directory', () => {
         { id: 'opus', name: 'Opus', agent: 'claude-code', providerId: 'anthropic-api', providerName: 'Anthropic API', efforts: ['high'], defaultEffort: 'high', visible: true },
       ],
     });
-    expect((await handler(new Request('cindy-ghost://agent-remote/agent-models?agent_device_id=claude', { method: 'POST' }))).status).toBe(405);
+    expect((await handler(new Request('aibert-ghost://agent-remote/agent-models?agent_device_id=claude', { method: 'POST' }))).status).toBe(405);
   });
 
   it('returns 503 NOT_AVAILABLE without local models when a well-formed location cannot be read', async () => {
     const provider = vi.fn().mockResolvedValue({ ok: false, errorCode: 'NOT_AVAILABLE', message: 'Model catalog unavailable' });
     setGhostAgentModelsProvider(provider);
     ensureGhostProtocolRegistered(ghost('agent-missing'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-missing'))!.protocolHandler!;
-    const response = await handler(new Request('cindy-ghost://agent-missing/agent-models?agent_device_id=offline-box'));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-missing'))!.protocolHandler!;
+    const response = await handler(new Request('aibert-ghost://agent-missing/agent-models?agent_device_id=offline-box'));
     expect(response.status).toBe(503);
     expect(provider).toHaveBeenCalledExactlyOnceWith('agent-missing', 'offline-box');
     const body = await response.json();
@@ -971,8 +971,8 @@ describe('read-only agent model directory', () => {
     let finish!: (value: { ok: true; models: []; agentDeviceId: string }) => void;
     setGhostAgentModelsProvider(() => new Promise(resolve => { finish = resolve; }));
     ensureGhostProtocolRegistered(ghost('agent-remote-owner'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-remote-owner'))!.protocolHandler!;
-    const pending = handler(new Request('cindy-ghost://agent-remote-owner/agent-models?agent_device_id=claude'));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-remote-owner'))!.protocolHandler!;
+    const pending = handler(new Request('aibert-ghost://agent-remote-owner/agent-models?agent_device_id=claude'));
     harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
     finish({ ok: true, models: [], agentDeviceId: 'claude' });
     expect((await pending).status).toBe(403);
@@ -993,9 +993,9 @@ describe('read-only agent model directory', () => {
       return { ok: true, models: [], ...(locations ? { locations } : {}) };
     });
     ensureGhostProtocolRegistered(ghost('agent-cache'));
-    const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-cache'))!.protocolHandler!;
-    const noArg = () => handler(new Request('cindy-ghost://agent-cache/agent-models'));
-    const withArg = () => handler(new Request('cindy-ghost://agent-cache/agent-models?agent_device_id=claude'));
+    const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-cache'))!.protocolHandler!;
+    const noArg = () => handler(new Request('aibert-ghost://agent-cache/agent-models'));
+    const withArg = () => handler(new Request('aibert-ghost://agent-cache/agent-models?agent_device_id=claude'));
 
     expect(await (await noArg()).json()).toEqual({ ok: true, models: [] });
     expect(listLocations).toHaveBeenCalledTimes(1);
@@ -1028,8 +1028,8 @@ it('rejects failed in-flight model reads after owner changes', async () => {
   let reject!: (error: Error) => void;
   setGhostAgentModelsProvider(() => new Promise((_resolve, fail) => { reject = fail; }));
   ensureGhostProtocolRegistered(ghost('agent-rejected-owner'));
-  const handler = harness.sessions.get(approvedPartition('cindy-ghost-owner:cloud:opaque-owner-a:agent-rejected-owner'))!.protocolHandler!;
-  const pending = handler(new Request('cindy-ghost://agent-rejected-owner/agent-models'));
+  const handler = harness.sessions.get(approvedPartition('aibert-ghost-owner:cloud:opaque-owner-a:agent-rejected-owner'))!.protocolHandler!;
+  const pending = handler(new Request('aibert-ghost://agent-rejected-owner/agent-models'));
   harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
   reject(new Error('old visibility mirror cleared'));
   expect((await pending).status).toBe(403);
@@ -1062,9 +1062,9 @@ describe('model favorites and recents (agent.modelPreferences)', () => {
     const plain = ghost('prefs-plain');
     const declared = { ...ghost('prefs-declared'), manifest: { ...ghost('prefs-declared').manifest, agent: { modelPreferences: true } } };
     for (const installed of [plain, declared]) { installs.set(installed.manifest.id, installed); ensureGhostProtocolRegistered(installed); }
-    const handlerFor = (id: string) => harness.sessions.get(approvedPartition(`cindy-ghost-owner:cloud:opaque-owner-a:${id}`))!.protocolHandler!;
+    const handlerFor = (id: string) => harness.sessions.get(approvedPartition(`aibert-ghost-owner:cloud:opaque-owner-a:${id}`))!.protocolHandler!;
     const call = (id: string, path: string, method = 'GET') =>
-      handlerFor(id)(new Request(`cindy-ghost://${id}/${path}`, { method, ...(method === 'POST' ? { body: 'x' } : {}) }));
+      handlerFor(id)(new Request(`aibert-ghost://${id}/${path}`, { method, ...(method === 'POST' ? { body: 'x' } : {}) }));
     const body = (value: unknown) => kvEndpoint.readBoundedBodyText.mockResolvedValueOnce(JSON.stringify(value));
     const add = { kind: 'add', item: { providerId: 'openai', modelId: 'gpt', agent: 'codex' } };
 
@@ -1119,8 +1119,8 @@ describe('model favorites and recents (agent.modelPreferences)', () => {
     ensureGhostProtocolRegistered(installed);
     let finishBody!: (body: string) => void;
     kvEndpoint.readBoundedBodyText.mockReturnValueOnce(new Promise<string>((resolve) => { finishBody = resolve; }));
-    const handler = harness.sessions.get(approvedPartition(`cindy-ghost-owner:cloud:opaque-owner-a:${installed.manifest.id}`))!.protocolHandler!;
-    const pending = handler(new Request(`cindy-ghost://${installed.manifest.id}/model-preferences/favorites`, { method: 'POST', body: 'x' }));
+    const handler = harness.sessions.get(approvedPartition(`aibert-ghost-owner:cloud:opaque-owner-a:${installed.manifest.id}`))!.protocolHandler!;
+    const pending = handler(new Request(`aibert-ghost://${installed.manifest.id}/model-preferences/favorites`, { method: 'POST', body: 'x' }));
     harness.activeOwner = { mode: 'cloud', dataOwnerId: 'owner-b', generation: 2 };
     finishBody(JSON.stringify({ kind: 'add', item: { providerId: 'openai', modelId: 'gpt', agent: 'codex' } }));
     expect((await pending).status).toBe(403);

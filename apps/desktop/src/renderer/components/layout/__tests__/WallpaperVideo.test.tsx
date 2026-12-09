@@ -79,7 +79,7 @@ describe('dynamic wallpaper lifecycle', () => {
     expect(ensureVideo).not.toHaveBeenCalled();
   });
   it('plays custom videos silently, freezes in static/reduced motion, and releases the replaced source', () => {
-    const src = `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
+    const src = `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
     const { rerender, unmount } = render(
       <WallpaperVideo wallpaperId="custom" motion="static" customWallpaperUrl={src} />,
     );
@@ -123,7 +123,7 @@ describe('dynamic wallpaper lifecycle', () => {
       cancelVideoFrameCallback: { configurable: true, value: cancelFrame },
     });
     try {
-      const src = `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
+      const src = `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
       const { rerender, unmount } = render(
         <WallpaperVideo wallpaperId="custom" motion="static" customWallpaperUrl={src} />,
       );
@@ -168,7 +168,7 @@ describe('dynamic wallpaper lifecycle', () => {
       <WallpaperVideo
         wallpaperId="custom"
         motion="dynamic"
-        customWallpaperUrl={`cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`}
+        customWallpaperUrl={`aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`}
         onFailure={onFailure}
       />,
     );
@@ -384,7 +384,7 @@ describe('dynamic wallpaper lifecycle', () => {
           wallpaperId={wallpaperId}
           motion="dynamic"
           officialVideoUrl="/cached.mp4"
-          customWallpaperUrl={`cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`}
+          customWallpaperUrl={`aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`}
         />,
       );
       const video = document.querySelector('video')!;
@@ -423,7 +423,7 @@ describe('dynamic wallpaper lifecycle', () => {
   });
   it('keeps a decoded custom frame when motion stops during the waiting grace period', () => {
     vi.useFakeTimers();
-    const src = `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
+    const src = `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
     const { rerender } = render(
       <WallpaperVideo wallpaperId="custom" motion="dynamic" customWallpaperUrl={src} />,
     );
@@ -446,7 +446,7 @@ describe('dynamic wallpaper lifecycle', () => {
     'retains a custom %s frame across hide/restore after %ims waiting',
     async (mode, delay) => {
       vi.useFakeTimers();
-      const src = `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
+      const src = `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`;
       const { rerender } = render(
         <WallpaperVideo wallpaperId="custom" motion="dynamic" customWallpaperUrl={src} />,
       );
@@ -551,7 +551,7 @@ describe('dynamic wallpaper lifecycle', () => {
       <WallpaperVideo
         wallpaperId="custom"
         motion="static"
-        customWallpaperUrl={`cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`}
+        customWallpaperUrl={`aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`}
       />,
     );
     const video = document.querySelector('video')!;

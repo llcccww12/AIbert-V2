@@ -77,7 +77,7 @@ vi.mock('../host.js', () => ({
     }
   },
 }));
-vi.mock('../../local-media/chatAttachments.js', () => ({ ingestChatImageBuffer: async () => ({ url: 'cindy-media://blobs/preview' }) }));
+vi.mock('../../local-media/chatAttachments.js', () => ({ ingestChatImageBuffer: async () => ({ url: 'aibert-media://blobs/preview' }) }));
 vi.mock('../../mcp-integrations/plugin-app-registry.js', () => ({ readPluginHostUi: () => state.plugin, runPluginSurfaceTool: vi.fn() }));
 vi.mock('../runtime.js', () => ({ setMcpAppsHost: vi.fn(), readAppServer: vi.fn(), replacePluginAppServers: vi.fn() }));
 vi.mock('../../secrets/providerSecretStore.js', () => ({ getMcpAppRevisionKey: state.revisionKey }));

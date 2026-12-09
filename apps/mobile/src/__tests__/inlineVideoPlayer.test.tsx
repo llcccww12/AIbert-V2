@@ -23,7 +23,7 @@ vi.mock('@/theme', () => ({ useTheme: () => ({ colors: {} }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 let root: Root;
 let container: HTMLDivElement;
-const url = 'cindy-media://blobs/clip.mp4';
+const url = 'aibert-media://blobs/clip.mp4';
 const onOpen = vi.fn();
 const result = { url: 'https://media.test/clip.mp4', mimeType: 'video/mp4', previewable: true, ossKey: '', size: 12, expiresAt: '9999-12-31' };
 function render(resolve: any, visible = true, source = url, width = 300) {

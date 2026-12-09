@@ -158,7 +158,7 @@ export function createAutoReviewIntentProjection() {
     const len = segments.length;
     if (
       len >= 3 &&
-      segments[len - 3] === "cindy-media" &&
+      segments[len - 3] === "aibert-media" &&
       segments[len - 2] === "blobs" &&
       ATTACHMENT_PATH_SAFE_SEGMENT_RE.test(segments[len - 1]!) &&
       segments[len - 1]!.includes(".")

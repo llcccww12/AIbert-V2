@@ -133,7 +133,7 @@ describe('prepareShareMessageClone', () => {
     const node = root(`
       <div ${SHARE_MESSAGE_ATTR}="media-1">
         <span ${SHARE_EXCLUDE_ATTR} role="status"></span>
-        <img ${SHARE_PENDING_IMAGE_ATTR} src="cindy-media://shot.png" style="max-width: 480px; display: none;" />
+        <img ${SHARE_PENDING_IMAGE_ATTR} src="aibert-media://shot.png" style="max-width: 480px; display: none;" />
       </div>
     `).firstElementChild as HTMLElement;
     const clone = prepareShareMessageClone(node);
@@ -314,7 +314,7 @@ describe('inlineCloneImages', () => {
     isImageBytesReachable.mockReturnValue(true);
     loadImageSourceBase64.mockResolvedValue({ base64: 'AAAA', mimeType: 'image/png' });
 
-    const el = root('<img src="cindy-media://blobs/abc.png" srcset="x 2x" loading="lazy" />');
+    const el = root('<img src="aibert-media://blobs/abc.png" srcset="x 2x" loading="lazy" />');
     await inlineCloneImages(el);
 
     const img = el.querySelector('img');
@@ -355,7 +355,7 @@ describe('inlineCloneImages', () => {
     isImageBytesReachable.mockReturnValue(true);
     loadImageSourceBase64.mockRejectedValue(new Error('read failed'));
 
-    const el = root('<img src="cindy-media://blobs/gone.png" /><p>正文</p>');
+    const el = root('<img src="aibert-media://blobs/gone.png" /><p>正文</p>');
     await inlineCloneImages(el);
 
     expect(el.querySelector('img')).toBeNull();

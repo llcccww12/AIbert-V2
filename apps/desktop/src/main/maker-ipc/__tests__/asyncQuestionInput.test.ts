@@ -131,8 +131,8 @@ it('queues late Telegram answers with host-only provenance and rejects edited co
 // under the answered-question clientId so no duplicate user bubble appears. Entry: real dispatcher; tier: unit.
 it('forwards question image attachments as files with attachment-aware clientId digest', async () => {
   const h = harness();
-  const imgA = { id: 'a', name: 'a.png', path: 'clipboard://a', ext: '.png', size: 10, category: 'image', mimeType: 'image/png', url: `cindy-media://blobs/${'a'.repeat(64)}.png` };
-  const imgB = { ...imgA, id: 'b', name: 'b.png', url: `cindy-media://blobs/${'b'.repeat(64)}.png` };
+  const imgA = { id: 'a', name: 'a.png', path: 'clipboard://a', ext: '.png', size: 10, category: 'image', mimeType: 'image/png', url: `aibert-media://blobs/${'a'.repeat(64)}.png` };
+  const imgB = { ...imgA, id: 'b', name: 'b.png', url: `aibert-media://blobs/${'b'.repeat(64)}.png` };
   await h.run('> Q?', undefined, [imgA]);
   await h.run('> Q?', undefined, [imgB]);
   expect(h.build.mock.calls[0][0]).toMatchObject({ files: [imgA] });
@@ -142,10 +142,10 @@ it('forwards question image attachments as files with attachment-aware clientId 
 });
 
 // Issue #13109 review: verify broadcast sanitizer strips caller-supplied images and fallback
-// persistence promotes base64 attachments to permanent cindy-media:// URLs or aborts cleanly.
+// persistence promotes base64 attachments to permanent aibert-media:// URLs or aborts cleanly.
 // Entry: real production askUserQuestionAttachments helpers; tier: unit.
 it('strips caller images in broadcast sanitizer and promotes base64 fallback to durable URL before acceptance', async () => {
-  const permanentUrl = `cindy-media://blobs/${'d'.repeat(64)}.png`;
+  const permanentUrl = `aibert-media://blobs/${'d'.repeat(64)}.png`;
   const ingestChatImageBuffer = vi.fn(async () => ({ url: permanentUrl }));
   const ingestChatImageFromPath = vi.fn(async () => ({ url: permanentUrl }));
 
@@ -157,7 +157,7 @@ it('strips caller images in broadcast sanitizer and promotes base64 fallback to 
   });
   expect(broadcast).toEqual({ kind: 'ask_user_question', answers: { Q: 'A' } });
 
-  // Base64 fallback attachment is persisted into cindy-media:// and stripped of inline base64.
+  // Base64 fallback attachment is persisted into aibert-media:// and stripped of inline base64.
   const promoted = await persistAskUserQuestionAttachments(
     [
       {

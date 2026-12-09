@@ -43,7 +43,7 @@ vi.mock('../../local-media/blobStore.desktop.js', async () => {
 // Minimal input: one managed media reference and a two-byte page; existing grant tests start at URLs.
 describe('history attachment reader', () => {
   const args = { session_id: 'task', message_id: 'message', attachment_index: 0, offset: 0, length: 2 };
-  const sourceUrl = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+  const sourceUrl = `aibert-media://blobs/${'a'.repeat(64)}.png`;
   const source = { url: sourceUrl, name: 'shot.png', originKind: 'user' as const };
   function fixture() {
     let active = true;
@@ -58,7 +58,7 @@ describe('history attachment reader', () => {
     expect(historyAttachmentSource({ text: '/private/file' }, 'user', 0)).toBeNull();
     expect(() => historyAttachmentSource({ files: [{ name: 'notes.txt', path: '/fixture/notes.txt' }] }, 'assistant', 0))
       .toThrow('UNSUPPORTED_CAPABILITY');
-    expect(historyAttachmentSource({ images: [{ url: 'cindy-media://blobs/hash.png', originalName: 'shot.png' }] }, 'user', 0))
+    expect(historyAttachmentSource({ images: [{ url: 'aibert-media://blobs/hash.png', originalName: 'shot.png' }] }, 'user', 0))
       .toMatchObject({ name: 'shot.png', originKind: 'user' });
   });
   it('returns bounded bytes and the existing handoff receipt without source paths', async () => {

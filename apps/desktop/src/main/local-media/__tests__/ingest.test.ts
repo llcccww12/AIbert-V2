@@ -90,7 +90,7 @@ afterAll(() => {
 
 beforeEach(() => {
   db = freshDb();
-  fs.rmSync(path.join(tmpUserData, 'owners', OWNER_KEY, 'cindy-media', 'ref-compensation-v1'), {
+  fs.rmSync(path.join(tmpUserData, 'owners', OWNER_KEY, 'aibert-media', 'ref-compensation-v1'), {
     recursive: true,
     force: true,
   });
@@ -127,7 +127,7 @@ function postCommitExpiringScope(
 }
 
 function blobPathOf(hash: string, ext: string): string {
-  return path.join(tmpUserData, 'cindy-media', 'blobs', hash.slice(0, 2), `${hash}${ext}`);
+  return path.join(tmpUserData, 'aibert-media', 'blobs', hash.slice(0, 2), `${hash}${ext}`);
 }
 
 describe('ingestMedia(主路径)', () => {
@@ -148,7 +148,7 @@ describe('ingestMedia(主路径)', () => {
       db,
     );
     expect(result.hash).toBe(PNG_HASH);
-    expect(result.url).toBe(`cindy-media://blobs/${PNG_HASH}.png`);
+    expect(result.url).toBe(`aibert-media://blobs/${PNG_HASH}.png`);
     expect(result.deduplicated).toBe(false);
     expect(result.refIds).toHaveLength(1);
     expect(fs.existsSync(blobPathOf(PNG_HASH, '.png'))).toBe(true);
@@ -264,7 +264,7 @@ describe('ingestMedia(全局去重)', () => {
     expect(again.deduplicated).toBe(true);
     expect(again.hash).toBe(PNG_HASH);
 
-    const shard = path.join(tmpUserData, 'cindy-media', 'blobs', PNG_HASH.slice(0, 2));
+    const shard = path.join(tmpUserData, 'aibert-media', 'blobs', PNG_HASH.slice(0, 2));
     expect(fs.readdirSync(shard)).toHaveLength(1);
     expect(db.select().from(schema.mediaBlobs).all()).toHaveLength(1);
     expect(db.select().from(schema.mediaRefs).all()).toHaveLength(2);

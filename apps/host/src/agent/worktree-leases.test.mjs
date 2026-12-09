@@ -43,7 +43,7 @@ function fixture(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const profile = path.join(root, 'profile');
   const appData = path.join(root, 'app-data');
-  const worktree = path.join(root, 'repo', '.cindy-worktrees', 'task-1');
+  const worktree = path.join(root, 'repo', '.aibert-worktrees', 'task-1');
   const plain = path.join(root, 'plain');
   for (const dir of [profile, appData, worktree, plain]) fs.mkdirSync(dir, { recursive: true });
   // The desktop window sharing this profile: its instance registry exists from its startup.

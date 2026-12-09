@@ -319,13 +319,13 @@ it('reports only Worker-owned checkouts and never queries local ownership for ex
   const deps = createDeps();
   const [base] = await deps.listWorkersByLead('lead');
   deps.listWorkersByLead = async () => ['owned', 'inherited', 'remote'].map(sessionId => ({...base!, sessionId,
-    session: {...base!.session, workingDir: '/repo/.cindy-worktrees/tree'},
+    session: {...base!.session, workingDir: '/repo/.aibert-worktrees/tree'},
     ...(sessionId === 'remote' ? {executionDevice: {deviceId: 'other', workingDir: '/remote/project'}} : {}),
   }));
-  deps.getWorkerWorktree = vi.fn(id => id === 'owned' ? {path: '/repo/.cindy-worktrees/tree', branch: 'cindy/new'} : undefined);
+  deps.getWorkerWorktree = vi.fn(id => id === 'owned' ? {path: '/repo/.aibert-worktrees/tree', branch: 'cindy/new'} : undefined);
   const result = await getOrcaWorkspaceInfoReadOnly(deps, 'lead');
   expect(result).toMatchObject({workers: [
-    {session_id: 'owned', owns_worktree: true, worktree: {path: '/repo/.cindy-worktrees/tree', branch: 'cindy/new'}},
+    {session_id: 'owned', owns_worktree: true, worktree: {path: '/repo/.aibert-worktrees/tree', branch: 'cindy/new'}},
     {session_id: 'inherited', owns_worktree: false},
     {session_id: 'remote', owns_worktree: false, working_dir: '/remote/project'},
   ]});

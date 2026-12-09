@@ -96,8 +96,8 @@ describe('worktree restore', () => {
   beforeEach(async () => {
     tmpRoot = fsSync.mkdtempSync(path.join(os.tmpdir(), 'xdt-wt-restore-'));
     baseRepo = path.join(tmpRoot, 'repo');
-    fsSync.mkdirSync(path.join(baseRepo, '.cindy-worktrees'), { recursive: true });
-    wtPath = path.join(baseRepo, '.cindy-worktrees', 'wt1');
+    fsSync.mkdirSync(path.join(baseRepo, '.aibert-worktrees'), { recursive: true });
+    wtPath = path.join(baseRepo, '.aibert-worktrees', 'wt1');
     dbWorktreePath = wtPath;
     dbWorkingDir = wtPath;
     dbBindingRows = [];
@@ -628,7 +628,7 @@ describe('worktree restore', () => {
   });
 
   it('send-time restore only accepts the DB-authoritative managed path', async () => {
-    const stalePath = path.join(baseRepo, '.cindy-worktrees', 'stale');
+    const stalePath = path.join(baseRepo, '.aibert-worktrees', 'stale');
 
     await expect(mod.restoreMissingManagedWorktreeForSession('s1', stalePath)).resolves.toBe(false);
 

@@ -186,7 +186,7 @@ describe('local-db:recent-workdirs:remove', () => {
     // 这类路径本来进不了表(upsert 同样拒绝),删除侧对齐:归一失败即幂等 no-op。
     seed('/repo/project-a', 1000);
     const res = (await invoke('local-db:recent-workdirs:remove', {
-      path: '/repo/.cindy-worktrees/task-x',
+      path: '/repo/.aibert-worktrees/task-x',
     })) as { deleted: boolean };
     expect(res.deleted).toBe(false);
     expect(rows()).toEqual([{ path: '/repo/project-a' }]);
@@ -281,7 +281,7 @@ describe('hasRecentWorkdir writable-grant membership', () => {
     ['/u/proj/', false],
     ['/u/PROJ', false],
     ['/u/proj/sub', false],
-    ['/u/proj/.cindy-worktrees/feature', false],
+    ['/u/proj/.aibert-worktrees/feature', false],
   ])('%s → %s', async (path, expected) => {
     await expect(hasRecentWorkdir(path)).resolves.toBe(expected);
   });

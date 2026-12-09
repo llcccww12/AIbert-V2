@@ -3,7 +3,7 @@
  * §4.7「意识收单」——宿主凭证渲染 2026-07-13 整体退役,network.secrets
  * 与 node.secretBindings 声明的用户凭证一律经此通道)。与
  * ghostKvEndpoint 同拓扑:与 Electron 解耦、单测直接覆盖
- * (规范 14),唯一调用方是 electronSandboxAdapter 的 cindy-ghost:// 协议
+ * (规范 14),唯一调用方是 electronSandboxAdapter 的 aibert-ghost:// 协议
  * handler(经 index.ts 注入的闭包供清单与保险库)。
  *
  * 协议(意识 settingsHtml 页面用,`fetch('/secrets')`):

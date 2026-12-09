@@ -55,7 +55,7 @@ beforeEach(() => {
   h.entries = {};
   h.query.mockResolvedValue([{ workingDir: '/repo', projectDir: null, remoteHostId: null }]);
   h.discover.mockResolvedValue(artwork);
-  h.ingest.mockResolvedValue(`cindy-media://blobs/${'a'.repeat(64)}.png`);
+  h.ingest.mockResolvedValue(`aibert-media://blobs/${'a'.repeat(64)}.png`);
   h.bytes.mockResolvedValue(artwork.image);
   h.clean.mockResolvedValue(undefined);
 });
@@ -132,7 +132,7 @@ it('filters history by project while preserving worktrees, explicit membership a
   try {
     db.exec(`CREATE TABLE sessions (working_dir TEXT, project_dir TEXT, remote_host_id TEXT);
       CREATE TABLE recent_workdirs (path TEXT);
-      INSERT INTO sessions VALUES ('/repo/.cindy-worktrees/task', NULL, NULL),
+      INSERT INTO sessions VALUES ('/repo/.aibert-worktrees/task', NULL, NULL),
         ('/elsewhere', '/member', NULL), ('/repo/nested', NULL, NULL);
       INSERT INTO recent_workdirs VALUES ('/with_%/');`);
     h.query.mockImplementation(async (sql: string, params: any[]) =>

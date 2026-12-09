@@ -134,7 +134,7 @@ mountPage({
             idleWorktreeCount: 6,
             activeWorktreeCount: 1,
             failedCleanupCount: 1,
-            protectedWorktreePaths: ['/projects/cindy/.cindy-worktrees/live-task'],
+            protectedWorktreePaths: ['/projects/cindy/.aibert-worktrees/live-task'],
             tier: 'urgent',
           }
         : {
@@ -144,7 +144,7 @@ mountPage({
             idleWorktreeCount: 0,
             activeWorktreeCount: 1,
             failedCleanupCount: 0,
-            protectedWorktreePaths: ['/projects/cindy/.cindy-worktrees/live-task'],
+            protectedWorktreePaths: ['/projects/cindy/.aibert-worktrees/live-task'],
             tier: 'healthy',
           };
 

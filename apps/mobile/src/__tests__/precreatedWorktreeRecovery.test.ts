@@ -30,7 +30,7 @@ const ACCOUNT = 'account-a';
 const RECORD = {
   sessionId: 'session-1',
   deviceId: 'device-1',
-  path: '/repo/.cindy-worktrees/auto-one',
+  path: '/repo/.aibert-worktrees/auto-one',
   createdAt: Date.now() - 100,
   phase: 'precreated' as const,
 };
@@ -577,7 +577,7 @@ describe('precreated worktree recovery ledger', () => {
     const legacy = {
       sessionId: 'legacy-session',
       deviceId: 'device-1',
-      path: '/repo/.cindy-worktrees/legacy',
+      path: '/repo/.aibert-worktrees/legacy',
       createdAt: Date.now(),
     };
     storage.set(key, JSON.stringify({ version: 1, records: [legacy] }));
@@ -706,7 +706,7 @@ describe('precreated worktree recovery ledger', () => {
         records: Array.from({ length: 33 }, (_, index) => ({
           ...RECORD,
           sessionId: `session-${index}`,
-          path: `/repo/.cindy-worktrees/${index}`,
+          path: `/repo/.aibert-worktrees/${index}`,
         })),
       },
     ]) {

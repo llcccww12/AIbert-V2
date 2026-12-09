@@ -3671,7 +3671,7 @@ describe('dispatcher 核心语义', () => {
       const firstRunner = fakeRunner();
       const directory = mkdtempSync(path.join(tmpdir(), 'hook-media-recovery-'));
       const mediaStore: HookMediaStore = {
-        prepare: vi.fn(async () => [{ url: `cindy-media://blobs/${'a'.repeat(64)}.mp4`,
+        prepare: vi.fn(async () => [{ url: `aibert-media://blobs/${'a'.repeat(64)}.mp4`,
           refId: 'outbox-pin', name: 'clip.mp4', mimeType, bytes: 6 * 1024 * 1024 }]),
         restore: vi.fn(async (turn) => ({ ...turn, attachments })),
         release: vi.fn(async () => {}), prune: vi.fn(async () => {}),

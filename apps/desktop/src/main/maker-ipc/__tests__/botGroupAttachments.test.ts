@@ -15,10 +15,10 @@ const h = vi.hoisted(() => ({
 
 vi.mock('../../local-media/blobStore.desktop.js', () => ({
   parseBlobUrl: (url: string) => {
-    const match = /^cindy-media:\/\/blobs\/([0-9a-f]{64})\.(\w+)$/.exec(url);
+    const match = /^aibert-media:\/\/blobs\/([0-9a-f]{64})\.(\w+)$/.exec(url);
     return match ? { hash: match[1], ext: `.${match[2]}` } : null;
   },
-  resolveSafe: (url: string) => ({ absPath: path.join(h.blobDir, url.slice('cindy-media://blobs/'.length)), mimeType: 'image/png', hash: '' }),
+  resolveSafe: (url: string) => ({ absPath: path.join(h.blobDir, url.slice('aibert-media://blobs/'.length)), mimeType: 'image/png', hash: '' }),
   supportedMime: (mime: string) => mime === 'image/png',
 }));
 vi.mock('../../local-media/ledger.js', () => ({
@@ -47,7 +47,7 @@ vi.mock('../../local-media/ingest.js', () => ({
       h.refs.push({ id, hash, ...ref });
       return id;
     });
-    return { url: `cindy-media://blobs/${hash}.png`, hash, ext: '.png', refIds };
+    return { url: `aibert-media://blobs/${hash}.png`, hash, ext: '.png', refIds };
   }),
 }));
 vi.mock('../../device-link/mediaTransfer.desktop.js', () => ({
@@ -110,7 +110,7 @@ describe('bot group attachment store', () => {
     await fs.writeFile(doc, 'pdf!');
     const odd = path.join(root, 'scan.heic');
     await fs.writeFile(odd, 'heic');
-    const image = { id: 'i1', name: 'shot.png', path: 'clipboard://paste-1', category: 'image', mimeType: 'image/png', url: `cindy-media://blobs/${hash}.png` };
+    const image = { id: 'i1', name: 'shot.png', path: 'clipboard://paste-1', category: 'image', mimeType: 'image/png', url: `aibert-media://blobs/${hash}.png` };
     const prepared = await store().prepare({
       groupId: 'g1',
       attachments: [
@@ -133,7 +133,7 @@ describe('bot group attachment store', () => {
   });
 
   it('never lets undoing one send unpin an image another send posted', async () => {
-    const image = { id: 'i1', name: 'shot.png', path: 'x', category: 'image', mimeType: 'image/png', url: `cindy-media://blobs/${hash}.png` };
+    const image = { id: 'i1', name: 'shot.png', path: 'x', category: 'image', mimeType: 'image/png', url: `aibert-media://blobs/${hash}.png` };
     // The second send starts while the first is still waiting for its group's queue.
     const first = await store().prepare({ groupId: 'g1', attachments: [image] });
     const second = await store().prepare({ groupId: 'g1', attachments: [image] });
@@ -145,7 +145,7 @@ describe('bot group attachment store', () => {
   });
 
   it('keeps a batch on the account it started in', async () => {
-    const image = { id: 'i1', name: 'shot.png', path: 'x', category: 'image', mimeType: 'image/png', url: `cindy-media://blobs/${hash}.png` };
+    const image = { id: 'i1', name: 'shot.png', path: 'x', category: 'image', mimeType: 'image/png', url: `aibert-media://blobs/${hash}.png` };
     const accountA = h.db;
     const prepared = await store().prepare({ groupId: 'g1', attachments: [image] });
     if (!prepared.ok) throw new Error(prepared.message);
@@ -156,13 +156,13 @@ describe('bot group attachment store', () => {
   });
 
   it('refuses anything it cannot vouch for, undoing the batch', async () => {
-    const image = { id: 'i1', name: 'shot.png', path: 'x', category: 'image', mimeType: 'image/png', url: `cindy-media://blobs/${hash}.png` };
+    const image = { id: 'i1', name: 'shot.png', path: 'x', category: 'image', mimeType: 'image/png', url: `aibert-media://blobs/${hash}.png` };
     for (const bad of [
       { id: 'f', name: 'a.pdf', path: 'relative/a.pdf', category: 'pdf', mimeType: 'application/pdf' },
       { id: 'f', name: 'a.pdf', path: path.join(root, 'missing.pdf'), category: 'pdf', mimeType: 'application/pdf' },
       { id: 'f', name: 'dir', path: root, category: 'file', mimeType: 'application/octet-stream' },
       { id: 'f', name: 'a.exe', path: '/x', category: 'binary', mimeType: 'x' },
-      { ...image, url: `cindy-media://blobs/${'c'.repeat(64)}.png` },
+      { ...image, url: `aibert-media://blobs/${'c'.repeat(64)}.png` },
       'nope',
     ]) {
       const result = await store().prepare({ groupId: 'g1', attachments: [image, bad] });
@@ -186,7 +186,7 @@ describe('bot group attachment store', () => {
     });
     if (!prepared.ok) throw new Error(prepared.message);
     const [photo, brief] = prepared.attachments;
-    expect(photo).toMatchObject({ category: 'image', url: `cindy-media://blobs/${'b'.repeat(64)}.png`, path: null });
+    expect(photo).toMatchObject({ category: 'image', url: `aibert-media://blobs/${'b'.repeat(64)}.png`, path: null });
     expect(h.refs).toMatchObject([{ refKind: 'bot-group-attachment', refId: 'g1' }]);
     const dir = path.join(root, 'owner', 'bot-groups', 'g1', 'attachments');
     expect(path.dirname(path.dirname(brief!.path!))).toBe(dir);

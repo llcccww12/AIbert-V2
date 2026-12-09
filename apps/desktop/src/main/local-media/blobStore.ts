@@ -9,7 +9,7 @@
  *     缺失补写,损坏按输入实算 hash 原子修复,symlink/目录/检查期间替换不当成去重;
  *   - 文件永不改名、永不搬家:指纹跟内容走,归属变化只动账本(ledger.ts)。
  *
- * URL 形态:`cindy-media://blobs/<指纹>.<ext>`,指纹即地址,永久稳定。
+ * URL 形态:`aibert-media://blobs/<指纹>.<ext>`,指纹即地址,永久稳定。
  * 安全模型:resolveSafe 对 URL 做严格形状校验(指纹正则 + 扩展名白名单),
  * 输入字符串只当查找键,不参与任何路径拼接语义;解析结果再做仓内前缀双保险。
  */
@@ -31,7 +31,7 @@ export interface WrittenBlob {
   ext: string;
   mimeType: string;
   bytes: number;
-  /** `cindy-media://blobs/<hash><ext>`。 */
+  /** `aibert-media://blobs/<hash><ext>`。 */
   url: string;
   /** 命中既有文件(去重)时为 true——调用方可据此跳过重复记账里的 blob 行。 */
   deduplicated: boolean;
@@ -70,7 +70,7 @@ export function createBlobStore(ports: BlobStorePaths) {
   const { getUserDataDir } = ports;
 
 
-  const SCHEME = 'cindy-media';
+  const SCHEME = 'aibert-media';
   const HOST_BLOBS = 'blobs';
   const destLocks = new Map<string, Promise<unknown>>();
 
@@ -113,8 +113,8 @@ export function createBlobStore(ports: BlobStorePaths) {
   };
 
   function getBlobsRoot(scope: BlobScope = 'blobs'): string {
-    if (scope !== 'blobs' && scope !== 'client-wallpaper') throw new Error('cindy-media: invalid scope');
-    return path.join(getUserDataDir(), 'cindy-media', scope);
+    if (scope !== 'blobs' && scope !== 'client-wallpaper') throw new Error('aibert-media: invalid scope');
+    return path.join(getUserDataDir(), 'aibert-media', scope);
   }
 
   function blobUrl(hash: string, ext: string, scope: BlobScope = 'blobs'): string {
@@ -143,13 +143,13 @@ export function createBlobStore(ports: BlobStorePaths) {
   }): Promise<WrittenBlob> {
     const { mimeType } = params;
     const ext = EXT_BY_MIME[mimeType];
-    if (!ext) throw new Error(`cindy-media: unsupported mime type: ${mimeType}`);
+    if (!ext) throw new Error(`aibert-media: unsupported mime type: ${mimeType}`);
     const source = params.filePath !== undefined ? await fs.open(params.filePath, noFollowReadFlags()) : undefined;
     try {
       const hasher = createHash('sha256');
       let bytes = 0;
       if (source) {
-        if (!(await source.stat()).isFile()) throw new Error('cindy-media: source is not a regular file');
+        if (!(await source.stat()).isFile()) throw new Error('aibert-media: source is not a regular file');
         for await (const chunk of source.createReadStream({ autoClose: false, emitClose: false })) {
           params.assertStillValid?.();
           hasher.update(chunk);
@@ -159,7 +159,7 @@ export function createBlobStore(ports: BlobStorePaths) {
         hasher.update(params.buffer);
         bytes = params.buffer.byteLength;
       }
-      if (bytes === 0) throw new Error('cindy-media: empty buffer');
+      if (bytes === 0) throw new Error('aibert-media: empty buffer');
       const hash = hasher.digest('hex');
       const { dir, dest } = await prepareBlobDestination(hash, ext, params.scope);
 
@@ -213,7 +213,7 @@ export function createBlobStore(ports: BlobStorePaths) {
           if (finalState.kind !== 'ok') {
             throw finalState.kind === 'invalid'
               ? existingBlobError(finalState)
-              : new Error('cindy-media: blob destination did not match input hash');
+              : new Error('aibert-media: blob destination did not match input hash');
           }
           await assertBlobPathContained(dest, params.scope);
           return {
@@ -269,10 +269,10 @@ export function createBlobStore(ports: BlobStorePaths) {
   async function lstatRegularDir(absPath: string): Promise<Stats> {
     const st = await fs.lstat(absPath);
     if (st.isSymbolicLink()) {
-      throw Object.assign(new Error('cindy-media: blob ancestor is a symlink'), { code: 'ELOOP' });
+      throw Object.assign(new Error('aibert-media: blob ancestor is a symlink'), { code: 'ELOOP' });
     }
     if (!st.isDirectory()) {
-      throw Object.assign(new Error('cindy-media: blob ancestor is not a directory'), { code: 'ENOTDIR' });
+      throw Object.assign(new Error('aibert-media: blob ancestor is not a directory'), { code: 'ENOTDIR' });
     }
     return st;
   }
@@ -283,7 +283,7 @@ export function createBlobStore(ports: BlobStorePaths) {
     const resolvedChild = path.resolve(absPath);
     const relative = path.relative(resolvedParent, resolvedChild);
     if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
-      throw new Error('cindy-media: blob path out of bounds');
+      throw new Error('aibert-media: blob path out of bounds');
     }
     return st;
   }
@@ -304,12 +304,12 @@ export function createBlobStore(ports: BlobStorePaths) {
   async function prepareBlobDestination(hash: string, ext: string, scope: BlobScope = 'blobs'): Promise<{ dir: string; dest: string }> {
     getBlobsRoot(scope); // Validate before using the scope as a directory name.
     const userData = await resolveUserDataRoot();
-    const mediaRoot = await ensureChildDir(userData, 'cindy-media');
+    const mediaRoot = await ensureChildDir(userData, 'aibert-media');
     const root = await ensureChildDir(mediaRoot, scope);
     const dir = await ensureChildDir(root, hash.slice(0, 2));
     const dest = path.join(dir, `${hash}${ext}`);
     if (!path.resolve(dest).startsWith(root + path.sep)) {
-      throw new Error('cindy-media: blob path out of bounds');
+      throw new Error('aibert-media: blob path out of bounds');
     }
     return { dir, dest };
   }
@@ -325,7 +325,7 @@ export function createBlobStore(ports: BlobStorePaths) {
   async function assertBlobPathContained(absPath: string, scope: BlobScope = 'blobs'): Promise<string> {
     const logicalRoot = path.resolve(getBlobsRoot(scope));
     const userData = await resolveUserDataRoot();
-    const root = path.join(userData, 'cindy-media', scope);
+    const root = path.join(userData, 'aibert-media', scope);
     // URL resolution returns a logical path; writes already use the physical root.
     // Keep both on the same physical baseline, including cross-volume Junctions.
     const candidate = path.resolve(absPath);
@@ -333,10 +333,10 @@ export function createBlobStore(ports: BlobStorePaths) {
       ? path.resolve(root, path.relative(logicalRoot, candidate))
       : candidate;
     if (!resolved.startsWith(root + path.sep)) {
-      throw new Error('cindy-media: blob path out of bounds');
+      throw new Error('aibert-media: blob path out of bounds');
     }
     const destStat = await fs.lstat(resolved);
-    if (destStat.isSymbolicLink()) throw Object.assign(new Error('cindy-media: blob destination is a symlink'), { code: 'ELOOP' });
+    if (destStat.isSymbolicLink()) throw Object.assign(new Error('aibert-media: blob destination is a symlink'), { code: 'ELOOP' });
     let current = resolved;
     while (current !== userData) {
       const parent = path.dirname(current);
@@ -440,12 +440,12 @@ export function createBlobStore(ports: BlobStorePaths) {
 
   function existingBlobError(state: ExistingBlob): Error {
     if (state.kind === 'invalid' && state.reason === 'symlink') {
-      return Object.assign(new Error('cindy-media: blob destination is a symlink'), { code: 'ELOOP' });
+      return Object.assign(new Error('aibert-media: blob destination is a symlink'), { code: 'ELOOP' });
     }
     if (state.kind === 'invalid' && state.reason === 'directory') {
-      return Object.assign(new Error('cindy-media: blob destination is a directory'), { code: 'EISDIR' });
+      return Object.assign(new Error('aibert-media: blob destination is a directory'), { code: 'EISDIR' });
     }
-    return Object.assign(new Error('cindy-media: blob destination is not a regular file'), {
+    return Object.assign(new Error('aibert-media: blob destination is not a regular file'), {
       code: 'EINVAL',
     });
   }
@@ -481,7 +481,7 @@ export function createBlobStore(ports: BlobStorePaths) {
     if (published.kind === 'ok') return;
     const once = await inspectExistingBlob(dest, expectedHash, expectedSize);
     if (once.kind === 'ok') return;
-    throw new Error('cindy-media: blob destination changed during publish');
+    throw new Error('aibert-media: blob destination changed during publish');
   }
 
   /**
@@ -492,13 +492,13 @@ export function createBlobStore(ports: BlobStorePaths) {
   function resolveSafe(url: string): { absPath: string; mimeType: string; hash: string } {
     const parsed = parseBlobUrl(url);
     if (!parsed) {
-      throw new Error('cindy-media: invalid url');
+      throw new Error('aibert-media: invalid url');
     }
     return resolveHashRef(parsed.hash, parsed.ext);
   }
 
   /**
-   * 指纹 + 扩展名 → 磁盘位置(供 cindy-ghost:// 供图分支等"手里已是指纹"的
+   * 指纹 + 扩展名 → 磁盘位置(供 aibert-ghost:// 供图分支等"手里已是指纹"的
    * 调用方使用,复用同一套校验与双保险)。
    */
   function resolveHashRef(hash: string, ext: string, scope: BlobScope = 'blobs'): {
@@ -507,21 +507,21 @@ export function createBlobStore(ports: BlobStorePaths) {
     hash: string;
   } {
     if (!HASH_RE.test(hash)) {
-      throw new Error('cindy-media: invalid hash');
+      throw new Error('aibert-media: invalid hash');
     }
     const mimeType = MIME_BY_EXT[ext];
     if (!mimeType) {
-      throw new Error('cindy-media: unsupported ext');
+      throw new Error('aibert-media: unsupported ext');
     }
     const root = path.resolve(getBlobsRoot(scope));
     const absPath = path.resolve(root, hash.slice(0, 2), `${hash}${ext}`);
     if (!absPath.startsWith(root + path.sep)) {
-      throw new Error('cindy-media: path out of bounds');
+      throw new Error('aibert-media: path out of bounds');
     }
     return { absPath, mimeType, hash };
   }
 
-  /** 解析 `cindy-media://blobs/<hash>.<ext>`;形状不合即 null(不抛)。 */
+  /** 解析 `aibert-media://blobs/<hash>.<ext>`;形状不合即 null(不抛)。 */
   function parseBlobUrl(url: string): { hash: string; ext: string } | null {
     if (typeof url !== 'string') return null;
     url = toCompatibleMediaBlobUrl(url);
@@ -565,13 +565,13 @@ export function createBlobStore(ports: BlobStorePaths) {
   // UI-owned assets have a separate lifetime from account attachments. Generic
   // parseBlobUrl/resolveSafe intentionally do not accept this Host-only namespace.
   function parseClientWallpaperUrl(url: string): { hash: string; ext: string } | null {
-    const match = new RegExp('^cindy-media://client-wallpaper/([0-9a-f]{64})([.]webp|[.]mp4)$').exec(url);
+    const match = new RegExp('^aibert-media://client-wallpaper/([0-9a-f]{64})([.]webp|[.]mp4)$').exec(url);
     return match ? { hash: match[1], ext: match[2] } : null;
   }
 
   async function readClientWallpaperFile(url: string): Promise<{ buffer: Buffer; mimeType: string }> {
     const parsed = parseClientWallpaperUrl(url);
-    if (!parsed) throw new Error('cindy-media: invalid client wallpaper url');
+    if (!parsed) throw new Error('aibert-media: invalid client wallpaper url');
     const { absPath, mimeType } = resolveHashRef(parsed.hash, parsed.ext, 'client-wallpaper');
     const verifiedPath = await assertBlobPathContained(absPath, 'client-wallpaper');
     return { buffer: await fs.readFile(verifiedPath), mimeType };
@@ -580,7 +580,7 @@ export function createBlobStore(ports: BlobStorePaths) {
   /** Open a verified wallpaper video once; the response stream owns this handle. */
   async function openClientWallpaperVideo(url: string) {
     const parsed = parseClientWallpaperUrl(url);
-    if (parsed?.ext !== '.mp4') throw new Error('cindy-media: invalid client wallpaper video url');
+    if (parsed?.ext !== '.mp4') throw new Error('aibert-media: invalid client wallpaper video url');
     const { absPath, mimeType } = resolveHashRef(parsed.hash, parsed.ext, 'client-wallpaper');
     return openVerifiedBlobFile(absPath, mimeType, 'client-wallpaper');
   }
@@ -594,14 +594,14 @@ export function createBlobStore(ports: BlobStorePaths) {
   async function openVerifiedBlobFile(absPath: string, mimeType: string, scope: BlobScope) {
     absPath = await assertBlobPathContained(absPath, scope);
     const before = await fs.lstat(absPath);
-    if (!before.isFile()) throw new Error('cindy-media: media is not a regular file');
+    if (!before.isFile()) throw new Error('aibert-media: media is not a regular file');
     const file = await fs.open(absPath, noFollowReadFlags() | (fsConstants.O_NONBLOCK ?? 0));
     try {
       const stat = await file.stat();
       await assertBlobPathContained(absPath, scope);
       const after = await fs.lstat(absPath);
       if (!stat.isFile() || !sameFileIdentity(before, stat) || !sameFileIdentity(after, stat)) {
-        throw new Error('cindy-media: media changed while opening');
+        throw new Error('aibert-media: media changed while opening');
       }
       return { file, totalSize: stat.size, mimeType };
     } catch (error) {

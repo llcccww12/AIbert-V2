@@ -103,7 +103,7 @@ describe('useBillingCheckout ephemeral sessions', () => {
   });
 
   it('clears legacy persisted intents without replaying them', async () => {
-    const legacyKey = `cindy.billing.checkout-intent.v2:${encodeURIComponent(ACCOUNT_ID)}`;
+    const legacyKey = `aibert.billing.checkout-intent.v2:${encodeURIComponent(ACCOUNT_ID)}`;
     localStorage.setItem(
       legacyKey,
       JSON.stringify({
@@ -116,13 +116,13 @@ describe('useBillingCheckout ephemeral sessions', () => {
       }),
     );
     localStorage.setItem(
-      `cindy.billing.plan-change-intent.v1:${encodeURIComponent(ACCOUNT_ID)}`,
+      `aibert.billing.plan-change-intent.v1:${encodeURIComponent(ACCOUNT_ID)}`,
       JSON.stringify({ version: 1 }),
     );
     renderHook(() => useBillingCheckout(ACCOUNT_ID));
     await waitFor(() => expect(localStorage.getItem(legacyKey)).toBeNull());
     expect(
-      localStorage.getItem(`cindy.billing.plan-change-intent.v1:${encodeURIComponent(ACCOUNT_ID)}`),
+      localStorage.getItem(`aibert.billing.plan-change-intent.v1:${encodeURIComponent(ACCOUNT_ID)}`),
     ).toBeNull();
     expect(api.createTopup).not.toHaveBeenCalled();
     expect(api.retryTopup).not.toHaveBeenCalled();

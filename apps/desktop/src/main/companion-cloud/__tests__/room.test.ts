@@ -10,7 +10,7 @@ const message = (seq: number, createdAt: number, author = 'human') => ({
 
 it('delivers image-only private room input to the canonical session after validating its owner and lease', async () => {
   const content = [{ type: 'media', mediaId: 'image-id', caption: 'receipt.png' }];
-  const photo = { id: 'image-id', category: 'image' as const, name: 'receipt.png', mimeType: 'image/png', size: 123, path: null, url: 'cindy-media://test' };
+  const photo = { id: 'image-id', category: 'image' as const, name: 'receipt.png', mimeType: 'image/png', size: 123, path: null, url: 'aibert-media://test' };
   const { api } = fakeApi(() => ({ id: 'source', authorId: 'human', content }));
   const prepareAttachments = vi.fn(async () => ({ attachments: [photo] }));
   const deliver = vi.fn(async () => ({ ok: true as const }));

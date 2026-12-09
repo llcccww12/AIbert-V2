@@ -216,7 +216,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
       'if [[ "${@: -1}" == "$CINDY_TEST_KILL_DEST" ]]; then kill -KILL "$PPID"; fi', '',
     ].join('\n'), { mode: 0o755 });
     const orphans: string[] = [];
-    for (const destination of [path.join(prefix, release), path.join(prefix, '.cindy-user-install')]) {
+    for (const destination of [path.join(prefix, release), path.join(prefix, '.aibert-user-install')]) {
       const interrupted = run('1.0.1', apply, { prefix, env: {
         PATH: faultBin + path.delimiter + process.env.PATH, CINDY_TEST_KILL_DEST: destination,
       } });
@@ -336,7 +336,7 @@ describe.skipIf(process.platform !== 'linux')('user installer transaction smoke 
         expect(fs.existsSync(lockFilePath)).toBe(false);
         if (valid) {
           expect(fs.readFileSync(logPath, 'utf8')).toContain('PROCESS VERIFIED');
-          expect(fs.readFileSync(path.join(root, 'cindy-relaunch.log'), 'utf8')).toContain('fake: started');
+          expect(fs.readFileSync(path.join(root, 'aibert-relaunch.log'), 'utf8')).toContain('fake: started');
         }
       } finally {
         process.kill(Number(pid), 'SIGTERM'); // Only the fake app this test launched.

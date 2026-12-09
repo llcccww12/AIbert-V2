@@ -257,7 +257,7 @@ describe('client-owned custom wallpaper lifecycle', () => {
     });
     expect(await importCustomWallpaper(parent)).toBe(true);
     const first = readCustomWallpaperUrl();
-    expect(first).toContain('cindy-media://client-wallpaper/');
+    expect(first).toContain('aibert-media://client-wallpaper/');
     expect((await readClientWallpaperFile(first)).buffer).toEqual(
       (await readFile(chat.url)).buffer,
     );

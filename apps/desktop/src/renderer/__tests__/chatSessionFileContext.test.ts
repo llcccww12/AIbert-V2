@@ -236,7 +236,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
       rewriteToRemoteMediaOrigin('xdt-image://sess/up.png', origin),
     ]);
     // 改写确实发生(不是 no-op),防止两侧同时退化成原样输出而契约空转。
-    expect(out[0]).toMatch(/^cindy-remote-media:\/\//);
+    expect(out[0]).toMatch(/^aibert-remote-media:\/\//);
   });
 
   it('ssh 远程会话:cache-id 型 xdt-image:// 不改写(远端取不到,保持本机语义)', () => {
@@ -286,10 +286,10 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   });
 
   it('按消息流顺序合并用户图、插件生成图、衍生图和卡后回锚图', () => {
-    const userImage = `cindy-media://blobs/${'1'.repeat(64)}.png`;
-    const rootImage = `cindy-media://blobs/${'2'.repeat(64)}.png`;
-    const spawnImage = `cindy-media://blobs/${'3'.repeat(64)}.png`;
-    const anchoredImage = `cindy-media://blobs/${'4'.repeat(64)}.png`;
+    const userImage = `aibert-media://blobs/${'1'.repeat(64)}.png`;
+    const rootImage = `aibert-media://blobs/${'2'.repeat(64)}.png`;
+    const spawnImage = `aibert-media://blobs/${'3'.repeat(64)}.png`;
+    const anchoredImage = `aibert-media://blobs/${'4'.repeat(64)}.png`;
     const spawnCallId = `card-1${GHOST_CARD_SPAWN_SEP}001`;
     const ghostCards: GhostCardSnapshot = {
       version: 1,
@@ -356,7 +356,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   it('3D 模型预览图不进任务画廊，非 GLB/GLTF 模型的预览图照常进', () => {
     const model = (format: string) => ({
       provider: 'cindy' as const,
-      url: `cindy-media://blobs/${'9'.repeat(64)}.glb`,
+      url: `aibert-media://blobs/${'9'.repeat(64)}.glb`,
       format,
     });
     const modelItems: RenderItem[] = [
@@ -391,7 +391,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   });
 
   it('回复正文图进入跨回合任务画廊，点开落在对应位置', () => {
-    const blob = (char: string) => `cindy-media://blobs/${char.repeat(64)}.png`;
+    const blob = (char: string) => `aibert-media://blobs/${char.repeat(64)}.png`;
     const [uploaded, before, after, example, live] = ['1', '2', '3', '4', '5'].map(blob);
     const reply = [
       `Before:\n\n![before](${before})\n`,
@@ -538,7 +538,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   // PR #12724 review：同一条用户消息里上传了同一张图两次，点第二张要从第二张开始。
   // 经真实 UserMessage 与任务画廊。最小失败输入：两张同址上传，点第二张显示「1 / 2」。
   it('用户消息里重复的上传图从点开的那一张开始', () => {
-    const repeated = `cindy-media://blobs/${'u'.repeat(64)}.png`;
+    const repeated = `aibert-media://blobs/${'u'.repeat(64)}.png`;
     const images = [
       { url: repeated, mimeType: 'image/png', originalName: 'first.png' },
       { url: repeated, mimeType: 'image/png', originalName: 'again.png' },
@@ -589,7 +589,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   // PR #12724 review：3D 模型预览图不进任务画廊，渲染端给同一行重复图编号时也必须跳过它，
   // 否则编号与画廊错位。最小失败输入：同址的 GLB 预览图后跟两张普通图，点第一张显示 2 / 2。
   it('工具产出里重复的图跳过 3D 模型预览图编号，从点开的那一张开始', () => {
-    const shared = `cindy-media://blobs/${'s'.repeat(64)}.png`;
+    const shared = `aibert-media://blobs/${'s'.repeat(64)}.png`;
     const item: RenderItem = {
       type: 'tool_media',
       key: 'm1',
@@ -597,7 +597,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
         {
           kind: 'image',
           url: shared,
-          modelFile: { provider: 'cindy', url: `cindy-media://blobs/${'9'.repeat(64)}.glb`, format: 'GLB' },
+          modelFile: { provider: 'cindy', url: `aibert-media://blobs/${'9'.repeat(64)}.glb`, format: 'GLB' },
         },
         { kind: 'image', url: shared },
         { kind: 'image', url: shared },
@@ -641,9 +641,9 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   // 卡片图要进任务画廊、被替换的正文图不进，且与前面普通回复的图按时间线顺序排列。
   // 最小失败输入：画廊漏收卡片图；或卡片图排在前一条回复的图之前。
   it('工作时间线里替换回复的插件卡片图按时间线顺序进任务画廊', () => {
-    const cardImage = `cindy-media://blobs/${'c'.repeat(64)}.png`;
-    const replyImage = `cindy-media://blobs/${'r'.repeat(64)}.png`;
-    const earlierImage = `cindy-media://blobs/${'e'.repeat(64)}.png`;
+    const cardImage = `aibert-media://blobs/${'c'.repeat(64)}.png`;
+    const replyImage = `aibert-media://blobs/${'r'.repeat(64)}.png`;
+    const earlierImage = `aibert-media://blobs/${'e'.repeat(64)}.png`;
     const ghostCards: GhostCardSnapshot = {
       version: 1,
       liveCards: [],
@@ -681,11 +681,11 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   // PR #12724 review：组件里的 cindy-media 图地址被截断时，回复显示「图片地址无效」提示而不是图，
   // 画廊与渲染端共用 isInvalidRichImageSource。最小失败输入：截断地址的组件图被收进画廊。
   it('组件里地址无效的 cindy-media 图不进任务画廊', () => {
-    const valid = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const valid = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const reply = [
       '```aibert-ui',
       '{"version":1,"seq":1,"op":"create","id":"col","kind":"stack"}',
-      '{"seq":2,"op":"create","id":"bad","kind":"image","parent":"col","props":{"src":"cindy-media://blobs/abc","alt":"bad"}}',
+      '{"seq":2,"op":"create","id":"bad","kind":"image","parent":"col","props":{"src":"aibert-media://blobs/abc","alt":"bad"}}',
       `{"seq":3,"op":"create","id":"good","kind":"image","parent":"col","props":{"src":"${valid}","alt":"good"}}`,
       '```',
     ].join('\n');
@@ -705,7 +705,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   });
 
   it('回复里显示层剥离的内容不进任务画廊', () => {
-    const blob = (char: string) => `cindy-media://blobs/${char.repeat(64)}.png`;
+    const blob = (char: string) => `aibert-media://blobs/${char.repeat(64)}.png`;
     const [shown, hidden] = ['s', 'h'].map(blob);
     const option = `![hidden](${hidden})`;
     const turns: RenderItem[] = [
@@ -736,7 +736,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   // 是 A、B、A，点最后的 A 显示「1 / 3」；两个相同的组件图块点第二个显示「1 / 2」；
   // `out/c.png` 加载失败后文件出现，失败提示不消失。
   it('重复图从点开处开始，查看器里后写出的文件会重新加载', async () => {
-    const blob = (char: string) => `cindy-media://blobs/${char.repeat(64)}.png`;
+    const blob = (char: string) => `aibert-media://blobs/${char.repeat(64)}.png`;
     const [a, b] = ['a', 'b'].map(blob);
     const repeated = `![first](${a})\n\n![other](${b})\n\n![again](${a})`;
     const later = `![shown](${b})\n\n![late](out/c.png)`;

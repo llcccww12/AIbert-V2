@@ -353,7 +353,7 @@ export const TELEGRAM_DEFAULT_BEHAVIOR: TelegramBehaviorConfig = {
 };
 
 export interface TelegramIMOptions {
-  /** cindy-media:// / xdt-image:// → 本地绝对路径(出站图片上传用)。 */
+  /** aibert-media:// / xdt-image:// → 本地绝对路径(出站图片上传用)。 */
   resolveImageUrl?: (url: string) => string;
   /** Expired-card notice; a function is read at send time so it follows the current UI language. */
   expiredCardNotice?: string | (() => string);

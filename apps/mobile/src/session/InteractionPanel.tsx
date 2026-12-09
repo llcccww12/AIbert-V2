@@ -835,7 +835,7 @@ function PermissionCard({
   const suggestions = sessionScopedPermissionSuggestions(item.request.suggestions);
   const requestId = readRequestId(item);
   const [armedDecision, setArmedDecision] = useState<'allow-once' | 'always-allow' | null>(null);
-  const isPluginInstall = item.request.toolName === 'cindy.plugin.install';
+  const isPluginInstall = item.request.toolName === 'aibert.plugin.install';
   const isFirstInstall = isPluginInstall && (item.request.input as { operation?: unknown } | null)?.operation === 'install';
   const [showInstallDetails, setShowInstallDetails] = useState(false);
   const installSummary = isPluginInstall && !showInstallDetails;

@@ -279,7 +279,7 @@ parent.postMessage({jsonrpc:'2.0', id:'save-draft-1',
 
 整体替换，传 `state:null` 清除；页面不能指定账号、任务或卡片键。
 根只能是 JSON 对象或 null，容器深度最多 16、节点最多 8192，大小按紧凑 JSON 的 UTF-8 计。
-拒绝执行电脑专用的 resource_link（cindy-media:/library:/handoff:），不要存凭证、令牌或临时文件地址。
+拒绝执行电脑专用的 resource_link（aibert-media:/library:/handoff:），不要存凭证、令牌或临时文件地址。
 给状态带业务 `version`，页面升级时识别旧格式；恢复后结合当前数据校正页码等值，
 不要让晚到的工具结果覆盖用户的新输入。状态不交给模型、main.js、Node 或 MCP 服务端；
 确需让插件知道的内容仍由页面明确调用工具传递。

@@ -505,7 +505,7 @@ try {
     assert.match(wireInput, /data:image\/png;base64,/);
     assert.ok(wireInput.includes(filePath));
     const attachmentRows = await database.drizzle.select().from(messages).where(eq(messages.sessionId, attachmentTask));
-    assert.match(attachmentRows.find(row => row.clientId === 'native-attachment').content, /cindy-media:\/\/blobs\//);
+    assert.match(attachmentRows.find(row => row.clientId === 'native-attachment').content, /aibert-media:\/\/blobs\//);
   } finally { clearTimeout(timer); unsubscribe?.(); }
   console.log('PASS production Host attachments + native Codex: local image bytes reach upstream, file path is preserved and managed image URL is persisted (synthetic local upstream)');
   // The Codex product-prompt marker round-trips through the Host task row (Maker lifecycle hooks).

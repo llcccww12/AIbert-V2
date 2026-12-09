@@ -4,7 +4,7 @@ import { handleGhostEngineSettingsRequest } from '../ghostEngineSettingsEndpoint
 
 /*
  * 测试价值
- * - 生产入口与可观察结果：handleGhostEngineSettingsRequest（cindy-ghost:// 的 POST /harnesses/open-settings）的
+ * - 生产入口与可观察结果：handleGhostEngineSettingsRequest（aibert-ghost:// 的 POST /harnesses/open-settings）的
  *   状态码、是否真的打开了设置页、以及用户的那一次点击有没有被用掉。
  * - Bug／规则依据：plugin-security-and-authoring.md「插件页面打开自己引擎的供应商设置」（只认本插件声明的引擎、
  *   必须紧跟宿主看到的点击、只导航）；§3（自主能力按声明守门）。

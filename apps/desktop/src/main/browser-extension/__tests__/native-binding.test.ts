@@ -40,7 +40,7 @@ async function fixture() {
   const binaryDir = path.join(dir, 'pkg', 'native-host', 'bin');
   await fs.mkdir(path.join(binaryDir, 'darwin-arm64'), { recursive: true });
   await fs.writeFile(
-    path.join(binaryDir, 'darwin-arm64', 'cindy-browser-native'),
+    path.join(binaryDir, 'darwin-arm64', 'aibert-browser-native'),
     'fixture executable',
   );
   const profile = path.join(dir, 'profile');
@@ -83,7 +83,7 @@ describe('native-binding', () => {
     expect(confirmTakeover).toHaveBeenCalledTimes(2);
     await first.close();
     const file = path.join(profile, 'NativeMessagingHosts', 'com.example.browser.json');
-    expect(JSON.parse(await fs.readFile(file, 'utf8')).path).toBe(path.join(root, 'a'.repeat(64), 'cindy-browser-native'));
+    expect(JSON.parse(await fs.readFile(file, 'utf8')).path).toBe(path.join(root, 'a'.repeat(64), 'aibert-browser-native'));
     await local.close();
   });
 
@@ -95,11 +95,11 @@ describe('native-binding', () => {
     const { dir, binaryDir, profile, root } = await fixture();
     if (platform === 'linux') {
       await fs.mkdir(path.join(binaryDir, 'linux-arm64'));
-      await fs.copyFile(path.join(binaryDir, 'darwin-arm64', 'cindy-browser-native'),
-        path.join(binaryDir, 'linux-arm64', 'cindy-browser-native'));
+      await fs.copyFile(path.join(binaryDir, 'darwin-arm64', 'aibert-browser-native'),
+        path.join(binaryDir, 'linux-arm64', 'aibert-browser-native'));
     }
     const otherProfile = path.join(dir, 'other-profile');
-    const ours = path.join(root, 'cindy-browser-native');
+    const ours = path.join(root, 'aibert-browser-native');
     const foreign = path.join(dir, 'other-program');
     const cached = path.join(root, 'com.example.browser.json');
     const files = [profile, otherProfile].map(p => path.join(p, 'NativeMessagingHosts', 'com.example.browser.json'));
@@ -129,14 +129,14 @@ describe('native-binding', () => {
   it.each([false, true])('checks Windows HKCU registrations with an existing Cindy cache: %s', async (cached) => {
     const { dir, binaryDir, root } = await fixture();
     await fs.mkdir(path.join(binaryDir, 'win32-x64'));
-    await fs.writeFile(path.join(binaryDir, 'win32-x64', 'cindy-browser-native.exe'), 'fixture');
+    await fs.writeFile(path.join(binaryDir, 'win32-x64', 'aibert-browser-native.exe'), 'fixture');
     const registration = path.join(root, 'com.example.browser.json');
     const foreignManifest = path.join(dir, '其他程序 manifest.json');
     const foreignContent = JSON.stringify({ path: path.join(dir, 'other.exe') });
     await fs.writeFile(foreignManifest, foreignContent);
     if (cached) {
       await fs.mkdir(root);
-      await fs.writeFile(registration, JSON.stringify({ path: path.join(root, 'cindy-browser-native.exe') }));
+      await fs.writeFile(registration, JSON.stringify({ path: path.join(root, 'aibert-browser-native.exe') }));
     }
     let registered = [foreignManifest];
     const run = vi.fn(async (_file: string, args: string[]) => {
@@ -168,7 +168,7 @@ describe('native-binding', () => {
   ])('does not overwrite Windows registrations when the query is $input', async ({ input, reason }) => {
     const { dir, binaryDir, root } = await fixture();
     await fs.mkdir(path.join(binaryDir, 'win32-x64'));
-    await fs.writeFile(path.join(binaryDir, 'win32-x64', 'cindy-browser-native.exe'), 'fixture');
+    await fs.writeFile(path.join(binaryDir, 'win32-x64', 'aibert-browser-native.exe'), 'fixture');
     const run = vi.fn(async () => {
       if (input === 'access-denied') throw Object.assign(new Error('denied'), { code: 'EACCES' });
       if (input === 'timeout') throw Object.assign(new Error('deadline'), { killed: true });
@@ -178,7 +178,7 @@ describe('native-binding', () => {
       platform: 'win32', arch: 'x64', run });
     expect(await n.install(18819, [EXT])).toMatchObject({ ok: false, reason });
     await expect(fs.access(path.join(root, 'com.example.browser.json'))).rejects.toThrow();
-    await expect(fs.access(path.join(root, 'cindy-browser-native.exe'))).rejects.toThrow();
+    await expect(fs.access(path.join(root, 'aibert-browser-native.exe'))).rejects.toThrow();
   });
 
   // Unit regression for #11579: native-reader failures must stop installation before publication.
@@ -228,7 +228,7 @@ describe('native-binding', () => {
       name: 'com.example.browser',
       type: 'stdio',
       allowed_origins: ['chrome-extension://' + EXT + '/'],
-      path: path.join(root, 'cindy-browser-native'),
+      path: path.join(root, 'aibert-browser-native'),
     });
     expect(JSON.stringify(manifest)).not.toContain(n.token);
     // Windows reports its own permission bits (0o666); owner-only modes are a POSIX property.
@@ -238,7 +238,7 @@ describe('native-binding', () => {
       );
       expect((await fs.stat(root)).mode & 0o777).toBe(0o700);
     }
-    expect(await fs.readFile(path.join(root, 'cindy-browser-native'), 'utf8')).toBe(
+    expect(await fs.readFile(path.join(root, 'aibert-browser-native'), 'utf8')).toBe(
       'fixture executable',
     );
     expect(n.status()).toBe('ready');
@@ -375,7 +375,7 @@ describe('native-binding', () => {
   it('Windows registration uses only current-user fixed registry keys and argv', async () => {
     const { dir, binaryDir } = await fixture();
     await fs.mkdir(path.join(binaryDir, 'win32-x64'), { recursive: true });
-    await fs.writeFile(path.join(binaryDir, 'win32-x64', 'cindy-browser-native.exe'), 'fixture');
+    await fs.writeFile(path.join(binaryDir, 'win32-x64', 'aibert-browser-native.exe'), 'fixture');
     // #11579: the native reader must let an install finish even on a machine
     // where the portable PowerShell reader times out on every invocation.
     const run = vi.fn(async (file: string, _args: string[]) => {

@@ -35,7 +35,7 @@ it("shares image downloads and never displays bytes belonging to the previous ow
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const element = document.createElement("div");
   const root = createRoot(element);
-  const icon = `cindy-media://blobs/${"a".repeat(64)}.png`;
+  const icon = `aibert-media://blobs/${"a".repeat(64)}.png`;
   const image = "data:image/png;base64,YQ==";
   const props = {
     value: icon,
@@ -77,7 +77,7 @@ it("shares image downloads and never displays bytes belonging to the previous ow
     await act(async () => settle(image));
     expect(element.querySelectorAll("img")).toHaveLength(2);
     await render({
-      value: `cindy-media://blobs/${"b".repeat(64)}.png`,
+      value: `aibert-media://blobs/${"b".repeat(64)}.png`,
       deviceId: "other",
     });
     expect(element.querySelector("img")).toBeNull();

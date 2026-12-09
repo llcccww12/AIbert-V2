@@ -272,10 +272,10 @@ describe('CloudCompanionOfflineView', () => {
     maker.getCompanionTranscript.mockResolvedValue({ messages: [
       { id: 'm1', seq: '1', role: 'user', text: '', createdAt: 1, attachments: [{ mediaId: 'media-1', name: 'cat.png' }] }] });
     maker.getCompanionAttachment.mockResolvedValue({ id: 'media-1', name: 'cat.png', category: 'image', mimeType: 'image/png', size: 3,
-      url: 'cindy-media://blobs/a.png', path: null });
+      url: 'aibert-media://blobs/a.png', path: null });
     renderView();
     expect(await screen.findByText('cat.png:loading')).toBeTruthy();
-    expect(await screen.findByText('cat.png:cindy-media://blobs/a.png')).toBeTruthy();
+    expect(await screen.findByText('cat.png:aibert-media://blobs/a.png')).toBeTruthy();
     expect(maker.getCompanionAttachment).toHaveBeenCalledWith('mia', 'media-1');
   });
 

@@ -22,7 +22,7 @@ describe('isManagedWorktreePath', () => {
   beforeAll(() => {
     tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'xdt-wt-safety-'));
     baseRepo = path.join(tmpRoot, 'repo');
-    managedRoot = path.join(baseRepo, '.cindy-worktrees');
+    managedRoot = path.join(baseRepo, '.aibert-worktrees');
     legacyManagedRoot = path.join(baseRepo, '.xdt-worktrees');
     validPath = path.join(managedRoot, 'jolly-turing');
     fs.mkdirSync(validPath, { recursive: true });
@@ -85,7 +85,7 @@ describe('isManagedWorktreePath', () => {
   });
 
   it('rejects sibling directory that shares the managed prefix', () => {
-    const sibling = path.join(baseRepo, '.cindy-worktrees-evil', 'foo');
+    const sibling = path.join(baseRepo, '.aibert-worktrees-evil', 'foo');
     fs.mkdirSync(sibling, { recursive: true });
     expect(isManagedWorktreePath(sibling, baseRepo, [sibling])).toBe(false);
   });

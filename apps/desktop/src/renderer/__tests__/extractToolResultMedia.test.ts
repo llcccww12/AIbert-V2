@@ -166,16 +166,16 @@ describe('extractToolResultMedia', () => {
     const hash = 'f'.repeat(64);
     const r = JSON.stringify({
       ok: true,
-      xdt_image_urls: [`cindy-media://blobs/${'e'.repeat(64)}.png`],
+      xdt_image_urls: [`aibert-media://blobs/${'e'.repeat(64)}.png`],
       _xdt_model_files: [
-        { provider: 'cindy', url: `cindy-media://blobs/${hash}.glb`, format: 'GLB' },
+        { provider: 'cindy', url: `aibert-media://blobs/${hash}.glb`, format: 'GLB' },
       ],
     });
     const items = extractToolResultMedia(r);
     expect(items).toHaveLength(1);
     expect(items[0].modelFile).toEqual({
       provider: 'cindy',
-      url: `cindy-media://blobs/${hash}.glb`,
+      url: `aibert-media://blobs/${hash}.glb`,
       format: 'GLB',
     });
   });
@@ -184,8 +184,8 @@ describe('extractToolResultMedia', () => {
     // Mirrors xd-mivo ghost poll_result output for Suno music: per-track
     // cindy-media audio url + cover/title/tags/lyrics/duration metadata,
     // hoisted to top-level by aibert-tools mcpServer.
-    const audioUrl = `cindy-media://blobs/${'a'.repeat(64)}.mp3`;
-    const coverUrl = `cindy-media://blobs/${'b'.repeat(64)}.jpg`;
+    const audioUrl = `aibert-media://blobs/${'a'.repeat(64)}.mp3`;
+    const coverUrl = `aibert-media://blobs/${'b'.repeat(64)}.jpg`;
     const r = JSON.stringify({
       ok: true,
       xdt_audio_tracks: [
@@ -199,7 +199,7 @@ describe('extractToolResultMedia', () => {
           duration_seconds: 176,
           suno_id: 'suno-1',
         },
-        { kind: 'sound_effect', xdt_audio_url: `cindy-media://blobs/${'c'.repeat(64)}.mp3`, title: '开门声' },
+        { kind: 'sound_effect', xdt_audio_url: `aibert-media://blobs/${'c'.repeat(64)}.mp3`, title: '开门声' },
       ],
     });
     const items = extractToolResultMedia(r);
@@ -233,11 +233,11 @@ describe('extractToolResultMedia', () => {
   });
 
   it('xdt_audio_in_card 令牌只打标不裁决(压不压由 MessageStream 验证卡插槽后定)', () => {
-    const audioUrl = `cindy-media://blobs/${'a'.repeat(64)}.mp3`;
+    const audioUrl = `aibert-media://blobs/${'a'.repeat(64)}.mp3`;
     const r = JSON.stringify({
       xdt_audio_in_card: true,
       xdt_audio_tracks: [{ kind: 'music', xdt_audio_url: audioUrl }],
-      xdt_image_urls: [`cindy-media://blobs/${'b'.repeat(64)}.png`],
+      xdt_image_urls: [`aibert-media://blobs/${'b'.repeat(64)}.png`],
     });
     const items = extractToolResultMedia(r);
     expect(items.map((i) => i.kind)).toEqual(['image', 'audio']);
@@ -250,7 +250,7 @@ describe('extractToolResultMedia', () => {
   });
 
   it('xdt_images_in_card 令牌只打标不裁决(与音频令牌同款「待验证声明」)', () => {
-    const img = `cindy-media://blobs/${'c'.repeat(64)}.png`;
+    const img = `aibert-media://blobs/${'c'.repeat(64)}.png`;
     const items = extractToolResultMedia(JSON.stringify({
       xdt_image_urls: [img],
       xdt_images_in_card: true,
@@ -275,7 +275,7 @@ describe('extractToolResultMedia', () => {
     expect(extractToolResultMedia(bad)).toEqual([]);
     const fallback = JSON.stringify({
       xdt_audio_urls: [
-        `cindy-media://blobs/${'d'.repeat(64)}.mp3`,
+        `aibert-media://blobs/${'d'.repeat(64)}.mp3`,
         'xdt-audio://local/?path=x',
         'file:///etc/passwd.mp3',
       ],
@@ -286,12 +286,12 @@ describe('extractToolResultMedia', () => {
 
   it('rejects cindy modelFile entries with wrong scheme / non-glTF extension', () => {
     const r = JSON.stringify({
-      xdt_image_urls: ['cindy-media://blobs/' + 'e'.repeat(64) + '.png'],
+      xdt_image_urls: ['aibert-media://blobs/' + 'e'.repeat(64) + '.png'],
       _xdt_model_files: [
         { provider: 'cindy', url: 'https://evil.example/x.glb' }, // wrong scheme
-        { provider: 'cindy', url: 'cindy-media://blobs/' + 'f'.repeat(64) + '.fbx' }, // no in-app viewer
+        { provider: 'cindy', url: 'aibert-media://blobs/' + 'f'.repeat(64) + '.fbx' }, // no in-app viewer
         // .gltf 不在媒体总仓扩展名白名单(协议取件必失败),同样拒绝。
-        { provider: 'cindy', url: 'cindy-media://blobs/' + 'f'.repeat(64) + '.gltf' },
+        { provider: 'cindy', url: 'aibert-media://blobs/' + 'f'.repeat(64) + '.gltf' },
         { provider: 'cindy' }, // missing url
       ],
     });

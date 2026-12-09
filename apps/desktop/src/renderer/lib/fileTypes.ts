@@ -111,7 +111,7 @@ export interface AttachedFile {
   baseAnnotated?: boolean;
   /**
    * 非破坏性标注:发送物化(烧录)后才存在——`url` 已是烧录位图,这里记录未烧录
-   * **原图**的缓存 url(xdt-image:// / cindy-media://),随消息持久化进 ImageRef,
+   * **原图**的缓存 url(xdt-image:// / aibert-media://),随消息持久化进 ImageRef,
    * 供历史图"再编辑"还原成"原图 + 矢量笔迹"。托盘(编辑期)附件不设本字段:
    * 其 `url` 本身就是原图,缩略图 / 预览直接以 `url` + `annotationStrokes` 矢量叠加。
    * 不进 SerializedAttachedFile(wire 只带 `annotated` 与 `annotationRegions`)。

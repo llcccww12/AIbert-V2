@@ -284,7 +284,7 @@ describe('message persistence clear boundary', () => {
           (id, client_id, session_id, role, content, created_at, rewind_at)
          VALUES (?, ?, ?, 'user', ?, ?, NULL)`,
       )
-      .run('row-media', 'client-media', 's1', `cindy-media://blobs/${hash}.png`, 100);
+      .run('row-media', 'client-media', 's1', `aibert-media://blobs/${hash}.png`, 100);
 
     await rewindPersistedUserMessageAfterClear('s1', 'client-media');
 

@@ -3559,7 +3559,7 @@ export function createTurnRunner(
     // 双协议:历史 xdt-image + 当前 cindy-media
     // art/mivo/codex 生成图的地址形态;只认老协议会让 IM 端"画了图看不到")。
     const isManagedImageUrl = (u: string): boolean =>
-      u.startsWith('xdt-image://') || u.startsWith('cindy-media://');
+      u.startsWith('xdt-image://') || u.startsWith('aibert-media://');
     const urls: string[] = [];
     if (typeof parsed.xdt_image_url === 'string' && isManagedImageUrl(parsed.xdt_image_url)) {
       urls.push(parsed.xdt_image_url);

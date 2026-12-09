@@ -97,7 +97,7 @@ describe('BlueBubbles local ingress', () => {
   });
 
   it('loads selected history and the inline reply from the connected chat, including image-only messages', async () => {
-    const cacheImage = vi.fn(async ({ token }: { token: string }) => ({ absPath: `/media/${token}`, url: `cindy-media://${token}` }));
+    const cacheImage = vi.fn(async ({ token }: { token: string }) => ({ absPath: `/media/${token}`, url: `aibert-media://${token}` }));
     const f = await fixture(null, { cacheImage, getCachedImage: async () => null, resolveMediaUrl: () => null }, true);
     const photo = (guid: string) => ({ guid, transferName: guid + '.png', mimeType: 'image/png' });
     f.message('a', { text: '', attachments: [photo('one'), photo('two')] });
@@ -121,7 +121,7 @@ describe('BlueBubbles local ingress', () => {
   });
 
   it.each(['image', 'file'] as const)('counts only delivered %s history attachments toward the remaining slot', async kind => {
-    const stored = (id: string) => ({ absPath: `/media/${id}`, url: `cindy-media://${id}`, mimeType: 'image/png', discard: async () => {} });
+    const stored = (id: string) => ({ absPath: `/media/${id}`, url: `aibert-media://${id}`, mimeType: 'image/png', discard: async () => {} });
     const cacheImage = vi.fn(async ({ token }: { token: string }) => stored(token.endsWith(':duplicate') ? 'current' : 'new'));
     const f = await fixture(null, { cacheImage, getCachedImage: async () => null, resolveMediaUrl: () => null }, false,
       { stage: async ({ fileName }) => stored(fileName === 'duplicate.txt' ? 'current' : 'new') });
@@ -144,7 +144,7 @@ describe('BlueBubbles local ingress', () => {
   });
 
   it('reuses cached reply images after chat validation without pinning or downloading again', async () => {
-    const cached = { absPath: '/media/cached.png', url: 'cindy-media://cached', mimeType: 'image/png' };
+    const cached = { absPath: '/media/cached.png', url: 'aibert-media://cached', mimeType: 'image/png' };
     const getCachedImage = vi.fn(async () => cached);
     const cacheImage = vi.fn();
     const f = await fixture(null, { getCachedImage, cacheImage, resolveMediaUrl: () => null }, true);
@@ -1036,7 +1036,7 @@ describe('BlueBubbles local ingress', () => {
   // the attachment with no hint. A copy shorter than the attachment record is re-read, then labelled with the
   // original's size and how to fetch it, and never cached as the attachment itself.
   it('re-reads a short copy, then labels it as a preview of the original', async () => {
-    const cacheImage = vi.fn(async (input: { token: string }) => ({ absPath: `/cache/${input.token}.jpg`, url: `cindy-media://${input.token}` }));
+    const cacheImage = vi.fn(async (input: { token: string }) => ({ absPath: `/cache/${input.token}.jpg`, url: `aibert-media://${input.token}` }));
     const f = await fixture(null, { cacheImage, getCachedImage: async () => null, resolveMediaUrl: () => null });
     f.im.shortCopyRetryMs = 0;
     const download = vi.spyOn(f.api, 'download').mockResolvedValue(new Uint8Array(104_970));
@@ -1198,7 +1198,7 @@ describe('BlueBubbles local ingress', () => {
     for (const guid of ['later-preparation', 'other-preparation']) expect(f.state().inbox[guid].state).toBe('pending');
     await f.im.dispose();
     download.mockClear().mockResolvedValue(new Uint8Array([1]));
-    cacheImage.mockResolvedValue({ absPath: '/staging/image.png', url: 'cindy-media://image' });
+    cacheImage.mockResolvedValue({ absPath: '/staging/image.png', url: 'aibert-media://image' });
     const before = f.received.length;
     await f.im.init();
     expect(f.im.getStatus().kind).toBe('connected');
@@ -1211,7 +1211,7 @@ describe('BlueBubbles local ingress', () => {
   it('delivers a verified preview or an original pointer for a mislabeled HEIC without text', async () => {
     const heic = await fs.readFile(new URL('./fixtures/split-colors.heic', import.meta.url));
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
-    const preview = { absPath: '/cache/preview.png', url: 'cindy-media://preview.png', mimeType: 'image/png' };
+    const preview = { absPath: '/cache/preview.png', url: 'aibert-media://preview.png', mimeType: 'image/png' };
     const cached = new Map<string, typeof preview>();
     const cacheImage: NonNullable<IMHost['media']>['cacheImage'] = async ({ buffer, token }) => {
       if (!Buffer.from(buffer).equals(png)) throw new UnsupportedInboundMediaError('image');

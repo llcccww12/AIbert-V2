@@ -31,12 +31,12 @@ describe('botGroupAttachments', () => {
   it('hands main the serialized shape without inline bytes or annotation strokes', () => {
     const inputs = toBotGroupAttachmentInputs([
       attached({
-        url: 'cindy-media://blobs/burned.png',
+        url: 'aibert-media://blobs/burned.png',
         name: 'photo-annotated.png',
         originalName: 'photo-annotated.png',
         annotated: true,
         annotationStrokes: [{ points: [{ x: 0, y: 0 }] }],
-        annotationSourceUrl: 'cindy-media://blobs/original.png',
+        annotationSourceUrl: 'aibert-media://blobs/original.png',
         annotationRegions: [{ x0: 0, y0: 0, x1: 0.5, y1: 0.5 }],
       }),
       attached({ id: 'f2', name: 'notes.md', path: '/tmp/notes.md', ext: '.md', category: 'text', mimeType: 'text/plain' }),
@@ -50,7 +50,7 @@ describe('botGroupAttachments', () => {
         size: 12,
         category: 'image',
         mimeType: 'image/png',
-        url: 'cindy-media://blobs/burned.png',
+        url: 'aibert-media://blobs/burned.png',
         originalName: 'photo-annotated.png',
         annotated: true,
       },
@@ -68,9 +68,9 @@ describe('botGroupAttachments', () => {
   });
 
   it('changes the send signature when the files or their annotations change', () => {
-    const base = [attached({ url: 'cindy-media://blobs/a.png' })];
-    const same = [attached({ url: 'cindy-media://blobs/a.png' })];
-    const drawn = [attached({ url: 'cindy-media://blobs/a.png', annotationStrokes: [{ points: [{ x: 1, y: 1 }] }] })];
+    const base = [attached({ url: 'aibert-media://blobs/a.png' })];
+    const same = [attached({ url: 'aibert-media://blobs/a.png' })];
+    const drawn = [attached({ url: 'aibert-media://blobs/a.png', annotationStrokes: [{ points: [{ x: 1, y: 1 }] }] })];
     expect(botGroupAttachmentSignature(same)).toBe(botGroupAttachmentSignature(base));
     expect(botGroupAttachmentSignature(drawn)).not.toBe(botGroupAttachmentSignature(base));
     expect(botGroupAttachmentSignature([])).not.toBe(botGroupAttachmentSignature(base));
@@ -84,7 +84,7 @@ describe('botGroupAttachments', () => {
   it('draws each attachment as what it is, in the order it was sent; only neighbouring chips share a row', () => {
     const rows = botGroupAttachmentRows([
       { id: 'a', name: 'report.pdf', category: 'pdf', mimeType: 'application/pdf', size: 1, url: null, path: '/tmp/report.pdf' },
-      { id: 'b', name: 'photo.png', category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/b.png', path: null },
+      { id: 'b', name: 'photo.png', category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/b.png', path: null },
       { id: 'c', name: 'c.mp4', category: 'file', mimeType: 'video/mp4', size: 1, url: null, path: '/tmp/c.mp4' },
       { id: 'd', name: 'd.pdf', category: 'pdf', mimeType: 'application/pdf', size: 1, url: null, path: null },
       { id: 'e', name: 'shot.PNG', category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'loading' },
@@ -100,9 +100,9 @@ describe('botGroupAttachments', () => {
     // What each one turns out to be once it arrives; the `.png` step artifact is a plain file.
     const arrived: BotGroupAttachment[] = [
       { id: '0', name: names[0]!, category: 'pdf', mimeType: 'application/pdf', size: 1, url: null, path: '/tmp/0' },
-      { id: '1', name: names[1]!, category: 'image', mimeType: 'image/png', size: 1, url: 'cindy-media://blobs/1.png', path: null },
+      { id: '1', name: names[1]!, category: 'image', mimeType: 'image/png', size: 1, url: 'aibert-media://blobs/1.png', path: null },
       { id: '2', name: names[2]!, category: 'text', mimeType: 'text/markdown', size: 1, url: null, path: '/tmp/2' },
-      { id: '3', name: names[3]!, category: 'image', mimeType: 'image/jpeg', size: 1, url: 'cindy-media://blobs/3.jpg', path: null },
+      { id: '3', name: names[3]!, category: 'image', mimeType: 'image/jpeg', size: 1, url: 'aibert-media://blobs/3.jpg', path: null },
       { id: '4', name: names[4]!, category: 'file', mimeType: 'application/octet-stream', size: 1, url: null, path: '/tmp/4' },
     ];
     const pending = (attachment: BotGroupAttachment, state: 'loading' | 'unavailable'): BotGroupAttachment =>
@@ -120,7 +120,7 @@ describe('botGroupAttachments', () => {
 
 describe('refreshPendingBotGroupAttachments', () => {
   const loading = (id: string): BotGroupAttachment => ({ id, name: `${id}.png`, category: 'file', mimeType: '', size: 0, url: null, path: null, state: 'loading' });
-  const ready = (id: string): BotGroupAttachment => ({ id, name: `${id}.png`, category: 'image', mimeType: 'image/png', size: 1, url: `cindy-media://blobs/${id}.png`, path: null });
+  const ready = (id: string): BotGroupAttachment => ({ id, name: `${id}.png`, category: 'image', mimeType: 'image/png', size: 1, url: `aibert-media://blobs/${id}.png`, path: null });
   const message = (sequence: number, attachments: BotGroupAttachment[] = []) => ({
     id: `m${sequence}`, sequence, kind: 'message', authorKind: 'user', authorBotId: null, authorName: '', content: '',
     mentions: { all: false, botIds: [] }, noticeCode: null, planId: null, files: [], attachments, createdAt: sequence,
@@ -136,7 +136,7 @@ describe('refreshPendingBotGroupAttachments', () => {
     });
     expect(reads).toEqual([201, 11]);
     expect(refreshed?.map((m) => m.sequence)).toEqual([10, 11, 200, 201, 400]);
-    expect(refreshed?.find((m) => m.sequence === 10)?.attachments[0]).toMatchObject({ id: 'old', url: 'cindy-media://blobs/old.png' });
+    expect(refreshed?.find((m) => m.sequence === 10)?.attachments[0]).toMatchObject({ id: 'old', url: 'aibert-media://blobs/old.png' });
     expect(refreshed?.find((m) => m.sequence === 200)?.attachments[0]).toMatchObject({ id: 'other', category: 'image' });
     // The page just read is left alone, even while its attachment is still loading.
     expect(refreshed?.find((m) => m.sequence === 400)?.attachments[0]?.state).toBe('loading');

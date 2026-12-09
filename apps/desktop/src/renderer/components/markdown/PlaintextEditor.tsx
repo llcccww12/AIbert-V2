@@ -192,7 +192,7 @@ export interface PlaintextEditorProps {
    *  卡。仅 markdown chrome 消费,其它模式忽略。 */
   imageBaseDir?: string;
   /** 远程会话(device-link / SSH)媒体来源:Markdown live-preview 图片解析后经
-   *  cindy-remote-media:// 拉取。null / undefined 表示本地会话。 */
+   *  aibert-remote-media:// 拉取。null / undefined 表示本地会话。 */
   imageRemoteOrigin?: RemoteMediaOrigin | null;
   /** view.scrollDOM 滚动事件回调,带最新 scrollTop。passive listener,无
    *  额外 React state,父组件可以把它直接落到 fileScrollStore。 */

@@ -23,7 +23,7 @@ const log = createLogger('recentWorkdirs');
  *  - trim
  *  - 反斜杠 → 正斜杠 (Windows 的 E:\foo\bar 与 E:/foo/bar 当同一条)
  *  - 去除末尾 `/`,但保留单一根(`/` 或 `D:/`)
- *  - 拒绝 scheduler ephemeral worktree（当前 `/.cindy-worktrees/` 与历史
+ *  - 拒绝 scheduler ephemeral worktree（当前 `/.aibert-worktrees/` 与历史
  *    `/.xdt-worktrees/` 段）—— 这些是
  *    runner 自己临时建的目录,不是用户选过的项目目录,不该出现在"最近"下拉里。
  *    防御性兜底:scheduler 走 DesktopSessionStorage.create() 直接 drizzle,

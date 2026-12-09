@@ -27,21 +27,21 @@ const burned: AttachedFile = {
   size: 42,
   category: 'image',
   mimeType: 'image/png',
-  url: 'cindy-media://blobs/burned.png',
+  url: 'aibert-media://blobs/burned.png',
   annotated: true,
   annotationRegions: [{ x0: 0.1, y0: 0.2, x1: 0.3, y1: 0.4 }],
 };
 
 const retry: AttachedFile = {
   ...burned,
-  annotationSourceUrl: 'cindy-media://blobs/source.jpg',
+  annotationSourceUrl: 'aibert-media://blobs/source.jpg',
   annotationStrokes: strokes,
 };
 
 describe('queuedAnnotationEditMeta', () => {
   it('pairs a burned queue file with the retry file that describes it', () => {
     expect(queuedAnnotationEditMeta(burned, retry)).toEqual({
-      sourceUrl: 'cindy-media://blobs/source.jpg',
+      sourceUrl: 'aibert-media://blobs/source.jpg',
       strokes,
     });
   });
@@ -50,7 +50,7 @@ describe('queuedAnnotationEditMeta', () => {
     expect(queuedAnnotationEditMeta(burned, undefined)).toBeNull();
     expect(queuedAnnotationEditMeta({ ...burned, annotated: undefined }, retry)).toBeNull();
     expect(queuedAnnotationEditMeta(burned, { ...retry, annotated: undefined })).toBeNull();
-    expect(queuedAnnotationEditMeta(burned, { ...retry, url: 'cindy-media://blobs/x.png' })).toBeNull();
+    expect(queuedAnnotationEditMeta(burned, { ...retry, url: 'aibert-media://blobs/x.png' })).toBeNull();
     expect(queuedAnnotationEditMeta(burned, { ...retry, path: '/other.png' })).toBeNull();
     expect(
       queuedAnnotationEditMeta(burned, { ...retry, annotationSourceUrl: undefined }),
@@ -62,15 +62,15 @@ describe('queuedAnnotationEditMeta', () => {
 describe('toEditableAnnotatedAttachment', () => {
   it('points the attachment back at the unburned source with deep-copied strokes', () => {
     const editable = toEditableAnnotatedAttachment(burned, {
-      sourceUrl: 'cindy-media://blobs/source.jpg',
+      sourceUrl: 'aibert-media://blobs/source.jpg',
       strokes,
     });
 
     expect(editable).toMatchObject({
       id: 'img-1',
       name: 'shot-annotated.png',
-      path: 'cindy-media://blobs/source.jpg',
-      url: 'cindy-media://blobs/source.jpg',
+      path: 'aibert-media://blobs/source.jpg',
+      url: 'aibert-media://blobs/source.jpg',
       ext: '.jpg',
       mimeType: 'image/jpeg',
       annotationStrokes: strokes,
@@ -85,7 +85,7 @@ describe('toEditableAnnotatedAttachment', () => {
 
   it('keeps the attachment extension when the source url has none', () => {
     const editable = toEditableAnnotatedAttachment(burned, {
-      sourceUrl: 'cindy-media://blobs/noext',
+      sourceUrl: 'aibert-media://blobs/noext',
       strokes,
     });
     expect(editable.ext).toBe('.png');

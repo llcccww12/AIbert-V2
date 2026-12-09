@@ -74,7 +74,7 @@ beforeEach(async () => {
   // production passes to fs; otherwise every path-keyed spy predicate silently
   // mismatches and error injections never fire.
   workDir = fs.realpathSync.native(
-    await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-ghost-test-')),
+    await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-ghost-test-')),
   );
   rootDir = path.join(workDir, 'ghosts');
   onChanged = vi.fn();
@@ -1260,7 +1260,7 @@ describe('GhostManager · owner 受管根路径', () => {
     }
 
     const relocated = new GhostManager({
-      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'cindy-brain'),
+      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'aibert-brain'),
       getStateDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'ghost-install-state'),
     });
 
@@ -1270,7 +1270,7 @@ describe('GhostManager · owner 受管根路径', () => {
   it('允许全新 owner 的多层受管根尚未创建', () => {
     const freshOwner = path.join(workDir, 'owners', 'fresh-owner');
     const fresh = new GhostManager({
-      getRootDir: () => path.join(freshOwner, 'cindy-brain'),
+      getRootDir: () => path.join(freshOwner, 'aibert-brain'),
       getStateDir: () => path.join(freshOwner, 'ghost-install-state'),
     });
 
@@ -1292,7 +1292,7 @@ describe('GhostManager · owner 受管根路径', () => {
     }
 
     const relocated = new GhostManager({
-      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'cindy-brain'),
+      getRootDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'aibert-brain'),
       getStateDir: () => path.join(linkedUserData, 'owners', 'owner-a', 'ghost-install-state'),
     });
     await relocated.install(await makeCindy('approved.cindy', goodManifest('approved')));

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { invokeLegacyMedia, legacyMediaBody, legacyVideoReceipt } from '../legacyMediaInvocation.js';
 
-const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
 const schema = { properties: { prompt: {}, image: {}, aspect_ratio: {} }, required: ['prompt'] };
 const prepared = { ok: true, invocation_id: 'existing-core-id', input_schema: schema };
 

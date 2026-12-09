@@ -186,7 +186,7 @@ const annotatedImage: AttachedFile = {
   size: 10,
   category: 'image',
   mimeType: 'image/png',
-  url: 'cindy-media://blobs/tray.png',
+  url: 'aibert-media://blobs/tray.png',
   annotationStrokes: strokes,
 };
 
@@ -597,7 +597,7 @@ it('keeps unsaved editor text when an unmounted composer finishes caching an ima
   try {
     act(() => { h.editor!.commands.insertContent('Newest draft'); });
     expect(JSON.stringify(getDraft('composer-regression')?.text)).not.toContain('Newest draft');
-    const url = 'cindy-media://blobs/late-composer.png';
+    const url = 'aibert-media://blobs/late-composer.png';
     await act(async () => { finishCache({ url }); await pending; });
     expect(h.editor!.getText()).toBe('Newest draft');
     expect(reopened.container.querySelector(`img[src="${url}"]`)).not.toBeNull();

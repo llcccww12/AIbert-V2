@@ -340,7 +340,7 @@ type UserMessageShape = string | { type: 'user'; content: string | RawBlock[] };
 function trustedManagedImageUrl(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   if (value.startsWith('xdt-image://')) return value;
-  if (value.startsWith('cindy-media://blobs/')) return value;
+  if (value.startsWith('aibert-media://blobs/')) return value;
   return undefined;
 }
 
@@ -430,7 +430,7 @@ async function normalizeUserMessage(
         || Boolean(block.base64)
         || (typeof block.path === 'string' && (
           block.path.startsWith('xdt-image://')
-          || block.path.startsWith('cindy-media://')
+          || block.path.startsWith('aibert-media://')
           || isRemoteAttachmentRef(block.path)
         ))
       );
@@ -484,9 +484,9 @@ async function normalizeUserMessage(
         if (managedUrl) block.managedUrl = managedUrl;
       }
 
-      // 2') cindy-media:// 媒体总仓 blob(统一地址,规则 25)→ 字节仓内绝对路径;
+      // 2') aibert-media:// 媒体总仓 blob(统一地址,规则 25)→ 字节仓内绝对路径;
       //     mime 由扩展名白名单定死,resolveSafe 自带指纹校验与仓内前缀双保险。
-      if (typeof block.path === 'string' && block.path.startsWith('cindy-media://')) {
+      if (typeof block.path === 'string' && block.path.startsWith('aibert-media://')) {
         const { absPath, mimeType } = cindyMediaBlobStore.resolveSafe(block.path);
         block.path = absPath;
         cachedImage = mimeType.startsWith('image/');
@@ -572,7 +572,7 @@ function needsImageMaterialize(v: unknown): v is string {
 function isManagedImageUrl(v: unknown): v is string {
   return (
     typeof v === 'string'
-    && (v.startsWith('xdt-image://') || v.startsWith('cindy-media://'))
+    && (v.startsWith('xdt-image://') || v.startsWith('aibert-media://'))
   );
 }
 
@@ -901,7 +901,7 @@ async function materializeQueuedOssAttachmentsInternal(
     }
   };
 
-  // files[]:顺序处理(让 byRef 去重对同一引用生效)。喂 agent 走托管 url(cindy-media:// 或老 xdt-image://,normalizeUserMessage 解析)。
+  // files[]:顺序处理(让 byRef 去重对同一引用生效)。喂 agent 走托管 url(aibert-media:// 或老 xdt-image://,normalizeUserMessage 解析)。
   try {
     let nextFiles: unknown = it.files;
     if (files) {

@@ -13,7 +13,7 @@ vi.mock('react-i18next', async (original) => ({
 const pending = (id: string, name: string, state: 'loading' | 'unavailable'): BotGroupAttachment =>
   ({ id, name, category: 'file', mimeType: '', size: 0, url: null, path: null, state });
 const image = (id: string, name: string): BotGroupAttachment =>
-  ({ id, name, category: 'image', mimeType: 'image/png', size: 1, url: `cindy-media://blobs/${id}.png`, path: null });
+  ({ id, name, category: 'image', mimeType: 'image/png', size: 1, url: `aibert-media://blobs/${id}.png`, path: null });
 const file = (id: string, name: string): BotGroupAttachment =>
   ({ id, name, category: 'text', mimeType: 'text/plain', size: 1, url: null, path: `/tmp/${name}` });
 const view = (attachments: BotGroupAttachment[]) => <Tooltip.Provider><BotGroupMessageAttachments attachments={attachments} align="start" /></Tooltip.Provider>;

@@ -27,7 +27,7 @@ describe('WorkerThreadTransport', () => {
       const db = new Database(dbPath);
       db.exec('CREATE TABLE sessions (id TEXT PRIMARY KEY, status TEXT, working_dir TEXT, worktree_path TEXT, source TEXT, remote_host_id TEXT)');
       db.prepare('INSERT INTO sessions (id, status, working_dir, worktree_path, source, remote_host_id) VALUES (?, ?, ?, ?, ?, NULL)')
-        .run('session-one', 'archived', 'C:/repo/.cindy-worktrees/one', 'C:/repo/.cindy-worktrees/one', 'desktop');
+        .run('session-one', 'archived', 'C:/repo/.aibert-worktrees/one', 'C:/repo/.aibert-worktrees/one', 'desktop');
       db.close();
       const placeholder = path.join(dir, 'cindy-empty.db');
       fs.writeFileSync(placeholder, '');
@@ -45,7 +45,7 @@ describe('WorkerThreadTransport', () => {
       expect(rows).toHaveLength(2);
       expect(rows).toEqual(expect.arrayContaining([{
         id: 'session-one', status: 'archived', source: 'desktop',
-        workingDir: 'C:/repo/.cindy-worktrees/one', worktreePath: 'C:/repo/.cindy-worktrees/one', currentDatabase: true,
+        workingDir: 'C:/repo/.aibert-worktrees/one', worktreePath: 'C:/repo/.aibert-worktrees/one', currentDatabase: true,
       }, {
         id: 'old', status: null, source: null, workingDir: '/old', worktreePath: null, currentDatabase: false,
       }]));

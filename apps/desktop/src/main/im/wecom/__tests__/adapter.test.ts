@@ -96,7 +96,7 @@ describe('wecom group window', () => {
       scope: receivedHistoryScope('wecom', turn.contextId, turn.chatId),
       messageId: 'photo-id', text: '', attachments: [{
         kind: 'image', originalName: 'photo.jpg', mimeType: 'image/jpeg', absPath: '/photo.jpg',
-        url: `cindy-media://blobs/${'a'.repeat(64)}.jpg`,
+        url: `aibert-media://blobs/${'a'.repeat(64)}.jpg`,
       }],
     });
     const next = await adapter.prepareAgentTurnText?.(turn);

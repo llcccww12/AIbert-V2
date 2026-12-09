@@ -18,7 +18,7 @@ await mkdir(out, { recursive: true });
 const invisible = {
   '@/contexts/AuthContext': `export const useAuth=()=>({isAuthenticated:new URLSearchParams(location.search).get('account')!=='anonymous',dataOwnerGeneration:1,dataOwnerId:'preview-owner'});`,
   '@/features/cc-agent/GithubAccountCard': 'export const GithubAccountCard=()=>null;',
-  '@/cindy-brain/CindyCapabilityPrefs': 'export const CindyCapabilityPrefs=()=>null;',
+  '@/aibert-brain/CindyCapabilityPrefs': 'export const CindyCapabilityPrefs=()=>null;',
   '@/plugin-runtime/PluginTaskPrefs': 'export const PluginTaskPrefs=()=>null;',
   '@/plugin-runtime/GhostSettingsWebview': 'export const GhostSettingsWebview=()=>null;',
   './GhostLibrarySection': 'export const GhostLibrarySection=()=>null;',

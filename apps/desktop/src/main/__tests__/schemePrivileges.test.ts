@@ -59,8 +59,8 @@ const ALL = [
   { entry: localFileSchemePrivilege, scheme: 'xdt-file' },
   { entry: audioFileSchemePrivilege, scheme: 'xdt-audio' },
   { entry: modelSchemePrivilege, scheme: 'xdt-model' },
-  { entry: remoteMediaSchemePrivilege, scheme: 'cindy-remote-media' },
-  { entry: cindyMediaSchemePrivilege, scheme: 'cindy-media' },
+  { entry: remoteMediaSchemePrivilege, scheme: 'aibert-remote-media' },
+  { entry: cindyMediaSchemePrivilege, scheme: 'aibert-media' },
   { entry: aibertMediaSchemePrivilege, scheme: 'aibert-media' },
 ];
 

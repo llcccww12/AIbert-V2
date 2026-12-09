@@ -217,7 +217,7 @@ await aibert.library({
   自行设计(每库独立,反而是独立同步/删除的好边界);
 - **推荐"先字节后记账"**:先写 asset 文件、再 batch 写元数据行——崩溃只会
   留无账文件(内容寻址可自愈),绝不出现有账无文件;
-- **面板展示库内文件**:`cindy-ghost://<你的id>/library/<相对路径>`(只读,
+- **面板展示库内文件**:`aibert-ghost://<你的id>/library/<相对路径>`(只读,
   支持视频 Range)——与 /media/ 的内容寻址缓存不同,这个地址内容可变。
 
 `write`/`writeCommit`/`read` 都回 `sha256`(宿主对实字节计算)——
@@ -225,7 +225,7 @@ await aibert.library({
 
 ### 4.10.2 同账号电脑间的插件资料同步
 
-声明 `"deviceSync": true`，使用 `cindy.deviceSync(req)`。这是通用加密传输，不是数据库自动同步；
+声明 `"deviceSync": true`，使用 `aibert.deviceSync(req)`。这是通用加密传输，不是数据库自动同步；
 合并、持久化、幂等和删除标记由插件负责。需要自动接收时声明 `"launch": "resident"`。
 先检查 `typeof cindy.deviceSync === 'function'`，旧 Host 保留本地功能，不伪报已同步。
 

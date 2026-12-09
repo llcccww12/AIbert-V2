@@ -52,7 +52,7 @@ describe('project order key remap', () => {
 
   it('folds worktree host paths to the grouping key and restores the host spelling', () => {
     const deviceId = 'dev-1';
-    const host = ['local:/repo/.cindy-worktrees/serene-lovelace'];
+    const host = ['local:/repo/.aibert-worktrees/serene-lovelace'];
     const controller = remapHostOrderToController(deviceId, host);
     expect(controller).toEqual([
       `device:${encodeURIComponent(deviceId)}:/repo`,

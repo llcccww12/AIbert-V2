@@ -7751,7 +7751,7 @@ function PluginResultCard({ callId, sessionId, excludedUrls, actions }: {
           onResolveRemoteMedia={actions.onResolveRemoteMedia} variant={kind === 'image' ? 'attachment' : 'card'} />
           );
       }
-      if (block.primitive === 'file' && typeof url === 'string' && /^cindy-media:\/\/blobs\/[0-9a-f]{64}\.glb$/.test(toCompatibleMediaBlobUrl(url))) {
+      if (block.primitive === 'file' && typeof url === 'string' && /^aibert-media:\/\/blobs\/[0-9a-f]{64}\.glb$/.test(toCompatibleMediaBlobUrl(url))) {
         const name = url.split('/').pop()!;
         return (
             <FileChip key={block.id} name={name} path={url} layout={layout}

@@ -5270,20 +5270,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
      * fire-and-forget)。多窗口时回收器取全窗口并集豁免,防误删。
      */
     reportDraftUrls: (urls: string[]): void => {
-      ipcRenderer.send('cindy-media:report-draft-urls', urls);
+      ipcRenderer.send('aibert-media:report-draft-urls', urls);
     },
 
     openLegacyImagesDir: (): Promise<{ opened: boolean }> =>
-      ipcRenderer.invoke('cindy-media:legacy-images-open-dir'),
+      ipcRenderer.invoke('aibert-media:legacy-images-open-dir'),
 
     clearLegacyImagesDir: (): Promise<{ cleared: boolean }> =>
-      ipcRenderer.invoke('cindy-media:legacy-images-clear'),
+      ipcRenderer.invoke('aibert-media:legacy-images-clear'),
 
     openChatAttachmentsDir: (): Promise<{ opened: boolean }> =>
-      ipcRenderer.invoke('cindy-media:chat-attachments-open-dir'),
+      ipcRenderer.invoke('aibert-media:chat-attachments-open-dir'),
 
     clearChatAttachmentsDir: (): Promise<{ cleared: boolean }> =>
-      ipcRenderer.invoke('cindy-media:chat-attachments-clear'),
+      ipcRenderer.invoke('aibert-media:chat-attachments-clear'),
 
     stats: (): Promise<{
       success: boolean;
@@ -5303,7 +5303,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         newestMtimeMs: number;
         eligible: boolean;
       }>;
-    }> => ipcRenderer.invoke('cindy-media:storage-stats'),
+    }> => ipcRenderer.invoke('aibert-media:storage-stats'),
 
     scan: (params: {
       draftUrls: string[];
@@ -5328,7 +5328,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         newestMtimeMs: number;
         eligible: boolean;
       }>;
-    }> => ipcRenderer.invoke('cindy-media:storage-scan', params),
+    }> => ipcRenderer.invoke('aibert-media:storage-scan', params),
 
     cleanup: (params: {
       draftUrls: string[];
@@ -5343,7 +5343,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       deadDirs: { removed: string[]; skipped: string[]; freedBytes: number };
       tmpFilesRemoved: number;
       freedBytes: number;
-    }> => ipcRenderer.invoke('cindy-media:storage-cleanup', params),
+    }> => ipcRenderer.invoke('aibert-media:storage-cleanup', params),
 
     reconcile: (): Promise<{
       success: boolean;
@@ -5355,7 +5355,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       tmpFileCount: number;
       orphanSamples: string[];
       missingSamples: string[];
-    }> => ipcRenderer.invoke('cindy-media:storage-reconcile'),
+    }> => ipcRenderer.invoke('aibert-media:storage-reconcile'),
   },
 
   // ── CC Agent SDK old IPC (Stage 2 C1 退役) ──

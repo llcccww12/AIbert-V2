@@ -430,7 +430,7 @@ export default {
     assert.equal(await cell('route:auto:anthropic').locator('[data-model-group-node-left]').textContent(), before.left);
     // This computer's Anthropic accounts are still reached from the user's own route above, so they stay.
     assert.equal((await nodes()).includes('account:anthropic\u0000third'), true);
-    assert.match(await page.evaluate(() => localStorage.getItem('cindy.modelGroups.map.collapsed')), /route:auto:anthropic/);
+    assert.match(await page.evaluate(() => localStorage.getItem('aibert.modelGroups.map.collapsed')), /route:auto:anthropic/);
     await page.mouse.move(4, 4);
     await ui.capture('folded-route');
     // One control expands everything again, or collapses every route: then only the routes are left, and the columns
@@ -439,7 +439,7 @@ export default {
     assert.equal(await foldAll.getAttribute('data-model-group-fold-all'), 'expand');
     await foldAll.click();
     await page.waitForFunction((count) => document.querySelectorAll('[data-model-group-node^="source:provider"]').length === count, before.sources);
-    assert.equal(await page.evaluate(() => localStorage.getItem('cindy.modelGroups.map.collapsed')), null);
+    assert.equal(await page.evaluate(() => localStorage.getItem('aibert.modelGroups.map.collapsed')), null);
     await foldAll.click();
     await page.waitForFunction(() => document.querySelectorAll('[data-model-group-node^="source:"]').length === 0);
     assert.equal(await page.locator('[data-testid="model-groups-map"] > [data-model-group-column]').count(), 0);

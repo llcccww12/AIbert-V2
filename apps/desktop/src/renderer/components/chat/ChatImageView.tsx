@@ -71,7 +71,7 @@ interface ChatImageViewProps {
   modelFile?: ToolMediaModelFile;
   /**
    * 所在会话 id。远程(device-link)会话里图片字节在被控端,需把 src 改写成
-   * cindy-remote-media:// 经 OSS 中转取;本地会话 / 不传 → 原样渲染。
+   * aibert-remote-media:// 经 OSS 中转取;本地会话 / 不传 → 原样渲染。
    */
   sessionId?: string;
   /**
@@ -128,7 +128,7 @@ export function ChatImageView({
   galleryOccurrence,
 }: ChatImageViewProps) {
   const { t } = useTranslation();
-  // 远程会话改写到 cindy-remote-media://;本地会话原样。下游一律用 displaySrc(渲染 +
+  // 远程会话改写到 aibert-remote-media://;本地会话原样。下游一律用 displaySrc(渲染 +
   // gallery + lightbox + 动作判定),保留远端归属。
   const displaySrc = useRemoteMediaUrl(src, sessionId);
   // 'image' = 2D 预览图 lightbox; 'model' = `<model-viewer>` 3D lightbox。

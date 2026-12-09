@@ -90,7 +90,7 @@ it('allows the Host media deadline to finish while retaining a bounded bridge ti
     void pending.then(() => { settled = true; }, () => { settled = true; });
     await vi.advanceTimersByTimeAsync(90_000);
     expect(settled).toBe(false);
-    const result = { ok: true, media: { url: 'cindy-media:fixture' } };
+    const result = { ok: true, media: { url: 'aibert-media:fixture' } };
     client.reply({ reqId: sent[0].reqId, ok: true, result });
     await expect(pending).resolves.toEqual(result);
     const missing = client.network({ op: 'fetch', url: 'https://example.test/video', as: 'media' }).catch(error => error.message);

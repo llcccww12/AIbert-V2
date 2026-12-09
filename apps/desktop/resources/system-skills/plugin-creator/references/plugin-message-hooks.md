@@ -33,7 +33,7 @@ aibert.onHostMessage(async function (msg) {
 
 硬规则:
 - **render 的 html 与 card 能力(§4.5)同一套净化**:纯 HTML+CSS、零脚本、图片只认你
-  名下的 `cindy-media://` 地址、体积/height 同限、可用主机主题 `var(--xxx)`;不合规
+  名下的 `aibert-media://` 地址、体积/height 同限、可用主机主题 `var(--xxx)`;不合规
   被净化器拒则回退原文;
 - **原文始终保留("查看原文")**:render 时 AI 原文仍落库,主机在卡片旁画一个
   "查看原文"切换——你**盖不住** AI 实际说了什么(信任边界,与整个插件系统一致);

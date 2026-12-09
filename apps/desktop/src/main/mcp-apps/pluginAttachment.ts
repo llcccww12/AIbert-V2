@@ -107,7 +107,7 @@ export async function preparePluginAttachmentResult(instance: string, raw: unkno
   const files: NonNullable<PluginUiAttachmentResult['files']> = [];
   try {
     for (const link of (value.files ?? []) as { type?: string; uri?: unknown; name?: unknown }[]) {
-      if (!link || link.type !== 'resource_link' || typeof link.uri !== 'string' || !/^(?:library:|handoff:|cindy-media:)/.test(link.uri) ||
+      if (!link || link.type !== 'resource_link' || typeof link.uri !== 'string' || !/^(?:library:|handoff:|aibert-media:)/.test(link.uri) ||
           typeof link.name !== 'string' || !link.name.trim() || link.name.length > 200) throw new Error('MCP_APP_FILE_NOT_AUTHORIZED');
       const info = await ports.access.describe(instance, link.uri);
       await check();

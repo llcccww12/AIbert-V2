@@ -1356,7 +1356,7 @@ function applyMockWorktreeBranchPreference(raw) {
 
 function managedWorktreeRepoRoot(cwd) {
   const normalized = path.normalize(cwd);
-  const marker = `${path.sep}.cindy-worktrees${path.sep}`;
+  const marker = `${path.sep}.aibert-worktrees${path.sep}`;
   const markerIndex = normalized.indexOf(marker);
   if (markerIndex > 0) {
     const inferredBaseRepo = normalized.slice(0, markerIndex);
@@ -1390,7 +1390,7 @@ function detectMockWorktreeCwd(raw) {
   }
   return {
     isGitRepo: true,
-    isInsideWorktree: path.normalize(cwd).includes(`${path.sep}.cindy-worktrees${path.sep}`),
+    isInsideWorktree: path.normalize(cwd).includes(`${path.sep}.aibert-worktrees${path.sep}`),
     gitInstalled: true,
     currentBranch: mockWorktree.currentBranch,
     repoRoot,
@@ -1455,7 +1455,7 @@ function createMockWorktree(raw) {
   const meta = {
     sessionId,
     name,
-    path: path.join(normalizedBaseRepo, '.cindy-worktrees', name),
+    path: path.join(normalizedBaseRepo, '.aibert-worktrees', name),
     baseRepo: normalizedBaseRepo,
     branch: `xdt/${name}`,
     sourceBranch,

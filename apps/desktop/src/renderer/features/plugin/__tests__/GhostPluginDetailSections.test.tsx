@@ -192,7 +192,7 @@ const detail: GhostPluginDetail = {
   hasTaskPreferences: false,
   hasPluginTasks: false,
   panelMinWidth: 320,
-  installDir: '/tmp/cindy-brain/builtin.example',
+  installDir: '/tmp/aibert-brain/builtin.example',
   trust: {
     level: 'aibert-official',
     publisherSigned: true,
@@ -1784,7 +1784,7 @@ describe('Ghost plugin detail sections', () => {
     expect(screen.queryByText('Source')).toBeNull();
     expect(screen.getByText('Panel')).toBeTruthy();
     expect(screen.getByText('Install Location')).toBeTruthy();
-    const installLocation = screen.getByText('/tmp/cindy-brain/builtin.example');
+    const installLocation = screen.getByText('/tmp/aibert-brain/builtin.example');
     expect(installLocation.closest('.col-span-full')).toBeTruthy();
     expect(installLocation.className).toContain('truncate');
     expect(installLocation.className).toContain('whitespace-nowrap');
@@ -1802,7 +1802,7 @@ describe('Ghost plugin detail sections', () => {
     expect(installLocation.className).toContain('whitespace-nowrap');
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy Install Location' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith('/tmp/cindy-brain/builtin.example'));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('/tmp/aibert-brain/builtin.example'));
 
     const openPath = vi.fn().mockResolvedValue({ success: false, error: 'file locked' });
     Object.defineProperty(window, 'electronAPI', {
@@ -1810,7 +1810,7 @@ describe('Ghost plugin detail sections', () => {
       value: { openPath },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Open Install Location' }));
-    await waitFor(() => expect(openPath).toHaveBeenCalledWith('/tmp/cindy-brain/builtin.example'));
+    await waitFor(() => expect(openPath).toHaveBeenCalledWith('/tmp/aibert-brain/builtin.example'));
     expect(toastMocks.error).toHaveBeenCalledWith('settings.ghosts.errors.generic');
   });
 

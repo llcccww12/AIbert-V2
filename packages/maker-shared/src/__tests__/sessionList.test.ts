@@ -107,8 +107,8 @@ describe('sessionList', () => {
       session('main-repo', { updatedAt: '2026-01-01T00:01:00.000Z' }),
       session('worktree', {
         updatedAt: '2026-01-01T00:02:00.000Z',
-        workingDir: '/repo/app/.cindy-worktrees/serene-lovelace',
-        worktreePath: '/repo/app/.cindy-worktrees/serene-lovelace',
+        workingDir: '/repo/app/.aibert-worktrees/serene-lovelace',
+        worktreePath: '/repo/app/.aibert-worktrees/serene-lovelace',
       }),
     ], new Date('2026-01-01T00:10:00.000Z').getTime());
 
@@ -718,8 +718,8 @@ describe('sessionList', () => {
     const sessions = [
       session('main-repo', { workingDir: '/repo/app' }),
       session('worktree', {
-        workingDir: '/repo/app/.cindy-worktrees/serene-lovelace',
-        worktreePath: '/repo/app/.cindy-worktrees/serene-lovelace',
+        workingDir: '/repo/app/.aibert-worktrees/serene-lovelace',
+        worktreePath: '/repo/app/.aibert-worktrees/serene-lovelace',
       }),
     ];
     const overview = summarizeRemoteSessionOverview(sessions, new Map(), new Map());

@@ -1,14 +1,14 @@
 import type { PeerStreamFileResult } from './peerMediaStream';
 import { readRemoteDeviceFile } from './fileAccess';
 /**
- * remoteMediaProtocol.ts — 控制端 `cindy-remote-media://` 自定义 scheme(入方向媒体)。
+ * remoteMediaProtocol.ts — 控制端 `aibert-remote-media://` 自定义 scheme(入方向媒体)。
  * ---------------------------------------------------------------------------
- * renderer 把远程会话里的本机媒体 URL 改写成 `cindy-remote-media://m/{b64(originToken)}/{b64(origUrl)}`
+ * renderer 把远程会话里的本机媒体 URL 改写成 `aibert-remote-media://m/{b64(originToken)}/{b64(origUrl)}`
  * (见 shared/remoteMediaUrl.ts)。本 handler 解出 (origin, origUrl) 后按来源分流:
  * ssh 来源交给 file-browser/ssh-media.ts(file-service 分片 → 磁盘缓存 → range 服务);
  * device 来源走本文件的 OSS 中转管线,经 OSS 向被控端取字节:
  *
- *   cindy-media:// 且本机字节仓命中 → 直接本地服务(内容寻址,字节必一致,
+ *   aibert-media:// 且本机字节仓命中 → 直接本地服务(内容寻址,字节必一致,
  *     见 serveLocalCindyMediaBlob)。
  *   缓存命中 → 直接服务(local 从内存切片 / stream 从 OSS range)。
  *   未命中   → remoteInvoke(device-link:media:fetch) 让被控端把媒体传到 OSS → 拿 { ossKey, mimeType, size }
@@ -61,7 +61,7 @@ function isStreamable(mimeType: string): boolean {
 const LOCAL_BUFFER_MAX = 64 * 1024 * 1024;
 
 /**
- * `cindy-media://` blob 的本地优先短路:内容寻址下同指纹字节两端逐字节一致,
+ * `aibert-media://` blob 的本地优先短路:内容寻址下同指纹字节两端逐字节一致,
  * 本机字节仓命中就直接服务,不必经 OSS 向被控端取。两类场景受益:
  *   - 控制端自己刚发出的附件(粘贴时已 ingest 进本机总仓)——不走远程即消灭
  *     「被控端尚未物化落盘 → media:fetch ENOENT → 占位框」的发送端竞态;
@@ -408,7 +408,7 @@ async function handleRemoteMedia(
   const deviceId = parsed.origin.deviceId;
   const assertCurrent = captureRemoteMediaOwner();
   try {
-    if (parsed.origUrl.startsWith('cindy-media://')) {
+    if (parsed.origUrl.startsWith('aibert-media://')) {
       const local = await serveLocalCindyMediaBlob(parsed.origUrl, rangeHeader, forSave ? signal : undefined);
       assertCurrent();
       if (local) return local;
@@ -429,13 +429,13 @@ async function handleRemoteMedia(
       // 是纯负收益——会删掉仍健康的 OSS 对象、触发被控端白重传,且用同一个已
       // abort 的 signal 重服务必然再失败。取消一律按原失败语义直接抛。
       if (isStreamable(entry.mimeType) || signal?.aborted) throw err;
-      // 只有进被控端上传去重缓存的 scheme(xdt-image:// 与媒体总仓 cindy-media://,
+      // 只有进被控端上传去重缓存的 scheme(xdt-image:// 与媒体总仓 aibert-media://,
       // 见 mediaFetch.ts 的 cacheable 判定)才存在「悬空 key」这种病;xdt-file:// 等
       // 大文件的 key 都是新鲜上传,首开失败多为瞬时错误,skipCache 也绕不了任何
       // 缓存——自愈 = 整个大文件白重传,保持原 502/重试语义。
       if (
         !parsed.origUrl.startsWith('xdt-image://') &&
-        !parsed.origUrl.startsWith('cindy-media://')
+        !parsed.origUrl.startsWith('aibert-media://')
       ) {
         throw err;
       }

@@ -119,7 +119,7 @@ describe('sidebar project visibility', () => {
   it('collapses managed worktrees to the hidden base project key', () => {
     expect(
       isSessionInHiddenProject(
-        session({ workingDir: '/repo/.cindy-worktrees/issue-1338/src' }),
+        session({ workingDir: '/repo/.aibert-worktrees/issue-1338/src' }),
         new Set(['local:/repo']),
         'linux',
       ),

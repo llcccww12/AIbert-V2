@@ -126,7 +126,7 @@ it('retains bounded host avatar metadata and drops malformed avatar descriptions
   const raw = resource();
   const avatar = {
     kind: 'media',
-    value: `cindy-media://blobs/${'a'.repeat(64)}.png`,
+    value: `aibert-media://blobs/${'a'.repeat(64)}.png`,
     fallbackText: 'C',
     color: 'blue',
   };

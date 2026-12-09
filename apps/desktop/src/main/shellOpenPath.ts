@@ -8,7 +8,7 @@ import * as cindyMediaBlobStore from './local-media/blobStore.desktop.js';
 import { stripWindowsDriveUriSlash } from '../shared/pathText';
 
 /**
- * Chat history persists managed media as a stable `cindy-media://` reference.
+ * Chat history persists managed media as a stable `aibert-media://` reference.
  * Resolve that reference inside main immediately before a user-initiated OS
  * open; ordinary callers retain the existing absolute-path contract.
  */
@@ -26,7 +26,7 @@ export function resolveShellOpenPathTarget(
   // 文本)折成本机分隔符:shell.openPath 对「正斜杠 + 仅用户层文件关联」的组合
   // 解析失败,showItemInFolder 对正斜杠更是静默无反应。POSIX 上是幂等操作。
   if (pathApi.isAbsolute(target)) return pathApi.normalize(target);
-  if (target.startsWith('cindy-media://')) return cindyMediaBlobStore.resolveSafe(target).absPath;
+  if (target.startsWith('aibert-media://')) return cindyMediaBlobStore.resolveSafe(target).absPath;
   return null;
 }
 
@@ -41,7 +41,7 @@ export function isLocalOriginalForPluginOpen(
   managedCopyRoots: readonly string[],
   platform: NodeJS.Platform = process.platform,
 ): boolean {
-  if (input.startsWith('cindy-media://')) return false;
+  if (input.startsWith('aibert-media://')) return false;
   const pathApi = platform === 'win32' ? path.win32 : path.posix;
   const fold = (value: string) => {
     const normalized = pathApi.resolve(platform === 'win32' ? stripWinNamespace(value) : value);

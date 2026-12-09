@@ -72,12 +72,12 @@ describe('buildContentSecurityPolicy — shared invariants', () => {
 
     it(`[${label}] allow-lists custom media protocols in img-src / media-src`, () => {
       const d = parsePolicy(buildContentSecurityPolicy(ctx));
-      for (const scheme of ['xdt-image:', 'xdt-file:', 'xdt-video:', 'xdt-model:', 'cindy-remote-media:', 'cindy-media:', 'aibert-media:']) {
+      for (const scheme of ['xdt-image:', 'xdt-file:', 'xdt-video:', 'xdt-model:', 'aibert-remote-media:', 'aibert-media:', 'aibert-media:']) {
         expect(d['img-src']).toContain(scheme);
       }
       // Local MP4 answers resolve to xdt-file, not the generated-video store.
       // Missing this source blocks playback before the file handler sees a request.
-      for (const scheme of ['xdt-file:', 'xdt-audio:', 'xdt-video:', 'cindy-remote-media:', 'cindy-media:', 'aibert-media:']) {
+      for (const scheme of ['xdt-file:', 'xdt-audio:', 'xdt-video:', 'aibert-remote-media:', 'aibert-media:', 'aibert-media:']) {
         expect(d['media-src']).toContain(scheme);
       }
       for (const directive of ['script-src', 'connect-src', 'frame-src']) {
@@ -103,12 +103,12 @@ describe('buildContentSecurityPolicy — shared invariants', () => {
       expect(d['worker-src']).toEqual(expect.arrayContaining(["'self'", 'blob:']));
     });
 
-    it(`[${label}] includes xdt-model: / cindy-media: in connect-src`, () => {
+    it(`[${label}] includes xdt-model: / aibert-media: in connect-src`, () => {
       const d = parsePolicy(buildContentSecurityPolicy(ctx));
       // <model-viewer> fetch()es models over the privileged xdt-model: scheme
-      // (mivo 老缓存) and cindy-media: (媒体总仓 GLB,意识 3D 链路).
+      // (mivo 老缓存) and aibert-media: (媒体总仓 GLB,意识 3D 链路).
       expect(d['connect-src']).toContain('xdt-model:');
-      expect(d['connect-src']).toContain('cindy-media:');
+      expect(d['connect-src']).toContain('aibert-media:');
       // three.js GLTFLoader loads GLB-embedded textures via fetch(blob:) —
       // governed by connect-src. Dropping this silently renders textured
       // GLBs as white models (texture failures are swallowed upstream).

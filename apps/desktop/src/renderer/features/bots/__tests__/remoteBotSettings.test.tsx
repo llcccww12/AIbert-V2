@@ -466,7 +466,7 @@ function push(id = 'bot', collectionId = 'teammates', deviceId = 'host') {
 }
 async function openAvatar(
   decode: () => Promise<void> = () => Promise.resolve(),
-  avatarValue = `cindy-media://blobs/${'a'.repeat(64)}.png`,
+  avatarValue = `aibert-media://blobs/${'a'.repeat(64)}.png`,
   avatarKind = 'media',
 ) {
   const avatar = {
@@ -642,7 +642,7 @@ it('previews the host avatar on open and after saving an empty avatar form', asy
   });
   fireEvent.click(screen.getByText('Choose portrait'));
   await waitFor(() => expect(h.portrait.value).toBe('data:image/jpeg;base64,/9j/2Q=='));
-  const savedUrl = `cindy-media://blobs/${'b'.repeat(64)}.jpeg`;
+  const savedUrl = `aibert-media://blobs/${'b'.repeat(64)}.jpeg`;
   h.invoke.mockImplementation(async (_: string, channel: string) => {
     if (channel === REMOTE_RESOURCE_INVOKE_CHANNEL) {
       avatar.display.avatar.value = savedUrl;
@@ -662,7 +662,7 @@ it('previews the host avatar on open and after saving an empty avatar form', asy
 it.each([
   'file:///private/avatar.png',
   'https://example.com/avatar.png',
-  'cindy-media://blobs/invalid.png',
+  'aibert-media://blobs/invalid.png',
 ])('does not load an untrusted host avatar URL: %s', async (value) => {
   const avatar = await openAvatar();
   avatar.display.avatar.value = value;

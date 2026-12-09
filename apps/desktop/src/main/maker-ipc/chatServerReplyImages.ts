@@ -51,7 +51,7 @@ function replyImageReferences(text: string): ReplyImageReference[] {
         if (src) images.push({ url: componentImageSource(src), start: part.key });
       } else if (node.kind === 'video') {
         const src = richString(node, 'src');
-        if (src?.startsWith('cindy-media://') && parseBlobUrl(src)?.ext === '.mp4')
+        if (src?.startsWith('aibert-media://') && parseBlobUrl(src)?.ext === '.mp4')
           images.push({ url: src, start: part.key, video: true });
       }
       node.children.forEach(visit);

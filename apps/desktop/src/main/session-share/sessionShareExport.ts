@@ -1073,7 +1073,7 @@ function resolveMediaFile(
           folder: 'loose',
         };
       }
-      case 'cindy-media': {
+      case 'aibert-media': {
         // 内容寻址 blob:resolveSafe 已做指纹正则 + 扩展名白名单校验,
         // filename 即 `<sha256>.<ext>`(导入端不信它,按字节重算指纹落仓)。
         const { absPath } = resolveCindyMediaUrl(url);

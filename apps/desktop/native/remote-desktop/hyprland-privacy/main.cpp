@@ -785,7 +785,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
          }
        }});
   return {"cindy-privacy", "Lease-scoped physical privacy, capture preserved",
-          "Cindy", "1"};
+          "AIbert", "1"};
 }
 APICALL EXPORT void PLUGIN_EXIT() {
   if (gate.away) requestLock();

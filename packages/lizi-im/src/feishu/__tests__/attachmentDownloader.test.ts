@@ -20,7 +20,7 @@ import { defaultLogger, type Logger } from '../../logger.js';
 import type { IMHost, IMHostFileStaging, IMHostMediaCache } from '../../types.js';
 
 const PNG_BYTES = Buffer.from('png-bytes');
-const CINDY_URL = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+const CINDY_URL = `aibert-media://blobs/${'a'.repeat(64)}.png`;
 
 let legacyDir = '';
 
@@ -51,7 +51,7 @@ function makeMedia(overrides: Partial<IMHostMediaCache> = {}) {
     })),
     cacheMedia: vi.fn(async ({ token, mimeType }: { token: string; mimeType: string }) => ({
       absPath: `/blobs/${token}.mp4`,
-      url: `cindy-media://blobs/${token}.mp4`,
+      url: `aibert-media://blobs/${token}.mp4`,
       mimeType,
     })),
     getCachedImage: vi.fn(async () => null),
@@ -284,7 +284,7 @@ describe('downloadAttachments: 文件 → host 暂存, 音视频 → 媒体总�
           absPath: '/blobs/file_v.mp4',
           originalName: 'demo.mp4',
           mimeType: 'video/mp4',
-          url: 'cindy-media://blobs/file_v.mp4',
+          url: 'aibert-media://blobs/file_v.mp4',
         },
       ],
       unsupported: [],

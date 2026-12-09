@@ -29,7 +29,7 @@ vi.mock('../../local-media/refCompensationJournal.desktop.js', () => ({
 }));
 vi.mock('../../local-media/ledger.js', () => ({ addRef: (...args: unknown[]) => state.addRef(...args), removeRefById: (...args: unknown[]) => state.removeRef(...args) }));
 vi.mock('../../local-media/ingest.js', () => ({ ingestMedia: (...args: unknown[]) => state.ingest(...args) }));
-vi.mock('../../local-media/blobStore.desktop.js', () => ({ blobUrl: () => 'cindy-media://blobs/test.png', extForMime: (mime: string) => mime === 'image/png' ? '.png' : null, resolveSafe: () => ({ absPath: path.join(state.root, 'saved.png') }) }));
+vi.mock('../../local-media/blobStore.desktop.js', () => ({ blobUrl: () => 'aibert-media://blobs/test.png', extForMime: (mime: string) => mime === 'image/png' ? '.png' : null, resolveSafe: () => ({ absPath: path.join(state.root, 'saved.png') }) }));
 import { createAttachmentRecovery, createRequestSizeController, attachmentPreservation } from '../oversized-attachment-recovery.js';
 import { bindHostedAttachmentPreservation } from '../attachmentPreservation.js';
 import { createAttachmentPreservationReceiver, remoteAttachmentPreservation, ATTACHMENT_PRESERVATION_PATH } from '../../remote-agent/attachmentPreservation.js';
@@ -63,7 +63,7 @@ beforeEach(async () => {
   state.ingest.mockImplementation(async (params: any) => {
     params.assertStillValid();
     await writeFile(path.join(state.root, 'saved.png'), await readFile(params.filePath));
-    return { url: 'cindy-media://blobs/test.png' };
+    return { url: 'aibert-media://blobs/test.png' };
   });
 });
 afterEach(async () => { await rm(state.root, { recursive: true, force: true }); });
@@ -260,7 +260,7 @@ it('recovers a spooled PDF to hook-attachments while preserving images in the me
     if (params.mimeType !== 'image/png') throw new Error('unsupported media MIME');
     params.assertStillValid?.();
     await writeFile(path.join(state.root, 'saved.png'), await readFile(params.filePath!));
-    return { url: 'cindy-media://blobs/test.png' };
+    return { url: 'aibert-media://blobs/test.png' };
   });
   const prepare = vi.fn<import('@aibert/anthropic-compat-proxy').InlineImagePreprocessor['prepare']>(async () => null);
   const tighten = vi.fn<NonNullable<import('@aibert/anthropic-compat-proxy').InlineImagePreprocessor['tighten']>>(async () => null);
@@ -429,7 +429,7 @@ it.each(['second-ingest', 'lost-ack', 'abort', 'owner'] as const)('compensates c
   const mediaPath = (url: string) => path.join(state.root, path.basename(new URL(url).pathname));
   const service = createAttachmentRecoveryService({ getUserDataDir: () => state.root, media: {
     ...blobs, ...ingest, ...journal,
-    blobUrl: (hash, ext) => `cindy-media://blobs/${hash}${ext}`,
+    blobUrl: (hash, ext) => `aibert-media://blobs/${hash}${ext}`,
     resolveSafe: url => ({ ...blobs.resolveSafe(url), absPath: mediaPath(url) }),
   } });
   const abort = new AbortController();
@@ -438,7 +438,7 @@ it.each(['second-ingest', 'lost-ack', 'abort', 'owner'] as const)('compensates c
     params.assertStillValid?.();
     if (++saves === 2 && failure === 'second-ingest') throw new Error('disk full');
     const bytes = await readFile(params.filePath!);
-    const url = `cindy-media://blobs/${createHash('sha256').update(bytes).digest('hex')}.png`;
+    const url = `aibert-media://blobs/${createHash('sha256').update(bytes).digest('hex')}.png`;
     await writeFile(mediaPath(url), bytes);
     if (saves === 1 && failure === 'abort') abort.abort();
     if (saves === 1 && failure === 'owner') state.snapshot = { ...state.snapshot };

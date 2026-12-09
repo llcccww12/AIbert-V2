@@ -380,8 +380,8 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
       preload: '/tmp/evil-preload.js',
     };
     const params: Record<string, string> = {
-      src: 'cindy-ghost://art/panel.html',
-      partition: 'cindy-ghost-owner:cloud:0123456789abcdefabcd:art',
+      src: 'aibert-ghost://art/panel.html',
+      partition: 'aibert-ghost-owner:cloud:0123456789abcdefabcd:art',
       disablewebsecurity: 'true',
       webpreferences: 'nodeIntegration=1',
       allowpopups: 'true',
@@ -400,7 +400,7 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
     expect(webPreferences.plugins).toBe(false);
     expect('preload' in webPreferences).toBe(false);
     // 与浏览器路径的两点差异:分区保留、popup 掐死
-    expect(params.partition).toBe('cindy-ghost-owner:cloud:0123456789abcdefabcd:art');
+    expect(params.partition).toBe('aibert-ghost-owner:cloud:0123456789abcdefabcd:art');
     expect('allowpopups' in params).toBe(false);
     expect('disablewebsecurity' in params).toBe(false);
     expect('webpreferences' in params).toBe(false);
@@ -411,16 +411,16 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
     // guest 创建时使用的是 webPreferences.partition，而不是后续的 params。
     const webPreferences: Record<string, unknown> = {
       nodeIntegration: true,
-      partition: 'cindy-ghost-same-ghost',
+      partition: 'aibert-ghost-same-ghost',
     };
     const params: Record<string, string> = {
-      src: 'cindy-ghost://same-ghost/panel.html',
-      partition: 'cindy-ghost-same-ghost',
+      src: 'aibert-ghost://same-ghost/panel.html',
+      partition: 'aibert-ghost-same-ghost',
       allowpopups: 'true',
     };
     const resolver = vi.fn(() => ({
       ghost: { manifest: { id: 'same-ghost' } },
-      partition: 'cindy-ghost-owner:cloud:opaque-owner-a:same-ghost',
+      partition: 'aibert-ghost-owner:cloud:opaque-owner-a:same-ghost',
       owner: { mode: 'cloud', dataOwnerId: 'owner-a' },
     })) as never;
 
@@ -431,12 +431,12 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
       isCurrent: expect.any(Function),
     });
     expect(resolver).toHaveBeenCalledWith(
-      'cindy-ghost-same-ghost',
-      'cindy-ghost://same-ghost/panel.html',
+      'aibert-ghost-same-ghost',
+      'aibert-ghost://same-ghost/panel.html',
     );
-    expect(params.partition).toBe('cindy-ghost-owner:cloud:opaque-owner-a:same-ghost');
+    expect(params.partition).toBe('aibert-ghost-owner:cloud:opaque-owner-a:same-ghost');
     expect(webPreferences.partition).toBe(
-      'cindy-ghost-owner:cloud:opaque-owner-a:same-ghost',
+      'aibert-ghost-owner:cloud:opaque-owner-a:same-ghost',
     );
     expect(webPreferences.nodeIntegration).toBe(false);
     expect('allowpopups' in params).toBe(false);
@@ -448,12 +448,12 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
         manifest: { id: 'helper' }, namespace: 'acme',
         dir: '/plugins/_ns/acme/helper',
       },
-      partition: 'cindy-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
+      partition: 'aibert-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
       owner: { mode: 'cloud', dataOwnerId: 'owner-a' },
     })) as never;
     expect(authorizeGhostWebviewAttach({}, {
-      partition: 'cindy-ghost-_ns__acme__helper',
-      src: 'cindy-ghost://helper/panel.html',
+      partition: 'aibert-ghost-_ns__acme__helper',
+      src: 'aibert-ghost://helper/panel.html',
     }, resolver)).toEqual({
       id: 'helper', instanceId: '_ns__acme__helper',
       owner: { mode: 'cloud', dataOwnerId: 'owner-a' },
@@ -464,11 +464,11 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
   it('keeps a stamped installation on its verified physical root key', () => {
     const resolver = vi.fn(() => ({
       ghost: { manifest: { id: 'helper' }, namespace: 'acme', dir: '/plugins/helper' },
-      partition: 'cindy-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
+      partition: 'aibert-ghost-owner:cloud:opaque-owner-a:_ns__acme__helper',
       owner: { mode: 'cloud', dataOwnerId: 'owner-a' },
     })) as never;
     expect(authorizeGhostWebviewAttach({}, {
-      partition: 'cindy-ghost-_ns__acme__helper', src: 'cindy-ghost://helper/panel.html',
+      partition: 'aibert-ghost-_ns__acme__helper', src: 'aibert-ghost://helper/panel.html',
     }, resolver)).toEqual({
       id: 'helper', instanceId: 'helper', owner: { mode: 'cloud', dataOwnerId: 'owner-a' },
       isCurrent: expect.any(Function),
@@ -477,8 +477,8 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
 
   it('Main 解析或协议注册异常时不核准 attach', () => {
     const params: Record<string, string> = {
-      src: 'cindy-ghost://same-ghost/panel.html',
-      partition: 'cindy-ghost-same-ghost',
+      src: 'aibert-ghost://same-ghost/panel.html',
+      partition: 'aibert-ghost-same-ghost',
     };
 
     expect(
@@ -486,7 +486,7 @@ describe('applyGhostWebviewHardening(意识面板 webview)', () => {
         throw new Error('protocol registration failed');
       }) as never),
     ).toBeNull();
-    expect(params.partition).toBe('cindy-ghost-same-ghost');
+    expect(params.partition).toBe('aibert-ghost-same-ghost');
   });
 });
 
@@ -653,7 +653,7 @@ describe('installLoginCaptchaGuestHandlers(captcha guest 导航闸)', () => {
 });
 
 describe('Ghost handover attach lifetime', () => {
-  const uri = 'cindy-ghost://helper/preview/' + 'a'.repeat(64) + '.png';
+  const uri = 'aibert-ghost://helper/preview/' + 'a'.repeat(64) + '.png';
 
   afterEach(() => vi.restoreAllMocks());
 
@@ -693,7 +693,7 @@ describe('Ghost handover attach lifetime', () => {
   it.each(['destroyed', 'render-process-gone', 'did-navigate'])('revokes the source on guest %s', (event) => {
     const source = makeSource();
     const token = source.ready();
-    source.guest.emit(event, {}, 'cindy-ghost://helper/panel.html', false, true);
+    source.guest.emit(event, {}, 'aibert-ghost://helper/panel.html', false, true);
     expect(resolveGhostMediaHandoverTarget(token, uri)).toBeNull();
     source.guest.emit('destroyed');
   });
@@ -701,8 +701,8 @@ describe('Ghost handover attach lifetime', () => {
   it('does not retire a source on subframe or same-document navigation', () => {
     const source = makeSource();
     const token = source.ready();
-    source.guest.emit('did-start-navigation', {}, 'cindy-ghost://helper/panel.html', true, true);
-    source.guest.emit('did-start-navigation', {}, 'cindy-ghost://helper/frame.html', false, false);
+    source.guest.emit('did-start-navigation', {}, 'aibert-ghost://helper/panel.html', true, true);
+    source.guest.emit('did-start-navigation', {}, 'aibert-ghost://helper/frame.html', false, false);
     const navigation = { preventDefault: vi.fn() };
     source.guest.emit('will-navigate', navigation, uri);
     expect(navigation.preventDefault).toHaveBeenCalledOnce();
@@ -729,11 +729,11 @@ describe('Ghost handover attach lifetime', () => {
     const session = vi.spyOn(appSessionState, 'getActiveAppSession').mockReturnValue({ mode: 'cloud', dataOwnerId: 'owner-a', generation: 1 });
     const approved = {
       ghost: { manifest: { id: 'helper', version: '1.0.0' }, dir: '/plugins/_ns/acme/helper', namespace: 'acme', approval: { state: 'approved', revision: 'receipt-a' } },
-      partition: 'cindy-ghost-owner:cloud:owner-a:_ns__acme__helper',
+      partition: 'aibert-ghost-owner:cloud:owner-a:_ns__acme__helper',
       owner: { mode: 'cloud', dataOwnerId: 'owner-a' },
     };
     const resolver = vi.fn(() => approved);
-    const attach = authorizeGhostWebviewAttach({}, { partition: 'cindy-ghost-_ns__acme__helper', src: 'cindy-ghost://helper/panel.html' }, resolver as never);
+    const attach = authorizeGhostWebviewAttach({}, { partition: 'aibert-ghost-_ns__acme__helper', src: 'aibert-ghost://helper/panel.html' }, resolver as never);
     expect(attach?.isCurrent()).toBe(true);
     resolver.mockReturnValue({ ...approved, ghost: { ...approved.ghost, approval: { state: 'approved', revision: 'receipt-b' } } });
     expect(attach?.isCurrent()).toBe(false);
@@ -845,8 +845,8 @@ describe('installGhostGuestNavigationHandlers(Ghost settingsHtml / panel 共用�
     const allowEvent = { preventDefault: vi.fn() };
     const hash = 'a'.repeat(64);
 
-    harness.guest.emit('will-navigate', previewEvent, `cindy-ghost://xd-sites/preview/${hash}.png`);
-    harness.guest.emit('will-navigate', allowEvent, 'cindy-ghost://xd-sites/panel.html');
+    harness.guest.emit('will-navigate', previewEvent, `aibert-ghost://xd-sites/preview/${hash}.png`);
+    harness.guest.emit('will-navigate', allowEvent, 'aibert-ghost://xd-sites/panel.html');
 
     expect(previewEvent.preventDefault).toHaveBeenCalledOnce();
     expect(harness.preview).toHaveBeenCalledOnce();
@@ -855,7 +855,7 @@ describe('installGhostGuestNavigationHandlers(Ghost settingsHtml / panel 共用�
 
   it('passes the verified instance to preview without changing the manifest URL host', () => {
     const harness = makeHarness('_ns__xd__xd-sites');
-    const url = 'cindy-ghost://xd-sites/preview/' + 'a'.repeat(64) + '.png';
+    const url = 'aibert-ghost://xd-sites/preview/' + 'a'.repeat(64) + '.png';
     const event = { preventDefault: vi.fn() };
     harness.guest.emit('will-navigate', event, url);
     expect(harness.preview).toHaveBeenCalledExactlyOnceWith(
@@ -891,7 +891,7 @@ describe('installGhostGuestNavigationHandlers(Ghost settingsHtml / panel 共用�
     harness.guest.emit('before-mouse-event', {}, { type: 'mouseDown' });
     harness.guest.emit('before-input-event', {}, { type: 'keyDown' });
     harness.guest.emit('will-navigate', externalEvent, 'https://workers.xd.team/owner-a-data');
-    harness.guest.emit('will-navigate', sameOriginEvent, 'cindy-ghost://xd-sites/panel.html');
+    harness.guest.emit('will-navigate', sameOriginEvent, 'aibert-ghost://xd-sites/panel.html');
 
     expect(harness.gesture).not.toHaveBeenCalled();
     expect(externalEvent.preventDefault).toHaveBeenCalledOnce();

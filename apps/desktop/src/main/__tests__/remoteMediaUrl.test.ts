@@ -36,8 +36,8 @@ const SSH: RemoteMediaOrigin = { kind: 'ssh', remoteHostId: 'host-1', workdir: '
 // Unit, protocol-compatibility: wrapping a new alias must emit the same
 // locator an older Host accepts. Existing round trips cover only old schemes.
 it('routes an AIbert blob to an older device with the existing locator', () => {
-  const legacy = `cindy-media://blobs/${'a'.repeat(64)}.png`;
-  const alias = legacy.replace('cindy-media:', 'aibert-media:');
+  const legacy = `aibert-media://blobs/${'a'.repeat(64)}.png`;
+  const alias = legacy.replace('aibert-media:', 'aibert-media:');
   const remote = rewriteToRemoteMediaOrigin(alias, DEV);
   expect(remote).toBe(buildRemoteMediaUrl(DEV, legacy));
   expect(parseRemoteMediaUrl(remote)).toEqual({ origin: DEV, origUrl: legacy });
@@ -123,7 +123,7 @@ describe('isRewritableMediaUrl', () => {
     expect(isRewritableMediaUrl('xdt-video://s/x.mp4')).toBe(true);
     expect(isRewritableMediaUrl('xdt-file://local/?path=/x')).toBe(true);
     expect(isRewritableMediaUrl('xdt-audio://local/?path=/x')).toBe(true);
-    expect(isRewritableMediaUrl('cindy-media://blobs/aa11bb22.png')).toBe(true);
+    expect(isRewritableMediaUrl('aibert-media://blobs/aa11bb22.png')).toBe(true);
     expect(isRewritableMediaUrl('xdt-model://s/x.glb')).toBe(false); // 3D 不在范围
     expect(isRewritableMediaUrl('https://x/y.png')).toBe(false);
     expect(isRewritableMediaUrl('data:image/png;base64,AAAA')).toBe(false);

@@ -112,7 +112,7 @@ export async function createHostTelegramRuntime(ports: HostTelegramRuntimePorts)
   const { t } = createMainI18n(() => [Intl.DateTimeFormat().resolvedOptions().locale]);
   const defaults = createImDefaultSettingsStore(() => path.join(ports.ownerRoot, 'im-default-settings.json'));
   const images = createImageCacheStore(() => ports.profileDir);
-  const resolveImage = (url: string) => (url.startsWith('cindy-media://')
+  const resolveImage = (url: string) => (url.startsWith('aibert-media://')
     ? hostBlobStore.resolveSafe(url) : images.resolveSafe(url)).absPath;
   const mediaCache = createIntegrationCache({ blobStore: hostBlobStore, ingestMedia: hostMediaIngest.ingestMedia });
   const delivery = createTaskImageDelivery({ ...hostMediaJournal, ingestMedia: hostMediaIngest.ingestMedia });

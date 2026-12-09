@@ -379,7 +379,7 @@ describe('local history view retires completed bodies', () => {
       const toolId = 'protected-tool';
       const call = { ...dbMessage(s, 'protected-call', '', '2026-09-28T00:00:02Z', 'tool_use'), toolUseId: toolId,
         content: { toolName: kind === 'interaction' ? 'AskUserQuestion' : 'Read', input: {}, toolUseId: toolId } };
-      const result = { ...dbMessage(s, 'protected-result', kind === 'media' ? 'cindy-media://blobs/test.png' : 'stored', '2026-09-28T00:00:03Z', 'tool_result'), toolUseId: toolId };
+      const result = { ...dbMessage(s, 'protected-result', kind === 'media' ? 'aibert-media://blobs/test.png' : 'stored', '2026-09-28T00:00:03Z', 'tool_result'), toolUseId: toolId };
       persist(call); persist(result);
       if (kind === 'new-live-body') makerChatStore.__applyStreamEventForTest(s, {
         sessionId: s, type: 'tool_result_full', persistId: result.clientId,

@@ -1650,7 +1650,7 @@ describe('buildRenderItems — key stability', () => {
   });
 
   it('uses tool media as fallback and suppresses it only for an inline image in the same turn', () => {
-    const url = 'cindy-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png';
+    const url = 'aibert-media://blobs/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png';
     const firstTool = mkTool('img1', 'image_generate');
     const firstResult = mkResult(
       'imgr1',

@@ -111,7 +111,7 @@ describe('ChatImageView', () => {
       onKeyDown: activateInlineLinkFromKeyboard,
     },
       React.createElement(ChatImageView, {
-        src: 'cindy-media://blobs/a.png', filename: 'a.png', variant: 'tool-output',
+        src: 'aibert-media://blobs/a.png', filename: 'a.png', variant: 'tool-output',
       })));
     fireEvent.error(screen.getByAltText('a.png'));
     const retry = await screen.findByRole('button', { name: 'commonUi.retry: a.png' });
@@ -135,7 +135,7 @@ describe('ChatImageView', () => {
       readCachedImageAsBase64: vi.fn().mockResolvedValue({ base64: 'aW1hZ2U=', mimeType: 'image/png' }),
     });
     const { container } = render(React.createElement(ChatImageView, {
-      src: 'cindy-media://blobs/a.png', filename: 'a.png', variant: 'tool-output',
+      src: 'aibert-media://blobs/a.png', filename: 'a.png', variant: 'tool-output',
     }));
     fireEvent.error(screen.getByAltText('a.png'));
     await screen.findByRole('button', { name: 'commonUi.retry: a.png' });
@@ -153,7 +153,7 @@ describe('ChatImageView', () => {
       const read = vi.fn().mockResolvedValue({ base64: 'aW1hZ2U=', mimeType: 'image/png' });
       vi.stubGlobal('electronAPI', { readCachedImageAsBase64: read });
       render(React.createElement(ChatImageView, {
-        src: 'cindy-media://blobs/a.png', filename: 'a.png', variant,
+        src: 'aibert-media://blobs/a.png', filename: 'a.png', variant,
       }));
       fireEvent.error(screen.getByAltText('a.png'));
       const retry = await screen.findByRole('button', { name: 'commonUi.retry: a.png' });
@@ -168,7 +168,7 @@ describe('ChatImageView', () => {
     it('keeps a loading frame until decode and resets it for a different source', async () => {
       const props = { filename: 'a.png', variant };
       const { rerender } = render(React.createElement(ChatImageView, {
-        ...props, src: 'cindy-remote-media://m/device/a',
+        ...props, src: 'aibert-remote-media://m/device/a',
       }));
       expect(screen.getByRole('status').getAttribute('aria-label')).toBe('chat.imageMissing.loading');
       expect(screen.getByAltText('a.png').style.display).toBe('none');
@@ -183,7 +183,7 @@ describe('ChatImageView', () => {
       expect(screen.queryByRole('status')).toBeNull();
       expect(screen.getByRole('button', { name: 'a.png' }).style.display).toBe('');
       rerender(React.createElement(ChatImageView, {
-        ...props, src: 'cindy-remote-media://m/device/b',
+        ...props, src: 'aibert-remote-media://m/device/b',
       }));
       expect(screen.getByRole('status')).toBeTruthy();
       expect(screen.getByAltText('a.png').style.display).toBe('none');
@@ -194,7 +194,7 @@ describe('ChatImageView', () => {
     it.each(['resolve', 'reject'] as const)('ignores a late decode %s after changing source', async (outcome) => {
       const props = { filename: 'a.png', variant };
       const { rerender } = render(React.createElement(ChatImageView, {
-        ...props, src: 'cindy-remote-media://m/device/a',
+        ...props, src: 'aibert-remote-media://m/device/a',
       }));
       const oldImage = screen.getByAltText('a.png') as HTMLImageElement;
       let finishDecode!: () => void;
@@ -203,12 +203,12 @@ describe('ChatImageView', () => {
       }));
       fireEvent.load(oldImage);
       rerender(React.createElement(ChatImageView, {
-        ...props, src: 'cindy-remote-media://m/device/b',
+        ...props, src: 'aibert-remote-media://m/device/b',
       }));
       await act(async () => { finishDecode(); });
       expect(screen.queryByTestId('image-failure')).toBeNull();
       expect(screen.getByRole('status')).toBeTruthy();
-      expect(screen.getByAltText('a.png').getAttribute('src')).toBe('cindy-remote-media://m/device/b');
+      expect(screen.getByAltText('a.png').getAttribute('src')).toBe('aibert-remote-media://m/device/b');
       fireEvent.load(screen.getByAltText('a.png'));
       expect(screen.queryByRole('status')).toBeNull();
     });
@@ -216,7 +216,7 @@ describe('ChatImageView', () => {
     it('routes decode failure through the existing image diagnostics', async () => {
       const read = vi.fn().mockRejectedValue(new Error('[NOT_FOUND] Image file not found'));
       vi.stubGlobal('electronAPI', { readCachedImageAsBase64: read });
-      const src = 'cindy-media://blobs/a.png';
+      const src = 'aibert-media://blobs/a.png';
       render(React.createElement(ChatImageView, { src, filename: 'a.png', variant }));
       const image = screen.getByAltText('a.png') as HTMLImageElement;
       image.decode = vi.fn().mockRejectedValue(new Error('Decode failed'));
@@ -226,7 +226,7 @@ describe('ChatImageView', () => {
       expect(read).toHaveBeenCalledExactlyOnceWith({ url: src });
     });
 
-    it.each(['xdt-image://images/a.png', 'cindy-media://blobs/a.png'])(
+    it.each(['xdt-image://images/a.png', 'aibert-media://blobs/a.png'])(
       'confirms missing bytes via preload for %s',
       async (src) => {
         const read = vi.fn().mockRejectedValue(new Error('[NOT_FOUND] Image file not found'));
@@ -244,7 +244,7 @@ describe('ChatImageView', () => {
         .mockRejectedValue(new Error('[PERMISSION_DENIED] Cannot read image'));
       vi.stubGlobal('electronAPI', { readCachedImageAsBase64: read });
       render(React.createElement(ChatImageView, {
-        src: 'cindy-media://blobs/a.png', filename: 'a.png', variant,
+        src: 'aibert-media://blobs/a.png', filename: 'a.png', variant,
       }));
       fireEvent.error(screen.getByAltText('a.png'));
       expect(screen.getByTestId('image-failure').dataset.status).toBe('unavailable');
@@ -264,7 +264,7 @@ describe('ChatImageView', () => {
     const props = { filename: 'a.png', variant: 'tool-output' as const };
     const { rerender } = render(React.createElement(ChatImageView, { ...props, src: 'xdt-image://images/a.png' }));
     fireEvent.error(screen.getByAltText('a.png'));
-    const remote = 'cindy-remote-media://m/device/a';
+    const remote = 'aibert-remote-media://m/device/a';
     rerender(React.createElement(ChatImageView, { ...props, src: remote }));
     await act(async () => { reject(new Error('[NOT_FOUND] Stale local result')); });
     expect(screen.getByAltText('a.png').getAttribute('src')).toBe(remote);
@@ -276,7 +276,7 @@ describe('ChatImageView', () => {
     const read = vi.fn();
     vi.stubGlobal('electronAPI', { readCachedImageAsBase64: read });
     render(React.createElement(ChatImageView, {
-      src: 'cindy-remote-media://m/device/a', filename: 'a.png', variant: 'tool-output',
+      src: 'aibert-remote-media://m/device/a', filename: 'a.png', variant: 'tool-output',
     }));
     for (const delay of [2000, 4000, 8000]) {
       fireEvent.error(screen.getByAltText('a.png'));
@@ -307,7 +307,7 @@ describe('ChatImageView', () => {
     scroller.style.overflowY = 'auto';
     Object.defineProperties(scroller, { scrollHeight: { value: 9000 }, clientHeight: { value: 900 } });
     document.body.appendChild(scroller);
-    const remote = 'cindy-remote-media://m/device/far';
+    const remote = 'aibert-remote-media://m/device/far';
     const { container } = render(
       React.createElement('div', null,
         React.createElement(ChatImageView, { src: remote, filename: 'far.png', variant: 'tool-output' }),
@@ -356,7 +356,7 @@ describe('ChatImageView', () => {
     scroller.style.overflowY = 'auto';
     Object.defineProperties(scroller, { scrollHeight: { value: 9000 }, clientHeight: { value: 600 } });
     document.body.appendChild(scroller);
-    render(React.createElement(ChatImageView, { src: 'cindy-remote-media://m/device/tab', filename: 'tab.png', variant: 'tool-output' }),
+    render(React.createElement(ChatImageView, { src: 'aibert-remote-media://m/device/tab', filename: 'tab.png', variant: 'tool-output' }),
       { container: scroller.appendChild(document.createElement('div')) });
     expect(observers).toHaveLength(0);
     act(() => relayout?.());
@@ -385,7 +385,7 @@ describe('ChatImageView', () => {
 
     rerender(
       React.createElement(ChatImageView, {
-        src: 'cindy-remote-media://m/device/shot',
+        src: 'aibert-remote-media://m/device/shot',
         filename: 'shot.png',
         variant: 'user-attached',
         sessionId: 'sess-1',
@@ -393,7 +393,7 @@ describe('ChatImageView', () => {
     );
 
     const image = screen.getByAltText('shot.png');
-    expect(image.getAttribute('src')).toBe('cindy-remote-media://m/device/shot');
+    expect(image.getAttribute('src')).toBe('aibert-remote-media://m/device/shot');
   });
 
   // 点击路由:GLB/GLTF(model-viewer 可原生渲染)→ ModelLightbox;其它格式
@@ -410,7 +410,7 @@ describe('ChatImageView', () => {
         filename: 'preview.png',
         variant: 'user-attached',
         sessionId: 'sess-1',
-        modelFile: { provider: 'cindy', url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.glb', format },
+        modelFile: { provider: 'cindy', url: 'aibert-media://blobs/' + 'a'.repeat(64) + '.glb', format },
       }),
     );
     fireEvent.load(screen.getByAltText('preview.png'));
@@ -422,13 +422,13 @@ describe('ChatImageView', () => {
   it('cindy modelFile → 点击预览图打开 ModelLightbox', () => {
     render(
       React.createElement(ChatImageView, {
-        src: 'cindy-media://blobs/' + 'e'.repeat(64) + '.png',
+        src: 'aibert-media://blobs/' + 'e'.repeat(64) + '.png',
         filename: 'preview.png',
         variant: 'tool-output',
         sessionId: 'sess-1',
         modelFile: {
           provider: 'cindy',
-          url: 'cindy-media://blobs/' + 'f'.repeat(64) + '.glb',
+          url: 'aibert-media://blobs/' + 'f'.repeat(64) + '.glb',
           format: 'GLB',
         },
       }),

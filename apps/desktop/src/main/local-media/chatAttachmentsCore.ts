@@ -27,7 +27,7 @@ import { getDbClient } from '../localDb/client/current';
 import { createLogger } from '../logger';
 
 export interface IngestedChatImage {
-  /** `cindy-media://blobs/<hash>.<ext>`——renderer chip / 消息落库共用的永久地址。 */
+  /** `aibert-media://blobs/<hash>.<ext>`——renderer chip / 消息落库共用的永久地址。 */
   url: string;
   /** 展示用文件名(指纹 + 后缀;原始名由调用方自行保留在 originalName 字段)。 */
   filename: string;

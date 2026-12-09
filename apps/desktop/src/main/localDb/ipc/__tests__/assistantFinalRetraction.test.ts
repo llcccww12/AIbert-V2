@@ -326,7 +326,7 @@ it.each([{ shared: false, clear: false }, { shared: true, clear: false }, { shar
   .flatMap(options => ['retraction', 'correction'].map(mode => ({ ...options, mode }))))(
   'settles media cleanup without blocking another task (%j)', async ({ shared, clear, mode }) => {
   const hash = 'a'.repeat(64);
-  const url = `cindy-media://blobs/${hash}.png`;
+  const url = `aibert-media://blobs/${hash}.png`;
   h.sqlite!.prepare("INSERT INTO media_blobs VALUES (?, '.png', 'image/png', 8, 0, 1, 1)").run(hash);
   if (shared) {
     h.sqlite!.prepare("INSERT INTO messages (id, client_id, session_id, role, content, created_at) VALUES ('keep-media', 'keep-media', 's1', 'user', ?, 1)").run(url);
@@ -376,8 +376,8 @@ it.each([{ shared: false, clear: false }, { shared: true, clear: false }, { shar
 it.each([false, true])('reconciles replaced media without releasing another live message reference (shared=%s)', async (shared) => {
   const oldHash = 'a'.repeat(64);
   const newHash = 'b'.repeat(64);
-  const oldUrl = `cindy-media://blobs/${oldHash}.png`;
-  const newUrl = `cindy-media://blobs/${newHash}.png`;
+  const oldUrl = `aibert-media://blobs/${oldHash}.png`;
+  const newUrl = `aibert-media://blobs/${newHash}.png`;
   for (const hash of [oldHash, newHash]) {
     h.sqlite!.prepare("INSERT INTO media_blobs VALUES (?, '.png', 'image/png', 8, 0, 1, 1)").run(hash);
   }
@@ -398,7 +398,7 @@ it.each([false, true])('reconciles replaced media without releasing another live
 it.each(['after-update', 'during-preview', 'row-deleted'] as const)(
   'settles replaced media publication when clear interrupts a committed final (%s)', async (phase) => {
     const hash = 'a'.repeat(64);
-    const url = `cindy-media://blobs/${hash}.png`;
+    const url = `aibert-media://blobs/${hash}.png`;
     h.sqlite!.prepare("INSERT INTO media_blobs VALUES (?, '.png', 'image/png', 8, 0, 1, 1)").run(hash);
     const actual = await vi.importActual<typeof import('../../../local-media/chatAttachments')>('../../../local-media/chatAttachments');
     let release!: () => void;

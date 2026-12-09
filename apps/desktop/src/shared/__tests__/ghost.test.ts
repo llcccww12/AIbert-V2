@@ -352,13 +352,13 @@ describe('ghost · id 规则', () => {
   });
 
   it('沙箱分区名:拼接与解析互逆,非意识分区/非法 id 解析为 null', () => {
-    expect(ghostPartition('art')).toBe('cindy-ghost-art');
-    expect(parseGhostPartition('cindy-ghost-art')).toBe('art');
-    expect(parseGhostPartition('cindy-ghost-_ns__acme__helper')).toBe('_ns__acme__helper');
+    expect(ghostPartition('art')).toBe('aibert-ghost-art');
+    expect(parseGhostPartition('aibert-ghost-art')).toBe('art');
+    expect(parseGhostPartition('aibert-ghost-_ns__acme__helper')).toBe('_ns__acme__helper');
     expect(parseGhostPartition('persist:xdmaker-browser-app')).toBeNull();
-    expect(parseGhostPartition('cindy-ghost-')).toBeNull();
-    expect(parseGhostPartition('cindy-ghost-BAD_ID')).toBeNull();
-    expect(parseGhostPartition('cindy-ghost-_ns/acme/helper')).toBeNull();
+    expect(parseGhostPartition('aibert-ghost-')).toBeNull();
+    expect(parseGhostPartition('aibert-ghost-BAD_ID')).toBeNull();
+    expect(parseGhostPartition('aibert-ghost-_ns/acme/helper')).toBeNull();
     expect(parseGhostPartition(undefined)).toBeNull();
   });
 });
@@ -5292,7 +5292,7 @@ describe('ghost · browserExtension 槽(2026-10-27 浏览器扩展经宿主桥�
   const chromeId = 'a'.repeat(32);
   const edgeId = 'b'.repeat(32);
   const good = {
-    protocol: 'cindy-browser-extension/3',
+    protocol: 'aibert-browser-extension/3',
     extensionIds: [chromeId, edgeId],
     nativeHost: { name: 'com.example.browser', binary: 'native-host/bin' },
     pageControl: true,

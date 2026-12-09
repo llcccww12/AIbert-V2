@@ -108,15 +108,15 @@ describe('readWorkspaceClutterSummary', () => {
             'HEAD aaa',
             'branch refs/heads/main',
             '',
-            'worktree /repo/.cindy-worktrees/active-one',
+            'worktree /repo/.aibert-worktrees/active-one',
             'HEAD bbb',
             'branch refs/heads/cindy/alpha',
             '',
-            'worktree /repo/.cindy-worktrees/idle-one',
+            'worktree /repo/.aibert-worktrees/idle-one',
             'HEAD ccc',
             'branch refs/heads/cindy/beta',
             '',
-            'worktree /repo/.cindy-worktrees/idle-two',
+            'worktree /repo/.aibert-worktrees/idle-two',
             'HEAD ddd',
             'branch refs/heads/cindy/gamma',
             '',
@@ -130,10 +130,10 @@ describe('readWorkspaceClutterSummary', () => {
     const summary = await readWorkspaceClutterSummary('/repo', {
       gitExec: gitExec as never,
       realpath: async (p) => p,
-      readActiveWorktreePaths: async () => ['/repo/.cindy-worktrees/active-one'],
+      readActiveWorktreePaths: async () => ['/repo/.aibert-worktrees/active-one'],
       listFailedRecyclePaths: async () => [
-        '/repo/.cindy-worktrees/stale-failed',
-        '/other-repo/.cindy-worktrees/unrelated',
+        '/repo/.aibert-worktrees/stale-failed',
+        '/other-repo/.aibert-worktrees/unrelated',
       ],
     });
 
@@ -144,14 +144,14 @@ describe('readWorkspaceClutterSummary', () => {
       activeWorktreeCount: 1,
       idleWorktreeCount: 2,
       failedCleanupCount: 1,
-      protectedWorktreePaths: ['/repo/.cindy-worktrees/active-one'],
+      protectedWorktreePaths: ['/repo/.aibert-worktrees/active-one'],
       tier: 'urgent',
     });
   });
 
   it('ignores the primary checkout path when parsing porcelain output', () => {
     const repoRoot = path.resolve('/repo');
-    const linkedPath = path.join(repoRoot, '.cindy-worktrees', 'wt-1');
+    const linkedPath = path.join(repoRoot, '.aibert-worktrees', 'wt-1');
     const linked = parseLinkedWorktreePaths(
       `worktree ${repoRoot}\nHEAD 111\n\nworktree ${linkedPath}\nHEAD 222\n`,
       process.platform === 'win32' ? repoRoot.toLowerCase() : repoRoot,
@@ -161,7 +161,7 @@ describe('readWorkspaceClutterSummary', () => {
 
   it('protects a worktree used from a nested task directory and fails closed when references cannot be read', async () => {
     const gitExec = vi.fn(async (args: readonly string[]) => ({
-      stdout: args[0] === 'worktree' ? 'worktree /repo\n\nworktree /repo/.cindy-worktrees/live\n' : 'main\ncindy/old\n',
+      stdout: args[0] === 'worktree' ? 'worktree /repo\n\nworktree /repo/.aibert-worktrees/live\n' : 'main\ncindy/old\n',
       stderr: '',
     }));
     const deps = {
@@ -171,10 +171,10 @@ describe('readWorkspaceClutterSummary', () => {
     };
     const summary = await readWorkspaceClutterSummary('/repo', {
       ...deps,
-      readActiveWorktreePaths: async () => ['/repo/.cindy-worktrees/live/packages/app'],
+      readActiveWorktreePaths: async () => ['/repo/.aibert-worktrees/live/packages/app'],
     });
     expect(summary.activeWorktreeCount).toBe(1);
-    expect(summary.protectedWorktreePaths).toEqual(['/repo/.cindy-worktrees/live']);
+    expect(summary.protectedWorktreePaths).toEqual(['/repo/.aibert-worktrees/live']);
     await expect(readWorkspaceClutterSummary('/repo', {
       ...deps,
       readActiveWorktreePaths: async () => { throw new Error('DB unavailable'); },

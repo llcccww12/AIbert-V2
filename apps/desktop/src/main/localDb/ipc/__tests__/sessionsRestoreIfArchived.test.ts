@@ -271,7 +271,7 @@ describe('local-db:sessions:restore-if-archived', () => {
   });
 
   function managedIdentity(): ExpectedIdentity {
-    const root = path.join(os.tmpdir(), 'cindy-restore-lock-fixture', '.cindy-worktrees', 'work');
+    const root = path.join(os.tmpdir(), 'cindy-restore-lock-fixture', '.aibert-worktrees', 'work');
     const workingDir = path.join(root, 'src');
     h.sqlite!.prepare('UPDATE sessions SET working_dir = ?, worktree_path = ? WHERE id = ?')
       .run(workingDir, root, 'target');

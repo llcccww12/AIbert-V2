@@ -543,7 +543,7 @@ describe('db worker tx handlers', () => {
               largeText,
               JSON.stringify({ parentUuid: 'toolu_123' }),
               largeText,
-              `![image](cindy-media://blobs/${'a'.repeat(64)}.png)\n${'x'.repeat(70 * 1024)}`,
+              `![image](aibert-media://blobs/${'a'.repeat(64)}.png)\n${'x'.repeat(70 * 1024)}`,
               JSON.stringify({ toolUseId: 'collab-tool', toolName: 'collab:wait', input: {} }),
               largeText,
               largeText,
@@ -597,7 +597,7 @@ describe('db worker tx handlers', () => {
       await withClient(async (client) => {
         await seedSession(client, 's1');
         const largeText = 'x'.repeat(20 * 1024);
-        const imageUrl = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+        const imageUrl = `aibert-media://blobs/${'a'.repeat(64)}.png`;
         const mediaContent = JSON.stringify({
           ok: true,
           output: largeText,
@@ -1543,7 +1543,7 @@ describe('db worker tx handlers', () => {
       await seedSession(client, 's1');
       const original = {
         text: 'Review these assets',
-        images: [{ url: 'cindy-media://blobs/image-a.webp', name: 'design.webp' }],
+        images: [{ url: 'aibert-media://blobs/image-a.webp', name: 'design.webp' }],
         files: [{ path: '/repo/spec.pdf', name: 'spec.pdf' }],
       };
       const hostAgentMeta = {

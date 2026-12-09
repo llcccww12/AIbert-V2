@@ -1649,7 +1649,7 @@ test('Host sends managed local images and files and steers through the same norm
   const session = h.maker.getSession('attachments');
   const image = session.sent[0].find(block => block.type === 'image');
   assert.deepEqual(readFileSync(image.path), attachmentPng);
-  assert.match(image.managedUrl, /^cindy-media:\/\//);
+  assert.match(image.managedUrl, /^aibert-media:\/\//);
   assert.equal(session.sent[0].find(block => block.type === 'file').path, h.file);
   const row = h.persisted.find(row => row.clientId === 'first');
   assert.equal(JSON.parse(row.content).images[0].url, image.managedUrl);
@@ -5953,7 +5953,7 @@ test('a send to a task whose directory was in another owner\'s namespace does no
 test('a send to a task whose managed worktree is gone fails at once without a recovery directory', async t => {
   const repo = mkdtempSync(path.join(os.tmpdir(), 'cindy-host-worktree-repo-'));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
-  const worktree = path.join(repo, '.cindy-worktrees', 'gone-tree');
+  const worktree = path.join(repo, '.aibert-worktrees', 'gone-tree');
   const h = createHarness({ statDirectory: undefined,
     readSession: async id => ({ id, status: 'active', agentKind: 'claude-code', model: 'm', workingDir: worktree, providerId: 'xd',
       permissionMode: 'ask', planModeEnabled: false }) });
@@ -9251,7 +9251,7 @@ test('a Codex generated image is stored, saved as its imagegen rows with a media
   const content = resultOf(result);
   assert.equal(content.native_image_delivery.state, 'stored');
   const hash = createHash('sha256').update(Buffer.from(PNG_1X1, 'base64')).digest('hex');
-  assert.equal(content.xdt_image_url, `cindy-media://blobs/${hash}.png`);
+  assert.equal(content.xdt_image_url, `aibert-media://blobs/${hash}.png`);
   assert.ok(existsSync(hostBlobStore.resolveSafe(content.xdt_image_url).absPath), 'the bytes are in the media store');
   // The delivery's own pin is released once the delivery settles, after the events are out.
   await waitFor(() => f.refs().length === 1);
@@ -9647,7 +9647,7 @@ test('reading the history recovers a generated image whose delivery failed, once
   await readMessagesList('image-recover');
   await waitFor(() => resultOf(f.rows()[1]).native_image_delivery.state === 'stored');
   const hash = createHash('sha256').update(Buffer.from(PNG_1X1, 'base64')).digest('hex');
-  assert.equal(resultOf(f.rows()[1]).xdt_image_url, `cindy-media://blobs/${hash}.png`);
+  assert.equal(resultOf(f.rows()[1]).xdt_image_url, `aibert-media://blobs/${hash}.png`);
   await waitFor(() => f.refs().length === 1);
   assert.deepEqual(f.refs(), [{ hash, ref_kind: 'session-attachment', ref_id: 'image-recover' }]);
 });

@@ -21,7 +21,7 @@ const stats = {
 function setup(overrides: Partial<StorageUsageChannelDeps> = {}) {
   let isOwner = true;
   const call = vi.fn<StorageUsageChannelDeps['call']>(async (channel) =>
-    channel === 'cindy-media:storage-stats' ? stats : { databaseBytes: 1000, path: '/private/db' },
+    channel === 'aibert-media:storage-stats' ? stats : { databaseBytes: 1000, path: '/private/db' },
   );
   const channel = createStorageUsageChannel({
     isInstanceOwner: () => isOwner,
@@ -54,7 +54,7 @@ describe('cloud storage usage channel', () => {
     });
     expect(JSON.stringify(usage)).not.toMatch(/private|example-dir/);
     expect(f.call.mock.calls.map(([channel, args]) => [channel, args])).toEqual([
-      ['cindy-media:storage-stats', []],
+      ['aibert-media:storage-stats', []],
       ['database-size-warning:measure', []],
     ]);
   });

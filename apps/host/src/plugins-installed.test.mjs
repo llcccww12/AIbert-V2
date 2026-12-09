@@ -24,7 +24,7 @@ test('Host selects the current root and can read the previous owner root without
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'host-ghost-roots-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const ownerId = 'owner-a';
-  const previous = ownerScopedPath(root, ownerId, 'cindy-brain');
+  const previous = ownerScopedPath(root, ownerId, 'aibert-brain');
   const current = ownerScopedPath(root, ownerId, 'plugin-runtime');
   const manager = createHostGhostManager({ userDataDir: root, ownerId });
   t.after(() => manager.disposeNotificationIndex());

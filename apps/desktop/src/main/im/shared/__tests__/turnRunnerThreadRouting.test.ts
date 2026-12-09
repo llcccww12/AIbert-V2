@@ -822,7 +822,7 @@ describe('turnRunner 渠道任务后台结果回传', () => {
     Object.assign(h.session, { remoteHostId: 'ssh-host' });
     runner.attachSessionOutput(h.session, 'U1', undefined, 'other-task');
     h.emit({ type: 'text', data: {
-      text: '结果 ![图](xdt-image://remote.png) ![媒体](cindy-media://blobs/remote.png) [文件](xdt-file:///repo/report.txt)',
+      text: '结果 ![图](xdt-image://remote.png) ![媒体](aibert-media://blobs/remote.png) [文件](xdt-file:///repo/report.txt)',
       isFinal: true,
     } });
     h.emit({ type: 'done', data: {} });

@@ -37,7 +37,7 @@ const defaultDeps: LocalMarkdownImageDeps = {
 };
 
 function isManagedImageTarget(value: string): boolean {
-  return value.startsWith('cindy-media://') || value.startsWith('xdt-image://');
+  return value.startsWith('aibert-media://') || value.startsWith('xdt-image://');
 }
 
 function pathKey(value: string): string {

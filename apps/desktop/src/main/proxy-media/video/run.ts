@@ -2,7 +2,7 @@
  * art/video/run.ts
  * ---------------------------------------------------------------------------
  * 视频生成的可复用执行器:submit → 轮询 → download 一条龙。唯一消费方:
- * 意识 cindy 槽视频代办(desktop cindy-brain)。lizi_art MCP 工具层已于
+ * 意识 cindy 槽视频代办(desktop aibert-brain)。lizi_art MCP 工具层已于
  * 2026-07-12 退役,只摘了工具壳,本执行器与 provider 层留任。
  *
  * 轮询节奏与超时口径沿用原 lizi_art 工具层(前 30s 每 5s 一拍,之后每 10s;

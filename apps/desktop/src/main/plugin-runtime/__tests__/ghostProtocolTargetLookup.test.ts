@@ -1,5 +1,5 @@
 /**
- * cindy-ghost:// 请求的目标复核（#5983）：每个面板资源请求前后各复核一次目标，
+ * aibert-ghost:// 请求的目标复核（#5983）：每个面板资源请求前后各复核一次目标，
  * /wake 也要查一次。用生产里接到协议 handler 的回调 + 真实 GhostManager，
  * 装多个插件，断言稳定注册后的目标请求只读目标实例，不因其他插件做全量扫描；
  * 同时守住实例隔离和失效语义。
@@ -103,14 +103,14 @@ function productionCallbacks(
     resolveGhostWebviewPartitionClaim,
     ownerScopedGhostPartitionForInstalledGhost,
     ghostWebviewEntryPaths,
-    GHOST_SCHEME: 'cindy-ghost',
+    GHOST_SCHEME: 'aibert-ghost',
     ensureGhostProtocolRegistered: vi.fn(),
     libraryRestartRequiredReason,
   });
   return { ...callbacks, spawn };
 }
 
-describe('cindy-ghost:// target lookup', () => {
+describe('aibert-ghost:// target lookup', () => {
   const fixtures = new WeakMap<TestContext, ProtocolFixture>();
   beforeEach(async (context) => {
     const fixture = createProtocolFixture();
@@ -151,19 +151,19 @@ describe('cindy-ghost:// target lookup', () => {
     const { manager } = fixture;
     const { resolveGhostWebviewAttach } = productionCallbacks(fixture);
     const claim = ghostPartition(TARGET);
-    expect(resolveGhostWebviewAttach(claim, 'cindy-ghost://canvas/panel.html')?.ghost.instanceKey).toBe(TARGET);
+    expect(resolveGhostWebviewAttach(claim, 'aibert-ghost://canvas/panel.html')?.ghost.instanceKey).toBe(TARGET);
     const list = vi.spyOn(manager, 'list');
     for (let gesture = 0; gesture < 40; gesture += 1) {
-      expect(resolveGhostWebviewAttach(claim, 'cindy-ghost://canvas/panel.html')).not.toBeNull();
+      expect(resolveGhostWebviewAttach(claim, 'aibert-ghost://canvas/panel.html')).not.toBeNull();
     }
-    expect(resolveGhostWebviewAttach(claim, 'cindy-ghost://canvas/other.html')).toBeNull();
+    expect(resolveGhostWebviewAttach(claim, 'aibert-ghost://canvas/other.html')).toBeNull();
     expect(list).not.toHaveBeenCalled();
   });
 
   it('does not attach a panel the host holds stopped until restart', (context) => {
     const fixture = fixtures.get(context)!;
     const { resolveGhostWebviewAttach } = productionCallbacks(fixture, undefined, (id) => (id === TARGET ? 'restart' : null));
-    expect(resolveGhostWebviewAttach(ghostPartition(TARGET), 'cindy-ghost://canvas/panel.html')).toBeNull();
+    expect(resolveGhostWebviewAttach(ghostPartition(TARGET), 'aibert-ghost://canvas/panel.html')).toBeNull();
   });
 
   it('keeps the root and organization instances of the same plugin apart', (context) => {

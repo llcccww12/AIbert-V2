@@ -147,7 +147,7 @@ export type DeepLinkPayload =
   | { type: 'settings-navigation'; target: SettingsNavigationTarget }
   /**
    * 「设置 → 模型供应商」里某个插件引擎的页面。只由 main 在插件页面的请求通过校验后发出
-   * (cindy-brain 的 /harnesses/open-settings)，没有对应的 cindy:// 链接，外部无法构造。
+   * (aibert-brain 的 /harnesses/open-settings)，没有对应的 cindy:// 链接，外部无法构造。
    */
   | { type: 'plugin-engine-settings'; engineKey: string };
 

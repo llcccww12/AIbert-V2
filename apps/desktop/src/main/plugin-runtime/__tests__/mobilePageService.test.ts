@@ -351,7 +351,7 @@ describe('mobile plugin pages', () => {
       other = await h.open('phone-b');
     await h.invoke('media:open', {
       pageId: page.pageId,
-      url: 'cindy-ghost://practice/preview/' + 'a'.repeat(64) + '.png',
+      url: 'aibert-ghost://practice/preview/' + 'a'.repeat(64) + '.png',
     });
     expect((await h.invoke('poll', { pageId: page.pageId, after: 0 })).result).toMatchObject({
       intents: [{ kind: 'media', mediaKind: 'image' }],

@@ -171,7 +171,7 @@ describe('文件授权确认桥的 IM 提醒按 lane 称呼卡片', () => {
       onDesktopOnlyConfirmPending: (sessionId, pendingLane) =>
         void notify(sessionId, desktopConfirmSubject(ghostGrantConfirmSubject(pendingLane))),
     });
-    void bridge.request('s1', { ghostId: 'cindy-media', ghostName: 'Cindy Media', lane, items: [] });
+    void bridge.request('s1', { ghostId: 'aibert-media', ghostName: 'Cindy Media', lane, items: [] });
     await flush();
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][1]).toContain(expected);

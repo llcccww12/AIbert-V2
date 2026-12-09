@@ -295,7 +295,7 @@ it("keeps small-valued axes distinguishable and dense dates on the same coordina
 // case normalization; only the scheme may change, and unsafe schemes stay denied.
 it.each([
   ['HTTPS://Example.test/Media/Image.PNG?Token=Aa%2Bb#Preview', 'https://Example.test/Media/Image.PNG?Token=Aa%2Bb#Preview'],
-  ['CINDY-MEDIA://blobs/AbC123.PNG?Token=Aa%2Bb#Preview', 'cindy-media://blobs/AbC123.PNG?Token=Aa%2Bb#Preview'],
+  ['CINDY-MEDIA://blobs/AbC123.PNG?Token=Aa%2Bb#Preview', 'aibert-media://blobs/AbC123.PNG?Token=Aa%2Bb#Preview'],
 ])('normalizes only the allowed scheme in %s', (src, expected) => {
   expect(richMediaSource({ id: 'media', kind: 'image', props: { src }, children: [] })).toBe(expected);
 });

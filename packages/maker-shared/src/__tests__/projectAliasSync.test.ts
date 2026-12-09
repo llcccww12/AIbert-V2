@@ -48,7 +48,7 @@ describe('project alias identity and snapshot parsing', () => {
     ['local:/repo/Foo\\Bar', 'linux', 'local:/repo/Foo\\Bar'],
     ['local:/repo/Foo\\', 'linux', 'local:/repo/Foo\\'],
     ['local:/repo/weird\\.worktrees/name', 'linux', 'local:/repo/weird\\.worktrees/name'],
-    ['local:/repo/.cindy-worktrees/branch/src', 'darwin', 'local:/repo'],
+    ['local:/repo/.aibert-worktrees/branch/src', 'darwin', 'local:/repo'],
     ['local:/repo/.xdt-worktrees/branch', 'linux', 'local:/repo'],
     ['local:/repo/.worktrees/branch', 'linux', 'local:/repo'],
     ['local:/repo/.claude/worktrees/branch', 'linux', 'local:/repo'],

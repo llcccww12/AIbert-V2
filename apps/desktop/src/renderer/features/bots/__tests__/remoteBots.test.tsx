@@ -125,7 +125,7 @@ it('restores all cached rows beyond 200 and imports legacy device-qualified ackn
   stopReads(); resetBotReadStateForTests();
   const rows = Array.from({ length: 205 }, (_, i) => ({ id: `old-${i}`, deviceId: 'a', deviceName: 'A', name: 'Writer',
     avatar: '', avatarColor: '', description: '', preview: '', activityAt: 100, lastReplyAt: 200, readAt: 300 }));
-  localStorage.setItem(`cindy.remoteBots.v1.${h.owner}`, JSON.stringify(rows));
+  localStorage.setItem(`aibert.remoteBots.v1.${h.owner}`, JSON.stringify(rows));
   stopReads = startBotReadStateSync();
   await readStateSettled();
   h.devices = [host('a', false)];
@@ -136,7 +136,7 @@ it('restores all cached rows beyond 200 and imports legacy device-qualified ackn
 });
 it('keeps a corrupt migration source intact even after the main window obtains a live roster', async () => {
   stopReads(); resetBotReadStateForTests();
-  const key = `cindy.remoteBots.v1.${h.owner}`;
+  const key = `aibert.remoteBots.v1.${h.owner}`;
   localStorage.setItem(key, '{corrupt');
   stopReads = startBotReadStateSync();
   await readStateSettled();
@@ -404,7 +404,7 @@ it('retries attribution for a changed main chat until a read succeeds', async ()
 it('reads attribution only for cached teammates that do not have it yet', async () => {
   const cached = (deviceId: string, extra = {}) => ({ id: 'same-bot', deviceId, deviceName: deviceId, name: 'Writer',
     avatar: '', avatarColor: '', description: '', preview: '', activityAt: 100, sessionId: 'canonical', ...extra });
-  localStorage.setItem(`cindy.remoteBots.v1.${h.owner}`, JSON.stringify([cached('a', { delegatedSessionIds: ['a-child'] }), cached('b')]));
+  localStorage.setItem(`aibert.remoteBots.v1.${h.owner}`, JSON.stringify([cached('a', { delegatedSessionIds: ['a-child'] }), cached('b')]));
   h.invoke.mockImplementation(async (device, channel) => channel === REMOTE_RESOURCE_LIST_CHANNEL
     ? collection() : { ok: true, delegations: [{ requestingBotId: 'same-bot', childSessionId: `${device}-new` }] });
   const { result } = renderHook(useRoster);
@@ -418,7 +418,7 @@ it('reads attribution only for cached teammates that do not have it yet', async 
 // per sign-in must add the new task's creator. Minimal input: cached mark, no push, 60 s pass.
 it('checks restored attribution once per sign-in so a task added while the app was closed gets its creator', async () => {
   h.devices = [host('a')];
-  localStorage.setItem(`cindy.remoteBots.v1.${h.owner}`, JSON.stringify([{ id: 'same-bot', deviceId: 'a', deviceName: 'a',
+  localStorage.setItem(`aibert.remoteBots.v1.${h.owner}`, JSON.stringify([{ id: 'same-bot', deviceId: 'a', deviceName: 'a',
     name: 'Writer', avatar: '', avatarColor: '', description: '', preview: '', activityAt: 100, sessionId: 'canonical',
     delegatedSessionIds: ['old-child'] }]));
   h.invoke.mockImplementation(async (_device, channel) => channel === REMOTE_RESOURCE_LIST_CHANNEL ? collection() : {
@@ -449,7 +449,7 @@ it('checks restored attribution once per sign-in so a task added while the app w
 // shared channel at 60 s. Minimal input: cached chat `old-chat`, roster chat `canonical`.
 it('skips the delayed check when restored attribution was already confirmed', async () => {
   h.devices = [host('a')];
-  localStorage.setItem(`cindy.remoteBots.v1.${h.owner}`, JSON.stringify([{ id: 'same-bot', deviceId: 'a', deviceName: 'a',
+  localStorage.setItem(`aibert.remoteBots.v1.${h.owner}`, JSON.stringify([{ id: 'same-bot', deviceId: 'a', deviceName: 'a',
     name: 'Writer', avatar: '', avatarColor: '', description: '', preview: '', activityAt: 100, sessionId: 'old-chat',
     delegatedSessionIds: ['old-child'] }]));
   h.invoke.mockImplementation(async (_device, channel) => channel === REMOTE_RESOURCE_LIST_CHANNEL ? collection()
@@ -540,7 +540,7 @@ it('continues the delayed restored check after a stalled read once the host paus
   h.devices = [host('a')];
   const row = (id: string, sessionId: string) => ({ id, deviceId: 'a', deviceName: 'a', name: 'Writer', avatar: '', avatarColor: '',
     description: '', preview: '', activityAt: 100, sessionId, delegatedSessionIds: [`${sessionId}-old`] });
-  localStorage.setItem(`cindy.remoteBots.v1.${h.owner}`, JSON.stringify([row('same-bot', 'canonical'), row('second-bot', 'second')]));
+  localStorage.setItem(`aibert.remoteBots.v1.${h.owner}`, JSON.stringify([row('same-bot', 'canonical'), row('second-bot', 'second')]));
   h.invoke.mockImplementation((_device, channel, args) => channel === REMOTE_RESOURCE_LIST_CHANNEL
     ? Promise.resolve(teammatesAB()) : args[0] === 'canonical' ? new Promise(() => {}) : Promise.resolve(createdBy(args[0])));
   vi.useFakeTimers();

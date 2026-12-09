@@ -263,7 +263,7 @@ describe('appearance settings IPC authorization', () => {
     expect(__testing.parsePatch({ wallpaperId: 'custom' })).toEqual({ wallpaperId: 'custom' });
     expect(() =>
       __testing.parsePatch({
-        customWallpaperUrl: `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`,
+        customWallpaperUrl: `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`,
       }),
     ).toThrow('unknown appearance field');
     expect(() => __testing.parsePatch({ wallpaperPath: '/private.png' })).toThrow(
@@ -460,7 +460,7 @@ describe('appearance settings IPC authorization', () => {
   it('withholds private media from utility bootstrap and broadcasts, while retaining it for app content', async () => {
     const settings = normalizeAppearanceSettings({
       wallpaperId: 'custom',
-      customWallpaperUrl: `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`,
+      customWallpaperUrl: `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`,
     });
     const utility = {
       isDestroyed: () => false,

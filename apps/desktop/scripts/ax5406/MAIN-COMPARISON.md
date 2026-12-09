@@ -32,7 +32,7 @@ main 证据：`C:/Users/User/AppData/Local/Temp/cindy-ax5406-QyadzP/report.json`
 
 ## 对照环境
 
-- 当前：`D:/projects/cindy/.cindy-worktrees/witty-feynman`，HEAD `25388846915a9640341c4de5feb804b3a948c8f2` + 工作区改动。
+- 当前：`D:/projects/cindy/.aibert-worktrees/witty-feynman`，HEAD `25388846915a9640341c4de5feb804b3a948c8f2` + 工作区改动。
 - main：`D:/projects/cindy/.ab-worktrees/witty-feynman-main-5406`，从刚 fetch 的 `origin/main` 创建 detached worktree，commit 同上。main 已在其他工作区检出，故使用固定提交快照，未移动其分支。
 - 独立安装依赖；两版生产源码分别构建，没有把修复文件覆盖到 main。main 只加入相同的未跟踪测试脚本。构建输入哈希确认差异仅为本次消息渲染相关文件。
 - 完整客户端通过规定启动入口运行，两个全新隔离 profile，各写入相同的 500 条合成消息；未复制正式账户、数据库或凭证。两份 dev 都获得 `DESKTOP_DEV_VERDICT=ready`。

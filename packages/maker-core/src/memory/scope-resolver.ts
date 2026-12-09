@@ -9,7 +9,7 @@
  *
  * 本模块只做一件事: 本地会话取 scope key 前先做 worktree 归一化 ——
  *   linked worktree 的 cwd → `主仓根 + cwd 相对 worktree 根的子路径`
- *   例: /repo/.cindy-worktrees/feat-x/apps/a → /repo/apps/a
+ *   例: /repo/.aibert-worktrees/feat-x/apps/a → /repo/apps/a
  * 即保留「按 cwd 隔离」的既有语义 (子目录仍是独立 scope), 只把 worktree 根
  * 替换回主仓根。「整个仓库共用一份 memory」是 scope 语义变更, 明确不在
  * 本模块做 (#2379 评论收敛)。

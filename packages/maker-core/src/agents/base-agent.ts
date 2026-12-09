@@ -2126,7 +2126,7 @@ export interface LocalAgentClient {
   storageDirectory?: string;
 }
 
-export const TASK_SYSTEM_PROMPT = Symbol('cindy.task-system-prompt');
+export const TASK_SYSTEM_PROMPT = Symbol('aibert.task-system-prompt');
 export interface HostSessionSkill { name: string; description: string; path: string; filePath: string; pluginRoot: string }
 
 export interface StartSessionOptions {
@@ -2391,7 +2391,7 @@ export const INHERITED_CAPABILITY_SELECTION = Symbol('cindy.inherited-capability
  * Main-attested Skill winner for this exact send. Symbol keys cannot cross the
  * Renderer/device-link boundary, so only a Host dispatcher can pin a path.
  */
-export const PINNED_SKILL_INVOCATION = Symbol('cindy.pinned-skill-invocation');
+export const PINNED_SKILL_INVOCATION = Symbol('aibert.pinned-skill-invocation');
 
 export interface PinnedSkillInvocation {
   readonly name: string;
@@ -2418,7 +2418,7 @@ export const PI_CACHE_RECOVERY_EXPECTATION = Symbol('pi-cache-recovery-expectati
 
 /** Host-owned, call-local model request interception. Never accepted from wire options. */
 export { assembleSystemPromptSections, type SystemPromptSection } from './shared/system-prompt-sections.js';
-export const MODEL_REQUEST_CONTROL = Symbol('cindy.model-request-control');
+export const MODEL_REQUEST_CONTROL = Symbol('aibert.model-request-control');
 export interface ModelRequestRoute {
   model: string;
   providerId: string;

@@ -124,7 +124,7 @@ describe('maker:session:handoff (receiving computer)', () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-remote-cwd-'));
     try {
       const repository = path.join(root, 'repo');
-      const worktree = path.join(repository, '.cindy-worktrees', 'task');
+      const worktree = path.join(repository, '.aibert-worktrees', 'task');
       await fs.mkdir(worktree, { recursive: true });
       const { id, rows, deps } = creationFixture();
       deps.resolveProject = async () => ({ ok: true, projectDir: repository });

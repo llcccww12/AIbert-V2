@@ -39,7 +39,7 @@ import { mobilePageRelayScript, type MobileRelayOperation } from './mobilePageRe
  *   sandbox: true(Chromium 系统级沙箱)+ nodeIntegration: false +
  *   contextIsolation: true + 独立内存 session 分区(不落盘、互不可见)。
  *
- * 文件供片走自定义协议 `cindy-ghost://<id>/<相对路径>`:
+ * 文件供片走自定义协议 `aibert-ghost://<id>/<相对路径>`:
  *   - handler 注册在**该意识专属的 session 分区**上,且只认自己的 id 为
  *     host——A 意识的分区里根本不存在解析 B 意识文件的通道(结构隔离);
  *   - 路径守卫 / MIME / 启动文档在 ghostFiles.ts(纯函数,已单测);
@@ -336,7 +336,7 @@ let ghostEngineSettingsHandler: GhostSecretsProtocolHandler | null = null;
 
 /**
  * /harnesses/open-settings：页面请宿主打开本插件引擎的供应商设置页(index.ts 注入)。只挂在本机
- * cindy-ghost:// 页面上；手机与远程设置页走的转发入口不认这条路径，那里没有本机设置窗口可开。
+ * aibert-ghost:// 页面上；手机与远程设置页走的转发入口不认这条路径，那里没有本机设置窗口可开。
  */
 export function setGhostEngineSettingsHandler(handler: GhostSecretsProtocolHandler): void {
   ghostEngineSettingsHandler = handler;
@@ -411,7 +411,7 @@ function isGhostProtocolOwnerActive(owner: GhostProtocolOwnerIdentity): boolean 
 }
 
 /**
- * 确保某意识分区上的 cindy-ghost:// 协议 handler 就位(幂等)。
+ * 确保某意识分区上的 aibert-ghost:// 协议 handler 就位(幂等)。
  * 两个调用方:离屏沙箱窗口(create)与面板 webview 附加闸(webview-security
  * 放行前调用——handler 必须先于 webview 首次加载挂好)。
  */

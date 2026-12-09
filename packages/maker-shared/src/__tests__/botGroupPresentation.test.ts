@@ -441,7 +441,7 @@ describe('group body component display', () => {
     expect(botGroupBodyParts(content, 'bot')).toEqual([{ kind: 'markdown', content }]);
   });
   it.each(['image', 'video', 'audio', 'svg'])('keeps %s descriptions but never an internal source or an attachment promise', kind => {
-    for (const src of ['cindy-media://blobs/example.png', 'file:///private/image.png', 'xdt-file:///image.png', '/private/image.png', 'javascript:alert(1)', 'data:image/png;base64,AA==']) {
+    for (const src of ['aibert-media://blobs/example.png', 'file:///private/image.png', 'xdt-file:///image.png', '/private/image.png', 'javascript:alert(1)', 'data:image/png;base64,AA==']) {
       expect(botGroupBodyParts(rich({ kind, props: { label: 'Title', alt: 'Description', caption: 'Caption', src } }), 'bot'))
         .toEqual([{ kind: 'text', content: 'Title\nDescription\nCaption' }]);
     }
@@ -465,12 +465,12 @@ describe('group body component display', () => {
     ]);
   });
   it('keeps an undescribed image visible as a placeholder without exposing protocol source', () => {
-    expect(botGroupBodyParts(rich({ kind: 'image', props: { src: 'cindy-media://blobs/example.png' } }), 'bot'))
+    expect(botGroupBodyParts(rich({ kind: 'image', props: { src: 'aibert-media://blobs/example.png' } }), 'bot'))
       .toEqual([{ kind: 'text', content: '🖼' }]);
   });
   it('uses final tree content and exposes media descriptions without requesting local media', () => {
     const content = rich({ kind: 'stack', props: { label: 'Summary' } }, { parent: 'n0', kind: 'text', props: { text: 'Old' } },
-      { op: 'patch', id: 'n1', props: { text: 'Updated' } }, { kind: 'image', props: { alt: 'Diagram', src: 'cindy-media://blobs/example.png' } });
+      { op: 'patch', id: 'n1', props: { text: 'Updated' } }, { kind: 'image', props: { alt: 'Diagram', src: 'aibert-media://blobs/example.png' } });
     expect(botGroupBodyParts(content, 'bot')).toEqual([
       { kind: 'text', content: 'Summary' }, { kind: 'text', content: 'Updated' },
       { kind: 'text', content: 'Diagram' },

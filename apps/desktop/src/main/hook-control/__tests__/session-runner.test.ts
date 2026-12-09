@@ -260,7 +260,7 @@ vi.mock('../../goal-host/inactiveNote.js', () => ({
 vi.mock('../../imageCacheStore.desktop.js', () => ({
   resolveSafe: vi.fn(),
 }));
-// cindy-media:入站图片写入媒体总仓,mock 记调用。
+// aibert-media:入站图片写入媒体总仓,mock 记调用。
 const cindyMock = vi.hoisted(() => ({
   ingestMedia: vi.fn(async ({ mimeType }: { mimeType: string }) => {
     const ext = mimeType === 'video/mp4' ? '.mp4' : mimeType === 'audio/ogg' ? '.ogg' : '.png';
@@ -269,7 +269,7 @@ const cindyMock = vi.hoisted(() => ({
       ext,
       mimeType,
       bytes: 8,
-      url: `cindy-media://blobs/${'a'.repeat(64)}${ext}`,
+      url: `aibert-media://blobs/${'a'.repeat(64)}${ext}`,
       deduplicated: false,
       refIds: ['ref-1'],
     };
@@ -278,7 +278,7 @@ const cindyMock = vi.hoisted(() => ({
     ['image/png', 'image/jpeg', 'video/mp4', 'audio/ogg'].includes(mimeType),
   ),
   resolveSafe: vi.fn((url: string) => ({
-    absPath: `/blobs/${url.slice('cindy-media://blobs/'.length)}`,
+    absPath: `/blobs/${url.slice('aibert-media://blobs/'.length)}`,
     mimeType: 'image/png',
     hash: 'a'.repeat(64),
   })),
@@ -479,7 +479,7 @@ bindImRuntimeFixture({
   readDefaults: h.readImDefaultSettings,
   listProviders: h.listProviders as never,
   pendingHandoff: { peek: h.peekPendingHandoff, consume: h.consumePendingHandoff },
-  resolveImageUrl: url => (url.startsWith('cindy-media://') ? cindyMock.resolveSafe(url) : resolveXdtImage(url)).absPath,
+  resolveImageUrl: url => (url.startsWith('aibert-media://') ? cindyMock.resolveSafe(url) : resolveXdtImage(url)).absPath,
   resolveLenientSessionRoute: (...args) => resolveLenientSessionRoute(...args),
   sessionControl: {
     acquirePendingAgentSwitchForDirectSend: h.acquirePendingAgentSwitchForDirectSend,
@@ -1432,12 +1432,12 @@ describe('hook session-runner 的 userSendAt 时序(未分类误判回归)', () 
     const imgBlock = sendCalls[0][0].content.find((b) => b.type === 'image');
     expect(imgBlock?.path).toBe(`/blobs/${'a'.repeat(64)}.png`);
 
-    // 落库:images 用 cindy-media:// URL(桌面/手机聊天记录据此渲染)
+    // 落库:images 用 aibert-media:// URL(桌面/手机聊天记录据此渲染)
     const createCalls = h.createMessage.mock.calls as unknown as Array<
       [string, { content: { images: Array<{ url: string; originalName: string }> } }]
     >;
     expect(createCalls[0][1].content.images[0].url).toBe(
-      `cindy-media://blobs/${'a'.repeat(64)}.png`,
+      `aibert-media://blobs/${'a'.repeat(64)}.png`,
     );
     expect(createCalls[0][1].content.images[0].originalName).toBe('shot_.png');
   });
@@ -1503,11 +1503,11 @@ describe('hook session-runner 的 userSendAt 时序(未分类误判回归)', () 
     expect(createCalls[0][1].content.files).toEqual([
       expect.objectContaining({
         name: 'clip_.mp4',
-        path: `cindy-media://blobs/${'a'.repeat(64)}.mp4`,
+        path: `aibert-media://blobs/${'a'.repeat(64)}.mp4`,
         mimeType: 'video/mp4',
       }),
       expect.objectContaining({
-        path: `cindy-media://blobs/${'a'.repeat(64)}.ogg`,
+        path: `aibert-media://blobs/${'a'.repeat(64)}.ogg`,
         mimeType: 'audio/ogg',
       }),
     ]);
@@ -4599,7 +4599,7 @@ describe('extractToolResultMediaUrls 的兜底账本回落(xdt_media_produced)',
   // #6447: declared video fields suppress the fallback ledger; no caption is required.
   // Unit: exercise the same extractor used by tool-result events.
   it.each(['xdt_video_url', 'xdt_video_urls'])('collects declared %s only for X', (field) => {
-    const video = `cindy-media://blobs/${'a'.repeat(64)}.mp4`;
+    const video = `aibert-media://blobs/${'a'.repeat(64)}.mp4`;
     const payload = { [field]: field.endsWith('urls') ? [video, video, 42, '/tmp/clip.mp4'] : video };
     expect(extractToolResultMediaUrls(JSON.stringify(payload), 'x')).toEqual([video]);
     expect(extractToolResultMediaUrls(JSON.stringify(payload), 'telegram')).toEqual([]);
@@ -4607,14 +4607,14 @@ describe('extractToolResultMediaUrls 的兜底账本回落(xdt_media_produced)',
   });
 
   it('X receives generated video URLs while other channels retain image-only behavior', () => {
-    const video = `cindy-media://blobs/${'a'.repeat(64)}.mp4`;
+    const video = `aibert-media://blobs/${'a'.repeat(64)}.mp4`;
     const text = JSON.stringify({ xdt_media_produced: [video] });
     expect(extractToolResultMediaUrls(text, 'x')).toEqual([video]);
     expect(extractToolResultMediaUrls(text, 'telegram')).toEqual([]);
   });
 
-  const IMG = `cindy-media://blobs/${'d'.repeat(64)}.png`;
-  const MP3 = `cindy-media://blobs/${'e'.repeat(64)}.mp3`;
+  const IMG = `aibert-media://blobs/${'d'.repeat(64)}.png`;
+  const MP3 = `aibert-media://blobs/${'e'.repeat(64)}.mp3`;
 
   it('意识未声明媒体字段时,从 xdt_media_produced 接走图片(过滤非图)', () => {
     const text = JSON.stringify({ ok: true, xdt_media_produced: [IMG, MP3] });
@@ -4678,11 +4678,11 @@ describe('watchContinuation: 观察桌面端续跑并回流', () => {
 
   it.each(['deleted', 'replaced'])('keeps public text and attachments coherent when the source is %s', async (change) => {
     const source = '/private/task/shot.png';
-    const firstUrl = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const firstUrl = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     let reads = 0;
     const materialize = vi.fn(async (_id: string, text: string) => {
       const url = ++reads === 1 ? firstUrl
-        : change === 'replaced' ? `cindy-media://blobs/${'b'.repeat(64)}.png` : null;
+        : change === 'replaced' ? `aibert-media://blobs/${'b'.repeat(64)}.png` : null;
       const replacements = new Map(url ? [[source, url]] : []);
       return { text: rewriteTaskImageReferences(text, replacements), replacements, failures: url ? [] : [source] };
     });
@@ -4716,7 +4716,7 @@ describe('watchContinuation: 观察桌面端续跑并回流', () => {
     const workDir = process.cwd();
     const relative = 'resources/app-icons/cat.png'; // 仓库里真实存在的图片: 相对路径要落到真文件才算数
     const absolute = path.resolve(workDir, relative);
-    const url = `cindy-media://blobs/${'c'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'c'.repeat(64)}.png`;
     const materialize = vi.fn(async (_id: string, text: string) => {
       const replacements = new Map(text.includes(absolute) ? [[absolute, url]] : []);
       return { text: rewriteTaskImageReferences(text, replacements), replacements, failures: [] };
@@ -4809,7 +4809,7 @@ describe('watchContinuation: 观察桌面端续跑并回流', () => {
       runner.watchContinuation!(req as never);
     }
     const cb = h.eventCbs.get(entry === 'run' ? 'sess-new' : 'sess-live')!;
-    const media = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const media = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const text = `结果 [文件](xdt-file://${workDir}/package.json) ![图](xdt-image://chart.png) ![媒体](${media})`
       + String.raw` ![Unix](/home/task/shot.png) ![Windows](C:\task\shot.png)`
       + '\n![引用][shot] [查看][shot]\n\n[shot]: xdt-image:///private/tmp/shot.png'
@@ -5066,7 +5066,7 @@ describe('watchContinuation: 观察桌面端续跑并回流', () => {
       restoreRead = () => read.mockRestore();
       const emit = h.eventCbs.get(entry === 'run' ? 'sess-new' : 'sess-live')!;
       emit({ type: 'text', source: 'pi', data: {
-        text: `![shot](cindy-media://blobs/${'a'.repeat(64)}.png)`, isFinal: true,
+        text: `![shot](aibert-media://blobs/${'a'.repeat(64)}.png)`, isFinal: true,
       } });
       emit({ type: 'error', source: 'pi', data: { reason: 'output-limit', message: 'limit', isTerminal: true } });
       await flush();

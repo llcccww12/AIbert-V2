@@ -1455,7 +1455,7 @@ export function collectSessionImageSrcs(
   ghostCards?: GhostCardSnapshot,
   isSessionStreaming = false,
 ): GalleryImage[] {
-  // 远程会话:画廊 src 必须与渲染出的 <img data-gallery-src> 同样改写到 cindy-remote-media://,
+  // 远程会话:画廊 src 必须与渲染出的 <img data-gallery-src> 同样改写到 aibert-remote-media://,
   // 否则 ImageLightbox 的画廊 src 匹配对不上、退化成仅当前窗口翻图 + 计数错。
   const push = (url: string, meta?: Omit<GalleryImage, 'src'>): void =>
     void out.push({ src: rewriteToRemoteMediaOrigin(url, mediaOrigin), ...meta });
@@ -7711,7 +7711,7 @@ const MessageItem = memo(function MessageItem({
     case 'plan_review':
       // 计划正文是会话消息内容,解析上下文与 AssistantMessage 保持一致
       // (currentSessionId 缺失会让远程会话里计划内的媒体链接绕过
-      // cindy-remote-media:// 改写而坏图)。
+      // aibert-remote-media:// 改写而坏图)。
       return (
         <PlanReviewBubble
           message={message}

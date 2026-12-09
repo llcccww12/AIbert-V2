@@ -58,7 +58,7 @@ export interface MarkdownDocumentImageEntry {
   alt: string;
   title: string;
   kind: 'direct' | 'remote' | 'unresolvable';
-  /** Canonical loadable URL (`https://...` for direct, `xdt-file://` / `xdt-image://` / `cindy-media://` for remote). */
+  /** Canonical loadable URL (`https://...` for direct, `xdt-file://` / `xdt-image://` / `aibert-media://` for remote). */
   fetchUrl: string | null;
   fileName: string;
   mimeType: string;
@@ -165,7 +165,7 @@ export function resolveMarkdownDocumentImageTarget(
     };
   }
 
-  if (trimmed.startsWith('xdt-image://') || trimmed.startsWith('cindy-media://') || isAibertMediaBlobUrl(trimmed)) {
+  if (trimmed.startsWith('xdt-image://') || trimmed.startsWith('aibert-media://') || isAibertMediaBlobUrl(trimmed)) {
     if (options.ssh) {
       return { kind: 'unresolvable', fetchUrl: null, fileName: 'image.png', mimeType: 'image/png' };
     }

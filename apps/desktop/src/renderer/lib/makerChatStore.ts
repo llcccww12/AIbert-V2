@@ -4340,7 +4340,7 @@ function canCompactToolResultContent(content: string): boolean {
   if (content.length > TOOL_RESULT_PERSIST_CONTENT_LIMIT) return false;
   if (hasVisibleHistoryResult(content)) return false;
   if (
-    content.includes('cindy-media://') ||
+    content.includes('aibert-media://') ||
     content.includes('xdt_image_urls') ||
     content.includes('cindy-process-media')
   ) {
@@ -16436,7 +16436,7 @@ function cleanupAcceptedQueueEditMaterializationSources(
 
 /**
  * 队列中可"免重烧复用"的烧录附件(按附件 id):队列消息的 retryFile 描述的正是
- * 这张烧录图(annotationRestore 配对规则),且烧录图是 `cindy-media://` 内容寻址
+ * 这张烧录图(annotationRestore 配对规则),且烧录图是 `aibert-media://` 内容寻址
  * 文件——渲染进程的缓存清理 IPC 从不物理删除 cindy-media(见 image-cache:cleanup-files),
  * 复用后无论编辑被接受还是拒绝,都不会有清理路径删掉仍被队列 / 新消息引用的字节。
  * 旧版 xdt-image:// 烧录图按文件删除,保守起见不复用、照旧重烧。
@@ -16450,7 +16450,7 @@ function reusableQueuedAnnotatedFiles(queued: QueuedMessage): Map<string, Attach
   for (const file of queued.files ?? []) {
     const retryFile = retryFilesById.get(file.id);
     if (!retryFile || !queuedAnnotationEditMeta(file, retryFile)) continue;
-    if (!file.url?.startsWith('cindy-media://')) continue;
+    if (!file.url?.startsWith('aibert-media://')) continue;
     reusable.set(file.id, retryFile);
   }
   return reusable;

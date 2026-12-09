@@ -18,7 +18,7 @@ import { decodeWechatSilkToWav } from './silkDecoder';
 const MAX_ATTACHMENTS_PER_MESSAGE = 4;
 
 export interface WechatTaskAttachment extends IMAttachment {
-  storage: 'cindy-media' | 'file';
+  storage: 'aibert-media' | 'file';
 }
 
 export interface StagedWechatTaskMedia {
@@ -74,7 +74,7 @@ export async function stageWechatTaskMedia(args: {
       continue;
     }
     try {
-      if (detected.storage === 'cindy-media') {
+      if (detected.storage === 'aibert-media') {
         // Poll commit happens after downloads finish. Ingest with no refs
         // before exposing the URL so duplicate, overload, stale-cursor, and
         // interaction-only paths leave a recycler-visible zero-ref ledger row
@@ -92,7 +92,7 @@ export async function stageWechatTaskMedia(args: {
           originalName: detected.fileName,
           mimeType: detected.mimeType,
           url: written.url,
-          storage: 'cindy-media',
+          storage: 'aibert-media',
         });
         result.mediaBlobs.push({
           hash: written.hash,
@@ -178,7 +178,7 @@ interface DetectedMedia {
   attachmentKind: IMAttachment['kind'];
   fileName: string;
   mimeType: string;
-  storage: 'cindy-media' | 'file';
+  storage: 'aibert-media' | 'file';
 }
 
 function detectWechatMedia(ref: WechatMediaRef, bytes: Uint8Array): DetectedMedia | null {
@@ -190,7 +190,7 @@ function detectWechatMedia(ref: WechatMediaRef, bytes: Uint8Array): DetectedMedi
             attachmentKind: 'image',
             fileName: `wechat-image${image.ext}`,
             mimeType: image.mimeType,
-            storage: 'cindy-media',
+            storage: 'aibert-media',
           }
         : null;
     }
@@ -200,7 +200,7 @@ function detectWechatMedia(ref: WechatMediaRef, bytes: Uint8Array): DetectedMedi
             attachmentKind: 'file',
             fileName: sanitizeAttachmentName(ref.fileName, 'wechat-video.mp4'),
             mimeType: 'video/mp4',
-            storage: 'cindy-media',
+            storage: 'aibert-media',
           }
         : null;
     case 'voice': {
@@ -213,7 +213,7 @@ function detectWechatMedia(ref: WechatMediaRef, bytes: Uint8Array): DetectedMedi
           attachmentKind: 'file',
           fileName: 'wechat-voice.wav',
           mimeType: 'audio/wav',
-          storage: 'cindy-media',
+          storage: 'aibert-media',
         };
       }
       if (ref.voiceEncoding === 7 && isMp3(bytes)) {
@@ -221,7 +221,7 @@ function detectWechatMedia(ref: WechatMediaRef, bytes: Uint8Array): DetectedMedi
           attachmentKind: 'file',
           fileName: 'wechat-voice.mp3',
           mimeType: 'audio/mpeg',
-          storage: 'cindy-media',
+          storage: 'aibert-media',
         };
       }
       if (ref.voiceEncoding === 8 && startsWithAscii(bytes, 'OggS')) {
@@ -229,7 +229,7 @@ function detectWechatMedia(ref: WechatMediaRef, bytes: Uint8Array): DetectedMedi
           attachmentKind: 'file',
           fileName: 'wechat-voice.ogg',
           mimeType: 'audio/ogg',
-          storage: 'cindy-media',
+          storage: 'aibert-media',
         };
       }
       return null;

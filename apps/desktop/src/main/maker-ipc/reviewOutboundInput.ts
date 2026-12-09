@@ -58,7 +58,7 @@ export async function withPreparedOutboundReview<T>(
   if (!local.length) return upload(request);
   // A remote workspace never grants access to similarly named controller paths.
   const resolvePath: PreparationDeps['resolvePath'] = async (raw, workingDir) => {
-    if (!path.isAbsolute(raw) && !raw.startsWith('xdt-image://') && !raw.startsWith('cindy-media://')) return null;
+    if (!path.isAbsolute(raw) && !raw.startsWith('xdt-image://') && !raw.startsWith('aibert-media://')) return null;
     return deps.resolvePath(raw, workingDir);
   };
   const grant = await authorizeReviewExplicitArtifacts({

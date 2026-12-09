@@ -225,7 +225,7 @@ export const AIBERT_OFFICIAL_GHOST_TRUST: GhostTrustInfo = Object.freeze({
   publisherSigned: true,
   publisherVerified: true,
   reviewed: true,
-  publisherName: 'Cindy Plugin Market',
+  publisherName: 'AIbert Plugin Market',
 });
 
 export type GhostHostTrustOverride = 'aibert-official';
@@ -336,7 +336,7 @@ export interface GhostManagerOptions {
     project: NonNullable<GhostManagerOptions['sourcesForInstance']>;
     isCurrent: () => boolean;
   };
-  /** 意识仓库根目录(生产:userData/cindy-brain;测试:os.tmpdir 下临时目录)。 */
+  /** 意识仓库根目录(生产:userData/aibert-brain;测试:os.tmpdir 下临时目录)。 */
   getRootDir: () => string;
   /** Host 批准状态根；必须位于插件安装根之外。 */
   getStateDir?: () => string;

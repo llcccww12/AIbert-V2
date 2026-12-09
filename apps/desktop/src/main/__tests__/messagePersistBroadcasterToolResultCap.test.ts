@@ -112,7 +112,7 @@ describe('tool_result persistence cap', () => {
   it('scans the full original text for media refs before truncating a full update', async () => {
     onToolUseEvent(SESSION, { toolUseId: 't2', toolName: 'Bash', input: {} }, null);
     onToolResultEvent(SESSION, { summary: 'short', toolUseIds: ['t2'] }, null);
-    const url = 'cindy-media://blobs/0123456789abcdef.png';
+    const url = 'aibert-media://blobs/0123456789abcdef.png';
     const fullText = JSON.stringify({ body: 'b'.repeat(TOOL_RESULT_PERSIST_CONTENT_LIMIT + 100),
       ok: true, afterSnapshot: { ok: false, errorCode: 'ACT_INVALID_REQUEST' }, image: url });
     const r = onToolResultFullEvent(SESSION, { toolUseId: 't2', fullText }, null);

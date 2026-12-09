@@ -40,7 +40,7 @@ it('preserves edited controls through patches, finalization and remount', () => 
   expect((input as HTMLInputElement).value).toBe('Edited');
   // Immediate reload must save the edit before the debounce fires.
   fireEvent(window, new Event('pagehide'));
-  const saved = JSON.parse(localStorage.getItem('cindy.richAnswer.viewState.v1')!);
+  const saved = JSON.parse(localStorage.getItem('aibert.richAnswer.viewState.v1')!);
   expect(saved.entries.find(([key]: [string]) => key === 'test-owner:stream-state')[1].name).toBe(
     'Edited',
   );
@@ -74,7 +74,7 @@ it('routes image media through the host renderer without evaluating generated ma
 
 // Unit, #9158: completed image nodes contained placeholders despite intact files.
 // Exercise the production component and send boundary, not a copied URL validator.
-it.each(['cindy-media://__SCALE__', 'cindy-media://__A2__', `cindy-media://blobs/${'a'.repeat(51)}.png`])(
+it.each(['aibert-media://__SCALE__', 'aibert-media://__A2__', `aibert-media://blobs/${'a'.repeat(51)}.png`])(
   'explains the invalid image reference and requests redelivery only on a click: %s', async (src) => {
     const { SessionQuickSendProvider } = await import('../SessionQuickSendContext');
     const { waitFor } = await import('@testing-library/react');
@@ -106,11 +106,11 @@ it.each(['cindy-media://__SCALE__', 'cindy-media://__A2__', `cindy-media://blobs
 
 // #9164 review: client-wallpaper is also served by the Desktop media protocol.
 it.each([
-  `cindy-media://blobs/${'a'.repeat(64)}.png`,
-  `cindy-media://client-wallpaper/${'a'.repeat(64)}.webp`,
-  `cindy-media://client-wallpaper/${'a'.repeat(64)}.mp4`,
+  `aibert-media://blobs/${'a'.repeat(64)}.png`,
+  `aibert-media://client-wallpaper/${'a'.repeat(64)}.webp`,
+  `aibert-media://client-wallpaper/${'a'.repeat(64)}.mp4`,
 ])('keeps invalid-image recovery read-only and routes a corrected supported source: %s', (src) => {
-  const source = line(1, { op: 'create', id: 'image', kind: 'image', props: { src: 'cindy-media://__IMAGE__', alt: 'Preview' } });
+  const source = line(1, { op: 'create', id: 'image', kind: 'image', props: { src: 'aibert-media://__IMAGE__', alt: 'Preview' } });
   const renderMedia = vi.fn((node: RichNode) => <span data-image-source={String(node.props.src)}>Loaded image</span>);
   const props = { stateKey: 'invalid-image-readonly', renderMedia, renderMarkdown: (text: string) => <span>{text}</span>, complete: true };
   const view = render(<RichAnswer {...props} source={source} />);

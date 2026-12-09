@@ -384,7 +384,7 @@ test("restart kill scope keeps a checkout whose directory name looks like a laun
 
 test("restart from the main checkout keeps dev instances of nested managed worktrees", () => {
 	const mainRoot = path.resolve("/repo/cindy-src");
-	const nestedRoot = path.join(mainRoot, ".cindy-worktrees", "fierce-newton");
+	const nestedRoot = path.join(mainRoot, ".aibert-worktrees", "fierce-newton");
 	const checkoutPaths = [mainRoot, nestedRoot];
 	const processes = [
 		{ pid: 1, command: `${path.join(mainRoot, "node_modules/electron/dist/Electron.app/Contents/MacOS/Electron")} .` },

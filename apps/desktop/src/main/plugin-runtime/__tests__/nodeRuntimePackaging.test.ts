@@ -109,7 +109,7 @@ describe('Node runtime packaging contract', () => {
     );
   });
 
-  it('appRunId 在 cindy-brain main singleton 边界生成一次并注入每代 broker', () => {
+  it('appRunId 在 aibert-brain main singleton 边界生成一次并注入每代 broker', () => {
     const brain = fs.readFileSync(path.join(desktopRoot, 'src/main/plugin-runtime/index.ts'), 'utf8');
     expect(brain).toContain('const nodeRuntimeAppRunId = (() => {');
     expect(brain).toContain("randomUUID().replaceAll('-', '')");

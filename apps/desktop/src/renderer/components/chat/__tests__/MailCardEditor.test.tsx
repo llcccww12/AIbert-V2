@@ -325,7 +325,7 @@ it('opens the appended card image at its current position in the task gallery', 
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   const callId = 'photo-card';
   const images = ['a', 'b'].map((char, index) => ({
-    src: `cindy-media://blobs/${char.repeat(64)}.png`,
+    src: `aibert-media://blobs/${char.repeat(64)}.png`,
     galleryId: `ghost-card:${callId}:${index}`,
   }));
   const card = (count: number) => (

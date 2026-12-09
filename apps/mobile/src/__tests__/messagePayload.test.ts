@@ -198,7 +198,7 @@ describe('messagePayload', () => {
     expect(buildAttachmentPayload({
       kind: 'file',
       name: 'voice.ogg',
-      path: 'cindy-media://blobs/aa11bb22.ogg',
+      path: 'aibert-media://blobs/aa11bb22.ogg',
       mimeType: 'audio/ogg',
       previewable: false,
     })).toMatchObject({
@@ -206,7 +206,7 @@ describe('messagePayload', () => {
       media: {
         kind: 'audio',
         previewable: false,
-        url: 'cindy-media://blobs/aa11bb22.ogg',
+        url: 'aibert-media://blobs/aa11bb22.ogg',
       },
     });
   });
@@ -281,7 +281,7 @@ describe('attachment preview source', () => {
     const signal = new AbortController().signal;
     const resolved = { url: 'data:audio/wav;base64,UklGRg==', mimeType: 'audio/wav' };
     const resolve = vi.fn().mockResolvedValue(resolved);
-    const payload = buildMediaPayload({ kind: 'audio', url: `cindy-media://blobs/${'a'.repeat(64)}.wav`, previewable: false }, 'clip.wav');
+    const payload = buildMediaPayload({ kind: 'audio', url: `aibert-media://blobs/${'a'.repeat(64)}.wav`, previewable: false }, 'clip.wav');
     await expect(resolveAttachmentPreviewSource(payload, resolve, signal, true)).resolves.toBe(resolved);
     expect(resolve).toHaveBeenCalledExactlyOnceWith(
       { kind: 'audio', url: payload.media.url, previewable: false }, { front: true, signal, forceRefresh: true },
@@ -322,7 +322,7 @@ describe('Windows attachment fetching', () => {
     const fetchRemoteMedia = vi.fn(async () => ({ ossKey: 'fixture/document', mimeType: 'text/plain', size: 20 }));
     const presignGet = vi.fn(async () => ({ getUrl: 'https://fixture.invalid/document', expiresAt: '2099-01-01T00:00:00Z' }));
     const resolve: ResolveRemoteMediaFn = (media, opts) => resolveMobileRemoteMedia(media, { fetchRemoteMedia, presignGet }, opts);
-    for (const source of ['/home/cindy/report.txt', 'xdt-file://open?path=D%3A%2Freport.txt', 'cindy-media://blobs/aa11bb22.txt']) {
+    for (const source of ['/home/cindy/report.txt', 'xdt-file://open?path=D%3A%2Freport.txt', 'aibert-media://blobs/aa11bb22.txt']) {
       fetchRemoteMedia.mockClear();
       await expect(resolveAttachmentPreviewSource(buildFilePayload('report.txt', source), resolve, signal))
         .resolves.toMatchObject({ url: 'https://fixture.invalid/document' });

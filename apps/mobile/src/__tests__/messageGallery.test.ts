@@ -54,8 +54,8 @@ describe('message gallery', () => {
     ['content://photo', null, 'content://photo', true],
     ['assets-library://photo', null, 'assets-library://photo', true],
     ['file:///photo.jpg', 'cindy-oss-attach://photo', 'file:///photo.jpg', true],
-    ['file:///photo.jpg', 'cindy-media://blobs/photo.jpg', 'cindy-media://blobs/photo.jpg', false],
-    [null, 'cindy-media://blobs/photo.jpg', 'cindy-media://blobs/photo.jpg', false],
+    ['file:///photo.jpg', 'aibert-media://blobs/photo.jpg', 'aibert-media://blobs/photo.jpg', false],
+    [null, 'aibert-media://blobs/photo.jpg', 'aibert-media://blobs/photo.jpg', false],
     ['file:///photo.jpg', 'https://example.com/photo.jpg', 'https://example.com/photo.jpg', true],
   ] as const)('includes pending image %s / %s using a renderable source', (uri, ossRef, url, previewable) => {
     const gallery = collectMobileMessageGalleryImages([pendingItem('pending', [
@@ -70,7 +70,7 @@ describe('message gallery', () => {
     try {
       const gallery = collectMobileMessageGalleryImages([
         pendingItem('pending-a', [
-          { key: 'a0', uri: 'file:///temporary.jpg', ossRef: 'cindy-media://blobs/a.jpg',
+          { key: 'a0', uri: 'file:///temporary.jpg', ossRef: 'aibert-media://blobs/a.jpg',
             previewRef: 'cindy-oss-attach://pending', uploading: false },
           { key: 'a1', uri: 'file:///b.jpg', ossRef: null, uploading: true },
         ]),
@@ -102,18 +102,18 @@ describe('message gallery', () => {
       expect(durablePages.map((image) => image.key)).toEqual(thumbs.map((thumb) => thumb.key));
       expect(galleryImageIndexForPayload(durablePages, opened)).toBe(1);
       const settled = collectMobileMessageGalleryImages([pendingItem('pending', thumbs.map((thumb, index) => ({
-        ...thumb, uploading: false, ossRef: `cindy-media://blobs/settled-${index}.jpg`,
+        ...thumb, uploading: false, ossRef: `aibert-media://blobs/settled-${index}.jpg`,
       })))]);
       const settledPages = lightboxImagesForPayload(settled, opened, 'pending');
       expect(settledPages).toHaveLength(2);
       expect(galleryImageIndexForPayload(settledPages, opened)).toBe(1);
-      expect(settledPages[1].url).toBe('cindy-media://blobs/settled-1.jpg');
+      expect(settledPages[1].url).toBe('aibert-media://blobs/settled-1.jpg');
     } finally { durableThumbs.clear(); }
   });
 
   it('keeps distinct pending attachment slots even when they settle to the same content URL', () => {
     const gallery = collectMobileMessageGalleryImages([pendingItem('pending', [0, 1].map((index) => ({
-      key: `pending-slot-${index}`, uri: null, ossRef: 'cindy-media://blobs/same.jpg', uploading: false,
+      key: `pending-slot-${index}`, uri: null, ossRef: 'aibert-media://blobs/same.jpg', uploading: false,
     })))]);
     expect(gallery).toHaveLength(2);
     expect(galleryImageIndexForPayload(gallery, gallery[1].payload)).toBe(1);
@@ -169,7 +169,7 @@ describe('message gallery', () => {
     if (gap) previous = lightboxImagesForPayload([], opened, row.key, previous, false, true);
     const message: RemoteMessage = { id: 'server-history-id', clientId: item.clientId, sessionId: 's',
       role: 'user', content: { images: files.map((file, index) => ({
-        name: file.name, url: `cindy-media://blobs/formal-${index}.jpg`,
+        name: file.name, url: `aibert-media://blobs/formal-${index}.jpg`,
       })) }, toolUseId: null, agentMeta: null, createdAt: '2026-01-01T00:00:00.000Z' };
     // A separate message has identical image URLs, and the server's ID differs from clientId.
     const rows = buildMobileMessageRenderItems([{ ...message, id: 'other-server-id', clientId: 'other' }, message]);
@@ -179,7 +179,7 @@ describe('message gallery', () => {
     expect(current).toHaveLength(2);
     expect(current.map((image) => image.groupKey)).toEqual([row.key, row.key]);
     expect(current.map((image) => image.url)).toEqual([
-      'cindy-media://blobs/formal-0.jpg', 'cindy-media://blobs/formal-1.jpg',
+      'aibert-media://blobs/formal-0.jpg', 'aibert-media://blobs/formal-1.jpg',
     ]);
     expect(current.every((image) => image.payload.media.previewable === false)).toBe(true);
     expect(current).not.toEqual(previous);
@@ -237,7 +237,7 @@ describe('message gallery', () => {
     const getPreview: GetSentMessageImagePreview = (...args) => getSentMessageImagePreview(previews, 's', ...args);
     const rows = buildMobileMessageRenderItems([{ id: 'server', clientId: 'm', sessionId: 's', role: 'user',
       toolUseId: null, agentMeta: null, createdAt: '2026-01-01T00:00:00.000Z', content: {
-        images: [{ name: file.name, sha256: 'b'.repeat(64), url: 'cindy-media://blobs/new.jpg' }],
+        images: [{ name: file.name, sha256: 'b'.repeat(64), url: 'aibert-media://blobs/new.jpg' }],
       } }]);
     const [replacement] = collectMobileMessageGalleryImages(rows, undefined, undefined, 's', getPreview);
     expect(replacement.key).not.toBe('m-slot-old');

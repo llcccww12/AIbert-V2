@@ -3731,7 +3731,7 @@ export async function confirmTaskAction(
 
 /**
  * ghost_call 过户 workdir 外文件的确认桥(kind='ghost_grant_confirm')。
- * 单例挂在 cindy-brain 模块里(ghost.ts 经 getGhostGrantConfirmBridge 消费),
+ * 单例挂在 aibert-brain 模块里(ghost.ts 经 getGhostGrantConfirmBridge 消费),
  * 这里只负责注入 broadcast;pending 语义与 issue 确认卡一致。
  */
 const ghostGrantConfirmBridge = initGhostGrantConfirmBridge({
@@ -15725,7 +15725,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   // Ghost 的 Agent 槽只负责验证权限和整理 prompt；真正的新回合仍走
   // sendToSessionInternal 这一条主机通路，因此会话恢复、繁忙排队、消息落库与
   // 费用行为都和用户亲自在聊天框发送一致。runner 通过回调注入，避免
-  // cindy-brain 反向依赖 maker-ipc 形成模块环。
+  // aibert-brain 反向依赖 maker-ipc 形成模块环。
   const schedulePluginAutoTitle = (pluginId: string, taskId: string, text: string, placeholderText: string) => {
     const snapshot = getCurrentDbClientSnapshot();
     const revision = pluginTaskAuthorizationRevision(pluginId);
@@ -17184,7 +17184,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   // Ghost 的 workspace 槽:判重/创建走 localDb 服务,创建后广播与 scheduler
   // 同一条 `local-db:sessions:created` 通道让侧边栏刷新;focus 复用 deep link
   // 的会话聚焦通道。注入方式与 setGhostAgentTurnRunner 同款倒置,避免
-  // cindy-brain 反向依赖 maker-ipc / localDb 形成模块环。
+  // aibert-brain 反向依赖 maker-ipc / localDb 形成模块环。
   setGhostLibraryExtraDirSync(syncLibraryReadonlyExtraDir);
   setPluginModelPickerPluginEnginesProvider(listPluginEngineViews);
   setGhostAgentModelLocationSources({
@@ -17490,14 +17490,14 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
       return true;
     },
     validateImageAttachments: async (paths) => {
-      // 图片来源两类: 会话受管地址(cindy-media:// / xdt-image://)与任意本机绝对路径。
+      // 图片来源两类: 会话受管地址(aibert-media:// / xdt-image://)与任意本机绝对路径。
       const images: Array<{ path: string; name: string; ext: string; size: number; mimeType: string }> = [];
       for (const input of paths) {
         const resolved = resolveOrcaImageAttachmentInput(input);
         if (!resolved) {
           return {
             ok: false,
-            message: `image not resolvable (accepts cindy-media:// / xdt-image:// URIs or local image files: png/jpeg/gif/webp): ${input}`,
+            message: `image not resolvable (accepts aibert-media:// / xdt-image:// URIs or local image files: png/jpeg/gif/webp): ${input}`,
           };
         }
         let size: number;
@@ -26021,7 +26021,7 @@ const generatedImageDelivery = createDesktopGeneratedImageDelivery({
       if (!result.ok) throw new Error('REMOTE_SOURCE_REQUIRED');
       return readGeneratedImageFile(result.cachePath);
     }
-    const managed = image.url?.startsWith('cindy-media://') ? resolveCindyMediaUrl(image.url)
+    const managed = image.url?.startsWith('aibert-media://') ? resolveCindyMediaUrl(image.url)
       : image.url?.startsWith('xdt-image://') ? imageCacheStore.resolveSafe(image.url) : undefined;
     if (managed) {
       try { return await readGeneratedImageFile(managed.absPath); }

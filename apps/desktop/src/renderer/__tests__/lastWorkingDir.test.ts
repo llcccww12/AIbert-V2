@@ -6,9 +6,9 @@ describe('lastWorkingDir', () => {
   afterEach(() => setLastWorkingDir(null));
 
   it('preserves the active Cindy-managed worktree for cwd-scoped consumers', () => {
-    setLastWorkingDir('D:\\projects\\cindy\\.cindy-worktrees\\task-123\\apps\\desktop');
+    setLastWorkingDir('D:\\projects\\cindy\\.aibert-worktrees\\task-123\\apps\\desktop');
     expect(getLastWorkingDir()).toBe(
-      'D:/projects/cindy/.cindy-worktrees/task-123/apps/desktop',
+      'D:/projects/cindy/.aibert-worktrees/task-123/apps/desktop',
     );
 
     setLastWorkingDir('/projects/cindy/.xdt-worktrees/task-456/apps/desktop');

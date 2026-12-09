@@ -60,27 +60,27 @@ describe.each(['preload.ts', 'sidebarWindowPreload.ts'])('%s media bridge', (fil
     }
   });
   it('retains the legacy argument layout', async () => {
-    const result = { url: 'cindy-media://blobs/image.png' };
+    const result = { url: 'aibert-media://blobs/image.png' };
     const invoke = vi.fn().mockResolvedValue(result);
-    expect(await loadResolvePanelMedia(invoke, filename)('cindy-ghost://helper/media/image.png')).toBe(result);
+    expect(await loadResolvePanelMedia(invoke, filename)('aibert-ghost://helper/media/image.png')).toBe(result);
     expect(invoke).toHaveBeenCalledExactlyOnceWith(
-      'ghosts:resolve-panel-media', 'cindy-ghost://helper/media/image.png', undefined,
+      'ghosts:resolve-panel-media', 'aibert-ghost://helper/media/image.png', undefined,
     );
   });
 
   it.each(['menu', 'attach'] as const)('forwards the physical instance for %s', async (purpose) => {
     const invoke = vi.fn().mockResolvedValue({});
-    await loadResolvePanelMedia(invoke, filename)('cindy-ghost://helper/media/image.png', purpose, '_ns__acme__helper');
+    await loadResolvePanelMedia(invoke, filename)('aibert-ghost://helper/media/image.png', purpose, '_ns__acme__helper');
     expect(invoke).toHaveBeenCalledExactlyOnceWith(
-      'ghosts:resolve-panel-media', 'cindy-ghost://helper/media/image.png', purpose, '_ns__acme__helper',
+      'ghosts:resolve-panel-media', 'aibert-ghost://helper/media/image.png', purpose, '_ns__acme__helper',
     );
   });
 
   it('forwards the opaque drag source without declaring an instance', async () => {
     const invoke = vi.fn().mockResolvedValue({});
-    await loadResolvePanelMedia(invoke, filename)('cindy-ghost://helper/preview/image.png', 'attach', undefined, 'opaque-source');
+    await loadResolvePanelMedia(invoke, filename)('aibert-ghost://helper/preview/image.png', 'attach', undefined, 'opaque-source');
     expect(invoke).toHaveBeenCalledExactlyOnceWith(
-      'ghosts:resolve-panel-media', 'cindy-ghost://helper/preview/image.png', 'attach', undefined, 'opaque-source',
+      'ghosts:resolve-panel-media', 'aibert-ghost://helper/preview/image.png', 'attach', undefined, 'opaque-source',
     );
   });
 });

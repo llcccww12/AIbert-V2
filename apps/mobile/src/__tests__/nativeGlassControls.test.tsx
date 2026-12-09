@@ -576,8 +576,8 @@ it.each(["light", "dark"])("selects equivalent remote Windows workspaces without
 });
 
 it.each([
-  ["/repo", "/repo/.cindy-worktrees/branch"],
-  ["D:/repo", "d:\\repo\\.cindy-worktrees\\branch"],
+  ["/repo", "/repo/.aibert-worktrees/branch"],
+  ["D:/repo", "d:\\repo\\.aibert-worktrees\\branch"],
 ])("does not mark %s selected for a remembered worktree directory", (base, worktree) => {
   const props = directoryProps({
     page: "workspace", workingDir: worktree, workspaces: [{ title: "repo", workingDir: base }],

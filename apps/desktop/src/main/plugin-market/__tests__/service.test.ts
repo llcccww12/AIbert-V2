@@ -157,7 +157,7 @@ vi.mock('../../plugin-runtime/index.js', () => ({
         // Materialize only that fixture shape so raw-byte identity is exercised;
         // explicit missing/unreadable temp-path cases remain untouched.
         if (
-          ghost.dir.startsWith('/userData/cindy-brain/') &&
+          ghost.dir.startsWith('/userData/aibert-brain/') &&
           !fs.existsSync(path.join(ghost.dir, 'ghost.json'))
         ) {
           const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-service-runtime-'));
@@ -622,7 +622,7 @@ function removalRecord(
 function ghostEntry(id: string, name?: string) {
   return {
     manifest: name === undefined ? manifest(id) : { ...manifest(id), name },
-    dir: `/userData/cindy-brain/${id}`,
+    dir: `/userData/aibert-brain/${id}`,
     enabled: true,
   };
 }
@@ -1418,7 +1418,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       const item = summary({ ghostId: 'helper', scope: 'organization', organizationId: 'org-1' });
       runtime.currentOrganization = { organizationId: 'org-1', pluginPrefix: 'acme' };
       const h = harness([item]);
-      runtime.install.mockResolvedValue({ manifest: manifest('helper'), dir: '/userData/cindy-brain/helper', enabled: true });
+      runtime.install.mockResolvedValue({ manifest: manifest('helper'), dir: '/userData/aibert-brain/helper', enabled: true });
       await expect(h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT))
         .rejects.toThrow('[PRECONDITION_FAILED]');
       expect(runtime.install).not.toHaveBeenCalled();
@@ -1456,7 +1456,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
         changeIdentity();
         options.beforeCommitInLock?.();
       }
-      return { manifest: manifest('helper'), dir: '/userData/cindy-brain/helper', enabled: true };
+      return { manifest: manifest('helper'), dir: '/userData/aibert-brain/helper', enabled: true };
     });
     h.api.download.mockImplementationOnce(async () => {
       if (stage === 'download') changeIdentity();
@@ -1899,7 +1899,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: false,
       },
     ];
@@ -2083,7 +2083,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       },
     ];
@@ -2115,7 +2115,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       },
     ];
@@ -2258,7 +2258,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
   it.each(['xd-probe', 'filo-probe'])('does not adopt a new Forge %s through legacy prefix recognition', async (id) => {
     const installed = { manifest: manifest(id, '0.9.0'), namespace: 'acme',
-      dir: '/userData/cindy-brain/' + id, enabled: true };
+      dir: '/userData/aibert-brain/' + id, enabled: true };
     runtime.ghosts = [installed];
     runtime.installOrigins.set(id, 'agent-forge');
     runtime.approvedInstallEvidence.mockReturnValue({ packageSha256: 'b'.repeat(64),
@@ -2298,7 +2298,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       },
     ];
@@ -2308,7 +2308,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -2334,7 +2334,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest('cindy-test', '0.9.0'),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: false,
       },
     ];
@@ -2344,7 +2344,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: false,
       };
       runtime.ghosts = [ghost];
@@ -2805,7 +2805,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const h = harness([publicItem, orgItem]);
     runtime.install.mockImplementationOnce(async () => {
       const ghost = { manifest: manifest('helper'), namespace: 'acme',
-        dir: '/userData/cindy-brain/_ns/acme/helper', enabled: true };
+        dir: '/userData/aibert-brain/_ns/acme/helper', enabled: true };
       runtime.ghosts = [ghost];
       return ghost;
     });
@@ -2826,7 +2826,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: { ...approvedManifest },
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -2894,7 +2894,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementationOnce(async () => {
       const ghost = {
         manifest: actualManifest,
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -2965,7 +2965,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
     runtime.install.mockResolvedValue({
       manifest: incompatibleManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     await expect(
@@ -3004,7 +3004,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     });
     runtime.install.mockResolvedValue({
       manifest: actualManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     await expect(h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT)).resolves.toMatchObject({
@@ -3054,7 +3054,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.inspectedManifest = actualManifest;
     runtime.install.mockResolvedValue({
       manifest: actualManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
 
@@ -3098,7 +3098,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3131,7 +3131,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary(overrides);
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId),
-      dir: '/userData/cindy-brain/' + item.ghostId,
+      dir: '/userData/aibert-brain/' + item.ghostId,
       enabled: true,
     });
     const target = harness([item]);
@@ -3154,7 +3154,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary({ scope: 'organization', organizationId: 'org-1', ghostId: 'acme-tool', namespace: 'acme' });
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId),
-      dir: '/userData/cindy-brain/' + item.ghostId,
+      dir: '/userData/aibert-brain/' + item.ghostId,
       enabled: true,
     });
     const target = harness([item]);
@@ -3170,7 +3170,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
   it('does not ask about leftover libraries for a public install', async () => {
     const item = summary();
-    runtime.install.mockResolvedValue({ manifest: manifest(), dir: '/userData/cindy-brain/cindy-test', enabled: true });
+    runtime.install.mockResolvedValue({ manifest: manifest(), dir: '/userData/aibert-brain/cindy-test', enabled: true });
     await harness([item]).service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT);
     expect(runtime.confirmLegacyLibraryReattach).not.toHaveBeenCalled();
   });
@@ -3184,7 +3184,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.inspectedManifest = reviewedManifest;
     runtime.install.mockResolvedValue({
       manifest: reviewedManifest,
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
 
@@ -3203,7 +3203,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const other = summary({ id: `c${'b'.repeat(24)}`, name: 'Other Listing' });
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     const h = harness([selected, other]);
@@ -3219,7 +3219,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
   it('does not grant official cindy-github trust to an organization install', async () => {
     const github = summary({ ghostId: 'cindy-github', scope: 'organization', organizationId: 'org-1', namespace: 'acme' });
     runtime.install.mockResolvedValue({
-      manifest: manifest('cindy-github'), namespace: 'acme', dir: '/userData/cindy-brain/_ns/acme/cindy-github', enabled: true,
+      manifest: manifest('cindy-github'), namespace: 'acme', dir: '/userData/aibert-brain/_ns/acme/cindy-github', enabled: true,
     });
     const h = harness([github]);
     await h.service.install(github.id, reviewedInstallOptions(github), TEST_INSTALL_CONTEXT);
@@ -3275,7 +3275,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3310,7 +3310,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     ];
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId, '2.0.0', ['notify', 'fs']),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3379,7 +3379,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       expect(h.ledger.installationForGhost(item.ghostId)).toMatchObject({ installed: false });
       return {
         manifest: manifest(item.ghostId, '2.0.0', ['notify']),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       };
     });
@@ -3548,7 +3548,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [{ manifest: installed, dir: installedDir, enabled: true }];
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId, '2.0.0', ['notify']),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -3577,7 +3577,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -4417,7 +4417,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: false,
     });
     const h = harness([item]);
@@ -4443,7 +4443,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const installGate = deferred();
     runtime.install.mockImplementation(async () => {
       await installGate.promise;
-      return { manifest: manifest(), dir: '/userData/cindy-brain/cindy-test', enabled: true };
+      return { manifest: manifest(), dir: '/userData/aibert-brain/cindy-test', enabled: true };
     });
 
     const order: string[] = [];
@@ -4527,7 +4527,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: false,
       },
     ];
@@ -5038,7 +5038,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest('third-party'),
-        dir: '/userData/cindy-brain/third-party',
+        dir: '/userData/aibert-brain/third-party',
         enabled: true,
       },
     ];
@@ -5065,7 +5065,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     ];
     runtime.install.mockResolvedValue({
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     const h = harness([item]);
@@ -5139,7 +5139,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       runtime.ghosts = [
         {
           manifest: manifest(),
-          dir: '/userData/cindy-brain/cindy-test',
+          dir: '/userData/aibert-brain/cindy-test',
           enabled: true,
         },
       ];
@@ -5168,11 +5168,11 @@ describe('PluginMarketService migration and defaultInstall', () => {
     roots.push(installedDir);
     fs.writeFileSync(path.join(installedDir, 'ghost.json'), JSON.stringify(currentInstalled));
     runtime.ghosts = [
-      { manifest: reviewedInstalled, dir: '/userData/cindy-brain/cindy-test', enabled: true },
+      { manifest: reviewedInstalled, dir: '/userData/aibert-brain/cindy-test', enabled: true },
     ];
     runtime.install.mockResolvedValue({
       manifest: manifest('cindy-test', '2.0.0', ['notify', 'fs']),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: true,
     });
     // 下载窗口期(锁外复核已通过之后)本地 ghosts:update 把已装换成只有 notify
@@ -5211,7 +5211,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest('cindy-test', '1.0.0'),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: false,
       },
     ];
@@ -5248,7 +5248,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest('cindy-test', '1.0.0'),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       },
     ];
@@ -5345,7 +5345,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const item = summary();
     const installedGhost = {
       manifest: manifest(),
-      dir: '/userData/cindy-brain/cindy-test',
+      dir: '/userData/aibert-brain/cindy-test',
       enabled: false,
     };
     const h = harness([item]);
@@ -5376,7 +5376,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     runtime.ghosts = [
       {
         manifest: manifest(),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       },
     ];
@@ -5565,7 +5565,7 @@ describe('organization default Plugin takeover', () => {
     runtime.builtinRemoved.add(item.ghostId);
     runtime.install.mockResolvedValue({
       manifest: manifest(item.ghostId), namespace: 'acme',
-      dir: '/userData/cindy-brain/_ns/acme/acme-tool', enabled: true,
+      dir: '/userData/aibert-brain/_ns/acme/acme-tool', enabled: true,
     });
     const h = harness([item, publicItem]);
     await h.service.snapshot();
@@ -7112,7 +7112,7 @@ describe('PluginMarketService install consent', () => {
     runtime.install.mockImplementation(async () => {
       const ghost = {
         manifest: manifest(item.ghostId),
-        dir: '/userData/cindy-brain/cindy-test',
+        dir: '/userData/aibert-brain/cindy-test',
         enabled: true,
       };
       runtime.ghosts = [ghost];
@@ -7179,7 +7179,7 @@ describe('PluginMarketService install consent', () => {
     const h = harness([item]);
     const prompt = vi.fn(async () => true);
     runtime.install.mockImplementation(async () => {
-      const ghost = { manifest: manifest(item.ghostId), dir: '/userData/cindy-brain/cindy-test', enabled: true };
+      const ghost = { manifest: manifest(item.ghostId), dir: '/userData/aibert-brain/cindy-test', enabled: true };
       runtime.ghosts = [ghost];
       return ghost;
     });

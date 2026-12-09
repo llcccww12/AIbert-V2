@@ -293,7 +293,7 @@ describe('resolveImageSrcToUrl', () => {
     expect(resolveImageSrcToUrl(url, '/repo/docs')).toBe(url);
     const device = { kind: 'device' as const, deviceId: 'dev' };
     expect(resolveImageSrcToUrl(url, '/repo/docs', device)).toBe(
-      resolveImageSrcToUrl(url.replace('aibert-media:', 'cindy-media:'), '/repo/docs', device),
+      resolveImageSrcToUrl(url.replace('aibert-media:', 'aibert-media:'), '/repo/docs', device),
     );
     expect(resolveImageSrcToUrl(url + '?extra=1', '/repo/docs')).toBeNull();
     expect(resolveImageSrcToUrl(url, '/repo/docs', { kind: 'ssh', remoteHostId: 'host', workdir: '/repo' })).toBeNull();
@@ -362,17 +362,17 @@ describe('resolveImageSrcToUrl', () => {
   });
 
   // Value: FileBodyView in remote device-link / SSH sessions must route image
-  // previews through cindy-remote-media:// and fail closed on SSH out-of-workdir
+  // previews through aibert-remote-media:// and fail closed on SSH out-of-workdir
   // paths so it never reads the controller's local filesystem.
   it('rewrites local/relative image paths for device-link and SSH remote origins', () => {
     const device = { kind: 'device' as const, deviceId: 'dev-1' };
     const ssh = { kind: 'ssh' as const, remoteHostId: 'host-1', workdir: '/srv/repo' };
 
     const devUrl = resolveImageSrcToUrl('../assets/shot.png', '/remote/repo/docs', device);
-    expect(devUrl).toMatch(/^cindy-remote-media:\/\/m\//);
+    expect(devUrl).toMatch(/^aibert-remote-media:\/\/m\//);
 
     const sshInside = resolveImageSrcToUrl('../assets/shot.png', '/srv/repo/docs', ssh);
-    expect(sshInside).toMatch(/^cindy-remote-media:\/\/m\//);
+    expect(sshInside).toMatch(/^aibert-remote-media:\/\/m\//);
 
     expect(resolveImageSrcToUrl('/etc/secret.png', '/srv/repo/docs', ssh)).toBeNull();
     expect(resolveImageSrcToUrl('../../outside.png', '/srv/repo/docs', ssh)).toBeNull();

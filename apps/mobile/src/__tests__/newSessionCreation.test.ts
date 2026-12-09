@@ -258,8 +258,8 @@ describe('newSessionCreation pipeline', () => {
   it.each([false, true])('deletes a failed local task only after worktree cleanup (cleanup fails: %s)', async fails => {
     const maker = makeMaker();
     startNewSessionCreation(makeParams('s1', maker, {
-      draft: { ...DRAFT, workingDir: '/repo/.cindy-worktrees/a' },
-      precreatedWorktree: { path: '/repo/.cindy-worktrees/a', recoveryKey: 'cleanup-a', originalWorkingDir: '/repo' },
+      draft: { ...DRAFT, workingDir: '/repo/.aibert-worktrees/a' },
+      precreatedWorktree: { path: '/repo/.aibert-worktrees/a', recoveryKey: 'cleanup-a', originalWorkingDir: '/repo' },
       confirmUnauthenticated: async () => ({ unauthenticated: true, fresh: null }),
     }));
     await flushPipeline();
@@ -517,8 +517,8 @@ describe('newSessionCreation pipeline', () => {
   it.each(['cancellation-save', 'edit-save'])('keeps creation locked after worktree cleanup when %s fails, then retries only recovery', async failure => {
     const maker = makeMaker();
     startNewSessionCreation(makeParams('s1', maker, {
-      draft: { ...DRAFT, workingDir: '/repo/.cindy-worktrees/a' },
-      precreatedWorktree: { path: '/repo/.cindy-worktrees/a', recoveryKey: 'cleanup-a', originalWorkingDir: '/repo' },
+      draft: { ...DRAFT, workingDir: '/repo/.aibert-worktrees/a' },
+      precreatedWorktree: { path: '/repo/.aibert-worktrees/a', recoveryKey: 'cleanup-a', originalWorkingDir: '/repo' },
       confirmUnauthenticated: async () => ({ unauthenticated: true, fresh: null }),
     }));
     await flushPipeline();
@@ -568,8 +568,8 @@ describe('newSessionCreation pipeline', () => {
       resolveDiscard = resolve; rejectDiscard = reject;
     })) } });
     startNewSessionCreation(makeParams('s1', maker, {
-      draft: { ...DRAFT, workingDir: '/repo/.cindy-worktrees/new-task' },
-      precreatedWorktree: { path: '/repo/.cindy-worktrees/new-task', recoveryKey: 'edit-recovery-key', originalWorkingDir: '/repo' },
+      draft: { ...DRAFT, workingDir: '/repo/.aibert-worktrees/new-task' },
+      precreatedWorktree: { path: '/repo/.aibert-worktrees/new-task', recoveryKey: 'edit-recovery-key', originalWorkingDir: '/repo' },
       confirmUnauthenticated: async () => ({ unauthenticated: true, fresh: null }),
     }));
     await flushPipeline();
@@ -657,8 +657,8 @@ describe('newSessionCreation pipeline', () => {
   it('keeps a cancelled durable worktree recovery visible until its form accepts it', async () => {
     const maker = makeMaker();
     startNewSessionCreation(makeParams('s1', maker, {
-      draft: { ...DRAFT, workingDir: '/repo/.cindy-worktrees/a' },
-      precreatedWorktree: { path: '/repo/.cindy-worktrees/a', recoveryKey: 'durable-a', originalWorkingDir: '/repo' },
+      draft: { ...DRAFT, workingDir: '/repo/.aibert-worktrees/a' },
+      precreatedWorktree: { path: '/repo/.aibert-worktrees/a', recoveryKey: 'durable-a', originalWorkingDir: '/repo' },
       confirmUnauthenticated: async () => ({ unauthenticated: true, fresh: null }),
     }));
     await flushPipeline();
@@ -696,8 +696,8 @@ describe('newSessionCreation pipeline', () => {
     const makerA = makeMaker({ worktree: { discardPrecreated: vi.fn(() => new Promise(resolve => { finishCleanup = resolve; })) } });
     const filesA = [{ id: 'a-file', name: 'a.txt', ext: '.txt', path: '/uploads/a.txt', category: 'file' as const, mimeType: 'text/plain', size: 1 }];
     startNewSessionCreation(makeParams('s1', makerA, {
-      draft: { ...DRAFT, firstMessage: 'draft A', workingDir: '/repo/.cindy-worktrees/a' }, attachments: filesA,
-      precreatedWorktree: { path: '/repo/.cindy-worktrees/a', recoveryKey: 'recovery-a', originalWorkingDir: '/repo' },
+      draft: { ...DRAFT, firstMessage: 'draft A', workingDir: '/repo/.aibert-worktrees/a' }, attachments: filesA,
+      precreatedWorktree: { path: '/repo/.aibert-worktrees/a', recoveryKey: 'recovery-a', originalWorkingDir: '/repo' },
       confirmUnauthenticated: async () => ({ unauthenticated: true, fresh: null }),
     }));
     await flushPipeline();
@@ -935,12 +935,12 @@ describe('newSessionCreation pipeline', () => {
     startNewSessionCreation(makeParams('s21', maker, {
       draft: {
         ...DRAFT,
-        workingDir: '/repo/.cindy-worktrees/auto-one',
+        workingDir: '/repo/.aibert-worktrees/auto-one',
         providerId: 'provider-a',
         model: 'model-a',
       },
       precreatedWorktree: {
-        path: '/repo/.cindy-worktrees/auto-one',
+        path: '/repo/.aibert-worktrees/auto-one',
         recoveryKey: 'recovery-key-1234567890',
         originalWorkingDir: '/repo',
       },
@@ -958,7 +958,7 @@ describe('newSessionCreation pipeline', () => {
     // 乐观行回写修正版(不修则 UI 显示 provider-a)
     const row = remoteSessionStore.getSessions().find((s) => s.id === 's21');
     expect(maker.createSession).toHaveBeenCalledWith(expect.objectContaining({
-      workingDir: '/repo/.cindy-worktrees/auto-one', projectDir: '/repo',
+      workingDir: '/repo/.aibert-worktrees/auto-one', projectDir: '/repo',
     }));
     expect(row?.projectDir).toBe('/repo');
     expect(row?.providerId).toBe('provider-b');
@@ -982,9 +982,9 @@ describe('newSessionCreation pipeline', () => {
   ] as const)('points a managed-worktree create failure at the step that helps (%s)', async (message, hintKey) => {
     const maker = makeMaker({ createSession: vi.fn(async () => { throw new Error(message); }) });
     startNewSessionCreation(makeParams('s23', maker, {
-      draft: { ...DRAFT, workingDir: '/repo/.cindy-worktrees/auto-three' },
+      draft: { ...DRAFT, workingDir: '/repo/.aibert-worktrees/auto-three' },
       precreatedWorktree: {
-        path: '/repo/.cindy-worktrees/auto-three',
+        path: '/repo/.aibert-worktrees/auto-three',
         recoveryKey: 'recovery-key-3333333333',
         originalWorkingDir: '/repo',
       },
@@ -1006,7 +1006,7 @@ describe('newSessionCreation pipeline', () => {
     const precreated = {
       sessionId: 's22',
       deviceId: 'dev-1',
-      path: '/repo/.cindy-worktrees/auto-two',
+      path: '/repo/.aibert-worktrees/auto-two',
       recoveryKey: 'recovery-key-2222222222',
       originalWorkingDir: '/repo',
     };
@@ -1071,7 +1071,7 @@ describe('newSessionCreation pipeline', () => {
       const precreated = {
         sessionId: 's23',
         deviceId: 'dev-1',
-        path: '/repo/.cindy-worktrees/auto-three',
+        path: '/repo/.aibert-worktrees/auto-three',
         recoveryKey: 'recovery-key-3333333333',
         originalWorkingDir: '/repo',
       };
@@ -1247,10 +1247,10 @@ describe('newSessionCreation pipeline', () => {
     const params = makeParams('s13', maker, {
       draft: {
         ...DRAFT,
-        workingDir: '/repo/.cindy-worktrees/auto-one',
+        workingDir: '/repo/.aibert-worktrees/auto-one',
       },
       precreatedWorktree: {
-        path: '/repo/.cindy-worktrees/auto-one',
+        path: '/repo/.aibert-worktrees/auto-one',
         recoveryKey: 'recovery-key-1234567890',
         originalWorkingDir: '/repo',
       },
@@ -1278,10 +1278,10 @@ describe('newSessionCreation pipeline', () => {
       ...makeParams('s13-override', makeMaker(), {
         draft: {
           ...DRAFT,
-          workingDir: '/repo/.cindy-worktrees/auto-override',
+          workingDir: '/repo/.aibert-worktrees/auto-override',
         },
         precreatedWorktree: {
-          path: '/repo/.cindy-worktrees/auto-override',
+          path: '/repo/.aibert-worktrees/auto-override',
           recoveryKey: 'recovery-key-override-123456',
           originalWorkingDir: '/repo',
         },
@@ -1326,10 +1326,10 @@ describe('newSessionCreation pipeline', () => {
     startNewSessionCreation(makeParams('s14', maker, {
       draft: {
         ...DRAFT,
-        workingDir: '/repo/.cindy-worktrees/auto-two',
+        workingDir: '/repo/.aibert-worktrees/auto-two',
       },
       precreatedWorktree: {
-        path: '/repo/.cindy-worktrees/auto-two',
+        path: '/repo/.aibert-worktrees/auto-two',
         recoveryKey: 'recovery-key-1234567890',
         originalWorkingDir: '/repo',
       },
@@ -1358,10 +1358,10 @@ describe('newSessionCreation pipeline', () => {
     startNewSessionCreation(makeParams('s15', maker, {
       draft: {
         ...DRAFT,
-        workingDir: '/repo/.cindy-worktrees/auto-three',
+        workingDir: '/repo/.aibert-worktrees/auto-three',
       },
       precreatedWorktree: {
-        path: '/repo/.cindy-worktrees/auto-three',
+        path: '/repo/.aibert-worktrees/auto-three',
         recoveryKey: 'recovery-key-1234567890',
         originalWorkingDir: '/repo',
       },
@@ -1376,7 +1376,7 @@ describe('newSessionCreation pipeline', () => {
   });
 
   it('回收发现会话已认领时重新对账真实会话，不把用户困在 create-failed', async () => {
-    const worktreePath = '/repo/.cindy-worktrees/auto-four';
+    const worktreePath = '/repo/.aibert-worktrees/auto-four';
     const claimedSession = sessionFromCreateResult(
       { sessionId: 's16', workDir: worktreePath },
       DRAFT,
@@ -1420,7 +1420,7 @@ describe('newSessionCreation pipeline', () => {
     const precreated = {
       sessionId: 's18',
       deviceId: 'dev-1',
-      path: '/repo/.cindy-worktrees/auto-unsafe',
+      path: '/repo/.aibert-worktrees/auto-unsafe',
       recoveryKey: 'recovery-key-unsafe-123456',
       createdAt,
       phase: 'precreated' as const,
@@ -1461,7 +1461,7 @@ describe('newSessionCreation pipeline', () => {
   });
 
   it('returns the original draft after an uncertain create is cancelled by the host', async () => {
-    const record = { sessionId: 'cancel-me', deviceId: 'dev-1', path: '/repo/.cindy-worktrees/orphan', recoveryKey: 'recovery-cancel-key', createdAt: Date.now(), phase: 'precreated' as const };
+    const record = { sessionId: 'cancel-me', deviceId: 'dev-1', path: '/repo/.aibert-worktrees/orphan', recoveryKey: 'recovery-cancel-key', createdAt: Date.now(), phase: 'precreated' as const };
     await registerPendingPrecreatedWorktree('owner-a', record);
     const maker = makeMaker({
       createSession: vi.fn(async () => { throw new Error('INVOKE_TIMEOUT'); }),
@@ -1499,7 +1499,7 @@ describe('newSessionCreation pipeline', () => {
   });
 
   it('keeps the edit recovery obligation when persisting the cancelled draft fails', async () => {
-    const record = { sessionId: 'cancel-save-fails', deviceId: 'dev-1', path: '/repo/.cindy-worktrees/orphan',
+    const record = { sessionId: 'cancel-save-fails', deviceId: 'dev-1', path: '/repo/.aibert-worktrees/orphan',
       recoveryKey: 'recovery-cancel-save-key', createdAt: Date.now(), phase: 'precreated' as const };
     await registerPendingPrecreatedWorktree('owner-a', record);
     const maker = makeMaker({ createSession: vi.fn(async () => { throw new Error('INVOKE_TIMEOUT'); }),
@@ -1616,7 +1616,7 @@ describe('newSessionCreation pipeline', () => {
     const precreated = {
       sessionId: 's20',
       deviceId: 'dev-1',
-      path: '/repo/.cindy-worktrees/auto-unknown',
+      path: '/repo/.aibert-worktrees/auto-unknown',
       recoveryKey: 'recovery-key-unknown-123456',
       createdAt,
       phase: 'precreated' as const,
@@ -1669,9 +1669,9 @@ describe('newSessionCreation pipeline', () => {
       },
     });
     startNewSessionCreation(makeParams('s19', maker, {
-      draft: { ...DRAFT, workingDir: '/repo/.cindy-worktrees/auto-ack' },
+      draft: { ...DRAFT, workingDir: '/repo/.aibert-worktrees/auto-ack' },
       precreatedWorktree: {
-        path: '/repo/.cindy-worktrees/auto-ack',
+        path: '/repo/.aibert-worktrees/auto-ack',
         recoveryKey: 'recovery-key-ack-123456',
         originalWorkingDir: '/repo',
         createdAt,
@@ -1692,7 +1692,7 @@ describe('newSessionCreation pipeline', () => {
     const record = {
       sessionId: 's17',
       deviceId: 'dev-1',
-      path: '/repo/.cindy-worktrees/auto-owner-a',
+      path: '/repo/.aibert-worktrees/auto-owner-a',
       recoveryKey: 'recovery-key-owner-a-123456',
       createdAt: Date.now(),
       phase: 'precreated' as const,

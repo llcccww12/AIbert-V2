@@ -2,7 +2,7 @@
  * orcaImageAttachments.ts — Orca 派发工具(images 参数)的图片地址解析。
  *
  * Lead 模型手里的图片来源有两类:
- *   1. 会话里用户贴的图 — 上下文里是受管地址(cindy-media://blobs/ 或
+ *   1. 会话里用户贴的图 — 上下文里是受管地址(aibert-media://blobs/ 或
  *      xdt-image://,由 cindy-host-image-references 注入),经既有
  *      resolveGhostAttachmentUrl 归一化为本地文件;
  *   2. Lead 自己生成/落盘的文件 — 任意本机绝对路径。

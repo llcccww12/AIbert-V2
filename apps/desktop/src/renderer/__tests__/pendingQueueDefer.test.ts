@@ -1227,7 +1227,7 @@ describe('annotation burn-in in the renderer send / queue-edit paths', () => {
   };
 
   function annotatedQueueItem(burnedUrl: string) {
-    const sourceUrl = 'cindy-media://blobs/source.jpg';
+    const sourceUrl = 'aibert-media://blobs/source.jpg';
     const item = queued(`q-annotated-${Math.random().toString(36).slice(2, 8)}`, 'old text');
     item.files = [{
       id: 'annotated-image',
@@ -1269,7 +1269,7 @@ describe('annotation burn-in in the renderer send / queue-edit paths', () => {
 
   it('reuses the queued burned bitmap when only the text of a queued message changed', async () => {
     const sid = `annotated-reuse-${Math.random().toString(36).slice(2, 8)}`;
-    const burnedUrl = 'cindy-media://blobs/burned.png';
+    const burnedUrl = 'aibert-media://blobs/burned.png';
     const { item, retryFile, editableFile } = annotatedQueueItem(burnedUrl);
     makerChatStore.initGlobalListeners();
     projectionHandler?.(projection(sid, { pendingQueue: [item] }));
@@ -1291,18 +1291,18 @@ describe('annotation burn-in in the renderer send / queue-edit paths', () => {
     });
     expect(replacement.chatMessage.retryFiles?.[0]).toMatchObject({
       url: burnedUrl,
-      annotationSourceUrl: 'cindy-media://blobs/source.jpg',
+      annotationSourceUrl: 'aibert-media://blobs/source.jpg',
       cacheUrlShared: true,
     });
     for (const call of cleanupCachedImages.mock.calls as unknown as Array<[string[]]>) {
       expect(call[0]).not.toContain(burnedUrl);
-      expect(call[0]).not.toContain('cindy-media://blobs/source.jpg');
+      expect(call[0]).not.toContain('aibert-media://blobs/source.jpg');
     }
   });
 
   it('re-burns when the strokes changed or the burned file is a legacy xdt-image', async () => {
     const changedSid = `annotated-changed-${Math.random().toString(36).slice(2, 8)}`;
-    const changed = annotatedQueueItem('cindy-media://blobs/burned.png');
+    const changed = annotatedQueueItem('aibert-media://blobs/burned.png');
     makerChatStore.initGlobalListeners();
     projectionHandler?.(projection(changedSid, { pendingQueue: [changed.item] }));
     const changedFile = {
@@ -1329,7 +1329,7 @@ describe('annotation burn-in in the renderer send / queue-edit paths', () => {
 
   it('aborts a queue edit on burn-in failure without touching the queued item', async () => {
     const sid = `annotated-abort-${Math.random().toString(36).slice(2, 8)}`;
-    const { item, editableFile } = annotatedQueueItem('cindy-media://blobs/burned.png');
+    const { item, editableFile } = annotatedQueueItem('aibert-media://blobs/burned.png');
     makerChatStore.initGlobalListeners();
     projectionHandler?.(projection(sid, { pendingQueue: [item] }));
     annotationBurnInMocks.materialize.mockRejectedValueOnce(
@@ -1365,7 +1365,7 @@ describe('annotation burn-in in the renderer send / queue-edit paths', () => {
       size: 1,
       category: 'image',
       mimeType: 'image/png',
-      url: 'cindy-media://blobs/tray.png',
+      url: 'aibert-media://blobs/tray.png',
       annotationStrokes: strokes,
     };
 
@@ -1406,7 +1406,7 @@ describe('annotation burn-in in the renderer send / queue-edit paths', () => {
       size: 1,
       category: 'image',
       mimeType: 'image/png',
-      url: 'cindy-media://blobs/tray.png',
+      url: 'aibert-media://blobs/tray.png',
       annotationStrokes: strokes,
     };
 
@@ -1443,7 +1443,7 @@ describe('annotation burn-in in the renderer send / queue-edit paths', () => {
       size: 1,
       category: 'image',
       mimeType: 'image/png',
-      url: 'cindy-media://blobs/tray.png',
+      url: 'aibert-media://blobs/tray.png',
       annotationStrokes: strokes,
     };
 

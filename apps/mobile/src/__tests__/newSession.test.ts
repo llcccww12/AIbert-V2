@@ -1830,7 +1830,7 @@ describe('new session model', () => {
       }),
       remoteSession('latest-b', {
         projectDir: '/repo/app',
-        workingDir: '/repo/code/.cindy-worktrees/branch',
+        workingDir: '/repo/code/.aibert-worktrees/branch',
         userSendAt: '2026-01-01T00:06:00.000Z',
         deviceLinkDeviceId: 'mac-a',
       }),
@@ -1911,7 +1911,7 @@ describe('new session model', () => {
     ['combined variants', 'D:\\projects\\cindy', 'd:/PROJECTS/cindy/'],
     ['drive root', 'D:\\', 'd:/'],
     ['UNC share', '\\\\Server\\Share\\cindy', '//server/share/CINDY/'],
-    ['worktree', 'D:\\projects\\cindy', 'd:/PROJECTS/cindy/.cindy-worktrees/branch'],
+    ['worktree', 'D:\\projects\\cindy', 'd:/PROJECTS/cindy/.aibert-worktrees/branch'],
   ])('deduplicates equivalent remote Windows %s before sorting and limiting', (_name, original, variant) => {
     const options = buildRecentWorkspaceOptions([
       remoteSession('original', { workingDir: original, deviceLinkDeviceId: 'pc' }),
@@ -1977,7 +1977,7 @@ describe('new session model', () => {
         userSendAt: '2026-01-01T00:05:00.000Z',
       }),
     ];
-    const workers = ['/repo/shared', '/repo/shared/.cindy-worktrees/worker'].map((workingDir, index) =>
+    const workers = ['/repo/shared', '/repo/shared/.aibert-worktrees/worker'].map((workingDir, index) =>
       remoteSession(`worker-${index}`, {
         orcaRole: 'worker',
         workingDir,
@@ -1997,8 +1997,8 @@ describe('new session model', () => {
         userSendAt: '2026-01-01T00:01:00.000Z',
       }),
       remoteSession('current-worktree', {
-        workingDir: '/repo/app/.cindy-worktrees/auto-one',
-        worktreePath: '/repo/app/.cindy-worktrees/auto-one',
+        workingDir: '/repo/app/.aibert-worktrees/auto-one',
+        worktreePath: '/repo/app/.aibert-worktrees/auto-one',
         userSendAt: '2026-01-01T00:03:00.000Z',
       }),
       remoteSession('legacy-worktree', {

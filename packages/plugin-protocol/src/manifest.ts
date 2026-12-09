@@ -1023,7 +1023,7 @@ export interface GhostManifest {
   /**
    * 图标图片(包内相对路径,装入后位于安装目录)。仅允许白名单扩展名
    * (见 ghostIconMimeType);由 main 读盘转 data URL 随清单下发,
-   * renderer 直接 <img> 渲染——cindy-ghost:// 协议只挂沙箱分区,主窗口不走它。
+   * renderer 直接 <img> 渲染——aibert-ghost:// 协议只挂沙箱分区,主窗口不走它。
    */
   icon?: string;
   /**

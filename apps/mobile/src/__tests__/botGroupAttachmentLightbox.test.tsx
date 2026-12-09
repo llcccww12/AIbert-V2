@@ -746,7 +746,7 @@ describe('Chat Server group image attachments (#5875)', () => {
 });
 
 describe('computer-hosted group image attachments', () => {
-  it.each(['cindy-media://blobs/aa11bb22.png', 'xdt-image://cache/group-picture.png'])(
+  it.each(['aibert-media://blobs/aa11bb22.png', 'xdt-image://cache/group-picture.png'])(
     'still fetches %s from the computer for the real lightbox',
     async (mediaUrl) => {
       const originalUrl = 'file:///cache/group-picture-original.png';

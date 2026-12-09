@@ -384,7 +384,7 @@ describe('normalizeRemoteMessages', () => {
             { name: 'spec.md', path: '/repo/spec.md' },
             {
               name: 'voice.ogg',
-              path: 'cindy-media://blobs/aa11bb22.ogg',
+              path: 'aibert-media://blobs/aa11bb22.ogg',
               mimeType: 'audio/ogg',
             },
           ],
@@ -418,7 +418,7 @@ describe('normalizeRemoteMessages', () => {
       {
         kind: 'file',
         name: 'voice.ogg',
-        path: 'cindy-media://blobs/aa11bb22.ogg',
+        path: 'aibert-media://blobs/aa11bb22.ogg',
         mimeType: 'audio/ogg',
         previewable: false,
       },
@@ -790,7 +790,7 @@ describe('normalizeRemoteMessages', () => {
   });
 
   it('keeps tool image fallback unless the same turn embeds that URL as Markdown', () => {
-    const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
+    const url = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const items = normalizeRemoteMessages([
       message({ id: 'u1', role: 'user', content: 'draw one', createdAt: '2026-01-01T00:00:01.000Z' }),
       message({

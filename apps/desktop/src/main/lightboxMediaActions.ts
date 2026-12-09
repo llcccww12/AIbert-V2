@@ -31,7 +31,7 @@ import { throwIpcError } from './utils/ipcValidate';
 // 纯函数:媒体源分类
 // ---------------------------------------------------------------------------
 
-/** lightbox 图片 src 的来源分类。unsupported 覆盖 cindy-remote-media:// 等无法在本机落地的源。 */
+/** lightbox 图片 src 的来源分类。unsupported 覆盖 aibert-remote-media:// 等无法在本机落地的源。 */
 export type LightboxMediaSource =
   | { kind: 'image-cache'; url: string }
   | { kind: 'local-file'; absPath: string }
@@ -72,7 +72,7 @@ const EXT_BY_MIME: Record<string, string> = {
  * - `xdt-file://` 在这里解出绝对路径并做与协议 handler 相同的三重校验
  *   (绝对路径、resolve 后无 `..` 逃逸、图片扩展名白名单);
  * - `http(s)://` / `data:image/...;base64,` 标记为需取字节的远程/内联源;
- * - 其余(cindy-remote-media:// / blob: / 相对路径等)一律 unsupported。
+ * - 其余(aibert-remote-media:// / blob: / 相对路径等)一律 unsupported。
  */
 export function classifyLightboxMediaUrl(url: string, forSave = false): LightboxMediaSource {
   if (typeof url !== 'string' || url.length === 0) return { kind: 'unsupported' };
@@ -80,7 +80,7 @@ export function classifyLightboxMediaUrl(url: string, forSave = false): Lightbox
   if (url.startsWith('xdt-image://')) return { kind: 'image-cache', url };
   // cindy-media(媒体总仓 blob)与 xdt-image 同语义:本机缓存文件,可解析绝对
   // 路径;resolveImageCacheUrl 依赖按 scheme 分派到对应 store(bootstrap 接线)。
-  if (url.startsWith('cindy-media://')) return { kind: 'image-cache', url };
+  if (url.startsWith('aibert-media://')) return { kind: 'image-cache', url };
   if (url.startsWith('xdt-file://')) {
     try {
       const parsed = new URL(url);
@@ -110,7 +110,7 @@ export function classifyLightboxMediaUrl(url: string, forSave = false): Lightbox
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return { kind: 'http', url };
   }
-  if (url.startsWith('cindy-remote-media://')) {
+  if (url.startsWith('aibert-remote-media://')) {
     // 远程会话图:字节经协议管线(OSS 中转/SSH)可达,main 侧动作按需取件。
     return { kind: 'remote-media', url };
   }
@@ -276,7 +276,7 @@ export interface LightboxMediaDeps {
   readFile(absPath: string): Promise<Buffer>;
   /** 下载远程图片字节(net.fetch 包装,带超时与大小上限)。 */
   fetchRemoteImage(url: string): Promise<{ buffer: Buffer; mimeType?: string }>;
-  /** 取远程会话媒体字节(cindy-remote-media://,复用协议取件管线)。 */
+  /** 取远程会话媒体字节(aibert-remote-media://,复用协议取件管线)。 */
   fetchRemoteMediaImage(url: string): Promise<{ buffer: Buffer; mimeType: string }>;
   /** 保存专用流式出口；只在用户选定目标后调用，不复用图片内存读取。 */
   saveRemoteMedia(source: { kind: 'http' | 'remote-media'; url: string }, destination: string): Promise<void>;

@@ -64,7 +64,7 @@ afterEach(() => {
 function hashedPng(label: string) {
   const buffer = Buffer.concat([PNG_BYTES, Buffer.from(label)]);
   const hash = createHash('sha256').update(buffer).digest('hex');
-  const dest = path.join(tmpUserData, 'cindy-media', 'blobs', hash.slice(0, 2), `${hash}.png`);
+  const dest = path.join(tmpUserData, 'aibert-media', 'blobs', hash.slice(0, 2), `${hash}.png`);
   return { buffer, hash, dest, shard: path.dirname(dest) };
 }
 
@@ -103,11 +103,11 @@ describe('writeBlob(内容寻址写入)', () => {
     const written = await blobStore.writeBlob({ buffer: PNG_BYTES, mimeType: 'image/png' });
     expect(written.hash).toBe(PNG_HASH);
     expect(written.ext).toBe('.png');
-    expect(written.url).toBe(`cindy-media://blobs/${PNG_HASH}.png`);
+    expect(written.url).toBe(`aibert-media://blobs/${PNG_HASH}.png`);
     expect(written.deduplicated).toBe(false);
     const expected = path.join(
       tmpUserData,
-      'cindy-media',
+      'aibert-media',
       'blobs',
       PNG_HASH.slice(0, 2),
       `${PNG_HASH}.png`,
@@ -119,7 +119,7 @@ describe('writeBlob(内容寻址写入)', () => {
     const again = await blobStore.writeBlob({ buffer: PNG_BYTES, mimeType: 'image/png' });
     expect(again.deduplicated).toBe(true);
     expect(again.hash).toBe(PNG_HASH);
-    const shard = path.join(tmpUserData, 'cindy-media', 'blobs', PNG_HASH.slice(0, 2));
+    const shard = path.join(tmpUserData, 'aibert-media', 'blobs', PNG_HASH.slice(0, 2));
     expect(fs.readdirSync(shard)).toHaveLength(1);
   });
 
@@ -232,9 +232,9 @@ describe('writeBlob(已存在副本核验与自愈)', () => {
     expect(fs.readdirSync(outsideDir)).toEqual([]);
   });
 
-  symlinkIt.each(['cindy-media', 'blobs'] as const)('%s 祖先 symlink fail closed', async (kind) => {
+  symlinkIt.each(['aibert-media', 'blobs'] as const)('%s 祖先 symlink fail closed', async (kind) => {
     const sample = hashedPng(`anc-${kind}`);
-    const target = path.join(tmpUserData, 'cindy-media', ...(kind === 'blobs' ? ['blobs'] : []));
+    const target = path.join(tmpUserData, 'aibert-media', ...(kind === 'blobs' ? ['blobs'] : []));
     const outside = scratchDir(`anc-${kind}`);
     fs.rmSync(target, { recursive: true, force: true });
     try {
@@ -244,7 +244,7 @@ describe('writeBlob(已存在副本核验与自愈)', () => {
       expect(fs.readdirSync(outside)).toEqual([]);
     } finally {
       fs.rmSync(target, { recursive: true, force: true });
-      fs.mkdirSync(path.join(tmpUserData, 'cindy-media', 'blobs'), { recursive: true });
+      fs.mkdirSync(path.join(tmpUserData, 'aibert-media', 'blobs'), { recursive: true });
     }
   });
 
@@ -503,23 +503,23 @@ describe('writeBlob(串行与原子发布)', () => {
 
 describe('parseBlobUrl / resolveSafe(取件形状校验)', () => {
   it('合法地址往返解析', () => {
-    const parsed = blobStore.parseBlobUrl(`cindy-media://blobs/${PNG_HASH}.png`);
+    const parsed = blobStore.parseBlobUrl(`aibert-media://blobs/${PNG_HASH}.png`);
     expect(parsed).toEqual({ hash: PNG_HASH, ext: '.png' });
-    const resolved = blobStore.resolveSafe(`cindy-media://blobs/${PNG_HASH}.png`);
+    const resolved = blobStore.resolveSafe(`aibert-media://blobs/${PNG_HASH}.png`);
     expect(resolved.hash).toBe(PNG_HASH);
     expect(resolved.mimeType).toBe('image/png');
-    const root = path.resolve(path.join(tmpUserData, 'cindy-media', 'blobs'));
+    const root = path.resolve(path.join(tmpUserData, 'aibert-media', 'blobs'));
     expect(resolved.absPath.startsWith(root + path.sep)).toBe(true);
   });
 
   it('指纹形状不合 / 扩展名不在白名单 / 其它 host 一律拒', () => {
     for (const bad of [
-      'cindy-media://blobs/short.png', // 非 64 位指纹
-      `cindy-media://blobs/${PNG_HASH.toUpperCase()}.png`, // 大写不收
-      `cindy-media://blobs/${PNG_HASH}.exe`, // 扩展名白名单外
-      `cindy-media://blobs/${PNG_HASH}`, // 无扩展名
-      `cindy-media://other/${PNG_HASH}.png`, // 未知 host
-      'cindy-media://blobs/../../secrets.png', // 爬目录企图(形状即拒)
+      'aibert-media://blobs/short.png', // 非 64 位指纹
+      `aibert-media://blobs/${PNG_HASH.toUpperCase()}.png`, // 大写不收
+      `aibert-media://blobs/${PNG_HASH}.exe`, // 扩展名白名单外
+      `aibert-media://blobs/${PNG_HASH}`, // 无扩展名
+      `aibert-media://other/${PNG_HASH}.png`, // 未知 host
+      'aibert-media://blobs/../../secrets.png', // 爬目录企图(形状即拒)
       `xdt-image://blobs/${PNG_HASH}.png`, // 别家协议
       'not-a-url',
     ]) {
@@ -529,18 +529,18 @@ describe('parseBlobUrl / resolveSafe(取件形状校验)', () => {
   });
 
   it('拒绝为同一 blob 制造缓存别名的 URL 附加部分', () => {
-    const canonical = `cindy-media://blobs/${PNG_HASH}.png`;
+    const canonical = `aibert-media://blobs/${PNG_HASH}.png`;
     for (const alias of [
       `${canonical}?nonce=1`,
       `${canonical}?`,
       `${canonical}#preview`,
       `${canonical}#`,
-      `cindy-media://user@blobs/${PNG_HASH}.png`,
-      `cindy-media://blobs:443/${PNG_HASH}.png`,
-      `cindy-media://blobs/${PNG_HASH}.PNG`,
-      `cindy-media://@blobs/${PNG_HASH}.png`,
-      `cindy-media://blobs:/${PNG_HASH}.png`,
-      `cindy-media://blobs/a/../${PNG_HASH}.png`,
+      `aibert-media://user@blobs/${PNG_HASH}.png`,
+      `aibert-media://blobs:443/${PNG_HASH}.png`,
+      `aibert-media://blobs/${PNG_HASH}.PNG`,
+      `aibert-media://@blobs/${PNG_HASH}.png`,
+      `aibert-media://blobs:/${PNG_HASH}.png`,
+      `aibert-media://blobs/a/../${PNG_HASH}.png`,
     ]) {
       expect(blobStore.parseBlobUrl(alias)).toBeNull();
       expect(() => blobStore.resolveSafe(alias)).toThrow('invalid url');
@@ -569,7 +569,7 @@ describe('readFile(读回一致性)', () => {
   it('读回的字节与写入完全一致', async () => {
     await blobStore.writeBlob({ buffer: PNG_BYTES, mimeType: 'image/png' });
     const { buffer, mimeType } = await blobStore.readFile(
-      `cindy-media://blobs/${PNG_HASH}.png`,
+      `aibert-media://blobs/${PNG_HASH}.png`,
     );
     expect(mimeType).toBe('image/png');
     expect(Buffer.compare(buffer, PNG_BYTES)).toBe(0);
@@ -578,7 +578,7 @@ describe('readFile(读回一致性)', () => {
   it('查无此文件 → ENOENT 上抛(协议层译 404)', async () => {
     const missing = createHash('sha256').update('missing').digest('hex');
     await expect(
-      blobStore.readFile(`cindy-media://blobs/${missing}.png`),
+      blobStore.readFile(`aibert-media://blobs/${missing}.png`),
     ).rejects.toMatchObject({ code: 'ENOENT' });
   });
 });

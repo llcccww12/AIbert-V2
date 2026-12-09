@@ -331,7 +331,7 @@ describe('usePlanChange', () => {
 
   it('starts from a clean state on mount and never replays persisted intents', async () => {
     localStorage.setItem(
-      `cindy.billing.plan-change-intent.v1:${encodeURIComponent(ACCOUNT_ID)}`,
+      `aibert.billing.plan-change-intent.v1:${encodeURIComponent(ACCOUNT_ID)}`,
       JSON.stringify({
         version: 1,
         targetOfferCode: 'max_month',

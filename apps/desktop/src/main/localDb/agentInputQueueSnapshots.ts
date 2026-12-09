@@ -48,7 +48,7 @@ function readAttachmentReceipts(value: unknown): QueuedAttachmentReceipt[] {
   return Array.isArray(value) ? value.filter((entry): entry is QueuedAttachmentReceipt => {
     if (!entry || typeof entry !== 'object' || typeof entry.url !== 'string') return false;
     return entry.kind === 'cache' && entry.url.startsWith('xdt-image://')
-      || entry.kind === 'media' && entry.url.startsWith('cindy-media://blobs/')
+      || entry.kind === 'media' && entry.url.startsWith('aibert-media://blobs/')
         && typeof entry.refId === 'string' && /^[a-f\d-]{36}$/i.test(entry.refId);
   }) : [];
 }

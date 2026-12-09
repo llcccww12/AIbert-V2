@@ -27,12 +27,12 @@ beforeEach(() => {
     body: { content: JSON.stringify({ image_key: 'img_key' }) },
   });
   f.download.mockResolvedValue({
-    attachments: [{ url: 'cindy-media://image' }],
+    attachments: [{ url: 'aibert-media://image' }],
   });
 });
 describe('native message image lookup', () => {
   it('passes the exact resource owner to the existing downloader', async () => {
-    expect(await read()).toEqual([{ url: 'cindy-media://image' }]);
+    expect(await read()).toEqual([{ url: 'aibert-media://image' }]);
     expect(f.download).toHaveBeenCalledWith('om_image', [{ kind: 'image', imageKey: 'img_key' }]);
   });
   it.each([

@@ -98,7 +98,7 @@ it('checks the production IPC sender gate before consulting the command or send 
 it('persists Main enqueue order, not renderer clocks or preparation/claim order, across restart', async () => {
   let storage = make(); const a = windowSender().sender; const b = windowSender().sender;
   const first = draft('a', 'room', 900); const second = draft('b', 'room', 1);
-  first.files = [{ id: 'image', url: 'cindy-media://original.png', name: 'image.png' }];
+  first.files = [{ id: 'image', url: 'aibert-media://original.png', name: 'image.png' }];
   await enqueue(storage, a, first); await enqueue(storage, b, second);
   const executionB = await claim(storage, b, second);
   await expect(storage.send(b, second.input as unknown as BotGroupSendInput, executionB, success)).rejects.toThrow('WAITING_FOR_HEAD');
@@ -107,9 +107,9 @@ it('persists Main enqueue order, not renderer clocks or preparation/claim order,
   const saved = (await command(storage, b, { action: 'snapshot' })).entries;
   expect(saved.map(row => [row.input.clientId, row.queueOrdinal])).toEqual([['a', 1], ['b', 2]]);
   const executionA = await claim(storage, a, first);
-  const prepared = [{ id: 'burned', name: 'image.png', url: 'cindy-media://burned.png' }];
+  const prepared = [{ id: 'burned', name: 'image.png', url: 'aibert-media://burned.png' }];
   await command(storage, a, { action: 'prepared', execution: executionA, prepared, attachments: [] });
-  const inputA = { ...first.input, attachments: [{ id: 'burned', name: 'image.png', originalName: 'image.png', url: 'cindy-media://burned.png' }] } as unknown as BotGroupSendInput;
+  const inputA = { ...first.input, attachments: [{ id: 'burned', name: 'image.png', originalName: 'image.png', url: 'aibert-media://burned.png' }] } as unknown as BotGroupSendInput;
   await storage.send(a, inputA, executionA, success);
   await storage.send(b, second.input as unknown as BotGroupSendInput, await claim(storage, b, second), success);
   expect(success.mock.calls.map(([input]) => input.clientId)).toEqual(['a', 'b']);
@@ -231,7 +231,7 @@ it('does not hold the storage queue over a network promise, and sending wins its
 
 it('edit wins before service, persists a rollback-compatible hold and retains original media across restart', async () => {
   const storage = make(); const sender = windowSender().sender; const row = draft('a');
-  row.files = [{ id: 'image', url: 'cindy-media://original.png' }];
+  row.files = [{ id: 'image', url: 'aibert-media://original.png' }];
   const accepted = await enqueue(storage, sender, row); const execution = await claim(storage, sender, row);
   const request = { action: 'edit', groupId: 'room', clientId: 'a', entryRevision: accepted.entry!.entryRevision, operationId: 'hold-a' };
   const held = await command(storage, sender, request);
@@ -240,7 +240,7 @@ it('edit wins before service, persists a rollback-compatible hold and retains or
   await expect(storage.send(sender, row.input as unknown as BotGroupSendInput, execution, success)).rejects.toThrow('STALE_EXECUTION');
   const restored = await command(make(), sender, { action: 'snapshot' });
   expect(restored.entries[0]).toMatchObject({ ...row, status: 'failed', retryable: false });
-  expect(refs.get(id(row))).toContain('cindy-media://original.png');
+  expect(refs.get(id(row))).toContain('aibert-media://original.png');
   await expect(claim(make(), sender, row)).rejects.toThrow('NOT_CLAIMABLE');
   expect(success).not.toHaveBeenCalled();
 });
@@ -306,11 +306,11 @@ it('answers accepted operation retries after target cleanup in-process, but does
 
 it('different-ID handoff recovers an interrupted source cleanup, never sends old content or consumes a hold twice', async () => {
   let storage = make(); const a = windowSender().sender; const b = windowSender().sender; const original = draft('a');
-  original.files = [{ id: 'old', url: 'cindy-media://old.png' }];
+  original.files = [{ id: 'old', url: 'aibert-media://old.png' }];
   const accepted = await enqueue(storage, a, original);
   const held = await command(storage, a, { action: 'edit', groupId: 'room', clientId: 'a', entryRevision: accepted.entry!.entryRevision, operationId: 'edit-a' });
   const source = { groupId: 'room', clientId: 'a', revision: held.entry!.editHold!.revision };
-  const replacement = draft('new'); replacement.files = [{ id: 'new', url: 'cindy-media://new.png' }];
+  const replacement = draft('new'); replacement.files = [{ id: 'new', url: 'aibert-media://new.png' }];
   const realWrite = atomic.atomicWriteFileSync;
   const blocked = vi.spyOn(atomic, 'atomicWriteFileSync').mockImplementation((filename, raw) => {
     if (filename === file(original)) throw new Error('source cleanup blocked'); realWrite(filename, raw);
@@ -320,8 +320,8 @@ it('different-ID handoff recovers an interrupted source cleanup, never sends old
   expect(JSON.parse(readFileSync(file(replacement), 'utf8')).editSource).toEqual(source);
   await expect(command(storage, a, { action: 'remove', groupId: 'room', clientId: 'new', entryRevision: result.entry!.entryRevision })).rejects.toThrow('TRANSFER_PENDING');
   await expect(enqueue(storage, b, draft('competitor'), 'replace-competing', source)).rejects.toThrow('SOURCE_CONSUMED');
-  expect(refs.get(id(original))).toContain('cindy-media://old.png');
-  expect(refs.get(id(replacement))).toContain('cindy-media://new.png');
+  expect(refs.get(id(original))).toContain('aibert-media://old.png');
+  expect(refs.get(id(replacement))).toContain('aibert-media://new.png');
   blocked.mockRestore(); storage = make();
   const restored = await command(storage, b, { action: 'snapshot' });
   expect(restored.entries.map(row => row.input.clientId)).toEqual(['new']);
@@ -333,12 +333,12 @@ it('different-ID handoff recovers an interrupted source cleanup, never sends old
 
 it('same operation cannot change target, source, annotations or payload even when the renderer signature lies', async () => {
   const storage = make(); const sender = windowSender().sender; const row = draft('a');
-  row.files = [{ id: 'image', url: 'cindy-media://image.png', annotationStrokes: [] }];
+  row.files = [{ id: 'image', url: 'aibert-media://image.png', annotationStrokes: [] }];
   await enqueue(storage, sender, row, 'immutable');
   for (const changed of [
     { ...row, input: { ...row.input, clientId: 'b' } },
     { ...row, input: { ...row.input, mentions: { all: true, botIds: [] } } },
-    { ...row, files: [{ id: 'image', url: 'cindy-media://image.png', annotationStrokes: [{ x: 1 }] }] },
+    { ...row, files: [{ id: 'image', url: 'aibert-media://image.png', annotationStrokes: [{ x: 1 }] }] },
   ]) await expect(enqueue(storage, sender, changed, 'immutable')).rejects.toThrow('OPERATION_CONFLICT');
 });
 
@@ -390,11 +390,11 @@ it('rejects old put/send and stale prepared/fail updates after hold, sent, and r
 
 it('reconstructs service input from saved prepared attachments and refuses a modified send payload', async () => {
   const storage = make(); const sender = windowSender().sender; const row = draft('a');
-  row.files = [{ id: 'source', url: 'cindy-media://source.png' }];
+  row.files = [{ id: 'source', url: 'aibert-media://source.png' }];
   await enqueue(storage, sender, row); const execution = await claim(storage, sender, row);
-  await command(storage, sender, { action: 'prepared', execution, prepared: [{ id: 'prepared', name: 'burned.png', url: 'cindy-media://burned.png', baseAnnotated: true }], attachments: [] });
+  await command(storage, sender, { action: 'prepared', execution, prepared: [{ id: 'prepared', name: 'burned.png', url: 'aibert-media://burned.png', baseAnnotated: true }], attachments: [] });
   await expect(storage.send(sender, { ...row.input, text: 'tampered' } as unknown as BotGroupSendInput, execution, success)).rejects.toThrow('INPUT_CONFLICT');
-  const input = { ...row.input, attachments: [{ id: 'prepared', name: 'burned.png', originalName: 'burned.png', url: 'cindy-media://burned.png', annotated: true }] } as unknown as BotGroupSendInput;
+  const input = { ...row.input, attachments: [{ id: 'prepared', name: 'burned.png', originalName: 'burned.png', url: 'aibert-media://burned.png', annotated: true }] } as unknown as BotGroupSendInput;
   await storage.send(sender, input, execution, success);
   expect(success.mock.calls[0]![0]).toEqual(input);
   expect(success.mock.calls[0]![0]).not.toHaveProperty('execution');
@@ -495,14 +495,14 @@ it('does not replay an uncommitted edit intent after a real account switch, unli
 
 it('atomic same-ID re-enqueue failure keeps the hold and its only media reference recoverable', async () => {
   const storage = make(); const sender = windowSender().sender; const row = draft('a');
-  row.files = [{ id: 'image', url: 'cindy-media://original.png' }];
+  row.files = [{ id: 'image', url: 'aibert-media://original.png' }];
   const accepted = await enqueue(storage, sender, row);
   const held = await command(storage, sender, { action: 'edit', groupId: 'room', clientId: 'a', entryRevision: accepted.entry!.entryRevision, operationId: 'hold-a' });
   const source = { groupId: 'room', clientId: 'a', revision: held.entry!.editHold!.revision };
   const write = vi.spyOn(atomic, 'atomicWriteFileSync').mockImplementationOnce(() => { throw new Error('ENOSPC'); });
   await expect(enqueue(storage, sender, row, 'try-again', source)).rejects.toThrow('OUTBOX_STORAGE_FAILED');
   expect(JSON.parse(readFileSync(file(row), 'utf8'))).toMatchObject({ status: 'failed', retryable: false, editHold: held.entry!.editHold });
-  expect(refs.get(id(row))).toContain('cindy-media://original.png');
+  expect(refs.get(id(row))).toContain('aibert-media://original.png');
   write.mockRestore();
   expect((await command(make(), sender, { action: 'snapshot' })).entries[0]!.editHold).toEqual(held.entry!.editHold);
   const committed = await enqueue(storage, sender, row, 'try-again', source);

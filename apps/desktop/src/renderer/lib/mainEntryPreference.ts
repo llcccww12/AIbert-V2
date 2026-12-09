@@ -1,6 +1,6 @@
 import { readSidebarOwnerStorage, writeSidebarOwnerStorage } from './sidebarOwnerStorage';
 
-const KEY = 'cindy.mainEntry.v1';
+const KEY = 'aibert.mainEntry.v1';
 
 /**
  * Device-local navigation memory; never retain a partner or task identifier.

@@ -87,7 +87,7 @@ describe.each(['sidebar', 'resource'])('%s appearance startup', (kind) => {
     const latest = {
       ...DEFAULT_APPEARANCE_SETTINGS,
       wallpaperId: 'custom' as const,
-      customWallpaperUrl: `cindy-media://client-wallpaper/${'b'.repeat(64)}.webp`,
+      customWallpaperUrl: `aibert-media://client-wallpaper/${'b'.repeat(64)}.webp`,
     };
     emit(latest);
     const callback = vi.fn();

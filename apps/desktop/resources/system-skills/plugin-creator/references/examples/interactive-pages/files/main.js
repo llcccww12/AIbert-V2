@@ -45,7 +45,7 @@ aibert.onHostMessage(async m=>{
    }else if(a.action==='commit'){
     const f=streams.get(a.streamId);if(!f)throw new Error('导入已失效');const r=checked(await aibert.library({op:'writeCommit',streamId:a.streamId}));streams.delete(a.streamId);
     const links=[link('library:'+r.path,f.name,f.mimeType)];
-    if(f.mimeType.startsWith('image/')){const b=checked(await aibert.library({op:'read',path:r.path,encoding:'base64'}));const d=checked(await aibert.send({type:'cindy-request',kind:'deposit_media',data:b.content,callId:m.callId}));links.push(link(d.url,f.name,f.mimeType));}
+    if(f.mimeType.startsWith('image/')){const b=checked(await aibert.library({op:'read',path:r.path,encoding:'base64'}));const d=checked(await aibert.send({type:'aibert-request',kind:'deposit_media',data:b.content,callId:m.callId}));links.push(link(d.url,f.name,f.mimeType));}
     selected=links.map(l=>({ref:l.uri,name:l.name,mimeType:l.mimeType,size:f.size}));out=output({bytes:f.size,sha256:r.sha256},links);
    }else throw new Error('未知文件操作');
   }else if(m.tool==='download_file'){
@@ -57,8 +57,8 @@ aibert.onHostMessage(async m=>{
   else if(m.tool==='upload_file'){
    let upload,uploadDir;
    if(a.kind==='hash'){
-    let f=selected.find(f=>f.ref?.startsWith('cindy-media://'));
-    if(!f){const d=checked(await aibert.send({type:'cindy-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));f={ref:d.url};}
+    let f=selected.find(f=>f.ref?.startsWith('aibert-media://'));
+    if(!f){const d=checked(await aibert.send({type:'aibert-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));f={ref:d.url};}
     upload={hashes:[f.ref.split('/').pop().split('.')[0]],field:'file'};
    }else if(a.kind==='directory'){
     const r=checked(await cindy.pick({mode:'directory',deposit:true,title:'选择要上传到已配置后端的目录',callId:m.callId}));uploadDir={token:r.dir_deposit.token};
@@ -76,7 +76,7 @@ aibert.onHostMessage(async m=>{
   }else if(m.tool==='read_settings'){
    const r=await(await fetch('/kv')).json();out=output({displayName:typeof r.displayName==='string'?r.displayName.slice(0,100):'尚未在插件详情中设置',demoCount:Number(r.demoCount||0)});
   }else if(m.tool==='legacy_cards'||m.tool==='image_card'){
-   const d=checked(await aibert.send({type:'cindy-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));
+   const d=checked(await aibert.send({type:'aibert-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));
    if(m.tool==='legacy_cards')aibert.send({type:'card-update',callId:m.callId,html:'<div style="padding:16px"><h3>旧版 HTML 聊天卡</h3><p>静态展示与交互页面可并存。</p><img width="160" src="'+d.url+'"></div>',height:250});
    out={note:'旧卡片演示，由模型 ghost_call 路径展示。',xdt_image_urls:[d.url]};
   }

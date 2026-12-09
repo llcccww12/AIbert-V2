@@ -38,13 +38,13 @@ describe('worktreePaths', () => {
   });
 
   it('collapses Cindy-managed worktrees (current and legacy dir name) to their base repo', () => {
-    expect(managedWorktreeBaseRepo('/repo/.cindy-worktrees/serene-lovelace')).toBe('/repo');
-    expect(managedWorktreeBaseRepo('/repo/.cindy-worktrees/serene-lovelace/src/main')).toBe('/repo');
+    expect(managedWorktreeBaseRepo('/repo/.aibert-worktrees/serene-lovelace')).toBe('/repo');
+    expect(managedWorktreeBaseRepo('/repo/.aibert-worktrees/serene-lovelace/src/main')).toBe('/repo');
     expect(managedWorktreeBaseRepo('/repo/.xdt-worktrees/pensive-pasteur')).toBe('/repo');
   });
 
   it('opens the owning project for legacy managed tasks and honors explicit membership', () => {
-    const workingDir = '/repo/.cindy-worktrees/checkout';
+    const workingDir = '/repo/.aibert-worktrees/checkout';
     expect(sessionProjectDirectory({ workingDir, projectDir: null })).toBe('/repo');
     expect(sessionProjectDirectory({ workingDir, projectDir: '/selected' })).toBe('/selected');
     expect(sessionProjectDirectory({ workingDir: '/repo/.worktrees/custom' })).toBe('/repo/.worktrees/custom');
@@ -61,22 +61,22 @@ describe('worktreePaths', () => {
     expect(groupingWorktreeBaseRepo('/repo')).toBeNull();
     expect(groupingWorktreeBaseRepo('/repo/src/.cindy-worktreesish/name')).toBeNull();
     // 容器目录本身(后面没有 worktree 名)不是 worktree 路径。
-    expect(groupingWorktreeBaseRepo('/repo/.cindy-worktrees')).toBeNull();
-    expect(groupingWorktreeBaseRepo('/repo/.cindy-worktrees/')).toBeNull();
+    expect(groupingWorktreeBaseRepo('/repo/.aibert-worktrees')).toBeNull();
+    expect(groupingWorktreeBaseRepo('/repo/.aibert-worktrees/')).toBeNull();
     // 相对路径直接以容器目录开头时定不出 base repo。
-    expect(groupingWorktreeBaseRepo('.cindy-worktrees/serene-lovelace')).toBeNull();
+    expect(groupingWorktreeBaseRepo('.aibert-worktrees/serene-lovelace')).toBeNull();
   });
 
   it('keeps filesystem roots addressable', () => {
-    expect(groupingWorktreeBaseRepo('/.cindy-worktrees/name')).toBe('/');
-    expect(groupingWorktreeBaseRepo('C:/.cindy-worktrees/name')).toBe('C:/');
-    expect(groupingWorktreeBaseRepo(String.raw`C:\.cindy-worktrees\name`)).toBe('C:\\');
+    expect(groupingWorktreeBaseRepo('/.aibert-worktrees/name')).toBe('/');
+    expect(groupingWorktreeBaseRepo('C:/.aibert-worktrees/name')).toBe('C:/');
+    expect(groupingWorktreeBaseRepo(String.raw`C:\.aibert-worktrees\name`)).toBe('C:\\');
     // 重复分隔符不该跟着漏进盘符根。
-    expect(groupingWorktreeBaseRepo('C://.cindy-worktrees/name')).toBe('C:/');
+    expect(groupingWorktreeBaseRepo('C://.aibert-worktrees/name')).toBe('C:/');
   });
 
   it('preserves the incoming separator style', () => {
-    expect(groupingWorktreeBaseRepo(String.raw`C:\Repo\App\.cindy-worktrees\calm-feynman`))
+    expect(groupingWorktreeBaseRepo(String.raw`C:\Repo\App\.aibert-worktrees\calm-feynman`))
       .toBe(String.raw`C:\Repo\App`);
     expect(groupingWorktreeBaseRepo(String.raw`\\Server\Share\App\.worktrees\feature`))
       .toBe(String.raw`\\Server\Share\App`);
@@ -92,17 +92,17 @@ describe('worktreePaths', () => {
   });
 
   it('collapses at the outermost worktree container when nested', () => {
-    expect(groupingWorktreeBaseRepo('/repo/.cindy-worktrees/outer/.worktrees/inner'))
+    expect(groupingWorktreeBaseRepo('/repo/.aibert-worktrees/outer/.worktrees/inner'))
       .toBe('/repo');
   });
 
   it('collapseWorktreeDirForGrouping falls back to the input path', () => {
     expect(collapseWorktreeDirForGrouping('/repo/app')).toBe('/repo/app');
-    expect(collapseWorktreeDirForGrouping('/repo/.cindy-worktrees/serene-lovelace')).toBe('/repo');
+    expect(collapseWorktreeDirForGrouping('/repo/.aibert-worktrees/serene-lovelace')).toBe('/repo');
   });
 
   it('recognizes managed worktree container directory names', () => {
-    expect(isManagedWorktreeDirectoryName('.cindy-worktrees')).toBe(true);
+    expect(isManagedWorktreeDirectoryName('.aibert-worktrees')).toBe(true);
     expect(isManagedWorktreeDirectoryName('.xdt-worktrees')).toBe(true);
     expect(isManagedWorktreeDirectoryName('.worktrees')).toBe(false);
     expect(isManagedWorktreeDirectoryName('.CINDY-WORKTREES')).toBe(false);
@@ -115,7 +115,7 @@ describe('worktreePaths', () => {
 // companion lane can otherwise fetch the wrong project's icon.
 describe('inbox project icon identity', () => {
   it.each([
-    [{ workingDir: '/repo/.cindy-worktrees/topic' }, '/repo'],
+    [{ workingDir: '/repo/.aibert-worktrees/topic' }, '/repo'],
     [{ workingDir: '/sibling-checkout', projectDir: '/repo' }, '/repo'],
     [{ workingDir: '/dialogue/runtime', workspaceKind: 'dialogue' }, null],
     [{ workingDir: '/lane', workspaceKind: 'dialogue', companion: { taskProjectDir: '/buddy' } }, '/buddy'],

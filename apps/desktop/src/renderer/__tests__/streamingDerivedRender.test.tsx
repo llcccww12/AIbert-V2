@@ -24,7 +24,7 @@ function fixture(): RenderItem[] {
         clientId: 'u',
         role: 'user',
         content: 'Question',
-        images: [{ url: `cindy-media://blobs/${'1'.repeat(64)}.png`, mimeType: 'image/png', originalName: '' }],
+        images: [{ url: `aibert-media://blobs/${'1'.repeat(64)}.png`, mimeType: 'image/png', originalName: '' }],
       },
     },
     {
@@ -87,7 +87,7 @@ describe('derived consumers during a text stream', () => {
       expect(consume).toHaveBeenCalledTimes(reuse ? 1 : 41);
       const origin: RemoteMediaOrigin = { kind: 'device', deviceId: 'other-device' };
       view.rerender(<View items={items} origin={origin} />);
-      expect(screen.getByTestId('images').textContent).toContain('cindy-remote-media://');
+      expect(screen.getByTestId('images').textContent).toContain('aibert-remote-media://');
       const cards: GhostCardSnapshot = {
         version: 1,
         liveCards: [],
@@ -98,7 +98,7 @@ describe('derived consumers during a text stream', () => {
               status: 'ready',
               ghostId: 'art',
               height: 100,
-              html: `<img src="cindy-media://blobs/${'2'.repeat(64)}.png">`,
+              html: `<img src="aibert-media://blobs/${'2'.repeat(64)}.png">`,
             },
           ],
         ]),

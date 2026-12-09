@@ -122,7 +122,7 @@ export interface ProvisionDeps {
    * 静默返回,部分为空只跳过孤儿回收(半初始化保护,见模块头注释)。
    */
   seedRootDirs: string[];
-  /** 意识仓库根(userData/cindy-brain)。 */
+  /** 意识仓库根(userData/aibert-brain)。 */
   repoRootDir: string;
   /** 当前登录身份(登出传 null;缺省 null)。 */
   identity?: ProvisionIdentity | null;

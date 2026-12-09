@@ -17,7 +17,7 @@ import electron from 'electron';
 import { _electron } from 'playwright-core';
 
 const started = performance.now();
-const temp = await mkdtemp(path.join(os.tmpdir(), 'cindy-ghost-theme-'));
+const temp = await mkdtemp(path.join(os.tmpdir(), 'aibert-ghost-theme-'));
 let app;
 try {
   const bundle = await build({

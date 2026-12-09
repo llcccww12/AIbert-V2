@@ -80,9 +80,9 @@ describe('messageAttachmentPayload', () => {
       ext: '.png',
       category: 'image',
       mimeType: 'image/png',
-      url: 'cindy-media://blobs/burned.png',
+      url: 'aibert-media://blobs/burned.png',
       annotated: true,
-      annotationSourceUrl: 'cindy-media://blobs/source.png',
+      annotationSourceUrl: 'aibert-media://blobs/source.png',
       annotationStrokes: [{ points: [{ x: 0.1, y: 0.2 }] }],
       annotationRegions: regions,
     });
@@ -92,7 +92,7 @@ describe('messageAttachmentPayload', () => {
       ext: '.png',
       category: 'image',
       mimeType: 'image/png',
-      url: 'cindy-media://blobs/draft.png',
+      url: 'aibert-media://blobs/draft.png',
       annotationRegions: regions,
     });
 
@@ -112,7 +112,7 @@ describe('messageAttachmentPayload', () => {
       ext: '.png',
       category: 'image',
       mimeType: 'image/png',
-      url: 'cindy-media://blobs/burned.png',
+      url: 'aibert-media://blobs/burned.png',
       baseAnnotated: true,
     });
     const [file] = buildUserMessageAttachmentPayload([fallback]).serializedFiles ?? [];

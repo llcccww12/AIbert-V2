@@ -37,7 +37,7 @@ function sweep(now: number): void {
   }
 }
 
-/** 记一笔:某意识在某次工具调用期间入库了一份媒体(url = cindy-media://)。 */
+/** 记一笔:某意识在某次工具调用期间入库了一份媒体(url = aibert-media://)。 */
 export function recordGhostCallMedia(
   ghostId: string,
   callId: string | undefined,

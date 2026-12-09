@@ -152,7 +152,7 @@ describe('PlanReviewBubble 计划正文渲染', () => {
   // 回归护栏(PR #1083 review):计划正文是会话消息内容,必须拿到与
   // AssistantMessage 同一套解析上下文。currentSessionId 缺失时
   // MarkdownRenderer 的 remoteMediaOrigin 恒 undefined,device / ssh 会话里
-  // 计划内的图片会绕过 cindy-remote-media:// 改写而坏图。
+  // 计划内的图片会绕过 aibert-remote-media:// 改写而坏图。
   it('把会话解析上下文透传给 MarkdownRenderer', () => {
     render(
       <PlanReviewBubble

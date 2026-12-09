@@ -44,7 +44,7 @@ interface PlanReviewBubbleProps {
    * 而不是 TextLightbox 那种"渲染文件内容"的裸调用:
    *   - currentSessionId 是 MarkdownRenderer 里远程媒体改写的门控 —— 缺了它
    *     remoteMediaOrigin 恒 undefined,device / ssh 会话里计划内的图片/音频会
-   *     去加载本机 URL 而不是走 cindy-remote-media:// 管道,直接坏图。
+   *     去加载本机 URL 而不是走 aibert-remote-media:// 管道,直接坏图。
    *   - localFileRefs 把计划里 `[spec.docx](spec.docx)` 这类写法解析回用户上传
    *     的原附件路径。
    *   - currentSessionTitle 供计划里可能出现的会话交接卡片构建返回链接。

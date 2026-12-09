@@ -177,7 +177,7 @@ async function resolveArtifacts(
     const temporaryInput = input + '.' + process.pid + '.tmp';
     await Promise.all([
       fs.copyFile(path.join(hostBinaryOutput, 'aibert-windows-desktop-host.exe'), temporaryBinary),
-      fs.copyFile(path.join(hostAddonOutput, 'cindy_windows_desktop_host.dll'), temporaryAddon),
+      fs.copyFile(path.join(hostAddonOutput, 'aibert_windows_desktop_host.dll'), temporaryAddon),
       fs.copyFile(path.join(inputOutput, 'cindy-windows-desktop-input.exe'), temporaryInput),
     ]);
     await Promise.all([fs.rm(binary, { force: true }), fs.rm(input, { force: true })]);

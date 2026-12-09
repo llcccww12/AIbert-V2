@@ -65,7 +65,10 @@ function cargo(crate, directory, target, dynamic = false) {
       path.join(root, directory),
       ...(target === '--lib'
         ? ['--lib']
-        : ['--bin', `cindy-${crate.replace('windows-', 'windows-desktop-')}`]),
+        : [
+            '--bin',
+            crate === 'windows-host' ? 'aibert-windows-desktop-host' : 'cindy-windows-desktop-input',
+          ]),
     ],
     { env },
   );
@@ -163,7 +166,7 @@ try {
   const artifacts = [
     [path.join(host, hostName), hostName],
     [path.join(input, inputName), inputName],
-    [path.join(addon, 'cindy_windows_desktop_host.dll'), addonName],
+    [path.join(addon, 'aibert_windows_desktop_host.dll'), addonName],
   ];
   assert.match(run(dumpbin, ['/DEPENDENTS', path.join(baseline, hostName)]), /VCRUNTIME140\.dll/i);
   for (const [file, name] of artifacts) {

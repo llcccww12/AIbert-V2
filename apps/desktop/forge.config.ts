@@ -1396,7 +1396,7 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
       [
         'windows-host',
         '--lib',
-        'cindy_windows_desktop_host.dll',
+        'aibert_windows_desktop_host.dll',
         'aibert-windows-desktop-host.node',
       ],
     ] as const) {

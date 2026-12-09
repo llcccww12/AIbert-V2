@@ -141,16 +141,16 @@ import {
 // Unit: mirror the protocol's stored compatibility at the Desktop production readers.
 it.each([{}, [], ['rerank', 'rerank'], [42]])('keeps old capabilities beside malformed historical model APIs %j', models => {
   const raw = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'example', name: 'Example',
-    version: '1', kind: 'chip', entry: 'main.js', cindy: { image: ['generate'], models } };
+    version: '1', kind: 'chip', entry: 'main.js', aibert: { image: ['generate'], models } };
   expect(validateGhostManifest(raw).ok).toBe(false);
   for (const validate of [validateStoredGhostManifest, validateInstalledGhostManifest]) {
     const stored = validate(raw);
-    expect(stored).toMatchObject({ ok: true, manifest: { cindy: { image: ['generate'] } } });
+    expect(stored).toMatchObject({ ok: true, manifest: { aibert: { image: ['generate'] } } });
     if (stored.ok) {
-      expect(stored.manifest.cindy?.models).toEqual(models);
+      expect(stored.manifest.aibert?.models).toEqual(models);
       expect(ghostPermissionItems(stored.manifest).some(item => item.key.startsWith('cindy:models.'))).toBe(false);
     }
-    expect(validate({ ...raw, cindy: { models } }).ok).toBe(true);
+    expect(validate({ ...raw, aibert: { models } }).ok).toBe(true);
   }
 });
 
@@ -240,15 +240,15 @@ function goodManifest(): Record<string, unknown> {
 // The account gate follows declared services, not the author's chosen name (unit).
 describe('plugin account service requirements', () => {
   it('keeps direct and BYOK plugins usable regardless of the name', () => {
-    for (const id of ['cindy-art', 'xd-feishu', 'ordinary']) {
+    for (const id of ['aibert-art', 'xd-feishu', 'ordinary']) {
       const parsed = validateGhostManifest({ ...goodManifest(), id });
       if (!parsed.ok) throw new Error(parsed.reason);
       expect(ghostRequiresCindyAccount(parsed.manifest)).toBe(false);
     }
-    expect(ghostRequiresCindyAccount({ cindy: { search: ['web'] } })).toBe(false);
+    expect(ghostRequiresCindyAccount({ aibert: { search: ['web'] } })).toBe(false);
   });
   it('requires account services for enterprise credentials and hosted media', () => {
-    expect(ghostRequiresCindyAccount({ cindy: { image: ['generate'] } })).toBe(true);
+    expect(ghostRequiresCindyAccount({ aibert: { image: ['generate'] } })).toBe(true);
     expect(ghostRequiresCindyAccount({ network: { hosts: ['api.example.test'], secrets: [{
       key: 'identity', label: 'Identity', source: 'oidc-token',
       inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.example.test'] },
@@ -292,7 +292,7 @@ describe('ghost · ghost_call 工具名匹配(Claude / Codex 双形态)', () => 
 
 // 8a3842fa, unit: the renderer classifiers receive persisted tool names;
 // a cindy history row must reach the same card path as an aibert row.
-it.each(['cindy', 'cindy_ghosts', 'aibert', 'aibert_ghosts'])('recognizes persisted plugin calls from %s', server => {
+it.each(['aibert', 'cindy_ghosts', 'aibert', 'aibert_ghosts'])('recognizes persisted plugin calls from %s', server => {
   expect(isGhostCallToolName('mcp__' + server + '__ghost_call')).toBe(true);
   expect(isGhostCallToolName('mcp:' + server + ':ghost_call')).toBe(true);
   expect(isGhostStartupToolCallName('mcp__' + server + '__ghost_start_run')).toBe(true);
@@ -2144,13 +2144,13 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
   it('合法详单:类目 image + 动作 generate/edit', () => {
     const v = validateGhostManifest(chipWithModel({ image: ['generate', 'edit'] }));
     expect(v.ok, JSON.stringify(v)).toBe(true);
-    expect(v.ok && v.manifest.cindy).toEqual({ image: ['generate', 'edit'] });
+    expect(v.ok && v.manifest.aibert).toEqual({ image: ['generate', 'edit'] });
   });
 
   it('有槽无详单允许装入(老包兼容,运行时零能力)', () => {
     const v = validateGhostManifest(goodChipManifest());
     expect(v.ok).toBe(true);
-    expect(v.ok && v.manifest.cindy).toBeUndefined();
+    expect(v.ok && v.manifest.aibert).toBeUndefined();
   });
 
   it('有详单但 slots 没有 model → 拒', () => {
@@ -2158,7 +2158,7 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
     m.slots = ['panel'];
     const v = validateGhostManifest(m);
     expect(v.ok).toBe(false);
-    expect(!v.ok && v.reason).toContain('cindy');
+    expect(!v.ok && v.reason).toContain('aibert');
   });
 
   it('空数组 / 空对象 / 重复动作 / 非对象仍拒绝', () => {
@@ -2175,13 +2175,13 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
     }
   });
 
-  // #784:media 类目落位必须独立成键——曾经的 `else cindy.video = …` 兜底
+  // #784:media 类目落位必须独立成键——曾经的 `else aibert.video = …` 兜底
   // 分支会把新类目的动作静默塞进 video,校验层还照样放行。
-  it('media 类目落进 cindy.media,不串到 video', () => {
+  it('media 类目落进 aibert.media,不串到 video', () => {
     const v = validateGhostManifest(chipWithModel({ media: ['deposit'] }));
     expect(v.ok, JSON.stringify(v)).toBe(true);
-    expect(v.ok && v.manifest.cindy).toEqual({ media: ['deposit'] });
-    expect(v.ok && v.manifest.cindy?.video).toBeUndefined();
+    expect(v.ok && v.manifest.aibert).toEqual({ media: ['deposit'] });
+    expect(v.ok && v.manifest.aibert?.video).toBeUndefined();
   });
 
   it('三类目可同时声明', () => {
@@ -2189,7 +2189,7 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
       chipWithModel({ image: ['generate', 'edit'], video: ['edit'], media: ['deposit'] }),
     );
     expect(v.ok, JSON.stringify(v)).toBe(true);
-    expect(v.ok && v.manifest.cindy).toEqual({
+    expect(v.ok && v.manifest.aibert).toEqual({
       image: ['generate', 'edit'],
       video: ['edit'],
       media: ['deposit'],
@@ -2198,18 +2198,18 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
 
   // 2026-07-31 快问快答:text 类目独立落位(同 #784 的落位纪律),权限清单
   // 单独成行(cindy:text.oneshot,带固定说明)。
-  it('text 类目落进 cindy.text,并生成 cindy:text.oneshot 权限行', () => {
+  it('text 类目落进 aibert.text,并生成 cindy:text.oneshot 权限行', () => {
     const v = validateGhostManifest(chipWithModel({ text: ['oneshot'] }));
     expect(v.ok, JSON.stringify(v)).toBe(true);
     if (!v.ok) return;
-    expect(v.manifest.cindy).toEqual({ text: ['oneshot'] });
-    expect(v.manifest.cindy?.image).toBeUndefined();
-    expect(v.manifest.cindy?.video).toBeUndefined();
+    expect(v.manifest.aibert).toEqual({ text: ['oneshot'] });
+    expect(v.manifest.aibert?.image).toBeUndefined();
+    expect(v.manifest.aibert?.video).toBeUndefined();
     expect(ghostPermissionItems(v.manifest)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           key: 'cindy:text.oneshot',
-          kind: 'cindy',
+          kind: 'aibert',
           labelKey: 'cindyTextOneshot',
           detailKey: 'cindyTextOneshotDetail',
         }),
@@ -2219,18 +2219,18 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
 
   // 2026-08-04 文本转向量:embed 类目独立落位(同 #784 的落位纪律),权限清单
   // 单独成行,说明里插值单次条数上限(常量单源,四份 locale 自动跟随)。
-  it('embed 类目落进 cindy.embed,并生成带条数上限的 cindy:embed.text 权限行', () => {
+  it('embed 类目落进 aibert.embed,并生成带条数上限的 cindy:embed.text 权限行', () => {
     const v = validateGhostManifest(chipWithModel({ embed: ['text'] }));
     expect(v.ok, JSON.stringify(v)).toBe(true);
     if (!v.ok) return;
-    expect(v.manifest.cindy).toEqual({ embed: ['text'] });
-    expect(v.manifest.cindy?.text).toBeUndefined();
-    expect(v.manifest.cindy?.image).toBeUndefined();
+    expect(v.manifest.aibert).toEqual({ embed: ['text'] });
+    expect(v.manifest.aibert?.text).toBeUndefined();
+    expect(v.manifest.aibert?.image).toBeUndefined();
     expect(ghostPermissionItems(v.manifest)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           key: 'cindy:embed.text',
-          kind: 'cindy',
+          kind: 'aibert',
           labelKey: 'cindyEmbedText',
           detailKey: 'cindyEmbedTextDetail',
           detailArgs: { max: String(GHOST_CINDY_EMBED_MAX_TEXTS) },
@@ -2258,7 +2258,7 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
       }),
     );
     expect(v.ok, JSON.stringify(v)).toBe(true);
-    expect(v.ok && v.manifest.cindy).toEqual({
+    expect(v.ok && v.manifest.aibert).toEqual({
       image: ['generate'],
       video: ['edit'],
       media: ['deposit'],
@@ -2267,19 +2267,19 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
     });
   });
 
-  it('search 类目落进 cindy.search，并生成独立的 Web Search 权限行', () => {
+  it('search 类目落进 aibert.search，并生成独立的 Web Search 权限行', () => {
     const manifest = chipWithModel({ search: ['web'] });
-    manifest.slots = ['panel', 'cindy', 'tool'];
+    manifest.slots = ['panel', 'aibert', 'tool'];
     manifest.tools = [{ name: 'research', description: '查询资料' }];
     const v = validateGhostManifest(manifest);
     expect(v.ok, JSON.stringify(v)).toBe(true);
     if (!v.ok) return;
-    expect(v.manifest.cindy).toEqual({ search: ['web'] });
+    expect(v.manifest.aibert).toEqual({ search: ['web'] });
     expect(ghostPermissionItems(v.manifest)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           key: 'cindy:search.web',
-          kind: 'cindy',
+          kind: 'aibert',
           labelKey: 'cindySearchWeb',
           detailKey: 'cindySearchWebDetail',
         }),
@@ -2289,13 +2289,13 @@ describe('ghost · cindy 能力详单校验(字段旧名 model 别名兼容)', (
 
   // 2026-08-05:oneshotModel 快问快答偏好模型(标量意图键,不是类目;
   // 必须与 text.oneshot 成对;权限行说明换带模型版本,装入即知情)。
-  it('oneshotModel 合法声明:落 cindy.oneshotModel,权限行说明带模型', () => {
+  it('oneshotModel 合法声明:落 aibert.oneshotModel,权限行说明带模型', () => {
     const v = validateGhostManifest(
       chipWithModel({ text: ['oneshot'], oneshotModel: 'codex/gpt-5.5' }),
     );
     expect(v.ok, JSON.stringify(v)).toBe(true);
     if (!v.ok) return;
-    expect(v.manifest.cindy).toEqual({ text: ['oneshot'], oneshotModel: 'codex/gpt-5.5' });
+    expect(v.manifest.aibert).toEqual({ text: ['oneshot'], oneshotModel: 'codex/gpt-5.5' });
     expect(ghostPermissionItems(v.manifest)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -2387,25 +2387,25 @@ describe('ghost · model → cindy 旧名兼容(2026-07-11 更名)', () => {
     });
     expect(v.ok, JSON.stringify(v)).toBe(true);
     expect(v.ok && v.manifest).not.toHaveProperty('slots');
-    expect(v.ok && v.manifest.cindy).toEqual({ image: ['generate'] });
+    expect(v.ok && v.manifest.aibert).toEqual({ image: ['generate'] });
     expect(v.ok && (v.manifest as unknown as Record<string, unknown>).model).toBeUndefined();
   });
 
   it("新旧字段并存时以 cindy 为准；无详单的 model/cindy 槽同时丢弃", () => {
     const both = validateGhostManifest({
       ...goodChipManifest(),
-      slots: ['panel', 'cindy'],
-      cindy: { image: ['generate', 'edit'] },
+      slots: ['panel', 'aibert'],
+      aibert: { image: ['generate', 'edit'] },
       model: { image: ['generate'] },
     });
-    expect(both.ok && both.manifest.cindy).toEqual({ image: ['generate', 'edit'] });
+    expect(both.ok && both.manifest.aibert).toEqual({ image: ['generate', 'edit'] });
 
     const dup = validateGhostManifest({
       ...goodChipManifest(),
-      slots: ['panel', 'model', 'cindy'],
+      slots: ['panel', 'model', 'aibert'],
     });
     expect(dup.ok).toBe(true);
-    if (dup.ok) expect(dup.manifest.cindy).toBeUndefined();
+    if (dup.ok) expect(dup.manifest.aibert).toBeUndefined();
   });
 });
 
@@ -2715,31 +2715,31 @@ describe('ghost · whenToUse(语义召回线索)', () => {
 });
 
 describe('ghost · cindy 详单 video 类目', () => {
-  const withCindy = (cindy: unknown): Record<string, unknown> => ({
+  const withCindy = (aibert: unknown): Record<string, unknown> => ({
     ...goodChipManifest(),
-    slots: ['panel', 'cindy'],
-    cindy,
+    slots: ['panel', 'aibert'],
+    aibert,
   });
 
   it('video 类目合法收入;image/video 可并存', () => {
     const v = validateGhostManifest(withCindy({ video: ['generate', 'edit'] }));
-    expect(v.ok && v.manifest.cindy?.video).toEqual(['generate', 'edit']);
+    expect(v.ok && v.manifest.aibert?.video).toEqual(['generate', 'edit']);
     const both = validateGhostManifest(withCindy({ image: ['generate'], video: ['generate'] }));
-    expect(both.ok && both.manifest.cindy?.image).toEqual(['generate']);
-    expect(both.ok && both.manifest.cindy?.video).toEqual(['generate']);
+    expect(both.ok && both.manifest.aibert?.image).toEqual(['generate']);
+    expect(both.ok && both.manifest.aibert?.video).toEqual(['generate']);
   });
 
   it('video 保留未知动作，空数组和重复动作仍拒绝', () => {
     const future = validateGhostManifest(withCindy({ video: ['transcode'] }));
-    expect(future).toMatchObject({ ok: true, manifest: { cindy: { video: ['transcode'] } } });
+    expect(future).toMatchObject({ ok: true, manifest: { aibert: { video: ['transcode'] } } });
     expect(validateGhostManifest(withCindy({ video: [] })).ok).toBe(false);
     expect(validateGhostManifest(withCindy({ video: ['generate', 'generate'] })).ok).toBe(false);
   });
 
   it('未知类目保留但不生成权限', () => {
     const future = validateGhostManifest(withCindy({ audio: ['generate'] }));
-    expect(future).toMatchObject({ ok: true, manifest: { cindy: { audio: ['generate'] } } });
-    if (future.ok) expect(ghostPermissionItems(future.manifest).filter((item) => item.kind === 'cindy')).toEqual([]);
+    expect(future).toMatchObject({ ok: true, manifest: { aibert: { audio: ['generate'] } } });
+    if (future.ok) expect(ghostPermissionItems(future.manifest).filter((item) => item.kind === 'aibert')).toEqual([]);
   });
 
   // #784:寄存是唯一"不花钱就写用户媒体库"的能力,确认框必须单独列一行,
@@ -2748,7 +2748,7 @@ describe('ghost · cindy 详单 video 类目', () => {
     const v = validateGhostManifest(withCindy({ media: ['deposit'] }));
     expect(v.ok, JSON.stringify(v)).toBe(true);
     if (!v.ok) return;
-    const items = ghostPermissionItems(v.manifest).filter((i) => i.kind === 'cindy');
+    const items = ghostPermissionItems(v.manifest).filter((i) => i.kind === 'aibert');
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({
       key: 'cindy:media.deposit',
@@ -2772,11 +2772,11 @@ describe('ghost · cindy 详单 video 类目', () => {
     expect(v.ok).toBe(true);
     if (!v.ok) return;
     const keys = ghostPermissionItems(v.manifest)
-      .filter((i) => i.kind === 'cindy')
+      .filter((i) => i.kind === 'aibert')
       .map((i) => i.key);
     expect(keys).toEqual(['cindy:image.generate', 'cindy:video.generate', 'cindy:video.edit']);
     const labels = ghostPermissionItems(v.manifest)
-      .filter((i) => i.kind === 'cindy')
+      .filter((i) => i.kind === 'aibert')
       .map((i) => i.labelKey);
     expect(labels).toContain('cindyVideoGenerate');
     expect(labels).toContain('cindyVideoEdit');
@@ -2792,8 +2792,8 @@ describe('ghost · 逐项权限清单', () => {
     version: '1.0.0',
     kind: 'chip',
     entry: 'main.js',
-    slots: ['panel', 'cindy', 'tool'],
-    cindy: { image: ['generate', 'edit'] },
+    slots: ['panel', 'aibert', 'tool'],
+    aibert: { image: ['generate', 'edit'] },
     tools: [
       { name: 'gen_image', description: '出图' },
       { name: 'edit_image', description: '改图' },
@@ -2855,10 +2855,10 @@ describe('ghost · 逐项权限清单', () => {
       version: '1.0.0',
       kind: 'chip',
       entry: 'main.js',
-      slots: ['cindy', 'tool'],
+      slots: ['aibert', 'tool'],
       tools: [{ name: 't', description: 'd' }],
     };
-    expect(ghostPermissionItems(chipNoNeeds).filter((i) => i.kind === 'cindy')).toEqual([]);
+    expect(ghostPermissionItems(chipNoNeeds).filter((i) => i.kind === 'aibert')).toEqual([]);
   });
 
   it('diff:新增/移除按稳定 key 对齐,面板换边 = 移除+新增,unchanged 取新版条目', () => {
@@ -2866,7 +2866,7 @@ describe('ghost · 逐项权限清单', () => {
     const next: GhostManifest = {
       ...fullChip(),
       version: '2.0.0',
-      cindy: { image: ['generate'] }, // 移除 edit
+      aibert: { image: ['generate'] }, // 移除 edit
       tools: [...(fullChip().tools ?? []), { name: 'style_image', description: '风格化' }], // 新增工具
       panel: { title: '画廊', html: 'panel.html', position: 'tab' }, // 换形态(right 已退役)
     };
@@ -3174,8 +3174,8 @@ describe('ghost · launch 启动模式(2026-07-12)', () => {
 
 describe('ghost · 官方保留 id 前缀', () => {
   it('isOfficialGhostId:三类完整前缀命中,近似形态不命中', () => {
-    expect(isOfficialGhostId('cindy-web-search')).toBe(true);
-    expect(isOfficialGhostId('cindy-art')).toBe(true);
+    expect(isOfficialGhostId('aibert-web-search')).toBe(true);
+    expect(isOfficialGhostId('aibert-art')).toBe(true);
     expect(isOfficialGhostId('filo-google')).toBe(true);
     expect(isOfficialGhostId('xd-mivo')).toBe(true);
     // 前缀必须完整命中:cindyart 无连字符、my-cindy- 前缀不在最左都不算官方。
@@ -3186,7 +3186,7 @@ describe('ghost · 官方保留 id 前缀', () => {
 
   it('历史官方名字谓词不决定普通导入准入', () => {
     const cases: ReadonlyArray<readonly [id: string, expected: boolean]> = [
-      ['cindy-art', true],
+      ['aibert-art', true],
       ['filo-google', true],
       ['xd-mivo', true],
       ['acme-feishu', false],

@@ -292,8 +292,8 @@ describe('providerSecrets registry', () => {
 
   it('plugin keys do not resolve historical provider aliases', () => {
     for (const [id, secret, provider] of [
-      ['cindy-web-search', 'brave_api_key', 'brave'],
-      ['cindy-web-search', 'tavily_api_key', 'tavily'],
+      ['aibert-web-search', 'brave_api_key', 'brave'],
+      ['aibert-web-search', 'tavily_api_key', 'tavily'],
       ['xd-mivo', 'mivo_api_key', 'mivo'],
     ] as const) {
       expect(ghostSecretStorageKey(id, secret)).toBe(`ghost_secret_${id}_${secret}`);

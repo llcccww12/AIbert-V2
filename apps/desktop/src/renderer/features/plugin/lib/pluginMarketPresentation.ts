@@ -59,7 +59,7 @@ export function pluginPresentationDescription({ description, ghostId }: Pick<Plu
   if (!description) return ghostId;
   if (!ALBERT_DESKTOP_BRAND) return description;
   return brandProductCopy(description
-    .replace(/支持\s*\$cindy-art\s*直接召唤/gi, '支持通过插件快捷指令调用')
+    .replace(/支持\s*\$aibert-art\s*直接召唤/gi, '支持通过插件快捷指令调用')
     .replace(/(?<!\S)\.cindy folder\b/gi, 'configuration folder')
     .replace(/^Cindy\s*内置的\s*|^Cindy(?:'s)?\s+built-in\s+/i, '')
     .replace(/在\s*Cindy\s*(?:中|里)/gi, `在 ${BRAND_NAME} 中`)

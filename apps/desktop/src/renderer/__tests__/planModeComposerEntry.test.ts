@@ -140,7 +140,7 @@ describe('统一 composer 建议入口', () => {
             type: 'plugin-command',
             name: 'Cindy Art',
             relPath: 'art',
-            pluginId: 'cindy-art',
+            pluginId: 'aibert-art',
           },
         },
       ],

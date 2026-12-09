@@ -74,11 +74,11 @@ try {
       localStorage.setItem('logic', ${JSON.stringify(id)});
       const bus = new BroadcastChannel('same-plugin');
       bus.onmessage = event => bus.postMessage({ answer: event.data, plugin: ${JSON.stringify(id)} });
-      cindy.onHostMessage(async message => {
+      aibert.onHostMessage(async message => {
         if (message.type === 'tool-call') {
           const result = await cindy.node.request({ method: 'echo', params: message.args });
-          await cindy.send({ type: 'tool-result', callId: message.callId, ...result });
-        } else await cindy.send({ delivered: message });
+          await aibert.send({ type: 'tool-result', callId: message.callId, ...result });
+        } else await aibert.send({ delivered: message });
       });
       globalThis.pluginReady = true;
     `);

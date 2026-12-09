@@ -95,7 +95,7 @@ describe("mobile plugin page transport", () => {
       expect(receive).toHaveBeenCalledTimes(1);
       const back = vi.fn(),
         lifecycle = vi.fn();
-      const helper = window.eval("window.cindyMobile");
+      const helper = window.eval("window.aibertMobile");
       helper.onBack(back);
       helper.onLifecycle(lifecycle);
       helper.setNavigation(true, "Course");
@@ -251,7 +251,7 @@ describe("mobile plugin render and empty-response receipts", () => {
   it("requires the author's matching content receipt; polling, load and stale/covered frames cannot mark read", async () => {
     const h = await harness();
     try {
-      const helper = h.dom.window.eval("window.cindyMobile");
+      const helper = h.dom.window.eval("window.aibertMobile");
       const unread = vi.fn();
       helper.onUnread(unread);
       await Promise.resolve();

@@ -348,9 +348,9 @@ function scaffoldManifest(input: ForgeScaffoldInput): Record<string, unknown> {
 
 /** 最小浏览器沙箱插件的 main.js。 */
 function plainMainSource(): string {
-  return `cindy.onHostMessage(async function (msg) {
+  return `aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'tool-call' || msg.tool !== 'hello') return;
-  await cindy.send({
+  await aibert.send({
     type: 'tool-result',
     callId: msg.callId,
     ok: true,
@@ -362,16 +362,16 @@ function plainMainSource(): string {
 
 /** 带交互卡片和真实用户点击票的 Agent 模板。 */
 function agentActionMainSource(): string {
-  return `cindy.onHostMessage(async function (msg) {
+  return `aibert.onHostMessage(async function (msg) {
   if (msg.type === 'tool-call' && msg.tool === 'show_agent_actions') {
-    await cindy.send({
+    await aibert.send({
       type: 'card-update',
       callId: msg.callId,
       v: 2,
       html: '<div style="padding:12px"><p>让 Agent 接下来怎么做？</p><button data-ghost-action="continue">继续当前会话</button> <button data-ghost-action="fork">分叉会话</button> <button data-ghost-action="new">新建会话</button></div>',
       height: 150
     });
-    await cindy.send({
+    await aibert.send({
       type: 'tool-result',
       callId: msg.callId,
       ok: true,
@@ -382,7 +382,7 @@ function agentActionMainSource(): string {
 
   if (msg.type !== 'event' || msg.name !== 'card-action') return;
   if (!msg.userActionToken) {
-    await cindy.send({
+    await aibert.send({
       type: 'card-update',
       callId: msg.spawnCallId,
       v: 2,
@@ -402,7 +402,7 @@ function agentActionMainSource(): string {
     userActionToken: msg.userActionToken,
     title: mode === 'new' ? '插件发起的新任务' : undefined
   });
-  await cindy.send({
+  await aibert.send({
     type: 'card-update',
     callId: msg.spawnCallId,
     v: 2,
@@ -418,20 +418,20 @@ function agentActionMainSource(): string {
 
 /** 普通 JSON-RPC Node 服务的 main.js。 */
 function nodeJsonRpcMainSource(): string {
-  return `cindy.onHostMessage(async function (msg) {
+  return `aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'tool-call' || msg.tool !== 'node_echo') return;
   const response = await cindy.node.request({
     method: 'echo',
     params: { text: String(msg.args.text || '') }
   });
   if (!response.ok) {
-    await cindy.send({
+    await aibert.send({
       type: 'tool-result', callId: msg.callId, ok: false,
       errorCode: 'NODE_REQUEST_FAILED', message: response.message
     });
     return;
   }
-  await cindy.send({
+  await aibert.send({
     type: 'tool-result', callId: msg.callId, ok: true,
     result: response.result
   });
@@ -466,20 +466,20 @@ readline.createInterface({ input: process.stdin }).on('line', function (line) {
 
 /** stdio MCP 模板的 main.js。 */
 function nodeMcpMainSource(): string {
-  return `cindy.onHostMessage(async function (msg) {
+  return `aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'tool-call' || msg.tool !== 'echo_via_mcp') return;
   const response = await cindy.node.request({
     method: 'tools/call',
     params: { name: 'echo', arguments: { text: String(msg.args.text || '') } }
   });
   if (!response.ok) {
-    await cindy.send({
+    await aibert.send({
       type: 'tool-result', callId: msg.callId, ok: false,
       errorCode: 'MCP_REQUEST_FAILED', message: response.message
     });
     return;
   }
-  await cindy.send({
+  await aibert.send({
     type: 'tool-result', callId: msg.callId, ok: true,
     result: { mcpResult: response.result }
   });
@@ -561,10 +561,10 @@ function scaffoldFiles(input: ForgeScaffoldInput): Record<string, string | Buffe
             : plainMainSource(),
   };
   if (input.withUi) {
-    const handler = interactiveExampleMain.replace('cindy.onHostMessage(handleInteractivePage);', '');
+    const handler = interactiveExampleMain.replace('aibert.onHostMessage(handleInteractivePage);', '');
     files['main.js'] = handler + String(files['main.js']).replace(
-      'cindy.onHostMessage(async function (msg) {',
-      'cindy.onHostMessage(async function (msg) {\n  if (handleInteractivePage(msg)) return;',
+      'aibert.onHostMessage(async function (msg) {',
+      'aibert.onHostMessage(async function (msg) {\n  if (handleInteractivePage(msg)) return;',
     );
     files['ui/page.html'] = interactiveExampleHtml;
   }

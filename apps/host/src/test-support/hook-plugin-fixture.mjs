@@ -2,7 +2,7 @@
 // Chromium, the shared GhostRuntime), as installed plugins run on the Host (plugins/runtime.ts).
 //
 // Hooks (will-user-message and the runtime control points) reach a plugin's logic page through
-// cindy.onHostMessage, and the plugin answers with cindy.send({ type: 'event-verdict', hookId, ... })
+// aibert.onHostMessage, and the plugin answers with aibert.send({ type: 'event-verdict', hookId, ... })
 // (plugin-creator references: plugin-event-subscriptions.md, plugin-control-points.md). A Node worker
 // cannot answer them: its events also go to the logic page. So the fixture is a logic plugin.
 //
@@ -46,14 +46,14 @@ export function writeHookPlugin(dir, { id = 'hook-fixture', hooks = ['will-user-
   }, null, 2));
   fs.writeFileSync(path.join(dir, 'main.js'), `
     const behaviors = ${JSON.stringify(behaviors)};
-    cindy.onHostMessage(async message => {
-      await cindy.send({ type: 'fixture-received', message });
+    aibert.onHostMessage(async message => {
+      await aibert.send({ type: 'fixture-received', message });
       if (!message || message.type !== 'event' || typeof message.hookId !== 'string') return;
       const behavior = behaviors[message.name];
       if (behavior === undefined || behavior === 'silent') return;
       if (behavior === 'throw') throw new Error('fixture plugin failure');
       const { impersonate, ...verdict } = behavior;
-      await cindy.send({ type: 'event-verdict', hookId: impersonate ?? message.hookId, ...verdict });
+      await aibert.send({ type: 'event-verdict', hookId: impersonate ?? message.hookId, ...verdict });
     });
     globalThis.fixtureReady = true;
   `);

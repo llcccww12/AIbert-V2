@@ -117,7 +117,7 @@
 - 阶段、百分比或简短提示：声明 `kind:"status"` 的原生控件，使用 `cindy.ui.updateContribution`
   更新 `title/visible`；也可更新动作按钮本身的标题。工具的标准 `onprogress` 可供页面接收，
   由插件选择转换为哪些面向用户的状态，不自动把每条底层进度弹给用户。
-- 成功、提醒或失败轻提示：后台声明 `notify:true`，使用既有 `cindy.send({type:'notify',text,tone})`。
+- 成功、提醒或失败轻提示：后台声明 `notify:true`，使用既有 `aibert.send({type:'notify',text,tone})`。
   遵循通知能力的限速，不用连续 toast 刷进度。
 - 需要查看详情或继续交互：显式调用 `cindy.ui.open` 打开本插件已声明的页面，或沿用原弹层入口。
 
@@ -411,7 +411,7 @@ await app.callServerTool({ name: 'cindy.ui.appearance', arguments: { reset: ['bo
 function publish() {
   return cindy.ui?.updateContribution('progress', () => ({ title: '已就绪', disabled: false, visible: true }));
 }
-cindy.onHostMessage(message => {
+aibert.onHostMessage(message => {
   if (message.type === 'ui-consumers') void publish();
 });
 await cindy.ping(); // 复用原握手恢复已存在的需求。

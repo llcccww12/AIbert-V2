@@ -12,7 +12,7 @@ import type { AIbertEvaluateToolRequest } from 'aibert-tools';
  * (旧名 model-request 兼容)。获准的 media_request 直接调用 Cindy AI 网关；
  * 以下是存量媒体生成代办：
  *
- *   电子脑 cindy.send({type:'cindy-request', kind:'gen_image'|'edit_image'|'gen_video'|'edit_video', …})
+ *   电子脑 aibert.send({type:'cindy-request', kind:'gen_image'|'edit_image'|'gen_video'|'edit_video', …})
  *     → 资格审(声明了 'cindy' 卡槽 + 能力详单?按类目.动作粒度)
  *     → 频控(默认不限并发;用户可按意识配置在途上限,经 deps.getInflightLimit
  *       注入——配了才闸,防失控刷付费接口;配额治理随分发渠道重启)
@@ -939,15 +939,15 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态' };
     }
-    if (!ghost.manifest.cindy) {
-      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
+    if (!ghost.manifest.aibert) {
+      return { ok: false, message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办` };
     }
     // 能力粒度资格审:详单里没申请的动作点不了(缺详单 = 零能力,提示作者补声明)。
-    const declaredActions: readonly string[] = ghost.manifest.cindy?.[info.category] ?? [];
+    const declaredActions: readonly string[] = ghost.manifest.aibert?.[info.category] ?? [];
     if (!declaredActions.includes(info.action)) {
       return {
         ok: false,
-        message: `本意识未声明${CATEGORY_LABEL[info.category]}「${info.verb}」能力(身份卡 cindy.${info.category} 缺 "${info.action}"),请意识作者更新声明`,
+        message: `本意识未声明${CATEGORY_LABEL[info.category]}「${info.verb}」能力(身份卡 aibert.${info.category} 缺 "${info.action}"),请意识作者更新声明`,
       };
     }
 
@@ -1392,15 +1392,15 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态' };
     }
-    if (!ghost.manifest.cindy) {
-      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
+    if (!ghost.manifest.aibert) {
+      return { ok: false, message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办` };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.media ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.media ?? [];
     if (!declared.includes('deposit')) {
       return {
         ok: false,
         message:
-          '本意识未声明媒体「寄存」能力(身份卡 cindy.media 缺 "deposit"),请意识作者更新声明',
+          '本意识未声明媒体「寄存」能力(身份卡 aibert.media 缺 "deposit"),请意识作者更新声明',
       };
     }
     return null;
@@ -1423,19 +1423,19 @@ export class GhostCindySlot {
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    if (!ghost.manifest.cindy) {
+    if (!ghost.manifest.aibert) {
       return {
         ok: false,
-        message: `本意识未声明 cindy 能力，无权请 ${BRAND_NAME} 搜索`,
+        message: `本意识未声明 aibert 能力，无权请 ${BRAND_NAME} 搜索`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.search ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.search ?? [];
     if (!declared.includes('web')) {
       return {
         ok: false,
         message:
-          '本意识未声明搜索「网页搜索」能力(身份卡 cindy.search 缺 "web")，请意识作者更新声明',
+          '本意识未声明搜索「网页搜索」能力(身份卡 aibert.search 缺 "web")，请意识作者更新声明',
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -1541,7 +1541,7 @@ export class GhostCindySlot {
           ghostId,
           callId,
           callerTool,
-          'cindy.search.web',
+          'aibert.search.web',
           requestKey,
         )
       ) {
@@ -1622,7 +1622,7 @@ export class GhostCindySlot {
           ghostId,
           callId,
           callerTool,
-          'cindy.search.web',
+          'aibert.search.web',
           requestKey,
           allowRetry,
         );
@@ -1647,19 +1647,19 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态', errorCode: 'PERMISSION_DENIED' };
     }
-    if (!ghost.manifest.cindy) {
+    if (!ghost.manifest.aibert) {
       return {
         ok: false,
-        message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办`,
+        message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.text ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.text ?? [];
     if (!declared.includes('oneshot')) {
       return {
         ok: false,
         message:
-          '本意识未声明文本「快问快答」能力(身份卡 cindy.text 缺 "oneshot"),请意识作者更新声明',
+          '本意识未声明文本「快问快答」能力(身份卡 aibert.text 缺 "oneshot"),请意识作者更新声明',
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -1733,7 +1733,7 @@ export class GhostCindySlot {
       if (selected) {
         route = { kind: 'catalog', ...selected };
       } else {
-        const declaredModel = ghost.manifest.cindy?.oneshotModel;
+        const declaredModel = ghost.manifest.aibert?.oneshotModel;
         const resolved = declaredModel ? this.deps.resolveOneshotModel?.(declaredModel) : null;
         if (resolved) route = { kind: 'catalog', ...resolved };
       }
@@ -1835,19 +1835,19 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态', errorCode: 'PERMISSION_DENIED' };
     }
-    if (!ghost.manifest.cindy) {
+    if (!ghost.manifest.aibert) {
       return {
         ok: false,
-        message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办`,
+        message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办`,
         errorCode: 'PERMISSION_DENIED',
       };
     }
-    const declared: readonly string[] = ghost.manifest.cindy?.embed ?? [];
+    const declared: readonly string[] = ghost.manifest.aibert?.embed ?? [];
     if (!declared.includes('text')) {
       return {
         ok: false,
         message:
-          '本意识未声明「文本转向量」能力(身份卡 cindy.embed 缺 "text"),请意识作者更新声明',
+          '本意识未声明「文本转向量」能力(身份卡 aibert.embed 缺 "text"),请意识作者更新声明',
         errorCode: 'PERMISSION_DENIED',
       };
     }
@@ -2366,8 +2366,8 @@ export class GhostCindySlot {
     if (!ghost || !ghost.enabled) {
       return { ok: false, message: '意识不在可用状态' };
     }
-    if (!ghost.manifest.cindy) {
-      return { ok: false, message: `本意识未声明 cindy 能力,无权请 ${BRAND_NAME} 代办` };
+    if (!ghost.manifest.aibert) {
+      return { ok: false, message: `本意识未声明 aibert 能力,无权请 ${BRAND_NAME} 代办` };
     }
     if (typeof p.jobId !== 'string' || p.jobId.length === 0 || p.jobId.length > MAX_JOB_ID_LEN) {
       return { ok: false, message: 'jobId 不合法(mode:submit 受理时返回的任务号)' };

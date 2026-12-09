@@ -76,7 +76,7 @@ export function readContributionInstallation(instanceId: string, expected?: Cont
   if (!ghost) throwIpcError('NOT_FOUND', 'Installed plugin not found');
   if (expected && (ghost.dir !== expected.directory || ghostInstallApprovalToken(ghost.approval) !== expected.approvalToken))
     throwIpcError('PRECONDITION_FAILED', 'Original installed plugin no longer matches this account');
-  if (ghost.namespace === null && ghost.publishingSource?.kind === 'public-market' && ghost.trust?.level === 'cindy-official')
+  if (ghost.namespace === null && ghost.publishingSource?.kind === 'public-market' && ghost.trust?.level === 'aibert-official')
     throwIpcError('OFFICIAL_PLUGIN_GITHUB_REQUIRED', 'Submit official public plugins through GitHub to keep repository source complete and maintainable');
   if (ghost.approval.state !== 'approved' || ghost.namespaceState !== 'confirmed' || (ghost.namespace !== null && ghost.namespace !== LOCAL_PLUGIN_NAMESPACE) ||
     ghost.builtin)

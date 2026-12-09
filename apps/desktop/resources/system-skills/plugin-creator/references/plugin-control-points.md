@@ -28,11 +28,11 @@ const result = await cindy.checks.probe([{providerId, source:"mail", from, to}])
 
 来源处理器：
 ```js
-cindy.onHostMessage(async msg => {
+aibert.onHostMessage(async msg => {
   if (msg.type !== 'change-check') return;
   let state = 'unknown';
   try { state = await checkOwnAccounts(msg.source, msg.from, msg.to); } catch {}
-  cindy.send({type:'change-check-result', requestId:msg.requestId, state});
+  aibert.send({type:'change-check-result', requestId:msg.requestId, state});
 });
 ```
 
@@ -95,7 +95,7 @@ const r = await cindy.request({ kind: 'control-points' });
 ### 收到询问、回裁决
 
 ```js
-cindy.onHostMessage(async (msg) => {
+aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'event' || msg.name !== 'will-schedule-run') return;
   // msg.data:见下表;msg.deadline:本次截止时间(ms),外部请求的超时要留出余量。
   let action = 'allow', reason;
@@ -106,7 +106,7 @@ cindy.onHostMessage(async (msg) => {
     // 出错时什么都不回也行:主机按用户在该任务里设置的出错处理执行。
     return;
   }
-  cindy.send({ type: 'event-verdict', hookId: msg.hookId, action, reason });
+  aibert.send({ type: 'event-verdict', hookId: msg.hookId, action, reason });
 });
 ```
 
@@ -147,7 +147,7 @@ cindy.onHostMessage(async (msg) => {
 伙伴的任务一直延续,也不会问。回 `route` 时带上完整组合:
 
 ```js
-cindy.send({
+aibert.send({
   type: 'event-verdict', hookId: msg.hookId, action: 'route', reason: '写代码 92%',
   route: { agentKind: 'cc', model: 'claude-opus-5-5', providerId: 'anthropic', effort: 'high' },
 });
@@ -245,7 +245,7 @@ cindy.send({
 返回示例：
 
 ```js
-cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'context',
+aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'context',
   blocks: [{ id: 'project-notes', text: 'Retrieved project reference material.' }] });
 ```
 
@@ -259,7 +259,7 @@ system prompt，不改变显示／落库的主人原话，也不进入自动审�
 已搜到的记忆。返回：
 
 ```js
-cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'memories',
+aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'memories',
   entries: [{ id: 'preference-1', title: 'Preferred format', type: 'reference',
     content: 'Complete memory content returned inline.' }] });
 ```
@@ -295,10 +295,10 @@ Claude Code、Codex、Pi 都复用同一个检索入口；多插件仅调用任�
 ```js
 if (msg.type === 'event' && msg.name === 'will-tool-call') {
   if (msg.data.engine === 'pi') {
-    cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'tool',
+    aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'tool',
       tool: { input: { ...msg.data.input, /* Pi 原生工具参数 */ } } });
   } else {
-    cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'allow' });
+    aibert.send({ type: 'event-verdict', hookId: msg.hookId, action: 'allow' });
   }
 }
 ```

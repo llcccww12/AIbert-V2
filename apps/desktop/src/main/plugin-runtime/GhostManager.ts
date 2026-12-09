@@ -221,14 +221,14 @@ function relIdFromUpdatingBackupName(name: string): string | null {
 
 /** 只有宿主安装/播种路径可以写入的 Cindy 官方身份。 */
 export const CINDY_OFFICIAL_GHOST_TRUST: GhostTrustInfo = Object.freeze({
-  level: 'cindy-official',
+  level: 'aibert-official',
   publisherSigned: true,
   publisherVerified: true,
   reviewed: true,
   publisherName: 'Cindy Plugin Market',
 });
 
-export type GhostHostTrustOverride = 'cindy-official';
+export type GhostHostTrustOverride = 'aibert-official';
 
 /**
  * 判断一个已投影的 trust 是否确实来自完整官方 receipt。
@@ -1138,7 +1138,7 @@ export class GhostManager {
     return {
       instanceKey: record.instanceKey,
       ...projected,
-      ...(source?.kind === 'market' && approval.state === 'approved' && approval.receipt.trust?.level === 'cindy-official'
+      ...(source?.kind === 'market' && approval.state === 'approved' && approval.receipt.trust?.level === 'aibert-official'
         ? { installationSource: { kind: 'official' as const } } : {}),
       namespaceState: record.namespaceState,
       ...(record.namespaceState === 'confirmed' || record.namespaceState === 'unconfirmed'
@@ -4314,7 +4314,7 @@ export class GhostManager {
     const clearBuiltinTombstoneOnCommit =
       this.options.isTrustedBundledId?.(manifest.id) === true &&
       this.options.clearBuiltinTombstone !== undefined;
-    const trust = opts?.trustOverride === 'cindy-official'
+    const trust = opts?.trustOverride === 'aibert-official'
       ? CINDY_OFFICIAL_GHOST_TRUST
       : parsed.trust;
 
@@ -4685,7 +4685,7 @@ export class GhostManager {
       allEntries,
       prefix,
     } = parsed;
-    const trust = opts?.trustOverride === 'cindy-official'
+    const trust = opts?.trustOverride === 'aibert-official'
       ? CINDY_OFFICIAL_GHOST_TRUST
       : parsed.trust;
 

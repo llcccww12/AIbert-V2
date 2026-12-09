@@ -84,7 +84,7 @@ AIbert 存下最新状态,显示引擎列表时只读这份记录,**不调用插
 **模型列表**:和普通供应商一样,模型由来源自己提供。发布了 `models` 时,模型选择器按它列出这个引擎的
 模型;没发布时,列出引擎上一次跑任务时自己报告的模型(之前只有「默认模型」)。怎么拿到模型由插件决定,
 例如向外部 Agent 读取它的模型配置。**刷新**也和普通供应商同一时机:用户打开模型选择器时,AIbert 给提供
-引擎的插件的逻辑页发一条 `{ type: 'harnesses-refresh-requested' }`(经 `cindy.onHostMessage`),同一个
+引擎的插件的逻辑页发一条 `{ type: 'harnesses-refresh-requested' }`(经 `aibert.onHostMessage`),同一个
 插件 10 分钟内最多一次;插件收到后重新检测并 `PUT /harnesses` 即可,不需要回复。
 
 **思考深度**:模型带上 `efforts` 后,模型选择器在这一行末尾显示档位,配置浮层里用和内置模型一样的滑杆
@@ -260,7 +260,7 @@ AIbert 默认会根据 `agent_message_chunk`、`agent_thought_chunk`、工具暂
 {
   "sessionUpdate": "usage_update",
   "_meta": {
-    "cindy": {
+    "aibert": {
       "requestUsage": { "outputTokens": 420, "thoughtTokens": 180, "durationMs": 3200 }
     }
   }

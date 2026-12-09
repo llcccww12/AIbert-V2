@@ -33,7 +33,7 @@ async function request(msg, path, method, data, query) {
   const search = Object.entries(query || {}).map(([key, value]) => encodeURIComponent(key) + '=' + encodeURIComponent(String(value))).join('&');
   if (search) url += '?' + search;
   if (USE_MOCK) return mockBackend(path, method, data || {}, query || {});
-  const response = checked(await cindy.fetch({ url, method, callId: msg.callId,
+  const response = checked(await aibert.fetch({ url, method, callId: msg.callId,
     ...(method === 'GET' ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
   }));
   // 不转发响应头或原始错误正文；写操作不自动重试。
@@ -221,7 +221,7 @@ function importPreview(batch) {
     + '<ul>' + rows + '</ul>' + (errors ? '<ul id="import-errors">' + errors + '</ul>' : '')
     + '<button id="confirm-import" data-batch="' + escapeHtml(batch.batchId) + '">确认导入</button><button data-view="overview">取消</button><p id="result" role="status"></p>');
 }
-cindy.onHostMessage(async msg => {
+aibert.onHostMessage(async msg => {
   if (msg.type !== 'tool-call') return;
   const a = msg.args || {};
   let result;
@@ -257,7 +257,7 @@ cindy.onHostMessage(async msg => {
       if (USE_MOCK) result = dataResult(offlineBatch());
       else {
         const upload = handoff ? { handoff: files, field: 'file', fields: a.fields } : { library: files.map(ref => ref.slice(8)), field: 'file', fields: a.fields };
-        const reply = await cindy.fetch({ url, method: 'POST', upload, callId: msg.callId });
+        const reply = await aibert.fetch({ url, method: 'POST', upload, callId: msg.callId });
         if (reply?.errorCode === 'HANDOFF_UNAVAILABLE') throw new InputError('文件已失效，请在对话里重新发送。');
         result = dataResult(JSON.parse(checked(reply).body));
       }
@@ -270,11 +270,11 @@ cindy.onHostMessage(async msg => {
         // 离线示例：把当前记录写成 CSV 放进 Library，页面可显示或用 downloadFile 另存。
         const cell = value => '"' + String(value).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
         const csv = 'id,title\r\n' + records.map(record => cell(record.id) + ',' + cell(record.title) + '\r\n').join('');
-        const written = await cindy.library({ op: 'write', path: 'downloads/' + a.name, content: csv });
+        const written = await aibert.library({ op: 'write', path: 'downloads/' + a.name, content: csv });
         if (!written?.ok) throw new InputError('示例文件写入失败。');
         result = { content: [text('离线示例：已生成记录 CSV。'), { type: 'resource_link', uri: 'library:downloads/' + a.name, name: a.name, mimeType: 'text/csv' }] };
       } else {
-        const response = checked(await cindy.fetch({ url, as: 'library', path: 'downloads/' + a.name, callId: msg.callId }));
+        const response = checked(await aibert.fetch({ url, as: 'library', path: 'downloads/' + a.name, callId: msg.callId }));
         if (!response.library) throw new InputError('后端未返回文件。');
         result = { content: [text('文件已下载。'), { type: 'resource_link', uri: response.library.ref, name: a.name }] };
       }
@@ -295,7 +295,7 @@ cindy.onHostMessage(async msg => {
       } else {
         if (!a.dir_deposit?.token) throw new InputError('请通过 ghost_call.dir 交接单文件后重试。');
         // 在这次模型工具调用里立即消费；不要把 token 留给页面或下一次工具调用。
-        batch = JSON.parse(checked(await cindy.fetch({ url: BASE + '/api/imports/stage', method: 'POST',
+        batch = JSON.parse(checked(await aibert.fetch({ url: BASE + '/api/imports/stage', method: 'POST',
           uploadDir: { token: a.dir_deposit.token, fileField: 'file' }, callId: msg.callId
         })).body);
       }
@@ -306,5 +306,5 @@ cindy.onHostMessage(async msg => {
     const message = error instanceof InputError ? error.message : '操作未完成，请检查服务连接后重试。';
     result = { isError: true, content: [text(message)] };
   }
-  cindy.send({ type: 'tool-result', callId: msg.callId, ok: true, result });
+  aibert.send({ type: 'tool-result', callId: msg.callId, ok: true, result });
 });

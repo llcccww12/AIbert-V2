@@ -61,12 +61,12 @@ afterEach(() => {
   _clearStreamingMediaKeys();
 });
 
-// Production entry: cindy-ui audio must reach the audio-only handler, while
+// Production entry: aibert-ui audio must reach the audio-only handler, while
 // video retains xdt-file's streaming/Range support. The previous Markdown-only
 // cases never exercised rich media; a local .mp3 produced an unplayable URL.
 // Minimal regression: an audio node with src="试听.mp3" (unit/DOM tier).
 describe('MarkdownRenderer rich local media', () => {
-  const richMedia = (kind: string, src: string) => '```cindy-ui\n' + JSON.stringify({
+  const richMedia = (kind: string, src: string) => '```aibert-ui\n' + JSON.stringify({
     version: 1, seq: 1, op: 'create', id: 'media', kind, props: { src },
   }) + '\n```';
 
@@ -146,7 +146,7 @@ describe('MarkdownRenderer managed video targets', () => {
 // 嵌入的播放器和图片就是坏的（路径 chip 却能靠任务目录搜索点亮）。本机会话里媒体要复用同一套
 // 解析：唯一命中换成真实文件，没有命中保持原拼接；远程会话不在本机搜索远端路径。
 describe('MarkdownRenderer workspace-relative media in local sessions', () => {
-  const richNode = (kind: 'video' | 'audio' | 'image', src: string) => '```cindy-ui\n' + JSON.stringify({
+  const richNode = (kind: 'video' | 'audio' | 'image', src: string) => '```aibert-ui\n' + JSON.stringify({
     version: 1, seq: 1, op: 'create', id: 'm', kind, props: { src, alt: 'clip' },
   }) + '\n```';
   const richVideo = richNode('video', 'renders/out/clip.mp4');
@@ -176,10 +176,10 @@ describe('MarkdownRenderer workspace-relative media in local sessions', () => {
   const unique = (href: string) => ({ [href]: { status: 'unique', candidates: [`/task/film/${href}`], kind: 'file' } });
 
   it.each([
-    ['cindy-ui video', richVideo, 'renders/out/clip.mp4', toLocalFileUrl],
+    ['aibert-ui video', richVideo, 'renders/out/clip.mp4', toLocalFileUrl],
     ['Markdown image', '![sheet](work/sheet.jpg)', 'work/sheet.jpg', toLocalFileUrl],
     // 本地音频要走 xdt-audio://，xdt-file:// 不放行音频。
-    ['cindy-ui audio', richNode('audio', 'sfx/hit.wav'), 'sfx/hit.wav',
+    ['aibert-ui audio', richNode('audio', 'sfx/hit.wav'), 'sfx/hit.wav',
       (absPath: string) => toLocalFileUrl(absPath).replace(/^xdt-file:/, 'xdt-audio:')],
   ])('plays the unique workspace match for a %s whose joined path is missing', async (_label, content, href, toUrl) => {
     const { view } = mount(content, LOCAL, unique(href));
@@ -289,8 +289,8 @@ describe('MarkdownRenderer workspace-relative media in local sessions', () => {
     },
   );
 
-  // cindy-ui 图片在流式回答里按静态 Markdown 渲染，流式结束的时机要单独交给它。
-  it('finds a file written after the first lookup for a cindy-ui image when streaming ends', async () => {
+  // aibert-ui 图片在流式回答里按静态 Markdown 渲染，流式结束的时机要单独交给它。
+  it('finds a file written after the first lookup for a aibert-ui image when streaming ends', async () => {
     const image = richNode('image', 'renders/out/still.png');
     const { view, renderWith, resolvePathBatch } = mount(image, LOCAL, { 'renders/out/still.png': { status: 'none', candidates: [] } });
     view.rerender(renderWith(undefined, true));
@@ -302,15 +302,15 @@ describe('MarkdownRenderer workspace-relative media in local sessions', () => {
     await waitFor(() => expect(mediaSrc(view.container)).toBe(toLocalFileUrl('/task/film/renders/out/still.png')));
   });
 
-  // 回复先写普通 Markdown 图片、再开 cindy-ui 块：图片所在的前缀分片已经完整，但整条回复仍在输出，
+  // 回复先写普通 Markdown 图片、再开 aibert-ui 块：图片所在的前缀分片已经完整，但整条回复仍在输出，
   // 流式结束要以整条回复为准，否则后面块还在输出时文件才写出，图片会一直停在拼接地址。
-  it('re-checks a Markdown image before a cindy-ui block when the whole reply finishes', async () => {
+  it('re-checks a Markdown image before a aibert-ui block when the whole reply finishes', async () => {
     const image = '![sheet](work/sheet.jpg)\n\n';
     const { view, resolvePathBatch } = mount(image, LOCAL, { 'work/sheet.jpg': { status: 'none', candidates: [] } });
     const reply = (content: string, isStreaming: boolean) => (
       <MarkdownRenderer workingDir="/task" currentSessionId="s1" isStreaming={isStreaming} renderRichAnswers content={content} />
     );
-    view.rerender(reply(image + '```cindy-ui\n', true));
+    view.rerender(reply(image + '```aibert-ui\n', true));
     await waitFor(() => expect(mediaSrc(view.container)).toBe(toLocalFileUrl('/task/work/sheet.jpg')));
 
     later();
@@ -322,7 +322,7 @@ describe('MarkdownRenderer workspace-relative media in local sessions', () => {
   // 同一次重查里的多个媒体共用一次请求（主进程一次目录遍历），不按媒体个数各自遍历。
   it('re-checks several missing media of one task in a single request', async () => {
     const hrefs = ['renders/out/a.mp4', 'renders/out/b.mp4'];
-    const content = '```cindy-ui\n' + hrefs.map((src, i) => JSON.stringify({
+    const content = '```aibert-ui\n' + hrefs.map((src, i) => JSON.stringify({
       ...(i === 0 ? { version: 1 } : {}), seq: i + 1, op: 'create', id: `m${i}`, kind: 'video', props: { src, alt: 'clip' },
     })).join('\n') + '\n```';
     const sources = (container: HTMLElement) =>
@@ -433,10 +433,10 @@ describe('MarkdownRenderer workspace-relative media in local sessions', () => {
 // PR #9780: file://host/share/x names a share on another computer. In a device session the
 // render-time pre-check (chat-file:stat) and media loads must not hand that path to the
 // controlled computer; an explicit click still asks.
-// Minimal inputs: a file://nas link / inline path / image / cindy-ui video and audio.
+// Minimal inputs: a file://nas link / inline path / image / aibert-ui video and audio.
 describe('MarkdownRenderer file://host targets in device sessions', () => {
   const share = '\\\\nas\\share\\';
-  const richNode = (kind: 'video' | 'audio', src: string) => '```cindy-ui\n' + JSON.stringify({
+  const richNode = (kind: 'video' | 'audio', src: string) => '```aibert-ui\n' + JSON.stringify({
     version: 1, seq: 1, op: 'create', id: 'm', kind, props: { src, alt: 'clip' },
   }) + '\n```';
   const renderInDevice = (content: string) => {
@@ -459,8 +459,8 @@ describe('MarkdownRenderer file://host targets in device sessions', () => {
     ['Markdown image', '![a](file://nas/share/a.png)', 'img', toLocalFileUrl(`${share}a.png`)],
     ['slash-share image', '![a](file:////nas/share/a.png)', 'img', toLocalFileUrl(`${share}a.png`)],
     ['slash-share video', richNode('video', 'file:////nas/share/clip.mp4'), '[data-testid="markdown-video"]', toLocalFileUrl(`${share}clip.mp4`)],
-    ['cindy-ui video', richNode('video', 'file://nas/share/clip.mp4'), '[data-testid="markdown-video"]', toLocalFileUrl(`${share}clip.mp4`)],
-    ['cindy-ui audio', richNode('audio', 'file://nas/share/a.mp3'), 'audio',
+    ['aibert-ui video', richNode('video', 'file://nas/share/clip.mp4'), '[data-testid="markdown-video"]', toLocalFileUrl(`${share}clip.mp4`)],
+    ['aibert-ui audio', richNode('audio', 'file://nas/share/a.mp3'), 'audio',
       toLocalFileUrl(`${share}a.mp3`).replace(/^xdt-file:/, 'xdt-audio:')],
   ])('does not route a file://host %s through the remote media fetch', (_label, content, selector, expected) => {
     const element = renderInDevice(content).container.querySelector(selector);
@@ -498,7 +498,7 @@ describe('MarkdownRenderer hostless media ownership', () => {
     mediaKinds.map(([label, kind, extension]) => [`${scheme} ${label}`, kind, extension, scheme] as const));
   const contentFor = (label: string, kind: string, extension: string, scheme: string, directory = '/tmp') => {
     const src = `${scheme}://${directory}/My%20Pictures/100%.${extension}`;
-    return label.endsWith('Markdown image') ? `![image](<${src}>)` : '```cindy-ui\n' + JSON.stringify({
+    return label.endsWith('Markdown image') ? `![image](<${src}>)` : '```aibert-ui\n' + JSON.stringify({
       version: 1, seq: 1, op: 'create', id: 'm', kind, props: { src },
     }) + '\n```';
   };
@@ -563,7 +563,7 @@ describe('MarkdownRenderer direct audio ownership', () => {
   const audioUrl = (directory = '/tmp') => `xdt-audio://local/?path=${encodeURIComponent(`${directory}/100%.mp3`)}`;
   const contentFor = (entrance: string, src: string) => entrance === 'Markdown audio link'
     ? `[listen](${src})`
-    : '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'a', kind: 'audio', props: { src } }) + '\n```';
+    : '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'a', kind: 'audio', props: { src } }) + '\n```';
   const audioSrc = (container: HTMLElement) => container.querySelector('audio')?.getAttribute('src') ?? null;
   const entrances = ['Markdown audio link', 'rich audio'];
 

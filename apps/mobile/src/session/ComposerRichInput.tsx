@@ -203,7 +203,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
         pendingFocusRef.current = true;
         return;
       }
-      inject('window.cindyComposer.focus();');
+      inject('window.aibertComposer.focus();');
       if (Platform.OS === 'android') webViewRef.current?.requestFocus();
     }, [inject, recovery.onInteraction]);
     const handleTouchStart = useCallback(() => {
@@ -221,7 +221,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
         pendingDocumentRef.current = { document: value, focusAfter, caret };
         return;
       }
-      inject(`window.cindyComposer.applyDocument(${JSON.stringify(value)}, ${focusAfter}, ${JSON.stringify(caret) ?? 'null'}, ${documentId});`);
+      inject(`window.aibertComposer.applyDocument(${JSON.stringify(value)}, ${focusAfter}, ${JSON.stringify(caret) ?? 'null'}, ${documentId});`);
       if (focusAfter && Platform.OS === 'android') webViewRef.current?.requestFocus();
     }, [inject, rejectSnapshot]);
 
@@ -236,7 +236,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
       applyDocument(document);
     }, [applyDocument, document]);
     useEffect(() => {
-      inject(`window.cindyComposer.setConfig(${JSON.stringify(runtimeConfig)});`);
+      inject(`window.aibertComposer.setConfig(${JSON.stringify(runtimeConfig)});`);
     }, [inject, runtimeConfig]);
 
     useEffect(() => {
@@ -249,7 +249,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
             const requestId = ++snapshotSequenceRef.current;
             pendingSnapshotRef.current = { requestId, startedAt: Date.now(), documentId: webDocumentRef.current.id, isCurrent,
               resolve, reject, timer: setTimeout(rejectSnapshot, 3000) };
-            inject(`window.cindyComposer.snapshot(${requestId});`);
+            inject(`window.aibertComposer.snapshot(${requestId});`);
           });
         },
         getSelection: (draft) => {
@@ -284,7 +284,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
               focusAfter: false,
             };
           }
-          if (readyRef.current) inject('window.cindyComposer.blur();');
+          if (readyRef.current) inject('window.aibertComposer.blur();');
         },
         focus: focusEditor,
         insertNode: (node) => {
@@ -292,7 +292,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
             pendingNodeInsertionsRef.current.push(node);
             return;
           }
-          inject(`window.cindyComposer.insertNode(${JSON.stringify(node)});`);
+          inject(`window.aibertComposer.insertNode(${JSON.stringify(node)});`);
         },
         // 注意:曾有过 setSelectionToEnd: focusEditor 的别名——web 侧 placeCaretAtEnd
         // 必须 root.focus(),而 keyboardDisplayRequiresUserAction={false} 让任何程序化
@@ -402,12 +402,12 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
       const nodes = composerNodesForBoundedPlainTextPaste(text);
       if (!nodes) {
         inject(
-          `window.cindyComposer.commitPaste(${JSON.stringify(message.requestId)}, []);`,
+          `window.aibertComposer.commitPaste(${JSON.stringify(message.requestId)}, []);`,
         );
         return;
       }
       inject(
-        `window.cindyComposer.commitPaste(${JSON.stringify(message.requestId)}, ${JSON.stringify(nodes)});`,
+        `window.aibertComposer.commitPaste(${JSON.stringify(message.requestId)}, ${JSON.stringify(nodes)});`,
       );
       if (!resolveSessionLinkLabel) return;
       const hrefs = new Set(nodes.flatMap((node) => (
@@ -418,7 +418,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
           .then((semantic) => {
             if (!semantic || disposedRef.current || generation !== currentGeneration.current) return;
             inject(
-              `window.cindyComposer.resolveSessionLink(${JSON.stringify(href)}, ${JSON.stringify(semantic)});`,
+              `window.aibertComposer.resolveSessionLink(${JSON.stringify(href)}, ${JSON.stringify(semantic)});`,
             );
           })
           .catch(() => {
@@ -437,7 +437,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
         rejectSnapshot();
         recovery.onReady();
         readyRef.current = true;
-        inject(`window.cindyComposer.setConfig(${JSON.stringify(runtimeConfig)});`);
+        inject(`window.aibertComposer.setConfig(${JSON.stringify(runtimeConfig)});`);
         const pending = pendingDocumentRef.current;
         pendingDocumentRef.current = null;
         if (pending) applyDocument(pending.document, pending.focusAfter, pending.caret);
@@ -447,7 +447,7 @@ const ComposerWebInput = forwardRef<ComposerRichInputHandle, ComposerRichInputPr
         const pendingNodeInsertions = pendingNodeInsertionsRef.current;
         pendingNodeInsertionsRef.current = [];
         for (const node of pendingNodeInsertions) {
-          inject(`window.cindyComposer.insertNode(${JSON.stringify(node)});`);
+          inject(`window.aibertComposer.insertNode(${JSON.stringify(node)});`);
         }
         if (pendingFocusRef.current) {
           pendingFocusRef.current = false;

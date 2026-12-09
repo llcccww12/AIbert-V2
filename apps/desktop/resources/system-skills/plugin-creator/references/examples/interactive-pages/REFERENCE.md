@@ -50,7 +50,7 @@ const result = await app.callServerTool({ name: 'api_read', arguments: { path: '
 需要工具自己报告进度时，在 main.js 发送：
 
 ```js
-cindy.send({ type: 'tool-progress', callId: msg.callId,
+aibert.send({ type: 'tool-progress', callId: msg.callId,
   progress: 1, total: 3, message: '已处理第一部分' });
 ```
 

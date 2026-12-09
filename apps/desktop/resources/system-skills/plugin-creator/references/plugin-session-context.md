@@ -5,7 +5,7 @@
 的上下文注入 `args.session_context`:
 
 ```js
-cindy.onHostMessage(async (msg) => {
+aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'tool-call') return;
   const ctx = msg.args.session_context;
   // ctx = { session_id, workdir, workdir_is_local, workdir_is_read_only }

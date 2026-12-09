@@ -88,7 +88,7 @@ const render = () => act(async () => root.render(createElement(CloudCompanionScr
 // Unit regression #8085: cloud rich answers had no open-payload callback after
 // inline playback moved into the shared viewer. Tapping must open that viewer.
 it('opens a cloud rich video in the existing media viewer and closes it', async () => {
-  const text = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'v', kind: 'video', props: { src: 'https://media.test/cloud.mp4' } }) + '\n```';
+  const text = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'v', kind: 'video', props: { src: 'https://media.test/cloud.mp4' } }) + '\n```';
   h.room.messages = [message(2, id(1), [{ type: 'text', text }])];
   await render();
   act(() => (container.querySelector('[data-testid="open-rich-video"]') as HTMLButtonElement).click());

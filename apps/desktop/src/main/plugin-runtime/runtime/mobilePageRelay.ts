@@ -15,8 +15,8 @@ function relay(operation: MobileRelayOperation) {
     bytes: number;
     overflow: boolean;
   };
-  const root = globalThis as typeof globalThis & { __cindyMobilePages?: Map<string, Page> };
-  const pages: Map<string, Page> = (root.__cindyMobilePages ??= new Map<string, Page>());
+  const root = globalThis as typeof globalThis & { __aibertMobilePages?: Map<string, Page> };
+  const pages: Map<string, Page> = (root.__aibertMobilePages ??= new Map<string, Page>());
   let page: Page | undefined = pages.get(operation.pageId);
   if (operation.op === 'connect') {
     page ??= { channels: new Map(), events: [], sequence: 0, bytes: 0, overflow: false };

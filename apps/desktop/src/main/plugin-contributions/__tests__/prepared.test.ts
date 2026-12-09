@@ -98,7 +98,7 @@ describe('current installation contribution preparation', () => {
   });
   it.each(['manual', 'ai'] as const)('rejects trusted official public plugins before packaging (%s)', async source => {
     harness.ghosts[0].publishingSource = { kind: 'public-market', pluginId: 'official-plugin' };
-    harness.ghosts[0].trust = { level: 'cindy-official', publisherSigned: true, publisherVerified: true, reviewed: true };
+    harness.ghosts[0].trust = { level: 'aibert-official', publisherSigned: true, publisherVerified: true, reviewed: true };
     harness.ledger = { scope: 'public', organizationId: null, source: 'market', installed: true };
     await expect(prepared.prepareInstalledContribution('hello', source)).rejects.toThrow('OFFICIAL_PLUGIN_GITHUB_REQUIRED');
     expect(harness.snapshot).not.toHaveBeenCalled();

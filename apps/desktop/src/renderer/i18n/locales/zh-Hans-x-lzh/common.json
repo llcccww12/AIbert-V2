@@ -23499,7 +23499,7 @@
     "exitFullscreen": "离全屏",
     "pluginTrust": {
       "unverified": "未验",
-      "cindy-official": "AIbert 官方",
+      "aibert-official": "AIbert 官方",
       "reviewed": "已审",
       "verified-publisher": "发布者已验"
     },
@@ -23640,7 +23640,7 @@
     "explanation": "按模型与渠道汇总。订阅之值乃估算，非额外扣费。仅含已记之费用，旧录明细或有不全。",
     "source": {
       "subscription": "订阅名籍",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API 供方",
       "unknown": "未记渠道"
     }

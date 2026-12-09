@@ -13,7 +13,7 @@
 `did-message-created` 的 `data` 包含 `{sessionId,messageId,role,content,createdAt,historyCursor}`。
 覆盖宿主已经保存的用户消息和 AI 回复，更新同一行时按 `messageId` 合并，不是逐 token 流。
 结构化内容只包含正文与附件位置 `{attachment_index,name,mimeType?}`；已有宿主授权的本机媒体与交接引用可用
-`cindy.host.call('aibert_helper','read_session_attachment',...)` 读取，manifest 另需声明 `history` 组；历史文件路径和跨电脑附件返回 `UNSUPPORTED_CAPABILITY`。
+`aibert.host.call('aibert_helper','read_session_attachment',...)` 读取，manifest 另需声明 `history` 组；历史文件路径和跨电脑附件返回 `UNSUPPORTED_CAPABILITY`。
 `did-task-state-changed` 的 `data` 为 `{sessionId,state}`，只在生命周期变化时发布：一轮开始、结束、出错、等待权限、等待回答、排队或取消，
 以及归档、恢复和删除。归档等变化提供相应状态字段，运行变化提供宿主规范投影的 `activity` 状态字段（或退出活动投影时的 null）及 `changedAtMs`。
 活动摘要、进度、流式输出和仅隐藏状态的变化不触发此主题。
@@ -99,7 +99,7 @@ async function reconcileSessionStates(sessionIds) {
 ```
 
 ```js
-cindy.onHostMessage(function (msg) {
+aibert.onHostMessage(function (msg) {
   if (msg.type !== 'event') return;
   // ── did- 旁听:收到就收到,主机不等你,你也改变不了任何事 ──
   if (msg.name === 'did-turn-end') {
@@ -150,15 +150,15 @@ cindy.onHostMessage(function (msg) {
     // msg.hookId 原样带回。
     if (/(内部代号|密钥)/.test(msg.data.text)) {
       // ① block:打回,不继续(reason 展示在被拦气泡上)。
-      cindy.send({ type:'event-verdict', hookId: msg.hookId, action:'block', reason:'疑似包含敏感信息' });
+      aibert.send({ type:'event-verdict', hookId: msg.hookId, action:'block', reason:'疑似包含敏感信息' });
     } else if (msg.data.text.indexOf('润色') === 0) {
       // ② rewrite:改写正文再继续(提示词优化 / 合规改写)。text 替换即将
       //    落库/显示/交给 agent 的正文;v1 静默替换(气泡直接显示改写版,无标记)。
-      cindy.send({ type:'event-verdict', hookId: msg.hookId, action:'rewrite',
+      aibert.send({ type:'event-verdict', hookId: msg.hookId, action:'rewrite',
                    text: '请结构化回答:' + msg.data.text.slice(2) });
     } else {
       // ③ allow:原样继续(纯副作用的钩子也走这条:记完账放行)。
-      cindy.send({ type:'event-verdict', hookId: msg.hookId, action:'allow' });
+      aibert.send({ type:'event-verdict', hookId: msg.hookId, action:'allow' });
     }
   }
 });
@@ -189,7 +189,7 @@ cindy.onHostMessage(function (msg) {
   "在忙 / 在等审批"。收到 `dropped` 时把状态清空、以此后到达的事件为准;
 - **钩子超时 = 放行**:`will-` 裁决必须 3 秒内回,超时主机按 allow 放行(聊天绝不
   因你卡死);连续 3 次超时/崩溃,主机**熔断**你的钩子能力(降级为只旁听 + 提示
-  用户),旁听不受影响。要过外部合规接口就在窗口内 `await cindy.fetch`(network),
+  用户),旁听不受影响。要过外部合规接口就在窗口内 `await aibert.fetch`(network),
   但整段必须 3 秒内出裁决;
 - **三种动作**:`allow`(原样继续)/ `block`(打回,reason ≤200 字符,显示在被拦
   气泡)/ `rewrite`(改写正文再继续,`text` ≤16000 字符替换即将落库/显示/交给

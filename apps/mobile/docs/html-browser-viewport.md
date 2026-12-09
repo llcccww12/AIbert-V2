@@ -37,7 +37,7 @@ All lengths are **CSS pixels**, including when the page is zoomed or has no view
 | `--aibert-available-width`, `--aibert-available-height` | Frame minus the obstruction strips, clamped to zero |
 | `--aibert-available-top`, `--aibert-available-left` | Available rectangle origin in **document** coordinates, including native scrolling |
 
-`window.cindyViewport` is a read-only, frozen snapshot:
+`window.aibertViewport` is a read-only, frozen snapshot:
 
 ```js
 // Every field except version is a CSS length.
@@ -46,7 +46,7 @@ All lengths are **CSS pixels**, including when the page is zoomed or has no view
   availableWidth, availableHeight }
 ```
 
-Read it if present, then listen for `window`'s `cindyviewportchange` event;
+Read it if present, then listen for `window`'s `aibertviewportchange` event;
 `event.detail` contains the next snapshot. Geometry can arrive after page scripts
 start. Updates follow native layout, scrolling, rotation, keyboard frame/show/hide and page
 zoom changes. Each navigated document receives its own installation. Event handlers

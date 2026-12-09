@@ -265,7 +265,7 @@ export function stampInstanceCensus(input: {
         approved: true,
         approvedPackageSha256: sha,
         marketRecord: null,
-        approvedOfficialTrust: approval.receipt.trust.level === 'cindy-official',
+        approvedOfficialTrust: approval.receipt.trust.level === 'aibert-official',
       }) || input.captureInstalledLegacy?.(entry.ghostId, sha) === true;
       if (eligible) input.recordLegacyEligibility(entry.relId, approval.receipt.revision);
     }

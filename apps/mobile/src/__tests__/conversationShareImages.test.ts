@@ -19,7 +19,7 @@ describe("conversation share images", () => {
   it("keeps a YouTube placeholder without sending the page to the video decoder", async () => {
     const page = "https://youtu.be/glW1pXWebnY";
     const clip = "https://media.invalid/clip.mp4";
-    const body = "```cindy-ui\n" + [
+    const body = "```aibert-ui\n" + [
       { version: 1, seq: 1, op: "create", id: "site", kind: "video", props: { src: page, caption: "Site video" } },
       { seq: 2, op: "create", id: "clip", kind: "video", props: { src: clip } },
     ].map(value => JSON.stringify(value)).join("\n") + "\n```";
@@ -39,7 +39,7 @@ describe("conversation share images", () => {
   // scheme. A visible legacy video must reach the video decoder directly.
   it("loads legacy video sources without the image protocol whitelist", async () => {
     const url = "xdt-video://open?path=%2Fwork%2Fclip.mp4";
-    const body = "```cindy-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "v", kind: "video", props: { src: url } }) + "\n```";
+    const body = "```aibert-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "v", kind: "video", props: { src: url } }) + "\n```";
     const load = vi.fn(async () => image);
     const [message] = await prepareConversationShareImages([{ clientId: "v", kind: "assistant", body }], load);
     expect(load).toHaveBeenCalledExactlyOnceWith(url, "video");
@@ -49,20 +49,20 @@ describe("conversation share images", () => {
   // as images, even though their decoder request is deduplicated by URL.
   it("charges every occurrence of a repeated video cover", async () => {
     const url = "xdt-video://open?path=%2Fwork%2Fclip.mp4";
-    const body = "```cindy-ui\n" + [0, 1, 2].map(index => JSON.stringify({ version: 1, seq: index + 1, op: "create", id: `v${index}`, kind: "video", props: { src: url } })).join("\n") + "\n```";
+    const body = "```aibert-ui\n" + [0, 1, 2].map(index => JSON.stringify({ version: 1, seq: index + 1, op: "create", id: `v${index}`, kind: "video", props: { src: url } })).join("\n") + "\n```";
     const load = vi.fn(async () => ({ ...image, width: 2000, height: 2000 }));
     const [message] = await prepareConversationShareImages([{ clientId: "v", kind: "assistant", body }], load);
     expect(load).toHaveBeenCalledExactlyOnceWith(url, "video");
     expect(message?.images?.size).toBe(0);
   });
-  // Unit regression: sharing a visible cindy-ui video used to export only its alt
+  // Unit regression: sharing a visible aibert-ui video used to export only its alt
   // text. Exercise preparation and both real exporters, including hidden tabs.
   it.each([lightColors, darkColors])(
     "keeps visible video covers and play marks in both exporters",
     async (theme) => {
       const url = "cindy-media://blobs/clip.mp4";
       const body =
-        "```cindy-ui\n" +
+        "```aibert-ui\n" +
         [
           { version: 1, seq: 1, op: "create", id: "tabs", kind: "tabs" },
           { seq: 2, op: "create", id: "shown", parent: "tabs", kind: "stack" },
@@ -530,7 +530,7 @@ it("exports composed images, values, charts and vectors on both capture paths wi
   ].map((node, index) =>
     JSON.stringify({ version: 1, seq: index + 1, op: "create", ...node }),
   );
-  const body = "```cindy-ui\n" + ops.join("\n") + "\n```";
+  const body = "```aibert-ui\n" + ops.join("\n") + "\n```";
   const load = vi.fn(async () => image);
   const messages = await prepareConversationShareImages(
     [
@@ -628,7 +628,7 @@ it("keeps leading-whitespace component keys aligned with edited values and image
     },
   ];
   const body =
-    "\n```cindy-ui\n" +
+    "\n```aibert-ui\n" +
     nodes.map((node, index) =>
       JSON.stringify({ version: 1, seq: index + 1, op: "create", ...node }),
     ).join("\n") +
@@ -672,7 +672,7 @@ it("exports icon names as fallback titles and preserves explicit labels and text
     },
   ];
   const body =
-    "```cindy-ui\n" +
+    "```aibert-ui\n" +
     nodes.map((node, index) =>
       JSON.stringify({ version: 1, seq: index + 1, op: "create", ...node }),
     ).join("\n") +
@@ -705,7 +705,7 @@ it("exports icon names as fallback titles and preserves explicit labels and text
 // Regression guard for the new component projection crossing the existing redaction boundary.
 it("redacts resolved component content before either capture path renders it", () => {
   const body =
-    "```cindy-ui\n" +
+    "```aibert-ui\n" +
     JSON.stringify({
       version: 1,
       seq: 1,

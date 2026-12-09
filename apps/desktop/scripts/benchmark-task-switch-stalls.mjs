@@ -192,7 +192,7 @@ try {
       'ghost.json',
       JSON.stringify({
         schemaVersion: 3,
-        minCindyVersion: '0.1.0',
+        minAIbertVersion: '0.1.0',
         id,
         name: id,
         version: '1.0.0',

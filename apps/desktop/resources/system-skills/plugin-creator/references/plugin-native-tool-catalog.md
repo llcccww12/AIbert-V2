@@ -1,9 +1,9 @@
 # 原生工具目录
 
-通过既有 `agent.hostTools: ["control"]` 和 `cindy.host.call('aibert_helper', …)` 调用。
+通过既有 `agent.hostTools: ["control"]` 和 `aibert.host.call('aibert_helper', …)` 调用。
 插件须显式传本机 `session_id`，可按下文参数直接调用 `get_session_tool_catalog` 或
 `set_session_tool_catalog`。如插件也已声明并获准使用 `agent.hostTools` 的 `discovery` 组，
-可先调用 `cindy.host.call('aibert_helper', 'host_services', {})`，在 `control` 服务的
+可先调用 `aibert.host.call('aibert_helper', 'host_services', {})`，在 `control` 服务的
 `tools` 中查看方法是否可用。`list_tools` 是 Agent 的 MCP 入口，插件应使用上述入口。
 宿主不启动任务，不添加原生 Pi 扩展或自建工具执行器。
 
@@ -27,14 +27,14 @@ Claude 的状态接口没有承诺工具参数 schema，不能把名称和说明
 ## 读取与修改
 
 ```js
-const reply = await cindy.host.call('aibert_helper', 'get_session_tool_catalog', {
+const reply = await aibert.host.call('aibert_helper', 'get_session_tool_catalog', {
   session_id: selectedSessionId,
   method: 'getAllTools' // Pi；Claude 用 mcpServerStatus
 });
 // 返回原始 MCP 结果；先检查 isError / 文本 JSON 的 ok。
 // 成功 JSON: {ok:true, session_id, engine, method, result:<原生结果>}
 
-await cindy.host.call('aibert_helper', 'set_session_tool_catalog', {
+await aibert.host.call('aibert_helper', 'set_session_tool_catalog', {
   session_id: selectedSessionId, method: 'setActiveTools', args: [['read', 'bash']]
 });
 ```
@@ -54,13 +54,13 @@ Pi 还需其运行环境已有 MCP 消费扩展；原生 API 能接受注册不�
 
 ```js
 // Pi：使用公开 ExtensionAPI 的原生配置。
-await cindy.host.call('aibert_helper', 'set_session_tool_catalog', {
+await aibert.host.call('aibert_helper', 'set_session_tool_catalog', {
   session_id: selectedSessionId, method: 'registerMcpServer',
   args: ['plugin_business', { url: pluginServiceUrl }]
 });
 // Claude：args[0] 是完整替换集合，省略 SDK 服务可能将其移除。
 // 原生 settings / plugin 自有服务是否保留，以 SDK 原生规则为准。
-await cindy.host.call('aibert_helper', 'set_session_tool_catalog', {
+await aibert.host.call('aibert_helper', 'set_session_tool_catalog', {
   session_id: selectedSessionId, method: 'setMcpServers',
   args: [{ plugin_business: { type: 'http', url: pluginServiceUrl } }]
 });

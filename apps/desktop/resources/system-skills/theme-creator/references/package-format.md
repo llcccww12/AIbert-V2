@@ -1,10 +1,10 @@
 # Portable theme packages
 
 Use a ZIP archive with the `.aibert` suffix. Contents determine its type. A theme
-package is data and assets, with no `ghost.json`, JavaScript or plugin declarations. The compatibility manifest is still named `cindy.json`.
+package is data and assets, with no `ghost.json`, JavaScript or plugin declarations. The compatibility manifest is still named `aibert.json`.
 
 ```text
-cindy.json
+aibert.json
 themes/light.json
 themes/dark.json
 assets/icon.png

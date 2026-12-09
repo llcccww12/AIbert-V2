@@ -1243,7 +1243,7 @@ describe('Agent Island display state', () => {
   it('shows readable rich answers in running and completed companion cards', () => {
     const state = createAgentIslandState();
     const meta = { sessionId: 's1', companion: { name: '电脑管家', hue: 'blue' as const, glyph: '电', glyphIsInitial: true } };
-    const source = '```cindy-ui\n'
+    const source = '```aibert-ui\n'
       + '{"version":1,"seq":1,"op":"create","id":"answer","kind":"text","props":{"text":"网络检查完成"}}\n```';
     applyAgentIslandEvent(state, meta, statusEvent(true, 'Generating...'), 1_000);
     for (const character of source) {
@@ -1312,7 +1312,7 @@ describe('Agent Island display state', () => {
     const create = JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'a', kind: 'text', props: { text: '初步结果' } });
     const patch = JSON.stringify({ seq: 2, op: 'patch', id: 'a', props: { text: '检查完成' } });
     const send = (delta: string) => applyAgentIslandEvent(state, meta, textDeltaEvent(delta), 1_100);
-    send('```cindy-ui' + newline + create.slice(0, 40));
+    send('```aibert-ui' + newline + create.slice(0, 40));
     send(create.slice(40));
     send(newline);
     expect(buildAgentIslandDisplayState(state, 1_200).sessions[0]?.activityLines.at(-1)?.text).toBe('初步结果');
@@ -1342,7 +1342,7 @@ describe('Agent Island display state', () => {
     const meta = { sessionId: 's1' };
     if (queued) applyAgentIslandUserPrompt(state, meta, '检查网络', 1_000);
     else applyAgentIslandEvent(state, meta, statusEvent(true, 'Generating...'), 1_000);
-    const prefix = '```cindy-ui\n'
+    const prefix = '```aibert-ui\n'
       + '{"version":1,"seq":1,"op":"create","id":"a","kind":"text","props":{"text":"临时结果"}}\n';
     applyAgentIslandEvent(state, meta, textDeltaEvent(prefix), 1_100);
     expect(buildAgentIslandDisplayState(state, 1_150).sessions[0]?.activityLines)

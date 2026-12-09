@@ -75,7 +75,7 @@ function legacyExtractTextFromStructuredContent(value: unknown): string | null {
 describe('Agent Island activity text stream', () => {
   // Regression: Island preferred raw activity over the already-readable companion preview.
   // Unit tier; exercise the production normalizer/stream with a minimal rich answer.
-  const richAnswer = '```cindy-ui\n'
+  const richAnswer = '```aibert-ui\n'
     + '{"version":1,"seq":1,"op":"create","id":"answer","kind":"text","props":{"text":"网络检查完成"}}\n'
     + '```';
 
@@ -147,7 +147,7 @@ describe('Agent Island activity text stream', () => {
 
   // #7566 review: transport recovery must not strip a valid local code example.
   it('preserves a flattened component example inside an outer code fence', () => {
-    const example = '```cindy-ui {"version":1}';
+    const example = '```aibert-ui {"version":1}';
     expect(normalizeActivityText('````markdown\n' + example + '\n````\n继续说明'))
       .toBe(example + ' 继续说明');
     expect(normalizeRemoteActivityText('````markdown\n' + example + '\n````\n继续说明'))
@@ -159,8 +159,8 @@ describe('Agent Island activity text stream', () => {
   it.each(['code', 'markdown'] as const)('does not execute a rich %s example during projection', kind => {
     const example = JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'inner',
       kind: 'text', props: { text: '不应执行' } });
-    const source = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'example', kind,
-      props: { language: 'cindy-ui', text: kind === 'code' ? example : '```cindy-ui\n' + example + '\n```' } }) + '\n```';
+    const source = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'example', kind,
+      props: { language: 'aibert-ui', text: kind === 'code' ? example : '```aibert-ui\n' + example + '\n```' } }) + '\n```';
     for (const input of [source, JSON.stringify({ content: source })]) {
       expect(normalizeActivityText(input)).toBe(example);
       expect(normalizeRemoteActivityText(input)).toBe(example);
@@ -220,19 +220,19 @@ describe('Agent Island activity text stream', () => {
       expect(appendActivityTextStream(codeStream, character)).toContain('{"status":"ok"}');
     }
     expect(appendActivityTextStream(codeStream, '')).toBe('{"status":"ok"}');
-    const quoted = `${fenceCharacter.repeat(4)}markdown\n${fence}cindy-ui\n{}\n${fence}\n${fenceCharacter.repeat(4)}`;
+    const quoted = `${fenceCharacter.repeat(4)}markdown\n${fence}aibert-ui\n{}\n${fence}\n${fenceCharacter.repeat(4)}`;
     const stream = createActivityTextStreamState();
-    expect(appendActivityTextStream(stream, quoted)).toBe(`${fence}cindy-ui {} ${fence}`);
+    expect(appendActivityTextStream(stream, quoted)).toBe(`${fence}aibert-ui {} ${fence}`);
   });
 
   it('does not turn leading whitespace into a line break inside an inline example', () => {
-    const inline = '\n示例 ```cindy-ui\n{}\n```';
+    const inline = '\n示例 ```aibert-ui\n{}\n```';
     const stream = createActivityTextStreamState();
     expect(appendActivityTextStream(stream, inline)).toBe(normalizeActivityText(inline));
   });
 
   it('hides an incomplete rich operation and projects it once the rest arrives', () => {
-    const source = '```cindy-ui\n'
+    const source = '```aibert-ui\n'
       + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'answer', kind: 'text',
         props: { style: { padding: 12 }, text: '检查完成。'.repeat(100) } }) + '\n```';
     const stream = createActivityTextStreamState();

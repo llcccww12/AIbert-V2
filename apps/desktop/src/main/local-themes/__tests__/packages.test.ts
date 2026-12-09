@@ -98,7 +98,7 @@ afterEach(() => { vi.restoreAllMocks(); fs.rmSync(root, { recursive: true, force
 async function packageFile(themes: unknown[] = [light, dark], assets: Record<string, Buffer> = { 'assets/icon.png': icon }, options: { formatVersion?: number; resources?: unknown[] } = {}) {
   const zip = new JSZip();
   const names = themes.map((_, i) => `themes/${i}.json`);
-  zip.file('wrapped/cindy.json', JSON.stringify({ formatVersion: 1, type: 'theme', themes: names, ...options }));
+  zip.file('wrapped/aibert.json', JSON.stringify({ formatVersion: 1, type: 'theme', themes: names, ...options }));
   themes.forEach((theme, i) => zip.file(`wrapped/${names[i]}`, JSON.stringify(theme)));
   for (const [name, bytes] of Object.entries(assets)) zip.file(`wrapped/${name}`, bytes);
   const file = path.join(root, 'mist.aibert');

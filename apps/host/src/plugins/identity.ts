@@ -46,7 +46,7 @@ export function createHostPluginIdentity(options: {
     readTrustedSource: id => {
       const ghost = findGhost(id);
       const evidence = manager.approvedInstallEvidence(id);
-      if (!ghost?.builtin || ghost.trust?.level !== 'cindy-official' || !evidence?.packageSha256) return null;
+      if (!ghost?.builtin || ghost.trust?.level !== 'aibert-official' || !evidence?.packageSha256) return null;
       return { kind: 'builtin-official', ghostId: ghost.manifest.id, namespace: ghost.namespace ?? null,
         packageSha256: evidence.packageSha256 };
     },

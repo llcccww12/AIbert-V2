@@ -178,7 +178,7 @@ it('records control points only when shown, and re-shows declared points the use
 });
 // Unit: formerly unknown model declarations stay unapproved until their exact permission rows are confirmed.
 it('requires confirmation for predeclared model APIs without re-confirming existing capabilities', async () => {
-  const next = { ...manifest(['api.example.test']), cindy: { image: ['generate'], models: ['rerank'] } } as GhostManifest;
+  const next = { ...manifest(['api.example.test']), aibert: { image: ['generate'], models: ['rerank'] } } as GhostManifest;
   const old = installed(next);
   const prompt = vi.fn<GhostInstallConsentPrompt>(async () => true);
   const policy = { mode: 'prompt' as const, prompt, initiator: 'user' as const, origin: 'market' as const };

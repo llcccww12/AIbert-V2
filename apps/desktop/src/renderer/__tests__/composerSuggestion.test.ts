@@ -48,7 +48,7 @@ describe('composerSuggestion', () => {
             type: 'plugin-command',
             name: 'Cindy Art',
             relPath: 'art',
-            pluginId: 'cindy-art',
+            pluginId: 'aibert-art',
           },
         },
       ],

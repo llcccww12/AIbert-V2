@@ -425,7 +425,7 @@ interface MarkdownRendererProps {
   isStreaming?: boolean;
   /**
    * Whether the message holding embedded media is still streaming, when it differs
-   * from `isStreaming`: a cindy-ui image renders its Markdown statically inside a
+   * from `isStreaming`: a aibert-ui image renders its Markdown statically inside a
    * streaming answer. Missing media are re-checked when this turns false.
    * Defaults to `isStreaming`.
    */

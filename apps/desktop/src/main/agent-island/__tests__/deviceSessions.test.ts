@@ -229,13 +229,13 @@ describe('Agent Island device sessions', () => {
   // the rich fence. Exercise IPC parsing and native display projection together.
   it('hides flattened remote component operations during output and completion', () => {
     const state = createAgentIslandState();
-    const detail = '```cindy-ui {"version":1,"seq":1,"op":"create","id":"device-preview-link","kind":"markdown","props":...';
+    const detail = '```aibert-ui {"version":1,"seq":1,"op":"create","id":"device-preview-link","kind":"markdown","props":...';
     const sync = (phase: 'running' | 'completed', text: string, now: number) =>
       syncAgentIslandDeviceSessions(state, parseAgentIslandRemoteSessions([remote(phase, { detail: text })])!, now);
     sync('running', detail, 1_000);
     const running = buildAgentIslandDisplayState(state, 1_000).sessions[0];
     expect(running?.detail).toBe('');
-    expect(running?.compactDetail).not.toContain('cindy-ui');
+    expect(running?.compactDetail).not.toContain('aibert-ui');
     sync('completed', detail, 2_000);
     expect(buildAgentIslandDisplayState(state, 2_000).sessions[0]?.activityLines)
       .toEqual([expect.objectContaining({ kind: 'status', text: 'Done' })]);

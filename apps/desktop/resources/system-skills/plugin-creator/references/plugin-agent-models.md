@@ -24,12 +24,12 @@
 
 ```js
 button.addEventListener('click', async () => {
-  if (typeof window.cindyUI?.pickModel !== 'function') {
+  if (typeof window.aibertUI?.pickModel !== 'function') {
     // 旧 Host 或手机／远程控制页面：走原有 pickModel 业务频道（见下文），不要自画名单。
     return;
   }
   const { x, y, width, height } = button.getBoundingClientRect();
-  const result = await window.cindyUI.pickModel({
+  const result = await window.aibertUI.pickModel({
     anchor: { x, y, width, height },
     // initial: savedRoute,
     // allowRemote: false, // 默认 true；只能消费本机配置的调用方须显式关闭。

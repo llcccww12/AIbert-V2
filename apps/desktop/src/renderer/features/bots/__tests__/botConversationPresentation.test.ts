@@ -511,7 +511,7 @@ it('keeps an unanswered historical receipt visible while the next user turn stre
 });
 
 it('keeps streaming component answers visible through commentary and later tools', () => {
-  const body = '```cindy-ui\n' + JSON.stringify({ seq: 1, op: 'create', id: 'heading', kind: 'heading', props: { text: 'Result' } }) + '\n';
+  const body = '```aibert-ui\n' + JSON.stringify({ seq: 1, op: 'create', id: 'heading', kind: 'heading', props: { text: 'Result' } }) + '\n';
   const rows = [message('u', 'user'), message('rich', 'assistant', body, { assistantPhase: 'commentary', isStreaming: true }), tool('later')];
   expect(proseIds(project(rows, true))).toContain('rich');
   expect(rows[1].type === 'message' && rows[1].message.content).toBe(body);

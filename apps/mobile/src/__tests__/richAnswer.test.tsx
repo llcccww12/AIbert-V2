@@ -157,7 +157,7 @@ it.each([null, { deviceId: 'desktop', sessionId: 'task' }])(
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Suzhou');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    const body = `\n\`\`\`cindy-ui\n${source}\n\`\`\``;
+    const body = `\n\`\`\`aibert-ui\n${source}\n\`\`\``;
     const scope = { userId: 'mobile-rich-test', origin, messageKey };
     const richValues = snapshotRichAnswerValues(body, scope);
     expect(richValues[1]?.name).toBe('Suzhou');

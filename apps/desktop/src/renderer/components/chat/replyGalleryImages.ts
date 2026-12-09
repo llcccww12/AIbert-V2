@@ -77,7 +77,7 @@ function sectionImages(markdown: string, section: string): ReplyImageRef[] {
 
 /** Images a completed reply renders, in order, with their destinations as written. */
 export function replyImages(content: string, messageKey: string): ReplyImageRef[] {
-  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('cindy-ui')) return [];
+  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('aibert-ui')) return [];
   const images: ReplyImageRef[] = [];
   for (const part of splitRichAnswer(content)) {
     if (part.kind === 'markdown') {

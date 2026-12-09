@@ -204,7 +204,7 @@ export function createLiziMcpProviders(
   // 凭证经官方别名表映射老 mivo_api_key 存储键,老用户零迁移。
 
   // lizi_web_search 已于 2026-07-12 退役:搜索能力整体迁入内置意识
-  // cindy-web-search(network 槽自带 brave/tavily 通道),MCP 壳与
+  // aibert-web-search(network 槽自带 brave/tavily 通道),MCP 壳与
   // web-search 后端一并删除(与 lizi_art 不同,无其它消费方,不留后端)。
 
   // lizi_google 已于 2026-07-13 退役:Google 能力整体迁入内置意识

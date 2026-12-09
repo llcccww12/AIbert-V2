@@ -23600,7 +23600,7 @@
     "exitFullscreen": "Exit Fullscreen",
     "pluginTrust": {
       "unverified": "Unverified",
-      "cindy-official": "AIbert official",
+      "aibert-official": "AIbert official",
       "reviewed": "Reviewed",
       "verified-publisher": "Verified publisher"
     },
@@ -24164,7 +24164,7 @@
     "explanation": "Grouped by model and channel. Subscription value is an estimate, not an extra charge. Only recorded costs are included; older records may have incomplete details.",
     "source": {
       "subscription": "Subscription",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API provider",
       "unknown": "Channel not recorded"
     }

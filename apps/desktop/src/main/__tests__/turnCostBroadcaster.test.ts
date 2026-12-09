@@ -150,7 +150,7 @@ describe('recordTurnCostOnMessage', () => {
       ...DETAILS, perModelCost: [
         { model: 'subscription-model', billingSource: 'subscription',
           money: { ...usdMoney(2), approximate: true, kind: 'value-estimate' } },
-        { model: 'api-model', billingSource: 'cindy-ai', money: usdMoney(1) },
+        { model: 'api-model', billingSource: 'aibert-ai', money: usdMoney(1) },
       ],
     } }, deps);
     expect(patchCalls[0].patch.turnCost).toEqual(usdMoney(1));

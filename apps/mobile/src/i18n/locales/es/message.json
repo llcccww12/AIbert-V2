@@ -628,7 +628,7 @@
     "explanation": "Agrupados por modelo y canal. El valor de la suscripción es una estimación, no un cargo adicional. Solo se incluyen los costes registrados; los registros antiguos pueden tener detalles incompletos.",
     "source": {
       "subscription": "Suscripción",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "Proveedor de API",
       "unknown": "Canal no registrado"
     }

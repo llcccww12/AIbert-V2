@@ -4492,12 +4492,12 @@ describe('PluginMarketService migration and defaultInstall', () => {
       dataOwnerId: 'local-v1',
       generation: 2,
     };
-    const item = summary({ ghostId: 'cindy-art', defaultInstall: true });
+    const item = summary({ ghostId: 'aibert-art', defaultInstall: true });
     runtime.accountGhostAvailable = false;
     const h = harness([item]);
 
     await expect(h.service.snapshot()).resolves.toMatchObject({
-      items: [{ pluginId: item.id, ghostId: 'cindy-art', installState: 'not-installed' }],
+      items: [{ pluginId: item.id, ghostId: 'aibert-art', installState: 'not-installed' }],
       unavailableReason: null,
     });
     expect(h.api.read).toHaveBeenCalledOnce();
@@ -4511,7 +4511,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       generation: 2,
     };
     runtime.accountGhostAvailable = false;
-    const item = summary({ ghostId: 'cindy-art', defaultInstall: true });
+    const item = summary({ ghostId: 'aibert-art', defaultInstall: true });
     const h = harness([item]);
 
     await expect(h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT)).rejects.toThrow(
@@ -5575,7 +5575,7 @@ describe('organization default Plugin takeover', () => {
   });
 
   it('keeps an explicit root default uninstall suppressed by the root tombstone', async () => {
-    const item = summary({ ghostId: 'cindy-art', namespace: null, defaultInstall: true });
+    const item = summary({ ghostId: 'aibert-art', namespace: null, defaultInstall: true });
     runtime.builtinRemoved.add(item.ghostId);
     const h = harness([item]);
     await h.service.snapshot();

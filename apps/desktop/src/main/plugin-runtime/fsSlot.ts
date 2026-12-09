@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------------------
  * 意识没有文件系统(沙箱红线不破),想落盘只能经管子请主机代写:
  *
- *   电子脑 cindy.send({type:'fs-request', op, root, path?, content?, …})
+ *   电子脑 aibert.send({type:'fs-request', op, root, path?, content?, …})
  *     → 按执行上下文与 root 四档守门:
  *       'data'    私有数据目录 userData/ghost-fs/<ghostId>——自己的储物柜,
  *                 要求插件自主 fs 声明;免确认;全 op(write/read/list/delete);

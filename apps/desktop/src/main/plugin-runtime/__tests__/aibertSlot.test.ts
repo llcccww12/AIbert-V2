@@ -59,7 +59,7 @@ function fakeGhost(
       ...(overrides.cindy === false || overrides.model === null
         ? {}
         : {
-            cindy:
+            aibert:
               overrides.model ?? {
                 image: ['generate', 'edit'],
                 video: ['generate', 'edit'],
@@ -482,14 +482,14 @@ describe('Cindy Web Search', () => {
       'art',
       'call-search-1',
       'research',
-      'cindy.search.web',
+      'aibert.search.web',
       expect.stringMatching(/^[a-f0-9]{64}$/),
     );
     expect(settlePipeCallClaim).toHaveBeenCalledWith(
       'art',
       'call-search-1',
       'research',
-      'cindy.search.web',
+      'aibert.search.web',
       expect.stringMatching(/^[a-f0-9]{64}$/),
       false,
     );
@@ -608,7 +608,7 @@ describe('Cindy Web Search', () => {
       'art',
       'call-search-1',
       'research',
-      'cindy.search.web',
+      'aibert.search.web',
       expect.stringMatching(/^[a-f0-9]{64}$/),
       true,
     );
@@ -655,7 +655,7 @@ describe('Cindy Web Search', () => {
       'art',
       'call-search-1',
       'research',
-      'cindy.search.web',
+      'aibert.search.web',
       expect.stringMatching(/^[a-f0-9]{64}$/),
       true,
     );
@@ -680,7 +680,7 @@ describe('Cindy Web Search', () => {
       'art',
       'call-search-1',
       'research',
-      'cindy.search.web',
+      'aibert.search.web',
       expect.stringMatching(/^[a-f0-9]{64}$/),
       false,
     );
@@ -1126,7 +1126,7 @@ describe('视频代办(gen_video / edit_video)', () => {
     });
     const r = await slot.handleModelRequest('art', VREQ);
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain('cindy.video');
+    expect((r as { message: string }).message).toContain('aibert.video');
     expect(generateVideo).not.toHaveBeenCalled();
   });
 });
@@ -1145,7 +1145,7 @@ describe('能力粒度资格审(model 详单)', () => {
     const { slot, generateImage } = makeSlot({ getGhost: () => fakeGhost({ model: null }) });
     const r = await slot.handleModelRequest('art', REQ);
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain('未声明 cindy 能力');
+    expect((r as { message: string }).message).toContain('未声明 aibert 能力');
     expect(generateImage).not.toHaveBeenCalled();
   });
 });
@@ -1162,7 +1162,7 @@ describe('资格审', () => {
     const { slot, generateImage } = makeSlot({ getGhost: () => fakeGhost({ cindy: false }) });
     const r = await slot.handleModelRequest('art', REQ);
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain('cindy');
+    expect((r as { message: string }).message).toContain('aibert');
     expect(generateImage).not.toHaveBeenCalled();
   });
 });
@@ -1838,7 +1838,7 @@ describe('寄存(deposit_media / release_media)', () => {
     } as Partial<CindySlotDeps>);
     const r1 = await noMedia.slot.handleModelRequest('art', depositReq(b64(PNG)));
     expect(r1).toMatchObject({ ok: false });
-    expect((r1 as { message: string }).message).toContain('cindy.media');
+    expect((r1 as { message: string }).message).toContain('aibert.media');
     expect(noMedia.depositMedia).not.toHaveBeenCalled();
 
     const noSlot = makeSlot({

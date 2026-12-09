@@ -59,7 +59,7 @@ describe('page-local viewport contract', () => {
   });
   it('publishes frozen geometry and CSS lengths without creating an inbound bridge', () => {
     const listener = vi.fn();
-    window.addEventListener('cindyviewportchange', listener, { once: true });
+    window.addEventListener('aibertviewportchange', listener, { once: true });
     run();
     expect(document.documentElement.style.getPropertyValue('--aibert-available-height')).toBe('658px');
     const value = (window as any).cindyViewport;
@@ -83,13 +83,13 @@ describe('page-local viewport contract', () => {
     run();
     run(browserViewport(portrait, controls, { x: 0, y: 505, width: 402, height: 369 }));
     const changed = vi.fn();
-    window.addEventListener('cindyviewportchange', changed);
+    window.addEventListener('aibertviewportchange', changed);
     viewport.scale = 2;
     viewport.dispatchEvent(new Event('resize'));
     callback!(0);
     expect((window as any).cindyViewport.availableHeight).toBe(191.5);
     expect(changed).toHaveBeenCalledOnce();
-    window.removeEventListener('cindyviewportchange', changed);
+    window.removeEventListener('aibertviewportchange', changed);
   });
   it('works on the next document and never forces body padding or height', () => {
     run();

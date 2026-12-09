@@ -6181,7 +6181,7 @@ describe('pending main-chat copies across accounts', () => {
 
 // #6550: actual timeline must project a bot's component body before Markdown rendering.
 it('renders component body as readable text without changing the message', async () => {
-  const content = 'Before\n\n```cindy-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'body', kind: 'text', props: { text: 'Readable answer' } }) + '\n```\n\nAfter';
+  const content = 'Before\n\n```aibert-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'body', kind: 'text', props: { text: 'Readable answer' } }) + '\n```\n\nAfter';
   const reply = msg({ id: 'rich-body', sequence: 1, authorKind: 'bot', authorBotId: 'a', content });
   mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ messages: [reply] }) });
   renderView();
@@ -6733,7 +6733,7 @@ it.each(['before-read', 'after-read'])('keeps a failed initial history subscript
 // Unit: mount the actual group and rich controls. A text projection cannot prove routing,
 // draft isolation, local state restoration or read-only behavior (docs/rich-answers.md).
 it('sends a rich control to the group outbox without consuming the composer draft', async () => {
-  const content = '```cindy-ui\n' + [
+  const content = '```aibert-ui\n' + [
     { seq: 1, version: 1, op: 'create', id: 'place', kind: 'input', props: { label: 'Rich destination', default: 'Hangzhou' } },
     { seq: 2, op: 'create', id: 'send', kind: 'button', props: { label: 'Rich submit', send: { op: 'concat', args: ['Plan ', { ref: 'place' }] } } },
   ].map(op => JSON.stringify(op)).join('\n') + '\n```';
@@ -6753,7 +6753,7 @@ it('sends a rich control to the group outbox without consuming the composer draf
 // Unit: an explicit rich submit must use the open thread and ignore composer-only flags.
 it('sends a rich control only to its thread and keeps the thread draft and main-share choice', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  const content = '```cindy-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Rich thread submit', send: 'Reply from the card' } }) + '\n```';
+  const content = '```aibert-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Rich thread submit', send: 'Reply from the card' } }) + '\n```';
   mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ serverBacked: true }) });
   mocks.thread.mockResolvedValue({ ok: true, root: msg({ id: 'u1', content: 'Thread root' }), hasMore: false,
     replies: [msg({ id: 'rich-thread-reply', authorKind: 'bot', authorBotId: 'a', content })] });
@@ -6774,7 +6774,7 @@ it('sends a rich control only to its thread and keeps the thread draft and main-
 });
 
 it.each(['archived', 'dissolved'])('disables rich answer submissions in %s group history', async state => {
-  const content = '```cindy-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Read-only rich submit', send: 'Must not send' } }) + '\n```';
+  const content = '```aibert-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Read-only rich submit', send: 'Must not send' } }) + '\n```';
   mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ archived: state === 'archived',
     ...(state === 'dissolved' ? { dissolvedAt: '2026-10-15T00:00:00Z' } : {}),
     messages: [msg({ id: `rich-readonly-${state}`, authorKind: 'bot', content })] }) });
@@ -6786,7 +6786,7 @@ it.each(['archived', 'dissolved'])('disables rich answer submissions in %s group
 });
 
 it('renders a verified shared bot answer with its send action disabled', async () => {
-  const content = '```cindy-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Shared rich submit', send: 'Must not send from a quote' } }) + '\n```';
+  const content = '```aibert-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Shared rich submit', send: 'Must not send from a quote' } }) + '\n```';
   mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ serverBacked: true, messages: [msg({ id: 'shared-rich', threadShare: {
     messageId: 'rich-source', threadRootId: 'u1', status: 'available', authorKind: 'bot', authorBotId: 'a', authorName: 'Aster',
     sharedByAuthor: false, content, attachments: [], createdAt: 1700000000000, edited: false,
@@ -6801,7 +6801,7 @@ it('renders a verified shared bot answer with its send action disabled', async (
 // routing coverage did not detect a second server-side reply after retry/remount (unit tier).
 it('reuses a rich thread reply attempt after a lost receipt and panel remount', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  const content = '```cindy-ui\n' + [
+  const content = '```aibert-ui\n' + [
     { seq: 1, version: 1, op: 'create', id: 'text', kind: 'input', props: { label: 'Retry reply text', default: 'First reply' } },
     { seq: 2, op: 'create', id: 'send', kind: 'button', props: { label: 'Retry rich reply', send: { ref: 'text' } } },
   ].map(op => JSON.stringify(op)).join('\n') + '\n```';

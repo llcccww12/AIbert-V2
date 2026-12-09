@@ -9,7 +9,7 @@ export interface UsageCostMoney {
 export interface UsageBillingSource {
   providerId?: string;
   providerName?: string;
-  billingSource?: "subscription" | "cindy-ai" | "provider" | "unknown";
+  billingSource?: "subscription" | "aibert-ai" | "provider" | "unknown";
 }
 
 export interface UsageCostRow extends UsageBillingSource {
@@ -48,7 +48,7 @@ export function normalizeUsageBillingSource(
     ...(typeof raw.providerName === "string"
       ? { providerName: raw.providerName }
       : {}),
-    ...(["subscription", "cindy-ai", "provider", "unknown"].includes(
+    ...(["subscription", "aibert-ai", "provider", "unknown"].includes(
       String(raw.billingSource),
     )
       ? {
@@ -239,7 +239,7 @@ export function messageUsageCostRows(
         details.push({
           model: "",
           category: "additional",
-          billingSource: "cindy-ai",
+          billingSource: "aibert-ai",
           money: { ...money, amount: money.amount - known },
         });
     }

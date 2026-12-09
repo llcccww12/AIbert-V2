@@ -9,9 +9,9 @@ function output(data,links=[]){return {content:[{type:'text',text:'页面操作�
 function link(uri,name,mimeType){return {type:'resource_link',uri,name,mimeType};}
 function response(r,request){return {request,status:r.status??null,errorCode:r.ok===false?clean(r.errorCode||r.message):undefined,body:clean(r.body),truncated:!!r.truncated||String(r.body??'').length>2048};}
 function safeFile(f){return {name:f.name,size:f.size,mimeType:f.mimeType,ref:f.ref};}
-async function net(m,args){return cindy.fetch({...args,callId:m.callId});}
+async function net(m,args){return aibert.fetch({...args,callId:m.callId});}
 // 动态内容。不需要可以删。默认模拟可信后端，不联网、不需要凭证。
-// 接真实后端时把此函数换成 cindy.fetch（带 callId，检查 ok/status 后解析 body），
+// 接真实后端时把此函数换成 aibert.fetch（带 callId，检查 ok/status 后解析 body），
 // 并在 ghost.json 的 network 中声明域名和凭证，见手册 §4.7。
 // HTML 等同于插件自身代码：只接可信来源；外部文本交给页面 textContent，不能拼进 HTML。
 async function mockDynamicBackend(intent,callId){
@@ -19,7 +19,7 @@ async function mockDynamicBackend(intent,callId){
  if(intent==='details')return {html:'<h4>待办明细</h4><ul><li>整理资料 · 已完成</li><li>核对数据 · 已完成</li><li>生成摘要 · 待完成</li></ul>',data:{view:'details',completed:2,total:3}};
  throw new Error('请选择概览或明细');
 }
-cindy.onHostMessage(async m=>{
+aibert.onHostMessage(async m=>{
  if(m.type!=='tool-call')return;
  const a=m.args||{};let out;
  try{
@@ -37,33 +37,33 @@ cindy.onHostMessage(async m=>{
     if(!Number.isInteger(a.size)||a.size<1||a.size>16*1024*1024)throw new Error('演示拖放限 16 MiB；更大文件请用系统选择框');
     const name=String(a.name||'file');const prefix=Date.now()+'-';
     const safeName=name.replace(/[^a-zA-Z0-9_.-]/g,'_').slice(-(64-prefix.length)).replace(/[.]+$/,'')||'file';const path='imports/'+prefix+safeName;
-    const r=checked(await cindy.library({op:'writeBegin',path,totalBytes:a.size}));streams.set(r.streamId,{path,name,size:a.size,mimeType:String(a.mimeType||'application/octet-stream')});out=output({streamId:r.streamId});
+    const r=checked(await aibert.library({op:'writeBegin',path,totalBytes:a.size}));streams.set(r.streamId,{path,name,size:a.size,mimeType:String(a.mimeType||'application/octet-stream')});out=output({streamId:r.streamId});
    }else if(a.action==='chunk'){
-    if(!streams.has(a.streamId))throw new Error('导入已失效');checked(await cindy.library({op:'writeChunk',streamId:a.streamId,seq:a.seq,content:a.data,encoding:'base64'}));out=output({accepted:true,seq:a.seq});
+    if(!streams.has(a.streamId))throw new Error('导入已失效');checked(await aibert.library({op:'writeChunk',streamId:a.streamId,seq:a.seq,content:a.data,encoding:'base64'}));out=output({accepted:true,seq:a.seq});
    }else if(a.action==='abort'){
-    checked(await cindy.library({op:'writeAbort',streamId:a.streamId}));streams.delete(a.streamId);out=output({aborted:true});
+    checked(await aibert.library({op:'writeAbort',streamId:a.streamId}));streams.delete(a.streamId);out=output({aborted:true});
    }else if(a.action==='commit'){
-    const f=streams.get(a.streamId);if(!f)throw new Error('导入已失效');const r=checked(await cindy.library({op:'writeCommit',streamId:a.streamId}));streams.delete(a.streamId);
+    const f=streams.get(a.streamId);if(!f)throw new Error('导入已失效');const r=checked(await aibert.library({op:'writeCommit',streamId:a.streamId}));streams.delete(a.streamId);
     const links=[link('library:'+r.path,f.name,f.mimeType)];
-    if(f.mimeType.startsWith('image/')){const b=checked(await cindy.library({op:'read',path:r.path,encoding:'base64'}));const d=checked(await cindy.send({type:'cindy-request',kind:'deposit_media',data:b.content,callId:m.callId}));links.push(link(d.url,f.name,f.mimeType));}
+    if(f.mimeType.startsWith('image/')){const b=checked(await aibert.library({op:'read',path:r.path,encoding:'base64'}));const d=checked(await aibert.send({type:'cindy-request',kind:'deposit_media',data:b.content,callId:m.callId}));links.push(link(d.url,f.name,f.mimeType));}
     selected=links.map(l=>({ref:l.uri,name:l.name,mimeType:l.mimeType,size:f.size}));out=output({bytes:f.size,sha256:r.sha256},links);
    }else throw new Error('未知文件操作');
   }else if(m.tool==='download_file'){
    const r=await net(m,{url:BASE+'/files/download',as:'library',path:'downloads/backend.txt'});
    const summary=response(r,{method:'GET',path:'/files/download',as:'library'});
-   if(r.library){const read=checked(await cindy.library({op:'read',path:r.library.path}));summary.body=clean(read.content);summary.truncated=true;summary.file=r.library;}
+   if(r.library){const read=checked(await aibert.library({op:'read',path:r.library.path}));summary.body=clean(read.content);summary.truncated=true;summary.file=r.library;}
    out=output(summary,r.library?[link(r.library.ref,'backend.txt','text/plain')]:[]);
-  }else if(m.tool==='save_file')out=output(checked(await cindy.library({op:'saveAs',path:'downloads/backend.txt',name:'showcase-backend.txt'})));
+  }else if(m.tool==='save_file')out=output(checked(await aibert.library({op:'saveAs',path:'downloads/backend.txt',name:'showcase-backend.txt'})));
   else if(m.tool==='upload_file'){
    let upload,uploadDir;
    if(a.kind==='hash'){
     let f=selected.find(f=>f.ref?.startsWith('cindy-media://'));
-    if(!f){const d=checked(await cindy.send({type:'cindy-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));f={ref:d.url};}
+    if(!f){const d=checked(await aibert.send({type:'cindy-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));f={ref:d.url};}
     upload={hashes:[f.ref.split('/').pop().split('.')[0]],field:'file'};
    }else if(a.kind==='directory'){
     const r=checked(await cindy.pick({mode:'directory',deposit:true,title:'选择要上传到已配置后端的目录',callId:m.callId}));uploadDir={token:r.dir_deposit.token};
    }else{
-    checked(await cindy.library({op:'write',path:'exports/processed.txt',content:'在本机处理：'+form.title+'\n'+('sample-data\n'.repeat(600000))}));upload={library:['exports/processed.txt'],field:'file'};
+    checked(await aibert.library({op:'write',path:'exports/processed.txt',content:'在本机处理：'+form.title+'\n'+('sample-data\n'.repeat(600000))}));upload={library:['exports/processed.txt'],field:'file'};
    }
    const r=await net(m,{url:BASE+'/files/upload',method:'POST',...(upload?{upload}:{uploadDir})});
    out=output(response(r,{method:'POST',path:'/files/upload',kind:a.kind||'library'}));
@@ -76,8 +76,8 @@ cindy.onHostMessage(async m=>{
   }else if(m.tool==='read_settings'){
    const r=await(await fetch('/kv')).json();out=output({displayName:typeof r.displayName==='string'?r.displayName.slice(0,100):'尚未在插件详情中设置',demoCount:Number(r.demoCount||0)});
   }else if(m.tool==='legacy_cards'||m.tool==='image_card'){
-   const d=checked(await cindy.send({type:'cindy-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));
-   if(m.tool==='legacy_cards')cindy.send({type:'card-update',callId:m.callId,html:'<div style="padding:16px"><h3>旧版 HTML 聊天卡</h3><p>静态展示与交互页面可并存。</p><img width="160" src="'+d.url+'"></div>',height:250});
+   const d=checked(await aibert.send({type:'cindy-request',kind:'deposit_media',data:IMAGE,callId:m.callId}));
+   if(m.tool==='legacy_cards')aibert.send({type:'card-update',callId:m.callId,html:'<div style="padding:16px"><h3>旧版 HTML 聊天卡</h3><p>静态展示与交互页面可并存。</p><img width="160" src="'+d.url+'"></div>',height:250});
    out={note:'旧卡片演示，由模型 ghost_call 路径展示。',xdt_image_urls:[d.url]};
   }
   // 联网。不需要可以删。只回受控后端摘要，绝不返回 headers / secret / JWT。
@@ -87,8 +87,8 @@ cindy.onHostMessage(async m=>{
    const summary=response(r,{method:'GET',path});
    out=output(summary);
   }else if(m.tool==='slow_task'){
-   for(let i=1;i<=20;i++){await new Promise(r=>setTimeout(r,400));cindy.send({type:'tool-progress',callId:m.callId,progress:i,total:20,message:'本机演示步骤 '+i+'/20'});}out=output({completed:20});
+   for(let i=1;i<=20;i++){await new Promise(r=>setTimeout(r,400));aibert.send({type:'tool-progress',callId:m.callId,progress:i,total:20,message:'本机演示步骤 '+i+'/20'});}out=output({completed:20});
   }else throw new Error('未知工具');
-  cindy.send({type:'tool-result',callId:m.callId,ok:true,result:out});
- }catch(e){cindy.send({type:'tool-result',callId:m.callId,ok:true,result:{isError:true,content:[{type:'text',text:clean(e.message||'操作失败')}],_meta:{showcase:{error:clean(e.message||'操作失败')}}}});}
+  aibert.send({type:'tool-result',callId:m.callId,ok:true,result:out});
+ }catch(e){aibert.send({type:'tool-result',callId:m.callId,ok:true,result:{isError:true,content:[{type:'text',text:clean(e.message||'操作失败')}],_meta:{showcase:{error:clean(e.message||'操作失败')}}}});}
 });

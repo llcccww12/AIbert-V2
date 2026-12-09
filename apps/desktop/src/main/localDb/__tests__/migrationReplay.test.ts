@@ -1292,21 +1292,21 @@ describeMigrationReplay('migration replay', () => {
         input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_create_tokens INTEGER
       )`);
       db.prepare('INSERT INTO daily_token_attribution VALUES(?,?,?,?,?,?,?,?)').run(
-        '2026-11-27', 'xd', 'cindy-ai', 'gpt-5.4', 100, 20, 30, 5,
+        '2026-11-27', 'xd', 'aibert-ai', 'gpt-5.4', 100, 20, 30, 5,
       );
       db.prepare('INSERT INTO token_reporting_first_day VALUES(?,?,?,?,?,?,?,?)').run(
-        'xd', 'cindy-ai', 'gpt-5.4', 'gen-1', 10, 2, 3, 1,
+        'xd', 'aibert-ai', 'gpt-5.4', 'gen-1', 10, 2, 3, 1,
       );
       db.prepare('INSERT INTO auxiliary_usage_receipts VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(
         'aux-1', 'xd', 'gpt-5.4', 'title', null, 'http', '2026-11-27', 1000, 50, 10, 0, 0,
       );
       runMigrationReplay(db, { drizzleDir: drizzleDir(), currentVersion: 166 });
       expect(db.prepare('SELECT * FROM daily_token_attribution').all()).toEqual([{
-        day: '2026-11-27', provider: 'xd', billing_source: 'cindy-ai', model: 'gpt-5.4', harness: 'unknown',
+        day: '2026-11-27', provider: 'xd', billing_source: 'aibert-ai', model: 'gpt-5.4', harness: 'unknown',
         input_tokens: 100, output_tokens: 20, cache_read_tokens: 30, cache_create_tokens: 5,
       }]);
       expect(db.prepare('SELECT * FROM token_reporting_first_day').all()).toEqual([{
-        provider: 'xd', billing: 'cindy-ai', model: 'gpt-5.4', harness: 'unknown',
+        provider: 'xd', billing: 'aibert-ai', model: 'gpt-5.4', harness: 'unknown',
         generation: 'gen-1', input: 10, output: 2, cache_read: 3, cache_write: 1,
       }]);
       expect(db.prepare('SELECT receipt_id, harness FROM auxiliary_usage_receipts').all()).toEqual([
@@ -1314,7 +1314,7 @@ describeMigrationReplay('migration replay', () => {
       ]);
       // Composite PK must allow the same (day, provider, billing, model) under a distinct harness.
       db.prepare('INSERT INTO daily_token_attribution VALUES(?,?,?,?,?,?,?,?,?)').run(
-        '2026-11-27', 'xd', 'cindy-ai', 'gpt-5.4', 'codex', 40, 8, 12, 0,
+        '2026-11-27', 'xd', 'aibert-ai', 'gpt-5.4', 'codex', 40, 8, 12, 0,
       );
       expect(db.prepare('SELECT COUNT(*) FROM daily_token_attribution').pluck().get()).toBe(2);
       // Idempotent replay after already migrated.

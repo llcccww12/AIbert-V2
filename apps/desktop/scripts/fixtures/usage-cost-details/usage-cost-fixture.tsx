@@ -49,21 +49,21 @@ const rows: UsageCostRow[] = [
     category: 'conversation',
     model: 'gpt-6.1',
     providerName: 'Cindy AI',
-    billingSource: 'cindy-ai',
+    billingSource: 'aibert-ai',
     money: money(0.42),
   },
   {
     category: 'additional',
     model: 'seedance-2.0',
     providerName: 'Cindy AI',
-    billingSource: 'cindy-ai',
+    billingSource: 'aibert-ai',
     money: money(3.2),
   },
   {
     category: 'additional',
     model: 'gpt-image-2',
     providerName: 'Cindy AI',
-    billingSource: 'cindy-ai',
+    billingSource: 'aibert-ai',
     money: money(0.14),
   },
 ];
@@ -76,7 +76,7 @@ mountPage({
           entries: [],
           totalValueUsd: 1.11,
           ...(ctx.data.legacy ? {} : { costBreakdown: ctx.data.mixed
-            ? [...rows, { category: 'conversation', model: 'gateway-model', billingSource: 'cindy-ai', money: gatewayCharge }]
+            ? [...rows, { category: 'conversation', model: 'gateway-model', billingSource: 'aibert-ai', money: gatewayCharge }]
             : rows }),
         }),
       },

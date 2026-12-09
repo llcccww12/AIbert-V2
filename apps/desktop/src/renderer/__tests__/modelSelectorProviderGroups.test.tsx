@@ -715,7 +715,7 @@ describe('ModelSelector provider groups', () => {
 
     const view = renderSelector();
     await openDropdown();
-    const badge = screen.getByTestId('cindy-ai-model-group-free-tier-badge');
+    const badge = screen.getByTestId('aibert-ai-model-group-free-tier-badge');
     expect(badge.textContent).toBe('免费版');
     expect(badge.classList.contains('ml-auto')).toBe(true);
 
@@ -723,13 +723,13 @@ describe('ModelSelector provider groups', () => {
     modelAccessState.accountTier = 'paid';
     const paidView = renderSelector();
     await openDropdown();
-    expect(screen.queryByTestId('cindy-ai-model-group-free-tier-badge')).toBeNull();
+    expect(screen.queryByTestId('aibert-ai-model-group-free-tier-badge')).toBeNull();
 
     paidView.unmount();
     modelAccessState.accountTier = 'not_applicable';
     renderSelector();
     await openDropdown();
-    expect(screen.queryByTestId('cindy-ai-model-group-free-tier-badge')).toBeNull();
+    expect(screen.queryByTestId('aibert-ai-model-group-free-tier-badge')).toBeNull();
   });
 
   it('renders a group heading for each provider', async () => {

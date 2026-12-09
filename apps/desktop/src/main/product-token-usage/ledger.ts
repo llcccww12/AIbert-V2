@@ -91,7 +91,7 @@ export function readLedger(db: Pick<DbClient, 'query'>, firstDay: string): Promi
       SELECT day,provider,billing_source billing,model,harness,input_tokens i,output_tokens o,
         cache_read_tokens r,cache_create_tokens w FROM daily_token_attribution WHERE day >= ?
       UNION ALL SELECT date(recorded_at/1000,'unixepoch'),provider_id,
-        CASE WHEN provider_id='xd' THEN 'cindy-ai' ELSE 'unknown' END,model,harness,
+        CASE WHEN provider_id='xd' THEN 'aibert-ai' ELSE 'unknown' END,model,harness,
         coalesce(input_tokens,0),coalesce(output_tokens,0),coalesce(cache_read_tokens,0),
         coalesce(cache_create_tokens,0) FROM auxiliary_usage_receipts
         WHERE day >= date(?, '-1 day') AND recorded_at >= ?
@@ -112,7 +112,7 @@ export function readAccountFirstDay(
     sum(i) ordinary,sum(o) output,sum(r) cacheRead,sum(w) cacheWrite FROM (
       SELECT provider,billing,model,harness,input i,output o,cache_read r,cache_write w
       FROM token_reporting_first_day WHERE generation=?
-      UNION ALL SELECT provider_id,CASE WHEN provider_id='xd' THEN 'cindy-ai' ELSE 'unknown' END,model,harness,
+      UNION ALL SELECT provider_id,CASE WHEN provider_id='xd' THEN 'aibert-ai' ELSE 'unknown' END,model,harness,
         coalesce(input_tokens,0),coalesce(output_tokens,0),coalesce(cache_read_tokens,0),coalesce(cache_create_tokens,0)
       FROM auxiliary_usage_receipts WHERE day >= date(?, '-1 day') AND day <= date(?, '+1 day')
         AND recorded_at >= ? AND recorded_at < ?
@@ -434,7 +434,7 @@ export function contribution(
       : row.provider === 'unknown'
         ? 'unknown'
         : 'other',
-    billing: ['cindy-ai', 'subscription', 'provider'].includes(row.billing)
+    billing: ['aibert-ai', 'subscription', 'provider'].includes(row.billing)
       ? row.billing
       : 'unknown',
     model,

@@ -11,7 +11,7 @@ import { materializeTaskImageMarkdown } from '../../local-media/taskImageMarkdow
 import { prepareChatReplyImages } from '../chatServerReplyImages.js';
 const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
 const other = `cindy-media://blobs/${'b'.repeat(64)}.png`;
-const rich = (...ops: Record<string, unknown>[]) => '```cindy-ui\n' + ops.map((op, i) =>
+const rich = (...ops: Record<string, unknown>[]) => '```aibert-ui\n' + ops.map((op, i) =>
   JSON.stringify({ version: 1, seq: i + 1, op: 'create', id: `n${i}`, ...op })).join('\n') + '\n```';
 // Unit: public preparation entry; fake ledger/files isolate authorization and
 // Markdown collection from settlement. Actual task importer has its own tests.

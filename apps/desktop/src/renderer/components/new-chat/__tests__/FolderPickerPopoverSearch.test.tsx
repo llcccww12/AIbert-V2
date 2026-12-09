@@ -23,7 +23,7 @@ const project = (name: string, dir = 'makecindy'): FolderPickerOption => ({
 const manyProjects = [
   project('cindy'),
   project('cindy-server', 'xindong'),
-  project('cindy-official-plugins'),
+  project('aibert-official-plugins'),
   project('filoai-frontend', 'filoai'),
   project('cli-slg', 'filoai'),
 ];
@@ -173,7 +173,7 @@ describe('FolderPickerPopover keyboard highlight', () => {
     try {
       const { onSelect } = renderPicker(manyProjects);
       const input = screen.getByPlaceholderText(SEARCH);
-      // Matches cindy, cindy-server, cindy-official-plugins (the first by its makecindy path).
+      // Matches cindy, cindy-server, aibert-official-plugins (the first by its makecindy path).
       fireEvent.change(input, { target: { value: 'cindy' } });
       for (const key of ['ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp']) {
         fireEvent.keyDown(input, { key });
@@ -194,7 +194,7 @@ describe('FolderPickerPopover keyboard highlight', () => {
     const input = screen.getByPlaceholderText(SEARCH);
     fireEvent.change(input, { target: { value: 'cindy' } });
     fireEvent.keyDown(input, { key: 'ArrowDown' });
-    // Two matches remain; a stale index 1 would pick cindy-official-plugins.
+    // Two matches remain; a stale index 1 would pick aibert-official-plugins.
     fireEvent.change(input, { target: { value: 'cindy-' } });
     fireEvent.keyDown(input, { key: 'ArrowDown', isComposing: true });
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
@@ -244,7 +244,7 @@ describe('FolderPickerPopover keyboard highlight', () => {
   it.each([
     {
       name: 'a real pointer move makes the hovered row the Enter target',
-      interact: () => pointerMove(rowOf('cindy-official-plugins'), 3),
+      interact: () => pointerMove(rowOf('aibert-official-plugins'), 3),
       expected: manyProjects[2],
     },
     {
@@ -259,7 +259,7 @@ describe('FolderPickerPopover keyboard highlight', () => {
     {
       name: 'leaving the list without a query clears the hover highlight',
       interact: () => {
-        pointerMove(rowOf('cindy-official-plugins'), 3);
+        pointerMove(rowOf('aibert-official-plugins'), 3);
         fireEvent.mouseLeave(document.querySelector('[data-folder-picker-scroll]')!);
       },
       expected: undefined,

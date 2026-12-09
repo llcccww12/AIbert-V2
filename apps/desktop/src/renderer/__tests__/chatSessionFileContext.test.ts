@@ -299,7 +299,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
           'card-1',
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${rootImage}">`,
             height: 200,
           },
@@ -308,7 +308,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
           spawnCallId,
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${spawnImage}">`,
             height: 200,
           },
@@ -330,7 +330,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
         type: 'ghost_card',
         key: 'ghostcard-tool-1',
         callId: 'card-1',
-        ghostId: 'cindy-art',
+        ghostId: 'aibert-art',
         tool: 'generate',
         toolCall: {
           clientId: 'tool-1',
@@ -373,7 +373,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
         type: 'ghost_card',
         key: 'ghostcard-model',
         callId: 'card-model',
-        ghostId: 'cindy-art',
+        ghostId: 'aibert-art',
         tool: 'generate',
         toolCall: { clientId: 'tool-model', role: 'assistant', content: '' } as never,
         settled: true,
@@ -399,7 +399,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
       `![example](${example})`,
       '```',
       '',
-      '```cindy-ui',
+      '```aibert-ui',
       `{"version":1,"seq":1,"op":"create","id":"after","kind":"image","props":{"src":"${after}","alt":"after"}}`,
       '```',
     ].join('\n');
@@ -648,7 +648,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
       version: 1,
       liveCards: [],
       byCallId: new Map([
-        ['a1', { status: 'ready', ghostId: 'cindy-art', html: `<img src="${cardImage}">`, height: 200 }],
+        ['a1', { status: 'ready', ghostId: 'aibert-art', html: `<img src="${cardImage}">`, height: 200 }],
       ]),
     };
     const group = {
@@ -683,7 +683,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
   it('组件里地址无效的 cindy-media 图不进任务画廊', () => {
     const valid = `cindy-media://blobs/${'a'.repeat(64)}.png`;
     const reply = [
-      '```cindy-ui',
+      '```aibert-ui',
       '{"version":1,"seq":1,"op":"create","id":"col","kind":"stack"}',
       '{"seq":2,"op":"create","id":"bad","kind":"image","parent":"col","props":{"src":"cindy-media://blobs/abc","alt":"bad"}}',
       `{"seq":3,"op":"create","id":"good","kind":"image","parent":"col","props":{"src":"${valid}","alt":"good"}}`,
@@ -784,7 +784,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
 
       // Two component blocks with the identical image node: same text, different sections.
       const imageBlock = (src: string) =>
-        '```cindy-ui\n' +
+        '```aibert-ui\n' +
         JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'pic', kind: 'image', props: { src, alt: 'same' } }) +
         '\n```';
       const blocks = mount(`${imageBlock(a)}\n\nbetween\n\n${imageBlock(a)}`);

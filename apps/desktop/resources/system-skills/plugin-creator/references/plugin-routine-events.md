@@ -19,11 +19,11 @@
 
 插件确认监听连接已建立后，调用：
 
-    await cindy.send({ type: "routine-request", action: "status", status: "listening" });
+    await aibert.send({ type: "routine-request", action: "status", status: "listening" });
 
 连接断开/故障时提交 disconnected/error，连接重建后重新报告 listening。状态显示在自动化详情里。发送事件：
 
-    await cindy.send({ type: "routine-request", action: "publish", event: {
+    await aibert.send({ type: "routine-request", action: "publish", event: {
       id: "upstream-delivery-id", type: "message.received", occurredAt: Date.now(),
       subject: "张三：明天的会改到下午", data: { chatId: "chat-1", senderId: "user-1", fromSelf: false }
     } });
@@ -36,7 +36,7 @@
 需要轮询上游的插件（例如没有推送的 GitLab）可以先问宿主「现在有哪些自动化在等我的哪些事件」，
 只去盯被选中的项目或对象：
 
-    const res = await cindy.send({ type: "routine-request", action: "subscriptions" });
+    const res = await aibert.send({ type: "routine-request", action: "subscriptions" });
     // { ok:true, subscriptions:[{ events?:["mr.merged"], filters?:[{ field:"project", operator:"equals", value:"group/app" }] }] }
 
 每条订阅对应启用中的自动化给这个插件选的事件类型（缺省表示全部）和「只看」条件（同一条内全部满足），
@@ -44,7 +44,7 @@
 列表为空表示没有自动化在等，插件可以停止轮询。启动时读取一次即可，之后用户新建、修改、暂停或删除
 相关自动化时，宿主经 onHostMessage 推送完整的新订阅，不需要定时再问：
 
-    cindy.onHostMessage(function (msg) {
+    aibert.onHostMessage(function (msg) {
       if (msg.type === "routine-subscriptions") useSubscriptions(msg.subscriptions); // 可能是空列表
     });
 

@@ -8,19 +8,19 @@
 聊天照旧渲染默认卡,卡片是**每次调用的可选项**。
 
 ```js
-cindy.onHostMessage(async function (msg) {
+aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'tool-call') return;
   // ① 收到活立刻供第一版过程卡(卡片这一刻才出现在聊天里;不供 = 没有过程态):
-  cindy.send({ type: 'card-update', callId: msg.callId,
+  aibert.send({ type: 'card-update', callId: msg.callId,
                html: '<div style="padding:12px">正在起草…</div>', height: 160 });
   // ② 干活;执行中可整版换海报(同一 callId 重发,主机限速 ≥1s/版,超发静默丢):
-  const r = await cindy.send({ type: 'cindy-request', kind: 'gen_image', prompt: msg.args.prompt, callId: msg.callId });
+  const r = await aibert.send({ type: 'cindy-request', kind: 'gen_image', prompt: msg.args.prompt, callId: msg.callId });
   // ③ 交卷**前**发最终版(交卷后 10 秒宽限,过期拒收):
-  cindy.send({ type: 'card-update', callId: msg.callId,
+  aibert.send({ type: 'card-update', callId: msg.callId,
                html: '<figure style="margin:0"><img src="' + r.url + '" style="width:100%;border-radius:8px"><figcaption>' + msg.args.prompt + '</figcaption></figure>',
                height: 340 });
   // ④ 交卷(result 必须是 JSON 对象,否则卡片配不上对):
-  cindy.send({ type: 'tool-result', callId: msg.callId, ok: true, result: { note: '完成' } });
+  aibert.send({ type: 'tool-result', callId: msg.callId, ok: true, result: { note: '完成' } });
 });
 ```
 
@@ -209,7 +209,7 @@ cindy.onHostMessage(async function (msg) {
 **交互卡的 card-action 处理**(声明了 card 能力即可收;点击触发你的动作、会花配额):
 
 ```js
-cindy.onHostMessage(async function (msg) {
+aibert.onHostMessage(async function (msg) {
   // 用户点了你卡上的 data-ghost-action 按钮:
   if (msg.type === 'event' && msg.name === 'card-action') {
     // msg.callId = 被点那张卡的归因号(和当初 tool-call 同值);
@@ -219,10 +219,10 @@ cindy.onHostMessage(async function (msg) {
     // msg.spawnCallId = 主机铸的**衍生卡位**:画到它 = 原卡下方长出新卡。
     // 声明 agent 后还会收到 msg.sessionId 与 msg.userActionToken；后者是
     // 绑定本插件+本会话、两分钟有效且只能使用一次的 Agent 通行票(见 §4.11)。
-    cindy.send({ type: 'card-update', callId: msg.spawnCallId, v: 2, state: 'working', // 过程态:会话侧栏保持运行呼吸
+    aibert.send({ type: 'card-update', callId: msg.spawnCallId, v: 2, state: 'working', // 过程态:会话侧栏保持运行呼吸
                  html: '<div style="padding:12px">⏳ 生成中…</div>', height: 110 });
     const r = await doSomething(msg.actionId, msg.prompt);     // 干活(可调你自己的工具/network 能力)
-    cindy.send({ type: 'card-update', callId: msg.spawnCallId, v: 2, state: 'done', // 终版:熄灭呼吸
+    aibert.send({ type: 'card-update', callId: msg.spawnCallId, v: 2, state: 'done', // 终版:熄灭呼吸
                  html: renderCard(r), height: 340 });
     return;
   }

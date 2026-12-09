@@ -194,7 +194,7 @@ const detail: GhostPluginDetail = {
   panelMinWidth: 320,
   installDir: '/tmp/cindy-brain/builtin.example',
   trust: {
-    level: 'cindy-official',
+    level: 'aibert-official',
     publisherSigned: true,
     publisherVerified: true,
     reviewed: true,
@@ -1442,7 +1442,7 @@ describe('Ghost plugin detail sections', () => {
     vi.stubEnv('DEV', false);
     // 显式标注类型:JSX prop 位置的内联展开会让 tsc 现推一个巨大的匿名类型,
     // desktop 的 typecheck 本就贴着 CI 的 4GB 堆上限跑,能省则省。
-    const officialDetail: GhostPluginDetail = { ...detail, id: 'cindy-art', ghostId: 'cindy-art' };
+    const officialDetail: GhostPluginDetail = { ...detail, id: 'aibert-art', ghostId: 'aibert-art' };
     render(
       <GhostPluginDetailView
         ghost={null}

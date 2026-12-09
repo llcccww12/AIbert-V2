@@ -103,7 +103,7 @@ describe('first-party naming and approved source eligibility', () => {
   });
 
   it('denies Broker to public web-search and Mivo irrespective of old alias names', () => {
-    const official = facts({ ghostId: 'cindy-web-search', marketRecord: PUBLIC_RECORD });
+    const official = facts({ ghostId: 'aibert-web-search', marketRecord: PUBLIC_RECORD });
     expect(resolveGhostFirstPartyPrivilege(official)).toEqual({
       brokerEligible: false, hostPrimitiveEligible: false, basis: 'denied-unknown-origin',
     });
@@ -139,7 +139,7 @@ describe('first-party naming and approved source eligibility', () => {
   });
 
   it('does not let a legacy flag bypass alias, namespace, organization or changed-source gates', () => {
-    for (const ghostId of ['xd-mivo', 'cindy-web-search']) {
+    for (const ghostId of ['xd-mivo', 'aibert-web-search']) {
       expect(resolveGhostFirstPartyPrivilege(facts({ ghostId, legacyFirstPartyEligible: true })).basis).toBe('denied-unknown-origin');
     }
     const legacy = facts({ ghostId: 'xd-helper', currentOrganization: XD, legacyFirstPartyEligible: true });

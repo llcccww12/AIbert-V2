@@ -1038,13 +1038,13 @@ describe('builtinGhostProvisioner locale validation', () => {
     await provisionBuiltinGhosts({ seedRootDirs: [seedRoot], repoRootDir: repoRoot });
     const trustPath = path.join(repoRoot, 'cindy-github', '.cindy-trust.json');
     expect(JSON.parse(await fs.promises.readFile(trustPath, 'utf8'))).toMatchObject({
-      level: 'cindy-official',
+      level: 'aibert-official',
       publisherName: 'Cindy Plugin Market',
     });
 
     await fs.promises.writeFile(path.join(repoRoot, 'cindy-github', '.disabled'), '');
     // level 看似正确但其余必填字段缺失：GhostManager 会把它判坏，播种器也必须自愈。
-    await fs.promises.writeFile(trustPath, JSON.stringify({ level: 'cindy-official' }));
+    await fs.promises.writeFile(trustPath, JSON.stringify({ level: 'aibert-official' }));
     const second = await provisionBuiltinGhosts({
       seedRootDirs: [seedRoot],
       repoRootDir: repoRoot,
@@ -1054,7 +1054,7 @@ describe('builtinGhostProvisioner locale validation', () => {
     });
     expect(second.skipped).toContain('cindy-github');
     expect(JSON.parse(await fs.promises.readFile(trustPath, 'utf8'))).toMatchObject({
-      level: 'cindy-official',
+      level: 'aibert-official',
       publisherSigned: true,
       publisherVerified: true,
       reviewed: true,

@@ -482,7 +482,7 @@ beforeEach(() => {
 // #6884, unit: IM display projection must not change history. Existing text
 // persistence cases had no component fence; the DB boundary here is an in-memory spy.
 it('persists the original rich answer for Cindy history', async () => {
-  const source = '```cindy-ui\n' + JSON.stringify({
+  const source = '```aibert-ui\n' + JSON.stringify({
     version: 1, seq: 1, op: 'create', id: 'answer', kind: 'text', props: { text: 'Readable answer' },
   }) + '\n```';
   onAssistantTextEvent(SESSION, { text: source, isFinal: true }, null);

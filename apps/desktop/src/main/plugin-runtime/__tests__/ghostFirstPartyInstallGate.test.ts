@@ -32,10 +32,10 @@ describe('first-party install authorization and old organization tokens', () => 
       organizationId: null, sha256: PACKAGE_SHA256,
     };
     for (const inspectedPackageSha256 of [PACKAGE_SHA256, 'b'.repeat(64)]) {
-      const loaded = loader().load('cindy-web-search', 'install', PERSONAL, {
+      const loaded = loader().load('aibert-web-search', 'install', PERSONAL, {
         marketRecord: bindPendingMarketRecordToInspectedPackage(pending, inspectedPackageSha256),
       });
-      expect(authorizeGhostTokenBroker('cindy-web-search', loaded)).toBe(false);
+      expect(authorizeGhostTokenBroker('aibert-web-search', loaded)).toBe(false);
     }
   });
 

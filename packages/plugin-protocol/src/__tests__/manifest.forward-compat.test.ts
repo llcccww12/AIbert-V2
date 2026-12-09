@@ -39,19 +39,19 @@ describe('declaration forward compatibility is not Host authorization', () => {
   });
 
   it('preserves future categories, actions, topics and hooks without requiring known hook lifecycle', () => {
-    const raw = { ...base, cindy: { image: ['generate', 'future-action'], future: extension },
+    const raw = { ...base, aibert: { image: ['generate', 'future-action'], future: extension },
       subscribe: { topics: ['future-topic'], hooks: ['future-hook'] } };
     const result = validateGhostManifest(raw);
-    expect(result).toMatchObject({ ok: true, manifest: { cindy: raw.cindy, subscribe: raw.subscribe } });
+    expect(result).toMatchObject({ ok: true, manifest: { aibert: raw.aibert, subscribe: raw.subscribe } });
   });
 
   it('keeps prototype-like extension keys as own data without changing object prototypes', () => {
-    const cindy = JSON.parse('{"__proto__":{"polluted":true},"constructor":{"future":true}}');
-    const result = validateGhostManifest({ ...base, cindy });
+    const aibert = JSON.parse('{"__proto__":{"polluted":true},"constructor":{"future":true}}');
+    const result = validateGhostManifest({ ...base, aibert });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(Object.hasOwn(result.manifest.cindy!, '__proto__')).toBe(true);
-    expect(Object.getPrototypeOf(result.manifest.cindy!)).toBe(Object.prototype);
+    expect(Object.hasOwn(result.manifest.aibert!, '__proto__')).toBe(true);
+    expect(Object.getPrototypeOf(result.manifest.aibert!)).toBe(Object.prototype);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 
@@ -70,8 +70,8 @@ describe('declaration forward compatibility is not Host authorization', () => {
     { node: { entry: '../worker.cjs', protocol: 'json-rpc-stdio', future: extension } },
     { preview: { hosts: ['https://example.test/path'], future: extension } },
     { skill: { items: [{ dir: '../escape', name: 'demo', description: 'Demo' }], future: extension } },
-    { cindy: { image: [42], future: extension } },
-    { cindy: { image: ['generate', 'generate'], future: extension } },
+    { aibert: { image: [42], future: extension } },
+    { aibert: { image: ['generate', 'generate'], future: extension } },
     { subscribe: { topics: [42], future: extension } },
     { subscribe: { hooks: ['will-user-message'], future: extension } },
   ])('still rejects malformed known fields and unsafe paths: %j', (fields) => {

@@ -1559,7 +1559,7 @@ export function collectReplyGalleryImages(
   if (message.role !== 'assistant' || message.isStreaming || message.systemCardType) return [];
   if (ghostCards?.byCallId.get(message.clientId)?.status === 'ready') return [];
   const content = message.content;
-  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('cindy-ui')) return [];
+  if (!content.includes('![') && !/<img/i.test(content) && !content.includes('aibert-ui')) return [];
   // Only what the reply shows: the same text AssistantMessage renders, so stripped
   // blocks add no images and section offsets match the renderer.
   return replyGalleryImages(

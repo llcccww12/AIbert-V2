@@ -661,7 +661,7 @@ describe('chat selection clipboard', () => {
     const source = JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'photo', kind: 'image', props: {
       src: 'https://example.com/rich-sized.png', alt: 'Sized rich photo', style,
     } });
-    const { root, select, copy } = setup(<><p>before photo</p><MarkdownRenderer renderRichAnswers workingDir="" content={'```cindy-ui\n' + source + '\n```'} /><p>after photo</p></>);
+    const { root, select, copy } = setup(<><p>before photo</p><MarkdownRenderer renderRichAnswers workingDir="" content={'```aibert-ui\n' + source + '\n```'} /><p>after photo</p></>);
     const image = root.querySelector('img')!;
     expect(image).toBeTruthy(); fireEvent.load(image);
     await waitFor(() => expect(image.style.display).not.toBe('none'));

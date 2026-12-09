@@ -69,7 +69,7 @@ window.electronAPI = {
 } as unknown as typeof window.electronAPI;
 
 const market: PluginMarketDetail = { pluginId: fixture.ids.ready, ghostId: manifest.id, namespace: null, name: manifest.name, description: manifest.description ?? null, author: manifest.author ?? null, version: manifest.version, manifest, scope: 'public', organizationId: null, defaultInstall: false, releaseId: 'preview-release', publishedAt: fixture.publishedAt, icon: null, enabled: null, installState: 'not-installed', sourceType: 'server', sourceMarketName: null };
-const ghost = { manifest, dir: null, enabled: true, approval: { state: 'approved' }, namespace: null, namespaceState: 'confirmed', instanceKey: manifest.id, iconDataUrl: fixture.iconDataUrl, trust: { level: 'cindy-official', publisherSigned: true, publisherVerified: true, reviewed: true, publisherName: 'Cindy Plugin Market' } } as unknown as InstalledGhost;
+const ghost = { manifest, dir: null, enabled: true, approval: { state: 'approved' }, namespace: null, namespaceState: 'confirmed', instanceKey: manifest.id, iconDataUrl: fixture.iconDataUrl, trust: { level: 'aibert-official', publisherSigned: true, publisherVerified: true, reviewed: true, publisherName: 'Cindy Plugin Market' } } as unknown as InstalledGhost;
 function App() {
   const [enabled, setEnabled] = useState(true);
   const explain = () => toast.info(english ? 'Preview only. No plugin will be installed or changed.' : '此处仅演示界面，不会安装或修改插件。');

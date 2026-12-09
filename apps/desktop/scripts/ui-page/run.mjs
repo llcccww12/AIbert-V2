@@ -14,7 +14,7 @@ import { variantsFor } from './options.mjs';
 import { reloadPage } from './registry.mjs';
 
 const require = createRequire(import.meta.url);
-export const origin = 'http://cindy-ui.test';
+export const origin = 'http://aibert-ui.test';
 const csp =
   "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
 
@@ -203,7 +203,7 @@ async function pruneEvidence(outputRoot, current) {
   await Promise.all(stale.map((run) => rm(run.dir, { recursive: true, force: true })));
 }
 
-const SCRATCH_PREFIX = 'cindy-ui-check-';
+const SCRATCH_PREFIX = 'aibert-ui-check-';
 
 const processAlive = (pid) => {
   try {

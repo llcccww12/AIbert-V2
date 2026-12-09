@@ -8,7 +8,7 @@
  *
  * 双模式(2026-07-23,宿主代启子进程):
  * - 普通 worker 模式(argv = [entryPath]):行为同旧版,另在加载插件前往
- *   全局挂 __CINDY_NODE__.spawnEntry 窄接口——worker 可请求宿主代启一个
+ *   全局挂 __AIBERT_NODE__.spawnEntry 窄接口——worker 可请求宿主代启一个
  *   **已申报入口**的子进程,拿回形似 ChildProcess 的把手(stdio 流/kill/exit)。
  *   控制帧走本引导层私藏的 parentPort,插件代码摸不到通道本身;能不能生、
  *   生谁、生几个全在主机侧守门(broker),这里只是电话机。
@@ -234,7 +234,7 @@ parentPort.on('message', (event) => {
 
 // 主机只等这条固定就绪消息;普通模式下引导层继续私用 parentPort 走子进程
 // 控制帧,但随后把公开引用从 process 上拿掉——插件代码的正式通信面只剩
-// stdin/stdout/stderr 与 __CINDY_NODE__ 窄接口。
+// stdin/stdout/stderr 与 __AIBERT_NODE__ 窄接口。
 parentPort.postMessage({ type: 'ready' });
 try {
   Object.defineProperty(process, 'parentPort', {
@@ -250,7 +250,7 @@ if (childMode) {
   // 的认知读参数;不暴露 spawnEntry(树深恒为 1,子进程不能再生孙进程)。
   process.argv = [process.argv[0], entryPath, ...childArgs];
 } else {
-  Object.defineProperty(globalThis, 'cindy', {
+  Object.defineProperty(globalThis, 'aibert', {
     configurable: false, enumerable: false, writable: false,
     value: Object.freeze({ host: Object.freeze({ call: (server: string, tool: string, args: Record<string, unknown> = {}) =>
       hostServices.hostCall(server, tool, args) }),
@@ -261,7 +261,7 @@ if (childMode) {
     }),
   });
   // 普通模式 argv 保持旧形状([electron, 引导层, entryPath]),存量插件零变化。
-  Object.defineProperty(globalThis, '__CINDY_NODE__', {
+  Object.defineProperty(globalThis, '__AIBERT_NODE__', {
     configurable: false,
     enumerable: false,
     writable: false,

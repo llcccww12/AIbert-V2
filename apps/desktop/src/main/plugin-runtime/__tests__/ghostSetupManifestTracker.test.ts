@@ -95,11 +95,11 @@ describe('GhostSetupManifestTracker', () => {
     const bus = new GhostSetupChangeBus();
     let available = true;
     const tracker = new GhostSetupManifestTracker(bus, () => available);
-    const installed = ghost('cindy-art');
+    const installed = ghost('aibert-art');
     tracker.seed([installed]);
     available = false;
 
-    expect(tracker.note([installed])).toEqual(['cindy-art']);
-    expect(bus.currentRevision('cindy-art')).toBe(1);
+    expect(tracker.note([installed])).toEqual(['aibert-art']);
+    expect(bus.currentRevision('aibert-art')).toBe(1);
   });
 });

@@ -99,7 +99,7 @@ describe("task menu usage summary", () => {
   // appear under one fee category without splitting the collapsed task total.
   it('shows model and channel rows in the shared detail view', () => {
     const costs = [{ model: 'same-model', category: 'conversation' as const, billingSource: 'subscription' as const,
-      money: usage.estimate! }, { model: 'same-model', category: 'additional' as const, billingSource: 'cindy-ai' as const,
+      money: usage.estimate! }, { model: 'same-model', category: 'additional' as const, billingSource: 'aibert-ai' as const,
       money: { amount: 2, currency: 'USD' as const, approximate: false, kind: 'actual-cost' as const } }];
     act(() => root.render(<SessionUsageSummary session={session}
       usage={{ ...usage, costBreakdown: costs }} contextUsage={null} detail />));

@@ -323,7 +323,7 @@
     "settingsOperationFailed": "Der Einstellungsvorgang konnte nicht abgeschlossen werden. Prüfe die Verbindung und versuche es erneut.",
     "settingsReload": "Erneut versuchen",
     "trust": {
-      "cindy-official": "Offiziell",
+      "aibert-official": "Offiziell",
       "reviewed": "Geprüft",
       "verified-publisher": "Verifizierter Herausgeber",
       "unverified": "Nicht verifiziert"

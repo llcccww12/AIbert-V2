@@ -324,7 +324,7 @@
     "settingsOperationFailed": "No se pudo completar la operación de configuración. Verifica la conexión y vuelve a intentarlo.",
     "settingsReload": "Reintentar",
     "trust": {
-      "cindy-official": "Oficial",
+      "aibert-official": "Oficial",
       "reviewed": "Revisado",
       "verified-publisher": "Editor verificado",
       "unverified": "No verificado"

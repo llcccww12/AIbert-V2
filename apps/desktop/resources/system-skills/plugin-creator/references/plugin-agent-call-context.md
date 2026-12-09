@@ -12,7 +12,7 @@ HTTPS 和 workdir 写入不需要再声明 `network` 或 `fs`。
 `callId` 必须在交卷前使用；不得持久化、不得交给 Panel，也不能用在订阅、
 后台或 scheduler 调用。主机会反查这些条件，不信任插件自报。
 
-普通 HTTPS 使用 `cindy.fetch({ callId: msg.callId, ... })`，workdir 写入使用
+普通 HTTPS 使用 `aibert.fetch({ callId: msg.callId, ... })`，workdir 写入使用
 `cindy.fs({ root:'workdir', callId: msg.callId, ... })`；具体参数见 §4.7 和 §4.10。
 
 CLI 执行机制不在本次协议中另开通道：需要随包代码或 CLI 时继续使用 §4.12

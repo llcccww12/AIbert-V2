@@ -318,7 +318,7 @@ describe('plugin delivery contract', () => {
       ...validManifest,
       id: 'simulator-workflow',
       name: 'Simulator Workflow',
-      minCindyVersion: '1.2.3',
+      minAIbertVersion: '1.2.3',
       slots: ['ios-simulator'],
       tools: undefined,
     } as const;

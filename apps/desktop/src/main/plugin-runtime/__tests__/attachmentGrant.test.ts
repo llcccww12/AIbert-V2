@@ -65,7 +65,7 @@ describe('grantAttachmentsToGhost', () => {
   it('happy path:逐张落仓 + ghost-grant 记账(originKind=user),按序返回指纹', async () => {
     const { deps, recordBlob, addRef } = makeDeps();
     const r = await grantAttachmentsToGhost(deps, {
-      ghostId: 'cindy-art',
+      ghostId: 'aibert-art',
       urls: ['xdt-image://s1/a.png', 'xdt-image://s1/bb.png'],
     });
     expect(r.ok).toBe(true);
@@ -75,14 +75,14 @@ describe('grantAttachmentsToGhost', () => {
     expect(recordBlob).toHaveBeenCalledWith(expect.objectContaining({ isCache: false }));
     expect(addRef).toHaveBeenCalledTimes(2);
     expect(addRef).toHaveBeenCalledWith(
-      expect.objectContaining({ refKind: 'ghost-grant', refId: 'cindy-art', originKind: 'user' }),
+      expect.objectContaining({ refKind: 'ghost-grant', refId: 'aibert-art', originKind: 'user' }),
     );
   });
 
   it('任一地址解析失败 → 整批拒,零副作用(先整批解析再落库)', async () => {
     const { deps, writeBlob, addRef } = makeDeps();
     const r = await grantAttachmentsToGhost(deps, {
-      ghostId: 'cindy-art',
+      ghostId: 'aibert-art',
       urls: ['xdt-image://s1/a.png', 'not-a-url'],
     });
     expect(r).toMatchObject({ ok: false });

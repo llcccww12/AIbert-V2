@@ -87,7 +87,7 @@ const bundle = await buildPage(
   overlay,
 );
 const server = http.createServer((req, res) => {
-  const result = pageResponse('http://cindy-ui.test' + req.url, bundle, {
+  const result = pageResponse('http://aibert-ui.test' + req.url, bundle, {
     case: 'default',
     theme: 'light',
     locale: 'zh-CN',

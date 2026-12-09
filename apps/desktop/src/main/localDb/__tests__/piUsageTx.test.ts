@@ -39,7 +39,7 @@ describe('Pi request usage transaction', () => {
   afterEach(() => db.close());
   const receipt = (overrides: Partial<PiUsageWrite> = {}): PiUsageWrite => ({
     sessionId: 'task', settlementId: 'turn-1', receiptId: 'pi:1', recordedAt: 1,
-    day: '2026-11-05', model: 'model-a', attribution: { provider: 'xd', billingSource: 'cindy-ai' }, currency: 'USD', inputTokens: 100, outputTokens: 20,
+    day: '2026-11-05', model: 'model-a', attribution: { provider: 'xd', billingSource: 'aibert-ai' }, currency: 'USD', inputTokens: 100, outputTokens: 20,
     cacheReadTokens: 30, cacheCreateTokens: 4, amount: null, approximate: false, actualCost: false, ...overrides,
   });
   const write = (...rows: PiUsageWrite[]) => tx(db, { name: 'usage.recordPiUsage', args: rows });
@@ -68,7 +68,7 @@ describe('Pi request usage transaction', () => {
     write(receipt(), priced); // New consumer after reconnect uses only durable receipts.
     expect(total()).toEqual({ tokens: 154, cost: 0.2 });
     expect(db.prepare('SELECT * FROM daily_token_attribution').all()).toEqual([{
-      day: '1970-01-01', provider: 'xd', billing_source: 'cindy-ai', model: 'model-a', harness: 'pi',
+      day: '1970-01-01', provider: 'xd', billing_source: 'aibert-ai', model: 'model-a', harness: 'pi',
       input_tokens: 100, output_tokens: 20, cache_read_tokens: 30, cache_create_tokens: 4,
     }]);
     expect(db.prepare('SELECT input_tokens, cost_amount FROM daily_model_usage').get())

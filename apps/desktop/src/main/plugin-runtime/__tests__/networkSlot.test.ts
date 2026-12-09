@@ -2076,7 +2076,7 @@ describe('networkSlot · GitHub CLI 优先凭证(source:gh-cli)', () => {
         id: 'aibert-github',
         network: githubNetwork,
         trust: {
-          level: 'cindy-official',
+          level: 'aibert-official',
           publisherSigned: true,
           publisherVerified: true,
           reviewed: true,
@@ -2175,7 +2175,7 @@ describe('networkSlot · GitHub CLI 优先凭证(source:gh-cli)', () => {
       const readSecret = vi.fn(() => 'github_pat_fallback');
       const { slot, fetchImpl } = makeGithubSlot({
         getGhost: () => ({ ...fakeGhost({ id: 'aibert-github', network: githubNetwork,
-          trust: { level: 'cindy-official', publisherSigned: true, publisherVerified: true,
+          trust: { level: 'aibert-official', publisherSigned: true, publisherVerified: true,
             reviewed: true, publisherName: 'Cindy Plugin Market' } }), ...identity }),
         readGhCliToken,
         readSecret,

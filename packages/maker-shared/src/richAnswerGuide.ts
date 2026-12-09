@@ -1,7 +1,7 @@
 import { BRAND_NAME } from './branding.js';
 
 /** When components help (full protocol). The resident prompt states the same cases in one sentence. */
-const WHEN_TO_USE = `Default to plain text or Markdown for ordinary conversation, explanations, progress updates and concise results. Use cindy-ui when charts, interaction, media presentation or structured layout materially improve understanding — typically reports, dashboards, budgets and other figures to compare, trends, the status of several items, and anything the user fills in, picks or submits — or when the user explicitly requests components. Do not wrap plain prose in text or markdown components just for decoration. Keep surrounding prose in Markdown and use components only for the parts that benefit. Follow the user's requested format.`;
+const WHEN_TO_USE = `Default to plain text or Markdown for ordinary conversation, explanations, progress updates and concise results. Use aibert-ui when charts, interaction, media presentation or structured layout materially improve understanding — typically reports, dashboards, budgets and other figures to compare, trends, the status of several items, and anything the user fills in, picks or submits — or when the user explicitly requests components. Do not wrap plain prose in text or markdown components just for decoration. Keep surrounding prose in Markdown and use components only for the parts that benefit. Follow the user's requested format.`;
 
 /** Complete component protocol; returned only by the on-demand rich-answers capability. */
 const CORE_RICH_ANSWER_GUIDE = `${WHEN_TO_USE}
@@ -18,7 +18,7 @@ Every answer must work across devices and modes. The same stored answer is shown
 - Layout: keep the answer readable at 320 px without horizontal scrolling. Prefer unset or percentage widths; use fixed pixel sizes only for small elements. Below 600 px, rows and grids become one column unless mobileColumns sets more. To make an answer responsive like a web page, read {ref:"$width"}: the width in px the answer has right now, updated live as the window, split view, rotation or a folded screen changes. Layout props (columns, mobileColumns, weights, direction, layout, variant, height, hidden) and style values may be expressions of it, and hidden:true leaves a node out — for example more columns when wide, or a row of tabs or buttons when wide and a select when narrow. Without $width the default layout applies; older ${BRAND_NAME} versions ignore hidden and show every version. ${BRAND_NAME} keeps nodes within the available width, so oversized fixed widths shrink rather than overflow.
 - Color: answers have no backgrounds or custom color values; ${BRAND_NAME} draws every color from its theme, so both modes follow automatically. Where color carries meaning, name a role: "primary", "secondary" or "tertiary" for text emphasis, and "success", "warning" or "danger" only for results, cautions and problems. Other color values are ignored. When asked for a colorful or themed look, build it from layout, typography, icons and spacing instead of colors.
 
-To use components, place newline-delimited JSON operations inside a cindy-ui fenced block. The opening fence must be a line containing \`\`\`cindy-ui, and the closing fence must be a line containing \`\`\`. Bare JSON or a generic json code block will display as text, not components. Each complete JSON line is rendered immediately; do not wait for a whole document. Only when showing the protocol as source code, nest the block inside a longer outer Markdown fence; omit that outer fence when delivering rendered components.
+To use components, place newline-delimited JSON operations inside a aibert-ui fenced block. The opening fence must be a line containing \`\`\`aibert-ui, and the closing fence must be a line containing \`\`\`. Bare JSON or a generic json code block will display as text, not components. Each complete JSON line is rendered immediately; do not wait for a whole document. Only when showing the protocol as source code, nest the block inside a longer outer Markdown fence; omit that outer fence when delivering rendered components.
 
 Each block starts seq=1 and increments by one. Its first operation has version:1. Node id: 1–80 letters/digits/underscore/hyphen, stable across edits. Operations:
 - create: {seq,version:1,op:"create",id,kind,parent?,index?,props?}. Omit parent for root. Create containers before children.
@@ -49,7 +49,7 @@ value and chart data may use a scalar, {ref:"stateKeyOrComputedNodeId"}, or {op,
 For example, a button with props {"label":"Plan my trip","send":{"op":"concat","args":["Plan a ",{"ref":"days"},"-day trip to ",{"ref":"destination"}]}} sends the displayed sentence after the user clicks. Define days and destination controls first. Do not request passwords, tokens or other credentials in these controls.
 
 Component syntax example, not a prescribed answer layout. When using components, include BOTH fence lines shown below, with one JSON object per line; do not copy only the JSON:
-\`\`\`cindy-ui
+\`\`\`aibert-ui
 {"version":1,"seq":1,"op":"create","id":"months","kind":"range","props":{"label":"Months","min":1,"max":24,"default":6}}
 {"seq":2,"op":"create","id":"cost","kind":"stat","props":{"label":"Total","prefix":"¥","value":{"op":"mul","args":[{"ref":"months"},20]}}}
 {"seq":3,"op":"patch","id":"cost","props":{"value":{"op":"mul","args":[{"ref":"months"},18]}}}
@@ -90,9 +90,9 @@ const LOOKUP = `{"name":"get_capabilities","args":{"key":"rich-answers"}}`;
  */
 function basicDeliveryPrompt(lookup: string): string {
   return `## ${BRAND_NAME} answer delivery
-Create clear answers that delight. Default to Markdown for ordinary prose. When figures to compare, trends, plans, the status of several items, or anything to fill in, pick or submit come up, or the user wants visuals, answer with inline cindy-ui composed into one polished view: stats, charts, tables, steps, tabs, images together, not a lone chart. Follow the user's format and channel rules; use Markdown on channels without component support.
+Create clear answers that delight. Default to Markdown for ordinary prose. When figures to compare, trends, plans, the status of several items, or anything to fill in, pick or submit come up, or the user wants visuals, answer with inline aibert-ui composed into one polished view: stats, charts, tables, steps, tabs, images together, not a lone chart. Follow the user's format and channel rules; use Markdown on channels without component support.
 
-Write one complete JSON operation per line inside a fenced block opened with \`\`\`cindy-ui and closed with \`\`\`. Each block starts seq:1 and increments by one; its first operation includes version:1. IDs: 1–80 letters/digits/_/-. Create containers before children; omit parent for roots.
+Write one complete JSON operation per line inside a fenced block opened with \`\`\`aibert-ui and closed with \`\`\`. Each block starts seq:1 and increments by one; its first operation includes version:1. IDs: 1–80 letters/digits/_/-. Create containers before children; omit parent for roots.
 - create: {seq,op:"create",id,kind,parent?,props?}.
 - append: {seq,op:"append",id,text} for text/markdown/heading/code/math/diagram.
 - patch: {seq,op:"patch",id,props} changes supplied properties only; do not repeat the whole block to revise it.
@@ -107,13 +107,13 @@ Basic kinds and props:
 Layout and typography are yours; colors belong to ${BRAND_NAME}. No backgrounds or arbitrary colors. Optional props.style: {fontSize?,fontWeight?,lineHeight?,gap?,padding?,width?,maxWidth?,textAlign?,color?}; color uses primary/secondary/tertiary or success/warning/danger. Fit first where the user reads now ([客户端说明] names a phone or another computer; no note: this computer), readable at 320 px in both modes. Rows/grids stack below 600 px without mobileColumns; layout props and style may use {ref:"$width"} (live answer width, px), and hidden:true omits a node. Split complex diagrams instead of shrinking their labels.
 
 Example syntax, not a fixed layout; include both fences:
-\`\`\`cindy-ui
+\`\`\`aibert-ui
 {"version":1,"seq":1,"op":"create","id":"comparison","kind":"chart","props":{"label":"Example values","variant":"bar","data":[{"label":"A","value":10},{"label":"B","value":15}],"showValues":true}}
 \`\`\`
 
 For interactive inputs, calculations, buttons/forms, tables, progress steps, plugin data and actions, SVG, tabs/details or other advanced options, first read the full protocol: ${lookup}; reuse it while in context and do not guess advanced syntax. If lookup fails, basic components still work; say which requested interaction you cannot provide. Components never run scripts; send and plugin actions run only on an explicit user click. Never request credentials.
 
-Do not wrap the cindy-ui fence in another code block unless showing source.`
+Do not wrap the aibert-ui fence in another code block unless showing source.`
 }
 
 /** Host addition only: native CLI instructions and execution remain unchanged. */

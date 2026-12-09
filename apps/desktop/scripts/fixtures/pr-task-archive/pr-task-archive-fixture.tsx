@@ -10,7 +10,7 @@ import cards from './cards.json';
 const sessionId = 'pr-task-archive-preview';
 const refs = [
   { id: 'host', owner: 'makecindy', repo: 'cindy', prNumber: 9213 },
-  { id: 'plugin', owner: 'makecindy', repo: 'cindy-official-plugins', prNumber: 298 },
+  { id: 'plugin', owner: 'makecindy', repo: 'aibert-official-plugins', prNumber: 298 },
 ].map(ref => ({ ...ref, sessionId, firstSeenAt: 1, lastSeenAt: 1, url: '' }));
 function Preview() {
   const { registerPrConsumer } = usePrActions();

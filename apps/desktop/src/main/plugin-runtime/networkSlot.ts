@@ -6,7 +6,7 @@
  * 不放开),所有请求都只能经管子上行。授权分两类：当前 Agent tool-call
  * 凭严格在途 callId 复用 Agent 授权；插件自主调用按 network 详单守门。
  *
- *   电子脑 cindy.send({type:'fetch-request', url, method?, headers?, body?, …})
+ *   电子脑 aibert.send({type:'fetch-request', url, method?, headers?, body?, …})
  *     → 调用上下文审(Agent 在途，或已声明自主 network 详单)
  *     → URL 硬校验(旧域名只代表 HTTPS:443;自定义端口/HTTP/内网须精确 origin)
  *     → 意识自带 headers 消毒(协议关键头/凭证类头一律剥除)
@@ -1282,7 +1282,7 @@ export class GhostNetworkSlot {
           (connectionDecls.length > 0 ? ';如是自建服务地址,请先在意识设置页添加该连接' : ''),
       };
     }
-    // 手册头只在沙箱 cindy.fetch 上生效；Node 工作进程的请求只剥除插件自带的同名头。
+    // 手册头只在沙箱 aibert.fetch 上生效；Node 工作进程的请求只剥除插件自带的同名头。
     const mcpAppsManual = nodeAuth ? null : this.selectMcpAppsManual(instanceKey, ghost, requestCallId, p.mcpAppsManual);
 
     // ── 凭证注入:命中本次目标域名的每条声明凭证,保险库现读明文拼头

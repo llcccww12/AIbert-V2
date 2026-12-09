@@ -24,7 +24,7 @@ source "$state/secrets"
 : "${pg_role:=cindy_aibert}"
 # Both services must use the key already configured for the isolated store.
 if [[ "$pg_role" == cindy_aibert ]]; then
-  : "${s3_access_key:=cindy-aibert-dev}"
+  : "${s3_access_key:=aibert-aibert-dev}"
 else
   : "${s3_access_key:=aibert-dev}"
 fi

@@ -68,7 +68,7 @@ export function useComposerWebViewRecovery(inject: (script: string) => void, inv
       if (!callbacks.current.isReady()) return;
       const id = probe.current;
       timer.current = setTimeout(() => recover('foreground-probe-timeout'), 3000);
-      callbacks.current.inject(`window.cindyComposer.ping(${id});`);
+      callbacks.current.inject(`window.aibertComposer.ping(${id});`);
     });
     return () => { subscription.remove(); cancelProbe(); };
   }, [cancelProbe, recover]);

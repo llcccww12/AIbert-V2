@@ -26,7 +26,7 @@ const GHOST_TOOL = 'mcp__aibert__ghost_call';
 const HASH = 'a'.repeat(64);
 const IMG = `cindy-media://blobs/${HASH}.png`;
 
-const mkGhostCall = (id: string, ghostId = 'cindy-art', tool = 'gen_image'): ChatMessage => ({
+const mkGhostCall = (id: string, ghostId = 'aibert-art', tool = 'gen_image'): ChatMessage => ({
   clientId: id,
   role: 'tool_use',
   content: '',
@@ -49,7 +49,7 @@ function snapshot(
   return { version: 1, byCallId: new Map(Object.entries(cards)), liveCards };
 }
 
-const readyEntry = (ghostId = 'cindy-art'): Extract<GhostCardEntry, { status: 'ready' }> => ({
+const readyEntry = (ghostId = 'aibert-art'): Extract<GhostCardEntry, { status: 'ready' }> => ({
   status: 'ready',
   ghostId,
   html: '<p>card</p>',
@@ -233,11 +233,11 @@ describe('ghost_card · settled 配对', () => {
       __resetGhostCardStoreForTest();
     }
   });
-  // Unit regression: tool media and cindy-ui independently displayed the same
+  // Unit regression: tool media and aibert-ui independently displayed the same
   // generated video. The existing Markdown image cases do not cover components.
   it('prefers a completed rich video over its tool fallback within the same turn', () => {
     const url = `cindy-media://blobs/${HASH}.mp4`;
-    const body = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'v', kind: 'video', props: { src: url } }) + '\n```';
+    const body = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'v', kind: 'video', props: { src: url } }) + '\n```';
     const tool = [mkGhostCall('video'), mkResult('result', 'tu-video', { xdt_video_urls: [url], xdt_image_urls: [IMG] })];
     const answer: ChatMessage = { clientId: 'answer', role: 'assistant', content: body };
     const media = (rows: ChatMessage[]) => itemsOf(rows).flatMap(item => item.type === 'tool_media' ? item.items : []);
@@ -315,7 +315,7 @@ describe('ghost_card · settled 配对', () => {
     expect(card).toMatchObject({
       key: 'ghostcard-g1',
       callId: 'call-1',
-      ghostId: 'cindy-art',
+      ghostId: 'aibert-art',
       tool: 'gen_image',
       settled: true,
     });
@@ -388,7 +388,7 @@ describe('ghost_card · in-flight 锚定', () => {
   const live = (callId: string, over: Partial<GhostLiveCard> = {}): GhostLiveCard => ({
     callId,
     sessionId: 'session-a',
-    ghostId: 'cindy-art',
+    ghostId: 'aibert-art',
     toolUseId: null,
     receivedAt: 1,
     ...over,
@@ -482,7 +482,7 @@ describe('ghost_card · in-flight 锚定', () => {
   it('renders a Pi card before its tool returns and restores the settled card from old history', () => {
     const sessionId = 'pi-card-regression';
     const content = { toolUseId: 'tu-pi', toolName: 'aibert_mcp_call_tool', input: {
-      server: 'cindy', tool: 'ghost_call', args: { ghost_id: 'cindy-art', tool: 'show_card' },
+      server: 'cindy', tool: 'ghost_call', args: { ghost_id: 'aibert-art', tool: 'show_card' },
     } };
     try {
       makerChatStore.__applyStreamEventForTest(sessionId, { sessionId, type: 'tool_use', data: content });
@@ -904,7 +904,7 @@ describe('ghost_card · 图片入卡令牌(xdt_images_in_card,验证后才压基
   });
 
   it('异 ghost 伪锚(别的意识拿到 callId)→ 不压,图片照常渲染', () => {
-    const items = itemsOf(pollWithImage('cindy-art'), snapshot({ 'call-1': cardWithImg() }));
+    const items = itemsOf(pollWithImage('aibert-art'), snapshot({ 'call-1': cardWithImg() }));
     const hasImage =
       items.some((it) => it.type === 'tool_media' && it.items.some((m) => m.url === IMG)) ||
       items.some(

@@ -627,7 +627,7 @@
     "explanation": "Nach Modell und Kanal gruppiert. Der Abowert ist eine Schätzung, keine zusätzliche Gebühr. Nur erfasste Kosten sind enthalten; bei älteren Einträgen können Details fehlen.",
     "source": {
       "subscription": "Abo",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API-Anbieter",
       "unknown": "Kanal nicht erfasst"
     }

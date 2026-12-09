@@ -32,7 +32,7 @@ import { withGhostInstallLock } from './ghostInstallLock.js';
  * 模型(2026-07-12 Lizi 定案;2026-07-22 种子源拆分为多仓):
  * - 种子 = 随包分发的意识源码目录(dev 读仓库 resources/builtin-ghosts,
  *   packaged 读 process.resourcesPath/builtin-ghosts),不经 .cindy zip;
- * - **多种子根**:种子源按归属拆成多个 submodule 仓(official = cindy-official-plugin,
+ * - **多种子根**:种子源按归属拆成多个 submodule 仓(official = aibert-official-plugin,
  *   xd = cindy-xd-plugin),每个根自带一份 provisioning.json,配置损坏按根隔离
  *   fail-closed(只跳过该根的种子,不拖累其它根);同 id 撞车取先到的根(warn 留痕);
  * - **半初始化保护**:submodule 未 init 时根目录存在但为空 —— 任一根为空整轮跳过

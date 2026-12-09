@@ -323,7 +323,7 @@
     "settingsOperationFailed": "設定の操作を完了できませんでした。接続を確認して再試行してください。",
     "settingsReload": "再試行",
     "trust": {
-      "cindy-official": "公式",
+      "aibert-official": "公式",
       "reviewed": "審査済み",
       "verified-publisher": "発行者確認済み",
       "unverified": "未確認"

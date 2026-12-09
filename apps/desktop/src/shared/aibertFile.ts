@@ -1,7 +1,7 @@
 import type { AppearanceResourceDefinition } from './appearanceDefinition';
 
 /** File-level format; legacy ghost.json plugins do not need this manifest. */
-export const CINDY_PACKAGE_MANIFEST = 'cindy.json';
+export const CINDY_PACKAGE_MANIFEST = 'aibert.json';
 export const CINDY_PACKAGE_FORMAT_VERSION = 2;
 
 export interface CindyThemePackageManifest {

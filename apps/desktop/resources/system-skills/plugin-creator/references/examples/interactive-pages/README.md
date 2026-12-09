@@ -95,7 +95,7 @@ ghost_call({
 main.js 会在这次调用的 args.dir_deposit 中收到交接信息，立即上传到后端暂存接口：
 
 ```js
-const response = await cindy.fetch({
+const response = await aibert.fetch({
   url: BASE + '/api/imports/stage', method: 'POST',
   uploadDir: { token: msg.args.dir_deposit.token, fileField: 'file' },
   callId: msg.callId

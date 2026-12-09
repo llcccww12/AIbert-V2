@@ -33,7 +33,7 @@ const devices = [
 const ghosts = [null, 'design-team'].map((namespace) => ({
   manifest: {
     schemaVersion: 3,
-    minCindyVersion: '0.1.61',
+    minAIbertVersion: '0.1.61',
     id: 'notes',
     name: namespace ? '项目笔记' : '个人笔记',
     version: namespace ? '2.0.0' : '1.0.0',
@@ -81,7 +81,7 @@ const marketItem = {
 };
 const manifest = {
   schemaVersion: 3,
-  minCindyVersion: '0.1.61',
+  minAIbertVersion: '0.1.61',
   id: 'calendar',
   name: '日历',
   description: '查看日程，安排每天的工作。',

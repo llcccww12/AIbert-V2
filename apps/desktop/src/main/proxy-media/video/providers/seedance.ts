@@ -148,7 +148,7 @@ const CAPABILITIES_25: VideoProviderCapabilities = {
   modelAliases: [
     {
       // alias 与 catalog id 同串,且与 Art 插件 mapVideoModel 的输出逐字一致
-      // (cindy-official-plugins#82 已上线):插件把用户说的 2.5 翻成这个串发来,
+      // (aibert-official-plugins#82 已上线):插件把用户说的 2.5 翻成这个串发来,
       // 主机白名单(aibertSlot 的 whitelist.has)按它命中。改名就是断插件。
       alias: 'bytedance/seedance-2.5',
       summary: '2.5(有声,最长 30s) - 用户显式点名再选',

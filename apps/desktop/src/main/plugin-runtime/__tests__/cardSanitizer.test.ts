@@ -138,7 +138,7 @@ describe('sanitizeGhostCardHtml', () => {
   });
 });
 
-describe('内置意识 cindy-art 的卡片排版守卫(净化器与 builtin 供片不漂移)', () => {
+describe('内置意识 aibert-art 的卡片排版守卫(净化器与 builtin 供片不漂移)', () => {
   it('过程卡与终版卡的标签/样式全量存活', () => {
     const progress =
       '<div style="height:290px;box-sizing:border-box;padding-top:8px;font-family:system-ui;' +

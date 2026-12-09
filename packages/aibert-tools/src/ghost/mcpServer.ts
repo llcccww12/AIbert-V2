@@ -99,7 +99,7 @@ const D_GHOST_CALL = [
   '下发——ghost_call({ghost_id, tool:"call_tool", args:{name:"<操作名>", args:{...}}});',
   "把操作名当 tool 直接调会返回 TOOL_NOT_FOUND,此时按上述形态改写重试,不要判定插件无此能力。",
   "执行发生在该插件的独立沙箱中；插件不能直接访问 Host 文件、网络或进程。",
-  "当前 Agent 调用链内，插件可以凭主机下发的 callId 经 cindy.fs / cindy.fetch",
+  "当前 Agent 调用链内，插件可以凭主机下发的 callId 经 cindy.fs / aibert.fetch",
   "请求工作目录文件或 HTTPS 能力；随包代码与 CLI 继续走插件已有的 Node 工作进程。",
   "插件工具是否执行由 ghost_call 的现有 Agent 授权决定，不另设进程执行通道。",
   "用户的图片/媒体文件要交给插件处理时,把其地址放进顶层 attachments",

@@ -46,7 +46,7 @@ export function classifyGhostLocalUpdateSource(
     (previousPublisherKey !== null && previousPublisherKey === verifiedPublisherKey(next.trust))
   );
   const previousProtectedSource = previous?.legacyFirstPartyEligible === true ||
-    previous?.trust.level === 'cindy-official' || previousPublisherKey !== null;
+    previous?.trust.level === 'aibert-official' || previousPublisherKey !== null;
   const originChanged = input.nextInstallOrigin !== undefined && next.namespace !== LOCAL_PLUGIN_NAMESPACE &&
     (previous?.installOrigin === 'agent-forge' ? 'agent-forge' : 'manual') !== input.nextInstallOrigin;
   const sourceChanged = input.existingSourceChanged || originChanged || !identityMatches || !nextHashValid ||

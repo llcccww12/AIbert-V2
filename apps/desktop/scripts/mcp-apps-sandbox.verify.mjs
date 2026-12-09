@@ -628,7 +628,7 @@ try {
         await inner().executeJavaScript("document.querySelector('#denied button[data-action]').click()");
         stage='author visibility result';
         await wait(()=>inner().executeJavaScript("document.querySelector('#denied pre').textContent.includes('MCP_APP_TOOL_NOT_VISIBLE')"));
-        assert.equal(await inner().executeJavaScript('typeof window.cindy'),'undefined');
+        assert.equal(await inner().executeJavaScript('typeof window.aibert'),'undefined');
         // Integration: fixed template -> real page tools/call -> shipped main.js -> private HTML
         // plus structured data. Existing form coverage cannot detect a missing dynamic renderer.
         // Minimal input: overview then details; each must replace the visible content without networking.
@@ -719,7 +719,7 @@ try {
         await inner().executeJavaScript("document.querySelector('#title').value='已核对的记录';document.querySelector('#save').click()");
         await wait(()=>inner().executeJavaScript("document.querySelector('#status').textContent.includes('已保存 1 次')"));
         assert.equal(await inner().executeJavaScript("document.querySelector('#title').value"),'已核对的记录');
-        assert.equal(await inner().executeJavaScript('typeof window.cindy'),'undefined');
+        assert.equal(await inner().executeJavaScript('typeof window.aibert'),'undefined');
         console.log('AUTHOR_APP_VERDICT=passed ('+authorMode+'; real Electron, standard RPC, main.js, size, Light/Dark)');
         return;
       }

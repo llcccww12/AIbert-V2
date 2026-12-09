@@ -48,7 +48,7 @@ const onChanged = vi.fn((cb: ChangedCb) => {
 beforeEach(() => {
   __resetInstalledGhostsStoreForTest();
   listSync.mockReset();
-  listSync.mockReturnValue({ ghosts: [ghost('cindy-art')] });
+  listSync.mockReturnValue({ ghosts: [ghost('aibert-art')] });
   changedCbs.length = 0;
   unsubscribeChanged.mockReset();
   onChanged.mockClear();
@@ -193,7 +193,7 @@ describe('useInstalledGhosts(窗口级共享缓存)', () => {
     expect(listSync).not.toHaveBeenCalled();
     expect(onChanged).not.toHaveBeenCalled();
     rerender({ enabled: true });
-    expect(result.current[0].manifest.id).toBe('cindy-art');
+    expect(result.current[0].manifest.id).toBe('aibert-art');
     rerender({ enabled: false });
     expect(result.current).toEqual([]);
   });
@@ -206,9 +206,9 @@ describe('useInstalledGhosts(窗口级共享缓存)', () => {
       </>,
     );
     expect(listSync).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('a').textContent).toBe('cindy-art');
-    expect(screen.getByTestId('b').textContent).toBe('cindy-art');
-    expect(screen.getByTestId('c').textContent).toBe('cindy-art');
+    expect(screen.getByTestId('a').textContent).toBe('aibert-art');
+    expect(screen.getByTestId('b').textContent).toBe('aibert-art');
+    expect(screen.getByTestId('c').textContent).toBe('aibert-art');
   });
 
   it('后挂载的消费者复用缓存,不再 listSync', () => {
@@ -221,7 +221,7 @@ describe('useInstalledGhosts(窗口级共享缓存)', () => {
       </>,
     );
     expect(listSync).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('b').textContent).toBe('cindy-art');
+    expect(screen.getByTestId('b').textContent).toBe('aibert-art');
   });
 
   it('ghosts:changed 推送后全体消费者刷新,且不重扫', () => {
@@ -234,11 +234,11 @@ describe('useInstalledGhosts(窗口级共享缓存)', () => {
     expect(changedCbs.length).toBeGreaterThan(0);
     act(() => {
       changedCbs.forEach((cb) =>
-        cb({ ghosts: [ghost('cindy-art'), ghost('aibert-mermaid')] }),
+        cb({ ghosts: [ghost('aibert-art'), ghost('aibert-mermaid')] }),
       );
     });
-    expect(screen.getByTestId('a').textContent).toBe('cindy-art,aibert-mermaid');
-    expect(screen.getByTestId('b').textContent).toBe('cindy-art,aibert-mermaid');
+    expect(screen.getByTestId('a').textContent).toBe('aibert-art,aibert-mermaid');
+    expect(screen.getByTestId('b').textContent).toBe('aibert-art,aibert-mermaid');
     expect(listSync).toHaveBeenCalledTimes(1);
   });
 

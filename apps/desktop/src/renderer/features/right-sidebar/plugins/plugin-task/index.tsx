@@ -13,7 +13,7 @@ import { pluginSourceTooltip } from '@aibert/maker-shared/mcp-apps';
  * 任务在本账号的另一台电脑上时，只有声明了 `taskView.remote` 的插件才显示任务页，
  * 页面多带查询参数 `device=<那台电脑的设备 ID>` 与 `deviceName=<那台电脑的名字>`
  * （供页面标明这是哪台电脑上的设备）：画面和操作都由插件自己的页面
- * 完成（逻辑页经 `cindy.liveScreenView()` 取那台电脑上同一插件的设备画面）。SSH
+ * 完成（逻辑页经 `aibert.liveScreenView()` 取那台电脑上同一插件的设备画面）。SSH
  * 远程任务没有任务页。
  */
 

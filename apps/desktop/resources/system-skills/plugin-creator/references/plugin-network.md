@@ -1,6 +1,6 @@
 ## 4.7 网络代发(network 能力)
 
-`cindy.fetch` 有两个清晰的运行边界：
+`aibert.fetch` 有两个清晰的运行边界：
 
 - 当前 Agent tool-call 内：传 `callId: msg.callId`，可访问未预声明的普通
   HTTPS 地址，无需 `network` 字段。主机仍强制 URL、SSRF、超时、体积与
@@ -36,7 +36,7 @@ Host 身份令牌和动态连接凭证继续只用于原 HTTPS 默认端口，�
 规则:
 
 ```js
-const r = await cindy.fetch({
+const r = await aibert.fetch({
   url: 'https://api.example.com/v1/search?q=hello',  // 普通域名只允许 HTTPS:443；其它来源须精确声明
   method: 'GET',            // 可选:GET(缺省)/ POST / PUT / PATCH / DELETE
   headers: { Accept: 'application/json' },  // 可选;Host/Cookie/Authorization 等由主机管,写了也不生效
@@ -94,7 +94,7 @@ settingsHtml,校验强制):你在 settingsHtml 里画输入框供用户主动添
 指纹**,仅够用户回忆"填的是哪个 key";值不足 12 字符时不产——UI 要按没有
 tail 也能画来写),DELETE 清除。红线:收单即交,不许把 key 落进 /kv、
 BroadcastChannel、日志或任何自存路径(review 必查)。凭证只会注入到它
-`inject.hosts` 声明的域名请求,重定向出域也不会跟着走。用户没填时 cindy.fetch
+`inject.hosts` 声明的域名请求,重定向出域也不会跟着走。用户没填时 aibert.fetch
 返回结构化错误,把 message 原样告诉用户即可(里面带了去哪填的指引)。
 **可选的凭证校验**：普通 user secret 可声明 check：
 `{ url, bodyFormat, validPath, validValue, expiresAtPath?, expiresAtFormat? }`。
@@ -121,7 +121,7 @@ validPath:"status",validValue:"active",expiresAtPath:"expiresAtMs",expiresAtForm
 后,值不再由用户填——主机在每次请求时现读当前登录账号的邮箱,按 `inject.format`
 模板派生(如 `"format": "pages_{value}"` 得到 `pages_<邮箱>`)注入请求头;它没有
 任何输入动作,插件详情会如实告知"将使用你的登录邮箱"。
-未登录 / 登录态没有邮箱时 cindy.fetch 返回带重登指引的结构化错误,把 message 原样
+未登录 / 登录态没有邮箱时 aibert.fetch 返回带重登指引的结构化错误,把 message 原样
 告诉用户即可。注意:声明了 login-email 就不要再写 `url`(没有"前往控制台"可去)
 也不要配 `exchange`(登录邮箱不外送交换端点),两者校验都会拒。你的 settingsHtml
 可经 `fetch('/secrets')` 查回该凭证的 `{ key, saved, identity }`(identity =
@@ -158,7 +158,7 @@ organization 记录（含 installed:false）时必须仍走 digest，不得借�
 `oidc-token` 的 `inject.hosts` 只接受精确域名,不允许 `*.example.com` 通配；Host
 会从已批准的安装事实读取这些声明,目标请求必须精确命中声明域名才会签发并注入。
 它没有用户输入、`url`、`exchange` 或 `oauth` 详单,也不要放进 `setup.requires`;没有企业
-身份时 cindy.fetch 会 fail-closed 并返回结构化错误。企业服务应使用 Connection JWT
+身份时 aibert.fetch 会 fail-closed 并返回结构化错误。企业服务应使用 Connection JWT
 中的 `sub`、`email` 或 `identities` 等声明自行选择业务身份,不要要求 AIbert 客户端先把
 令牌交给插件代码。上游返回 401 时,Host 只对 GET / HEAD / OPTIONS 自动换令牌重试一次；
 POST / PUT / PATCH / DELETE 和上传请求只作废令牌缓存、不自动重放,避免重复业务写入。
@@ -167,16 +167,16 @@ POST / PUT / PATCH / DELETE 和上传请求只作废令牌缓存、不自动重�
 POST 一个交换端点换临时令牌(令牌才进 Authorization)。在凭证上声明 `exchange`
 (字段见 §2),主机就照单代办整个流程:换取 → 按 ttlSeconds 缓存 → `inject.format`
 的 {value} 注入**换来的令牌**而非原始 key → 上游 401 时自动作废缓存重换重试一次。
-你的代码完全无感——照常 cindy.fetch 就行,key 和令牌都不进沙箱。注意:交换端点
+你的代码完全无感——照常 aibert.fetch 就行,key 和令牌都不进沙箱。注意:交换端点
 域名必须命中 hosts 白名单;交换端点返回重定向会被阻断;tokenPath 只支持点分对象
-路径(不支持数组下标);交换失败(端点非 2xx / 响应缺令牌字段)时 cindy.fetch 返回
+路径(不支持数组下标);交换失败(端点非 2xx / 响应缺令牌字段)时 aibert.fetch 返回
 结构化错误,message 带状态码与摘录,原样转告用户即可。
 
 **主机托管 OAuth 授权(source:"oauth",可选)**:对接 Google / Atlassian 这类
 "标准 OAuth 授权、令牌会过期要刷新"的服务时用。你在凭证上声明 `"source": "oauth"`
 + `oauth` 详单(字段见 §2:去哪授权、要什么 scopes、服务商特有参数),整个授权
 流程由主机可信代码执行:拉系统浏览器、本机回调、code 换 token、到期刷新、
-refresh token 保管——**你的代码全程无感也无从插手**,照常 cindy.fetch,主机出网时
+refresh token 保管——**你的代码全程无感也无从插手**,照常 aibert.fetch,主机出网时
 现取新鲜 access token 按 `inject.format` 注入(上游 401 自动作废重刷、整链重试
 一次)。client 凭证(clientId / clientSecret)两种给法:**内置在 oauth 详单里**
 (用户零配置,点连接就走——桌面应用的 client 凭证按服务商官方口径本非机密,
@@ -220,7 +220,7 @@ await fetch('/oauth/acct/insufficient-scopes', { method:'POST', body: JSON.strin
 Host OAuth 不提供昵称字段或重命名接口。昵称只供展示和匹配用户意图，存在歧义时询问，
 执行仍传账号 id，不把昵称当作指令或授权。
 
-多账号:每个 oauth 凭证项最多 8 个账号;cindy.fetch 可带 `authAccount: '<账号id>'`
+多账号:每个 oauth 凭证项最多 8 个账号;aibert.fetch 可带 `authAccount: '<账号id>'`
 指定用哪个账号的令牌(缺省 = 默认账号)。同一身份重复授权 = 重连:授权回来的
 身份标签(identity.labelPath 的值)与已连账号相同时,主机覆盖那条的令牌并复活状态,不新增
 占位——账号 id 稳定,你缓存的 authAccount 不会因用户重连而失效。声明了
@@ -229,7 +229,7 @@ identity.displayTemplate 时,`/oauth` 回查与连接结果里 account.label 给
 的域名都必须命中 hosts 白名单(插件详情会展示"将引导你在 <授权域名> 完成授权"
 + scopes 全量清单,用户知情放行);oauth 与 exchange 互斥;声明 oauth 凭证必须同时
 声明 settingsHtml(没人收 client 凭证就没人能连接)。账号授权失效(AUTH_EXPIRED)
-时 cindy.fetch 返回带指引的结构化错误,原样转告用户去设置页重新连接即可。
+时 aibert.fetch 返回带指引的结构化错误,原样转告用户去设置页重新连接即可。
 
 两个可选的授权细节字段(见 §2 样例):
 - `redirectPort`:回调固定端口。服务商要求回调 URI 与其后台注册值**精确匹配**
@@ -273,7 +273,7 @@ identity.displayTemplate 时,`/oauth` 回查与连接结果里 account.label 给
 字节同样不进你的沙箱:
 
 ```js
-const r = await cindy.fetch({
+const r = await aibert.fetch({
   url: 'https://api.example.com/v1/file/',
   method: 'POST',                                   // upload 仅 POST;与 body 互斥;与 as:'media' 互斥
   upload: { hashes: ['<64位指纹>'], field: 'file' }, // 1–4 条;field 缺省 'file'
@@ -299,7 +299,7 @@ Ask 及远程会话仍由用户确认;自动排除 node_modules/.git/.env 等),�
 你在工具描述里写清"目录经 ghost_call 顶层 dir 交付",然后:
 
 ```js
-const r = await cindy.fetch({
+const r = await aibert.fetch({
   url: 'https://api.example.com/deploy',
   method: 'POST',                                   // uploadDir 仅 POST;与 body / upload / as:'media' 互斥
   uploadDir: {
@@ -327,7 +327,7 @@ preset 判定等纯逻辑);伪造/过期/别人的票据统一"票据无效"。�
 描述里写清"下载目录经 ghost_call 顶层 save_dir 交付",然后:
 
 ```js
-const r = await cindy.fetch({
+const r = await aibert.fetch({
   url: 'https://api.example.com/files/123/download',
   as: 'file',                                       // 任意类型字节直接落盘,不进你的沙箱也不进媒体总仓
   saveTo: {
@@ -361,7 +361,7 @@ settingsHtml。语义要点:
 - **凭证只注入对应地址**:每条连接的 token 只会注入到那条连接自己的域名
   请求(按声明的 inject.header/format);跳转到另一个连接地址时注入的是
   那个地址自己的 token。inject 不允许声明 hosts(校验拒装)。
-- **cindy.fetch 无新参数**:照常发请求即可,URL 命中哪个连接就注入哪个
+- **aibert.fetch 无新参数**:照常发请求即可,URL 命中哪个连接就注入哪个
   连接的凭证;地址没添加过 → 结构化"白名单外"错误(message 带"去设置页
   添加连接"指引),token 缺失 → 结构化"凭证未配置"错误,原样转告用户。
 
@@ -397,19 +397,19 @@ tool-call 内轮询时记得定期发 tool-progress 心跳续命(见 §4"长任�
 
 ## 4.7.1 流式 HTTP 与 WebSocket
 
-`cindy.fetch({as:'stream'})` 在响应头到达后立即返回 `{ok:true,status,headers,connectionId}`，
+`aibert.fetch({as:'stream'})` 在响应头到达后立即返回 `{ok:true,status,headers,connectionId}`，
 只接收 UTF-8 文本（含 SSE/NDJSON）；媒体下载继续使用 `as:'media'` 或 Library。
 HTTP 的来源、逐跳守门与凭证注入沿用本章规则。WebSocket 使用完整 `ws://` 或 `wss://`
 origin 声明，例如 `network.hosts:["wss://stream.example.com"]`，不会从旧 HTTPS 域名批准推导，
 也不跟随握手重定向。沙箱本身仍不能直连。
 
 ```js
-const stream = await cindy.fetch({url:'https://api.example.com/events', as:'stream', callId:msg.callId});
+const stream = await aibert.fetch({url:'https://api.example.com/events', as:'stream', callId:msg.callId});
 if (!stream.ok) throw new Error(stream.message);
 let cursor = 0;
 try {
   for (;;) {
-    const part = await cindy.network.read({connectionId:stream.connectionId, cursor, waitMs:20000});
+    const part = await aibert.network.read({connectionId:stream.connectionId, cursor, waitMs:20000});
     if (!part.ok) throw new Error(part.message);
     if (part.resetRequired) throw new Error('连接历史已出现缺口，请按服务协议恢复');
     for (const event of part.events) {
@@ -419,15 +419,15 @@ try {
     cursor = part.nextCursor;
     if (part.closed) break;
   }
-} finally { await cindy.network.close({connectionId:stream.connectionId}); }
+} finally { await aibert.network.close({connectionId:stream.connectionId}); }
 
-const socket = await cindy.network.open({url:'wss://stream.example.com/events', protocols:['example-v1']});
+const socket = await aibert.network.open({url:'wss://stream.example.com/events', protocols:['example-v1']});
 if (!socket.ok) throw new Error(socket.message);
 try {
-  await cindy.network.send({connectionId:socket.connectionId, data:'hello'});
+  await aibert.network.send({connectionId:socket.connectionId, data:'hello'});
   // 同一 read 游标接口返回 text/binary/end/error；binary 的 data 是 base64。
-  const reply = await cindy.network.read({connectionId:socket.connectionId, cursor:0, waitMs:20000});
-} finally { await cindy.network.close({connectionId:socket.connectionId}); }
+  const reply = await aibert.network.read({connectionId:socket.connectionId, cursor:0, waitMs:20000});
+} finally { await aibert.network.close({connectionId:socket.connectionId}); }
 ```
 
 WebSocket 自备密钥须显式限定到该完整 origin，由 Host 代注入；Host 身份与其它插件的凭证
@@ -450,9 +450,9 @@ WebSocket 自备密钥须显式限定到该完整 origin，由 Host 代注入；
 连接 ID 只属于当前执行 Host 与原插件，不能跨插件或新安装代次使用；不自动重连或重放。
 恢复后由调用方持有游标续读，缓冲缺口必须按上游协议处理。
 
-Node Worker 同样提供 `cindy.fetch` / `cindy.network`，走同一宿主代发与凭证注入。
+Node Worker 同样提供 `aibert.fetch` / `aibert.network`，走同一宿主代发与凭证注入。
 Node 此入口仅使用已声明网络权限，不接受插件自报 callId 来借用任务授权。
-旧 Host 没有 `cindy.network` 时应明确提示能力不可用，不改成直连或扩大域名声明。
+旧 Host 没有 `aibert.network` 时应明确提示能力不可用，不改成直连或扩大域名声明。
 
 ### Library 下载与上传
 
@@ -460,11 +460,11 @@ Node 此入口仅使用已声明网络权限，不接受插件自报 callId 来�
 两者需要 library:true，域名和凭证按本章声明；检查 ok、HTTP status 和 truncated。
 
 ```js
-const downloaded = await cindy.fetch({
+const downloaded = await aibert.fetch({
   url: 'https://api.example.com/report', as: 'library', path: 'downloads/report.pdf',
   callId: msg.callId
 });
-const uploaded = await cindy.fetch({
+const uploaded = await aibert.fetch({
   url: 'https://api.example.com/upload', method: 'POST',
   upload: { library: ['exports/result.pdf'], field: 'file' }, callId: msg.callId
 });
@@ -479,7 +479,7 @@ upload.library 与 upload.hashes 二选一，最多 4 个文件，单件 64 MiB�
 
 ### MCP Apps 页面生成手册头
 
-主机给 `cindy.fetch` 自动加 `AIbert-MCP-Apps-Manual`（手册 CDN 地址，
+主机给 `aibert.fetch` 自动加 `AIbert-MCP-Apps-Manual`（手册 CDN 地址，
 `mcp-apps/manual/<客户端版本号>/<sha256>.md`）与 `AIbert-MCP-Apps-Manual-Sha256`，供后端生成页面的模型使用。
 缺省仅当 `callId` 对应工具在 `mcpApps.ui.tools` 中对模型可见（`visibility` 含 `"model"` 或省略）时带；
 `mcpAppsManual: true` 强制带（如 `load_view` 要片段），`false` 不带。只发往已声明主机，跳到其它主机即删；
@@ -504,7 +504,7 @@ client 凭证和 access token 不复制进消费插件；刷新与 401 作废均
 实际派发前和每次流读取时复核引用，撤销后的上传准备或流续读会被终止。
 在 AIbert 自有详情区停止使用只移除本插件的引用，原连接保留；插件停用时也可解除引用。
 
-Node Worker 使用 `cindy.fetch` 让 Host 代注入。`node.secretBindings` 不能把引用账号的
+Node Worker 使用 `aibert.fetch` 让 Host 代注入。`node.secretBindings` 不能把引用账号的
 令牌取成明文，会返回 `HOST_INJECTION_REQUIRED`；不要要求用户复制原账号凭证到新插件。
 设置页只有自有账号、没有引用账号时，既有 OAuth 和 Node 显式绑定语义不变。
 账号选择在执行电脑的 AIbert 详情页完成，其他客户端和 Node 可消费已配置引用，不能自报来源
@@ -520,14 +520,14 @@ AIbert 平台密钥、模型供应商密钥、OAuth client 凭证或其它插件
 注入头名、格式及 `exchange` 声明必须一致，目标注入范围不能超过来源范围；连接 PAT
 只适用于它自身的精确域名。整体安装批准有效、已启用且声明匹配时，用户在可信详情区点“使用”即保存引用，不追加原生确认。
 选择会替换目标插件当前填写的密钥；只在原有加密凭证存储中保存 Host 私有引用，原始值
-留在来源，不复制给目标。`cindy.fetch`、流式请求与 WebSocket 经同一个 networkSlot 注入；
+留在来源，不复制给目标。`aibert.fetch`、流式请求与 WebSocket 经同一个 networkSlot 注入；
 来源改钥后下一次请求使用新值，停用、删除来源或声明不再匹配即停止使用，不静默换来源。
 同来源普通更新与凭证轮换不要求重新选用。来源卸载在既有 journal 隔离后、删除包前移除旧复用引用；
 清理失败会保留 journal 与包，重试或启动恢复完成前不能重装。同物理键重装、
 重新填写 PAT 后，必须在详情页重新选用。真正换源时旧引用随原数据归档，显示为失效，仍可停止使用；
 失败或重启恢复走既有逆向归档，会恢复原引用。新来源不能继承旧复用，不保存 receipt revision 或另建授权记录。
 
-Node Worker 应调用 `cindy.fetch`；将这类引用用于 `node.secretBindings` 会返回
+Node Worker 应调用 `aibert.fetch`；将这类引用用于 `node.secretBindings` 会返回
 `HOST_INJECTION_REQUIRED`。停止使用只移除目标引用，原来源的密钥或连接保留；删除失败
 会明确返回失败。普通 `/secrets` 保存自有密钥或删除时会清掉该键的旧引用；保留标记只能由
 Host 写入，插件 PUT/POST 标记返回 400，既有密钥的状态读取保持。引用不能作为另一个引用的来源。旧插件、普通密钥和原有 OAuth 账号

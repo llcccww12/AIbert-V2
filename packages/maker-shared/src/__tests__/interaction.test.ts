@@ -931,7 +931,7 @@ describe('interaction shared model', () => {
       requestId: 's1',
       revision: 2,
       ghost: {
-        id: 'cindy-web-search',
+        id: 'aibert-web-search',
         name: ' AIbert Web Search ',
         iconDataUrl: 'data:image/png;base64,AAAA',
       },

@@ -1564,8 +1564,8 @@ export function getHostPluginPreferenceContext() {
   return availableGhosts().map(ghost => {
     const agent = !!ghost.manifest.workspace || ghost.manifest.agent?.errand === true || ghost.manifest.agent?.tasks === true;
     return { id: ghost.manifest.id, name: ghost.manifest.name, supported: {
-      cindy: !!ghost.manifest.cindy, agent,
-      model: ghost.manifest.showTaskPreferences !== false && (agent || (ghost.manifest.cindy?.text ?? []).includes('oneshot')),
+      aibert: !!ghost.manifest.aibert, agent,
+      model: ghost.manifest.showTaskPreferences !== false && (agent || (ghost.manifest.aibert?.text ?? []).includes('oneshot')),
       mainView: !!ghost.manifest.mainView,
     } };
   });
@@ -1692,7 +1692,7 @@ function brainRootDir(): string {
  * - dev:仓库 apps/desktop/resources/builtin-ghosts(appPath = apps/desktop);
  * - packaged:process.resourcesPath/builtin-ghosts(forge extraResource 原样拷入)。
  * 2026-07-22 起种子源拆为两个 submodule 仓,分别挂载在 builtin-ghosts 下:
- * official(cindy-official-plugin)与 xd(cindy-xd-plugin),各自带一份
+ * official(aibert-official-plugin)与 xd(cindy-xd-plugin),各自带一份
  * provisioning.json。submodule 未初始化 = 对应根为空,播种层按半初始化保护
  * 处理(见 builtinGhostProvisioner 头注释)。双平台无差异(纯 path.join)。
  */
@@ -2031,7 +2031,7 @@ async function reconcileBuiltinGhosts(
     if (dataOwnerId !== null) {
       for (const ghost of manager.list()) {
         const instanceKey = installedGhostStoragePart(ghost);
-        if ((ghost.manifest.id !== 'cindy-web-search' && ghost.manifest.id !== 'xd-mivo') ||
+        if ((ghost.manifest.id !== 'aibert-web-search' && ghost.manifest.id !== 'xd-mivo') ||
           instanceKey !== ghost.manifest.id) continue;
         await withGhostInstallLock(ghost.manifest.id, async () => {
           const current = manager.findInstalledInstance(instanceKey);
@@ -2039,7 +2039,7 @@ async function reconcileBuiltinGhosts(
           const loaded = loadGhostFirstPartyFactsForGhost(instanceKey, 'runtime');
           // The original bare storage key survives namespace confirmation. Fresh file/Forge
           // root and local copies use qualified keys and are excluded above.
-          const originalSearch = current.manifest.id === 'cindy-web-search' &&
+          const originalSearch = current.manifest.id === 'aibert-web-search' &&
             (manager.isPendingLegacyNamespace(instanceKey) || current.namespaceState === 'confirmed');
           const eligible = originalSearch || (loaded.kind === 'ready' && (current.manifest.id === 'xd-mivo'
             ? isTrustedMivoSecretAlias(loaded.facts, manager.isPendingLegacyNamespace(instanceKey))
@@ -4258,7 +4258,7 @@ function getGhostFirstPartyFactsLoader(): GhostFirstPartyFactsLoader {
       readTrustedSource: (ghostId) => {
         const ghost = findGhostForInstanceId(ghostId);
         const evidence = getGhostManager().approvedInstallEvidence(ghostId);
-        if (!ghost?.builtin || ghost.trust?.level !== 'cindy-official' || !evidence?.packageSha256) return null;
+        if (!ghost?.builtin || ghost.trust?.level !== 'aibert-official' || !evidence?.packageSha256) return null;
         return {
           kind: 'builtin-official',
           ghostId: ghost.manifest.id,
@@ -5603,7 +5603,7 @@ function resolveMediaPreferenceOrDefault(
  */
 function isProviderBlindCoreArt(ghost: InstalledGhost): boolean {
   return (
-    ghost.manifest.id === 'cindy-art' &&
+    ghost.manifest.id === 'aibert-art' &&
     supportsAIbertVersion(ghost.manifest.version, '1.12.5') &&
     !supportsAIbertVersion(ghost.manifest.version, '1.13.3')
   );
@@ -5658,7 +5658,7 @@ async function getGhostConfigurableMediaModels(
   if (!ghost || !ghost.enabled) {
     return { ok: false, errorCode: 'NOT_AVAILABLE', message: '插件当前不可用' };
   }
-  const declared = ghost.manifest.cindy?.[type] ?? [];
+  const declared = ghost.manifest.aibert?.[type] ?? [];
   if (declared.length === 0) {
     return {
       ok: false,
@@ -5758,7 +5758,7 @@ function getGhostConfiguredMediaModel(
   if (!ghost || !ghost.enabled) {
     return { ok: false, errorCode: 'NOT_AVAILABLE', message: '插件当前不可用' };
   }
-  const declared = ghost.manifest.cindy?.[type] ?? [];
+  const declared = ghost.manifest.aibert?.[type] ?? [];
   if (!declared.includes(action)) {
     return {
       ok: false,
@@ -6669,7 +6669,7 @@ export function getGhostCindySlot(): GhostCindySlot {
         }
         return { ok: false, reason: 'failed', message: '快速通道各候选均失败,请稍后再试' };
       },
-      // 身份卡声明的偏好模型(cindy.oneshotModel)→ 当前目录里可路由且有凭证的
+      // 身份卡声明的偏好模型(aibert.oneshotModel)→ 当前目录里可路由且有凭证的
       // 条目;目录没有/已停用/不可路由/未配置 = null,slot 层按未声明回落系统默认链。
       resolveOneshotModel: (modelId) =>
         resolveOneshotCatalogModel(
@@ -7340,7 +7340,7 @@ function captureGhostNetworkRequestGuard(ghostId: string): () => void {
   };
 }
 
-// 内置《Cindy MCP Apps 页面生成手册》的 CDN 引用(cindy.fetch 自动带给业务后端)；
+// 内置《Cindy MCP Apps 页面生成手册》的 CDN 引用(aibert.fetch 自动带给业务后端)；
 // 开发版 0.0.0 与找不到手册时为 null。
 const bundledMcpAppsManual = createMcpAppsManualResolver({
   appVersion: () => app.getVersion(),
@@ -9075,7 +9075,7 @@ async function installOrUpdateMarketGhostPackageLocked(
     const trustOverride: GhostHostTrustOverride | undefined =
       expected.officialCindyGithub === true && expected.ghostId === 'cindy-github' &&
       expected.namespace == null
-        ? 'cindy-official'
+        ? 'aibert-official'
         : undefined;
     requireGhostAvailableForActiveSession(expected.ghostId);
     // 自定义 Git/本地市场的活目录可能在发现后、打包前变化；它们传入发现时的
@@ -11507,7 +11507,7 @@ export function registerGhostIpc(): void {
   // Plugin task preferences: ordinary tasks and the legacy errand adapter share
   // this configuration. Keep existing IPC names for renderer compatibility.
   // Save validates the current route; creation/execution revalidate independently.
-  // The same model fields also drive the plugin's quick answers (cindy.text.oneshot);
+  // The same model fields also drive the plugin's quick answers (aibert.text.oneshot);
   // auxiliaryModelLabel names the system auxiliary model the "follow default" row uses.
   ipcMain.on('ghosts:errand-prefs', (event, ghostId: unknown) => {
     event.returnValue = {

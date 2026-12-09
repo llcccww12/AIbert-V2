@@ -3050,7 +3050,7 @@ describe('usage through the production event pipeline', () => {
         expect(effects.fn('recordSchedulerTurnCost')).toHaveBeenCalledWith(expect.objectContaining({
           turnUsageDetails: expect.objectContaining({
             providerId: subscription ? 'openai' : 'xd',
-            billingSource: subscription ? 'subscription' : 'cindy-ai',
+            billingSource: subscription ? 'subscription' : 'aibert-ai',
           }),
         }));
         expect(effects.fn('triggerClaudeAccountUsageRefresh')).toHaveBeenCalledTimes(subscription ? 0 : 1);

@@ -150,13 +150,13 @@ export function normalizeRemoteActivityText(text: string, summaryFormat?: 'plain
   if (summaryFormat === 'plain-text') return boundActivityText(text);
   // Old hosts flattened both the opening newline and any prose/fence boundary.
   // Check a reconstructed opening with the shared parser so quoted code remains code.
-  const collapsedRich = /(^|\s)(`{3,}|~{3,})cindy-ui[ \t]+\{\s*"(?:version|seq|op)"\s*:/g;
+  const collapsedRich = /(^|\s)(`{3,}|~{3,})aibert-ui[ \t]+\{\s*"(?:version|seq|op)"\s*:/g;
   for (const match of text.matchAll(collapsedRich)) {
     const start = match.index! + match[1].length;
     const prefix = text.slice(0, start);
     const boundary = prefix && !prefix.endsWith('\n') ? '\n' : '';
     const key = prefix.length + boundary.length;
-    const candidate = prefix + boundary + match[2] + 'cindy-ui\n';
+    const candidate = prefix + boundary + match[2] + 'aibert-ui\n';
     if (splitRichAnswer(candidate).some(part => part.kind === 'rich' && part.key === key)) {
       return normalizeActivityText(prefix);
     }
@@ -277,9 +277,9 @@ function rawPreviewText(state: ActivityTextStreamState, changed = true): string 
   // character flushes the accumulator's pending whitespace.
   let source = state.rawPreview + (state.rawPreviewHasPendingNewline ? '\n' : '');
   const tail = source.match(/(^|\n)(`+|~+)([^\n]*)$/);
-  if (tail && 'cindy-ui'.startsWith(tail[3].trim())) {
+  if (tail && 'aibert-ui'.startsWith(tail[3].trim())) {
     const start = tail.index! + tail[1].length;
-    const opening = tail[2][0].repeat(Math.max(3, tail[2].length)) + 'cindy-ui\n';
+    const opening = tail[2][0].repeat(Math.max(3, tail[2].length)) + 'aibert-ui\n';
     // Let the shared fence parser distinguish a new opening from an ordinary
     // closing fence or an example nested inside a larger code fence.
     const candidate = source.slice(0, start) + opening;

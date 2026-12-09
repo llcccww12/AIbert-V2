@@ -68,7 +68,7 @@ export function recordMediaSpend(db: Database.Database, args: MediaSpendArgs) {
         const matching = details.find(value => value?.model === model && value?.providerName === args.providerName
           && value?.money?.currency === currency && value?.money?.kind === kind && Number.isFinite(value?.money?.amount));
         if (matching) { matching.money.amount += amount; matching.money.approximate ||= approximate; }
-        else details.push({ model, category: 'additional', billingSource: 'cindy-ai',
+        else details.push({ model, category: 'additional', billingSource: 'aibert-ai',
           ...(args.providerName ? { providerName: args.providerName } : {}),
           providerId: 'xd', money: { amount, currency, approximate, kind } });
         meta.mediaCostDetails = details;

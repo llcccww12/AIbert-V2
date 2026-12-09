@@ -56,7 +56,7 @@ export const UI_MOCK_BIDI_TASK: UiMockTask = {
   messages: [
     { role: 'user', text: UI_MOCK_BIDI_TEXT },
     { role: 'assistant', text: UI_MOCK_BIDI_MARKDOWN },
-    { role: 'assistant', text: `\`\`\`cindy-ui\n${richSource}\n\`\`\`` },
+    { role: 'assistant', text: `\`\`\`aibert-ui\n${richSource}\n\`\`\`` },
     ...UI_MOCK_BIDI_ORCA_MESSAGES,
   ],
 };

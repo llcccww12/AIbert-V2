@@ -152,7 +152,7 @@ describe("share image readiness", () => {
     if (stage === "render") video.render.mockImplementation(() => pending);
     video.save.mockImplementation(() => pending);
     const url = "cindy-media://blobs/cancel.mp4";
-    const message: ConversationShareMessage = { clientId: "cancel-video", kind: "assistant", body: "```cindy-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "v", kind: "video", props: { src: url } }) + "\n```" };
+    const message: ConversationShareMessage = { clientId: "cancel-video", kind: "assistant", body: "```aibert-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "v", kind: "video", props: { src: url } }) + "\n```" };
     const resolve = vi.fn<ResolveRemoteMediaFn>(async () => ({ ...media, url: "file:///app/cache/cancel.mp4", mimeType: "video/mp4", protectLocalFile: () => video.releaseSource }));
     await act(async () => root.render(createElement(Probe, { messages: [message], resolve })));
     await startShare();
@@ -198,7 +198,7 @@ describe("share image readiness", () => {
         clientId: "video",
         kind: "assistant",
         body:
-          "```cindy-ui\n" +
+          "```aibert-ui\n" +
           JSON.stringify({
             version: 1,
             seq: 1,

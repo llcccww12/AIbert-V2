@@ -1886,7 +1886,7 @@ describe('plugin page return navigation', () => {
   });
 
   it.each([
-    { id: 'cindy-art', namespace: null, namespaceState: 'confirmed', publishingSource: { kind: 'local', source: 'manual' }, approval: 'approved', reason: 'reservedId', canPublish: true },
+    { id: 'aibert-art', namespace: null, namespaceState: 'confirmed', publishingSource: { kind: 'local', source: 'manual' }, approval: 'approved', reason: 'reservedId', canPublish: true },
     { id: 'personal-plugin', namespace: 'org', namespaceState: 'confirmed', publishingSource: { kind: 'local', source: 'manual' }, approval: 'approved', reason: 'privatePlugin', canPublish: false },
     { id: 'personal-plugin', namespace: null, namespaceState: 'pending', approval: 'approved', reason: 'identityPending', canPublish: false },
     { id: 'personal-plugin', namespace: null, namespaceState: 'confirmed', publishingSource: { kind: 'local', source: 'manual' }, approval: 'invalid', reason: 'approvalRequired', canPublish: false },
@@ -1917,8 +1917,8 @@ describe('plugin page return navigation', () => {
       { ...installed, manifest: { ...installed.manifest, id: 'unapproved-plugin', name: 'Unapproved Plugin' }, approval: { state: 'legacy-unapproved' } },
       { ...installed, manifest: { ...installed.manifest, id: 'pending-plugin', name: 'Pending Identity Plugin' }, namespaceState: 'pending' },
     ] as InstalledGhost[];
-    const sameNameLocal = { ...installed, manifest: { ...installed.manifest, id: 'cindy-art', name: 'Same-name Local Plugin' },
-      dir: '/tmp/brain/cindy-art', namespace: 'local' } as InstalledGhost;
+    const sameNameLocal = { ...installed, manifest: { ...installed.manifest, id: 'aibert-art', name: 'Same-name Local Plugin' },
+      dir: '/tmp/brain/aibert-art', namespace: 'local' } as InstalledGhost;
     const ghosts = [...unavailable.map((ghost) => ({ ...ghost, dir: path.join(path.dirname(installed.dir), ghost.manifest.id) })), installed, sameNameLocal];
     window.electronAPI.ghosts.listSync = () => ({ ghosts });
     const api = { list: vi.fn().mockResolvedValue({ plugins: [], nextCursor: null, queriedAt: '2026-10-15T00:00:00Z' }), transfers: vi.fn().mockResolvedValue([]), prepare: vi.fn().mockResolvedValue({ preparedId: 'preview', instanceId: 'local-author-plugin', version: '1.0.0', sizeBytes: 512, releaseNotes: 'Initial release', preflight: { blockers: [], actions: { canSubmit: true } } }), discard: vi.fn().mockResolvedValue(undefined), submit: vi.fn() };
@@ -1927,7 +1927,7 @@ describe('plugin page return navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'settings.ghosts.contribution.publishPlugin' }));
     const picker = screen.getByRole('dialog');
     expect(within(picker).getAllByRole('button')).toHaveLength(3); // Two installations and Close; select before submitting.
-    expect(within(picker).getByRole('button', { name: 'Same-name Local Plugin · 1.0.0 · cindy-art' })).toBeTruthy();
+    expect(within(picker).getByRole('button', { name: 'Same-name Local Plugin · 1.0.0 · aibert-art' })).toBeTruthy();
     for (const ghost of unavailable) expect(within(picker).queryByText(ghost.manifest.name)).toBeNull();
     const option = within(picker).getByRole('button', { name: 'Local Author Plugin · 1.0.0 · local-author-plugin' });
     await waitFor(() => expect(option).toHaveProperty('disabled', false));
@@ -1975,9 +1975,9 @@ describe('plugin page return navigation', () => {
   it('shows no publishable installations instead of no installations when only a builtin plugin is installed', async () => {
     auth.mode = 'cloud';
     const installed: InstalledGhost = {
-      manifest: { ...detail.manifest, id: 'cindy-art', name: 'Art' },
+      manifest: { ...detail.manifest, id: 'aibert-art', name: 'Art' },
       builtin: true,
-      dir: path.resolve('brain', 'cindy-art'),
+      dir: path.resolve('brain', 'aibert-art'),
       namespace: null, namespaceState: 'confirmed', publishingSource: { kind: 'local', source: 'manual' }, enabled: true,
       approval: { state: 'approved', revision: 'revision' },
     };

@@ -9,7 +9,7 @@
  * 本模块声明化的是**参数**,不是**代码**:授权流程本身(拉浏览器、loopback
  * 回调、state / PKCE 校验、code 换 token、refresh)永远是这份主机可信代码在
  * 跑,意识没有任何插手授权过程的机会——它连授权发生了都感知不到,只管发
- * cindy.fetch,令牌由 networkSlot 按 inject 声明现取现注。
+ * aibert.fetch,令牌由 networkSlot 按 inject 声明现取现注。
  *
  * 流程形态:标准 authorization code + PKCE(S256,缺省开启)+ 本机 loopback
  * 回调(127.0.0.1 随机端口),与 @aibert/mcps 的 google / jira 两份 flow 同宗,

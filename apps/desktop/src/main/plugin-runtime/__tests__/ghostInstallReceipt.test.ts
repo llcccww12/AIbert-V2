@@ -490,15 +490,15 @@ describe('GhostInstallReceiptStore cleanup', () => {
   // Unit: old persisted manifests remain enabled, without converting previously unknown data into authority.
   it('keeps legacy model declarations inert and round trips only explicit model grants', async () => {
     const receipt = createSetupReceipt();
-    receipt.manifest.cindy = { image: ['generate'] };
+    receipt.manifest.aibert = { image: ['generate'] };
     await store.write(receipt);
     const file = path.join(stateRoot, 'hello.json');
     const historical = JSON.parse(await fs.promises.readFile(file, 'utf8'));
-    historical.manifest.cindy.models = {};
+    historical.manifest.aibert.models = {};
     await fs.promises.writeFile(file, JSON.stringify(historical));
     expect(store.read('hello')).toMatchObject({ state: 'approved', receipt: { enabled: true,
-      manifest: { cindy: { image: ['generate'] } } } });
-    receipt.manifest.cindy.models = ['rerank'];
+      manifest: { aibert: { image: ['generate'] } } } });
+    receipt.manifest.aibert.models = ['rerank'];
     await store.write(receipt);
     const old = store.read('hello');
     if (old.state !== 'approved') throw new Error('legacy receipt rejected');

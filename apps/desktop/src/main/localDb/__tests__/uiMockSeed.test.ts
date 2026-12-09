@@ -37,7 +37,7 @@ function createMigratedDb(dir: string): Database.Database {
 
 describe.skipIf(!canReplayMigrations)('ui mock seed', () => {
   it('fills a migrated database once and keeps edits on the next start', async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'cindy-ui-mock-'));
+    const dir = mkdtempSync(path.join(tmpdir(), 'aibert-ui-mock-'));
     const sqlite = createMigratedDb(dir);
     try {
       const db = drizzle(sqlite, { schema });

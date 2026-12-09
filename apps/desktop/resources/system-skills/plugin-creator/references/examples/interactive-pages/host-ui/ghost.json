@@ -3,7 +3,7 @@
   "id": "host-ui-example",
   "name": "插件界面示例",
   "version": "1.2.0",
-  "minCindyVersion": "0.1.122-beta",
+  "minAIbertVersion": "0.1.122-beta",
   "entry": "main.js",
   "icon": "assets/cat.png",
   "tools": [

@@ -3195,7 +3195,7 @@ it.each([true, false])('acknowledges other humans at the measured visible tail (
 
 // #6550: screen + real mobile Markdown parser, with RN host primitives simulated in jsdom.
 it('renders component body as readable text without changing the message', async () => {
-  const content = 'Before\n\n```cindy-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'body', kind: 'text', props: { text: 'Readable answer' } }) + '\n```\n\nAfter';
+  const content = 'Before\n\n```aibert-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'body', kind: 'text', props: { text: 'Readable answer' } }) + '\n```\n\nAfter';
   const reply = message('rich-body', 1, { authorBotId: 'mimi', authorName: '咪咪', content });
   await render(group({ messages: [reply] }));
   const body = byId('botGroup.message.bot')!;
@@ -4159,7 +4159,7 @@ it('keeps the final answer separate from the empty historical process explanatio
 // Rich controls themselves are exercised in BotGroupMarkdownText.test.tsx.
 it.each([undefined, 'thread-root'])('sends a rich answer independently of the composer in %s', async threadRootId => {
   h.chat.server = true;
-  const content = '```cindy-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Reply', send: 'Visible rich reply' } }) + '\n```';
+  const content = '```aibert-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Reply', send: 'Visible rich reply' } }) + '\n```';
   const data = group({ openPlan: null, plans: [], messages: [message('rich-screen', 1, { authorBotId: 'mimi', content, threadRootId })] });
   await render(data, 'ready', threadRootId, '');
   await act(async () => h.row.onChangeText('Keep composer draft'));
@@ -4173,7 +4173,7 @@ it.each([undefined, 'thread-root'])('sends a rich answer independently of the co
 
 it('keeps a shared rich thread answer readable without inheriting the main group sender', async () => {
   h.chat.server = true;
-  const content = '```cindy-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Reply', send: 'Visible rich reply' } }) + '\n```';
+  const content = '```aibert-ui\n' + JSON.stringify({ seq: 1, version: 1, op: 'create', id: 'submit', kind: 'button', props: { label: 'Reply', send: 'Visible rich reply' } }) + '\n```';
   await render(group({ openPlan: null, plans: [], messages: [message('rich-share', 1, { authorKind: 'user', isSelf: false, threadShare: {
     messageId: 'rich-original', threadRootId: 'thread-root', status: 'available', authorKind: 'bot', authorBotId: 'mimi',
     authorName: 'Mimi', sharedByAuthor: false, content, attachments: [], createdAt: 1000, edited: false,

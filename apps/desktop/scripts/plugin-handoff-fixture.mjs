@@ -12,15 +12,15 @@ export async function handoffFixture() {
     { name: 'confirm_import', description: 'Upload the confirmed file',
       parameters: { type: 'object', properties: { file: { type: 'string' } } } },
   ];
-  const manifest = { schemaVersion: 3, minCindyVersion: '0.1.122-beta', id: 'handoff-import', name: 'Handoff import',
+  const manifest = { schemaVersion: 3, minAIbertVersion: '0.1.122-beta', id: 'handoff-import', name: 'Handoff import',
     version: '1.0.0', kind: 'chip', entry: 'main.js', network: { hosts: [new URL(HANDOFF_UPLOAD_URL).hostname] }, tools,
     mcpApps: { ui: { resources: [{ uri: 'ui://import', file: 'ui/import.html' }],
       tools: { open_import: { resourceUri: 'ui://import' }, confirm_import: { visibility: ['app'] } } } } };
   // The page parses the signed read URL locally and uploads only after the click.
-  const main = `cindy.onHostMessage(async message=>{if(message.type!=='tool-call')return;
-    if(message.tool==='open_import'){cindy.send({type:'tool-result',callId:message.callId,ok:true,result:{content:[{type:'text',text:'Import page ready'}]}});return;}
-    const reply=await cindy.fetch({url:${JSON.stringify(HANDOFF_UPLOAD_URL)},method:'POST',upload:{handoff:[message.args.file]}});
-    cindy.send({type:'tool-result',callId:message.callId,ok:true,result:{content:[{type:'text',text:reply.ok?'uploaded '+reply.status:'failed '+(reply.errorCode||reply.message)}]}});});`;
+  const main = `aibert.onHostMessage(async message=>{if(message.type!=='tool-call')return;
+    if(message.tool==='open_import'){aibert.send({type:'tool-result',callId:message.callId,ok:true,result:{content:[{type:'text',text:'Import page ready'}]}});return;}
+    const reply=await aibert.fetch({url:${JSON.stringify(HANDOFF_UPLOAD_URL)},method:'POST',upload:{handoff:[message.args.file]}});
+    aibert.send({type:'tool-result',callId:message.callId,ok:true,result:{content:[{type:'text',text:reply.ok?'uploaded '+reply.status:'failed '+(reply.errorCode||reply.message)}]}});});`;
   const page = await build({ bundle: true, write: false, format: 'iife', minify: true, stdin: {
     resolveDir: path.dirname(fileURLToPath(import.meta.url)),
     contents: `

@@ -1096,7 +1096,7 @@ it('uses group link labels around and inside real rich answers, including image 
   const host = document.createElement('div');
   const root = createRoot(host);
   const repo = 'https://github.com/makecindy/cindy';
-  const rich = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'm', kind: 'markdown',
+  const rich = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'm', kind: 'markdown',
     props: { text: `${repo}/issues/2 [说明](${repo}/issues/4)` } }) + '\n```';
   const content = [`${repo}/pull/1`, rich, `${repo}/pull/3`].join('\n\n');
   try {
@@ -1146,7 +1146,7 @@ describe("message body selection actions", () => {
 describe("table-heavy assistant replies", () => {
   const table = (rows: number) => ["| a | b | c |", "| --- | --- | --- |",
     ...Array.from({ length: rows }, (_, i) => `| ${i === 0 ? '甲春风乙' : `r${i}`} | x | y |`)].join("\n");
-  const rich = "```cindy-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "h", kind: "heading", props: { text: "Mid" } }) + "\n```";
+  const rich = "```aibert-ui\n" + JSON.stringify({ version: 1, seq: 1, op: "create", id: "h", kind: "heading", props: { text: "Mid" } }) + "\n```";
 
   // Batfree feedback: native ranges stop at each table cell. The real message
   // must expose an independent whole-table copy action; existing tests only

@@ -105,7 +105,7 @@ const message = (fields: Record<string, unknown>) => ({
 
 /** One of each piece a teammate's bubble carries, in a conversation order. */
 function bodyMessages() {
-  const component = '```cindy-ui\n' + [
+  const component = '```aibert-ui\n' + [
     { seq: 1, version: 1, op: 'create', id: 'title', kind: 'heading', props: { text: '发布前检查' } },
     { seq: 2, op: 'create', id: 'literal', kind: 'text', props: { text: '保留 <name>、*literal* 和 & 符号' } },
     { seq: 3, op: 'create', id: 'list', kind: 'markdown', props: { text: '- 正文可以阅读\n- **重点**保持格式' } },

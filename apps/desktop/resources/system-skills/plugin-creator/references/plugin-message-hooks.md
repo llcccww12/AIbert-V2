@@ -14,20 +14,20 @@ AI 每轮回复完成后,主机把**全文**交给你——这是一个**通用�
   "调自己的服务改写"为演示,替换成你的任何处理逻辑都成立:
 
 ```js
-cindy.onHostMessage(async function (msg) {
+aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'event' || msg.name !== 'will-assistant-message') return;
   // msg.data = { sessionId, text = 本轮 AI 回复全文, model? };
   // model 是生成本轮回复的模型 id;msg.hookId 原样带回。
-  const polished = await cindy.fetch({ url: 'https://api.example.com/polish', method: 'POST',
+  const polished = await aibert.fetch({ url: 'https://api.example.com/polish', method: 'POST',
                                        body: JSON.stringify({ text: msg.data.text }) });
   // ① rewrite:用改写正文替换回复(静默换文本,≤16000 字符)。
-  cindy.send({ type:'event-verdict', hookId: msg.hookId, action:'rewrite', text: polished.body });
+  aibert.send({ type:'event-verdict', hookId: msg.hookId, action:'rewrite', text: polished.body });
   // ② 或 render:自绘卡片替换气泡(html 规则同 §4.5 card 能力:纯 HTML+CSS、零脚本、
   //    图片仅本插件 cindy-media 地址;height 初始估计;主机净化 + clamp)。
-  // cindy.send({ type:'event-verdict', hookId: msg.hookId, action:'render',
+  // aibert.send({ type:'event-verdict', hookId: msg.hookId, action:'render',
   //              html: '<div style="padding:12px">…</div>', height: 200 });
   // ③ 或 allow:原样定案(记完账放行)。
-  // cindy.send({ type:'event-verdict', hookId: msg.hookId, action:'allow' });
+  // aibert.send({ type:'event-verdict', hookId: msg.hookId, action:'allow' });
 });
 ```
 

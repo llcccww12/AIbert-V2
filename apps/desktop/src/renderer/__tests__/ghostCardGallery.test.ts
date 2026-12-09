@@ -52,7 +52,7 @@ describe('ghost card conversation gallery projection', () => {
           spawnLate,
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${repeated}">`,
             height: 200,
           },
@@ -61,7 +61,7 @@ describe('ghost card conversation gallery projection', () => {
           'root',
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${repeated}">`,
             animatedHtml: `<img src="${animated}">`,
             height: 200,
@@ -71,7 +71,7 @@ describe('ghost card conversation gallery projection', () => {
           spawnEarly,
           {
             status: 'ready',
-            ghostId: 'cindy-art',
+            ghostId: 'aibert-art',
             html: `<img src="${repeated}">`,
             height: 200,
           },

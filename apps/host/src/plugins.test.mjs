@@ -417,27 +417,27 @@ test('runs and reaps real plugin workers through the common broker', async t => 
       if (!request.method) return;
       let result;
       if (request.method === 'child') {
-        const child = await globalThis.__CINDY_NODE__.spawnEntry('child.cjs', ['input']);
+        const child = await globalThis.__AIBERT_NODE__.spawnEntry('child.cjs', ['input']);
         let output = '';
         child.stdout.on('data', data => { output += data; });
         await new Promise(resolve => child.once('close', resolve));
         result = JSON.parse(output);
       } else if (request.method === 'network') {
-        const stream = await cindy.fetch({ url: request.params.http + '/events', as: 'stream' });
+        const stream = await aibert.fetch({ url: request.params.http + '/events', as: 'stream' });
         if (!stream.ok) throw new Error(JSON.stringify(stream));
-        const first = await cindy.network.read({ connectionId: stream.connectionId, waitMs: 1000 });
-        await cindy.network.close({ connectionId: stream.connectionId });
-        const socket = await cindy.network.open({ url: request.params.ws + '/echo' });
+        const first = await aibert.network.read({ connectionId: stream.connectionId, waitMs: 1000 });
+        await aibert.network.close({ connectionId: stream.connectionId });
+        const socket = await aibert.network.open({ url: request.params.ws + '/echo' });
         if (!socket.ok) throw new Error(JSON.stringify(socket));
-        await cindy.network.send({ connectionId: socket.connectionId, data: 'plugin-frame' });
-        const echoed = await cindy.network.read({ connectionId: socket.connectionId, waitMs: 1000 });
-        await cindy.network.close({ connectionId: socket.connectionId });
+        await aibert.network.send({ connectionId: socket.connectionId, data: 'plugin-frame' });
+        const echoed = await aibert.network.read({ connectionId: socket.connectionId, waitMs: 1000 });
+        await aibert.network.close({ connectionId: socket.connectionId });
         result = { status: stream.status, first, echoed };
       } else if (request.method === 'account') {
-        const response = await cindy.fetch({ url: 'https://api.example.test/account' });
+        const response = await aibert.fetch({ url: 'https://api.example.test/account' });
         result = { response, receivedSecrets: !!request.cindy?.secrets };
       } else if (request.method === 'terminal') {
-        const response = await cindy.host.call(request.params.server || 'aibert_helper', request.params.tool, request.params.args);
+        const response = await aibert.host.call(request.params.server || 'aibert_helper', request.params.tool, request.params.args);
         result = JSON.parse(response.content.find(item => item.type === 'text').text);
       } else result = { value: request.params.value, pid: process.pid,
         filtered: process.env.CINDY_TEST_PRIVATE_HOST_VALUE === undefined,
@@ -446,7 +446,7 @@ test('runs and reaps real plugin workers through the common broker', async t => 
     });
   `);
   fs.writeFileSync(path.join(dir, 'child.cjs'),
-    `process.stdout.write(JSON.stringify({ arg: process.argv[2], nestedSpawn: !!globalThis.__CINDY_NODE__ }));`);
+    `process.stdout.write(JSON.stringify({ arg: process.argv[2], nestedSpawn: !!globalThis.__AIBERT_NODE__ }));`);
   fs.writeFileSync(path.join(dir, 'terminal.cjs'), `
     process.stdout.write('managed-ready\\n');
     require('node:readline').createInterface({ input: process.stdin }).on('line', line => {

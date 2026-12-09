@@ -12,7 +12,7 @@ import { GHOST_OFFICIAL_ID_PREFIX, isOfficialGhostId } from '../../shared/ghost.
 const PACKAGE_SHA256_RE = /^[a-f0-9]{64}$/;
 
 /** Historical alias owners, retained only for migration and compatibility evidence. */
-export const FIRST_PARTY_ALIAS_GHOST_IDS = Object.freeze(['cindy-web-search', 'xd-mivo'] as const);
+export const FIRST_PARTY_ALIAS_GHOST_IDS = Object.freeze(['aibert-web-search', 'xd-mivo'] as const);
 
 export type GhostFirstPartyBasis =
   | 'builtin-official'

@@ -13,17 +13,17 @@
 
 ```js
 // 写自己的私有数据目录(免确认;适合缓存、大结果落盘、跨生命周期状态)
-const w = await cindy.send({ type: 'fs-request', op: 'write', root: 'data',
+const w = await aibert.send({ type: 'fs-request', op: 'write', root: 'data',
   path: 'reports/result.json', content: JSON.stringify(data) });
 // w = { ok:true, op:'write', path:'reports/result.json', bytes:12345 } 或 { ok:false, message:'原因' }
 
 // 读回 / 列清单 / 删除自己的私有文件
-await cindy.send({ type: 'fs-request', op: 'read',   root: 'data', path: 'reports/result.json' });
-await cindy.send({ type: 'fs-request', op: 'list',   root: 'data' });          // 可带 path 列子目录
-await cindy.send({ type: 'fs-request', op: 'delete', root: 'data', path: 'reports/result.json' });
+await aibert.send({ type: 'fs-request', op: 'read',   root: 'data', path: 'reports/result.json' });
+await aibert.send({ type: 'fs-request', op: 'list',   root: 'data' });          // 可带 path 列子目录
+await aibert.send({ type: 'fs-request', op: 'delete', root: 'data', path: 'reports/result.json' });
 
 // 操作当前任务的工作目录(必须带 tool-call 下发的 callId)
-await cindy.send({ type: 'fs-request', op: 'write', root: 'workdir',
+await aibert.send({ type: 'fs-request', op: 'write', root: 'workdir',
   path: 'output/summary.md', content: text, callId: msg.callId });
 await cindy.fs({ op: 'read', root: 'workdir', path: 'output/summary.md', callId: msg.callId });
 await cindy.fs({ op: 'list', root: 'workdir', callId: msg.callId });
@@ -40,10 +40,10 @@ if (watch.ok) {
 }
 
 // 写主 agent 过户的目录(仅 write;token 来自 ghost_call 顶层 save_dir 注入的 args.save_deposit.token)
-await cindy.send({ type: 'fs-request', op: 'write', root: 'save',
+await aibert.send({ type: 'fs-request', op: 'write', root: 'save',
   path: 'report.json', content: text, token: msg.args.save_deposit.token });
 
-// 语法糖:cindy.fs({...}) ≡ cindy.send({ type:'fs-request', ...})(同 cindy.fetch)
+// 语法糖:cindy.fs({...}) ≡ aibert.send({ type:'fs-request', ...})(同 aibert.fetch)
 await cindy.fs({ op: 'write', root: 'data', path: 'a.txt', content: 'hi' });
 ```
 
@@ -77,7 +77,7 @@ await cindy.fs({ op: 'write', root: 'data', path: 'a.txt', content: 'hi' });
   删除目录包含其内容，不能删除根本身。最多同时保留本插件 32 个监听；不用时 unwatch。
   监听不需要 Agent 在途调用，停用、原运行页结束、换源、账号或安装变化时清理；旧引用不能授权新目录身份。
   沙箱调用 `cindy.fs`；逻辑页与 Node Worker 也可经公共入口
-  `cindy.host.call('aibert_helper','file_request',{op:'read',directoryRef,path:'a.txt'})` 操作相同目录。
+  `aibert.host.call('aibert_helper','file_request',{op:'read',directoryRef,path:'a.txt'})` 操作相同目录。
   安装批准有效且声明 files 后，插件公共工具入口的 write/delete 不追加调用确认。普通 Agent 使用该工具时仍走自身权限流程，由真实 Session
   定位当前工作目录，计划模式禁止修改，不借用插件引用。Node Host 复用已提供的文件服务，未装配
   系统选择器或 watcher 时明确不支持该部分，不在控制端操作远端路径。
@@ -103,14 +103,14 @@ await cindy.fs({ op: 'write', root: 'data', path: 'a.txt', content: 'hi' });
 总长 512(比 fs 槽宽,够 `canvases/<id>/assets/objects/<shard>/<hash>` 深度)。
 
 ```js
-// 语法糖:cindy.library({...}) ≡ cindy.send({ type:'library-request', ... })
-const open = await cindy.library({ op: 'open' });   // 建议启动即调(幂等)
-const st = await cindy.library({ op: 'status' });
+// 语法糖:aibert.library({...}) ≡ aibert.send({ type:'library-request', ... })
+const open = await aibert.library({ op: 'open' });   // 建议启动即调(幂等)
+const st = await aibert.library({ op: 'status' });
 // st = { ok:true, state:'ready', usedBytes, fileCount, diskFreeBytes,
 //        softLimitBytes, softLimitExceeded, location:'default'|'custom' }
 
 // 只读能力查询:资格审与 op 合法性之后、会话创建之前返回;不打开库、不弹窗
-const caps = await cindy.library({ op: 'capabilities' });
+const caps = await aibert.library({ op: 'capabilities' });
 // caps = { ok:true, op:'capabilities',
 //          capabilities:{ version:1,
 //            operations:['clipboardWrite','saveAs','staging.begin',...],
@@ -119,29 +119,29 @@ const caps = await cindy.library({ op: 'capabilities' });
 // operations 只表示宿主实现了这些 op,不等于此刻有窗口 / 已授权 / 库可用
 
 // 文件操作(全 Family;写入原子化,大文件走分块流)
-await cindy.library({ op: 'write', path: 'canvases/c1/state.json', content: s });
-await cindy.library({ op: 'read', path: 'canvases/c1/state.json', encoding: 'base64' });
-await cindy.library({ op: 'list', recursive: true, cursor: st.nextCursor, limit: 500 });
-await cindy.library({ op: 'stat' }); / mkdir / delete({ recursive:true }) / rename({ overwrite:true })
+await aibert.library({ op: 'write', path: 'canvases/c1/state.json', content: s });
+await aibert.library({ op: 'read', path: 'canvases/c1/state.json', encoding: 'base64' });
+await aibert.library({ op: 'list', recursive: true, cursor: st.nextCursor, limit: 500 });
+await aibert.library({ op: 'stat' }); / mkdir / delete({ recursive:true }) / rename({ overwrite:true })
 
 // 大文件分块流(>16MB 必须走这里;sha256 由宿主实算回传,做完整性对账)
-const b = await cindy.library({ op: 'writeBegin', path: 'assets/video.bin',
+const b = await aibert.library({ op: 'writeBegin', path: 'assets/video.bin',
   totalBytes: blob.size, sha256: expectedHash });
 for (const chunk of chunks) {
-  await cindy.library({ op: 'writeChunk', streamId: b.streamId, seq: n, content: chunkB64, encoding: 'base64' });
+  await aibert.library({ op: 'writeChunk', streamId: b.streamId, seq: n, content: chunkB64, encoding: 'base64' });
 }
-const done = await cindy.library({ op: 'writeCommit', streamId: b.streamId });
+const done = await aibert.library({ op: 'writeCommit', streamId: b.streamId });
 // done = { ok:true, path, bytes, sha256 }; 中断/放弃用 writeAbort
 
 // 在文件夹中显示 / 系统另存为(不回用户所选绝对路径)
-await cindy.library({ op: 'reveal', path: 'exports/a.psd' });
-const saved = await cindy.library({ op: 'saveAs', path: 'exports/a.psd', name: 'layers.psd' });
+await aibert.library({ op: 'reveal', path: 'exports/a.psd' });
+const saved = await aibert.library({ op: 'saveAs', path: 'exports/a.psd', name: 'layers.psd' });
 // saved = { ok:true, cancelled:true }
 //      或 { ok:true, cancelled:false, path:'exports/a.psd', bytes }
 // path 永远是库内相对键,不是用户另存到的绝对路径
 
 // 写系统剪贴板 PNG 位图(不是 Finder 文件列表,也不是 saveAs)
-const copied = await cindy.library({
+const copied = await aibert.library({
   op: 'clipboardWrite', content: pngBase64, encoding: 'base64',
 });
 // copied = { ok:true, bytes }  —— bytes 是写入的 PNG 字节数
@@ -151,26 +151,26 @@ const copied = await cindy.library({
 // SQLite:参数化语句 + 首词白名单(SELECT/WITH/INSERT/REPLACE/UPDATE/DELETE/
 // CREATE/DROP/ALTER/REINDEX/ANALYZE);ATTACH/PRAGMA/VACUUM/事务语句一律拒,
 // 事务由宿主管理(db.batch 整批原子),迁移按 user_version 幂等续跑
-await cindy.library({ op: 'db.open', dbPath: 'library.sqlite' });
-await cindy.library({ op: 'db.exec', dbPath: 'library.sqlite',
+await aibert.library({ op: 'db.open', dbPath: 'library.sqlite' });
+await aibert.library({ op: 'db.exec', dbPath: 'library.sqlite',
   sql: 'CREATE TABLE canvases (id TEXT PRIMARY KEY, name TEXT)' });
-await cindy.library({ op: 'db.batch', dbPath: 'library.sqlite', statements: [
+await aibert.library({ op: 'db.batch', dbPath: 'library.sqlite', statements: [
   { sql: 'INSERT INTO canvases VALUES (?, ?)', params: ['c1', '我的画布'] },
 ] });
-await cindy.library({ op: 'db.migrate', dbPath: 'canvas.sqlite', targetVersion: 2,
+await aibert.library({ op: 'db.migrate', dbPath: 'canvas.sqlite', targetVersion: 2,
   steps: [{ toVersion: 1, sql: ['CREATE TABLE v1 (a TEXT)'] },
           { toVersion: 2, sql: ['CREATE TABLE v2 (a TEXT)'] }] });
-await cindy.library({ op: 'db.backup', dbPath: 'library.sqlite' });  // 宿主命名空间
-await cindy.library({ op: 'db.check',  dbPath: 'library.sqlite' });  // quick_check
+await aibert.library({ op: 'db.backup', dbPath: 'library.sqlite' });  // 宿主命名空间
+await aibert.library({ op: 'db.check',  dbPath: 'library.sqlite' });  // quick_check
 
 // 后台暂存(staging.*):独立于可迁移 Library 根,不是第二媒体库,不返回 imageRef。
-const up = await cindy.library({
+const up = await aibert.library({
   op: 'staging.begin', taskId, sourceRevision, totalBytes, sha256, mime, recovery,
 });
-await cindy.library({ op: 'staging.chunk', stagingId: up.stagingId, seq: 1, content: b64, encoding: 'base64' });
-const receipt = await cindy.library({ op: 'staging.commit', stagingId: up.stagingId });
+await aibert.library({ op: 'staging.chunk', stagingId: up.stagingId, seq: 1, content: b64, encoding: 'base64' });
+const receipt = await aibert.library({ op: 'staging.commit', stagingId: up.stagingId });
 // receipt.durable === true 才可当跨退出原件。release 带当前 Library ACK 的 bytes(不是 begin 的 totalBytes),且画布已保存后才调用。
-await cindy.library({
+await aibert.library({
   op: 'staging.release', stagingId: up.stagingId, path, sha256, bytes,
   libraryIdentity, libraryGeneration,
 });
@@ -262,7 +262,7 @@ await cindy.library({
 - 这个参数只由宿主填写：模型或页面自带的同名值会被删掉。页面回传引用请用你自己的参数名。
 - 一次最多 4 个文件，单个 64 MiB、一批 128 MiB；每个插件最多保存 512 MiB / 200 个，满了新交接
   会被拒绝。工作目录外的文件按当前权限档确认。
-- 处理文件只有两条路：发给后端用 `cindy.fetch({method:'POST',upload:{handoff:[ref]},...})`
+- 处理文件只有两条路：发给后端用 `aibert.fetch({method:'POST',upload:{handoff:[ref]},...})`
   （与 hashes / library 三选一，文件名是净化后的原名，另附 `filename*`）；本机处理则由页面从
   `hostContext.toolInfo.tool._meta['cindy/attachments']` 找到同一 `uri` 的项，用
   `_meta['cindy/file'].url` 读取，在页面里解析后再调用你的 app-only 工具保存结果。
@@ -276,7 +276,7 @@ await cindy.library({
 
 ```js
 // main.js 里 app-only 的 confirm_import：页面把 ref 作为 file 传回
-const reply = await cindy.fetch({ url: 'https://api.example.com/import', method: 'POST',
+const reply = await aibert.fetch({ url: 'https://api.example.com/import', method: 'POST',
   upload: { handoff: [msg.args.file] }, callId: msg.callId });
 ```
 
@@ -295,7 +295,7 @@ _meta['cindy/file'].url 取临时只读地址。不要拼地址、传本机路�
 
 ```js
 const storage = async args => {
-  const result = await cindy.host.call('aibert_helper', 'storage_request', args);
+  const result = await aibert.host.call('aibert_helper', 'storage_request', args);
   const value = JSON.parse(result.content.find(item => item.type === 'text').text);
   if (result.isError || !value.ok) throw new Error(value.errorCode);
   return value;
@@ -317,7 +317,7 @@ provider 继续拥有自己的 IO 与持久化，不复制一套存储实现。`
 | --- | --- | --- |
 | `kv` | `read`；`write` 带 value 对象 | 本插件自定义参数，64 KiB、整体覆盖写，不含凭证保险库 |
 | `data` | read/write/list/delete，与 fs:data 同参数 | 另需 fs:true，保留原配额与卸载清理 |
-| `library` | 与 cindy.library 相同的 op 与参数 | 另需 library:true，保留原子写、分块流、SQL 门与卸载不删 |
+| `library` | 与 aibert.library 相同的 op 与参数 | 另需 library:true，保留原子写、分块流、SQL 门与卸载不删 |
 | `handoff` | list；read/delete/touch 带 ref，read 可传 offset | 只处理本插件的交接副本，read 每次最多 64 KiB base64，并返回 nextOffset、原名和 sha256；读取会续期 |
 | `media` | read 带 ref，可传 offset | 只读本插件获授的 cindy-media 引用，每次最多 64 KiB base64，返回 nextOffset |
 

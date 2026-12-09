@@ -1,5 +1,5 @@
 /**
- * mcpAppsManualHeaders.ts — cindy.fetch 自动带上《Cindy MCP Apps 页面生成手册》地址。
+ * mcpAppsManualHeaders.ts — aibert.fetch 自动带上《Cindy MCP Apps 页面生成手册》地址。
  * ---------------------------------------------------------------------------
  * 业务后端用 LLM 生成页面时，需要与员工客户端版本对应的那份手册。Host 不识别后端
  * 哪个接口在画页面，只按插件 mcpApps.ui 的声明判断：调用期间的工具对模型可见

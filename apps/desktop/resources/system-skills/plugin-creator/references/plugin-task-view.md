@@ -112,8 +112,8 @@
   任务的 Agent 在另一台电脑上运行。插件可以在同一个页签里列出本机和那台电脑的设备,
   必须明确标识设备所在电脑,并将管理操作路由到该电脑;本机设备由用户操作。设备出现时宿主
   自动打开页签一次;逻辑页此时调 `cindy.taskView()` 不会打开远程任务的页面。
-- **通道**:逻辑页调 `cindy.liveScreenView(req)`(等价于
-  `cindy.send({type:'live-screen-view-request', ...req})`,旧版 AIbert 没有这个方法),
+- **通道**:逻辑页调 `aibert.liveScreenView(req)`(等价于
+  `aibert.send({type:'live-screen-view-request', ...req})`,旧版 AIbert 没有这个方法),
   结果都是 `{ok, ...}`,失败带 `errorCode`:
 
 | `req` | 结果 |

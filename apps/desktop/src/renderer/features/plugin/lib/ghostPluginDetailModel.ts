@@ -15,7 +15,7 @@ export function localPublishingUnavailableKey(
 ) {
   if (!ghost) return 'installationUnavailable';
   if (ghost.namespace === null && (
-    (ghost.publishingSource?.kind === 'public-market' && ghost.trust?.level === 'cindy-official') ||
+    (ghost.publishingSource?.kind === 'public-market' && ghost.trust?.level === 'aibert-official') ||
     (market?.scope === 'public' && market.sourceType === 'server' && market.publisherKind === 'official')
   )) return 'officialGithubRequired';
   if (ghost.builtin) return 'reservedId';

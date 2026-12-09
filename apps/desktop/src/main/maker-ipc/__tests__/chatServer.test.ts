@@ -4010,7 +4010,7 @@ describe('Chat Server result delivery and refresh', () => {
     const { createHash } = await import('node:crypto');
     const hash = createHash('sha256').update(bytes).digest('hex');
     const url = 'cindy-media://blobs/' + hash + '.mp4';
-    const rich = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'clip', kind: 'video', props: { src: url } }) + '\n```';
+    const rich = '```aibert-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'clip', kind: 'video', props: { src: url } }) + '\n```';
     const resultText = form === 'file' ? '[Clip](./aibert-studio.mp4)' : rich;
     const actual = await vi.importActual<typeof import('../chatServerReplyImages.js')>('../chatServerReplyImages.js');
     const blob = await import('../../local-media/blobStore.desktop.js');

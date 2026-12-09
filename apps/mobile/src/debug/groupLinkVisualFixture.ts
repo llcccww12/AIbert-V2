@@ -19,7 +19,7 @@ export function groupLinkVisualFixture(channel: string, raw: unknown): unknown |
     { id: 'table', authorKind: 'user', isSelf: false, authorName: '王悦',
       content: '| PR | 文件 |\n| --- | --- |\n| https://github.com/a/b/pull/42 | https://github.com/a/b/blob/main/packages/session/examples/markdown/fixtures/readme.md |' },
     { id: 'rich', authorKind: 'bot', isSelf: false, authorName: 'AIbert',
-      content: '看 https://github.com/makecindy/cindy/pull/13638\n\n```cindy-ui\n' +
+      content: '看 https://github.com/makecindy/cindy/pull/13638\n\n```aibert-ui\n' +
         JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'notes', kind: 'markdown',
           props: { text: '关联 https://github.com/makecindy/cindy/issues/12001' } }) +
         '\n```\n\n还可以看 https://github.com/makecindy/cindy/pull/7671' },

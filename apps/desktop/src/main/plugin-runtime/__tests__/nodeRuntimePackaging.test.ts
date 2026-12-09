@@ -129,7 +129,7 @@ describe('Node runtime packaging contract', () => {
       path.join(desktopRoot, 'src/main/plugin-runtime/nodeRuntimeBroker.desktop.ts'), 'utf8',
     );
     // 窄接口冻结挂载,原样模式伪装 argv,不引 child_process 自己生进程。
-    expect(worker).toContain('__CINDY_NODE__');
+    expect(worker).toContain('__AIBERT_NODE__');
     // Pin the complete public surface, allowing only formatting differences.
     expect(worker).toMatch(
       /Object\.freeze\(\{\s*spawnEntry,\s*bindDeviceAuthorization: \(\) => deviceAuthorization\.bind\(\),\s*bindHostServices: \(\) => hostServices\.bind\(\),\s*bindAuthorization: \(\) => authorization\.bind\(\)\s*\}\)/,

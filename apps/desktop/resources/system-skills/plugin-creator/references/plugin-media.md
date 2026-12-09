@@ -49,7 +49,7 @@ const result = await (await fetch('/media-models?type=image')).json();
 
 ```js
 const prefs = await (await fetch('/kv')).json();
-await cindy.send({
+await aibert.send({
   type: 'tool-result',
   callId: msg.callId,
   ok: true,
@@ -65,7 +65,7 @@ await cindy.send({
 Guide 组装请求。Core 负责鉴权、任务状态与结果入库。插件可以提供业务参数、模型偏好和 UI。
 
 插件也可在 `cindy.models` 声明 `media_request`，经安装或更新审批后，走
-[AIbert AI 媒体直调](#cindy-ai-媒体直调)自行提交和查询。两条路径的网关地址、
+[AIbert AI 媒体直调](#aibert-ai-媒体直调)自行提交和查询。两条路径的网关地址、
 凭证和路由都由 Host 管理。直调由插件管理业务状态和查询时机，使用同一模型和返回的 `jobRef`
 查询或下载视频。旧客户端不支持时，提示用户更新，或在插件已实现 Agent 流程时使用该流程。
 
@@ -74,7 +74,7 @@ Guide 组装请求。Core 负责鉴权、任务状态与结果入库。插件可
 ```js
 // Agent 侧：Core media 成功后通过通用附件参数交给插件
 ghost_call({
-  ghost_id: 'cindy-art',
+  ghost_id: 'aibert-art',
   tool: 'receive_media',
   args: { caption: prompt },
   attachments: [resultUrl]
@@ -91,7 +91,7 @@ Host 不理解“画廊”或其它插件业务，也不会因为一次 `media` 
 AIbert AI 模型额度。Host 校验模型与操作。插件传入模型 ID 和业务参数，无需 Agent 会话。
 
 ```js
-const result = await cindy.send({
+const result = await aibert.send({
   type: 'cindy-request', kind: 'media_request',
   operation: 'image.generate', model, body: { prompt: '一只纸鹤' },
 });

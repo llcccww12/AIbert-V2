@@ -23499,7 +23499,7 @@
     "exitFullscreen": "全画面表示を終了",
     "pluginTrust": {
       "unverified": "未検証",
-      "cindy-official": "AIbert 公式",
+      "aibert-official": "AIbert 公式",
       "reviewed": "審査済み",
       "verified-publisher": "公開元確認済み"
     },
@@ -24062,7 +24062,7 @@
     "explanation": "モデルと経路別に集計します。サブスクリプションの価値は推定であり、追加請求ではありません。記録済みの費用のみを含み、過去の内訳は不完全な場合があります。",
     "source": {
       "subscription": "サブスクリプション",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "API プロバイダー",
       "unknown": "経路未記録"
     }

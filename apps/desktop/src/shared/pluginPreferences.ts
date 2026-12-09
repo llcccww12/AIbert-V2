@@ -14,6 +14,6 @@ export function pluginHasModelPreferences(manifest: GhostManifest): boolean {
     manifest.workspace ||
     manifest.agent?.tasks ||
     manifest.agent?.errand ||
-    manifest.cindy?.text?.includes('oneshot'),
+    manifest.aibert?.text?.includes('oneshot'),
   );
 }

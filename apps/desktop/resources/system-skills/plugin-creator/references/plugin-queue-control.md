@@ -1,6 +1,6 @@
 # 管理输入队列与运行控制
 
-声明 `"agent": { "hostTools": ["history", "control"] }`，通过 `cindy.host.call` 使用
+声明 `"agent": { "hostTools": ["history", "control"] }`，通过 `aibert.host.call` 使用
 Agent 同用的工具和 AIbert 唯一输入队列。插件使用宿主核验的真实身份，没有来源任务；
 安装批准有效、已启用且声明对应组即可调用，不新增分项批准或逐次确认。
 
@@ -12,11 +12,11 @@ Agent 同用的工具和 AIbert 唯一输入队列。插件使用宿主核验的
 插件来源为 `source:'plugin'`，`source_label` 为宿主核验的实例 id。
 
 ```js
-const queue = await cindy.host.call('aibert_helper', 'list_session_queue', {
+const queue = await aibert.host.call('aibert_helper', 'list_session_queue', {
   session_id: selectedSessionId
 });
 // 检查 queue.isError，解析文本 JSON 后由插件选择一条未在投递的消息。
-const edited = await cindy.host.call('aibert_helper', 'update_session_queued_message', {
+const edited = await aibert.host.call('aibert_helper', 'update_session_queued_message', {
   session_id: selectedSessionId, queued_message_id: selectedMessageId,
   message: replacementFullText
 });
@@ -44,7 +44,7 @@ Orca 协同、其他任务或伙伴投递、自动化、Hook、插件消息和�
 `control_session` 为 Agent 与插件提供相同生产入口，目标始终显式指定本机任务：
 
 ```js
-const result = await cindy.host.call('aibert_helper', 'control_session', {
+const result = await aibert.host.call('aibert_helper', 'control_session', {
   session_id: selectedSessionId, action: 'pause'
 });
 // 同一入口 action 可用 resume / retry / compact。

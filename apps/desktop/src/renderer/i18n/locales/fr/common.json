@@ -23827,7 +23827,7 @@
     "exitFullscreen": "Quitter le plein écran",
     "pluginTrust": {
       "unverified": "Non vérifié",
-      "cindy-official": "AIbert officiel",
+      "aibert-official": "AIbert officiel",
       "reviewed": "Examiné",
       "verified-publisher": "Éditeur vérifié"
     },
@@ -24405,7 +24405,7 @@
     "explanation": "Les coûts sont regroupés par modèle et par canal. La valeur de l’abonnement est une estimation, sans facturation supplémentaire. Seuls les coûts enregistrés sont inclus ; les anciens enregistrements peuvent être incomplets.",
     "source": {
       "subscription": "Abonnement",
-      "cindy-ai": "AIbert AI",
+      "aibert-ai": "AIbert AI",
       "provider": "Fournisseur d’API",
       "unknown": "Canal non enregistré"
     }

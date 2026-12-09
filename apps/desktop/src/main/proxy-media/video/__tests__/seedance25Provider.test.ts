@@ -65,7 +65,7 @@ describe('seedance 2.5 · capabilities', () => {
 
   it('alias 是插件契约名、provider.id 是内部名,内部 model 是网关映射名', () => {
     // alias 必须与 Art 插件 mapVideoModel 的输出逐字一致
-    // (cindy-official-plugins#82 已上线),改名就是断插件。
+    // (aibert-official-plugins#82 已上线),改名就是断插件。
     expect(p.capabilities.modelAliases).toHaveLength(1);
     expect(p.capabilities.modelAliases[0].alias).toBe(ALIAS);
     // internalModel 与 alias 同串是巧合:这里要的是网关映射名(LiteLLM 风格),

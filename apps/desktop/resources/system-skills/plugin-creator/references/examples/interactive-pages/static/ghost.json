@@ -3,7 +3,7 @@
   "id": "interactive-records",
   "name": "记录表单示例",
   "version": "1.0.0",
-  "minCindyVersion": "0.1.122-beta",
+  "minAIbertVersion": "0.1.122-beta",
   "entry": "main.js",
   "command": "interactive-records",
   "whenToUse": "需要查看和编辑记录、显示交互表单时使用",

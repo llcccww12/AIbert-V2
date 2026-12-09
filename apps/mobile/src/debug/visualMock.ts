@@ -1001,7 +1001,7 @@ function visualMockMessages(sessionId: string): RemoteMessage[] {
       message(sessionId, 'b2b-received', 'assistant', '', -90000, { agentMeta: trace('received', 1) }),
       message(sessionId, 'bot-dm:visual-b2b-thread:delivery', 'user', '[UI_ACTION_TRIGGER]请核对版式。', -89000),
       message(sessionId, 'b2b-thinking', 'thinking', { text: '核对版式', durationMs: 1000 }, -80000, { agentMeta: { botPrivateReply: true } }),
-      message(sessionId, 'b2b-send', 'tool_use', { toolName: 'mcp:cindy_helper:send_to_agent', toolUseId: 'b2b-send', input: { target_id: 'visual-bot-lizi', message: '已核对，入口左对齐。' } }, -75000, { agentMeta: { botPrivateReply: true } }),
+      message(sessionId, 'b2b-send', 'tool_use', { toolName: 'mcp:aibert_helper:send_to_agent', toolUseId: 'b2b-send', input: { target_id: 'visual-bot-lizi', message: '已核对，入口左对齐。' } }, -75000, { agentMeta: { botPrivateReply: true } }),
       message(sessionId, 'b2b-sent', 'assistant', '', -70000, { agentMeta: trace('sent', 2) }),
       message(sessionId, 'b2b-send-result', 'tool_result', { ok: true, accepted: true }, -69000, { toolUseId: 'b2b-send', agentMeta: { botPrivateReply: true } }),
       message(sessionId, 'b2b-internal', 'assistant', 'B2B-INTERNAL-HIDDEN', -65000, { agentMeta: { botPrivateReply: true, assistantPhase: 'final_answer', turnCompleted: true } }),

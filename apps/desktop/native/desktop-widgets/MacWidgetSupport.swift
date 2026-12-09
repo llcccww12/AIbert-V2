@@ -48,8 +48,8 @@ enum MacWidgetText {
       "emptyUsageBody": "AIbert にサインインすると、毎日の使用量がここに表示されます。",
     ],
     "ko": [
-      "emptyBody": "Cindy에 로그인하면 구독마다 얼마나 남았는지, 언제 다시 채워지는지 여기에 표시돼요.",
-      "emptyUsageBody": "Cindy에 로그인하면 일일 사용량이 여기에 표시돼요.",
+      "emptyBody": "AIbert에 로그인하면 구독마다 얼마나 남았는지, 언제 다시 채워지는지 여기에 표시돼요.",
+      "emptyUsageBody": "AIbert에 로그인하면 일일 사용량이 여기에 표시돼요.",
     ],
     "de": [
       "emptyBody": "Melde dich bei AIbert an, dann siehst du hier, wie viel jedes Abo noch hat und wann es sich auffüllt.",

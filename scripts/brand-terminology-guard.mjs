@@ -5,11 +5,11 @@ import process from 'node:process';
 const FORBIDDEN_TERMS = [
   {
     term: 'XDT' + 'Maker',
-    replacement: 'Cindy',
+    replacement: 'AIbert',
   },
   {
     term: 'XDT' + ' Maker',
-    replacement: 'Cindy',
+    replacement: 'AIbert',
   },
 ];
 
@@ -17,10 +17,19 @@ const FORBIDDEN_TERMS = [
 // 字符串拆开书写，避免 guard 把自己的规则定义误判成违规。
 const FORBIDDEN_AGENT_TOOL_IDENTIFIERS = [
   { term: 'lizi_' + 'xdt_helper', replacement: 'aibert_helper' },
-  { term: 'xdt_' + 'maker', replacement: 'cindy' },
+  { term: 'cindy_' + 'helper', replacement: 'aibert_helper' },
+  { term: 'xdt_' + 'maker', replacement: 'aibert' },
 ];
 
+const TEST_OR_FIXTURE_PATH_RE = /(?:^|\/)(?:__tests__|__fixtures__|fixtures)\/|\.(?:test|spec)\./;
+
 function isAllowedLegacyAgentToolIdentifier(file, line, term) {
+  if (term === 'cindy_' + 'helper') {
+    return (
+      TEST_OR_FIXTURE_PATH_RE.test(file) ||
+      file === 'docs/dev-rules/plugin-security-and-authoring.md'
+    );
+  }
   if (term !== 'xdt_' + 'maker') return false;
   return (
     (file === 'packages/maker-core/src/agents/codex/index.ts' &&
@@ -47,8 +56,16 @@ const ALLOWED_LEGACY_OCCURRENCES = new Set([
 // apps/desktop/src/renderer/__tests__/i18nBrandPlaceholder.test.ts。
 // ---------------------------------------------------------------------------
 
-const LOCALE_FILE_RE = /^apps\/desktop\/src\/renderer\/i18n\/locales\/[^/]+\/common\.json$/;
-const LOCALE_BRAND_RE = /XDMaker|XD Maker|xdt-maker|@Cindy\b|feedback@cindy\.app|\.cindy\/(?:settings|memory|automations|template)(?:\/|\b)/;
+const LOCALE_FILE_RE = /^apps\/(?:desktop\/src\/renderer|mobile\/src)\/i18n\/locales\/[^/]+\/[^/]+\.json$/;
+const LOCALE_BRAND_RE = new RegExp(
+  'XDMaker|XD Maker|xdt-maker|@Cindy\\b|feedback@cindy\\.app|' +
+    'cindy_' + 'helper|' +
+    '(?<![\\w.@/-])cindy(?![\\w-]|\\.[\\w-])|' +
+    '(?<![\\w-])\\.cindy(?:\\b|\\/)|' +
+    '\\bcindy(?:[a-z-]+)?:\\/\\/|' +
+    'cindy-script\\/1|CINDY_PRECHECK_OK',
+  'i',
+);
 /**
  * key 级豁免:当前为空。历史豁免均已随 2026-07 品牌翻转清退:
  *  - openForLoginHint(Chrome 受管 profile 显示名)→ profile 已翻 Cindy,文案同步;
@@ -158,7 +175,7 @@ for (const file of files) {
           file,
           line: index + 1,
           term: 'xdt helper category',
-          replacement: 'cindy helper category',
+          replacement: 'aibert helper category',
         });
       }
     }

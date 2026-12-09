@@ -19,7 +19,7 @@ import {
 } from '@aibert/device-link';
 
 import { isAppSessionBoundaryPending } from '../appSessionState.js';
-import { getAuthState, getDeviceId } from '../authManager.js';
+import { getAuthState, getDeviceId } from './sharingIdentity.js';
 import { createLogger } from '../logger.js';
 import { isPluginEngineOfferedToGuests } from '../maker-host/pluginEngineRemoteUse.js';
 import { isRemoteProviderInvocationAllowed } from '../maker-host/remote-provider-access-store.js';

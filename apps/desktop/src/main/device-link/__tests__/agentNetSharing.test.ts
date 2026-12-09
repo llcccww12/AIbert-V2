@@ -6,7 +6,7 @@
  * Unit: memory filesystem/OS-vault/auth/network boundaries; no user data/I/O.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createDelegation, generateIdentity, createPrivateNetwork, issueCertificate, signature, verifyRequestProof } from '@aibert/agent-net-relay';
 import { delegationPayload, type Delegation } from '@aibert/agent-net-protocol';
 import { AgentNetClient } from '@aibert/agent-net-relay/client';
@@ -184,6 +184,36 @@ it('keeps a private provider request independent of the first preview', async ()
   });
   await expect(link.api.sendRequest(link.invitation, 'unit-official-card')).resolves.toMatchObject({ status: 'pending' });
   expect(state.card).not.toHaveBeenCalled();
+});
+
+// Unit through Main's sharing API. The enterprise issuer must receive a scoped
+// card request, and the returned invitation must keep the enterprise origin.
+it('creates an enterprise model link on the signed-in account relay', async () => {
+  const identity = state.api.identity;
+  const root = generateIdentity('enterprise-root');
+  const certificate = issueCertificate(root.signingPrivateKey, {
+    networkId: 'account:account-owner-a', subject: 'account-owner-a', identity, role: 'owner',
+  });
+  state.api = new AgentNetClient(state.origin, identity, certificate, root.signingKey);
+  state.card.mockImplementation(async (path: string) => path === '/api/v1/provider-share-identity'
+    ? { card: 'unit-enterprise-display-card' } : unitIdentityCard());
+  state.http.mockImplementation(async (url: string, options: RequestInit) => {
+    expect(url).toBe(state.origin + '/api/agent-net/sharing/provider-shares/links');
+    expect(new Headers(options.headers).get('x-agent-net-authorization')).toMatch(/^AgentNet /);
+    expect(JSON.parse(String(options.body)).identityCard).toBe('unit-enterprise-display-card');
+    return Response.json({ shareId: 'enterprise-share', linkId: 'a'.repeat(64), invitation: 'Q'.repeat(43),
+      expiresAt: new Date(Date.now() + 60_000).toISOString() });
+  });
+  const result = await providerShareApi.createLink({ providerId: 'openai', providerLabel: 'OpenAI', deviceName: 'AIbert' });
+  expect(state.card).toHaveBeenCalledWith('/api/v1/provider-share-identity', expect.objectContaining({
+    body: { purpose: 'share-link', nonce: createHash('sha256').update('self-device:openai').digest('hex') },
+  }));
+  const link = providerShareLinkFor(result.invitation);
+  expect(parseAgentNetSharingInvitation(link, 'provider-share')).toMatchObject({
+    server: state.origin, receipt: { resourceId: 'enterprise-share', networkId: certificate.networkId },
+  });
+  expect(resolveAgentNetProviderShareLink(link.replace(state.origin, 'https://other-enterprise.example.test'))).toBeNull();
+  expect(state.http).toHaveBeenCalledOnce();
 });
 
 // #11276: the same capability choice must drive both the card and the creation endpoint.

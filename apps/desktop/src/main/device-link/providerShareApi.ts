@@ -3,6 +3,7 @@
  * 令牌只在既有的已鉴权 HTTP 客户端里；账号或区域切换后迟到的结果作废。
  */
 import { createHash } from 'node:crypto';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import {
   ProviderShareScopeChangedError,
@@ -13,11 +14,12 @@ import {
 } from '@aibert/device-link';
 
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from '../appSessionState.js';
-import { getAuthState, getDeviceId } from '../authManager.js';
+import { getAlbertApiSession } from '../albertApiClient.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { serverApiFetch } from '../serverApiClient.desktop.js';
 import { createIpcError, type IpcErrorCode } from '../../shared/ipc-errors.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
+import { getAuthState, getDeviceId, privateSharingIdentity } from './sharingIdentity.js';
 import { createProviderShareDelegationChecks, type DelegationCheckInput,
   type DelegationCheckResult } from './providerShareDelegationChecks.js';
 import { agentNetSelectionKey, isAgentNetActive, agentNetAllowsLegacy, agentNetOnlyEncryptedByUser, agentNetRelayConnected } from './agentNetRuntime.js';
@@ -51,12 +53,13 @@ const PRIVATE_IDENTITY_CARD = 'private-device';
 
 function captureScope() {
   const key = activeOwnerScopeKey();
-  const endpoint = getClientEndpoint('deviceLinkApiBaseUrl');
+  const base = () => ALBERT_DESKTOP_BRAND ? privateSharingIdentity()?.origin : getClientEndpoint('deviceLinkApiBaseUrl');
+  const endpoint = base();
   const selection = agentNetSelectionKey();
   return {
     key: JSON.stringify([key, endpoint]),
     isCurrent: () => getAuthState().isAuthenticated && !isAppSessionBoundaryPending()
-      && activeOwnerScopeKey() === key && getClientEndpoint('deviceLinkApiBaseUrl') === endpoint && agentNetSelectionKey() === selection,
+      && activeOwnerScopeKey() === key && base() === endpoint && agentNetSelectionKey() === selection,
   };
 }
 
@@ -132,10 +135,13 @@ function addAlias(route: AgentNetSharingRoute, category: 'members' | 'requests' 
 }
 const listingApi = createProviderShareApi({ captureScope, request: async (path, options) => {
   const received = path.endsWith('/received');
-  const legacy = () => serverApiFetch<unknown>(path, { method: options.method, body: options.body,
-    baseUrl: () => { if (!options.isCurrent()) throw new ProviderShareScopeChangedError(); return getClientEndpoint('deviceLinkApiBaseUrl'); },
-    timeoutMs: 1500, cache: 'no-store', logLabel: '/api/device-link/provider-shares', redactErrorDetails: true,
-    allowedRedactedErrorCodes: ALLOWED_REDACTED_CODES });
+  const legacy = () => {
+    if (!agentNetAllowsLegacy()) throwIpcError('DEVICE_LINK_NOT_CONNECTED', 'Encrypted sharing route required');
+    return serverApiFetch<unknown>(path, { method: options.method, body: options.body,
+      baseUrl: () => { if (!options.isCurrent()) throw new ProviderShareScopeChangedError(); return getClientEndpoint('deviceLinkApiBaseUrl'); },
+      timeoutMs: 1500, cache: 'no-store', logLabel: '/api/device-link/provider-shares', redactErrorDetails: true,
+      allowedRedactedErrorCodes: ALLOWED_REDACTED_CODES });
+  };
   return await listAgentNetProviderShares(received, legacy) ?? legacy();
 } });
 type CreateLink = ProviderShareApi['createLink'];
@@ -149,7 +155,7 @@ export const providerShareApi: Omit<ProviderShareApi, 'createLink'> & {
   async createLink(input, assertCurrent) {
     const scope = captureScope();
     const route = selectedAgentNetSharingRoute('provider-share');
-    if (!route && isAgentNetActive()) throwIpcError('DEVICE_LINK_NOT_CONNECTED', 'Agent-Net is not ready');
+    if (!route && (ALBERT_DESKTOP_BRAND || isAgentNetActive())) throwIpcError('DEVICE_LINK_NOT_CONNECTED', 'Agent-Net is not ready');
     const identityCard = route?.v === 3 ? PRIVATE_IDENTITY_CARD
       : input.identityCard ?? await fetchIdentityCard('share-link', sha256Hex(`${getDeviceId()}:${input.providerId}`));
     if (!scope.isCurrent()) throw new ProviderShareScopeChangedError();
@@ -371,19 +377,30 @@ export function sha256Hex(value: string): string {
 export async function fetchIdentityCard(purpose: IdentityCardPurpose, nonce: string): Promise<string> {
   const scope = captureScope();
   try {
-    const value = await serverApiFetch<{ card?: unknown }>('/api/me/identity-card', {
-      method: 'POST',
-      body: { audience: 'cindy-provider-share', purpose, nonce },
-      baseUrl: () => {
-        if (!scope.isCurrent()) throw new ProviderShareScopeChangedError();
-        return getClientEndpoint('authApiBaseUrl');
-      },
-      timeoutMs: 15_000,
-      cache: 'no-store',
-      logLabel: '/api/me/identity-card',
-      redactErrorDetails: true,
-      allowedRedactedErrorCodes: ['RATE_LIMITED', 'UNAUTHORIZED'],
-    });
+    let value: { card?: unknown };
+    if (ALBERT_DESKTOP_BRAND) {
+      if (purpose === 'share-session' || !scope.isCurrent()) throw new ProviderShareScopeChangedError();
+      const api = await getAlbertApiSession();
+      if (!scope.isCurrent() || api.origin !== privateSharingIdentity()?.origin) throw new ProviderShareScopeChangedError();
+      value = await api.json<{ card?: unknown }>('/api/v1/provider-share-identity', {
+        method: 'POST', body: { purpose, nonce }, timeoutMs: 5000, cache: 'no-store', redactErrorDetails: true,
+      });
+    } else {
+      value = await serverApiFetch<{ card?: unknown }>('/api/me/identity-card', {
+        method: 'POST',
+        body: { audience: 'cindy-provider-share', purpose, nonce },
+        baseUrl: () => {
+          if (!scope.isCurrent()) throw new ProviderShareScopeChangedError();
+          return getClientEndpoint('authApiBaseUrl');
+        },
+        timeoutMs: 15_000,
+        cache: 'no-store',
+        logLabel: '/api/me/identity-card',
+        redactErrorDetails: true,
+        allowedRedactedErrorCodes: ['RATE_LIMITED', 'UNAUTHORIZED'],
+      });
+    }
+    if (!scope.isCurrent()) throw new ProviderShareScopeChangedError();
     if (typeof value?.card !== 'string' || !value.card || value.card.length > 8192) {
       throwIpcError('PROVIDER_SHARE_IDENTITY_INVALID', 'Identity card unavailable');
     }
@@ -395,6 +412,7 @@ export async function fetchIdentityCard(purpose: IdentityCardPurpose, nonce: str
 
 /** 链接里给手机网页选用的 App scheme 与本机构建身份一致。 */
 export function providerShareLinkApp(): SharedTaskInvitationApp {
+  if (ALBERT_DESKTOP_BRAND) return 'aibert';
   const region = import.meta.env.VITE_AIBERT_AUTH_REGION;
   return region === 'cn' ? 'aibertcn' : region === 'dev' ? 'aibertdev' : 'aibert';
 }

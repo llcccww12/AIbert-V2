@@ -27,7 +27,7 @@ async function request(path, headers, body) {
 }
 const relay = await startAgentNetRelay({
   mode: 'official', dataDir, host: '127.0.0.1', port: Number(port), publicUrl,
-  sharing: { ...sharing, sharedTasksOnly: true, async sharedTaskAccess(task, guest) {
+  sharing: { ...sharing, async sharedTaskAccess(task, guest) {
     const { allowed } = await request('/api/internal/v1/shared-task-membership', { 'X-AIbert-Relay-Key': key },
       { session: task.sessionId, owner: task.ownerAccountId, host: task.hostDeviceId, guest });
     return allowed === true;

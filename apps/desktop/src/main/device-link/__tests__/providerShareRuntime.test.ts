@@ -1,3 +1,9 @@
+// These fixtures use the public account issuer and legacy endpoints.
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
+
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';

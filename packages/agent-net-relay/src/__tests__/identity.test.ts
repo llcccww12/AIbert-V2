@@ -71,6 +71,26 @@ it('qualifies an allowed peer identity and display card while rejecting unknown 
   await expect(auth.providers!.identityCards!.verify(display, { purpose: 'share-request', nonce: 'a'.repeat(64), subject: 'same-id' })).rejects.toMatchObject({ code: 'PROVIDER_SHARE_IDENTITY_INVALID' });
 });
 
+// Enterprise link creation and requests require the separate Ed25519 display card.
+// The public/peer tests above cannot catch a purpose, nonce, or device binding regression.
+it('accepts the enterprise sharing card only for its account, device and action', async () => {
+  const pair = generateKeyPairSync('ed25519');
+  const keys = createLocalJWKSet({ keys: [{ ...pair.publicKey.export({ format: 'jwk' }), kid: 'enterprise-unit', alg: 'EdDSA' }] });
+  const issuer = 'https://enterprise.example.test';
+  const cards = createAgentNetSharingAuth({ issuer, region: 'global', accountAlgorithm: 'EdDSA' }, keys).providers.identityCards;
+  const expected = { purpose: 'share-link' as const, nonce: 'a'.repeat(64), subject: 'owner', deviceId: 'device' };
+  const card = (audience = 'aibert-provider-share') => new SignJWT({ typ: 'identity-card', sub: expected.subject, name: 'Owner',
+    device: expected.deviceId, region: 'global', purpose: expected.purpose, nonce: expected.nonce })
+    .setProtectedHeader({ alg: 'EdDSA', kid: 'enterprise-unit' }).setIssuer(issuer).setAudience(audience)
+    .setIssuedAt().setExpirationTime('1m').sign(pair.privateKey);
+  const valid = await card();
+  await expect(cards.verify(valid, expected)).resolves.toEqual({ displayName: 'Owner', avatarUrl: null, region: 'global' });
+  for (const mismatch of [{ purpose: 'share-request' as const }, { nonce: 'b'.repeat(64) }, { subject: 'guest' }, { deviceId: 'other' }]) {
+    await expect(cards.verify(valid, { ...expected, ...mismatch })).rejects.toMatchObject({ code: 'PROVIDER_SHARE_IDENTITY_INVALID' });
+  }
+  await expect(cards.verify(await card('aibert-agent-net-sharing'), expected)).rejects.toMatchObject({ code: 'PROVIDER_SHARE_IDENTITY_INVALID' });
+});
+
 it('binds a signed transport choice to the certified device, recipient, request and freshness', () => {
   const identity = generateIdentity('owner'), stranger = generateIdentity('stranger');
   const root = generateKeyPairSync('ed25519').privateKey;

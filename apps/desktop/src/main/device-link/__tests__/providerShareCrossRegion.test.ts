@@ -1,3 +1,9 @@
+// These fixtures use the public account issuer and legacy endpoints.
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
+
 /**
  * 跨区域受邀者(P3)：只认两个官方区域；不把本区域 Access Token 发给对方区域，也不会因对方区域的
  * 401 登出本账号；登录后自动核验账号的全部分享；凭证只在内存里。

@@ -1,3 +1,9 @@
+// These fixtures use the public account issuer and legacy endpoints.
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
+
 /** Unit: production query gate and host recheck scheduler, fake time and HTTP boundary.
  * Regression: initial grants and periodic peers could burst into one account's write bucket.
  * Existing delegated-access tests cover permissions, not query counts/cooldown/scope scheduling.

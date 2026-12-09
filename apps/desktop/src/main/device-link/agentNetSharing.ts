@@ -559,6 +559,7 @@ export function agentNetSharingInvitation(kind: Kind, resourceId: string, invita
 export function agentNetSharingInvitationRoute(input: string, kind: Kind): { route: AgentNetSharingRoute; invitation: string } | null {
   const parsed = parseAgentNetSharingInvitation(input, kind); if (!parsed) return null;
   const { invitation, ...receipt } = parsed.receipt, route: AgentNetSharingRoute = { ...receipt, server: parsed.server, guest: true };
+  if (ALBERT_DESKTOP_BRAND && kind === 'provider-share' && route.server !== officialAgentNetBase()) return null;
   const pinned = agentNetSharingRoute(kind, route.resourceId);
   if (pinned && (pinned.v !== route.v || pinned.server !== route.server || pinned.networkId !== route.networkId || pinned.rootPublicKey !== route.rootPublicKey
     || pinned.hostDeviceId !== route.hostDeviceId || pinned.region !== route.region)) throw new Error('AGENT_NET_SHARING_ROUTE_CONFLICT');

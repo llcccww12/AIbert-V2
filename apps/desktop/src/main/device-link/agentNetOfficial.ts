@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, createPrivateKey, randomBytes } from 'node:crypto';
 import { openLinkWebSocket } from './linkWebSocket.desktop.js';
-import { identityFromSeed, publicBytes, verifyCertificate, type Identity } from '@aibert/agent-net-relay';
+import { certificatePayload, certificatePolicyValid } from '@aibert/agent-net-protocol';
+import { identityFromSeed, publicBytes, verifyCertificate, verifySignature, type Identity } from '@aibert/agent-net-relay';
 import { AgentNetClient, acceptEnrollment, createEnrollmentRequest } from '@aibert/agent-net-relay/client';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
@@ -23,7 +24,10 @@ const inflight = new Map<string, Promise<AgentNetClient>>();
 export function officialAgentNetBase(): string { return (ALBERT_DESKTOP_BRAND ? privateSharingIdentity()?.origin ?? '' : getClientEndpoint('agentNetApiBaseUrl')).replace(/\/+$/, ''); }
 /** A stable namespace inside the existing account-scoped encrypted credential store. */
 export function officialAgentNetSlot(base = officialAgentNetBase()): string {
-  const bytes = createHash('sha256').update(JSON.stringify(['aibert-agent-net/official-vault/2', getActiveAuthRealm(), base, ...(ALBERT_DESKTOP_BRAND ? [getCurrentUserId(), getDeviceId()] : [])])).digest().subarray(0, 16);
+  return officialVaultSlot(base, 'aibert-agent-net/official-vault/2');
+}
+function officialVaultSlot(base: string, namespace: string): string {
+  const bytes = createHash('sha256').update(JSON.stringify([namespace, getActiveAuthRealm(), base, ...(ALBERT_DESKTOP_BRAND ? [getCurrentUserId(), getDeviceId()] : [])])).digest().subarray(0, 16);
   bytes[6] = (bytes[6] & 15) | 0x40; bytes[8] = (bytes[8] & 63) | 0x80;
   const hex = bytes.toString('hex');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
@@ -36,6 +40,31 @@ function currentEnrollment(secrets: RelaySecrets): RelaySecrets['agentNet'] {
   const stored = secrets.agentNet;
   return stored && getRetiredDeviceIds().includes(stored.certificate.deviceId) ? undefined : stored;
 }
+function enrolledKeys(stored: NonNullable<RelaySecrets['agentNet']>): Identity {
+  const signingPrivateKey = createPrivateKey(stored.signingPrivateKey), transportPrivateKey = createPrivateKey(stored.transportPrivateKey);
+  const c = stored.certificate;
+  if (stored.version !== 2 || signingPrivateKey.asymmetricKeyType !== 'ed25519' || transportPrivateKey.asymmetricKeyType !== 'x25519'
+    || !c.networkId.startsWith('account:') || c.subject !== getCurrentUserId() || c.deviceId !== getDeviceId()
+    || c.signingKey !== publicBytes(signingPrivateKey) || c.transportKey !== publicBytes(transportPrivateKey)) throw new Error('AGENT_NET_IDENTITY_MISMATCH');
+  return { deviceId: c.deviceId, signingPrivateKey, transportPrivateKey, signingKey: c.signingKey, transportKey: c.transportKey };
+}
+
+/** The pre-brand certificate proves which keys were enrolled. It is never used on the wire. */
+function preBrandEnrollment(base: string): { keys: Identity; rootPublicKey: string } | null {
+  if (!ALBERT_DESKTOP_BRAND) return null;
+  const slot = officialVaultSlot(base, 'cindy-agent-net/official-vault/2');
+  const secrets = readRelaySecrets(slot, { fresh: true });
+  if (!secrets && existsSync(relayDataPath('secrets', slot + '.enc'))) throw new Error('AGENT_NET_IDENTITY_UNREADABLE');
+  const stored = secrets && currentEnrollment(secrets);
+  if (!stored) return null;
+  const c = stored.certificate;
+  if (!certificatePolicyValid(c, c.issuedAt) || !verifySignature(stored.rootPublicKey,
+    certificatePayload(c).replace('aibert-agent-net/certificate/2', 'cindy-agent-net/certificate/2'), c.signature)) {
+    throw new Error('AGENT_NET_IDENTITY_MISMATCH');
+  }
+  return { keys: enrolledKeys(stored), rootPublicKey: stored.rootPublicKey };
+}
+
 function identity(slot: string, secrets: RelaySecrets): Identity {
   const stored = currentEnrollment(secrets);
   if (!stored) {
@@ -44,13 +73,9 @@ function identity(slot: string, secrets: RelaySecrets): Identity {
     const context = getRetiredDeviceIds().length > 0 ? `${slot}/replacement/${deviceId}` : slot;
     return identityFromSeed(context, secrets.seed, deviceId);
   }
-  const signingPrivateKey = createPrivateKey(stored.signingPrivateKey), transportPrivateKey = createPrivateKey(stored.transportPrivateKey);
   const c = stored.certificate;
-  if (stored.version !== 2 || signingPrivateKey.asymmetricKeyType !== 'ed25519' || transportPrivateKey.asymmetricKeyType !== 'x25519'
-    || !verifyCertificate(stored.rootPublicKey, c, c.issuedAt) || !c.networkId.startsWith('account:')
-    || c.subject !== getCurrentUserId() || c.deviceId !== getDeviceId()
-    || c.signingKey !== publicBytes(signingPrivateKey) || c.transportKey !== publicBytes(transportPrivateKey)) throw new Error('AGENT_NET_IDENTITY_MISMATCH');
-  return { deviceId: c.deviceId, signingPrivateKey, transportPrivateKey, signingKey: c.signingKey, transportKey: c.transportKey };
+  if (!verifyCertificate(stored.rootPublicKey, c, c.issuedAt)) throw new Error('AGENT_NET_IDENTITY_MISMATCH');
+  return enrolledKeys(stored);
 }
 function client(base: string, secrets: RelaySecrets): AgentNetClient | null {
   const keys = identity(officialAgentNetSlot(base), secrets), stored = currentEnrollment(secrets);
@@ -93,9 +118,10 @@ export function outgoingOfficialAgentNetClient(): AgentNetClient | null {
 export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: boolean } = {}): Promise<AgentNetClient> {
   const rejoin = options.rejoin === true;
   const base = officialAgentNetBase(), scope = activeOwnerScopeKey(), subject = getCurrentUserId(), slot = officialAgentNetSlot(base);
+  const deviceId = getDeviceId();
   const assertCurrent = () => {
     if (!base || !subject || activeOwnerScopeKey() !== scope || getCurrentUserId() !== subject || isAppSessionBoundaryPending()
-      || activeSelfHostedRelay() || officialAgentNetBase() !== base) throw new Error('AGENT_NET_OWNER_CHANGED');
+      || getDeviceId() !== deviceId || activeSelfHostedRelay() || officialAgentNetBase() !== base) throw new Error('AGENT_NET_OWNER_CHANGED');
   };
   assertCurrent();
   const url = new URL(base);
@@ -117,15 +143,16 @@ export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: b
   };
   const work = (async () => {
     if (pendingRenewal) await pendingRenewal.catch(() => undefined);
-    const secrets = await locked(() => {
+    const { secrets, recovered } = await locked(() => {
       let value = readRelaySecrets(slot, { fresh: true });
       if (!value && existsSync(relayDataPath('secrets', slot + '.enc'))) throw new Error('AGENT_NET_IDENTITY_UNREADABLE');
+      const recovered = value && currentEnrollment(value) ? null : preBrandEnrollment(base);
       if (!value) { value = { credential: 'agent-net-only', seed: randomBytes(32).toString('base64url') }; writeRelaySecrets(slot, value); }
-      identity(slot, value); return value;
+      return { secrets: value, recovered };
     });
     const ready = rejoin ? null : client(base, secrets);
     if (ready && ready.certificate.expiresAt - Date.now() > renewalMargin) return ready;
-    const keys = identity(slot, secrets);
+    const keys = recovered?.keys ?? identity(slot, secrets);
     const request = createEnrollmentRequest(keys, name.trim().slice(0, 64) || BRAND_NAME);
     const body = rejoin ? { ...request, rejoin: true } : { ...request, reportRevocation: true };
     let response: unknown;
@@ -146,10 +173,15 @@ export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: b
       throw error;
     }
     assertCurrent();
-    const enrolled = acceptEnrollment(keys, response, subject!, secrets.agentNet?.rootPublicKey);
+    const enrolled = acceptEnrollment(keys, response, subject!, recovered?.rootPublicKey ?? secrets.agentNet?.rootPublicKey);
     return locked(() => {
       const latest = readRelaySecrets(slot, { fresh: true });
       if (!latest || latest.seed !== secrets.seed) throw new Error('AGENT_NET_IDENTITY_CHANGED');
+      const registered = recovered && currentEnrollment(latest);
+      if (registered && (registered.certificate.signingKey !== keys.signingKey
+        || registered.certificate.transportKey !== keys.transportKey || registered.rootPublicKey !== enrolled.rootPublicKey)) {
+        throw new Error('AGENT_NET_IDENTITY_CHANGED');
+      }
       const next = { ...latest, agentNet: { version: 2 as const, ...enrolled,
         signingPrivateKey: String(keys.signingPrivateKey.export({ type: 'pkcs8', format: 'pem' })),
         transportPrivateKey: String(keys.transportPrivateKey.export({ type: 'pkcs8', format: 'pem' })),

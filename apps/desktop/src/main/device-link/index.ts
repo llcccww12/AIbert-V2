@@ -1945,7 +1945,7 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
         },
         changed(sharedTaskId) { broadcast('shared-task:changed', { sharedTaskId }); },
       });
-      if (!ALBERT_DESKTOP_BRAND) startProviderShareRuntime(broadcast, { invoke: remoteBackgroundInvoke });
+      startProviderShareRuntime(broadcast, { invoke: remoteBackgroundInvoke });
       client?.start();
       if (ALBERT_DESKTOP_BRAND) return;
       // Rewrites the derived authorized-keys file for the signed-in owner and clears the cloud boot gate.

@@ -30,7 +30,7 @@
 aibert.onHostMessage(async (msg) => {
   if (msg.type !== 'event' || msg.name !== 'open-file') return;
   // msg.requestId、msg.deadline(ms epoch)、msg.data.path(本机绝对路径)
-  const r = await cindy.node.request({ method: 'open', params: { path: msg.data.path } });
+  const r = await aibert.node.request({ method: 'open', params: { path: msg.data.path } });
   await aibert.send({ type: 'file-open-result', requestId: msg.requestId, ok: Boolean(r.ok && r.result?.opened) });
 });
 ```

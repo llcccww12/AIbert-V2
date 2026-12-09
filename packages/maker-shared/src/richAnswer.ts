@@ -1785,7 +1785,7 @@ export function richMediaSource(node: RichNode, values?: RichValues): string | n
   const raw = record(node.props.src) && values ? richEvaluate(node.props.src, values) : node.props.src;
   const src = (typeof raw === "string" ? raw : "").trim();
   if (!src || /[\r\n]/.test(src)) return null;
-  const allowed = /^(https?|file|xdt-(?:file|image|video|audio)|cindy-(?:remote-)?media):\/\//i.exec(src);
+  const allowed = /^(https?|file|xdt-(?:file|image|video|audio)|aibert-(?:remote-)?media):\/\//i.exec(src);
   if (
     /^[a-zA-Z][\w+.-]*:/.test(src) &&
     !/^[a-zA-Z]:[\\/]/.test(src) &&

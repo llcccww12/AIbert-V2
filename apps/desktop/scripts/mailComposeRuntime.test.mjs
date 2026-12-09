@@ -104,7 +104,7 @@ function fixture({
       if (options.method === "PUT") kv = JSON.parse(options.body);
       return { ok: true, json: async () => copy(kv) };
     },
-    cindy: {
+    aibert: {
       onHostMessage() {},
       async send(card) {
         if (card.type === 'mail-draft-read') {

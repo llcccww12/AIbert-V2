@@ -71,7 +71,7 @@ describe('explicit Make command ownership', () => {
     expect(h.start).not.toHaveBeenCalled();
   });
 
-  it.each(['/aibert-make', '/CINDY-MAKE\n', '/aibert-make  \t '])(
+  it.each(['/aibert-make', '/AIBERT-MAKE\n', '/aibert-make  \t '])(
     'requires a request before starting Make: %s',
     (text) => {
       expect(classifyCindyMakeCommand(text, commands)).toEqual({
@@ -83,14 +83,14 @@ describe('explicit Make command ownership', () => {
 
   it('preserves a multiline request verbatim, including spacing and slash text', () => {
     const request = '  修复跳动\n保留 /help 示例与 <b>文本</b>  ';
-    expect(classifyCindyMakeCommand(`/CINDY-MAKE ${request}`, commands)).toEqual({
+    expect(classifyCindyMakeCommand(`/AIBERT-MAKE ${request}`, commands)).toEqual({
       kind: 'start',
       invocation: { command: 'aibert-make', request },
     });
   });
 
   it('allows whitespace but no request after standalone Doctor', () => {
-    expect(classifyCindyMakeCommand('/CINDY-MAKE-DOCTOR\n', commands)).toEqual({
+    expect(classifyCindyMakeCommand('/AIBERT-MAKE-DOCTOR\n', commands)).toEqual({
       kind: 'start',
       invocation: { command: 'aibert-make-doctor' },
     });

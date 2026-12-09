@@ -595,10 +595,10 @@ var cindyMail = (function () {
       try {
         if (
           message.userActionToken &&
-          cindy.agent &&
-          typeof cindy.agent.run === "function"
+          aibert.agent &&
+          typeof aibert.agent.run === "function"
         )
-          result = await cindy.agent.run({
+          result = await aibert.agent.run({
             mode: "continue",
             userActionToken: message.userActionToken,
             // The card already shows the outcome. Reuse the shared synthetic

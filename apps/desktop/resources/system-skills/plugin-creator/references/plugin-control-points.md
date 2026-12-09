@@ -42,7 +42,7 @@ aibert.onHostMessage(async msg => {
 Agent 增量读取。`unknown` 不能推进进度。检查与进度提交之间若配置、账号或来源变化，
 丢弃结果。前置节点总时限仍为 30 秒，提交与回裁决须留余量。
 
-新自动化可在 `cindy.agent.requestSchedule` 追加 `preRunCheck:true`，前提是 `control-points`
+新自动化可在 `aibert.agent.requestSchedule` 追加 `preRunCheck:true`，前提是 `control-points`
 报告该插件 `will-schedule-run.active:true`。宿主只把本插件、`onFailure:'allow'` 预填到
 原生创建表单，用户仍须保存且可关闭。不改模型、执行电脑或既有任务，不按名称认领旧任务。
 已有自动化由用户在原任务的前置检查中选择插件，不另建重复任务。

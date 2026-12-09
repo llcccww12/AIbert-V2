@@ -54,7 +54,7 @@ export const CACHE_LIMIT_BYTES = 512 * 1024 * 1024;
 export const TMP_FILE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** 与 chatAttachments.ts 同形的 blob 地址正则,捕获组 = 指纹。 */
-const CINDY_BLOB_HASH_RE = /\bcindy-media:\/\/blobs\/([0-9a-f]{64})\.[a-z0-9]+/g;
+const CINDY_BLOB_HASH_RE = /\baibert-media:\/\/blobs\/([0-9a-f]{64})\.[a-z0-9]+/g;
 
 /** 从任意文本抽取 aibert-media 指纹(活引用取证共用)。 */
 export function extractBlobHashes(text: string, into: Set<string> = new Set()): Set<string> {

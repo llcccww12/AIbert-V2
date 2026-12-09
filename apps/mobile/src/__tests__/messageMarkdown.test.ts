@@ -1122,7 +1122,7 @@ describe('messageMarkdown', () => {
     expect(parseMobileMarkdownInlines('![生成图](aibert-media://blobs/aa11bb22cc33.png)')).toEqual([
       { type: 'image', alt: '生成图', url: 'aibert-media://blobs/aa11bb22cc33.png' },
     ]);
-    expect(parseMobileMarkdownInlines('<img src="CINDY-MEDIA://blobs/a.png">')).toEqual([
+    expect(parseMobileMarkdownInlines('<img src="AIBERT-MEDIA://blobs/a.png">')).toEqual([
       { type: 'image', alt: '', url: 'aibert-media://blobs/a.png' },
     ]);
     expect(isMobileMarkdownImageDirectUrl('aibert-media://blobs/a.png')).toBe(false);

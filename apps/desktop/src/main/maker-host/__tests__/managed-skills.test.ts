@@ -35,7 +35,7 @@ vi.mock('../built-in-skills.js', () => ({
 }));
 vi.mock('../../plugin-runtime/index.js', () => ({
   loadGhostFirstPartyFactsForGhost: () => ({ kind: 'ready', facts: {
-    ghostId: state.official ? 'cindy-github' : 'my-plugin', namespace: null, installOrigin: 'manual',
+    ghostId: state.official ? 'aibert-github' : 'my-plugin', namespace: null, installOrigin: 'manual',
     builtin: false, currentOrganization: null, marketRecord: { installed: true, source: 'market',
       scope: 'public', organizationId: null, sha256: 'a'.repeat(64), approvedPackageSha256: 'a'.repeat(64) },
   } }),

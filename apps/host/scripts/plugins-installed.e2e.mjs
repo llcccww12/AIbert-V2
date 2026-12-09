@@ -100,7 +100,7 @@ try {
   zip.file('main.js', `aibert.onHostMessage(async message => {
     if (message.type !== 'tool-call') return;
     let result;
-    if (message.args.kind === 'node') result = await cindy.node.request({ method: 'echo', params: message.args.value });
+    if (message.args.kind === 'node') result = await aibert.node.request({ method: 'echo', params: message.args.value });
     else result = await aibert.send(message.args.request);
     await aibert.send({ type: 'tool-result', callId: message.callId, ok: true, result });
   });`);

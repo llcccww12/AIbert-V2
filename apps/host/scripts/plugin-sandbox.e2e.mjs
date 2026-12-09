@@ -76,7 +76,7 @@ try {
       bus.onmessage = event => bus.postMessage({ answer: event.data, plugin: ${JSON.stringify(id)} });
       aibert.onHostMessage(async message => {
         if (message.type === 'tool-call') {
-          const result = await cindy.node.request({ method: 'echo', params: message.args });
+          const result = await aibert.node.request({ method: 'echo', params: message.args });
           await aibert.send({ type: 'tool-result', callId: message.callId, ...result });
         } else await aibert.send({ delivered: message });
       });

@@ -130,8 +130,8 @@
 后台按该任务更新，结束时主动隐藏；不占用草稿，也不发送聊天消息：
 
 ```js
-await cindy.ui.updateContribution('job-progress', () => ({ title: '处理中 40%', visible: true }), { sessionId });
-await cindy.ui.updateContribution('job-progress', () => ({ visible: false }), { sessionId });
+await aibert.ui.updateContribution('job-progress', () => ({ title: '处理中 40%', visible: true }), { sessionId });
+await aibert.ui.updateContribution('job-progress', () => ({ visible: false }), { sessionId });
 ```
 
 #### 动态按钮集合
@@ -148,12 +148,12 @@ await cindy.ui.updateContribution('job-progress', () => ({ visible: false }), { 
 只在有实际内容时发布 `visible:true` 与完整项目列表；项目顺序就是原生排列顺序：
 
 ```js
-await cindy.ui.updateContribution('actions', () => ({ visible: true, items: [
+await aibert.ui.updateContribution('actions', () => ({ visible: true, items: [
   { id: 'first', title: '第一个操作' },
   { id: 'second', title: '第二个操作', icon: 'sparkles' },
 ] }), { sessionId });
 // 清空后不留下模板按钮、更多按钮或间距。
-await cindy.ui.updateContribution('actions', () => ({ visible: true, items: [] }), { sessionId });
+await aibert.ui.updateContribution('actions', () => ({ visible: true, items: [] }), { sessionId });
 ```
 
 项目字段只有 `id/title/icon/disabled/visible`，ID 唯一且不随排序改变；`visible:false` 隐藏单项。
@@ -409,7 +409,7 @@ await app.callServerTool({ name: 'aibert.ui.appearance', arguments: { reset: ['b
 
 ```js
 function publish() {
-  return cindy.ui?.updateContribution('progress', () => ({ title: '已就绪', disabled: false, visible: true }));
+  return aibert.ui?.updateContribution('progress', () => ({ title: '已就绪', disabled: false, visible: true }));
 }
 aibert.onHostMessage(message => {
   if (message.type === 'ui-consumers') void publish();

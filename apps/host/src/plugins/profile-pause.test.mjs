@@ -54,7 +54,7 @@ const logic = `
     if (message.type !== 'tool-call') return;
     let result;
     if (message.args.request) result = await aibert.send({ ...message.args.request, callId: message.callId });
-    else if (message.args.node) result = await cindy.node.request({
+    else if (message.args.node) result = await aibert.node.request({
       method: typeof message.args.node === 'string' ? message.args.node : 'echo',
       params: message.args.marker,
     });

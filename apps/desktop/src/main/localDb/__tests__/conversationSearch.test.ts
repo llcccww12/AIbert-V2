@@ -422,7 +422,7 @@ describe('conversationSearch workingDir filtering', () => {
         ['unc', '//SERVER/Share/Work/Repo'],
         // #7644 (unit): exercise the real DB search filter with a mixed-case container;
         // previous fixtures only varied the base path and missed worktree folding.
-        ['worktree-drive', 'C:/Work/Repo/.CINDY-WORKTREES/topic'],
+        ['worktree-drive', 'C:/Work/Repo/.AIBERT-WORKTREES/topic'],
         ['worktree-unc', '//server/share/work/repo/.XDT-WORKTREES/topic'],
         ['other', 'C:/work/other'],
         ['posix-lower', '/work/repo'],

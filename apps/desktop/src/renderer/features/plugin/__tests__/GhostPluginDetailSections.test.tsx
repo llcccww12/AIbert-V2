@@ -1616,7 +1616,7 @@ describe('Ghost plugin detail sections', () => {
   });
 
   it.each([
-    { name: 'quick answers only', manifest: { cindy: { text: ['oneshot'] } }, taskRows: false, showCard: true },
+    { name: 'quick answers only', manifest: { aibert: { text: ['oneshot'] } }, taskRows: false, showCard: true },
     { name: 'plugin tasks', manifest: { agent: { tasks: true } }, taskRows: true, showCard: true },
     { name: 'legacy errands', manifest: { agent: { errand: true } }, taskRows: true, showCard: true },
     { name: 'workspaces', manifest: { workspace: true }, taskRows: true, showCard: true },

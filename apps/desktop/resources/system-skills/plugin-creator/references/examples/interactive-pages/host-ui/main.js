@@ -1,7 +1,7 @@
 // 仅内存示例，没有后台轮询。界面需求不唤醒插件，真实工具调用按原流程启动。
 let refreshed = 0;
 function publish() {
-  return cindy.ui?.updateContribution('progress', () => ({ title: `示例刷新 ${refreshed} 次` }));
+  return aibert.ui?.updateContribution('progress', () => ({ title: `示例刷新 ${refreshed} 次` }));
 }
 aibert.onHostMessage(message => {
   if (message.type === 'ui-consumers') { void publish(); return; }

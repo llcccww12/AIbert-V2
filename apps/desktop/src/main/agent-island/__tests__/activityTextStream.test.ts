@@ -126,9 +126,9 @@ describe('Agent Island activity text stream', () => {
 
   it('keeps rich protocol out of streamed previews across delta boundaries', () => {
     const stream = createActivityTextStreamState();
-    for (const chunk of ['```cindy-', 'ui\n', '{"version":1,',
+    for (const chunk of ['```aibert-', 'ui\n', '{"version":1,',
       '"seq":1,"op":"create","id":"answer","kind":"text","props":{"text":"网络检查完成"}}\n', '```']) {
-      expect(appendActivityTextStream(stream, chunk)).not.toMatch(/cindy-|version|seq|create|props/);
+      expect(appendActivityTextStream(stream, chunk)).not.toMatch(/aibert-|version|seq|create|props/);
     }
     expect(appendActivityTextStream(stream, '')).toBe('网络检查完成');
   });

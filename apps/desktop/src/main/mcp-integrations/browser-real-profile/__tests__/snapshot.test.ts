@@ -153,9 +153,9 @@ describe('rewriteLocalStateForManagedDefault', () => {
     expect(rewritten.profile.show_picker_on_startup).toBe(false);
     expect(Object.keys(rewritten.profile.info_cache)).toEqual(['Default']);
     expect(rewritten.profile.info_cache.Default).toMatchObject({
-      name: 'Cindy',
-      shortcut_name: 'Cindy',
-      user_name: 'Cindy',
+      name: 'AIbert',
+      shortcut_name: 'AIbert',
+      user_name: 'AIbert',
     });
   });
 
@@ -330,7 +330,7 @@ describe('snapshotRealProfile', () => {
     expect(destLocalState.os_crypt.keep).toBe(true);
     expect(destLocalState.profile.last_used).toBe('Default');
     expect(destLocalState.profile.last_active_profiles).toEqual(['Default']);
-    expect(destLocalState.profile.info_cache.Default.name).toBe('Cindy');
+    expect(destLocalState.profile.info_cache.Default.name).toBe('AIbert');
     expect(destLocalState.profile.info_cache['Profile 6']).toBeUndefined();
   });
 
@@ -516,7 +516,7 @@ describe('snapshotRealProfile', () => {
     await expect(
       snapshotRealProfile({
         source,
-        destDir: path.join(root, 'runtime', 'browser', 'Cindy'),
+        destDir: path.join(root, 'runtime', 'browser', 'AIbert'),
         platform: 'darwin',
       }),
     ).rejects.toBeInstanceOf(RealProfileError);

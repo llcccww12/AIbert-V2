@@ -11,7 +11,7 @@
 aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'event' || msg.name !== 'card-action') return;
 
-  const result = await cindy.agent.run({
+  const result = await aibert.agent.run({
     mode: 'continue', // continue = 继续原会话；fork = 从最新回复分叉；new = 新建会话
     promptTemplate: '用户要求：{{user_message}}\n插件事件：{{event_json}}\n请继续处理。',
     userMessage: msg.prompt || '继续',
@@ -43,7 +43,7 @@ aibert.onHostMessage(async function (msg) {
 只有清单额外声明 `"agent": { "background": true }` 时，才可不用当次票据：
 
 ```js
-await cindy.agent.run({
+await aibert.agent.run({
   mode: 'continue',
   trigger: 'background',
   sessionId: rememberedSessionId,
@@ -65,7 +65,7 @@ await cindy.agent.run({
 
 ```js
 // 提交(默认异步:先拿单号,再轮询取件——Agent 干活是分钟级的):
-const r = await cindy.agent.errand({
+const r = await aibert.agent.errand({
   task: '阅读工作目录下的 README 并总结要点(200 字以内)',
   // context: { anything: '结构化上下文,主机 JSON 化后附在任务消息尾部' },
   // title: '我的插件任务',   // 仅首次创建对应 errand 会话时用作标题
@@ -80,7 +80,7 @@ const r = await cindy.agent.errand({
 });
 // 受理:{ ok:true, jobId, status:'running', sessionId }
 // 轮询取件(建议间隔 ≥5s;做成"提交 + 查询"两个工具让 AI 自己掌握节奏):
-const q = await cindy.agent.queryErrand({ jobId: r.jobId });
+const q = await aibert.agent.queryErrand({ jobId: r.jobId });
 // 进行中:{ ok:true, jobId, status:'running', sessionId, elapsedSeconds }
 // 完成:  { ok:true, jobId, status:'done', sessionId, text, agentKind, model }
 // 失败:  { ok:false, errorCode, message }
@@ -131,7 +131,7 @@ const q = await cindy.agent.queryErrand({ jobId: r.jobId });
 完整回路(以「Codex 重置提醒」为例):
 
 1. 用户在你的面板上点一个选项,比如「重置时间快到了提醒我」;
-2. 你调 `cindy.agent.requestSchedule(...)`,请主机**打开预填好的新建自动化面板**;
+2. 你调 `aibert.agent.requestSchedule(...)`,请主机**打开预填好的新建自动化面板**;
 3. 用户在面板上选个模型(或就用默认)→ **亲手点保存**。任务这才存在;
 4. 到点了,AIbert 起一轮 AI 去干活:查本机重置时间、看 X 上的相关发帖、**判断**要不要
    提醒——这些判断是 AI 做的,不是你做的;
@@ -148,7 +148,7 @@ const q = await cindy.agent.queryErrand({ jobId: r.jobId });
 
 ```js
 // 用户在面板上点了「提醒我」之后:
-const r = await cindy.agent.requestSchedule({
+const r = await aibert.agent.requestSchedule({
   name: 'Codex 重置提醒',            // 预填的自动化名称(≤60 字)
   prompt: [                          // 到点了让 AI 干什么——用自然语言写清楚,
     '检查本机 Codex 的限额重置时间。',  // 包含"什么情况下才值得提醒我"
@@ -197,7 +197,7 @@ const r = await cindy.agent.requestSchedule({
 ```js
 const role = await cindy.deviceSync({ op: 'automationHost' });
 if (role.ok && role.isPrimary && role.localSchedule === 'none') {
-  await cindy.agent.requestSchedule({
+  await aibert.agent.requestSchedule({
     name: '整理资料', prompt: '调用本插件的整理工具。', primaryDeviceOnly: true
   });
 }
@@ -237,7 +237,7 @@ await cindy.tasks.updatePage({ taskId, phase: 'completed', preview: '已检查 3
 
 先按业务选择：
 - 当前 Agent 已在处理你的工具：返回数据让它继续，不新建任务。
-- 用户在稿件面板提交修改：`cindy.agent.run({mode: 'continue', ...})` 继续已关联原任务。OpenDesign 当前采用这一方式。
+- 用户在稿件面板提交修改：`aibert.agent.run({mode: 'continue', ...})` 继续已关联原任务。OpenDesign 当前采用这一方式。
 - 独立完成一项工作：`aibert.tasks.create` 新建普通任务，再用 `send` 开始执行。保存 taskId 后可继续同一任务。
 - 需要更新插件页面：查询 `getRun/listRuns` 与 `readMessages`；没有默认回叫，不自动唤醒伙伴或 Agent。
 

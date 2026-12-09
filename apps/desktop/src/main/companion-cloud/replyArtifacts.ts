@@ -16,7 +16,7 @@ import type { CompanionMirrorAttachment } from './mirror.js';
 export const REPLY_ARTIFACTS_MAX = 8;
 
 const PRODUCED_IMAGE_EXT = /\.(png|jpe?g|gif|webp)$/i;
-const BLOB_URL = /\bcindy-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+/g;
+const BLOB_URL = /\baibert-media:\/\/blobs\/[0-9a-f]{64}\.[a-z0-9]+/g;
 /**
  * Only deliverables go to the room, whatever form the path is written in: documents, spreadsheets,
  * presentations, PDF, CSV/TSV, archives, Markdown, images, audio and video. Code, configuration,

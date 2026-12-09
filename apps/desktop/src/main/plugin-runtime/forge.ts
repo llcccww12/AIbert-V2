@@ -394,7 +394,7 @@ function agentActionMainSource(): string {
   }
 
   const mode = msg.actionId === 'fork' ? 'fork' : msg.actionId === 'new' ? 'new' : 'continue';
-  const result = await cindy.agent.run({
+  const result = await aibert.agent.run({
     mode: mode,
     promptTemplate: '用户要求：{{user_message}}\\n插件事件：{{event_json}}\\n请继续处理。',
     userMessage: msg.prompt || '请继续处理当前任务',
@@ -420,7 +420,7 @@ function agentActionMainSource(): string {
 function nodeJsonRpcMainSource(): string {
   return `aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'tool-call' || msg.tool !== 'node_echo') return;
-  const response = await cindy.node.request({
+  const response = await aibert.node.request({
     method: 'echo',
     params: { text: String(msg.args.text || '') }
   });
@@ -468,7 +468,7 @@ readline.createInterface({ input: process.stdin }).on('line', function (line) {
 function nodeMcpMainSource(): string {
   return `aibert.onHostMessage(async function (msg) {
   if (msg.type !== 'tool-call' || msg.tool !== 'echo_via_mcp') return;
-  const response = await cindy.node.request({
+  const response = await aibert.node.request({
     method: 'tools/call',
     params: { name: 'echo', arguments: { text: String(msg.args.text || '') } }
   });

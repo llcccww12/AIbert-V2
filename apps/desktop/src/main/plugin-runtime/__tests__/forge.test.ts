@@ -1566,7 +1566,7 @@ describe('scaffoldGhostDir', () => {
       } else expect(packed.manifest).not.toHaveProperty('mcpApps');
 
       if (template === 'agent-action') {
-        expect(mainSource).toContain('cindy.agent.run');
+        expect(mainSource).toContain('aibert.agent.run');
         expect(mainSource).toContain('{{user_message}}');
         expect(mainSource).toContain('userActionToken');
       }
@@ -2161,7 +2161,7 @@ describe('FORGE_GUIDE', () => {
       'data-ghost-prompt',
       'card-action',
       'agent 能力',
-      'cindy.agent.run',
+      'aibert.agent.run',
       '{{user_message}}',
       'userActionToken',
       "mode:'continue'",
@@ -2184,12 +2184,12 @@ describe('FORGE_GUIDE', () => {
       'documentEmbeddings',
       'voyage/voyage-context-4',
       '4.11.1',
-      'cindy.agent.errand',
+      'aibert.agent.errand',
       'queryErrand',
       '"errand": true',
       'node 能力',
       'userActionToken',
-      'cindy.node.request',
+      'aibert.node.request',
       'json-rpc-stdio',
       'mcp-stdio',
       'Electron IPC',

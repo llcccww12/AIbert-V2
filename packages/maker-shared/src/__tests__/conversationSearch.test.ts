@@ -238,8 +238,8 @@ describe('filterResultsByWorkingDirs', () => {
     {
       name: 'worktree drive',
       selected: 'c:/Work/Repo',
-      matching: 'C:/work/repo/.CINDY-WORKTREES/topic',
-      different: 'C:/work/other/.CINDY-WORKTREES/topic',
+      matching: 'C:/work/repo/.AIBERT-WORKTREES/topic',
+      different: 'C:/work/other/.AIBERT-WORKTREES/topic',
     },
     {
       name: 'worktree UNC',

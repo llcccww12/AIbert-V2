@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 describe('first-party naming and approved source eligibility', () => {
-  it.each(['xd-helper', 'filo-helper', 'cindy-helper'])('does not grant new root %s by name or builtin roster', (ghostId) => {
+  it.each(['xd-helper', 'filo-helper', 'aibert-helper'])('does not grant new root %s by name or builtin roster', (ghostId) => {
     for (const builtin of [false, true]) {
       expect(resolveGhostFirstPartyPrivilege(facts({ ghostId, builtin, marketRecord: null }))).toMatchObject({
         brokerEligible: false, hostPrimitiveEligible: false,
@@ -64,7 +64,7 @@ describe('first-party naming and approved source eligibility', () => {
     expect(resolveGhostFirstPartyPrivilege({ ...trusted, marketRecord: { ...trusted.marketRecord!, approvedPackageSha256: 'b'.repeat(64) } }).brokerEligible).toBe(false);
   });
 
-  it.each(['helper', 'cindy-helper'])('does not grant enterprise Broker to public or bundled %s', (ghostId) => {
+  it.each(['helper', 'aibert-helper'])('does not grant enterprise Broker to public or bundled %s', (ghostId) => {
     const trusted = facts({
       ghostId, builtin: true, approvedPackageSha256: PACKAGE_SHA256,
       trustedSource: { kind: 'builtin-official', ghostId, namespace: null, packageSha256: PACKAGE_SHA256 },
@@ -87,7 +87,7 @@ describe('first-party naming and approved source eligibility', () => {
     const loader = loadGhostFirstPartyFactsLoader({
       readInstalledBuiltin: () => false,
       readMarketInstallation: () => ({
-        ...PUBLIC_RECORD, pluginId: 'plugin-cindy', ghostId: 'cindy-helper',
+        ...PUBLIC_RECORD, pluginId: 'plugin-cindy', ghostId: 'aibert-helper',
         releaseId: 'release-1', version: '1.0.0', updatedAt: '2026-09-30T00:00:00Z',
       }),
       readApprovedPackageSha256: () => PACKAGE_SHA256,
@@ -95,7 +95,7 @@ describe('first-party naming and approved source eligibility', () => {
       readInstallNamespace: () => null,
       lookupOrganizationPrefix: () => { throw new Error('prefix lookup must not be required'); },
     });
-    const loaded = loader.load('cindy-helper', 'runtime', { membershipKind: 'org', orgId: XD.organizationId, orgSlug: 'xd' });
+    const loaded = loader.load('aibert-helper', 'runtime', { membershipKind: 'org', orgId: XD.organizationId, orgSlug: 'xd' });
     expect(loaded.kind).toBe('ready');
     if (loaded.kind !== 'ready') throw new Error('public resource facts unavailable');
     expect(loaded.facts.trustedSource).toBeUndefined();

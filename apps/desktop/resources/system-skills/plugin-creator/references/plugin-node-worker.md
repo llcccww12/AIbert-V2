@@ -70,7 +70,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
 `main.js` 调用：
 
 ```js
-const response = await cindy.node.request({
+const response = await aibert.node.request({
   method: 'taptap/connect',
   callId: msg.callId, // tool-call 内透传
   cancelWithCall: true, // 显式启用授权卡和随调用结束的生命周期
@@ -101,7 +101,7 @@ bytes 为实际字节数，没有宿主路径。取消用 cindy.downloads.cancel
 phase 为 queued/downloading/verifying/retrying/completed/failed/cancelled，retrying 另含 attempt、delayMs。
 无 loaded/total 时显示不确定进度，下载成功不等于解包成功。
 
-将 token 放入 cindy.node.request 的 downloadTokens，例如 {archive: token}；params 必须是对象且
+将 token 放入 aibert.node.request 的 downloadTokens，例如 {archive: token}；params 必须是对象且
 不能自带 downloads。Host 校验同账号、同插件、批准身份与文件身份后，仅向 Node 注入
 params.downloads.archive。Node 在本次 RPC 结束前读取或复制文件，不得把宿主路径回传面板或写进日志。
 旧请求不带 downloadTokens 时保持原有 params 语义。旧宿主无 downloads 时提示升级。
@@ -128,7 +128,7 @@ await fetch('/secrets/mail_code', {
 浏览器 `main.js` 发给 Node 的业务参数里不要放凭证：
 
 ```js
-await cindy.node.request({
+await aibert.node.request({
   method: 'mail/action',
   params: { action: 'search', query: '账单' }
 });
@@ -170,7 +170,7 @@ const authorizationCode = request.aibert.secrets.mail_code;
 日志)就不断续期,绝对上限 `maxTotalMs`(最长 15 分钟):
 
 ```js
-const built = await cindy.node.request({
+const built = await aibert.node.request({
   method: 'build/run',
   params: { projectId: 'demo' },
   timeoutMs: 60000,     // 沉默 60 秒判死
@@ -182,12 +182,12 @@ worker 侧配合:干长活时定期发进度 notification(或往 stderr 打日�
 彻底静默超过 timeoutMs、或总时长到 maxTotalMs,都会收到 TIMEOUT。mcp-stdio
 的 `tools/call` 同样适用(MCP 进度通知天然就是"动静")。
 
-多进程:在 `node.entries` 申报额外入口后,`cindy.node.request` 带 `entry`
+多进程:在 `node.entries` 申报额外入口后,`aibert.node.request` 带 `entry`
 指名调用(缺省 = 主入口 `node.entry`);每个入口一个独立进程、独立空闲回收,
 协议与生命周期声明全体共用:
 
 ```js
-const built = await cindy.node.request({
+const built = await aibert.node.request({
   entry: 'node/build.cjs',           // 必须逐字命中 node.entries,否则整单拒
   method: 'build/run',
   params: { projectId: 'demo' }
@@ -218,7 +218,7 @@ aibert.onHostMessage((msg) => {
 Node 可通过既有 `secretBindings` 引用本插件 OAuth 账号，不必复制或重新授权：
 `{ key: 'access_token', label: '账号', methods: ['service/run'], oauthSecret: '已有的 network.secrets OAuth key' }`。
 引用必须指向同一插件的 `source:'oauth'` 声明；它不是新的可填写 Secret，设置页继续使用
-`/oauth` 管理多账号。`cindy.node.request({ method:'service/run', authAccount: accountId, params })`
+`/oauth` 管理多账号。`aibert.node.request({ method:'service/run', authAccount: accountId, params })`
 可选择账号，省略时使用该 OAuth 槽的默认账号。Host 刷新后仅把 access token 放入 Worker 的
 `aibert.secrets.access_token`，不交付 refresh token；未绑定的方法不注入。
 Worker 与它启动的 CLI 是受信任的原生代码，会接触短期令牌；不得回传、落盘或记录令牌，
@@ -229,8 +229,8 @@ AIbert 会统一完成 `initialize` + `notifications/initialized`，你的 main.
 直接调用标准方法：
 
 ```js
-const listed = await cindy.node.request({ method: 'tools/list', params: {} });
-const called = await cindy.node.request({
+const listed = await aibert.node.request({ method: 'tools/list', params: {} });
+const called = await aibert.node.request({
   method: 'tools/call',
   params: { name: 'build_game', arguments: { projectId: 'demo' } }
 });
@@ -249,7 +249,7 @@ MCP server 的 sampling / elicitation / roots 等 server→client 反向请求�
   `npm install`、`npx`、`postinstall` 或从网络下载可执行代码；
 - Forge 会跳过 `node_modules`，推荐用 esbuild/rollup 预打包成 `worker.cjs`。Node 包
   最多 2048 个文件、解压后 256MB、.cindy 128MB；超限直接拒绝；
-- `on-demand` 首次 `cindy.node.request` 才启动，缺省空闲 120 秒关闭；停用、更新、
+- `on-demand` 首次 `aibert.node.request` 才启动，缺省空闲 120 秒关闭；停用、更新、
   卸载、退出 AIbert 都立即关闭。`resident` 会随插件启用一直运行，详情页单独显示；
   交互页面的状态恢复规则与回收验收见 [§4.23](plugin-interactive-pages.md)；
 - 每个插件最多 32 条在途请求；单次 params 256KB、单行 stdout 1MB。未收齐换行的 stdout 缓冲区超限会

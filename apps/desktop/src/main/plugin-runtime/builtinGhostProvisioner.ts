@@ -755,7 +755,7 @@ export async function provisionBuiltinGhosts(deps: ProvisionDeps): Promise<Provi
             throw new Error('builtin seed contains a link or non-regular entry');
           }
 
-          const trust = id === 'cindy-github' ? AIBERT_OFFICIAL_GHOST_TRUST : undefined;
+          const trust = id === 'aibert-github' ? AIBERT_OFFICIAL_GHOST_TRUST : undefined;
           if (installedExists) {
             const installedFingerprint = await fingerprintDirContent(installedDir);
             const contentMatches =

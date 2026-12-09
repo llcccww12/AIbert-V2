@@ -1,6 +1,6 @@
 import { parseRemoteMediaUrl } from '../../../shared/remoteMediaUrl';
 
-const MANAGED_MEDIA_SCHEME_RE = /^(?:aibert-media|xdt-image|xdt-video|cindy-remote-media):\/\//i;
+const MANAGED_MEDIA_SCHEME_RE = /^(?:aibert-media|xdt-image|xdt-video|aibert-remote-media):\/\//i;
 const VIDEO_EXTENSION_RE = /\.(?:mp4|webm|mov|m4v)(?:[?#]|$)/i;
 
 export function isManagedMarkdownMediaUrl(src: string | undefined): src is string {

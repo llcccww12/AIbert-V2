@@ -1015,18 +1015,18 @@ describe('builtinGhostProvisioner locale validation', () => {
     );
   });
 
-  it('cindy-github 内置种子首装和旧安装回填都写入官方 Host trust', async () => {
+  it('aibert-github 内置种子首装和旧安装回填都写入官方 Host trust', async () => {
     const root = await makeTempDir();
     const seedRoot = path.join(root, 'seeds');
     const repoRoot = path.join(root, 'installed');
-    const seedDir = path.join(seedRoot, 'cindy-github');
+    const seedDir = path.join(seedRoot, 'aibert-github');
     await fs.promises.mkdir(seedDir, { recursive: true });
     await fs.promises.writeFile(path.join(seedDir, 'main.js'), '// github');
     await fs.promises.writeFile(
       path.join(seedDir, 'ghost.json'),
       JSON.stringify({
         schemaVersion: 2,
-        id: 'cindy-github',
+        id: 'aibert-github',
         name: 'Cindy GitHub',
         version: '1.0.0',
         entry: 'main.js',
@@ -1036,32 +1036,32 @@ describe('builtinGhostProvisioner locale validation', () => {
     );
 
     await provisionBuiltinGhosts({ seedRootDirs: [seedRoot], repoRootDir: repoRoot });
-    const trustPath = path.join(repoRoot, 'cindy-github', '.cindy-trust.json');
+    const trustPath = path.join(repoRoot, 'aibert-github', '.cindy-trust.json');
     expect(JSON.parse(await fs.promises.readFile(trustPath, 'utf8'))).toMatchObject({
       level: 'aibert-official',
-      publisherName: 'Cindy Plugin Market',
+      publisherName: 'AIbert Plugin Market',
     });
 
-    await fs.promises.writeFile(path.join(repoRoot, 'cindy-github', '.disabled'), '');
+    await fs.promises.writeFile(path.join(repoRoot, 'aibert-github', '.disabled'), '');
     // level 看似正确但其余必填字段缺失：GhostManager 会把它判坏，播种器也必须自愈。
     await fs.promises.writeFile(trustPath, JSON.stringify({ level: 'aibert-official' }));
     const second = await provisionBuiltinGhosts({
       seedRootDirs: [seedRoot],
       repoRootDir: repoRoot,
       onApplyStart: () => {
-        expect(isGhostInstallLockHeld('cindy-github')).toBe(true);
+        expect(isGhostInstallLockHeld('aibert-github')).toBe(true);
       },
     });
-    expect(second.skipped).toContain('cindy-github');
+    expect(second.skipped).toContain('aibert-github');
     expect(JSON.parse(await fs.promises.readFile(trustPath, 'utf8'))).toMatchObject({
       level: 'aibert-official',
       publisherSigned: true,
       publisherVerified: true,
       reviewed: true,
-      publisherName: 'Cindy Plugin Market',
+      publisherName: 'AIbert Plugin Market',
     });
-    expect(fs.existsSync(path.join(repoRoot, 'cindy-github', '.disabled'))).toBe(true);
-    expect(await fs.promises.readFile(path.join(repoRoot, 'cindy-github', 'main.js'), 'utf8'))
+    expect(fs.existsSync(path.join(repoRoot, 'aibert-github', '.disabled'))).toBe(true);
+    expect(await fs.promises.readFile(path.join(repoRoot, 'aibert-github', 'main.js'), 'utf8'))
       .toBe('// github');
   });
 });

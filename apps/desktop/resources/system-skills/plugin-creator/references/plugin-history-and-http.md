@@ -117,7 +117,7 @@ input.on('line', async line => {
 input.on('close', () => server.close());
 ```
 
-逻辑页用 `cindy.node.request({method:'http/status',params:{}})` 取得本次监听地址，
+逻辑页用 `aibert.node.request({method:'http/status',params:{}})` 取得本次监听地址，
 先检查 `ok` 再读 `result.url`；地址每次重启可能改变，不持久化为固定配置。
 常驻服务用 `resident`，按需服务用 `on-demand` 并接受默认 120 秒闲置回收。
 停用、更新、卸载或退出 Host 都会终止 Worker，监听随进程结束；不另启脱离宿主的后台进程。

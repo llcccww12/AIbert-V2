@@ -16,7 +16,7 @@
  */
 
 import { protocol, type CustomScheme } from 'electron';
-import { AIBERT_MEDIA_SCHEME, isAibertMediaBlobUrl } from '@aibert/maker-shared/attachment-preview';
+import { AIBERT_MEDIA_SCHEME } from '@aibert/maker-shared/attachment-preview';
 
 import * as blobStore from './blobStore.desktop';
 import * as ledger from './ledger';
@@ -47,9 +47,6 @@ export const aibertMediaSchemePrivilege: CustomScheme = {
 
 export function registerCindyMediaProtocolHandler(): void {
   protocol.handle(SCHEME, serveMedia);
-  protocol.handle(AIBERT_MEDIA_SCHEME, (request) =>
-    isAibertMediaBlobUrl(request.url) ? serveMedia(request) : new Response(null, { status: 403 }),
-  );
 }
 
 async function serveMedia(request: Request): Promise<Response> {

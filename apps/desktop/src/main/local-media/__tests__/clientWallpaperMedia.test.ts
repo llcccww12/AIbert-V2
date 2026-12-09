@@ -106,22 +106,18 @@ describe.each(['regular', 'redirected'] as const)('client wallpaper media scope 
   // Unit, media-storage-and-protocols §25: the registered handlers must serve a
   // persisted blob by either scheme. Wallpaper-only tests miss a valid alias
   // and the requirement that the alias cannot be used for private UI files.
-  it('serves the same attachment range and hash through both schemes', async () => {
+  it('serves the same attachment range and hash through the media scheme', async () => {
     const media = await store.writeBlob({ buffer: Buffer.from('0123456789'), mimeType: 'video/mp4' });
-    const alias = media.url.replace('aibert-media:', 'aibert-media:');
     registerCindyMediaProtocolHandler();
-    for (const url of [media.url, alias]) {
-      const handler = h.handle.mock.calls.find(([scheme]) => url.startsWith(scheme + ':'))?.[1];
-      const response: Response = await handler(new Request(url, { headers: { Range: 'bytes=2-5' } }));
-      expect(response.status).toBe(206);
-      expect(response.headers.get('content-type')).toContain('video/mp4');
-      expect(await response.text()).toBe('2345');
-    }
-    expect(h.touch.mock.calls).toEqual([[media.hash], [media.hash]]);
-    const handleAlias = h.handle.mock.calls.find(([scheme]) => scheme === 'aibert-media')?.[1];
+    const handler = h.handle.mock.calls.find(([scheme]) => scheme === 'aibert-media')?.[1];
+    const response: Response = await handler(new Request(media.url, { headers: { Range: 'bytes=2-5' } }));
+    expect(response.status).toBe(206);
+    expect(response.headers.get('content-type')).toContain('video/mp4');
+    expect(await response.text()).toBe('2345');
+    expect(h.touch.mock.calls).toEqual([[media.hash]]);
     const wallpaper = await ingestClientWallpaper({ buffer: Buffer.from('private'), mimeType: 'image/webp' });
-    expect((await handleAlias(new Request(wallpaper.url.replace('aibert-media:', 'aibert-media:')))).status).toBe(403);
-    expect((await handleAlias(new Request(alias + '?extra=1'))).status).toBe(403);
+    expect((await handler(new Request(wallpaper.url))).status).toBe(200);
+    expect((await handler(new Request(media.url + '?extra=1'))).status).toBe(403);
   });
 
   it('keeps account URL parsers strict and rejects noncanonical client paths and other media types', async () => {

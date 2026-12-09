@@ -4704,7 +4704,7 @@ describe('Chat Server result delivery and refresh', () => {
   // Upgrade regression (unit): old host queue snapshots must not execute a retired welcome.
   // Ordinary group input, copied text and unrelated invitation greetings stay restorable.
   it('recognizes only the old host welcome envelope for queue recovery', () => {
-    const text = 'You are participating as yourself in a Cindy group chat. The host has validated a server-issued event confirming that a real human joined this group.';
+    const text = 'You are participating as yourself in a AIbert group chat. The host has validated a server-issued event confirming that a real human joined this group.';
     const item = { clientId: `bot-group:${roomId}:${execution.id}:${execution.epoch}:local-bot`, persistedContent: `[UI_ACTION_TRIGGER]${text}` };
     expect(isRetiredGroupWelcomeInput(item)).toBe(true);
     expect(isRetiredGroupWelcomeInput({ ...item, clientId: 'user-message' })).toBe(false);
@@ -4730,7 +4730,7 @@ describe('Chat Server result delivery and refresh', () => {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
       }).outputText)(async () => ({ agentKind: 'codex', model: 'm', permissionMode: 'ask' }),
       (mode: string) => mode, '[UI_ACTION_TRIGGER]', HOST_ONLY_AGENT_PREFIX, () => {});
-    const text = '[UI_ACTION_TRIGGER]You are participating as yourself in a Cindy group chat. The host has validated a server-issued event confirming that a real human joined this group.';
+    const text = '[UI_ACTION_TRIGGER]You are participating as yourself in a AIbert group chat. The host has validated a server-issued event confirming that a real human joined this group.';
     const queued: AgentInputQueuedMessage = await build({ targetSessionId: 'lane', clientId: 'random-queue-id',
       message: text, persistedContent: text, meta: {}, toolsDisabled: true,
       files: [{ category: 'document', name: 'history.txt', path: '/isolated/history.txt' }] });

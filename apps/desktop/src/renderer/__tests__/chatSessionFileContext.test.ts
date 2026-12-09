@@ -706,7 +706,7 @@ describe('collectSessionImageSrcs 与渲染改写同源契约', () => {
 
   it('回复里显示层剥离的内容不进任务画廊', () => {
     const blob = (char: string) => `aibert-media://blobs/${char.repeat(64)}.png`;
-    const [shown, hidden] = ['s', 'h'].map(blob);
+    const [shown, hidden] = ['a', 'b'].map(blob);
     const option = `![hidden](${hidden})`;
     const turns: RenderItem[] = [
       {

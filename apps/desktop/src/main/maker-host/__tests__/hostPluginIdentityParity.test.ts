@@ -81,8 +81,8 @@ const createDesktop = createGhostProductionCallbacks<Desktop>({
 
 const PLUGINS = {
   thirdParty: { id: 'skill-fixture', namespace: null },
-  marketOfficial: { id: 'cindy-market-fixture', namespace: null, market: 'public' },
-  accountOfficial: { id: 'cindy-account-fixture', namespace: null, market: 'public', account: true },
+  marketOfficial: { id: 'aibert-market-fixture', namespace: null, market: 'public' },
+  accountOfficial: { id: 'aibert-account-fixture', namespace: null, market: 'public', account: true },
   // Declares an organization identity token, so it also needs an account.
   organization: { id: 'skill-fixture', namespace: 'acme', market: 'organization', oidc: true },
 } as const;

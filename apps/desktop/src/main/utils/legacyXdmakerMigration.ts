@@ -34,6 +34,7 @@ async function fileDigest(file: string): Promise<string> {
 
 /** Merge only real directories and files. A same-name entry is never replaced. */
 async function mergeEntry(source: string, target: string): Promise<boolean> {
+  if (path.resolve(source) === path.resolve(target)) return true;
   const sourceStat = await lstatIfPresent(source);
   if (!sourceStat) return true;
   if (sourceStat.isDirectory()) {
@@ -103,11 +104,6 @@ async function migrate(project: string, teammate: boolean): Promise<MigrationRes
       const pending = path.join(target, 'template');
       if ((await lstatIfPresent(pending))?.isDirectory()
         && !await mergeEntry(path.join(pending, LEGACY_PROJECT_METADATA_DIR), path.join(pending, PROJECT_METADATA_DIR))) {
-        complete = false;
-      }
-      const memory = path.join(target, 'memory');
-      if ((await lstatIfPresent(memory))?.isDirectory()
-        && !await mergeEntry(path.join(memory, '.aibert-memory-migration-v1.json'), path.join(memory, '.aibert-memory-migration-v1.json'))) {
         complete = false;
       }
     }

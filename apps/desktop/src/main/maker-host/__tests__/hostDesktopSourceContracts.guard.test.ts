@@ -450,7 +450,7 @@ describe('Host copies of desktop expressions', () => {
     const fingerprint = createHash('sha256').update(text).digest('hex');
     expect(fingerprint, 'register.ts readSource changed: compare apps/host/src/agent/generated-images.ts readSource '
       + '(release table section 7, item 31), then update this fingerprint').toBe(
-      '0cb159a4a79191099771e36a47a9157da6d63ad9f41d1221c8d60130e139536f');
+      '2e686d73cff5a4c9851863c4680b8e485e58cc5f2012c3bfe6d75179979e7a3e');
   });
 
   // 规则：Host 的 deliverCodexGeneratedImage（apps/host/src/agent/generated-images.ts）与桌面 register.ts 的

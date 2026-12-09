@@ -1939,7 +1939,7 @@ describe('legacy Ghost plugin recovery', () => {
   it('does not restore reserved plugin IDs when packaged recovery protection is enabled', async () => {
     const root = await tempRoot();
     const ownerId = 'cloud-a';
-    await writeGhostDir(root, 'brain', 'cindy-untrusted');
+    await writeGhostDir(root, 'brain', 'aibert-untrusted');
 
     await expect(
       recoverLegacyGhostPlugins(
@@ -1949,8 +1949,8 @@ describe('legacy Ghost plugin recovery', () => {
       ),
     ).resolves.toMatchObject({ status: 'partial', moved: 0, conflicts: 1 });
     await expect(
-      fs.readFile(path.join(root, 'brain', 'cindy-untrusted', 'ghost.json'), 'utf-8'),
-    ).resolves.toContain('"id":"cindy-untrusted"');
+      fs.readFile(path.join(root, 'brain', 'aibert-untrusted', 'ghost.json'), 'utf-8'),
+    ).resolves.toContain('"id":"aibert-untrusted"');
     await expect(fs.access(path.join(root, __testing.CLAIM_MARKER))).rejects.toThrow();
   });
 
@@ -1965,8 +1965,8 @@ describe('legacy Ghost plugin recovery', () => {
       __testing.LEGACY_GHOST_RECOVERY_MARKER,
     );
     await writeGhostDir(root, 'brain', 'recoverable-plugin');
-    await fs.mkdir(path.join(root, 'brain', 'cindy-corrupt'), { recursive: true });
-    await fs.writeFile(path.join(root, 'brain', 'cindy-corrupt', 'ghost.json'), '{ nope');
+    await fs.mkdir(path.join(root, 'brain', 'aibert-corrupt'), { recursive: true });
+    await fs.writeFile(path.join(root, 'brain', 'aibert-corrupt', 'ghost.json'), '{ nope');
 
     await expect(
       recoverLegacyGhostPlugins(
@@ -1982,10 +1982,10 @@ describe('legacy Ghost plugin recovery', () => {
       approvalProjectionSha256ById?: Record<string, string>;
     };
     expect(marker.pendingIds).toEqual(['recoverable-plugin']);
-    expect(marker.failedIds ?? []).not.toContain('cindy-corrupt');
-    expect(marker.approvalProjectionSha256ById ?? {}).not.toHaveProperty('cindy-corrupt');
+    expect(marker.failedIds ?? []).not.toContain('aibert-corrupt');
+    expect(marker.approvalProjectionSha256ById ?? {}).not.toHaveProperty('aibert-corrupt');
     await expect(
-      fs.readFile(path.join(root, 'brain', 'cindy-corrupt', 'ghost.json'), 'utf8'),
+      fs.readFile(path.join(root, 'brain', 'aibert-corrupt', 'ghost.json'), 'utf8'),
     ).resolves.toBe('{ nope');
   });
 
@@ -2003,9 +2003,9 @@ describe('legacy Ghost plugin recovery', () => {
     await fs.writeFile(markerPath, JSON.stringify({
       version: 2,
       ownerKey,
-      pendingIds: ['cindy-reserved'],
-      failedIds: ['cindy-reserved'],
-      approvalProjectionSha256ById: { 'cindy-reserved': 'a'.repeat(64) },
+      pendingIds: ['aibert-reserved'],
+      failedIds: ['aibert-reserved'],
+      approvalProjectionSha256ById: { 'aibert-reserved': 'a'.repeat(64) },
     }));
 
     await expect(
@@ -2041,9 +2041,9 @@ describe('legacy Ghost plugin recovery', () => {
     await fs.writeFile(markerPath, JSON.stringify({
       version: 2,
       ownerKey,
-      pendingIds: ['cindy-reserved'],
-      failedIds: ['cindy-reserved'],
-      approvalProjectionSha256ById: { 'cindy-reserved': 'a'.repeat(64) },
+      pendingIds: ['aibert-reserved'],
+      failedIds: ['aibert-reserved'],
+      approvalProjectionSha256ById: { 'aibert-reserved': 'a'.repeat(64) },
     }));
     await writeGhostDir(root, 'brain', 'later-plugin');
 
@@ -2071,9 +2071,9 @@ describe('legacy Ghost plugin recovery', () => {
     await fs.writeFile(markerPath, JSON.stringify({
       version: 2,
       ownerKey,
-      pendingIds: ['cindy-reserved'],
-      failedIds: ['cindy-reserved'],
-      approvalProjectionSha256ById: { 'cindy-reserved': 'a'.repeat(64) },
+      pendingIds: ['aibert-reserved'],
+      failedIds: ['aibert-reserved'],
+      approvalProjectionSha256ById: { 'aibert-reserved': 'a'.repeat(64) },
     }));
     await writeGhostDir(root, 'brain', 'later-plugin');
 
@@ -2673,7 +2673,7 @@ describe('legacy Ghost plugin recovery', () => {
       'owners',
       ownerKey,
       'plugin-runtime',
-      'cindy-reserved',
+      'aibert-reserved',
       'ghost.json',
     );
     await fs.mkdir(path.dirname(markerPath), { recursive: true });
@@ -2682,10 +2682,10 @@ describe('legacy Ghost plugin recovery', () => {
       JSON.stringify({
         version: 1,
         ownerKey,
-        pendingIds: ['cindy-reserved', 'recoverable-plugin'],
+        pendingIds: ['aibert-reserved', 'recoverable-plugin'],
       }),
     );
-    await writeGhostDirAtPath(path.dirname(reservedManifestPath), 'cindy-reserved');
+    await writeGhostDirAtPath(path.dirname(reservedManifestPath), 'aibert-reserved');
     await writeGhostDir(root, 'brain', 'recoverable-plugin');
 
     const boundedModule = await import('../utils/readBoundedFile.js');

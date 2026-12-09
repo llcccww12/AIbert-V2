@@ -79,7 +79,9 @@ export default {
     await page.getByRole('switch', { name: await ui.t('settings.remoteControl.v2.switch.title') }).waitFor();
     if (ui.case === 'removed-rejoin') {
       // Removed from the account, this computer is off the device list; its own card still shows the removal.
-      await page.getByText(await ui.t('settings.devices.rejoin.hint'), { exact: true }).waitFor({ timeout: 3000 });
+      const removedHint = page.getByText(await ui.t('settings.devices.rejoin.hint'), { exact: true });
+      const enterpriseHint = page.getByText(await ui.t('settings.devices.rejoin.enterpriseHint'), { exact: true });
+      await removedHint.or(enterpriseHint).waitFor({ timeout: 3000 });
       await ui.capture('removed');
       await page.getByRole('button', { name: await ui.t('settings.devices.rejoin.action'), exact: true }).click();
       await page.waitForFunction(() => window.__rejoinCalls === 1);

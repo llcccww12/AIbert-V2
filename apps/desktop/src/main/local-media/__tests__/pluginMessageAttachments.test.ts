@@ -89,7 +89,7 @@ describe('plugin message attachment delivery', () => {
     expect(result).toBe('persisted');
     expect(state.ingest).toHaveBeenCalledWith(expect.objectContaining({ refs: [], isCache: false }), state.owner.client.drizzle);
   });
-  // Like Cindy's IM channels: media enters cindy-media, other bytes are files in the task folder,
+  // Like Cindy's IM channels: media enters aibert-media, other bytes are files in the task folder,
   // and model-only references stay reclaimable (media cache, staging files).
   it('routes video and documents like IM inbound attachments, keeping context reclaimable', async () => {
     state.root = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-attachments-'));

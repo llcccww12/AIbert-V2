@@ -24,7 +24,7 @@ import { rewriteToRemoteMediaOrigin } from '@/../shared/remoteMediaUrl';
 
 /**
  * 把媒体 URL 按会话归属改写(远程会话才改);sessionId 为空 → 原样。
- * device 来源:LOCAL_MEDIA_SCHEMES(xdt 系 + cindy-media)全量改写(OSS 中转
+ * device 来源:LOCAL_MEDIA_SCHEMES(xdt 系 + aibert-media)全量改写(OSS 中转
  * 都能取);ssh 来源:仅
  * workdir 内带路径的 xdt-file / xdt-audio(cache-id 型 URL 远端取不到,保持
  * 原样 → 本机缓存命中则照常显示、miss 则 onError 走缺图占位)。

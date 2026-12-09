@@ -9,7 +9,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: false }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: false }),
 }));
 vi.mock('../../secrets/providerSecretStore.js', () => ({
   getProviderSecretStore: () => ({ get: () => undefined }),

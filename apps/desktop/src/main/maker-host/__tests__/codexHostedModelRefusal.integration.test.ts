@@ -11,7 +11,7 @@ import { BUNDLED_CATALOG, buildUserProvider, type Catalog } from '@aibert/model-
 import { expect, it, onTestFinished, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({ upstream: '', catalog: undefined as Catalog | undefined }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ trace() {}, debug() {}, info() {}, warn() {}, error() {} }),
   getLogLevel: () => 'info',

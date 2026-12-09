@@ -283,7 +283,7 @@ describe('inline attachment temporary files', () => {
     });
   });
 
-  it('keeps a resolved cindy-media URL as the Host-managed image identity', async () => {
+  it('keeps a resolved aibert-media URL as the Host-managed image identity', async () => {
     const hash = '9'.repeat(64);
     const mediaUrl = `aibert-media://blobs/${hash}.png`;
     const absPath = path.join(tempRoot.value, 'blob.png');

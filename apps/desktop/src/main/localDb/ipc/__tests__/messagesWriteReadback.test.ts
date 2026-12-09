@@ -435,9 +435,9 @@ describe('message write paths avoid large-content readback', () => {
       await createMessage('s1', { clientId: 'u2', role: 'tool_result', content: 'summary' });
       h.mediaRefCalls.length = 0;
 
-      await updateMessageContent('s1', 'u2', 'full text with cindy-media url');
+      await updateMessageContent('s1', 'u2', 'full text with aibert-media url');
       expect(h.mediaRefCalls).toEqual([
-        { sessionId: 's1', role: 'tool_result', content: 'full text with cindy-media url' },
+        { sessionId: 's1', role: 'tool_result', content: 'full text with aibert-media url' },
       ]);
     });
 

@@ -59,7 +59,7 @@ function richImageMarkdown(doc: RichDocument): { id: string; markdown: string }[
     const node = doc.nodes.get(id);
     if (!node || seen.has(id)) return;
     seen.add(id);
-    // An invalid cindy-media image renders as a status line, not an image.
+    // An invalid aibert-media image renders as a status line, not an image.
     const invalidImage = node.kind === 'image' && isInvalidRichImageSource(richString(node, 'src').trim());
     if ((node.kind === 'image' && !invalidImage) || node.kind === 'markdown') {
       const markdown = richMarkdown(node);

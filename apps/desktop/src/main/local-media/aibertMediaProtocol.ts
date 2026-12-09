@@ -84,7 +84,7 @@ async function serveMedia(request: Request): Promise<Response> {
     if (code === 'ENOENT') {
       return new Response(null, { status: 404 });
     }
-    log.error('[cindy-media] handler error:', err);
+    log.error('[aibert-media] handler error:', err);
     return new Response(null, { status: 500 });
   }
 }

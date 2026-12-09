@@ -227,7 +227,7 @@ function VideoLightboxContent({
             lastMenuCloseAt.current = performance.now();
           }}
           onSave={
-            /^(https?|cindy-remote-media|cindy-media|xdt-video|xdt-file|xdt-audio):/.test(src)
+            /^(https?|cindy-remote-media|aibert-media|xdt-video|xdt-file|xdt-audio):/.test(src)
               ? () => {
                   void window.electronAPI
                     .saveMediaAs({ url: src.replace('xdt-audio:', 'xdt-file:') })

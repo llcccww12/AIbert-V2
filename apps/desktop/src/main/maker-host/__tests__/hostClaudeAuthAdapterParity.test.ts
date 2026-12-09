@@ -44,7 +44,7 @@ vi.mock('electron', () => ({
   shell: { openExternal: async () => { throw new Error('Unexpected browser request'); } },
 }));
 vi.mock('../managed-skills.js', () => ({ listCindyManagedSkills: async () => [], cindyManagedSkillRoots: async () => [] }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../nativeProviderAuthBinding.js', async (original) => ({
   ...(await original<typeof import('../nativeProviderAuthBinding.js')>()),
   isNativeProviderAuthRevoked: () => false,

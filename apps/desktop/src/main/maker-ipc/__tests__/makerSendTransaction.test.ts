@@ -67,7 +67,7 @@ import ts from 'typescript';
 import { createWorkingDirectoryRecovery } from '../workingDirectoryRecovery';
 import { createPreflightHarness, filesystemError } from './helpers/workingDirectoryPreflightHarness';
 import { createSharedReconnectFixture } from './helpers/sharedReconnectFixture';
-import { buildCindyMakeTaskNote } from '../../personal-build/taskNote';
+import { buildAIbertMakeTaskNote } from '../../personal-build/taskNote';
 import { getMainClassicalStyle, getResolvedMainLocale } from '../../i18n.desktop';
 import { buildMobileClientPromptNote } from '../mobileClientPromptNote';
 import { createRuntimePluginControl } from '../../plugin-runtime/runtimeControl.js';
@@ -4683,7 +4683,7 @@ describe('Cindy Make task note', () => {
     });
 
     const sent = vi.mocked(session.send).mock.calls[0]?.[0];
-    expect(sent).toBe(`${buildCindyMakeTaskNote()}\n\n修复消息流闪烁`);
+    expect(sent).toBe(`${buildAIbertMakeTaskNote()}\n\n修复消息流闪烁`);
     expect(vi.mocked(deps.createDbMessage).mock.calls[0]?.[1].content).toBe('修复消息流闪烁');
   });
 

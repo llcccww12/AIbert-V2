@@ -1075,11 +1075,11 @@ import { onCodexAutoResetRestored, readXaiSubscriptionUsageSnapshotForDeviceLink
 import { requireEnum, requireObject, throwIpcError } from '../utils/ipcValidate.js';
 import { applyPersistedCindyMakeMarker } from './aibertMakeSessionStart.js';
 import { createLocalRouteAdmission } from './localRouteAdmission.js';
-import { assertCindyMakeEnabled, assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
+import { assertAIbertMakeEnabled, assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
 import { AIBERT_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession.js';
 import { cindyMakeManager } from '../personal-build/manager.js';
 import { assertCindyMakeWorkspace, withCindyMakeProjectUse } from '../personal-build/projectAccess.js';
-import { isCindyMakeWorktreePath, isCindyMakeManagedWorktreePath } from '../personal-build/sourcePaths.js';
+import { isAIbertMakeWorktreePath, isAIbertMakeManagedWorktreePath } from '../personal-build/sourcePaths.js';
 import { assertCindyMakeTaskReady, configureCindyMakeTaskSender, AIBERT_MAKE_TASK_DISPATCH } from '../personal-build/taskRuntime.js';
 import {
   finishUpstreamMergeTurn,
@@ -3648,7 +3648,7 @@ async function prepareUserMessageForAgent(
       });
     }
   }
-  // cindy-media 晋升必须跟 durable user message 同步发生(createMessage 的
+  // aibert-media 晋升必须跟 durable user message 同步发生(createMessage 的
   // commitMessageMediaRefs)。这里仍可能在消息行落库前被 /clear 或 steer 取消；
   // 若提前挂 session-attachment 粗引用，取消路径没有 owner token 可补偿，清空后
   // 会把无主 blob 永久 pin 在 session 上。排队物化的本地副本由自身 ownership
@@ -8580,7 +8580,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   ipcMain.handle(MAKER_INVOKE.EXECUTE_DESKTOP_COMMAND, async (e, name: unknown, ctx: unknown) => {
     if (name === 'aibert-make-doctor' || name === 'aibert-make') {
       assertTrustedAppRendererEvent(e);
-      assertCindyMakeEnabled();
+      assertAIbertMakeEnabled();
       if (ctx != null && (typeof ctx !== 'object' || Array.isArray(ctx)))
         throwIpcError('INVALID_PARAMS', 'Invalid Make context');
     }
@@ -13047,7 +13047,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     const sessionSource = await readSessionSource(session.id);
     assertCindyMakeSessionAvailable(sessionSource);
     const dispatchMergeTurn = prepareUpstreamMergeTurn(session.id);
-    if (!session.remoteHostId && isCindyMakeWorktreePath(app.getPath('userData'), session.workDir)) {
+    if (!session.remoteHostId && isAIbertMakeWorktreePath(app.getPath('userData'), session.workDir)) {
       if (cindyMakeManager.isTaskPreparing(session.id))
         throwIpcError('PRECONDITION_FAILED', 'AIbert Make is still preparing this task');
       await assertCindyMakeTaskReady(session.id);
@@ -26088,7 +26088,7 @@ const checkWorkDirExists = createWorkingDirectoryPreflight({
     return [liveWorkingDir, persistedWorkingDir];
   },
   getUserDataPath: () => app.getPath('userData'),
-  isCindyMakeWorktreePath: isCindyMakeManagedWorktreePath,
+  isAIbertMakeWorktreePath: isAIbertMakeManagedWorktreePath,
   assertCindyMakeWorkspace,
   getManagedWorktreeBasePath,
   getManagedWorktreeReadinessForSession,

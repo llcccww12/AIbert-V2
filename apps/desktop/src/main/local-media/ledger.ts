@@ -1,5 +1,5 @@
 /**
- * ledger.ts — cindy-media 账本(唯一真相)。
+ * ledger.ts — aibert-media 账本(唯一真相)。
  * ---------------------------------------------------------------------------
  * 字节仓(blobStore.ts)只存字节;文件的出生、性质、引用全部是本模块维护的
  * 两张表(localDb/schema.ts: mediaBlobs / mediaRefs)。生命周期 = 引用计数,

@@ -174,7 +174,7 @@ describe('normalizeMessages', () => {
 });
 
 describe('内联媒体字节剥离', () => {
-  // review(codex P1):那些字节是 cindy-media 托管的内容,复制进镜像缓存目录等于在账本与
+  // review(codex P1):那些字节是 aibert-media 托管的内容,复制进镜像缓存目录等于在账本与
   // 回收器之外多出一份未受管的明文副本;渲染本来就优先用 url,剥掉不改变可见结果。
   it('content 里的 base64 字段被剥掉,url / mimeType 等元数据保留', () => {
     const [only] = normalizeMessages([
@@ -221,7 +221,7 @@ describe('内联媒体字节剥离', () => {
 
   it("SDK 形态 `source: { type: 'base64', data }` 的字节被剥,元数据保留", () => {
     // review(codex P1):字节在 source.data 里、键名不叫 base64 —— 只剥"叫 base64 的键"会把
-    // 这份字节原样复制进镜像目录(cindy-media 账本与回收器之外的未受管副本)。
+    // 这份字节原样复制进镜像目录(aibert-media 账本与回收器之外的未受管副本)。
     const [only] = normalizeMessages([
       row('m1', '2026-01-01T00:00:00.000Z', {
         content: [
@@ -249,7 +249,7 @@ describe('内联媒体字节剥离', () => {
 
   it('短 JSON 字符串里的 base64 同样被剥(不看长度)', () => {
     // review(codex P1):原先只在超过 16000 字符时才解析,一小段
-    // `{"images":[{"base64":"…"}]}` 会原样写进镜像目录 —— 同样是 cindy-media 账本之外的
+    // `{"images":[{"base64":"…"}]}` 会原样写进镜像目录 —— 同样是 aibert-media 账本之外的
     // 未受管副本,几百字节与几十 KB 在这件事上没有区别。
     const payload = JSON.stringify({ text: 'hi', images: [{ url: 'u', base64: 'QUJD' }] });
     expect(payload.length).toBeLessThan(200);

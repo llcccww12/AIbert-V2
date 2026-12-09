@@ -1,6 +1,6 @@
 /**
  * cardSanitizer.test.ts — 意识聊天卡片 HTML 净化器单测(纯函数,无 Electron)。
- * 覆盖:脚本/事件属性/危险 URL 剥除、cindy-media 图片放行、CSS url/@import
+ * 覆盖:脚本/事件属性/危险 URL 剥除、aibert-media 图片放行、CSS url/@import
  * 过滤、未知标签拆壳、raw-text 标签连内容丢弃、文本转义、体积上限、畸形
  * 输入不抛异常且输出平衡闭合。
  */
@@ -52,7 +52,7 @@ describe('sanitizeGhostCardHtml', () => {
     expect(out).toContain('style="color:red"');
   });
 
-  it('img:cindy-media 地址放行,其它地址整元素丢弃', () => {
+  it('img:aibert-media 地址放行,其它地址整元素丢弃', () => {
     expect(ok(`<img src="${GOOD_IMG}" alt="猫">`)).toBe(
       `<img src="${GOOD_IMG}" alt="猫"/>`,
     );
@@ -68,7 +68,7 @@ describe('sanitizeGhostCardHtml', () => {
     expect(out).not.toContain('height');
   });
 
-  it('style 属性:外链 url 替换为 none,cindy-media url 放行', () => {
+  it('style 属性:外链 url 替换为 none,aibert-media url 放行', () => {
     const out = ok(
       `<div style="background:url(https://evil.com/x.png);color:blue">x</div>` +
         `<div style="background:url('${GOOD_IMG}')">y</div>`,

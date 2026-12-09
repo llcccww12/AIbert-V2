@@ -770,7 +770,7 @@ async function materializeQueuedOssAttachmentsInternal(
     // Only the local materialization belongs to this rejection cleanup path.
     await cleanupLocalMaterializations();
   };
-  // 可入总仓的媒体(图片等白名单 mime)→ ingest 进 cindy-media 并直接挂
+  // 可入总仓的媒体(图片等白名单 mime)→ ingest 进 aibert-media 并直接挂
   // session-attachment 引用(入队消息没有草稿期,等价老 lifecycle committed);
   // 媒体附件统一走总仓 ingest(规则 25)。
   // source 为 Host 自己下载落盘的临时件时按文件流式入仓:附件不限大小,整读进主进程内存
@@ -971,7 +971,7 @@ async function materializeQueuedOssAttachmentsInternal(
 /**
  * Deferred variant for content-bearing input handlers.
  *
- * Materialisation may create cindy-media ledger refs or image-cache files before
+ * Materialisation may create aibert-media ledger refs or image-cache files before
  * the handler finishes its generation / clear-boundary checks.  Callers must
  * keep the returned cleanup callbacks until the input is accepted; a rejected
  * preparation must run `cleanupBeforeAcceptance`, while an accepted input may

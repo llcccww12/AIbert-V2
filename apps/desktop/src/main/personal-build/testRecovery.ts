@@ -10,9 +10,9 @@ import {
   captureDataOwnerBroadcastScope,
   isDataOwnerBroadcastScopeCurrent,
 } from '../device-link/broadcast-tap.js';
-import { collectCindyMakeChanges } from './completion.js';
+import { collectAIbertMakeChanges } from './completion.js';
 import { cindyMakeManager } from './manager.js';
-import { isCindyMakeWorktreePath, makeSourceRoot } from './sourcePaths.js';
+import { isAIbertMakeWorktreePath, makeSourceRoot } from './sourcePaths.js';
 import {
   createMakeToolchainEnvironment,
   resolveMakeToolEnvironment,
@@ -52,7 +52,7 @@ export async function prepareCindyMakeTest(
         session.remoteHostId ||
         session.status !== 'active' ||
         !session.workingDir ||
-        !isCindyMakeWorktreePath(userData, session.workingDir)
+        !isAIbertMakeWorktreePath(userData, session.workingDir)
       )
         throw makeTestError('unavailable');
       const safeMeta = sql`CASE WHEN json_valid(${messages.agentMeta}) THEN ${messages.agentMeta} ELSE '{}' END`;
@@ -107,7 +107,7 @@ export async function prepareCindyMakeTest(
         fresh.session.clearedAt !== initial.session.clearedAt
       )
         throw makeTestError('unavailable');
-      const facts = await collectCindyMakeChanges(
+      const facts = await collectAIbertMakeChanges(
         (args, cwd, indexFile) => {
           check();
           return runSourceGit(

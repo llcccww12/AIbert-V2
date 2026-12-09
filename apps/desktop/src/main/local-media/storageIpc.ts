@@ -30,7 +30,7 @@ import type { LiveHashSources } from './recycler';
 import { getDbClient } from '../localDb/client/current';
 import { beginRemoteMediaCacheCleanup, captureRemoteMediaOwner, REMOTE_MEDIA_INTEGRATION } from '../device-link/remoteMediaPersistentCache';
 
-const log = createLogger('cindy-media-storage-ipc');
+const log = createLogger('aibert-media-storage-ipc');
 
 export interface StorageIpcDeps {
   /** main 内存排队/在途消息取证(register.ts 的 coordinator holder)。 */
@@ -290,7 +290,7 @@ export function createStorageIpcHandlers(deps: StorageIpcDeps) {
 
     async cleanup(params: StorageCleanupParams): Promise<StorageCleanupResult> {
       if (!params || typeof params !== 'object') {
-        throwIpcError('INVALID_PARAMS', 'cindy-media storage cleanup: params required');
+        throwIpcError('INVALID_PARAMS', 'aibert-media storage cleanup: params required');
       }
       try {
         if (params.scope === 'remote-media') {

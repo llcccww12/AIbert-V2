@@ -1384,7 +1384,7 @@ export interface AgentDeps {
   /**
    * Pi 专用:远端 agentHome 文件操作原语。
    *
-   * 本地 pi 会话的 models.json / cindy-bridge 扩展 / perm 权限档 / subagent 路由快照
+   * 本地 pi 会话的 models.json / aibert-bridge 扩展 / perm 权限档 / subagent 路由快照
    * / 受管 rg 都写在本地 agentHome(父子进程共享文件系统)。远端会话里这些文件必须写
    * 到**远端机器**(pi 进程在远端读), host 侧经 SSH 通道实现这套 fs 原语(remote-file-service
    * 或 ssh heredoc)。缺省 → 远端 pi 会话的 agentHome 文件操作走本地 fs(错误语义,由

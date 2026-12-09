@@ -36,7 +36,7 @@ import {
   makeSourceCheckoutPath,
   makeSourceRoot,
   makeTaskWorktreePath,
-  isCindyMakeWorktreePath,
+  isAIbertMakeWorktreePath,
 } from './sourcePaths.js';
 import {
   createMakeToolchainEnvironment,
@@ -217,7 +217,7 @@ async function readCindyMakeHistory(
     await h.client.drizzle.select().from(sessions).where(eq(sessions.source, 'aibert-make'))
   ).filter(
     (row) =>
-      !row.remoteHostId && row.workingDir && isCindyMakeWorktreePath(h.userData, row.workingDir),
+      !row.remoteHostId && row.workingDir && isAIbertMakeWorktreePath(h.userData, row.workingDir),
   );
   h.check();
   const cards: MakeHistoryCard[] = [];

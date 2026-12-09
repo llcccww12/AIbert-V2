@@ -448,7 +448,7 @@ describe('messageMarkdown', () => {
     }
   });
 
-  it('keeps unsupported or malformed cindy-media links as literal text', () => {
+  it('keeps unsupported or malformed aibert-media links as literal text', () => {
     const hash = 'a'.repeat(64);
     for (const input of [
       `[image](aibert-media://blobs/${hash}.png)`,
@@ -1116,7 +1116,7 @@ describe('messageMarkdown', () => {
     expect(isMobileMarkdownImageDirectUrl(url)).toBe(false);
   });
 
-  it('parses cindy-media blob markdown images as non-direct images (媒体总仓新地址)', () => {
+  it('parses aibert-media blob markdown images as non-direct images (媒体总仓新地址)', () => {
     // 媒体总仓迁移后生成图的 Markdown 形态是 ![](aibert-media://blobs/<指纹>.<ext>);
     // 与 xdt-image 同口径:解析为 image inline、scheme 归一小写、非直连走 resolver。
     expect(parseMobileMarkdownInlines('![生成图](aibert-media://blobs/aa11bb22cc33.png)')).toEqual([

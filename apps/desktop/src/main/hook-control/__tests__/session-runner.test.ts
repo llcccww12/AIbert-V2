@@ -1392,7 +1392,7 @@ describe('hook session-runner 的 userSendAt 时序(未分类误判回归)', () 
     expect(onTurnTerminal).toHaveBeenCalledTimes(1);
   });
 
-  it('入站图片附件:ingest 进媒体总仓挂 session-attachment 引用,喂 agent 用 blob 绝对路径,落库用 cindy-media url', async () => {
+  it('入站图片附件:ingest 进媒体总仓挂 session-attachment 引用,喂 agent 用 blob 绝对路径,落库用 aibert-media url', async () => {
     const runner = createMakerHookSessionRunner({ log });
     const outcome = await runner.run(
       baseReq({
@@ -1535,7 +1535,7 @@ describe('hook session-runner 的 userSendAt 时序(未分类误判回归)', () 
       'Incoming attachment processing incomplete: 1 item could not be prepared',
     );
     expect(log.warn).toHaveBeenCalledWith(
-      'hook media attachment skipped (unsupported cindy-media MIME image/svg+xml)',
+      'hook media attachment skipped (unsupported aibert-media MIME image/svg+xml)',
     );
   });
 
@@ -1692,8 +1692,8 @@ describe('hook session-runner 的 userSendAt 时序(未分类误判回归)', () 
   });
 
   it('官方 Telegram 传递托管视频路径给 Auto 审阅，并把近期群图仅送模型不落持久化用户消息', async () => {
-    const videoPath = `/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/${'a'.repeat(64)}.mp4`;
-    const contextImgPath = `/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/${'b'.repeat(64)}.jpg`;
+    const videoPath = `/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/${'a'.repeat(64)}.mp4`;
+    const contextImgPath = `/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/${'b'.repeat(64)}.jpg`;
     cindyMock.resolveSafe.mockReturnValueOnce({
       absPath: videoPath,
       mimeType: 'video/mp4',
@@ -4835,7 +4835,7 @@ describe('watchContinuation: 观察桌面端续跑并回流', () => {
         expect(outcome.finalText).toContain('🖼️ _Windows_');
         expect(outcome.finalText).toContain('🖼️ _引用_ 查看');
         expect(outcome.finalText).toContain('Attachment delivery incomplete');
-        expect(outcome.finalText).not.toMatch(/xdt-|cindy-media|\/home\/task|C:\\task|\/private\/tmp|\[shot\]:/);
+        expect(outcome.finalText).not.toMatch(/xdt-|aibert-media|\/home\/task|C:\\task|\/private\/tmp|\[shot\]:/);
         expect(outcome.finalText).toContain('![网页](https://example.com/shot.png) `![示例](/example.png)`');
         expect(read).not.toHaveBeenCalled();
         expect(realpath).not.toHaveBeenCalled();

@@ -2959,7 +2959,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
     },
   );
 
-  // ── auto 档权限端到端:真 pi + 真 cindy-bridge + 假模型发真工具调用 ────────────
+  // ── auto 档权限端到端:真 pi + 真 aibert-bridge + 假模型发真工具调用 ────────────
 
   /** 起会话 + 计数 resolver + 跑一轮到 done,返回观测结果。 */
   async function runPermissionTurn(opts: {

@@ -121,7 +121,7 @@ export function rewriteTaskImageReferences(
     const url = replacements.get(node.url);
     if (
       url !== undefined &&
-      (localTaskImagePath(node.url) || /^(cindy-media|xdt-image):\/\//.test(node.url))
+      (localTaskImagePath(node.url) || /^(aibert-media|xdt-image):\/\//.test(node.url))
     ) {
       replacedDefinitions.set(node.identifier, url);
     }

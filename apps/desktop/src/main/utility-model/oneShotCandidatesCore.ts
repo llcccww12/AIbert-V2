@@ -741,7 +741,7 @@ async function requestDedicatedAutoReviewCandidateText(
   }
 
   if (candidate.id === 'cindy-gateway') {
-    if (!getAppCapabilities().canUseCindyGateway) {
+    if (!getAppCapabilities().canUseAIbertGateway) {
       return { ok: false, reason: 'no_candidate', attempts: [skippedAttempt(profile, 'model_unavailable')] };
     }
     const apiKey = readClaudeApiKey();

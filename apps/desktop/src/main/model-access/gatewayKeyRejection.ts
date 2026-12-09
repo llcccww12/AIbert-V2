@@ -44,7 +44,7 @@ export function installCindyGatewayKeyRejectionReporter(
   }
   const log = createLogger('modelAccess');
   installedReporter = createGatewayKeyRejectionReporter({
-    canUseCindyGateway: () => getAppCapabilities().canUseCindyGateway
+    canUseAIbertGateway: () => getAppCapabilities().canUseAIbertGateway
       && !isProviderDisabled(readModelDisableOverrides(), 'xd'),
     isSessionBoundaryPending: isAppSessionBoundaryPending,
     getCredentialSource: () => getModelAccessCredentialsStore().getSource(),

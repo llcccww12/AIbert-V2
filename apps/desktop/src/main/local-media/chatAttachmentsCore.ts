@@ -40,7 +40,7 @@ export function createChatAttachments(ports: ChatAttachmentPorts) {
   const { blobStore } = ports;
 
 
-  const log = createLogger('cindy-media/chat');
+  const log = createLogger('aibert-media/chat');
 
   /** 聊天附件支持的图片扩展名 → mime(与老 imageCacheStore / blobStore 图片集一致)。 */
   const IMAGE_MIME_BY_EXT: Record<string, string> = {
@@ -96,7 +96,7 @@ export function createChatAttachments(ports: ChatAttachmentPorts) {
   }
 
   /**
-   * 从任意消息结构里收集 cindy-media blob 地址(发送时 commit 用)。
+   * 从任意消息结构里收集 aibert-media blob 地址(发送时 commit 用)。
    * JSON.stringify 后整串正则:blob URL 字符集([0-9a-f].ext)不含任何会被
    * JSON 转义的字符,序列化后子串原样出现,天然穿透嵌套 JSON 字符串
    * (persistedContent 等二次编码场景),比递归遍历简单且无遗漏。

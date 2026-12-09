@@ -16437,7 +16437,7 @@ function cleanupAcceptedQueueEditMaterializationSources(
 /**
  * 队列中可"免重烧复用"的烧录附件(按附件 id):队列消息的 retryFile 描述的正是
  * 这张烧录图(annotationRestore 配对规则),且烧录图是 `aibert-media://` 内容寻址
- * 文件——渲染进程的缓存清理 IPC 从不物理删除 cindy-media(见 image-cache:cleanup-files),
+ * 文件——渲染进程的缓存清理 IPC 从不物理删除 aibert-media(见 image-cache:cleanup-files),
  * 复用后无论编辑被接受还是拒绝,都不会有清理路径删掉仍被队列 / 新消息引用的字节。
  * 旧版 xdt-image:// 烧录图按文件删除,保守起见不复用、照旧重烧。
  * 返回的是 retryFile 本身:保留原图与笔迹(下次编辑仍可还原)和标注区域。

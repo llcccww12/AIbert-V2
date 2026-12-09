@@ -431,7 +431,7 @@ export function readOwnerScopedXdGatewayKey(): string | null {
 
 /** Read the gateway key only when the current app session may use Cindy gateway services. */
 export function readClaudeApiKey(): string | null {
-  if (!getAppCapabilities().canUseCindyGateway) return null;
+  if (!getAppCapabilities().canUseAIbertGateway) return null;
   return readOwnerScopedXdGatewayKey();
 }
 

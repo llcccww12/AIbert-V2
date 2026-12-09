@@ -1,5 +1,5 @@
 /**
- * blobStore.test.ts — cindy-media 字节仓单测。
+ * blobStore.test.ts — aibert-media 字节仓单测。
  * 覆盖:内容寻址写入(指纹/分桶/幂等去重)、URL 形状校验(指纹正则 + 扩展名
  * 白名单,爬目录类输入一律拒)、resolveSafe 仓内双保险、读回一致性。
  * 文件落 os.tmpdir() 临时目录并收尾清理(规则 23:凭证不入仓同族约束)。
@@ -20,7 +20,7 @@ let tmpUserData = '';
 let scratchRoot = '';
 
 const symlinkSupported = (() => {
-  const probeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-symlink-probe-'));
+  const probeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-symlink-probe-'));
   const target = path.join(probeRoot, 'target');
   const link = path.join(probeRoot, 'link');
   try {
@@ -48,8 +48,8 @@ const PNG_HASH = createHash('sha256').update(PNG_BYTES).digest('hex');
 beforeAll(async () => {
   // Match the store's native realpath, including Windows 8.3 and macOS /var aliases,
   // so the replacement-race fixtures still intercept the actual file access.
-  tmpUserData = await fsp.realpath(fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-test-')));
-  scratchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-scratch-'));
+  tmpUserData = await fsp.realpath(fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-test-')));
+  scratchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-scratch-'));
 });
 
 afterAll(() => {

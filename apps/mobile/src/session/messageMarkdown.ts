@@ -1464,7 +1464,7 @@ function findNextInlineToken(
     // 兼容存量消息)session|project/(session 渲染成会话 chip;project 在
     // renderInline 里显示 label 纯文本,不落 Linking.openURL——桌面端粘贴
     // chip 化后会按 [标题](深链) 发送,不 tokenize 会把整段渲染成原始
-    // markdown 源码,review P1)。cindy-media 只收字节仓严格地址中的视频
+    // markdown 源码,review P1)。aibert-media 只收字节仓严格地址中的视频
     // 后缀;由 managedMediaKind 让渲染层走既有媒体查看器/远端取件,绝不把
     // 私有 scheme 交给 Linking.openURL。
     // label 采用 CommonMark 方括号平衡回扫(支持 `[\[Schedule\] 标题](url)` /
@@ -1640,7 +1640,7 @@ function buildMarkdownLinkLabelStarts(input: string): Map<number, number> {
 }
 
 const MARKDOWN_LINK_CLOSE_RE_SOURCE =
-  `\\]\\(((?:https?://|(?:${DEEP_LINK_SCHEME_GROUP})://(?:session|project)/)[^)\\s]+|(?:cindy-media|aibert-media)://blobs/[0-9a-f]{64}\\.(?:mp4|webm|mov))\\)`;
+  `\\]\\(((?:https?://|(?:${DEEP_LINK_SCHEME_GROUP})://(?:session|project)/)[^)\\s]+|(?:aibert-media|aibert-media)://blobs/[0-9a-f]{64}\\.(?:mp4|webm|mov))\\)`;
 
 function matchMarkdownLink(
   input: string,
@@ -1791,11 +1791,11 @@ const HTML_IMG_TAG_RE = /<img(?=[\s/>])(?:"[^"]*"|'[^']*'|[^<>"'])*\/?>/gi;
 const HTML_IMG_ATTR_RE = /([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
 const SAFE_IMAGE_DIMENSION_RE = /^\d{1,4}$/;
 // 安全图片协议:http(s) + xdt-image/xdt-file(MCP Jira/Confluence 等合同会在 Markdown 里内嵌
-// ![](xdt-image://...);xdt 系经 remote-media resolver 取图,非直连预览)+ cindy-media
+// ![](xdt-image://...);xdt 系经 remote-media resolver 取图,非直连预览)+ aibert-media
 // (媒体总仓迁移后生成图的新地址形态,同走 resolver)。⚠️ 不含桌面端的
 // aibert-remote-media://:它不在手机 resolver 门(isPayloadDesktopLocalMediaUrl)内,点开必失败,
 // 收进来只会产出死图(review 实捉),留作字面文本更诚实。
-const SAFE_IMAGE_SRC_RE = /^(?:https?|xdt-image|xdt-file|cindy-media|aibert-media):\/\//i;
+const SAFE_IMAGE_SRC_RE = /^(?:https?|xdt-image|xdt-file|aibert-media|aibert-media):\/\//i;
 
 // 图片 URL 是否可直连预览(WebView/RN Image 直接加载):http(s) 可以;xdt 系 scheme 需要经
 // device-link resolver 换成可下载地址,渲染层按占位 chip 展示、点开后由查看器完成解析。
@@ -1986,13 +1986,13 @@ function parseHtmlImgTag(tag: string, allowLocalHtmlImages = false): MobileMarkd
 // 协议归一为小写(RFC 3986 scheme 大小写不敏感):下游 bridge 校验、图集匹配、
 // 共享的 previewable 判断(isPayloadDirectPreviewableUrl 大小写敏感 startsWith)都按小写协议工作。
 function normalizeImageUrlScheme(url: string): string {
-  return url.replace(/^(https?|xdt-image|xdt-file|cindy-media|aibert-media):\/\//i, (matched) => matched.toLowerCase());
+  return url.replace(/^(https?|xdt-image|xdt-file|aibert-media|aibert-media):\/\//i, (matched) => matched.toLowerCase());
 }
 
 // Markdown 图片 ![alt](url):协议白名单与 HTML <img> 同一口径(SAFE_IMAGE_SRC_RE),大小写不敏感。
 // URL 由 ")" 定界,支持一层平衡括号(![x](https://e.com/shot(1).png),CommonMark 语义);
 // 不做尾部标点裁剪——那是裸 URL 场景的规则,这里边界已由定界符明确。
-const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(((?:https?|xdt-image|xdt-file|cindy-media|aibert-media):\/\/(?:[^()\s]|\([^()\s]*\))+)\)/gi;
+const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(((?:https?|xdt-image|xdt-file|aibert-media|aibert-media):\/\/(?:[^()\s]|\([^()\s]*\))+)\)/gi;
 // 本地图片目标允许空格(模型常直接输出 `![图](docs/a b.png)`),但只在路径
 // classifier 通过时接纳,不会把 javascript/mailto 等任意 scheme 变成图片。
 // 尖括号是 CommonMark 对含空格 destination 的无歧义写法,产出的 url 去掉括号。

@@ -8,7 +8,7 @@ import { createLogger } from '../logger';
 import { guardedOutboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { mediaRequestUrlForLog } from './mediaRequestLog.js';
 
-const log = createLogger('cindy-media/download');
+const log = createLogger('aibert-media/download');
 
 /** 等待响应与重试的网络预算；人工审批时间不计入。 */
 const RESPONSE_BUDGET_MS = 120_000;

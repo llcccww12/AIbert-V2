@@ -3616,7 +3616,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
       commitFinal,
     };
     mocks.materializeLocalMarkdownImages.mockResolvedValue({
-      absPaths: ['C:\\cindy-media\\generated.png'],
+      absPaths: ['C:\\aibert-media\\generated.png'],
       text: '测试图片',
     });
     try {
@@ -3651,7 +3651,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
         terminal: kind === 'component-error' ? 'error' : 'done',
         ...(kind === 'component-error' ? { errorCode: 'agent_turn_error' } : {}),
         threadTs: undefined,
-        mediaAbsPaths: ['C:\\cindy-media\\generated.png'],
+        mediaAbsPaths: ['C:\\aibert-media\\generated.png'],
         allowedFileRoots: ['F:\\XDMaker'],
       });
     } finally {

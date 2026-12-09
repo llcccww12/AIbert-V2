@@ -1353,7 +1353,7 @@ type RestoredMedia =
   | { kind: 'session-image'; newUrl: string; viaBlob?: boolean }
   | { kind: 'reserved' }
   | { kind: 'loose'; newUrl: string; viaBlob?: boolean }
-  /** cindy-media blob:内容寻址,URL 不重写;引用行已挂到导入会话名下。 */
+  /** aibert-media blob:内容寻址,URL 不重写;引用行已挂到导入会话名下。 */
   | { kind: 'blob' };
 
 /**
@@ -1455,7 +1455,7 @@ async function restoreMediaEntry(params: {
         // per-session 图片:文件名从已验证 URL 解析(resolveSafe 已保证单段),
         // 双保险再过一次单段校验。
         if (!isSafePathSegment(parsed.filename)) return null;
-        // 老包 xdt-image 图入总仓,消息里的地址重写为 cindy-media。
+        // 老包 xdt-image 图入总仓,消息里的地址重写为 aibert-media。
         const ingested = await ingestLegacyMedia(path.extname(parsed.filename));
         if (ingested) {
           return { kind: 'session-image', newUrl: ingested.url, viaBlob: true };
@@ -1479,7 +1479,7 @@ async function restoreMediaEntry(params: {
       return { kind: 'reserved' };
     }
     if (entry.kind === 'blob') {
-      // cindy-media 内容寻址 blob:不信包内文件名/指纹,**先**按字节重算指纹与
+      // aibert-media 内容寻址 blob:不信包内文件名/指纹,**先**按字节重算指纹与
       // URL 声称的指纹比对,不符直接按缺失处理(渲染端占位)——损坏/恶意包
       // 连字节仓和账本都不进,不给"塞垃圾账"留门(review P1)。
       // mime 从**已验证的 URL** 扩展名反查(parseBlobUrl 白名单外返回 null)。

@@ -211,7 +211,7 @@ describe('queued attachment cleanup regression', () => {
         ],
       }),
     ).rejects.toThrow();
-    // 拒绝路径清掉本地物化(cindy-media 引用),已成功的 OSS 保持可重试;坏对象本身立即删。
+    // 拒绝路径清掉本地物化(aibert-media 引用),已成功的 OSS 保持可重试;坏对象本身立即删。
     expect(removeRefById).toHaveBeenCalledWith('ref-1');
     expect(removeRemote).toHaveBeenCalledWith('oss/second.pdf');
     expect(removeRemote).not.toHaveBeenCalledWith('oss/first.png');
@@ -750,7 +750,7 @@ describe('materializeDirectSendOssAttachments — message + persistUserMessage �
     });
   });
 
-  it('cleans a cindy-media materialization and its ref before an unaccepted send', async () => {
+  it('cleans a aibert-media materialization and its ref before an unaccepted send', async () => {
     const ref = buildAttachmentOssRef({
       ossKey: 'oss/photo.png',
       mimeType: 'image/png',

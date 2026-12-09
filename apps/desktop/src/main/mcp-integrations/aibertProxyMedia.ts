@@ -30,7 +30,7 @@ let artServiceBaseUrl: string | null = null;
 
 function readApiKey(): string | null {
   // 本地 only:经统一的 providerSecretStore 读 XD 网关 key。
-  if (!getAppCapabilities().canUseCindyGateway) return null;
+  if (!getAppCapabilities().canUseAIbertGateway) return null;
   return getProviderSecretStore().get('xd');
 }
 
@@ -80,7 +80,7 @@ export function getCindyProxyMediaService(): CindyProxyMediaService {
   }
   if (!artService) {
     artServiceBaseUrl = getGatewayBaseUrl();
-    // 产物存储走 cindy-media 媒体总仓(规则 25;内容寻址 blob,
+    // 产物存储走 aibert-media 媒体总仓(规则 25;内容寻址 blob,
     // URL = aibert-media://blobs/<hash>.<ext>)。老 lizi-art-media 目录冻结只读,
     // 历史 xdt-image:// 地址由 resolveLegacyImageRef 继续服务(改历史图场景)。
     const mediaStore = createBlobImageStorage({

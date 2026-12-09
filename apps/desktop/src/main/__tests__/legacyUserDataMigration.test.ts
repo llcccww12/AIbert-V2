@@ -329,7 +329,7 @@ describe('runLegacyUserDataMigration', () => {
     expect(memfs.read(path.join(USER_DATA, 'aibert-media', 'b.mp4'))).toBe('video');
   });
 
-  it('cindy-media 递归 merge:同名同字节的目标文件不覆盖,缺的补齐', async () => {
+  it('aibert-media 递归 merge:同名同字节的目标文件不覆盖,缺的补齐', async () => {
     const memfs = createMemFs();
     memfs.addDir(USER_DATA);
     memfs.addDir(LEGACY);
@@ -346,7 +346,7 @@ describe('runLegacyUserDataMigration', () => {
     expect(memfs.read(path.join(USER_DATA, 'aibert-media', 'blobs', 'b.png'))).toBe('legacy-b');
   });
 
-  it('cindy-media 字节数不一致的同名文件 = 截断残留 → 重拷修复', async () => {
+  it('aibert-media 字节数不一致的同名文件 = 截断残留 → 重拷修复', async () => {
     const memfs = createMemFs();
     memfs.addDir(USER_DATA);
     memfs.addDir(LEGACY);

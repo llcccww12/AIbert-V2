@@ -245,7 +245,7 @@ function parseModelFiles(raw: unknown): ToolMediaModelFile[] {
     if (typeof m !== 'object' || m === null) continue;
     const mo = m as Record<string, unknown>;
     if (mo.provider === 'cindy') {
-      // 意识链路:模型已在媒体总仓。只认 cindy-media 的 .glb 地址 —
+      // 意识链路:模型已在媒体总仓。只认 aibert-media 的 .glb 地址 —
       // model-viewer 仅原生支持 glTF 系,且总仓扩展名白名单当前只收 .glb
       // (.gltf 不在白名单,协议取件必失败,放行只会产出坏查看器)。
       const url = typeof mo.url === 'string' ? mo.url : null;
@@ -297,13 +297,13 @@ function parseAudioTracks(raw: unknown): ToolAudioTrack[] {
 /**
  * 图卡接受的取件协议:历史 xdt-image://(只读)+ 媒体总仓
  * aibert-media://(媒体总仓,内容寻址;意识 gen_image 等新链路的产物)。
- * cindy-media 是图还是视频由落盘后缀定,放进 xdt_image_urls 字段即当图渲染。
+ * aibert-media 是图还是视频由落盘后缀定,放进 xdt_image_urls 字段即当图渲染。
  */
 function isToolImageUrl(url: string): boolean {
   return url.startsWith('xdt-image://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
 }
 
-/** 视频卡接受的取件协议(与图卡同款双世界;cindy-media 后缀即视频的才会被塞进 xdt_video_urls)。 */
+/** 视频卡接受的取件协议(与图卡同款双世界;aibert-media 后缀即视频的才会被塞进 xdt_video_urls)。 */
 function isToolVideoUrl(url: string): boolean {
   return url.startsWith('xdt-video://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);
 }

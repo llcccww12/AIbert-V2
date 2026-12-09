@@ -24,7 +24,7 @@ import sliderCss from '@/components/ui/slider.css?inline';
  *   不用则不受影响;主题切换重建 srcDoc 原地重载。高度由供片声明(主机已
  *   clamp),换海报 = React 更新 srcDoc 原地替换,容器高度过渡缓动,不跳版。
  * - 点击桥:iframe 与宿主同源(allow-same-origin 的目的),onLoad 后进
- *   contentDocument 给 cindy-media 图片挂 click → 弹标准 ImageLightbox;
+ *   contentDocument 给 aibert-media 图片挂 click → 弹标准 ImageLightbox;
  *   data-ghost-action 元素挂 click → card-action 回传意识(交互卡 v2);
  *   data-ghost-prompt 类动作先弹宿主输入框收文字;data-ghost-link 元素挂
  *   click → 宿主确认框(真实域名 + 全串链接)→ openExternal(外链 v3)。
@@ -754,7 +754,7 @@ function GhostCardCanvas({
     const presentAudioUrls = new Set<string>();
     audioSlots.forEach((slot) => {
       const url = slot.dataset.ghostAudio ?? '';
-      // sanitizer 已白名单校验;此处再验协议一次作纵深(桥只吃 cindy-media)。
+      // sanitizer 已白名单校验;此处再验协议一次作纵深(桥只吃 aibert-media)。
       if (!url.startsWith('aibert-media://')) return;
       presentAudioUrls.add(url);
       if (slot.dataset.xdtAudioBridged === '1') return;
@@ -1028,7 +1028,7 @@ function GhostCardCanvas({
     setModelAsk(null);
   }, [html]);
 
-  /** 图片右键菜单动作(与 ChatImageView 同一对 IPC;cindy-media 地址直用)。 */
+  /** 图片右键菜单动作(与 ChatImageView 同一对 IPC;aibert-media 地址直用)。 */
   const copyMenuImage = async (): Promise<void> => {
     const src = imgMenu?.src;
     setImgMenu(null);
@@ -1248,7 +1248,7 @@ function GhostCardCanvas({
         </DropdownMenu>
       ) : null}
 
-      {/* ── 卡内音频插槽右键菜单(打开音频所在目录;cindy-media 地址直用)── */}
+      {/* ── 卡内音频插槽右键菜单(打开音频所在目录;aibert-media 地址直用)── */}
       {audioMenu ? (
         <DropdownMenu open onOpenChange={(open) => { if (!open) setAudioMenu(null); }}>
           <DropdownMenuTrigger asChild>

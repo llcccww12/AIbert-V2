@@ -8,7 +8,7 @@
  *     粘贴目标自选格式——飞书吃图、编辑器吃源码),成功用图标切换反馈
  *     (与"复制源码"同款 1.5s Check),失败 toast;
  *   - 标注:PNG Blob → data: URL → ImageLightbox(autoAnnotate 直进涂画),
- *     后续复制/发送到对话全部走 lightbox 现有出口(发送经 cindy-media 总仓,
+ *     后续复制/发送到对话全部走 lightbox 现有出口(发送经 aibert-media 总仓,
  *     规则 25 合规)。标注入口只在聊天会话上下文里出现(canAnnotate)——
  *     TextLightbox / workdir 浏览器等无 session 场景自动隐藏。
  *

@@ -2057,7 +2057,7 @@ export class PiAgent extends BaseAgent {
         { id: 'max', displayName: 'Maximum' },
       ],
       reasoningDisplay: ['off', 'full'],
-      // 权限执行层在 cindy-bridge extension 的 tool_call 拦截:ask 档下只读内置
+      // 权限执行层在 aibert-bridge extension 的 tool_call 拦截:ask 档下只读内置
       // 工具放行,bash/edit/write 与全部桥接 MCP 工具逐次经 cindy 审批;
       // bypassPermissions 放行普通工具；用户直接发送的 Pi 扩展命令本身即授权，
       // Agent 发起的 Pi 管理调用同样复用通用权限档。档位从权限文件热读，
@@ -2090,7 +2090,7 @@ export class PiAgent extends BaseAgent {
       setPermissionModeMidSession: { supported: true },
       // Host 每轮权限策略(个人微信 / Telegram 群等远程渠道):在 handleExtensionUiRequest
       // 的工具审批边界上,先于 MCP auto-approve 与 auto 档 Auto-Review 强制确认命中的调用。
-      // bypassPermissions 下 cindy-bridge 直接放行、tool_call 不冒泡,host 无从执行策略 ——
+      // bypassPermissions 下 aibert-bridge 直接放行、tool_call 不冒泡,host 无从执行策略 ——
       // 因此把 Full Access 列为不支持,由 host 在 provider 启动前 fail-closed 拒绝该组合,
       // 而不是给出无法兑现的"强制确认"承诺(与 CC/Codex 同口径)。
       turnPermissionPolicy: {
@@ -3361,7 +3361,7 @@ export class PiAgent extends BaseAgent {
         /* best-effort:rm 失败不致命 */
       }
     };
-    // 每个 startSession 用独立的配置目录承载 models.json + cindy-bridge extension
+    // 每个 startSession 用独立的配置目录承载 models.json + aibert-bridge extension
     // (经 PI_CODING_AGENT_DIR 交给子进程),隔离并发普通会话:两个会话同写共享的
     // agentHome/models.json 时,第二次写入会在首次写完到 spawn 之间(多个 await)截断/
     // 覆盖 provider 快照,让先启动的进程读到半写入内容或另一份 BYOM 路由(codex review P2)。
@@ -3501,7 +3501,7 @@ export class PiAgent extends BaseAgent {
     const sessionDir = guestSessionDir ?? joinRemotePosixPath(agentHome, 'sessions');
     await mkdirp(sessionDir);
 
-    // cindy-bridge extension:每次 startSession 覆写,保证桥代码与本版本一致。
+    // aibert-bridge extension:每次 startSession 覆写,保证桥代码与本版本一致。
     // 远端 launch identity 另含 CINDY_PI_EXTENSION_BUNDLE_HASH(源码字节指纹),
     // 避免路径不变时 daemon 把仍在跑的旧进程当成可 reattach。
     // 放在非发现目录并通过 --extension 显式加载，避免开启用户原生 package
@@ -3527,7 +3527,7 @@ export class PiAgent extends BaseAgent {
     const localSubagentSupported = Boolean(
       !reviewMode && !opts[LOCAL_AGENT_CLIENT]?.hostToolsOnly
       && !remote
-      // 设备托管：子代理进程继承 CINDY_PI_HOSTED 与同一份 cindy-bridge，文件与命令工具同样经
+      // 设备托管：子代理进程继承 CINDY_PI_HOSTED 与同一份 aibert-bridge，文件与命令工具同样经
       // 隧道回到任务所在电脑(隧道随任务关闭，任务结束后仍在后台跑的子代理会失去工具)。
       && this.deps.spawnPiSubagentRunner,
     );
@@ -6007,7 +6007,7 @@ export class PiAgent extends BaseAgent {
         }
       }
       // 这些值必须留在 Pi 父进程，供 models.json 的 $ENV 请求期解析及 bridge
-      // client 使用；cindy-bridge 用该**仅含变量名**的清单在 bash spawn 边界剥离
+      // client 使用；aibert-bridge 用该**仅含变量名**的清单在 bash spawn 边界剥离
       // 真值，阻止 LLM shell 绕过工具审批直连 localhost proxy/MCP 或盗用 BYOM key。
       const piSecretEnvNames = Array.from(new Set([
         PI_API_KEY_ENV,
@@ -8334,7 +8334,7 @@ export class PiAgent extends BaseAgent {
       },
 
       // 每轮权限策略(IM 群 / 个人微信等)是 host 侧的 forceConfirmToolCall 回调,必须在
-      // 工具执行前的审批边界强制执行。ask/auto 下 cindy-bridge 会把非只读内置工具与桥接
+      // 工具执行前的审批边界强制执行。ask/auto 下 aibert-bridge 会把非只读内置工具与桥接
       // MCP 工具冒泡进 host 审批,故 host 每轮策略可被执行;唯 bypassPermissions 下 bridge
       // 按 perm 文件现读直接放行、tool_call 根本不冒泡,host 无从执行该回调 —— 故只在
       // Full Access 下 fail-closed 拒绝带策略的 send(与 capability
@@ -9709,7 +9709,7 @@ export class PiAgent extends BaseAgent {
   /**
    * pi extension UI 子协议桥。
    *
-   * cindy-bridge 的权限询问走 input(title='cindy:permission', placeholder=JSON
+   * aibert-bridge 的权限询问走 input(title='cindy:permission', placeholder=JSON
    * {toolName, input, resolvedCredentialPaths}),把 allow / user-deny /
    * auto-review-deny / system-deny 作为私有返回值，映射成
    * InteractionRequest(kind='permission')交给

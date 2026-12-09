@@ -261,9 +261,9 @@ innerHTML 只接转义过动态值的可信模板，不接普通数据。片段�
 遇到整份覆盖竞争，还需要工具审批和挂载后的额外读取，不用于替代此接口。
 
 在 `ui/initialize` 的响应里检测
-`hostCapabilities.experimental['cindy/view-state']`，其 `version` 为 1，
+`hostCapabilities.experimental['aibert/view-state']`，其 `version` 为 1，
 `maxBytes` 为 65536，`maxSessionBytes` 为 1048576。
-支持时 `hostContext['cindy/view-state']` 是保存的对象或 null；读失败时不声明能力，
+支持时 `hostContext['aibert/view-state']` 是保存的对象或 null；读失败时不声明能力，
 不能把“没有能力”当作“没有旧状态”。旧宿主不支持时保留页面正常交互，使用插件自己的保存入口。
 恢复值仅在初始化时交还，不随 host-context-changed 推送，也不在保存后回传。
 
@@ -272,7 +272,7 @@ innerHTML 只接转义过动态值的可信模板，不接普通数据。片段�
 ```js
 // 完成 ui/initialize 并检测上述能力后；id 在本页现有请求管理器中必须唯一。
 parent.postMessage({jsonrpc:'2.0', id:'save-draft-1',
-  method:'cindy/view-state/set', params:{state:{version:1, page:3, draft:'待提交'}}}, '*');
+  method:'aibert/view-state/set', params:{state:{version:1, page:3, draft:'待提交'}}}, '*');
 // 宿主提交成功后回复 {jsonrpc:'2.0', id:'save-draft-1', result:{}}。
 // 接收器先确认 event.source === parent，再按 id 匹配成功或 error；超时不算已保存。
 ```

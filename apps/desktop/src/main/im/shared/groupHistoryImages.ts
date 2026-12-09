@@ -114,7 +114,7 @@ async function loadGroupHistoryImage(
   return { absPath: stored.absPath, mimeType, ...(needBytes ? { bytes } : {}) };
 }
 
-/** Resolve an authorized group history image to a cached local cindy-media blob file path. */
+/** Resolve an authorized group history image to a cached local aibert-media blob file path. */
 export async function resolveGroupHistoryImageFile(
   ports: GroupHistoryImagePorts,
   args: GroupHistoryImageReadArgs,

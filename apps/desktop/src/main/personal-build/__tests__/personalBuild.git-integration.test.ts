@@ -17,8 +17,8 @@ import {
 } from '../personalBuild';
 import { makeSourceCheckoutPath, makeTaskBranch, makeTaskWorktreePath } from '../sourcePaths';
 import { manageCindyMakeWorkspace } from '../taskCleanup';
-import { collectCindyMakeChanges } from '../completion';
-import { createCindyMakeWorktree } from '../taskWorkspace';
+import { collectAIbertMakeChanges } from '../completion';
+import { createAIbertMakeWorktree } from '../taskWorkspace';
 import { runSourceGit } from '../sourceGit';
 import type { runSourcePnpm } from '../sourcePnpm';
 
@@ -54,12 +54,12 @@ async function fixture() {
     await git(['commit', '-s', '-m', 'base']);
     // A tag checkout has origin/main but no local main branch.
     await git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
-    await createCindyMakeWorktree(userData, 'run', signal, { processEnvironment: env });
+    await createAIbertMakeWorktree(userData, 'run', signal, { processEnvironment: env });
     await writeFile(path.join(workingDir, 'feature.txt'), 'task change');
 
     await writeFile(path.join(source, 'personal.txt'), 'existing personal change');
 
-    const facts = await collectCindyMakeChanges(git, userData, workingDir);
+    const facts = await collectAIbertMakeChanges(git, userData, workingDir);
     const task = {
       userData,
       workingDir,
@@ -207,7 +207,7 @@ it('rolls back failed generations, preserves concurrent edits and keeps successf
     // A crash after applying files but before writing the receipt is also recoverable.
     await h.git(['update-ref', '-d', 'refs/aibert-make/tasks/run/integrated']);
     await h.run();
-    const next = await createCindyMakeWorktree(h.userData, 'next', h.signal, {
+    const next = await createAIbertMakeWorktree(h.userData, 'next', h.signal, {
       processEnvironment: h.env,
     });
     expect(await readFile(path.join(next.path, 'feature.txt'), 'utf8')).toBe('task change');
@@ -220,7 +220,7 @@ it('rolls back failed generations, preserves concurrent edits and keeps successf
     await expect(
       manageCindyMakeWorkspace(h.userData, 'run', 'inspect', h.env, h.signal),
     ).resolves.toBe(false);
-    Object.assign(h.task, await collectCindyMakeChanges(h.git, h.userData, h.workingDir));
+    Object.assign(h.task, await collectAIbertMakeChanges(h.git, h.userData, h.workingDir));
     h.pnpm.mockImplementation(async () => {});
     await h.run();
     expect(await readFile(path.join(h.source, 'feature.txt'), 'utf8')).toBe(
@@ -237,7 +237,7 @@ it('rolls back failed generations, preserves concurrent edits and keeps successf
     h.task.workingDir = next.path;
     h.task.runId = 'next';
     await writeFile(path.join(next.path, 'second.txt'), 'next task feature');
-    Object.assign(h.task, await collectCindyMakeChanges(h.git, h.userData, next.path));
+    Object.assign(h.task, await collectAIbertMakeChanges(h.git, h.userData, next.path));
     await h.run();
     expect(await readFile(path.join(h.source, 'second.txt'), 'utf8')).toBe('next task feature');
     expect(await readFile(path.join(h.source, 'feature.txt'), 'utf8')).toBe(
@@ -415,7 +415,7 @@ it('rolls back an interrupted generation and retries without losing task or pers
       await h.git(['for-each-ref', '--format=%(refname)', 'refs/aibert-make/tasks/run/integrated']),
     ).toBe('');
     await writeFile(path.join(h.workingDir, 'continued.txt'), 'continued after cancellation');
-    Object.assign(h.task, await collectCindyMakeChanges(h.git, h.userData, h.workingDir));
+    Object.assign(h.task, await collectAIbertMakeChanges(h.git, h.userData, h.workingDir));
     await h.run();
     expect(await readFile(path.join(h.source, 'continued.txt'), 'utf8')).toBe(
       'continued after cancellation',
@@ -437,7 +437,7 @@ it('integrates large binary content, deletions, and renamed files without trunca
       path.join(h.workingDir, 'shared.txt'),
       path.join(h.workingDir, 'renamed file.txt'),
     );
-    const facts = await collectCindyMakeChanges(h.git, h.userData, h.workingDir);
+    const facts = await collectAIbertMakeChanges(h.git, h.userData, h.workingDir);
     expect(facts.changedFiles).toBe(4);
     Object.assign(h.task, facts);
     await h.run();
@@ -457,7 +457,7 @@ it('commits completed task files locally but refuses to commit on main', async (
     await writeFile(path.join(h.workingDir, 'feature.txt'), 'staged-only revision');
     await h.git(['add', 'feature.txt'], h.workingDir);
     await writeFile(path.join(h.workingDir, 'feature.txt'), 'unstaged follow-up');
-    const facts = await collectCindyMakeChanges(h.git, h.userData, h.workingDir);
+    const facts = await collectAIbertMakeChanges(h.git, h.userData, h.workingDir);
     expect(facts.tree).toMatch(/^[0-9a-f]{40}$/);
     expect(await h.git(['status', '--porcelain'], h.workingDir)).toBe('');
     expect(await h.git(['show', 'HEAD:feature.txt'], h.workingDir)).toBe('unstaged follow-up');
@@ -473,11 +473,11 @@ it('commits completed task files locally but refuses to commit on main', async (
     expect(await h.git(['log', '-1', '--format=%B'], h.workingDir)).toContain(
       'Signed-off-by: Cindy Make <aibert-make@localhost.invalid>',
     );
-    expect(await collectCindyMakeChanges(h.git, h.userData, h.workingDir)).toEqual(facts);
+    expect(await collectAIbertMakeChanges(h.git, h.userData, h.workingDir)).toEqual(facts);
     await h.git(['checkout', '-b', 'main'], h.workingDir);
     const main = await h.git(['rev-parse', 'main']);
     const before = await h.git(['rev-list', '--all', '--count']);
-    await expect(collectCindyMakeChanges(h.git, h.userData, h.workingDir)).rejects.toThrow(
+    await expect(collectAIbertMakeChanges(h.git, h.userData, h.workingDir)).rejects.toThrow(
       'Unexpected',
     );
     expect(await h.git(['rev-parse', 'main'])).toBe(main);
@@ -502,16 +502,16 @@ it('resumes interrupted task inheritance without overwriting subsequent edits', 
       return runSourceGit(env, args, cwd, signal);
     };
     await expect(
-      createCindyMakeWorktree(h.userData, 'retry', h.signal, { processEnvironment: h.env, git }),
+      createAIbertMakeWorktree(h.userData, 'retry', h.signal, { processEnvironment: h.env, git }),
     ).rejects.toThrow('interrupted');
-    const resumed = await createCindyMakeWorktree(h.userData, 'retry', h.signal, {
+    const resumed = await createAIbertMakeWorktree(h.userData, 'retry', h.signal, {
       processEnvironment: h.env,
     });
     expect(await readFile(path.join(resumed.path, 'personal.txt'), 'utf8')).toBe(
       'existing personal change',
     );
     await writeFile(path.join(resumed.path, 'personal.txt'), 'continued editing');
-    await createCindyMakeWorktree(h.userData, 'retry', h.signal, { processEnvironment: h.env });
+    await createAIbertMakeWorktree(h.userData, 'retry', h.signal, { processEnvironment: h.env });
     expect(await readFile(path.join(resumed.path, 'personal.txt'), 'utf8')).toBe(
       'continued editing',
     );
@@ -528,7 +528,7 @@ it('retains both sets of personal and task commits on feature merge conflict', a
 
     await writeFile(path.join(h.workingDir, 'shared.txt'), 'task edit');
 
-    Object.assign(h.task, await collectCindyMakeChanges(h.git, h.userData, h.workingDir));
+    Object.assign(h.task, await collectAIbertMakeChanges(h.git, h.userData, h.workingDir));
     const baseline = await h.git(['rev-parse', 'HEAD']);
     await expect(h.run()).rejects.toMatchObject({ code: 'conflict' });
     expect(h.pnpm).not.toHaveBeenCalled();

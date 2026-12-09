@@ -377,7 +377,7 @@ function InteractiveMcpAppCard({ sessionId, clientId, title, fallbackText, devic
     const syncSandboxScheme = () => {
       if (frame?.contentWindow && localViewId) frame.contentWindow.postMessage(
         { type: 'cindy:sandbox-color-scheme', scheme: readHostColorScheme() },
-        `cindy-mcp-app://${localViewId}`,
+        `aibert-mcp-app://${localViewId}`,
       );
     };
     // The same declared View may be placed on multiple messages in one task.
@@ -482,7 +482,7 @@ function InteractiveMcpAppCard({ sessionId, clientId, title, fallbackText, devic
       if (message?.method === 'ui/notifications/sandbox-initial-tool-active') {
         const active = message.params?.active;
         if (!disposed && deviceId === undefined && restoredHeight !== undefined &&
-            event.origin === `cindy-mcp-app://${localViewId}` && message.jsonrpc === '2.0' &&
+            event.origin === `aibert-mcp-app://${localViewId}` && message.jsonrpc === '2.0' &&
             typeof active === 'boolean' && active !== initialToolActive) {
           initialToolActive = active;
           if (!active) toolSettledAt = performance.now();
@@ -491,9 +491,9 @@ function InteractiveMcpAppCard({ sessionId, clientId, title, fallbackText, devic
         return;
       }
       if (message?.method === 'ui/notifications/sandbox-resource-loaded' &&
-          event.origin !== `cindy-mcp-app://${localViewId}`) return;
+          event.origin !== `aibert-mcp-app://${localViewId}`) return;
       if (message?.method === 'ui/notifications/sandbox-proxy-ready') {
-        controller.sandboxReady(`cindy-mcp-app://${localViewId}-view/resource`);
+        controller.sandboxReady(`aibert-mcp-app://${localViewId}-view/resource`);
       } else controller.receive(message);
     };
     const reveal = () => {
@@ -630,7 +630,7 @@ function InteractiveMcpAppCard({ sessionId, clientId, title, fallbackText, devic
           "camera 'none'; microphone 'none'; geolocation 'none'; clipboard-write 'none'",
         );
         frame.style.cssText = 'width:100%;height:100%;display:block;border:0;opacity:0;pointer-events:none';
-        frame.src = `cindy-mcp-app://${localViewId}/sandbox?scheme=${readHostColorScheme()}`;
+        frame.src = `aibert-mcp-app://${localViewId}/sandbox?scheme=${readHostColorScheme()}`;
         element.appendChild(frame);
         paintFrameBackdrop();
         maxTimer = setTimeout(reveal, 1_500);

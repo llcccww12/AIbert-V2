@@ -833,7 +833,7 @@ const fanOutGhostInstallRequested = createIpcFanOut('ghosts:install-requested');
 const fanOutGhostRuntimeChanged = createIpcFanOut('ghosts:runtime-changed');
 // 设置页接回旧作品库后，对应插件面板从磁盘重新加载。
 const fanOutGhostLibraryReplaced = createIpcFanOut('ghosts:library-replaced');
-// 意识面板「点图看大图」推送(main 拦下 /preview/ 导航并过闸后推 cindy-media 地址)。
+// 意识面板「点图看大图」推送(main 拦下 /preview/ 导航并过闸后推 aibert-media 地址)。
 const fanOutGhostPreviewMedia = createIpcFanOut('ghosts:preview-media');
 // 意识聊天卡片更新推送(卡槽③:card-update 过闸后带 html 全量推,renderer 免回查)。
 const fanOutGhostCardUpdated = createIpcFanOut('ghosts:card-updated');
@@ -4786,7 +4786,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     limitMb?: number;
   }> => ipcRenderer.invoke('text-file:read-preview', params),
 
-  // Open a local absolute path or a main-resolved cindy-media reference with
+  // Open a local absolute path or a main-resolved aibert-media reference with
   // the OS default application (the renderer never receives the blob path).
   openPath: (filePathOrUrl: string) =>
     invokeOpenPath(ipcRenderer.invoke.bind(ipcRenderer), filePathOrUrl),

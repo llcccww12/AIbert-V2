@@ -20,7 +20,7 @@ const SENT_MESSAGE_CHIP_MAX_CHARS = 24;
 const SENT_MESSAGE_CHIP_SOURCE_MAX = 2000;
 // chip 不变量的唯一判据:无论解析器怎么处理,图片语法、<img>、受管媒体地址都不进摘要。
 const RESIDUAL_IMAGE_MARKDOWN = /!\[([^\]\n]*)\]\([^)\n]*\)/g;
-const RESIDUAL_MARKUP = /<img\b[^>\n]*>?|\b(?:cindy-media|aibert-media|xdt-[a-z0-9-]+):\/\/\S*|!\[/gi;
+const RESIDUAL_MARKUP = /<img\b[^>\n]*>?|\b(?:aibert-media|aibert-media|xdt-[a-z0-9-]+):\/\/\S*|!\[/gi;
 
 /** Readable text only; never stringify tool/SDK metadata into a reference chip. */
 export function mobileSessionMessageDisplayText(message: RemoteMessage): string | null {

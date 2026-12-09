@@ -632,7 +632,7 @@ describe('external_reply download and imagesOnly history media budget', () => {
 
   const makeMediaCache = () => ({
     cacheImage: vi.fn(async ({ token }: { token: string }) => ({
-      absPath: `/tmp/cindy-media/blobs/${token.replace(/[^a-z0-9]/gi, '_')}.jpg`,
+      absPath: `/tmp/aibert-media/blobs/${token.replace(/[^a-z0-9]/gi, '_')}.jpg`,
       url: `aibert-media://blobs/${token}.jpg`,
       mimeType: 'image/jpeg',
     })),

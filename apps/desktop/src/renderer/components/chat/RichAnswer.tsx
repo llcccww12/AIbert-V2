@@ -94,7 +94,7 @@ import { useSessionQuickSend } from './SessionQuickSendContext';
 import './rich-answer.css';
 
 /**
- * A component image whose cindy-media address is a placeholder or truncated: it renders
+ * A component image whose aibert-media address is a placeholder or truncated: it renders
  * the invalid-image status instead of an image (and stays out of the task gallery).
  * Both media namespaces are served by the Desktop protocol; reloading such a
  * reference cannot recover the existing image.

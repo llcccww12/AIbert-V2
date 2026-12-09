@@ -8,7 +8,7 @@ import composerAttachmentSource from './composerAttachmentSdk.js?raw';
 export const hostAppSdkAsset = {
   source,
   addons: {
-    'cindy/view-state': { source: viewStateSource, reactSource: viewStateReactSource },
+    'aibert/view-state': { source: viewStateSource, reactSource: viewStateReactSource },
     'cindy/composer-attachment': { source: composerAttachmentSource },
   },
 };

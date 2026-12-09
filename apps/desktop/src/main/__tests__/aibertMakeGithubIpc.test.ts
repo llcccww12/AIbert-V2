@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { assertCindyMakeEnabled } from '../personal-build/featureGate';
+import { assertAIbertMakeEnabled } from '../personal-build/featureGate';
 
 const feature = vi.hoisted(() => ({ enabled: false }));
 vi.mock('@aibert/maker-shared/aibert-make-feature', () => ({
@@ -47,7 +47,7 @@ function harness() {
     assertTrustedAppRendererEvent: (event: unknown) => {
       if (event !== 'trusted') throw new Error('untrusted');
     },
-    assertCindyMakeEnabled,
+    assertAIbertMakeEnabled,
     actPersonalRemote: act,
     actPersonalSync: act,
     actCindyMakeContribution: act,

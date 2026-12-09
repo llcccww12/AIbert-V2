@@ -1,5 +1,5 @@
 /**
- * ingest.test.ts — cindy-media 统一入库助手单测。
+ * ingest.test.ts — aibert-media 统一入库助手单测。
  * 覆盖:主路径(落盘+入账+挂引用)、全局去重(同内容多引用)、多 ref、
  * "先字节后记账"崩溃语义(记账失败字节仍在)、白名单外 mime 零副作用拒绝。
  * 文件落 os.tmpdir() 临时目录并收尾清理(规则 23);账本用内存 SQLite +
@@ -25,7 +25,7 @@ const OWNER_KEY = dataOwnerStorageKey(OWNER_ID);
 const OWNER_SCOPE_KEY = 'cloud:owner-a:1';
 
 const symlinkSupported = (() => {
-  const probeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-ingest-symlink-probe-'));
+  const probeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-ingest-symlink-probe-'));
   const target = path.join(probeRoot, 'target');
   const link = path.join(probeRoot, 'link');
   try {
@@ -81,7 +81,7 @@ let db: LedgerDb;
 
 beforeAll(async () => {
   // Use the store's native realpath so injected attacks also match Windows 8.3 aliases.
-  tmpUserData = await fsp.realpath(fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-ingest-test-')));
+  tmpUserData = await fsp.realpath(fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-ingest-test-')));
 });
 
 afterAll(() => {
@@ -290,7 +290,7 @@ describe('ingestMedia(全局去重)', () => {
 
   symlinkIt('symlink 拒绝后账本零副作用,不追随链接改仓外文件', async () => {
     const dest = blobPathOf(PNG_HASH, '.png');
-    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-media-ingest-outside-'));
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-media-ingest-outside-'));
     const outside = path.join(outsideDir, 'leave-me-alone.bin');
     fs.writeFileSync(outside, Buffer.from('leave-me-alone'));
     let link: ReturnType<typeof fileSymlinkFixture> | undefined;

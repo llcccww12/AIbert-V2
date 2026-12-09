@@ -147,7 +147,7 @@ describe('task-bound MCP App operations', () => {
 
 it('returns an SDK reference only when the viewer advertises its exact content hash', async () => {
   const f = fixture();
-  const sdk = { source: 'export const App = 1;', addons: { 'cindy/view-state': { source: 'core-v1', reactSource: 'react-v1' } } };
+  const sdk = { source: 'export const App = 1;', addons: { 'aibert/view-state': { source: 'core-v1', reactSource: 'react-v1' } } };
   const hash = createHash('sha256').update(JSON.stringify([sdk.source, 'core-v1', 'react-v1'])).digest('hex');
   f.api.open.mockImplementation(async (_caller, _session, _card, _context, _openId, resolveSdkRef) => {
     const sdkRef = resolveSdkRef?.(sdk);

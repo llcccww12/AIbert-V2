@@ -390,7 +390,7 @@ describe('feishu streaming text', () => {
   });
 
   it('still finalizes a streaming card when an inline image upload throws', async () => {
-    const absPath = '/cindy-media/missing.png';
+    const absPath = '/aibert-media/missing.png';
     mocks.resolveMediaUrl.mockReturnValue(absPath);
     mocks.uploadImage.mockRejectedValue(new Error('file gone'));
     const handle = await start('g/oc_group/omt_topic');

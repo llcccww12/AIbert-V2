@@ -60,7 +60,7 @@ import {
   shouldPrependMobileClientPromptNote,
 } from './mobileClientPromptNote.js';
 import { buildWireMessageSourceNote, readWireSourceDevice, readWireSourcePlugin } from './messageSourceNote.js';
-import { buildCindyMakeTaskNote } from '../personal-build/taskNote.js';
+import { buildAIbertMakeTaskNote } from '../personal-build/taskNote.js';
 import { SIDE_CHAT_CONTEXT } from './sideChatContext.js';
 import type { ClassicalReplyStyleId } from '@aibert/maker-shared/classical-reply';
 import type { SupportedLocale } from '../../shared/locale.js';
@@ -1804,7 +1804,7 @@ export function createMakerSendTransaction(deps: MakerSendTransactionDeps): Make
       const cindyMakeNote =
         taskSource === 'aibert-make' &&
         allowsEnvironmentNotes
-          ? buildCindyMakeTaskNote()
+          ? buildAIbertMakeTaskNote()
           : null;
       const uiLanguage = allowsEnvironmentNotes
         ? turnUiLanguageFromSendOpts(so, deps.getResolvedMainLocale()) : null;

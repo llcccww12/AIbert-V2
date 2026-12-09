@@ -2050,7 +2050,7 @@ export function createMessagePersistence(deps: MessagePersistencePorts) {
    * 才会看到截断标记。
    *
    * 截断前必须对**原文**扫媒体 URL 挂账:createMessage / updateMessageContent 的
-   * 挂账钩子只能看到截断后的内容,被截掉的尾部若含首次出现的 cindy-media blob URL,
+   * 挂账钩子只能看到截断后的内容,被截掉的尾部若含首次出现的 aibert-media blob URL,
    * 不在这里补挂就会被 recycler 判零引用回收(聊天历史永久缺图)。幂等(hasRef
    * 跳过),失败仅 warn,不阻断落库。
    */

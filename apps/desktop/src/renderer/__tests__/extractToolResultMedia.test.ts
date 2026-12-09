@@ -160,8 +160,8 @@ describe('extractToolResultMedia', () => {
   });
 
   it('attaches cindy-provider modelFile (意识 3D 链路:GLB 已在媒体总仓)', () => {
-    // Mirrors xd-mivo ghost poll_3d_result output: preview via cindy-media
-    // image + model paired via cindy-media GLB url. Renderer routes the
+    // Mirrors xd-mivo ghost poll_3d_result output: preview via aibert-media
+    // image + model paired via aibert-media GLB url. Renderer routes the
     // preview click to ModelLightbox (blob source) instead of ImageLightbox.
     const hash = 'f'.repeat(64);
     const r = JSON.stringify({
@@ -180,9 +180,9 @@ describe('extractToolResultMedia', () => {
     });
   });
 
-  it('extracts ghost-world audio tracks (xdt_audio_tracks, cindy-media 协议)', () => {
+  it('extracts ghost-world audio tracks (xdt_audio_tracks, aibert-media 协议)', () => {
     // Mirrors xd-mivo ghost poll_result output for Suno music: per-track
-    // cindy-media audio url + cover/title/tags/lyrics/duration metadata,
+    // aibert-media audio url + cover/title/tags/lyrics/duration metadata,
     // hoisted to top-level by aibert-tools mcpServer.
     const audioUrl = `aibert-media://blobs/${'a'.repeat(64)}.mp3`;
     const coverUrl = `aibert-media://blobs/${'b'.repeat(64)}.jpg`;

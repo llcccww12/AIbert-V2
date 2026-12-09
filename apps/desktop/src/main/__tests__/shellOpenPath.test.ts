@@ -43,7 +43,7 @@ describe('resolveShellOpenPathTarget', () => {
     expect(resolveShellOpenPathTarget('/D:', 'linux')).toBe('/D:');
   });
 
-  it('resolves a valid cindy-media reference inside the main process', () => {
+  it('resolves a valid aibert-media reference inside the main process', () => {
     const hash = 'a'.repeat(64);
     expect(resolveShellOpenPathTarget(`aibert-media://blobs/${hash}.ogg`)).toBe(
       // 实现走 path.resolve;win32 会把 /tmp 前缀解析出盘符,期望值同步用 resolve。

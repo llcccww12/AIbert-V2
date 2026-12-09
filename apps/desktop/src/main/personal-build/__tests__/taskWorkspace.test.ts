@@ -8,9 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withUnverifiedPnpmEnv } from '../sourcePnpm';
 
 import {
-  createCindyMakeWorktree,
+  createAIbertMakeWorktree,
   installCindyMakeWorktree,
-  isCindyMakeWorktreePath,
+  isAIbertMakeWorktreePath,
   prepareCindyMakeWorkspace,
 } from '../taskWorkspace';
 
@@ -902,7 +902,7 @@ describe('split Cindy Make workspace preparation', () => {
         return '';
       });
       const pnpm = vi.fn(async () => undefined);
-      const workspace = await createCindyMakeWorktree(
+      const workspace = await createAIbertMakeWorktree(
         userData,
         'run-split',
         new AbortController().signal,
@@ -921,15 +921,15 @@ describe('split Cindy Make workspace preparation', () => {
   });
 });
 
-describe('isCindyMakeWorktreePath', () => {
+describe('isAIbertMakeWorktreePath', () => {
   const userData = path.resolve(os.tmpdir(), 'cindy-userdata');
   const worktrees = path.join(userData, 'personal-build', 'worktrees');
   it('accepts only a direct child of the worktrees root named like a run id', () => {
-    expect(isCindyMakeWorktreePath(userData, path.join(worktrees, 'run-1'))).toBe(true);
-    expect(isCindyMakeWorktreePath(userData, worktrees)).toBe(false);
-    expect(isCindyMakeWorktreePath(userData, path.join(worktrees, 'run-1', 'apps'))).toBe(false);
-    expect(isCindyMakeWorktreePath(userData, path.join(worktrees, '..', 'source'))).toBe(false);
-    expect(isCindyMakeWorktreePath(userData, path.join(userData, 'personal-build', 'source'))).toBe(
+    expect(isAIbertMakeWorktreePath(userData, path.join(worktrees, 'run-1'))).toBe(true);
+    expect(isAIbertMakeWorktreePath(userData, worktrees)).toBe(false);
+    expect(isAIbertMakeWorktreePath(userData, path.join(worktrees, 'run-1', 'apps'))).toBe(false);
+    expect(isAIbertMakeWorktreePath(userData, path.join(worktrees, '..', 'source'))).toBe(false);
+    expect(isAIbertMakeWorktreePath(userData, path.join(userData, 'personal-build', 'source'))).toBe(
       false,
     );
   });

@@ -7,7 +7,7 @@ vi.mock('../../proxy-media/service.js', () => ({ createCindyProxyMediaService: s
 vi.mock('../../local-media/generatedMedia.js', () => ({ createBlobImageStorage: state.createStorage, createBlobVideoStorage: state.createStorage }));
 vi.mock('../../imageCacheStore.desktop.js', () => ({ resolveSafe: vi.fn() }));
 vi.mock('../../secrets/providerSecretStore.js', () => ({ getProviderSecretStore: () => { throw new Error('Discovery must not read credentials'); } }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: false }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: false }) }));
 vi.mock('../../logger.js', () => ({ createLogger: () => ({ warn: vi.fn() }) }));
 
 import { getCindyVideoProviderRegistry } from '../aibertProxyMedia.js';

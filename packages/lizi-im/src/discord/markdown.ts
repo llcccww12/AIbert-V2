@@ -43,7 +43,7 @@ function extractXdtImageLines(segment: string, imageUrls: string[]): string {
   const kept: string[] = [];
 
   for (const line of lines) {
-    // 双协议:老 xdt-image + 媒体总仓 cindy-media。复用共享解析器:线性扫描,
+    // 双协议:老 xdt-image + 媒体总仓 aibert-media。复用共享解析器:线性扫描,
     // 且未闭合引用不会吞掉其后的合法图片与正文。
     const refs = collectXdtImageRefs(line);
 

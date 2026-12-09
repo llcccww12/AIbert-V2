@@ -3,7 +3,7 @@ import { AppWindow, Bot, Cpu, FileCode2, FileInput, FilePen, FolderOpen, FolderP
 import type { GhostPermissionItem } from '../../../../shared/ghost';
 
 const PERMISSION_ICON: Record<GhostPermissionItem['kind'], LucideIcon> = {
-  cindy: Sparkles,
+  aibert: Sparkles,
   agent: Bot,
   node: Cpu,
   tool: Wrench,

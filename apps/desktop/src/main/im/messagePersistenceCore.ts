@@ -107,7 +107,7 @@ export function createImUserMessagePersistence(ports: {
   };
 }
 
-/** Build the durable content shape while retaining cindy-media URLs for ledger pinning. */
+/** Build the durable content shape while retaining aibert-media URLs for ledger pinning. */
 export function buildPersistedUserContent(
   text: string,
   attachments: readonly IMAttachment[],

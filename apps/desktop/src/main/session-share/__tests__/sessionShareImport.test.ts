@@ -271,7 +271,7 @@ interface BundleOverrides {
   imageFilenameOverride?: string;
   /** 额外加一条不同 old host 的图片 URL(fork 祖先链多 host 测试)。 */
   extraImage?: string;
-  /** 加一条 cindy-media blob 条目(媒体总仓);urlHash 可指定 URL 里声称的指纹(不给则用字节真实指纹)。 */
+  /** 加一条 aibert-media blob 条目(媒体总仓);urlHash 可指定 URL 里声称的指纹(不给则用字节真实指纹)。 */
   blob?: { bytes: Buffer; urlHash?: string };
   /** 加一条媒体类 loose 条目(xdt-audio mp3,测试入仓重写)。 */
   looseAudio?: { bytes: Buffer };
@@ -861,7 +861,7 @@ describe('sessionShareImport', () => {
     expect(legacyImageMock.removeSessionCalls).toHaveLength(1);
   });
 
-  it('cindy-media blob 导入:指纹核对通过 → ingest 挂 import 引用,URL 不重写', async () => {
+  it('aibert-media blob 导入:指纹核对通过 → ingest 挂 import 引用,URL 不重写', async () => {
     const bytes = Buffer.from('blob-bytes-main');
     const hash = createHash('sha256').update(bytes).digest('hex');
     const filePath = await writeBundleFile(await buildBundle({ blob: { bytes } }));
@@ -884,7 +884,7 @@ describe('sessionShareImport', () => {
     expect(cindyMediaMock.removeSessionRefsCalls).toHaveLength(0);
   });
 
-  it('cindy-media blob 指纹不符(恶意/损坏包):不入库不挂账,导入照常完成', async () => {
+  it('aibert-media blob 指纹不符(恶意/损坏包):不入库不挂账,导入照常完成', async () => {
     const filePath = await writeBundleFile(
       await buildBundle({ blob: { bytes: Buffer.from('evil-bytes'), urlHash: 'f'.repeat(64) } }),
     );
@@ -903,7 +903,7 @@ describe('sessionShareImport', () => {
     ).toBe(false);
   });
 
-  it('cindy-media blob 已入账后导入失败:journal 回滚删除新会话名下引用行', async () => {
+  it('aibert-media blob 已入账后导入失败:journal 回滚删除新会话名下引用行', async () => {
     dbMock.txError = new Error('db down');
     const filePath = await writeBundleFile(await buildBundle({ blob: { bytes: Buffer.from('rollback-bytes') } }));
     const inspect = await inspectShareFile(filePath);

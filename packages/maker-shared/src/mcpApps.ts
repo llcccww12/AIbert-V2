@@ -155,7 +155,7 @@ export interface McpAppDocument {
   sdkRef?: string;
   /** Executor-owned SDK bytes for this View; absent on older hosts. Never persisted in cards. */
   sdk?: { source: string; addons?: {
-    'cindy/view-state'?: { source: string; reactSource: string };
+    'aibert/view-state'?: { source: string; reactSource: string };
     'cindy/composer-attachment'?: { source: string };
   } };
   viewId: string;
@@ -173,8 +173,8 @@ export interface McpAppDocument {
 
 /** A same-origin module supplied by the execution computer, not the viewing device. */
 export const HOST_APP_SDK_PATH = '/__cindy/sdk/ext-apps/app.js';
-export const CINDY_VIEW_STATE_SDK_PATH = '/__cindy/sdk/cindy/view-state.js';
-export const CINDY_VIEW_STATE_REACT_SDK_PATH = '/__cindy/sdk/cindy/view-state-react.js';
+export const CINDY_VIEW_STATE_SDK_PATH = '/__cindy/sdk/aibert/view-state.js';
+export const CINDY_VIEW_STATE_REACT_SDK_PATH = '/__cindy/sdk/aibert/view-state-react.js';
 export const CINDY_COMPOSER_ATTACHMENT_SDK_PATH = '/__cindy/sdk/cindy/composer-attachment.js';
 /** Desktop UI metadata only; credential-backed App content stays in Main. */
 export interface McpAppSandboxView {
@@ -310,7 +310,7 @@ window.addEventListener('message',event=>{
   const resourceUrl=typeof expectedResourceUrl==='string'?expectedResourceUrl:message.params.resourceUrl;
   if(resourceUrl){
    const resource=new URL(resourceUrl),proxy=new URL(window.location.href);
-   if(!['http:','https:','cindy-mcp-app:'].includes(resource.protocol)||resource.username||resource.password||
+   if(!['http:','https:','aibert-mcp-app:'].includes(resource.protocol)||resource.username||resource.password||
     resource.protocol===proxy.protocol&&resource.host===proxy.host)return;
    // URL.origin can be null for Electron's registered custom scheme.
    resourceOrigin=resource.protocol+'//'+resource.host;

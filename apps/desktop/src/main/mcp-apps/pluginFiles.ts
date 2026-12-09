@@ -69,7 +69,7 @@ export class PluginAppFiles {
           _meta: {
             ...(object._meta && typeof object._meta === 'object' ? object._meta : {}),
             'cindy/file': {
-              url: `cindy-mcp-app://${this.viewId}-view/__cindy/files/${token}`,
+              url: `aibert-mcp-app://${this.viewId}-view/__cindy/files/${token}`,
               ...info,
             },
           },

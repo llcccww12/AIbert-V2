@@ -74,7 +74,7 @@ vi.mock('../../albertLogin.js', () => ({
 vi.mock('../../appCapabilities.js', () => ({
   getAppCapabilities: vi.fn(() => ({
     canUseCindyAccountServices: false,
-    canUseCindyGateway: false,
+    canUseAIbertGateway: false,
     canUseDeviceLink: false,
     canUseSkillHubCloud: false,
     canUseCindyOAuthBroker: false,
@@ -818,7 +818,7 @@ describe('skillhub/installService', () => {
     });
     vi.mocked(getAppCapabilities).mockReturnValue({
       canUseCindyAccountServices: false,
-      canUseCindyGateway: false,
+      canUseAIbertGateway: false,
       canUseDeviceLink: false,
       canUseSkillHubCloud: false,
       canUseCindyOAuthBroker: false,
@@ -852,7 +852,7 @@ describe('skillhub/installService', () => {
     // imported 路径不读 canUseSkillHubCloud；这里刻意关掉云能力，确认仍可卸载。
     vi.mocked(getAppCapabilities).mockReturnValue({
       canUseCindyAccountServices: false,
-      canUseCindyGateway: false,
+      canUseAIbertGateway: false,
       canUseDeviceLink: false,
       canUseSkillHubCloud: false,
       canUseCindyOAuthBroker: false,
@@ -876,7 +876,7 @@ describe('skillhub/installService', () => {
     } finally {
       vi.mocked(getAppCapabilities).mockImplementation(() => ({
         canUseCindyAccountServices: true,
-        canUseCindyGateway: true,
+        canUseAIbertGateway: true,
         canUseDeviceLink: true,
         canUseSkillHubCloud: true,
         canUseCindyOAuthBroker: true,
@@ -1702,7 +1702,7 @@ describe('skillhub/installService', () => {
     });
     vi.mocked(getAppCapabilities).mockReturnValue({
       canUseCindyAccountServices: false,
-      canUseCindyGateway: false,
+      canUseAIbertGateway: false,
       canUseDeviceLink: false,
       canUseSkillHubCloud: false,
       canUseCindyOAuthBroker: false,

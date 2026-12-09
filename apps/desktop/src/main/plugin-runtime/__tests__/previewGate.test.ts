@@ -609,7 +609,7 @@ function makeGate(overrides?: Partial<GhostPreviewGateDeps> & { nowValue?: { t: 
 const FOCUSED = () => true;
 
 describe('GhostPreviewGate', () => {
-  it('全链路通过 → 返回主机拼装的 cindy-media 地址(kind=image)', async () => {
+  it('全链路通过 → 返回主机拼装的 aibert-media 地址(kind=image)', async () => {
     const { gate } = makeGate();
     await expect(
       gate.request({ ghostId: 'art', url: URL_OK, isPanelFocused: FOCUSED }),

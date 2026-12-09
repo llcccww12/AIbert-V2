@@ -36,7 +36,7 @@ if (ctx.case === 'sidebar-section') {
   Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
     ...src,
     set(this: HTMLIFrameElement, value: string) {
-      if (value.split('?')[0] !== 'cindy-mcp-app://sidebar-fixture/sandbox') {
+      if (value.split('?')[0] !== 'aibert-mcp-app://sidebar-fixture/sandbox') {
         src.set!.call(this, value);
         return;
       }

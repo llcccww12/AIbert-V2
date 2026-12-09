@@ -226,7 +226,7 @@ function botTaskDispatchHarness(
     assertCindyMakeSessionAvailable: noop,
     readSessionSource: asyncNoop,
     prepareUpstreamMergeTurn: noop,
-    isCindyMakeWorktreePath: () => false,
+    isAIbertMakeWorktreePath: () => false,
     app: { getPath: () => '/fixture' },
     agentHandoffPending: { peek: asyncNoop },
     wireNoteMemory: createWireNoteMemory(),

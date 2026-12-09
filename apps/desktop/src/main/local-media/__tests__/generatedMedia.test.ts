@@ -87,7 +87,7 @@ describe('createBlobImageStorage.saveImage(生成图入仓)', () => {
 });
 
 describe('createBlobImageStorage.resolveImageRef(改图源图三分支)', () => {
-  it('cindy-media 地址 → 仓内绝对路径;不存在的指纹报 missing', async () => {
+  it('aibert-media 地址 → 仓内绝对路径;不存在的指纹报 missing', async () => {
     const storage = generatedMedia.createBlobImageStorage({ resolveLegacyImageRef: legacyResolve }, db);
     const saved = await storage.saveImage(PNG_BYTES.toString('base64'), 'image/png');
     await expect(storage.resolveImageRef(saved.xdtImageUrl)).resolves.toBe(saved.originalPath);

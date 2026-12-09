@@ -22,7 +22,7 @@ vi.mock('@/session/mobileVoiceHistoryStore', () => ({
 }));
 const createCindyCredential = vi.fn();
 vi.mock('@/session/mobileAIbertVoiceSession', () => ({
-  CINDY_MANAGED_REFINER_PROVIDER: 'auto',
+  AIBERT_MANAGED_REFINER_PROVIDER: 'auto',
   createMobileCindyVoiceCredential: (...args: unknown[]) => createCindyCredential(...args),
   MobileCindyVoiceRunContext: class {
     createAsrConnection = vi.fn();

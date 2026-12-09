@@ -3556,7 +3556,7 @@ export function createTurnRunner(
       return [];
     }
     if (parsed._xdt_render_image === false) return [];
-    // 双协议:历史 xdt-image + 当前 cindy-media
+    // 双协议:历史 xdt-image + 当前 aibert-media
     // art/mivo/codex 生成图的地址形态;只认老协议会让 IM 端"画了图看不到")。
     const isManagedImageUrl = (u: string): boolean =>
       u.startsWith('xdt-image://') || u.startsWith('aibert-media://');
@@ -3592,7 +3592,7 @@ export function createTurnRunner(
 
   /**
    * tool_result_full 事件: 工具调用的完整文本结果. 我们只关心带托管图片的:
-   * 抽出 URL(双协议:老 xdt-image / 新 cindy-media)→ 按协议解出 absPath →
+   * 抽出 URL(双协议:老 xdt-image / 新 aibert-media)→ 按协议解出 absPath →
    * 投递给 streaming handle, 让 finalize 时跟文本里的 markdown 图一起
    * upload + 拼到卡片上。
    *

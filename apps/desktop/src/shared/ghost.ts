@@ -2271,7 +2271,7 @@ export interface GhostPermissionItem {
   key: string;
   /** 图标分组(renderer 按 kind 选图标)。 */
   kind:
-    | 'cindy'
+    | 'aibert'
     | 'agent'
     | 'node'
     | 'tool'
@@ -9904,7 +9904,7 @@ export const GHOST_FETCH_TIMEOUT_MAX_MS = 60_000;
 export const GHOST_FETCH_INFLIGHT_LIMIT = 4;
 
 /* ── 媒体模式(as:'media',mivo 迁移地基):字节不进沙箱 ──────────────
- * 意识声明"这个响应是媒体":主机把 2xx 的受支持媒体字节直接落 cindy-media
+ * 意识声明"这个响应是媒体":主机把 2xx 的受支持媒体字节直接落 aibert-media
  * 总仓、记到该意识名下(ghost-gallery 引用,与 cindy 槽产物同等待遇),
  * resolve 只回取件地址——沙箱全程摸不到媒体字节,比"递进去再交回来"更省
  * 也更安全。非 2xx / 文本类响应自动回落文本形态(错误 JSON 意识看得到)。 */

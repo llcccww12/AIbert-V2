@@ -30,7 +30,7 @@ function choices(domain: Domain): Record<string, Choice[]> {
   const result: Record<string, Choice[]> = {};
   // Keep the wire shape for older controllers, but offer no retired per-capability pins.
   for (const key of Object.keys(PLUGIN_CINDY_FIELDS)) result[key] = [];
-  result.inflightLimits = plugins.filter(plugin => plugin.supported.cindy).map(plugin => ({ value: { ghostId: plugin.id }, label: plugin.name }));
+  result.inflightLimits = plugins.filter(plugin => plugin.supported.aibert).map(plugin => ({ value: { ghostId: plugin.id }, label: plugin.name }));
   return result;
 }
 function ready(domain: Domain, revision: string, value: Values): HostSettingState<Values> & { status: 'ready' } {

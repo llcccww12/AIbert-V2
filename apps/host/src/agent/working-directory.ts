@@ -12,7 +12,7 @@ import {
   findSimilarWorkingDirectory, mkdirWorkingDirectory, realpathWorkingDirectory, statWorkingDirectory,
 } from '../../../desktop/src/main/workdir-probe-host/index.ts';
 import { getManagedWorktreeBasePath } from '../../../desktop/src/shared/managedWorktreePaths.ts';
-import { isCindyMakeWorktreePath } from '../../../desktop/src/main/personal-build/sourcePaths.ts';
+import { isAIbertMakeWorktreePath } from '../../../desktop/src/main/personal-build/sourcePaths.ts';
 import { getUserDataDir } from '../../../desktop/src/main/userDataPath.ts';
 import { throwIpcError } from '../../../desktop/src/main/utils/ipcValidate.ts';
 import { createLogger, type Logger } from '../../../desktop/src/main/logger.ts';
@@ -57,7 +57,7 @@ export function createHostWorkingDirectory(deps: {
     statWorkingDirectory: stat,
     readBoundWorkingDir: deps.readBoundWorkingDir,
     getUserDataPath: getUserDataDir,
-    isCindyMakeWorktreePath,
+    isAIbertMakeWorktreePath,
     assertCindyMakeWorkspace: async () => {
       throwIpcError('UNSUPPORTED_CAPABILITY', 'Host does not yet support managed product tasks');
     },

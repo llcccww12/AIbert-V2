@@ -11,7 +11,7 @@ import {
 } from '../device-link/broadcast-tap.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { cindyMakeManager } from './manager.js';
-import { isCindyMakeWorktreePath, makeSourceRoot } from './sourcePaths.js';
+import { isAIbertMakeWorktreePath, makeSourceRoot } from './sourcePaths.js';
 import {
   createMakeToolchainEnvironment,
   resolveMakeToolEnvironment,
@@ -191,7 +191,7 @@ export async function recycleCindyMakeTask(
     row.source !== 'aibert-make' ||
     row.remoteHostId ||
     !row.workingDir ||
-    !isCindyMakeWorktreePath(userData, row.workingDir) ||
+    !isAIbertMakeWorktreePath(userData, row.workingDir) ||
     (row.status !== 'archived' && row.status !== 'deleted')
   ) {
     if (action) throw taskError('unavailable');
@@ -343,7 +343,7 @@ export async function manageCindyMakeTask(sessionId: unknown, action: unknown): 
     row.source !== 'aibert-make' ||
     row.remoteHostId ||
     !row.workingDir ||
-    !isCindyMakeWorktreePath(app.getPath('userData'), row.workingDir) ||
+    !isAIbertMakeWorktreePath(app.getPath('userData'), row.workingDir) ||
     (row.status === 'deleted' && action === 'finish')
   )
     throwIpcError('NOT_FOUND', 'AIbert Make task unavailable');

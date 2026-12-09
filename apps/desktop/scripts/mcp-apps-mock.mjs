@@ -93,12 +93,12 @@ export async function viewStateAppHtml() {
           await app.connect();
           const context=app.getHostContext();
           const capabilities=app.getHostCapabilities();
-          const saved=context?.['cindy/view-state'];
+          const saved=context?.['aibert/view-state'];
           render(saved?.version===1?saved:{version:1,page:1,filter:''});
           return {context,capabilities};
         })(),
         save: async state => {
-          const result=await app.request({method:'cindy/view-state/set',params:{state}},EmptyResultSchema);
+          const result=await app.request({method:'aibert/view-state/set',params:{state}},EmptyResultSchema);
           render(state);
           return result;
         },

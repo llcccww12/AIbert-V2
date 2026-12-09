@@ -75,14 +75,14 @@ function catalog(): Catalog {
 
 describe('provider access policy', () => {
   it('hides Cindy AI only for account-free local sessions', () => {
-    expect(isProviderSelectable('xd', { canUseCindyGateway: false })).toBe(false);
-    expect(isProviderSelectable('xd', { canUseCindyGateway: true })).toBe(true);
+    expect(isProviderSelectable('xd', { canUseAIbertGateway: false })).toBe(false);
+    expect(isProviderSelectable('xd', { canUseAIbertGateway: true })).toBe(true);
     expect(isProviderSelectable('xd', {})).toBe(true);
-    expect(isProviderSelectable('anthropic', { canUseCindyGateway: false })).toBe(true);
+    expect(isProviderSelectable('anthropic', { canUseAIbertGateway: false })).toBe(true);
   });
 
   it('removes the provider and its exclusive models from account-free capabilities', () => {
-    const filtered = filterProviderCatalogForAccount(catalog(), { canUseCindyGateway: false });
+    const filtered = filterProviderCatalogForAccount(catalog(), { canUseAIbertGateway: false });
 
     expect(filtered.providers.map((item) => item.id)).toEqual(['anthropic']);
     expect(deriveAvailableModels(filtered, 'claude-code').map((item) => item.id)).toEqual([
@@ -92,7 +92,7 @@ describe('provider access policy', () => {
 
   it('preserves the original catalog for every Cindy account session', () => {
     const input = catalog();
-    expect(filterProviderCatalogForAccount(input, { canUseCindyGateway: true })).toBe(input);
+    expect(filterProviderCatalogForAccount(input, { canUseAIbertGateway: true })).toBe(input);
     expect(filterProviderCatalogForAccount(input, {})).toBe(input);
   });
 
@@ -121,9 +121,9 @@ describe('provider access policy', () => {
     const base = catalog();
     const input: Catalog = { ...base, providers: [...base.providers, xai] };
 
-    expect(filterProviderCatalogForAccount(input, { canUseCindyGateway: true })).toBe(input);
+    expect(filterProviderCatalogForAccount(input, { canUseAIbertGateway: true })).toBe(input);
 
-    const local = filterProviderCatalogForAccount(input, { canUseCindyGateway: false });
+    const local = filterProviderCatalogForAccount(input, { canUseAIbertGateway: false });
     expect(local.providers.map((item) => item.id)).toEqual(['anthropic', 'xai']);
     expect(local.providers.find((item) => item.id === 'xai')).toBe(xai);
     expect(xai.models['claude-code']?.map((item) => item.id)).toEqual([

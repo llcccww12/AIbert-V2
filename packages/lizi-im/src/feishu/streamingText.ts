@@ -590,7 +590,7 @@ function personalDeps(
       await sendText(openId, text, opts);
     },
     media: {
-      // cindy-media(媒体总仓新地址)优先走 host 注入的解析回调;老 xdt-image 仍走
+      // aibert-media(媒体总仓新地址)优先走 host 注入的解析回调;老 xdt-image 仍走
       // feishu 专属目录解析。
       resolveImagePath: (url) =>
         getHost().media?.resolveMediaUrl(url) ??

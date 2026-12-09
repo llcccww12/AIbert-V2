@@ -143,7 +143,7 @@ import { pipeline } from 'node:stream/promises';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import windowStateKeeper from 'electron-window-state';
 import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
-import { assertCindyMakeEnabled } from './personal-build/featureGate.js';
+import { assertAIbertMakeEnabled } from './personal-build/featureGate.js';
 import {
   shouldRequestSingleInstanceLock,
   resolveSingleInstanceLockUserDataDir,
@@ -454,7 +454,7 @@ import {
 } from './personal-build/toolchainEnvironment.js';
 import {
   AIBERT_MAKE_RUN_ID_PATTERN,
-  isCindyMakeManagedWorktreePath,
+  isAIbertMakeManagedWorktreePath,
 } from './personal-build/sourcePaths.js';
 import { prepareCindyMakeWorkspace } from './personal-build/taskWorkspace.js';
 import { restoreCindyMakeTaskState, startCindyMakeTask, configureCindyMakeEditingGuard } from './personal-build/taskRuntime.js';
@@ -9389,7 +9389,7 @@ const registerIpcHandlers = () => {
   // The path is derived in main so the renderer cannot choose an arbitrary folder.
   ipcMain.handle('app:open-aibert-make-tools-dir', async (event): Promise<{ success: boolean }> => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return openMakeToolsDirectory(app.getPath('userData'), {
       openPath: (directory) => shell.openPath(directory),
     });
@@ -9401,7 +9401,7 @@ const registerIpcHandlers = () => {
   configureUpstreamMerge((id) => getMakerIfReady()?.getSession(id)?.isTurnRunning() ?? false);
   ipcMain.handle('app:aibert-make-merge', async (event, input: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return actUpstreamMerge(input);
   });
   // Local Settings only: binding this machine's GitHub fork has no device-link grant.
@@ -9415,7 +9415,7 @@ const registerIpcHandlers = () => {
   }
   ipcMain.handle('app:aibert-make-personal-remote', async (event, action: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return actPersonalRemote(action);
   });
   // One Sync for every personal version; local Settings only, no device-link grant.
@@ -9428,17 +9428,17 @@ const registerIpcHandlers = () => {
   }
   ipcMain.handle('app:aibert-make-sync', async (event, request: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return actPersonalSync(request);
   });
   ipcMain.handle('app:aibert-make-contribution', async (event, request: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return actCindyMakeContribution(request);
   });
   ipcMain.handle('app:get-aibert-make-source-status', async (event) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     const userData = app.getPath('userData');
     const root = makeSourceRoot(userData);
     const channel = !app.isPackaged
@@ -9482,14 +9482,14 @@ const registerIpcHandlers = () => {
   );
   ipcMain.handle('app:get-aibert-make-settings', (event) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return readCindyMakeSettings();
   });
   ipcMain.handle(
     'app:set-aibert-make-sync-latest-before-build',
     (event, enabled: unknown) => {
       assertTrustedAppRendererEvent(event);
-      assertCindyMakeEnabled();
+      assertAIbertMakeEnabled();
       if (typeof enabled !== 'boolean')
         throwIpcError('INVALID_PARAMS', 'Invalid AIbert Make setting');
       return writeCindyMakeSyncLatestBeforeBuild(enabled);
@@ -9497,7 +9497,7 @@ const registerIpcHandlers = () => {
   );
   ipcMain.handle('app:aibert-make-history', async (event, selected?: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     if (
       selected !== undefined &&
       (typeof selected !== 'string' || !/^[A-Za-z0-9-]{1,128}$/.test(selected))
@@ -9525,7 +9525,7 @@ const registerIpcHandlers = () => {
     'app:aibert-make-history-action',
     async (event, runId: unknown, action: unknown) => {
       assertTrustedAppRendererEvent(event);
-      assertCindyMakeEnabled();
+      assertAIbertMakeEnabled();
       try {
         return await actCindyMakeHistory(runId, action);
       } catch (error) {
@@ -9542,7 +9542,7 @@ const registerIpcHandlers = () => {
   );
   ipcMain.handle('app:aibert-make-history-build', async (event, selection: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     try {
       return await generateHistoryPersonalVersion(selection);
     } catch {
@@ -9552,7 +9552,7 @@ const registerIpcHandlers = () => {
   app.once('will-quit', stopMakeHistoryBuild);
   ipcMain.handle('app:aibert-make-history-cancel-build', async (event, buildId: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     try {
       return await cancelHistoryPersonalVersion(buildId);
     } catch {
@@ -9561,7 +9561,7 @@ const registerIpcHandlers = () => {
   });
   ipcMain.handle('app:aibert-make-history-open-build', async (event) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     try {
       await openHistoryPersonalBuild();
     } catch {
@@ -9575,7 +9575,7 @@ const registerIpcHandlers = () => {
   );
   ipcMain.handle('app:cindy-versions-state', async (event) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     try {
       return await getCindyVersions();
     } catch {
@@ -9584,7 +9584,7 @@ const registerIpcHandlers = () => {
   });
   ipcMain.handle('app:cindy-versions-action', async (event, action: unknown, id: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return actCindyVersion(action, id);
   });
   onQuit('aibert-make-tests', () => cindyMakeTestController.stopAllAndWait(), 'async');
@@ -9593,7 +9593,7 @@ const registerIpcHandlers = () => {
     'app:aibert-make-test',
     async (event, sessionId: unknown, completionId: unknown, action: unknown) => {
       assertTrustedAppRendererEvent(event);
-      assertCindyMakeEnabled();
+      assertAIbertMakeEnabled();
       return actCindyMakeTest(sessionId, completionId, action);
     },
   );
@@ -9605,13 +9605,13 @@ const registerIpcHandlers = () => {
           return (
             session.isTurnRunning() &&
             root === makeSourceRoot(app.getPath('userData')) &&
-            isCindyMakeManagedWorktreePath(app.getPath('userData'), session.workDir)
+            isAIbertMakeManagedWorktreePath(app.getPath('userData'), session.workDir)
           );
         }) ?? false,
   );
   ipcMain.handle('app:get-aibert-make-state', async (event) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     refreshUpstreamMergeProjection();
     try {
       await restoreCindyMakeTaskState();
@@ -9632,7 +9632,7 @@ const registerIpcHandlers = () => {
     'app:manage-aibert-make-task',
     async (event, sessionId: unknown, action: unknown) => {
       assertTrustedAppRendererEvent(event);
-      assertCindyMakeEnabled();
+      assertAIbertMakeEnabled();
       await manageCindyMakeTask(sessionId, action).catch((error) => {
         if (error instanceof Error && error.message.startsWith('[')) throw error;
         throwIpcError('INTERNAL', 'cleanupFailed');
@@ -9641,13 +9641,13 @@ const registerIpcHandlers = () => {
   );
   ipcMain.handle('app:cancel-aibert-make-source', async (event): Promise<{ success: boolean }> => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return { success: cancelCindySourcePreparation() };
   });
 
   ipcMain.handle('app:open-aibert-make-source-dir', async (event): Promise<{ success: boolean }> => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return openMakeSourceDirectory(app.getPath('userData'), {
       openPath: (directory) => shell.openPath(directory),
     });
@@ -9657,7 +9657,7 @@ const registerIpcHandlers = () => {
   // 只认 runId 形状;路径全部由 main 从 userData 派生,renderer 只拿回结果。
   ipcMain.handle('app:start-aibert-make-task', async (event, input: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     return startCindyMakeTask(input, event.sender.id).catch((error) => {
       if (error instanceof Error && error.message.startsWith('[')) throw error;
       throwIpcError('INTERNAL', 'Could not start AIbert Make preparation');
@@ -9665,14 +9665,14 @@ const registerIpcHandlers = () => {
   });
   ipcMain.handle('app:cancel-aibert-make-task', async (event, runId: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     if (typeof runId !== 'string' || !AIBERT_MAKE_RUN_ID_PATTERN.test(runId))
       throwIpcError('INVALID_PARAMS', 'Invalid AIbert Make run');
     return { success: cindyMakeManager.cancel(runId, event.sender.id) === 'cancelled' };
   });
   ipcMain.handle('app:prepare-aibert-make-workspace', async (event, runId: unknown) => {
     assertTrustedAppRendererEvent(event);
-    assertCindyMakeEnabled();
+    assertAIbertMakeEnabled();
     if (typeof runId !== 'string' || !AIBERT_MAKE_RUN_ID_PATTERN.test(runId))
       throwIpcError('INVALID_PARAMS', 'Invalid AIbert Make run');
     const userData = app.getPath('userData');
@@ -10013,7 +10013,7 @@ const registerIpcHandlers = () => {
   //   - rewind:preview / rewind:commit → maker-ipc/rewind.ts (C2, 本提交)
 
   // ── Image local cache IPC handlers (image-local-cache M3) ──
-  // 规则 25:粘贴/拖拽写入走 cindy-media 媒体总仓,返回
+  // 规则 25:粘贴/拖拽写入走 aibert-media 媒体总仓,返回
   // aibert-media:// 内容寻址地址。历史 draft/committed 状态机由引用计数替代:
   // 此处只写 blob 不挂引用(=草稿),发送时 register.ts 挂 session-attachment
   // 引用(=晋升)。sessionId 参数保留兼容 renderer 签名,不再决定落盘位置。
@@ -10708,7 +10708,7 @@ const registerIpcHandlers = () => {
 
   // F5: SDK send-time temporary base64 read (renderer-initiated; main-initiated
   // is the primary path inside agentManager.buildContentBlocks).
-  // 双世界:cindy-media 新地址走 blob 仓,老 xdt-image 地址走冻结的老 store。
+  // 双世界:aibert-media 新地址走 blob 仓,老 xdt-image 地址走冻结的老 store。
   ipcMain.handle(
     'image-cache:read-base64',
     async (
@@ -10728,7 +10728,7 @@ const registerIpcHandlers = () => {
     'image-cache:cleanup-session',
     async (_event: Electron.IpcMainInvokeEvent, sessionId: string): Promise<void> => {
       await imageCacheStore.removeSession(sessionId);
-      // cindy-media refs are removed only by the Main-owned, quiesced session
+      // aibert-media refs are removed only by the Main-owned, quiesced session
       // deletion chain. This legacy IPC intentionally cleans xdt-image files
       // only; deleting ledger refs here could race a late media ingest.
     },
@@ -10741,7 +10741,7 @@ const registerIpcHandlers = () => {
       if (!Array.isArray(urls)) return;
       const cleanupLog = createLogger('image-cache');
       for (const url of urls) {
-        // cindy-media blob 是内容寻址共享字节,chip 移除不删任何东西——
+        // aibert-media blob 是内容寻址共享字节,chip 移除不删任何东西——
         // 同内容可能被其它消息/画廊引用,删字节必误伤;未发送的无引用 blob
         // 由回收器收走。历史 xdt-image 草稿维持物理删除。
         if (typeof url === 'string' && url.startsWith('aibert-media://')) continue;

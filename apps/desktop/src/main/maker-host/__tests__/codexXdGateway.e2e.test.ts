@@ -23,7 +23,7 @@ vi.mock('electron', () => ({
   safeStorage: { isEncryptionAvailable: () => false },
 }));
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: true }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: true }),
 }));
 vi.mock('../../clientEndpointsService.js', async () => {
   const { TEST_CLIENT_ENDPOINTS } = await import('../../../test/vitest/clientEndpointsFixture');

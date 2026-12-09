@@ -381,7 +381,7 @@ import {
   waitForMobileVoiceAppActive,
 } from '@/session/mobileVoiceStartup';
 import {
-  CINDY_MANAGED_REFINER_PROVIDER,
+  AIBERT_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
 } from '@/session/mobileAIbertVoiceSession';
@@ -3559,7 +3559,7 @@ function NewRemoteSessionContent({ creatingRef }: { creatingRef: { current: bool
           () => auth.refreshAccessToken(),
           auth.apiFetch,
           credential.settings?.language,
-          CINDY_MANAGED_REFINER_PROVIDER,
+          AIBERT_MANAGED_REFINER_PROVIDER,
         );
       const audioGate = createMobileSpeakerGate(() => {
         if (voiceStartupSeqRef.current === startupSeq) showVoiceSpeakerFiltered();
@@ -3716,7 +3716,7 @@ function NewRemoteSessionContent({ creatingRef }: { creatingRef: { current: bool
         () => auth.refreshAccessToken(),
         auth.apiFetch,
         credential.settings?.language,
-        CINDY_MANAGED_REFINER_PROVIDER,
+        AIBERT_MANAGED_REFINER_PROVIDER,
       );
       const [localVoiceInputHistory] = await Promise.all([
         getMobileVoiceInputHistoryForHost(selectedDeviceId, credential.settings?.voiceInputHistory).catch(() => undefined),

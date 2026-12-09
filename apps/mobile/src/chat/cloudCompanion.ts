@@ -79,7 +79,7 @@ export function cloudHomeTargets<T extends { deviceId: string; online: boolean }
 
 export interface CloudMessage { id: string; fromCompanion: boolean; text: string; attachments: BotGroupAttachment[]; createdAt: number }
 
-const PRIVATE_IMAGE = /!\[[^\]\n]*\]\((?:cindy-media|xdt-image|xdt-video|file):\/\/[^)\s]*\)/gi;
+const PRIVATE_IMAGE = /!\[[^\]\n]*\]\((?:aibert-media|xdt-image|xdt-video|file):\/\/[^)\s]*\)/gi;
 
 /**
  * A reply names the images it produced with the computer's private addresses, which the phone cannot open;

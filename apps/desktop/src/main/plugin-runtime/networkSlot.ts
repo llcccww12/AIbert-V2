@@ -189,7 +189,7 @@ export interface NetworkSlotDeps {
   ): Promise<{ fileName: string } | null>;
   /**
    * 媒体模式(as:'media')落仓 + 记账(ghost-gallery,出生=该意识;生产为
-   * cindy-media 的 ingestMedia)。字节从响应流直达此处,不进沙箱。
+   * aibert-media 的 ingestMedia)。字节从响应流直达此处,不进沙箱。
    */
   saveGhostMedia(params: {
     ghostId: string;
@@ -201,7 +201,7 @@ export interface NetworkSlotDeps {
     callId?: string;
     assertStillValid?: () => void;
   }): Promise<{ url: string; hash: string; ext: string }>;
-  /** 归一化后的 mime 是否可入总仓(生产为 cindy-media 的 supportedMime)。 */
+  /** 归一化后的 mime 是否可入总仓(生产为 aibert-media 的 supportedMime)。 */
   isSupportedMediaMime(mime: string): boolean;
   /**
    * OAuth 凭证通道(source:'oauth';生产注入 GhostOauthAccountManager)。

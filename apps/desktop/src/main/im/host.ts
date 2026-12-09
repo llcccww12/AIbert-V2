@@ -107,7 +107,7 @@ function personalChatMembersAllowed(channel: 'feishu' | 'discord' | 'wecom', bot
 
 const log = createLogger('im/host');
 
-/** IM 托管媒体 URL → 绝对路径:媒体总仓 cindy-media 与历史 xdt-image 双协议。 */
+/** IM 托管媒体 URL → 绝对路径:媒体总仓 aibert-media 与历史 xdt-image 双协议。 */
 function resolveManagedImageAbsPath(url: string): string {
   return url.startsWith('aibert-media://')
     ? resolveCindyMediaUrl(url).absPath
@@ -140,7 +140,7 @@ const host: IMHost = {
     telegramMediaDir: path.join(app.getPath('userData'), 'cc-agent', 'telegram-media'),
     wecomMediaDir: path.join(app.getPath('userData'), 'cc-agent', 'wecom-media'),
   },
-  // cindy-media 媒体总仓回调(规则 25):IM 入站图片按平台 token
+  // aibert-media 媒体总仓回调(规则 25):IM 入站图片按平台 token
   // 免重下、内容寻址去重、isCache=true 吃缓存回收策略;包侧只摸字节和字符串。
   media: createImMediaCache({
     put: (...args) => integrationCachePut(...args),

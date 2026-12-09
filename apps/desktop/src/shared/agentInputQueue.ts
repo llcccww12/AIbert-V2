@@ -159,7 +159,7 @@ export interface AgentInputChatMessage {
   isPendingPersist?: boolean;
   createdAt?: string;
   images?: Array<AgentInputImageRef | AgentInputFallbackImage>;
-  /** `url` is the cindy-media address of Host-stored audio/video, kept so the message pins it. */
+  /** `url` is the aibert-media address of Host-stored audio/video, kept so the message pins it. */
   files?: Array<{ name: string; path: string; url?: string }>;
   quotesEncoded?: boolean;
   agentReferences?: AgentInputReference[];

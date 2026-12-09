@@ -1,7 +1,7 @@
 /** Author-facing types. No Host view bindings, transport or platform imports. */
 export type PluginAppearanceField = 'wallpaper' | 'uiFont' | 'codeFont' | 'bodyFont' | 'theme' | 'reading' | 'contentStyle';
 export type PluginAppearanceColor = 'text' | 'secondaryText' | 'surface' | 'border' | 'userBubble' | 'userText' | 'assistantBubble';
-/** asset:<declared id>, library:<owned relative path>, or an owned cindy-media reference. */
+/** asset:<declared id>, library:<owned relative path>, or an owned aibert-media reference. */
 export type PluginAppearanceResource = string;
 export interface PluginAppearanceFont {
   family?: string;

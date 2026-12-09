@@ -115,7 +115,7 @@ export function validateProduction(
       ? id.split(".")[2]
       : undefined;
     if (role) {
-      const governance = token.$extensions?.["com.cindy.governance"];
+      const governance = token.$extensions?.["com.aibert.governance"];
       if (
         PROTECTED_IDS[role] &&
         JSON.stringify(governance?.protected) !==

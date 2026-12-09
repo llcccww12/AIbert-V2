@@ -7,7 +7,7 @@ describe('local app-session policy', () => {
   it('disables every Cindy account capability in local mode', () => {
     expect(deriveAppCapabilities('local')).toEqual({
       canUseCindyAccountServices: false,
-      canUseCindyGateway: false,
+      canUseAIbertGateway: false,
       canUseDeviceLink: false,
       canUseSkillHubCloud: false,
       canUseCindyOAuthBroker: false,
@@ -17,7 +17,7 @@ describe('local app-session policy', () => {
 
   it('fails closed while a cloud owner boundary is pending', () => {
     expect(deriveAppCapabilities('cloud', true).canUseCindyAccountServices).toBe(false);
-    expect(deriveAppCapabilities('cloud', true).canUseCindyGateway).toBe(false);
+    expect(deriveAppCapabilities('cloud', true).canUseAIbertGateway).toBe(false);
     expect(deriveAppCapabilities('cloud', false).canUseCindyAccountServices).toBe(true);
   });
 

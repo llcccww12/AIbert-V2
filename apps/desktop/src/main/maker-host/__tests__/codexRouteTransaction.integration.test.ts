@@ -21,7 +21,7 @@ import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/cod
 import { buildUserProvider } from '@aibert/model-providers';
 import { setCustomProviders } from '../active-catalog.js';
 import { beginProviderRouteMutation, captureCodexLocalAuthPolicy } from '../provider-route.js';
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 
 // Explicit opt-in: never discover a user's installed runtime or credentials.
 const binaryPath = process.env.CINDY_TEST_CODEX_BINARY;

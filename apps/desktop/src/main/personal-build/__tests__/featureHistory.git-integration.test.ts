@@ -4,8 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import { runSourceGit } from '../sourceGit';
-import { createCindyMakeWorktree } from '../taskWorkspace';
-import { collectCindyMakeChanges } from '../completion';
+import { createAIbertMakeWorktree } from '../taskWorkspace';
+import { collectAIbertMakeChanges } from '../completion';
 import { manageCindyMakeWorkspace } from '../taskCleanup';
 import {
   prepareFeatureMerge,
@@ -69,7 +69,7 @@ async function fixture() {
     await git(['checkout', '-b', 'aibert-personal']);
     const store = new AIbertMakeHistoryStore(path.join(userData, 'history'));
     const task = async (runId: string, file: string, content: string) => {
-      const worktree = await createCindyMakeWorktree(userData, runId, AbortSignal.timeout(30000), {
+      const worktree = await createAIbertMakeWorktree(userData, runId, AbortSignal.timeout(30000), {
         processEnvironment: env,
       });
       store.seed({
@@ -81,7 +81,7 @@ async function fixture() {
         updatedAt: 1,
       });
       await writeFile(path.join(worktree.path, file), content);
-      const facts = await collectCindyMakeChanges(git, userData, worktree.path);
+      const facts = await collectAIbertMakeChanges(git, userData, worktree.path);
       store.completion(runId, { ...facts, id: randomUUID(), reportedAt: Date.now() });
       return worktree;
     };
@@ -125,7 +125,7 @@ it('restores a failed build to the saved version and can generate the same task 
     h.store.version('aaaa', { operationId: saved.id, commit: saved.commit! });
     await writeFile(path.join(first.path, 'a.txt'), 'next-round\n');
     h.store.completion('aaaa', {
-      ...(await collectCindyMakeChanges(h.git, h.userData, first.path)),
+      ...(await collectAIbertMakeChanges(h.git, h.userData, first.path)),
       id: randomUUID(),
       reportedAt: Date.now(),
     });
@@ -183,7 +183,7 @@ it('undoes all rounds of one make after an official rebase without removing the 
     await h.action('bbbb', 'integrate');
     await writeFile(path.join(a.path, 'a.txt'), 'feature-a-updated\n');
     h.store.completion('aaaa', {
-      ...(await collectCindyMakeChanges(h.git, h.userData, a.path)),
+      ...(await collectAIbertMakeChanges(h.git, h.userData, a.path)),
       id: randomUUID(),
       reportedAt: Date.now(),
     });

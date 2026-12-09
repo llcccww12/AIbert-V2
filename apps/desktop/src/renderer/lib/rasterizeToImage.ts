@@ -11,7 +11,7 @@
  *      否则 SVG-as-image 渲染时回退系统字体——首次收集后模块级缓存。
  *
  * 剪贴板走 `copyPngBlobToClipboard`(原生剪贴板,纯内存,不落盘,
- * 不涉及 cindy-media 总仓)。
+ * 不涉及 aibert-media 总仓)。
  */
 
 import { getFontEmbedCSS, toBlob as domNodeToBlob } from 'html-to-image';

@@ -1007,7 +1007,7 @@ describe('buildGroupContextPrefix', () => {
 
     holder.resolveGroupHistoryImageFile.mockImplementation(
       async ({ ref }: { ref: { fileId: string; mimeType: string } }) => ({
-        absPath: `/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/${ref.fileId}.jpg`,
+        absPath: `/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/${ref.fileId}.jpg`,
         mimeType: ref.mimeType,
       }),
     );
@@ -1015,13 +1015,13 @@ describe('buildGroupContextPrefix', () => {
     const collected = await collectOfficialGroupHistoryImages(imageServices, payload, assembly, () => true);
     expect(collected.images).toEqual([
       {
-        absPath: '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/tom1.jpg',
+        absPath: '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/tom1.jpg',
         originalName: 'tom1.jpg',
         mimeType: 'image/jpeg',
         author: 'Tom',
       },
       {
-        absPath: '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/tom2.jpg',
+        absPath: '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/tom2.jpg',
         originalName: 'tom2.jpg',
         mimeType: 'image/jpeg',
         author: 'Tom',

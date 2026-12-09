@@ -144,6 +144,7 @@ test('source audit reports retained references and rejects private deployment fi
   }));
   write('apps/desktop/src/main/agentTool.ts', 'const server = "' + 'cindy_' + 'helper";\n');
   write('apps/desktop/src/main/scheduler-host/runner.ts', 'const proto = "cindy-script/1";\n');
+  write('apps/desktop/src/main/media.ts', 'const uri = "cindy-media://blobs/1";\n');
   write('apps/desktop/native/desktop-widgets/MacWidgetSupport.swift', 'let body = "Cindy에 로그인하면";\n');
   write('apps/desktop/resources/installer-directory-messages.nsh', '!define CINDY_INSTALLER_DISPLAY_NAME "Cindy"\n');
   const blocked = audit();
@@ -153,6 +154,7 @@ test('source audit reports retained references and rejects private deployment fi
     { file: 'apps/desktop/native/desktop-widgets/MacWidgetSupport.swift', line: 1, rule: 'old-brand-in-native-widget-copy' },
     { file: 'apps/desktop/resources/installer-directory-messages.nsh', line: 1, rule: 'old-brand-in-installer-copy' },
     { file: 'apps/desktop/src/main/agentTool.ts', line: 1, rule: 'old-agent-tool-in-source' },
+    { file: 'apps/desktop/src/main/media.ts', line: 1, rule: 'retired-cindy-protocol-in-source' },
     { file: 'apps/desktop/src/main/scheduler-host/runner.ts', line: 1, rule: 'old-script-protocol-in-source' },
     { file: 'apps/desktop/src/main/updateService.ts', line: 1, rule: 'old-brand-in-desktop-update-copy' },
     { file: 'apps/desktop/src/renderer/i18n/locales/de/common.json', line: 1, rule: 'old-brand-in-locale-value' },

@@ -35,7 +35,7 @@ export function isHistoryDetailTool(name: string): boolean {
 
 export function hasVisibleHistoryResult(content: unknown): boolean {
   const text = messageContentToPreview(content);
-  if (extractPayloadToolResultMedia(text).length > 0 || extractPayloadToolResultFiles(text).length > 0 || extractPayloadToolCardIds(text).length > 0 || /^(?:cindy-media|xdt-file):\/\/\S+$/.test(text.trim())) return true;
+  if (extractPayloadToolResultMedia(text).length > 0 || extractPayloadToolResultFiles(text).length > 0 || extractPayloadToolCardIds(text).length > 0 || /^(?:aibert-media|xdt-file):\/\/\S+$/.test(text.trim())) return true;
   // Source listings often contain these field names and error markers. Only a
   // real result object can claim a card; ordinary tool errors remain activities.
   try {

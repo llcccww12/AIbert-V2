@@ -81,7 +81,7 @@ describe('mobile session message labels', () => {
       for (const wrap of wrappers) {
         for (const tail of ['', '\n正文继续', `\n${'下一行\n'.repeat(1_000)}`]) {
           const label = sentSessionMessageChipLabel(`${wrap(token)}${tail}`);
-          expect(label, `${wrap(token).slice(0, 60)}`).not.toMatch(/!\[|<img|cindy-media|xdt-image/i);
+          expect(label, `${wrap(token).slice(0, 60)}`).not.toMatch(/!\[|<img|aibert-media|xdt-image/i);
         }
       }
     }

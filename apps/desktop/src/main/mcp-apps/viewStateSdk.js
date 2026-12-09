@@ -1,13 +1,13 @@
 /// <reference path="../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/ext-apps.d.ts" />
 import { McpUiResourceTeardownResultSchema } from '@modelcontextprotocol/ext-apps';
 
-const key = 'cindy/view-state';
+const key = 'aibert/view-state';
 const controllers = new WeakMap();
 const failure = code => Object.assign(new Error(code), { code });
 const channel = app => {
   const caps = app?.getHostCapabilities();
   return caps?.viewState ? { key: 'viewState', method: 'ui/set-view-state' }
-    : caps?.experimental?.[key] ? { key, method: 'cindy/view-state/set' } : undefined;
+    : caps?.experimental?.[key] ? { key, method: 'aibert/view-state/set' } : undefined;
 };
 
 // Reject values JSON.stringify would silently change; never invoke state accessors.

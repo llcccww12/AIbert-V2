@@ -217,23 +217,23 @@ it('routes the executor SDK in the App origin and cleans it up with the View', a
   expect(state.removed).toContain(root);
 });
 it('routes both optional Cindy state modules through the existing native asset list', async () => {
-  const sdk = { source: 'export class App {}', addons: { 'cindy/view-state': { source: 'export function createViewState(){}', reactSource: 'export function createViewStateHooks(){}' } } };
+  const sdk = { source: 'export class App {}', addons: { 'aibert/view-state': { source: 'export function createViewState(){}', reactSource: 'export function createViewStateHooks(){}' } } };
   let manifest: string[][] = [];
   state.start.mockImplementationOnce(async (_root, _entry, token, _csp, entries: string[][]) => {
     // Capture at the native call, not the mutable array retained by the mock.
     manifest = entries.map(row => [...row]);
     const root = 'file:///cache/mcp-apps/' + '01'.repeat(24);
-    expect(state.files.get(root + '/4')).toBe(sdk.addons['cindy/view-state'].source);
-    expect(state.files.get(root + '/5')).toBe(sdk.addons['cindy/view-state'].reactSource);
+    expect(state.files.get(root + '/4')).toBe(sdk.addons['aibert/view-state'].source);
+    expect(state.files.get(root + '/5')).toBe(sdk.addons['aibert/view-state'].reactSource);
     return `http://127.0.0.1:5001/__cindy/${token}`;
   });
   const view = await prepareMcpAppNativeDocument({ ...document, sdk }, 'native-key');
-  expect(manifest).toContainEqual(['__cindy/sdk/cindy/view-state.js', '4', 'text/javascript']);
-  expect(manifest).toContainEqual(['__cindy/sdk/cindy/view-state-react.js', '5', 'text/javascript']);
+  expect(manifest).toContainEqual(['__cindy/sdk/aibert/view-state.js', '4', 'text/javascript']);
+  expect(manifest).toContainEqual(['__cindy/sdk/aibert/view-state-react.js', '5', 'text/javascript']);
   const root = 'file:///cache/mcp-apps/' + '01'.repeat(24);
-  expect(state.files.get(root + '/4')).toBe(sdk.addons['cindy/view-state'].source);
-  expect(state.files.get(root + '/5')).toBe(sdk.addons['cindy/view-state'].reactSource);
-  expect(state.files.get(root + '/0')).toContain('http://127.0.0.1:5001/__cindy/sdk/cindy/view-state.js');
+  expect(state.files.get(root + '/4')).toBe(sdk.addons['aibert/view-state'].source);
+  expect(state.files.get(root + '/5')).toBe(sdk.addons['aibert/view-state'].reactSource);
+  expect(state.files.get(root + '/0')).toContain('http://127.0.0.1:5001/__cindy/sdk/aibert/view-state.js');
   await view.close();
 });
 
@@ -246,7 +246,7 @@ it('ignores malformed optional SDK metadata on the phone', async () => {
 });
 
 it('ignores malformed addons while keeping the official SDK on an older payload', async () => {
-  const sdk = { source: 'export class App {}', addons: { 'cindy/view-state': { source: 7 } } };
+  const sdk = { source: 'export class App {}', addons: { 'aibert/view-state': { source: 7 } } };
   const view = await prepareMcpAppNativeDocument({ ...document, sdk } as never, 'native-key');
   const root = 'file:///cache/mcp-apps/' + '01'.repeat(24);
   expect(state.files.get(root + '/3')).toBe(sdk.source);

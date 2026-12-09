@@ -687,7 +687,7 @@ async function resolveNewSessionConfig(
  * sentinel: read_by_url 读文档注图但不希望刷屏的场景必须尊重, 否则"总结这篇
  * 文档"会往 Slack 刷一堆插图)。视频本期不外发, 直接忽略。
  */
-/** 双协议:老 xdt-image(历史/未迁移工具)+ 新 cindy-media(媒体总仓,mivo /
+/** 双协议:老 xdt-image(历史/未迁移工具)+ 新 aibert-media(媒体总仓,mivo /
  *  art 等生成图迁移后均为此形态)。与 IM turnRunner 同判据——只认老协议会让
  *  hook Slack 拿不到任何生成图(2026-07-16 实踩)。 */
 function isRenderableImageUrl(u: string): boolean {
@@ -712,7 +712,7 @@ function awaitingInteractionNotice(kind: string): string {
   return imText(AWAITING_INTERACTION_NOTICE_KEY[kind] ?? 'imBot.text.hook.run.awaitingFallback');
 }
 
-/** 兜底账本图片白名单；X 还接收 MP4/MOV 视频:cindy-media 地址按扩展名判。 */
+/** 兜底账本图片白名单；X 还接收 MP4/MOV 视频:aibert-media 地址按扩展名判。 */
 const PRODUCED_IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp)$/i;
 
 /** 导出仅供单测(纯函数,不碰 electron)。 */
@@ -1641,11 +1641,11 @@ export function createMakerHookSessionRunner(
       } as const;
 
       // 入站附件: 解码后图片/文件分流(server 2026-07 起全 MIME 转发) ->
-      //   - 图片写入 cindy-media 媒体总仓(规则 25;不再通过 imageCacheStore
+      //   - 图片写入 aibert-media 媒体总仓(规则 25;不再通过 imageCacheStore
       //     切换): sendContent 用本地绝对 path 的 image block(maker 要 path
       //     而非 base64 / URL), 落库用 aibert-media:// URL(parseUserContent 只认
       //     {text,images:ImageRef[]} 形态, 裸 path 的 image block 会被忽略);
-      //   - 其它受支持媒体(视频/音频/模型)同样写 cindy-media；agent 仍拿
+      //   - 其它受支持媒体(视频/音频/模型)同样写 aibert-media；agent 仍拿
       //     blob 的绝对路径，消息持久化只保存 aibert-media:// 地址；
       //   - 真正的非媒体文件写 hook 附件目录(userData/hook-attachments/<sessionId>/,
       //     文件名消毒 + 随机前缀防碰撞): sendContent 用 file block(cc/codex
@@ -1698,11 +1698,11 @@ export function createMakerHookSessionRunner(
         const mimeType = file.mimeType.trim().toLowerCase().split(';', 1)[0] ?? '';
         if (!ports.isCindyMediaMime(mimeType)) {
           if (/^(?:image|audio|video|model)\//.test(mimeType)) {
-            // Recognizable media may only be persisted through cindy-media.
+            // Recognizable media may only be persisted through aibert-media.
             // Unsupported formats must fail explicitly, never fall through to
             // the feature-specific plain-file attachment directory.
             inboundAttachmentFailures += 1;
-            log.warn(`hook media attachment skipped (unsupported cindy-media MIME ${mimeType})`);
+            log.warn(`hook media attachment skipped (unsupported aibert-media MIME ${mimeType})`);
           } else {
             plainFiles.push(file);
           }

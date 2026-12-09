@@ -860,7 +860,7 @@ export function restoreRemoteOptimisticDraft(
  * URL。草稿附件和尚未受理的远程乐观发送都是合法的零引用 blob，而这些状态
  * 只在 renderer 内存，main 读不到——存储清理由设置页发起时把这份清单随 IPC
  * 带给 main，回收器把它们当活引用豁免。宁可多报(混着老 xdt-image 地址也
- * 没关系，main 侧只抽 cindy-media 指纹)。
+ * 没关系，main 侧只抽 aibert-media 指纹)。
  */
 export function getAllDraftAttachmentUrls(): string[] {
   const urls = new Set<string>([...remoteOptimisticAttachmentUrls, ...botGroupOutboxAttachmentUrls, ...botGroupThreadAttachmentUrls]);

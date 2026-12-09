@@ -525,7 +525,7 @@ async function collectMedia(
   if (!ctx.imagesOnly && m.sticker) unsupported.push({ type: 'sticker', label: m.sticker.emoji ?? 'sticker' });
 
   // 音视频以 file block(可读路径)交给模型, Agent 可自行抽帧/转写。字节进
-  // cindy-media 总仓(内容寻址/引用记账/统一回收), 不写冻结的 cc-agent 目录。
+  // aibert-media 总仓(内容寻址/引用记账/统一回收), 不写冻结的 cc-agent 目录。
   if (!ctx.imagesOnly) {
     for (const media of audioVideoFilesOf(m)) {
       await collectAudioVideo(ctx, media.file, media.name, media.mimeType, attachments, unsupported);
@@ -752,7 +752,7 @@ async function downloadTelegramFile(
     if (!buffer) return null;
 
     if (kind === 'image') {
-      // 图片新写入必须留在 cindy-media 总仓(内容寻址/引用记账/统一回收,
+      // 图片新写入必须留在 aibert-media 总仓(内容寻址/引用记账/统一回收,
       // 媒体规则 25) — host 仓拒收/未就绪时丢弃该附件, 不落无治理的
       // legacy 目录; 消息正文照常送达。
       if (!ctx.media) return null;

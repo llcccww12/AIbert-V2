@@ -15,7 +15,7 @@ const documentSchema = z.object({
   sdk: z.object({
     source: z.string().max(MCP_APPS_MAX_BYTES),
     addons: z.object({
-      'cindy/view-state': z.object({
+      'aibert/view-state': z.object({
         source: z.string().max(16 * 1024), reactSource: z.string().max(16 * 1024),
       }).optional(),
     }).optional().catch(undefined),

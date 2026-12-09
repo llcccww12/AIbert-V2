@@ -319,7 +319,7 @@ provider 继续拥有自己的 IO 与持久化，不复制一套存储实现。`
 | `data` | read/write/list/delete，与 fs:data 同参数 | 另需 fs:true，保留原配额与卸载清理 |
 | `library` | 与 aibert.library 相同的 op 与参数 | 另需 library:true，保留原子写、分块流、SQL 门与卸载不删 |
 | `handoff` | list；read/delete/touch 带 ref，read 可传 offset | 只处理本插件的交接副本，read 每次最多 64 KiB base64，并返回 nextOffset、原名和 sha256；读取会续期 |
-| `media` | read 带 ref，可传 offset | 只读本插件获授的 cindy-media 引用，每次最多 64 KiB base64，返回 nextOffset |
+| `media` | read 带 ref，可传 offset | 只读本插件获授的 aibert-media 引用，每次最多 64 KiB base64，返回 nextOffset |
 
 分享是具体内容的独立副本，接收方从 `provider:'handoff'` 的 list/read 取得，也可自行保存进
 自己的 KV 或 Library；源文件后续更新不会同步。source 为

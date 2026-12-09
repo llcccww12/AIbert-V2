@@ -4,7 +4,7 @@ export { safeAttachmentFileName } from './chatAttachmentName.js';
  * Attachments on group chat messages (docs/product-rules/bot-group-chat.md §3.1,
  * docs/dev-rules/media-storage-and-protocols.md).
  *
- * - Images live in cindy-media with a `bot-group-attachment` reference on the group, dropped
+ * - Images live in aibert-media with a `bot-group-attachment` reference on the group, dropped
  *   in the same transaction that deletes the group. Each member's Session adds its usual
  *   `session-attachment` reference when the turn is saved.
  * - A file picked on this computer stays where it is, exactly as in a task message.

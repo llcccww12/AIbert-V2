@@ -46,12 +46,12 @@ function isTaskWorktreePath(sourceRoot: string, workingDir: string): boolean {
   );
 }
 
-export function isCindyMakeWorktreePath(userData: string, workingDir: string): boolean {
+export function isAIbertMakeWorktreePath(userData: string, workingDir: string): boolean {
   return isTaskWorktreePath(makeSourceRoot(userData), workingDir);
 }
 
 /** Protect both layouts without granting the personal-build harness to an inactive store. */
-export function isCindyMakeManagedWorktreePath(userData: string, workingDir: string): boolean {
+export function isAIbertMakeManagedWorktreePath(userData: string, workingDir: string): boolean {
   return [SOURCE_DIRECTORY, LEGACY_SOURCE_DIRECTORY].some((name) => {
     const root = path.join(userData, name);
     if (isTaskWorktreePath(root, workingDir)) return true;

@@ -170,7 +170,7 @@ function modelSelectValue(raw: string): string {
  * - 注释先剥、反斜杠(CSS ident 转义)出现即整段拒——两者都能让下面的
  *   字面量匹配失明,而动画剥除没有 CSP 兜底,必须 fail-closed;
  * - `@import` / `expression(` 出现即整段拒(替换为空);
- * - `url(...)` 仅放行 cindy-media 图片地址,其余整个替换为 `none`;
+ * - `url(...)` 仅放行 aibert-media 图片地址,其余整个替换为 `none`;
  * - 剥控制字符,防解析歧义。
  */
 /** 剥控制字符(NUL–0x1F 与 DEL),防解析歧义;逐字符实现,避免正则里写控制字符转义。 */

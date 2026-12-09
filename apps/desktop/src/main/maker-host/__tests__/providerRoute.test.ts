@@ -10,7 +10,7 @@ import { configureSessionModelInterfaceStorage, sessionModelInterface } from '..
 import { afterEach, describe, it, expect, vi } from 'vitest';
 
 const { mockGetAppCapabilities } = vi.hoisted(() => ({
-  mockGetAppCapabilities: vi.fn(() => ({ canUseCindyGateway: true })),
+  mockGetAppCapabilities: vi.fn(() => ({ canUseAIbertGateway: true })),
 }));
 
 vi.mock('../../appCapabilities.js', () => ({
@@ -133,7 +133,7 @@ const CODEX_ACCOUNT_HEADER_DELETE = [
 ];
 
 afterEach(() => {
-  mockGetAppCapabilities.mockReturnValue({ canUseCindyGateway: true });
+  mockGetAppCapabilities.mockReturnValue({ canUseAIbertGateway: true });
   setProviderOAuthTokenReader(() => null);
   setOAuthTokenReader(() => null);
   setPendingCredentialSwitchReader(() => undefined);
@@ -348,7 +348,7 @@ describe('implicit local bridge resume routing', () => {
 
 describe('local mode Cindy gateway gate', () => {
   it('does not route explicit or implicit XD traffic when the capability is disabled', () => {
-    mockGetAppCapabilities.mockReturnValue({ canUseCindyGateway: false });
+    mockGetAppCapabilities.mockReturnValue({ canUseAIbertGateway: false });
     setSessionProvider('s-local-xd', 'xd');
     setXdGatewayModels([{ id: 'gpt-local-gate', agents: ['codex'] }]);
 

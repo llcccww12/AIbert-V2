@@ -388,7 +388,7 @@ export function extractPayloadToolResultMedia(toolResult: string): ExtractedPayl
     });
   };
 
-  // 图片/视频双协议:老 xdt-image/xdt-video(历史消息)+ 新 cindy-media(媒体总仓
+  // 图片/视频双协议:老 xdt-image/xdt-video(历史消息)+ 新 aibert-media(媒体总仓
   // 迁移后 art/mivo/codex 生成产物的地址形态,字段名不变、值换协议)。
   const isManagedImageUrl = (url: string): boolean =>
     url.startsWith('xdt-image://') || url.startsWith('aibert-media://') || isAibertMediaBlobUrl(url);

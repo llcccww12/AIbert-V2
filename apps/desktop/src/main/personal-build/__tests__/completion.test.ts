@@ -2,7 +2,7 @@ import type { AgentEvent } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  collectCindyMakeChanges,
+  collectAIbertMakeChanges,
   createCindyMakeCompletionTracker,
   type AIbertMakeCompletionSession,
 } from '../completion';
@@ -145,7 +145,7 @@ describe('completion branch protection', () => {
     async (branch) => {
       const git = vi.fn(async () => branch);
       await expect(
-        collectCindyMakeChanges(git, 'profile', 'profile/personal-build/worktrees/run'),
+        collectAIbertMakeChanges(git, 'profile', 'profile/personal-build/worktrees/run'),
       ).rejects.toThrow('Unexpected AIbert Make worktree');
       expect(git).toHaveBeenCalledTimes(1);
     },

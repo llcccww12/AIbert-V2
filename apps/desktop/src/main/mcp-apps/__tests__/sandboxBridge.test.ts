@@ -20,7 +20,7 @@ function fixture() {
     handlers.set(name, callback) };
   const style = { colorScheme: 'light' };
   const document = { documentElement: { style }, createElement: () => frame, body: { appendChild: vi.fn() } };
-  const html = mcpAppDirectSandboxDocument('cindy-mcp-app://view-view/resource', 'cindy-mcp-app://view/bridge');
+  const html = mcpAppDirectSandboxDocument('aibert-mcp-app://view-view/resource', 'aibert-mcp-app://view/bridge');
   const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
   new Script(script).runInNewContext({ window, document, fetch, setTimeout, clearTimeout, performance });
   return { handlers, parent, frame, fetch, pending, style };
@@ -47,7 +47,7 @@ it('reports a loaded resource only from its own resource window and origin', () 
   const f = fixture();
   const receive = f.handlers.get('message')!;
   const data = { type: 'cindy:resource-presented' };
-  const origin = 'cindy-mcp-app://view-view';
+  const origin = 'aibert-mcp-app://view-view';
   receive({ source: f.parent, origin, data });
   receive({ source: f.frame.contentWindow, origin: 'null', data });
   receive({ source: f.frame.contentWindow, origin, data: {
@@ -83,7 +83,7 @@ it('ignores forged App requests and Host responses from the Renderer, relaying o
   expect(f.frame.contentWindow.postMessage).not.toHaveBeenCalled();
   receive({ source: f.frame.contentWindow, data: call });
   expect(f.fetch).toHaveBeenCalledTimes(2);
-  expect(f.fetch.mock.calls[1][0]).toBe('cindy-mcp-app://view/bridge');
+  expect(f.fetch.mock.calls[1][0]).toBe('aibert-mcp-app://view/bridge');
   expect(JSON.parse(f.fetch.mock.calls[1][1].body))
     .toEqual({ op: 'message', message: call });
   expect(f.parent.postMessage).not.toHaveBeenCalled();

@@ -829,7 +829,7 @@ describe('turnRunner 渠道任务后台结果回传', () => {
     if (kind === 'rich-card') {
       await vi.waitFor(() => expect(stub.finalize).toHaveBeenCalledWith('结果 图 媒体 文件'));
       for (const [text] of stub.replace.mock.calls) {
-        expect(text).not.toMatch(/(?:xdt-image|xdt-file|cindy-media):/);
+        expect(text).not.toMatch(/(?:xdt-image|xdt-file|aibert-media):/);
       }
     } else {
       await vi.waitFor(() => expect(mocks.slackIm.sendMarkdownText).toHaveBeenCalledWith(

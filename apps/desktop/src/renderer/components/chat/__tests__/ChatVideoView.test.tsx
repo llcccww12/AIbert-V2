@@ -163,7 +163,7 @@ it('reports a playback failure without claiming the file is missing and lets the
 });
 // Regression: Seedance 2.5 1080p is HEVC-only; where Chromium cannot decode it the placeholder
 // used to be a dead end (retry only) for a file the user already paid for.
-// Tier 1, minimum input: one media error on a local cindy-media source.
+// Tier 1, minimum input: one media error on a local aibert-media source.
 it('offers reveal-in-folder on the failure placeholder for local media', async () => {
   const reveal = vi.fn().mockResolvedValue({ success: true });
   vi.stubGlobal('electronAPI', { showItemInFolder: reveal });

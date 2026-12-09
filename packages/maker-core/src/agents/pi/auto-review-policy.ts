@@ -1,5 +1,5 @@
 /**
- * pi 的 Auto-review adapter —— 把 cindy-bridge 冒泡上来的 pi 工具调用翻译成归一化
+ * pi 的 Auto-review adapter —— 把 aibert-bridge 冒泡上来的 pi 工具调用翻译成归一化
  * `ReviewableAction`,交 harness 无关的 AIbert Auto-Review Core(`../shared/auto-review.ts`)
  * 裁决。判定档语义见 core 文件头。
  *
@@ -53,7 +53,7 @@ function describeOtherTool(toolName: string, input: Record<string, unknown>): st
 }
 
 /**
- * pi 只读内置工具(与 cindy-bridge READONLY_BUILTINS 同集)。入参路径字段统一为 `path`。
+ * pi 只读内置工具(与 aibert-bridge READONLY_BUILTINS 同集)。入参路径字段统一为 `path`。
  *
  * 注意可达面:bridge 对这四个工具在**非凭证路径**时直接放行、根本不冒泡
  * (`aibert-bridge-source.ts` 的 `READONLY_BUILTINS.has(toolName) && !credentialRead` → return),

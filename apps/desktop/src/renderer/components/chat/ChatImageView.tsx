@@ -65,7 +65,7 @@ interface ChatImageViewProps {
    * 当这张图是一个 3D 模型任务的预览缩略图时,把对应模型文件的元数据传过来。
    * 设置后点击路由到 ModelLightbox(3D 查看器),右键菜单从默认的"复制图片 /
    * 打开图片所在目录"换成"打开模型 / 打开模型所在目录" — 操作的是模型文件
-   * 本体(mivo fileId 懒下载 / cindy-media 总仓 GLB),不是预览图本身。
+   * 本体(mivo fileId 懒下载 / aibert-media 总仓 GLB),不是预览图本身。
    * undefined 时菜单/行为完全不变,跟未引入这个 prop 之前等价。
    */
   modelFile?: ToolMediaModelFile;

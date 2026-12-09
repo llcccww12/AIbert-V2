@@ -28,7 +28,7 @@ import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentia
 import { redactMobileVoiceCredentialText } from '@/session/mobileVoiceCredentialRedaction';
 import { createMobileAsrProvider } from '@/session/mobileRealtimeAsrProvider';
 import {
-  CINDY_MANAGED_REFINER_PROVIDER,
+  AIBERT_MANAGED_REFINER_PROVIDER,
   type MobileCindyVoiceAsrConnection,
 } from '@/session/mobileAIbertVoiceSession';
 import {
@@ -185,7 +185,7 @@ export function createMobileVoiceControllerSession(
     try {
       const request = refiner.buildWarmupRequest();
       const promptCacheKey = makeMobileRefinerPromptCacheKey({
-        model: CINDY_MANAGED_REFINER_PROVIDER,
+        model: AIBERT_MANAGED_REFINER_PROVIDER,
         schemaName: 'dictation_refinement',
         promptVersion: request.promptVersion,
         system: request.system,
@@ -964,9 +964,9 @@ function createMobileRefiner(
   return new DictationRefiner({
     client: new MobileLiteLlmTextModelClient({
       requestTargetProvider: (requestOptions) =>
-        refinerTargetProvider(CINDY_MANAGED_REFINER_PROVIDER, requestOptions),
+        refinerTargetProvider(AIBERT_MANAGED_REFINER_PROVIDER, requestOptions),
     }),
-    model: CINDY_MANAGED_REFINER_PROVIDER,
+    model: AIBERT_MANAGED_REFINER_PROVIDER,
     promptCacheScope: mobileRefinerPromptCacheScope(credential),
     contextProvider: () => buildMobileVoiceRefinementContext(credential, {
       refinementContext: options.refinementContext,

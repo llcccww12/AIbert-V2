@@ -96,7 +96,7 @@ function blobPath(hash: string, ext: string): string {
 const OLD = 100 * 60 * 60 * 1000; // 100h,超过 72h 缓冲期
 
 describe('extractBlobHashes / collectLiveHashes(活引用取证)', () => {
-  it('从任意文本抽取 cindy-media 指纹,三个来源合并', async () => {
+  it('从任意文本抽取 aibert-media 指纹,三个来源合并', async () => {
     const h1 = 'a'.repeat(64);
     const h2 = 'b'.repeat(64);
     const h3 = 'c'.repeat(64);

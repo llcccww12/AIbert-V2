@@ -3,20 +3,20 @@
  * ---------------------------------------------------------------------------
  * 入站附件(base64)的纯解码 + 校验 —— 图片/文件分流解出字节。
  *
- * 刻意只依赖 node 内建 + 类型, 不 import electron / cindy-media / maker-host:
- * 真正落盘(受支持媒体写 cindy-media 媒体总仓、普通文件写 hook 附件目录,
+ * 刻意只依赖 node 内建 + 类型, 不 import electron / aibert-media / maker-host:
+ * 真正落盘(受支持媒体写 aibert-media 媒体总仓、普通文件写 hook 附件目录,
  * 依赖 app.getPath)由 session-runner 承担, 本文件保持纯函数便于单测直接 import
  * (session-runner 顶层拉整条 maker + electron 链, 直接测它会连带加载失败)。
  * 图片白名单权威来源是 hook-protocol 的 isSupportedImageMime(png/jpeg/gif/
  * webp), 与 provider 下载端同一份; 白名单外的附件不再丢弃 —— server 已放开
  * 全 MIME 转发(2026-07), 这里按「文件」分流。session-runner 会将受支持
- * 媒体交给 cindy-media、明确拒绝可识别但尚不受支持的媒体格式，其余普通
+ * 媒体交给 aibert-media、明确拒绝可识别但尚不受支持的媒体格式，其余普通
  * 文件再交给 agent。
  */
 
 import { isSupportedImageMime, type TaskAttachment } from '@aibert/slack-hook-protocol';
 
-/** 解码后的图片附件(字节 + 元信息); session-runner 据此写 cindy-media 媒体总仓。 */
+/** 解码后的图片附件(字节 + 元信息); session-runner 据此写 aibert-media 媒体总仓。 */
 export interface DecodedImage {
   bytes: Buffer;
   mimeType: string;
@@ -41,7 +41,7 @@ export function isImageMime(mime: string): boolean {
  * 解码入站 base64 附件, 按「agent 可直接看的图片 / 其余一律当文件」分流。
  * 空字节跳过(只 warn, 不抛), 不影响其它附件,并通过 skipped 让调用方在最终
  * 回复里显式报告附件处理不完整。返回的字节不落盘 —— 图片由调用方交给
- * cindy-media ingest(内容指纹落盘, 不信任对端 name), 其余项由调用方再按
+ * aibert-media ingest(内容指纹落盘, 不信任对端 name), 其余项由调用方再按
  * 媒体白名单决定写媒体总仓或 hook 附件目录。
  */
 export function decodeAttachments(

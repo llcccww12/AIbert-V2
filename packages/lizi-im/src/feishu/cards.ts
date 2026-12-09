@@ -188,7 +188,7 @@ export function buildMarkdownCardV2(text: string): unknown {
  * missing the URL (upload failed).
  *
  * 图片引用识别用 xdtRefs 的共享双协议正则(老 xdt-image + 媒体总仓
- * cindy-media)——此前这里是只认 xdt-image 的本地副本,cindy-media 引用
+ * aibert-media)——此前这里是只认 xdt-image 的本地副本,aibert-media 引用
  * 匹配不上:上传拿到了 image_key 却拼不进卡片,正文残留字面量 markdown。
  *
  * Used by buildReplyCardV2 (streamingText finalize) after all managed image

@@ -458,7 +458,7 @@ describe('chat embedding availability wiring', () => {
     expect(end).toBeGreaterThan(start);
     const handler = bootstrapSource.slice(start, end);
     expect(handler).toMatch(/throwIpcError\(\s*'UNSUPPORTED_CAPABILITY'/);
-    expect(handler).not.toContain("requireAppCapability('canUseCindyGateway'");
+    expect(handler).not.toContain("requireAppCapability('canUseAIbertGateway'");
   });
 
   it('rejects stale renderer owner stamps before mutating an account setting', () => {

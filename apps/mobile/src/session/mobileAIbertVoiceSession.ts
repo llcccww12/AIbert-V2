@@ -46,9 +46,9 @@ export type MobileCindyVoiceAsrConnection = {
 /**
  * 润色模型选择与 failover 交给 voice-server:会话用这个标记创建,refine 目标也
  * 携带它作为 provider,服务端跑自己配置的模型链(与 desktop
- * CindyVoiceSessionClient 的 CINDY_MANAGED_REFINER_PROVIDER 同构)。
+ * CindyVoiceSessionClient 的 AIBERT_MANAGED_REFINER_PROVIDER 同构)。
  */
-export const CINDY_MANAGED_REFINER_PROVIDER = 'auto';
+export const AIBERT_MANAGED_REFINER_PROVIDER = 'auto';
 
 type AccessTokenProvider = () => Promise<string | null>;
 type AuthenticatedApiFetch = <T>(
@@ -107,7 +107,7 @@ export class MobileCindyVoiceRunContext {
       // 参数校验类 400(旧服务端拒绝 auto 的实际错误码是 INVALID_PARAMS),避免
       // 其它形态的 400 误入降级路径;降级标记仍只在无润色重试成功后置位——重试
       // 成功本身就证明 400 由 'auto' 标记引起。
-      const legacyServerRejection = this.refinerProvider === CINDY_MANAGED_REFINER_PROVIDER
+      const legacyServerRejection = this.refinerProvider === AIBERT_MANAGED_REFINER_PROVIDER
         && !this.refinerUnavailableOnServer
         && error instanceof ApiError
         && error.status === 400
@@ -276,8 +276,8 @@ const CINDY_MANAGED_ASR_CHAIN = [
 /** 托管润色单链:模型选择与 failover 全部在 voice-server,客户端只带 'auto' 标记。 */
 const CINDY_MANAGED_REFINER_CHAIN = [
   {
-    provider: CINDY_MANAGED_REFINER_PROVIDER,
-    model: CINDY_MANAGED_REFINER_PROVIDER,
+    provider: AIBERT_MANAGED_REFINER_PROVIDER,
+    model: AIBERT_MANAGED_REFINER_PROVIDER,
     auth: 'api-key',
     transport: 'litellm-chat-completions',
     endpointPath: '/v1/chat/completions',

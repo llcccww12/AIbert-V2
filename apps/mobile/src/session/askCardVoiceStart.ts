@@ -9,7 +9,7 @@ import type { RetainedFailedVoiceAudio } from '@aibert/voice-input-core';
 import { i18n } from '@/i18n';
 import type { AskCardAuth } from '@/session/askCardAuth';
 import {
-  CINDY_MANAGED_REFINER_PROVIDER,
+  AIBERT_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
 } from '@/session/mobileAIbertVoiceSession';
@@ -96,7 +96,7 @@ export async function startAskCardDictation(input: {
     input.refreshAccessToken,
     input.apiFetch as ConstructorParameters<typeof MobileCindyVoiceRunContext>[2],
     credential.settings?.language,
-    CINDY_MANAGED_REFINER_PROVIDER,
+    AIBERT_MANAGED_REFINER_PROVIDER,
   );
   const audioGate = createMobileSpeakerGate(input.onSpeakerFiltered).catch(() => undefined);
   const initialDraft = input.getText();
@@ -160,7 +160,7 @@ export async function replayAskCardDictation(input: {
     input.refreshAccessToken,
     input.apiFetch as ConstructorParameters<typeof MobileCindyVoiceRunContext>[2],
     credential.settings?.language,
-    CINDY_MANAGED_REFINER_PROVIDER,
+    AIBERT_MANAGED_REFINER_PROVIDER,
   );
   await replayMobileVoiceAudio({
     audio: input.audio,

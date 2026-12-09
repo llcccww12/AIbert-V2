@@ -24,9 +24,9 @@ async function fixture(saved: unknown = null, supported = true) {
   vi.useFakeTimers();
   const save = vi.fn(async (_state: unknown) => ({}));
   const bridge = new AppBridge(null, { name: 'fixture', version: '1' },
-    supported ? { experimental: { 'cindy/view-state': { maxBytes: 65536 } } } : {},
-    { hostContext: { 'cindy/view-state': saved } });
-  bridge.setRequestHandler(z.object({ method: z.literal('cindy/view-state/set'), params: z.object({ state: z.unknown() }) }),
+    supported ? { experimental: { 'aibert/view-state': { maxBytes: 65536 } } } : {},
+    { hostContext: { 'aibert/view-state': saved } });
+  bridge.setRequestHandler(z.object({ method: z.literal('aibert/view-state/set'), params: z.object({ state: z.unknown() }) }),
     request => save(request.params.state));
   const app = new App({ name: 'fixture', version: '1' }, {}, { autoResize: false });
   const [page, host] = InMemoryTransport.createLinkedPair();

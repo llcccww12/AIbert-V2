@@ -321,7 +321,7 @@ describe('MCP App transport lifecycle', () => {
     f.invoke.mockImplementation(async (_session, input) => input.op === 'open'
       ? { viewId: 'view', transport: 'sandbox', prefersBorder: true } : {});
     expect(await f.controller.open({})).toEqual({ viewId: 'view', transport: 'sandbox', prefersBorder: true });
-    f.controller.sandboxReady('cindy-mcp-app://forged/resource');
+    f.controller.sandboxReady('aibert-mcp-app://forged/resource');
     f.controller.receive({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: {} });
     f.controller.receive({ jsonrpc: '2.0', method: 'ui/notifications/initialized' });
     f.controller.receive({ jsonrpc: '2.0', method: 'ui/notifications/size-changed', params: { height: 420 } });
@@ -362,11 +362,11 @@ describe('MCP App transport lifecycle', () => {
   it('relays initialization and complete HTML only after sandbox ready', async () => {
     const f = fixture();
     await f.controller.open({});
-    f.controller.sandboxReady('cindy-mcp-app://view-view/resource');
+    f.controller.sandboxReady('aibert-mcp-app://view-view/resource');
     expect(f.post).toHaveBeenCalledWith(
       expect.objectContaining({
         method: 'ui/notifications/sandbox-resource-ready',
-        params: { html: document.html, resourceUrl: 'cindy-mcp-app://view-view/resource' },
+        params: { html: document.html, resourceUrl: 'aibert-mcp-app://view-view/resource' },
       }),
     );
     f.controller.receive({ jsonrpc: '2.0', method: 'ui/notifications/initialized' });
@@ -472,7 +472,7 @@ describe('MCP App transport lifecycle', () => {
     const teardown = f.post.mock.calls.at(-1)![0] as AppRpc;
     const pending = f.controller.close();
     const save: AppRpc = {
-      jsonrpc: '2.0', id: 'save', method: 'cindy/view-state/set', params: { state: { version: 1, page: 2 } },
+      jsonrpc: '2.0', id: 'save', method: 'aibert/view-state/set', params: { state: { version: 1, page: 2 } },
     };
     f.controller.receive(save);
     await flush();

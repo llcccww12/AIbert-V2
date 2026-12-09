@@ -2,7 +2,7 @@ import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { AIBERT_MAKE_SESSION_SOURCE } from '../../../shared/aibertMakeSession.js';
 import { AIBERT_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { normalizeWorkingDirForStorage } from '../../../shared/workingDir.js';
-import { isCindyMakeWorktreePath } from '../../personal-build/taskWorkspace.js';
+import { isAIbertMakeWorktreePath } from '../../personal-build/taskWorkspace.js';
 import { normalizeRemoteHostId } from '../mapper.js';
 import { throwIpcError } from '../../utils/ipcValidate.js';
 
@@ -32,7 +32,7 @@ export function assertRendererSessionSourceAllowed(input: {
     throwIpcError('UNSUPPORTED_CAPABILITY', `${BRAND_NAME} Make tasks are local-only`);
   }
   const requested = normalizeWorkingDirForStorage(input.workingDir);
-  if (!requested || !isCindyMakeWorktreePath(input.userData, requested)) {
+  if (!requested || !isAIbertMakeWorktreePath(input.userData, requested)) {
     throwIpcError('INVALID_PARAMS', `${BRAND_NAME} Make tasks can only use a managed task worktree`);
   }
 }

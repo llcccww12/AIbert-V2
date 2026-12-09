@@ -125,7 +125,7 @@ type SingleResult =
   | { unsupported: UnsupportedEntry };
 
 /**
- * 单个附件: 图片与音视频入 cindy-media 总仓(host.media), 其余文件交 host 暂存
+ * 单个附件: 图片与音视频入 aibert-media 总仓(host.media), 其余文件交 host 暂存
  * (host.files, 路由到任务后移入任务附件目录)。host 缺对应能力或总仓拒收格式时
  * 如实标不支持 —— 不写 `cc-agent/feishu-media`(冻结的历史兼容层, 只读)。
  */

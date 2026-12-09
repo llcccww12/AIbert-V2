@@ -554,7 +554,7 @@ describe('payloadSummary', () => {
     expect(extractPayloadToolResultMedia('not json xdt_image_url')).toEqual([]);
   });
 
-  it('extracts ghost-world audio tracks (xdt_audio_tracks + cindy-media,意识 xd-mivo 链路)', () => {
+  it('extracts ghost-world audio tracks (xdt_audio_tracks + aibert-media,意识 xd-mivo 链路)', () => {
     const media = extractPayloadToolResultMedia(JSON.stringify({
       xdt_audio_tracks: [
         { kind: 'music', title: '雨后城市', xdt_audio_url: 'aibert-media://blobs/aa.mp3' },
@@ -572,7 +572,7 @@ describe('payloadSummary', () => {
     ]);
   });
 
-  it('extracts cindy-media blob URLs from tool results (媒体总仓迁移后的新地址形态)', () => {
+  it('extracts aibert-media blob URLs from tool results (媒体总仓迁移后的新地址形态)', () => {
     const media = extractPayloadToolResultMedia(JSON.stringify({
       xdt_image_url: 'aibert-media://blobs/aa11bb22cc33.png',
       xdt_image_urls: ['aibert-media://blobs/dd44ee55ff66.webp'],

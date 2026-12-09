@@ -25,7 +25,7 @@ import {
   resolveMakeToolEnvironment,
 } from './toolchainEnvironment.js';
 import { cindyMakeManager } from './manager.js';
-import { isCindyMakeWorktreePath, makeSourceRoot, makeSourceCheckoutPath } from './sourcePaths.js';
+import { isAIbertMakeWorktreePath, makeSourceRoot, makeSourceCheckoutPath } from './sourcePaths.js';
 import { historyBuildRollback } from './buildRollback.js';
 import {
   getCindyMakeHistory,
@@ -108,7 +108,7 @@ async function load(sessionId: string, completionId: string): Promise<StoredCont
     row.remoteHostId ||
     row.status !== 'active' ||
     !row.workingDir ||
-    !isCindyMakeWorktreePath(userData, row.workingDir)
+    !isAIbertMakeWorktreePath(userData, row.workingDir)
   )
     throw makeTestError('unavailable');
   const [card] = await db

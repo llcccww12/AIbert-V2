@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   access: { disabledModels: {} as Record<string, boolean>, disabledProviders: {} as Record<string, boolean> },
   gateway: true, generation: 1,
 }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: mocks.gateway }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: mocks.gateway }) }));
 vi.mock('../../authManager.js', () => ({ getAuthState: () => ({ ownerGeneration: mocks.generation }) }));
 vi.mock('../../maker-host/active-catalog.js', () => ({ getXdGatewayModels: () => mocks.models, getActiveCatalog: () => ({ providers: [{ id: 'xd', agents: ['claude-code'] }] }) }));
 vi.mock('../../maker-host/model-disable-store.js', () => ({ readModelDisableOverrides: () => mocks.access }));

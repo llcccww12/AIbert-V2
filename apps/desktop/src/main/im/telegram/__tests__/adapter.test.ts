@@ -395,7 +395,7 @@ describe('Telegram group history media', () => {
       attachments: [
         {
           kind: 'image' as const,
-          absPath: '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/ab12.jpg',
+          absPath: '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/ab12.jpg',
           originalName: 'forwarded.jpg',
           mimeType: 'image/jpeg',
           author: 'Tom',
@@ -425,7 +425,7 @@ describe('Telegram group history media', () => {
     expect(result?.contextAttachments).toEqual([
       {
         kind: 'image',
-        absPath: '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/ab12.jpg',
+        absPath: '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/ab12.jpg',
         originalName: 'forwarded.jpg',
         mimeType: 'image/jpeg',
       },

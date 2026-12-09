@@ -544,7 +544,7 @@ it('delivers the final view-state save through device invoke during native close
     MessageEvent: class { data: unknown; constructor(_type: string, init: any) { this.data = init.data; } },
   });
   const teardown = dispatchEvent.mock.calls[0][0].data;
-  const save = { jsonrpc: '2.0', id: 'save', method: 'cindy/view-state/set', params: { state: { version: 1, draft: 'latest' } } };
+  const save = { jsonrpc: '2.0', id: 'save', method: 'aibert/view-state/set', params: { state: { version: 1, draft: 'latest' } } };
   await act(async () => props.onMessage({ nativeEvent: { data: JSON.stringify({ key, message: save }) } }));
   await act(async () => { await Promise.resolve(); });
   const messageCall = state.invoke.mock.calls.find(([, , [, input]]) => input.op === 'message' && input.message?.id === save.id);

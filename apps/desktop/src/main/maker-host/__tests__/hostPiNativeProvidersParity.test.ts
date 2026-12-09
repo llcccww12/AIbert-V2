@@ -57,7 +57,7 @@ vi.mock('../../appSessionState.js', async (importOriginal) => {
     isAppSessionBoundaryPending: () => false,
   };
 });
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../../secrets/providerSecretStore.js', async (original) => ({
   ...(await original<typeof import('../../secrets/providerSecretStore.js')>()),
   getProviderSecretStore: () => ({ get: () => h.gatewayKey, remove: () => ({ success: true }) }),

@@ -17,7 +17,7 @@ import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 export interface ProviderAccessContext {
   /** False for account-free local sessions, in every build flavor. */
-  canUseCindyGateway?: boolean;
+  canUseAIbertGateway?: boolean;
 }
 
 const CINDY_AI_PROVIDER_ID = 'xd';
@@ -110,7 +110,7 @@ export function projectUnverifiedCatalogFallbackForBuildRegion(
 
 /** Cindy AI requires a Cindy account session; every membership kind may select it. */
 export function isProviderSelectable(providerId: string, context: ProviderAccessContext): boolean {
-  return !(providerId === CINDY_AI_PROVIDER_ID && context.canUseCindyGateway === false);
+  return !(providerId === CINDY_AI_PROVIDER_ID && context.canUseAIbertGateway === false);
 }
 
 /** Whether the projected account catalog can route a Cindy-managed embedding model. */

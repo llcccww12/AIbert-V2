@@ -44,7 +44,7 @@ vi.mock('../sourcePreparation.js', () => ({
   readCurrentCindySourceStatus: harness.source,
 }));
 vi.mock('../taskWorkspace.js', () => ({
-  createCindyMakeWorktree: harness.workspace,
+  createAIbertMakeWorktree: harness.workspace,
   installCindyMakeWorktree: harness.install,
 }));
 vi.mock('../upstreamMergeRuntime.js', () => ({

@@ -175,7 +175,7 @@ export function buildContentSecurityPolicy(ctx: CspContext): string {
     'object-src': ["'none'"],
     // MCP Apps frames use only the isolated custom scheme; other frame sources
     // remain blocked. The RSB <webview> is not governed by frame-src.
-    'frame-src': ['cindy-mcp-app:'],
+    'frame-src': ['aibert-mcp-app:'],
     'frame-ancestors': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

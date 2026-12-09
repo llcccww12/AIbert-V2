@@ -132,7 +132,7 @@ export async function prepareChatReplyImages(text: string, sessionId: string, as
   for (const source of media) {
     const ref = source.video ? source : imageRefs.get(replacements.get(source.url) ?? source.url);
     if (!ref) continue;
-    if (!/^(cindy-media|xdt-image):\/\//.test(ref.url) || delivered.has(ref.url)) continue;
+    if (!/^(aibert-media|xdt-image):\/\//.test(ref.url) || delivered.has(ref.url)) continue;
     const blob = parseBlobUrl(ref.url);
     if (!blob || attachments.length >= BOT_GROUP_ATTACHMENTS_MAX
       || !await sessionCanRead(blob.hash, sessionId, getDbClient().drizzle)) throw new Error('ATTACHMENT_UNAVAILABLE');

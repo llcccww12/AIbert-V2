@@ -43,7 +43,7 @@ async function fixture(resourceSessionId?: string | null, caller = 'device:test'
     viewState,
   });
   hosts.push(host);
-  const context = { 'cindy/view-state': { forged: true }, viewState: 'forged' };
+  const context = { 'aibert/view-state': { forged: true }, viewState: 'forged' };
   const open = () => resourceSessionId === undefined
     ? host.open(caller, 'task', 'card', context)
     : host.openResource(caller, sessionId, { id: 'resource', title: 'Resource', serverId: config.id,
@@ -64,7 +64,7 @@ async function fixture(resourceSessionId?: string | null, caller = 'device:test'
     await vi.advanceTimersByTimeAsync(0);
     return result;
   };
-  const set = (id: number, value: unknown) => dispatch(doc.viewId, id, 'cindy/view-state/set', { state: value });
+  const set = (id: number, value: unknown) => dispatch(doc.viewId, id, 'aibert/view-state/set', { state: value });
   return { host, doc, open, initialize, dispatch, reply, set, read, save, viewState, config,
     changeOwner() { owner = {}; }, connection };
 }
@@ -75,8 +75,8 @@ it.each([null, 'task'])('does not offer card state to an independent resource (s
   const f = await fixture(sessionId);
   const init = await f.initialize();
   expect(init.result?.protocolVersion).toBe('2026-01-26');
-  expect(init.result?.hostCapabilities.experimental?.['cindy/view-state']).toBeUndefined();
-  expect(init.result?.hostContext['cindy/view-state']).toBeUndefined();
+  expect(init.result?.hostCapabilities.experimental?.['aibert/view-state']).toBeUndefined();
+  expect(init.result?.hostContext['aibert/view-state']).toBeUndefined();
   expect(init.result?.hostContext.viewState).toBeUndefined();
   await f.set(2, { draft: 'not a card' });
   expect((await f.reply(f.doc.viewId, 2)).error?.code).toBe(-32601);
@@ -87,24 +87,24 @@ it.each([null, 'task'])('does not offer card state to an independent resource (s
 it('restores only at initialize, persists only after set, and clears with null', async () => {
   const f = await fixture();
   const init = await f.initialize();
-  expect(init.result?.hostCapabilities.experimental['cindy/view-state']).toMatchObject({ maxBytes: 65536 });
-  expect(init.result?.hostContext['cindy/view-state']).toEqual({ version: 1, draft: 'private-draft' });
+  expect(init.result?.hostCapabilities.experimental['aibert/view-state']).toMatchObject({ maxBytes: 65536 });
+  expect(init.result?.hostContext['aibert/view-state']).toEqual({ version: 1, draft: 'private-draft' });
   expect(init.result?.hostContext.viewState).toBeUndefined();
   expect(f.read).toHaveBeenCalledTimes(1);
   expect(f.save).not.toHaveBeenCalled();
   await f.set(2, { version: 1, page: 3 });
   expect((await f.reply(f.doc.viewId, 2)).result).toEqual({});
-  f.host.context('device:test', 'task', f.doc.viewId, { theme: 'dark', 'cindy/view-state': { forged: true } });
+  f.host.context('device:test', 'task', f.doc.viewId, { theme: 'dark', 'aibert/view-state': { forged: true } });
   const notifications = (await f.host.poll('device:test', 'task', f.doc.viewId, 0)).filter(e => e.message && 'method' in e.message);
   expect(JSON.stringify(notifications)).not.toContain('private-draft');
-  expect(JSON.stringify(notifications)).not.toContain('cindy/view-state');
+  expect(JSON.stringify(notifications)).not.toContain('aibert/view-state');
   await f.host.teardown('device:test', 'task', f.doc.viewId);
   const next = await f.open();
-  expect((await f.initialize(next.viewId, 3)).result?.hostContext['cindy/view-state']).toEqual({ version: 1, page: 3 });
-  await f.dispatch(next.viewId, 4, 'cindy/view-state/set', { state: null });
+  expect((await f.initialize(next.viewId, 3)).result?.hostContext['aibert/view-state']).toEqual({ version: 1, page: 3 });
+  await f.dispatch(next.viewId, 4, 'aibert/view-state/set', { state: null });
   expect((await f.reply(next.viewId, 4)).result).toEqual({});
   const again = await f.open();
-  expect((await f.initialize(again.viewId, 5)).result?.hostContext['cindy/view-state']).toBeNull();
+  expect((await f.initialize(again.viewId, 5)).result?.hostContext['aibert/view-state']).toBeNull();
 });
 it.each(['failure', 'timeout'])('omits capability and forged data on read %s', async mode => {
   const f = await fixture();
@@ -113,8 +113,8 @@ it.each(['failure', 'timeout'])('omits capability and forged data on read %s', a
   const pending = f.initialize();
   if (mode === 'timeout') await vi.advanceTimersByTimeAsync(2000);
   const init = await pending;
-  expect(init.result?.hostCapabilities.experimental?.['cindy/view-state']).toBeUndefined();
-  expect(init.result?.hostContext['cindy/view-state']).toBeUndefined();
+  expect(init.result?.hostCapabilities.experimental?.['aibert/view-state']).toBeUndefined();
+  expect(init.result?.hostContext['aibert/view-state']).toBeUndefined();
   expect(init.result?.hostContext.viewState).toBeUndefined();
   await f.set(2, { draft: 'do not overwrite' });
   expect((await f.reply(f.doc.viewId, 2)).error?.code).toBe(-32603);
@@ -158,8 +158,8 @@ it('restores the successful pending batch after the old in-flight batch fails', 
   b.resolve();
   const init = await initializing;
   expect(f.read).toHaveBeenCalledTimes(2);
-  expect(init.result?.hostContext['cindy/view-state']).toEqual({ version: 1, page: 3 });
-  expect(init.result?.hostCapabilities.experimental['cindy/view-state']).toMatchObject({ maxBytes: 65536 });
+  expect(init.result?.hostContext['aibert/view-state']).toEqual({ version: 1, page: 3 });
+  expect(init.result?.hostCapabilities.experimental['aibert/view-state']).toMatchObject({ maxBytes: 65536 });
 });
 it('bounds unacknowledged requests and does not replace the latest valid pending value on rejection', async () => {
   const f = await fixture(); await f.initialize(); const gate = deferred();
@@ -250,7 +250,7 @@ it('retained input survives five-second expiry close and reopen via Host state r
   expect(f.save).toHaveBeenCalledOnce();
   expect(tools).not.toHaveBeenCalled();
   const next = await f.open();
-  expect((await f.initialize(next.viewId, 5)).result?.hostContext['cindy/view-state']).toEqual({ version: 1, draft: 'latest' });
+  expect((await f.initialize(next.viewId, 5)).result?.hostContext['aibert/view-state']).toEqual({ version: 1, draft: 'latest' });
 });
 
 it.each(['failure', 'timeout'])('retained final save %s does not extend the one-second close deadline', async reason => {

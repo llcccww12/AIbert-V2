@@ -49,7 +49,7 @@ export function createHostModelAccess(options: {
     log,
   });
   const rejection = createGatewayKeyRejectionReporter({
-    canUseCindyGateway: enabled,
+    canUseAIbertGateway: enabled,
     isSessionBoundaryPending: () => !current(),
     getCredentialSource: () => metadata.getSource(),
     readCurrentKey: options.readKey,

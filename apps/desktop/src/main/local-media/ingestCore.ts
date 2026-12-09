@@ -1,5 +1,5 @@
 /**
- * ingest.ts — cindy-media 统一入库助手(媒体总仓的唯一推荐写入口)。
+ * ingest.ts — aibert-media 统一入库助手(媒体总仓的唯一推荐写入口)。
  * ---------------------------------------------------------------------------
  * 契约:docs/dev-rules/media-storage-and-protocols.md。
  *
@@ -86,7 +86,7 @@ export function createMediaIngest(ports: MediaIngestPorts) {
   const { blobStore, withMediaRefCompensation } = ports;
 
 
-  const log = createLogger('cindy-media-ingest');
+  const log = createLogger('aibert-media-ingest');
 
   /**
    * 一段媒体字节入总仓:指纹落盘 → blob 入账 → 挂引用,返回指纹与永久地址。

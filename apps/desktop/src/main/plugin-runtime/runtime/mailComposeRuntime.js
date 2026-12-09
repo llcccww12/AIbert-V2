@@ -64,7 +64,7 @@ var cindyMail = (function () {
           let id = value.slice(4);
           try { id = decodeURIComponent(id); } catch (_) { /* Literal CID. */ }
           if (!ids.includes(cid(id))) issue ||= 'missingImage';
-        } else if (/^(?:cindy-media|xdt-image|blob|file):/i.test(value)) issue ||= 'localImage';
+        } else if (/^(?:aibert-media|xdt-image|blob|file):/i.test(value)) issue ||= 'localImage';
         return value;
       };
       const checkCss = value => value.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi,

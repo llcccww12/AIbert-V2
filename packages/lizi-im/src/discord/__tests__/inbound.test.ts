@@ -2115,7 +2115,7 @@ function tempDir(): string {
   return dir;
 }
 
-/** Fake cindy-media store: images → `/blobs/<token>.png`, other media → `/blobs/<token>.bin`. */
+/** Fake aibert-media store: images → `/blobs/<token>.png`, other media → `/blobs/<token>.bin`. */
 function makeMedia() {
   const discards: Array<ReturnType<typeof vi.fn>> = [];
   return {

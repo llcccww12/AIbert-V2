@@ -128,7 +128,7 @@ export const CINDY_GUEST_CONTEXT_DATA_FILENAME = 'cindy-guest-context.json';
 
 /**
  * 写进 configHome/internal-extensions 的扩展源码(跑在 Pi 进程里，不能 import AIbert 模块)。
- * 必须排在 cindy-bridge 之前加载：托管时 bridge 在 before_agent_start 里按当前选项渲染整段
+ * 必须排在 aibert-bridge 之前加载：托管时 bridge 在 before_agent_start 里按当前选项渲染整段
  * 系统提示，说明文件要先放进去。模板里不得出现反引号与 `${`(外层 String.raw 会插值)。
  */
 export const CINDY_GUEST_CONTEXT_EXTENSION_SOURCE = String.raw`/**

@@ -311,7 +311,7 @@ if (msg.type === 'event' && msg.name === 'will-tool-call') {
 
 | 能力 | Claude Code / SDK | Codex 0.167.2 | Pi 1.5.2 |
 | --- | --- | --- | --- |
-| 调用前 | 原生 PreToolUse：deny、ask、additionalContext；不支持改参，不接管 SDK 的钩子执行顺序 | 不接入：见下方原生信任边界 | cindy-bridge 的 tool_call：改参、block；仍走原有权限门 |
+| 调用前 | 原生 PreToolUse：deny、ask、additionalContext；不支持改参，不接管 SDK 的钩子执行顺序 | 不接入：见下方原生信任边界 | aibert-bridge 的 tool_call：改参、block；仍走原有权限门 |
 | 结果后 | PostToolUse 可替换结果、补上下文；PostToolUseFailure 只补上下文／停止，不能替换结果 | 不接入 | tool_result 可返回 `{content?,details?,isError?}`；停止使用原生 `ctx.abort()`，不会撤销工具 |
 | 结果格式 | `tool.result` 为原生 updatedToolOutput | 不接入 | `tool.result` 为原生 tool_result 返回对象 |
 
@@ -329,7 +329,7 @@ MCP 输出按原生语义透传；AIbert 不把字符串自动转成 Bash 结果
 Codex 原生具备 PreToolUse／PostToolUse，且 `hooks/list` 可读取原生信任信息；但本通道不复制其内部
 指纹算法、合成配置路径，也不建立额外线程来生成信任。因此不自动装配 Codex 插件工具钩子；
 不会改用户 config、信任记录或启用全局 trust bypass，不能把原生能力表等同于本通道已支持。
-Review 的 hooks 禁用与共享访客隔离保留。Pi 仅在既有 cindy-bridge 上接线，不装配插件包内的 Pi 原生扩展，
+Review 的 hooks 禁用与共享访客隔离保留。Pi 仅在既有 aibert-bridge 上接线，不装配插件包内的 Pi 原生扩展，
 用户自行安装的原生扩展保持原顺序与能力。
 原生实例启动时只为当时选中的点安装钩子；未选中的点不注册、不序列化、不发 IPC。
 已装的点每次触发都实时读取当前选择与账号；在途选择或账号变化时，旧答复按原生默认处理，不额外拒绝。

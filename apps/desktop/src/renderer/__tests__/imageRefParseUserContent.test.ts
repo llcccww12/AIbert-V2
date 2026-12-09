@@ -189,7 +189,7 @@ describe('parseUserContent — array input (SDK content blocks)', () => {
     expect(parseUserContent([])).toEqual({ text: '', images: [], files: [] });
   });
 
-  it('restores persisted IM image blocks from cindy-media URLs', () => {
+  it('restores persisted IM image blocks from aibert-media URLs', () => {
     const url = `aibert-media://blobs/${ATTACHMENT_SHA256}.png`;
     const blocks = [
       {

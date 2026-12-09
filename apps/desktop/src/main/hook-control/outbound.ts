@@ -350,8 +350,8 @@ export async function resolveRelativeImageRefs(
 
 /** 文本里是否存在任何托管媒体出站引用(快速前置判断, 避免无谓的收集开销)。 */
 export function hasOutboundRefs(text: string): boolean {
-  // 双协议:老 xdt-image + 媒体总仓 cindy-media(与 @aibert/im 解析器同口径)——
-  // 漏了 cindy-media 会让只含总仓图的回帖跳过附件收集,图静默丢失。
+  // 双协议:老 xdt-image + 媒体总仓 aibert-media(与 @aibert/im 解析器同口径)——
+  // 漏了 aibert-media 会让只含总仓图的回帖跳过附件收集,图静默丢失。
   return (
     text.includes('xdt-image://') || text.includes('aibert-media://') || text.includes('xdt-file://')
     || taskImageReferences(text).some((ref) => isLocalImage(ref.url))

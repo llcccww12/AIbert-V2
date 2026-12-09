@@ -7,7 +7,7 @@ import path from 'node:path';
 
 import type { DeviceHostedLinkActivity, DeviceHostedSession, PiExtraSpawnConfig } from '../base-agent.js';
 
-/** 交给 Pi 内 cindy-bridge 的托管配置(隧道地址、令牌、Agent 主机上的工作目录)。 */
+/** 交给 Pi 内 aibert-bridge 的托管配置(隧道地址、令牌、Agent 主机上的工作目录)。 */
 export const DEVICE_HOSTED_PI_ENV = 'CINDY_PI_HOSTED';
 
 /**

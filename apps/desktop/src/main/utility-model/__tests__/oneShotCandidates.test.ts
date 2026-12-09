@@ -37,7 +37,7 @@ vi.mock('electron', () => ({
 }));
 
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: vi.fn(() => ({ canUseCindyGateway: true })),
+  getAppCapabilities: vi.fn(() => ({ canUseAIbertGateway: true })),
 }));
 
 vi.mock('../UtilityModelSelection.js', () => ({
@@ -205,7 +205,7 @@ describe('utility one-shot candidates', () => {
     chainState.refs = ['codex-gpt-5.4-mini', 'litellm-gpt-5.4-mini'];
     ownerState.key = 'owner-a';
     ownerState.pending = false;
-    appCapabilities.mockReturnValue({ canUseCindyGateway: true } as never);
+    appCapabilities.mockReturnValue({ canUseAIbertGateway: true } as never);
     readKey.mockReturnValue(null);
     readCodexCreds.mockRejectedValue(new Error('not authenticated'));
     codexAuthorizationCurrent.mockReturnValue(true);
@@ -3791,7 +3791,7 @@ describe('utility one-shot candidates', () => {
   });
 
   it('does not use the Gateway alias outside a Cindy cloud session', async () => {
-    appCapabilities.mockReturnValue({ canUseCindyGateway: false } as never);
+    appCapabilities.mockReturnValue({ canUseAIbertGateway: false } as never);
     readKey.mockReturnValue('xd-key');
 
     const result = await requestDedicatedAutoReviewCandidateText(

@@ -71,7 +71,7 @@ describe('MCP App local protocol isolation', () => {
     registerMcpAppProtocol();
     supplyMcpAppDocument(document);
     supplyMcpAppDocument({ ...document, viewId: 'document-task', readyWhen: 'document-load' });
-    const load = async (id: string) => (await handler(new Request('cindy-mcp-app://' + id + '-view/resource'))).text();
+    const load = async (id: string) => (await handler(new Request('aibert-mcp-app://' + id + '-view/resource'))).text();
     expect(await load('document-task')).toContain('data-cindy-resource-presented');
     expect(await load(document.viewId)).not.toContain('data-cindy-resource-presented');
   });
@@ -82,10 +82,10 @@ describe('MCP App local protocol isolation', () => {
     const invoke = vi.fn(async () => ({}));
     const dispose = vi.fn();
     const id = mountRemoteAppDocument(document, 'renderer:1', invoke, dispose);
-    const response = await handler(new Request(`cindy-mcp-app://${id}/sandbox`));
+    const response = await handler(new Request(`aibert-mcp-app://${id}/sandbox`));
     expect(response.headers.get('Content-Security-Policy')).toContain("connect-src 'self'");
-    expect(await response.text()).toContain(`cindy-mcp-app://${id}/bridge`);
-    expect((await handler(new Request(`cindy-mcp-app://${id}/bridge`, { method: 'POST', body: '{}' }))).status).toBe(403);
+    expect(await response.text()).toContain(`aibert-mcp-app://${id}/bridge`);
+    expect((await handler(new Request(`aibert-mcp-app://${id}/bridge`, { method: 'POST', body: '{}' }))).status).toBe(403);
     expect(invoke).not.toHaveBeenCalled();
     unmountRemoteAppDocument(id, 'renderer:1');
     clearMcpAppDocuments();
@@ -98,11 +98,11 @@ describe('MCP App local protocol isolation', () => {
     const beforeHeaders = state.beforeHeaders!;
     const invoke = vi.fn(async () => ({ ok: true }));
     supplyMcpAppDocument(document, 'renderer:1', invoke);
-    const frame = { url: 'cindy-mcp-app://untrusted-id/sandbox?scheme=dark' };
-    const details = { url: 'cindy-mcp-app://untrusted-id/bridge', method: 'POST',
+    const frame = { url: 'aibert-mcp-app://untrusted-id/sandbox?scheme=dark' };
+    const details = { url: 'aibert-mcp-app://untrusted-id/bridge', method: 'POST',
       webContentsId: 1, frame, requestHeaders: { 'x-aibert-mcp-app-frame': 'forged' } };
     for (const invalid of [null, { url: 'file:///host.html' },
-      { url: 'cindy-mcp-app://untrusted-id-view/resource' }]) {
+      { url: 'aibert-mcp-app://untrusted-id-view/resource' }]) {
       const callback = vi.fn();
       beforeHeaders({ ...details, frame: invalid } as never, callback);
       expect(callback).toHaveBeenCalledWith({ cancel: true });
@@ -122,7 +122,7 @@ describe('MCP App local protocol isolation', () => {
     // #12124, unit: exercise the real /sandbox route before any load-time theme message.
     // The Electron pixel fixture covers the generated wrapper, not this URL boundary.
     const { JSDOM } = createRequire(import.meta.url)('jsdom');
-    const sandboxUrl = 'cindy-mcp-app://untrusted-id/sandbox';
+    const sandboxUrl = 'aibert-mcp-app://untrusted-id/sandbox';
     for (const [query, scheme] of [['?scheme=dark', 'dark'], ['', 'light'], ['?scheme=light', 'light'], ['?scheme=unknown', 'light']]) {
       const response = await handler(new Request(sandboxUrl + query));
       const html = await response.text();
@@ -140,7 +140,7 @@ describe('MCP App local protocol isolation', () => {
     frame.url = 'https://navigated.example.org';
     expect((await handler(request(headers['X-AIbert-Mcp-App-Frame']))).status).toBe(403);
     expect(invoke).toHaveBeenCalledOnce();
-    frame.url = 'cindy-mcp-app://untrusted-id/sandbox';
+    frame.url = 'aibert-mcp-app://untrusted-id/sandbox';
     const oversized = new Request(details.url, { method: 'POST',
       headers: { 'X-AIbert-Mcp-App-Frame': headers['X-AIbert-Mcp-App-Frame'] },
       body: 'x'.repeat(4 * 1024 * 1024 + 1) });
@@ -164,9 +164,9 @@ describe('MCP App local protocol isolation', () => {
       'task', 'card', vi.fn(), vi.fn(), onError);
     await controller.open({});
     controller.receive({ jsonrpc: '2.0', method: 'ui/notifications/initialized' });
-    const frame = { url: 'cindy-mcp-app://untrusted-id/sandbox', executeJavaScript: async (script: string) =>
+    const frame = { url: 'aibert-mcp-app://untrusted-id/sandbox', executeJavaScript: async (script: string) =>
       runInNewContext(script, { window: { parent: { postMessage: controller.receive.bind(controller) } } }) };
-    const url = 'cindy-mcp-app://untrusted-id/bridge';
+    const url = 'aibert-mcp-app://untrusted-id/bridge';
     const details = { url, method: 'POST', webContentsId: 1, frame, requestHeaders: {} };
     const authorize = vi.fn();
     state.beforeHeaders!(details as never, authorize);
@@ -191,10 +191,10 @@ describe('MCP App local protocol isolation', () => {
       .mocked(session.defaultSession.setPermissionCheckHandler)
       .mock.calls.at(-1)![0]!;
     const callback = vi.fn();
-    const details = { isMainFrame: false, requestingUrl: 'cindy-mcp-app://view-view/resource' };
+    const details = { isMainFrame: false, requestingUrl: 'aibert-mcp-app://view-view/resource' };
     request(null as unknown as WebContents, 'notifications', callback, details);
     expect(callback).toHaveBeenCalledWith(false);
-    expect(check(null, 'midi', 'cindy-mcp-app://view-view', details)).toBe(false);
+    expect(check(null, 'midi', 'aibert-mcp-app://view-view', details)).toBe(false);
     expect(check(null, 'serial', 'null', { isMainFrame: false })).toBe(false);
     expect(
       check(null, 'media', 'file://', { isMainFrame: true, requestingUrl: 'file:///host.html' }),
@@ -214,7 +214,7 @@ describe('MCP App local protocol isolation', () => {
     expect(check(null, 'deprecated-sync-clipboard-read', 'file://', details)).toBe(false);
   });
   it('denies permissions for external descendants by their real ancestry', () => {
-    const resource = { url: 'cindy-mcp-app://view-view/resource', parent: null };
+    const resource = { url: 'aibert-mcp-app://view-view/resource', parent: null };
     const nested = { url: 'https://embed.example.org', parent: resource };
     const unrelated = { url: 'https://other.example.org', parent: null };
     const contents = {
@@ -232,12 +232,12 @@ describe('MCP App local protocol isolation', () => {
     registerMcpAppProtocol();
     const id = mountRemoteAppDocument(document, 'renderer:1');
     const sandbox = {
-      url: `cindy-mcp-app://${id}/sandbox`,
+      url: `aibert-mcp-app://${id}/sandbox`,
       parent: null,
       executeJavaScript: vi.fn(async () => {}),
     };
     const contents = Object.assign(new EventEmitter(), {
-      focusedFrame: { url: `cindy-mcp-app://${id}-view/resource`, parent: sandbox },
+      focusedFrame: { url: `aibert-mcp-app://${id}-view/resource`, parent: sandbox },
     });
     app.emit('web-contents-created', {}, contents);
     const event = { preventDefault: vi.fn() };
@@ -276,7 +276,7 @@ describe('MCP App local protocol isolation', () => {
     expect(() => contents.emit('will-frame-navigate', gone)).not.toThrow();
     expect(gone.preventDefault).toHaveBeenCalledOnce();
     const ancestorGone = {
-      frame: { url: 'cindy-mcp-app://example-view/resource', get parent() { return disposed(); } },
+      frame: { url: 'aibert-mcp-app://example-view/resource', get parent() { return disposed(); } },
       url: 'https://example.org',
       preventDefault: vi.fn(),
     };
@@ -296,23 +296,23 @@ describe('MCP App local protocol isolation', () => {
     });
     registerMcpAppProtocol();
     const id = mountRemoteAppDocument(document, 'renderer:1');
-    const resource = await handler(new Request('cindy-mcp-app://' + id + '-view/resource'));
+    const resource = await handler(new Request('aibert-mcp-app://' + id + '-view/resource'));
     expect(resource.status).toBe(200);
     expect(resource.headers.get('Content-Security-Policy')).toContain("connect-src 'none'");
     expect(resource.headers.get('Content-Security-Policy')).toContain("form-action 'none'");
     expect((await resource.text()).replace(/<script data-cindy-runtime>[\s\S]*?<\/script>/, '').replace(/<script type="importmap">[\s\S]*?<\/script>/, '')).toBe(document.html);
-    const sandbox = await handler(new Request('cindy-mcp-app://' + id + '/sandbox'));
+    const sandbox = await handler(new Request('aibert-mcp-app://' + id + '/sandbox'));
     expect(sandbox.headers.get('Content-Security-Policy')).toContain(
-      'frame-src cindy-mcp-app://' + id + '-view',
+      'frame-src aibert-mcp-app://' + id + '-view',
     );
     for (const path of [
-      'cindy-mcp-app://' + id + '/resource',
-      'cindy-mcp-app://' + id + '-view/sandbox',
-      'cindy-mcp-app://' + id + '/secret',
+      'aibert-mcp-app://' + id + '/resource',
+      'aibert-mcp-app://' + id + '-view/sandbox',
+      'aibert-mcp-app://' + id + '/secret',
     ])
       expect((await handler(new Request(path))).status).toBe(404);
     state.owner = {};
-    expect((await handler(new Request('cindy-mcp-app://' + id + '-view/resource'))).status).toBe(
+    expect((await handler(new Request('aibert-mcp-app://' + id + '-view/resource'))).status).toBe(
       404,
     );
   });
@@ -344,7 +344,7 @@ describe('MCP App local protocol isolation', () => {
 
       // Same-document navigation and subframe reloads must leave cards alive.
       contents.emit('did-start-navigation', {}, 'cindy://app#task', true, true);
-      contents.emit('did-start-navigation', {}, 'cindy-mcp-app://view/resource', false, false);
+      contents.emit('did-start-navigation', {}, 'aibert-mcp-app://view/resource', false, false);
       expect(() => assertMcpAppDocumentCaller(oldIds[0], 'renderer:1')).not.toThrow();
       expect(releaseCaller).not.toHaveBeenCalled();
       if (cause === 'reload') contents.emit('did-start-navigation', {}, 'cindy://app', false, true);
@@ -355,29 +355,29 @@ describe('MCP App local protocol isolation', () => {
         expect(() => assertMcpAppDocumentCaller(id, 'renderer:1')).toThrow(
           'MCP_APP_VIEW_UNAVAILABLE',
         );
-        expect((await handler(new Request(`cindy-mcp-app://${id}-view/resource`))).status).toBe(
+        expect((await handler(new Request(`aibert-mcp-app://${id}-view/resource`))).status).toBe(
           404,
         );
       }
-      expect((await handler(new Request(`cindy-mcp-app://${otherId}-view/resource`))).status).toBe(
+      expect((await handler(new Request(`aibert-mcp-app://${otherId}-view/resource`))).status).toBe(
         200,
       );
       expect(
-        (await handler(new Request('cindy-mcp-app://host-document-view/resource'))).status,
+        (await handler(new Request('aibert-mcp-app://host-document-view/resource'))).status,
       ).toBe(200);
       const replacement = mountRemoteAppDocument(document, 'renderer:1');
       expect(() => assertMcpAppDocumentCaller(replacement, 'renderer:1')).not.toThrow();
     },
   );
   it('does not allow a policy-bearing App to navigate itself into a privileged or external page', () => {
-    const source = 'cindy-mcp-app://example-view/resource';
+    const source = 'aibert-mcp-app://example-view/resource';
     expect(isMcpAppFrameNavigationAllowed(source, source + '#section')).toBe(true);
-    expect(isMcpAppFrameNavigationAllowed('cindy-mcp-app://example/sandbox', source)).toBe(true);
+    expect(isMcpAppFrameNavigationAllowed('aibert-mcp-app://example/sandbox', source)).toBe(true);
     for (const target of [
       'https://example.org',
       'file:///private',
-      'cindy-mcp-app://other-view/resource',
-      'cindy-mcp-app://example/sandbox',
+      'aibert-mcp-app://other-view/resource',
+      'aibert-mcp-app://example/sandbox',
     ])
       expect(isMcpAppFrameNavigationAllowed(source, target)).toBe(false);
     expect(
@@ -385,7 +385,7 @@ describe('MCP App local protocol isolation', () => {
     ).toBe(true);
   });
   it('allows nested navigation only to the owning App approved frame domains', () => {
-    const source = 'cindy-mcp-app://example-view/resource';
+    const source = 'aibert-mcp-app://example-view/resource';
     const domains = ['https://frames.example.org', 'https://*.embed.example.org:*'];
     expect(isMcpAppFrameNavigationAllowed(source, 'https://frames.example.org/view', domains)).toBe(
       true,
@@ -401,7 +401,7 @@ describe('MCP App local protocol isolation', () => {
       'https://other.example.org',
       'http://frames.example.org',
       'file:///private',
-      'cindy-mcp-app://other-view/resource',
+      'aibert-mcp-app://other-view/resource',
     ])
       expect(isMcpAppFrameNavigationAllowed(source, target, domains)).toBe(false);
     expect(isMcpAppFrameNavigationAllowed(source, 'https://frames.example.org', [])).toBe(false);
@@ -419,10 +419,10 @@ it('serves granted files only to their own real App frame', async () => {
   supplyMcpAppDocument(document, 'renderer:1');
   const read = vi.fn(async () => new Response('file'));
   setMcpAppFileReader(read);
-  const url = 'cindy-mcp-app://untrusted-id-view/__cindy/files/token';
+  const url = 'aibert-mcp-app://untrusted-id-view/__cindy/files/token';
   const details = { url, method: 'GET', webContentsId: 1,
-    frame: { url: 'cindy-mcp-app://untrusted-id-view/resource' }, requestHeaders: {} };
-  for (const altered of [{ frame: { url: 'file:///host.html' } }, { frame: { url: 'cindy-mcp-app://other-view/resource' } }, { webContentsId: 2 }, { method: 'POST' }]) {
+    frame: { url: 'aibert-mcp-app://untrusted-id-view/resource' }, requestHeaders: {} };
+  for (const altered of [{ frame: { url: 'file:///host.html' } }, { frame: { url: 'aibert-mcp-app://other-view/resource' } }, { webContentsId: 2 }, { method: 'POST' }]) {
     const cb = vi.fn(); state.beforeHeaders!({ ...details, ...altered } as never, cb);
     expect(cb).toHaveBeenCalledWith({ cancel: true });
   }
@@ -443,38 +443,38 @@ it('serves the executor SDK and importmap without widening CSP', async () => {
   const sdk = hostAppSdkAsset;
   expect(sdk.source).toBe(readFileSync(createRequire(import.meta.url).resolve('@modelcontextprotocol/ext-apps/app-with-deps'), 'utf8'));
   const id = mountRemoteAppDocument({ ...document, html: '<!doctype html><html><head><script type="module">import {App} from "@modelcontextprotocol/ext-apps"</script></head></html>', sdk }, 'renderer:1');
-  const request = (path: string) => handler(new Request('cindy-mcp-app://' + id + '-view/' + path));
+  const request = (path: string) => handler(new Request('aibert-mcp-app://' + id + '-view/' + path));
   const page = await request('resource');
   const legacyId = mountRemoteAppDocument(document, 'renderer:1');
-  const legacy = await handler(new Request('cindy-mcp-app://' + legacyId + '-view/resource'));
+  const legacy = await handler(new Request('aibert-mcp-app://' + legacyId + '-view/resource'));
   expect(page.headers.get('Content-Security-Policy')).toBe(legacy.headers.get('Content-Security-Policy'));
   const legacyHtml = await legacy.text();
   expect(legacyHtml).toContain('data-cindy-runtime');
-  expect(legacyHtml).toContain('cindy-mcp-app://' + legacyId + '-view/__cindy/sdk/ext-apps/app.js');
-  expect((await handler(new Request('cindy-mcp-app://' + legacyId + '-view/__cindy/sdk/ext-apps/app.js'))).status).toBe(404);
+  expect(legacyHtml).toContain('aibert-mcp-app://' + legacyId + '-view/__cindy/sdk/ext-apps/app.js');
+  expect((await handler(new Request('aibert-mcp-app://' + legacyId + '-view/__cindy/sdk/ext-apps/app.js'))).status).toBe(404);
   expect(legacyHtml.replace(/<script data-cindy-runtime>[\s\S]*?<\/script>/, '').replace(/<script type="importmap">[\s\S]*?<\/script>/, '')).toBe(document.html);
   const html = await page.text();
-  expect(html).toContain('cindy-mcp-app://' + id + '-view/__cindy/sdk/ext-apps/app.js');
+  expect(html).toContain('aibert-mcp-app://' + id + '-view/__cindy/sdk/ext-apps/app.js');
   expect(html.indexOf('type="importmap"')).toBeLessThan(html.indexOf('type="module"'));
   const asset = await request('__cindy/sdk/ext-apps/app.js');
   expect(asset.headers.get('Content-Type')).toContain('text/javascript');
   expect(await asset.text()).toBe(sdk.source);
   for (const [path, bytes] of [
-    ['__cindy/sdk/cindy/view-state.js', sdk.addons['cindy/view-state'].source],
-    ['__cindy/sdk/cindy/view-state-react.js', sdk.addons['cindy/view-state'].reactSource],
+    ['__cindy/sdk/aibert/view-state.js', sdk.addons['aibert/view-state'].source],
+    ['__cindy/sdk/aibert/view-state-react.js', sdk.addons['aibert/view-state'].reactSource],
     ['__cindy/sdk/cindy/composer-attachment.js', sdk.addons['cindy/composer-attachment'].source],
   ]) {
     expect(await (await request(path)).text()).toBe(bytes);
     expect((await request(path + '?invalid=1')).status).toBe(404);
-    expect((await handler(new Request('cindy-mcp-app://' + id + '-view/' + path, { method: 'POST' }))).status).toBe(404);
-    expect((await handler(new Request('cindy-mcp-app://' + legacyId + '-view/' + path))).status).toBe(404);
+    expect((await handler(new Request('aibert-mcp-app://' + id + '-view/' + path, { method: 'POST' }))).status).toBe(404);
+    expect((await handler(new Request('aibert-mcp-app://' + legacyId + '-view/' + path))).status).toBe(404);
   }
   expect((await request('__cindy/sdk/ext-apps/app.js?version=1')).status).toBe(404);
-  expect((await handler(new Request('cindy-mcp-app://' + id + '/__cindy/sdk/ext-apps/app.js'))).status).toBe(404);
+  expect((await handler(new Request('aibert-mcp-app://' + id + '/__cindy/sdk/ext-apps/app.js'))).status).toBe(404);
   unmountRemoteAppDocument(id, 'renderer:1');
   expect((await request('__cindy/sdk/ext-apps/app.js')).status).toBe(404);
   supplyMcpAppDocument(document);
-  expect((await handler(new Request('cindy-mcp-app://untrusted-id-view/__cindy/sdk/ext-apps/app.js'))).status).toBe(404);
+  expect((await handler(new Request('aibert-mcp-app://untrusted-id-view/__cindy/sdk/ext-apps/app.js'))).status).toBe(404);
 });
 
 // Lead R7: parse once at publication, never on each resource GET.
@@ -485,7 +485,7 @@ it('prepares each supplied document once for repeated resource requests', async 
   vi.spyOn(protocol, 'handle').mockImplementation((_scheme, callback) => { handler = callback; });
   registerMcpAppProtocol();
   supplyMcpAppDocument({ ...document, html: '<script type="module">import "@modelcontextprotocol/ext-apps"</script>', sdk: hostAppSdkAsset });
-  for (let i = 0; i < 2; i++) expect((await handler(new Request('cindy-mcp-app://untrusted-id-view/resource'))).status).toBe(200);
+  for (let i = 0; i < 2; i++) expect((await handler(new Request('aibert-mcp-app://untrusted-id-view/resource'))).status).toBe(200);
   expect(prepare).toHaveBeenCalledTimes(1);
 });
 
@@ -503,7 +503,7 @@ it('reuses parsed preparation while applying each view URL and current theme at 
       undefined, undefined, undefined, { theme });
     // The second supply must use the cache, including its preparation marker.
     expect(prepare).toHaveBeenCalledOnce();
-    const result = await (await handler(new Request(`cindy-mcp-app://${viewId}-view/resource`))).text();
+    const result = await (await handler(new Request(`aibert-mcp-app://${viewId}-view/resource`))).text();
     const parsed = parse(result);
     expect(parsed.mode).toBe('no-quirks');
     const root = documentElement(parsed);
@@ -516,7 +516,7 @@ it('reuses parsed preparation while applying each view URL and current theme at 
     expect(scripts.map(text)).toContain(authoredScript);
     const map = scripts.find(node => node.attrs.some(attr => attr.name === 'type' && attr.value === 'importmap'))!;
     expect(JSON.parse(text(map)).imports['@modelcontextprotocol/ext-apps'])
-      .toBe(`cindy-mcp-app://${viewId}-view/__cindy/sdk/ext-apps/app.js`);
+      .toBe(`aibert-mcp-app://${viewId}-view/__cindy/sdk/ext-apps/app.js`);
     const style = { colorScheme: '', setProperty() {} };
     new Function('document', 'getComputedStyle', 'addEventListener', 'parent', text(themes[0]))(
       { documentElement: { style } }, () => ({ colorScheme: 'light dark' }), () => {}, {},
@@ -541,7 +541,7 @@ it('preheats Cindy theme variables for dual-scheme pages and leaves single-schem
   const dual = mountRemoteAppDocument({ ...document,
     html: '<!doctype html><html><head><meta name="color-scheme" content="light dark"><style>:root{--color-background-primary:#author}</style></head><body>App</body></html>',
   }, 'renderer:1', undefined, undefined, context);
-  const dualResponse = await handler(new Request(`cindy-mcp-app://${dual}-view/resource`));
+  const dualResponse = await handler(new Request(`aibert-mcp-app://${dual}-view/resource`));
   const dualHtml = await dualResponse.text();
   expect(dualHtml).toContain('data-cindy-theme');
   expect(dualHtml).toContain('"theme":"dark"');
@@ -552,7 +552,7 @@ it('preheats Cindy theme variables for dual-scheme pages and leaves single-schem
 
   const singleSource = '<!doctype html><html><head><style>:root{color-scheme:light}</style></head><body>App</body></html>';
   const single = mountRemoteAppDocument({ ...document, viewId: 'single', html: singleSource }, 'renderer:1', undefined, undefined, context);
-  const singleHtml = await (await handler(new Request(`cindy-mcp-app://${single}-view/resource`))).text();
+  const singleHtml = await (await handler(new Request(`aibert-mcp-app://${single}-view/resource`))).text();
   expect(singleHtml.replace(/<script data-cindy-runtime>[\s\S]*?<\/script>/, '').replace(/<script type="importmap">[\s\S]*?<\/script>/, '')).toBe(singleSource);
 
   const style = { colorScheme: '', values: new Map<string, string>(),
@@ -600,7 +600,7 @@ it.each(['', ' \n\t', '<!-- before document -->', '\uFEFF \n<!-- <!doctype html>
     registerMcpAppProtocol();
     supplyMcpAppDocument({ ...document, html: prefix + '<!doctype html><body>App' },
       undefined, undefined, undefined, { theme: 'dark' });
-    const response = await handler(new Request('cindy-mcp-app://untrusted-id-view/resource'));
+    const response = await handler(new Request('aibert-mcp-app://untrusted-id-view/resource'));
     const html = await response.text();
     const parsed = parse(html, { sourceCodeLocationInfo: true });
     expect(parsed.mode).toBe('no-quirks');
@@ -649,7 +649,7 @@ it.each([
   const authored = kind === 'comment' ? `<!--${content}-->` : `<${kind} id="author">${content}</${kind}>`;
   const html = `<!doctype html><html><head><meta name="color-scheme" content="light dark">${authored}</head><body><div id="x">App</div></body></html>`;
   supplyMcpAppDocument({ ...document, html }, undefined, undefined, undefined, { theme: 'dark' });
-  const result = parse(await (await handler(new Request('cindy-mcp-app://untrusted-id-view/resource'))).text());
+  const result = parse(await (await handler(new Request('aibert-mcp-app://untrusted-id-view/resource'))).text());
   expect(result.mode).toBe('no-quirks');
   const root = result.childNodes.find(node => node.nodeName === 'html') as DefaultTreeAdapterTypes.Element;
   const head = root.childNodes.find(node => node.nodeName === 'head') as DefaultTreeAdapterTypes.Element;
@@ -678,12 +678,12 @@ async function suppliedThemeHtml(html: string, context: { theme?: string } = { t
   vi.spyOn(protocol, 'handle').mockImplementation((_scheme, callback) => { handler = callback; });
   registerMcpAppProtocol();
   supplyMcpAppDocument({ ...document, html }, undefined, undefined, undefined, context);
-  return (await handler(new Request('cindy-mcp-app://untrusted-id-view/resource'))).text();
+  return (await handler(new Request('aibert-mcp-app://untrusted-id-view/resource'))).text();
 }
 it.each([{}, { theme: 'dark' }])('removes the prepared marker without changing single-theme output for context %j', async (context) => {
   const html = '<!doctype html><head><style>:root{color-scheme:light}</style></head><body>App';
   const supplied = await suppliedThemeHtml(html, context);
-  expect(supplied).toBe(withHostAppSdk(html, 'cindy-mcp-app://untrusted-id-view' + HOST_APP_SDK_PATH));
+  expect(supplied).toBe(withHostAppSdk(html, 'aibert-mcp-app://untrusted-id-view' + HOST_APP_SDK_PATH));
   const parsed = parse(supplied);
   expect(parsed.mode).toBe('no-quirks');
   expect(themeNodes(parsed)).toHaveLength(0);

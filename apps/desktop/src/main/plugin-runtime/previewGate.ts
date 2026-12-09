@@ -145,7 +145,7 @@ function ghostPanelMediaStoragePart(ghostId: string, target?: GhostPanelMediaTar
 /**
  * 面板媒体换发闸(拖拽引渡 / 右键菜单共用一条校验链):
  * 形状 → 账本归属(绑定 Main 核准的安装实例)→ mime(账本为准,不信后缀)。
- * 图片 / 视频都放行:图片回 cindy-media 地址;视频额外解析指纹仓磁盘路径与
+ * 图片 / 视频都放行:图片回 aibert-media 地址;视频额外解析指纹仓磁盘路径与
  * 体积(路径解析或 stat 失败视同查无,统一 null)。
  * 任一环不过返回 null,调用方统一 NOT_FOUND,不区分原因。
  * 纯逻辑 + 依赖注入(规则 14),真实组装在 plugin-runtime/index.ts。

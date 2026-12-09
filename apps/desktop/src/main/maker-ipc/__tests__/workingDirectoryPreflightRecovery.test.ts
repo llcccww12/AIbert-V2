@@ -30,7 +30,7 @@ function harness(originalState: 'EACCES' | 'file' | 'ENOENT' | 'ready', saved = 
     statWorkingDirectory: stat,
     readBoundWorkingDir: vi.fn(async () => original),
     getUserDataPath: () => path.resolve('test-profile'),
-    isCindyMakeWorktreePath: isCindyMake,
+    isAIbertMakeWorktreePath: isCindyMake,
     assertCindyMakeWorkspace: vi.fn(async () => {}),
     getManagedWorktreeBasePath: managedBase,
     getManagedWorktreeReadinessForSession: readiness,

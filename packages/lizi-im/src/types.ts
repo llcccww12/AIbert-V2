@@ -86,7 +86,7 @@ export interface IMHost {
   };
 
   /**
-   * host 托管的媒体缓存(cindy-media 媒体总仓)。可选——注入后入站图片及
+   * host 托管的媒体缓存(aibert-media 媒体总仓)。可选——注入后入站图片及
    * host 明确支持的其它媒体改走内容寻址仓。包侧只摸字节和字符串,落盘/记账
    * 细节全在 host。
    */
@@ -183,7 +183,7 @@ export interface IMHostMediaCache {
 
 export interface IMAttachment {
   kind: 'image' | 'file';
-  /** 下载副本的绝对路径: host 媒体总仓(cindy-media)或 host 文件暂存/任务附件目录; 历史消息可能仍指向老目录。 */
+  /** 下载副本的绝对路径: host 媒体总仓(aibert-media)或 host 文件暂存/任务附件目录; 历史消息可能仍指向老目录。 */
   absPath: string;
   /** Original filename from the IM platform. */
   originalName: string;

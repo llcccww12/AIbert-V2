@@ -17,7 +17,7 @@ import { sniffMediaMime } from './sniffMediaMime.js';
 /**
  * One plugin-supplied attachment after Host parsing. Where it goes is decided once, from the
  * bytes, like Cindy's own IM channels: media the store accepts (images, audio, video) enters
- * cindy-media; anything else is a file kept in the task's attachment directory.
+ * aibert-media; anything else is a file kept in the task's attachment directory.
  */
 export interface PluginMessageItem {
   buffer: Buffer;

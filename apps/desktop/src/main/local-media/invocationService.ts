@@ -1258,7 +1258,7 @@ async function prepareInvocation(
   await ensureOwnerRecovered(scope, db);
   assertAuthScope(scope);
   const models = await listAvailableMediaModels(capability, {
-    skipGateway: !getAppCapabilities().canUseCindyGateway,
+    skipGateway: !getAppCapabilities().canUseAIbertGateway,
     providerId,
   });
   assertAuthScope(scope);
@@ -1366,7 +1366,7 @@ async function prepareInvocation(
     } else {
       return failure('CAPABILITY_NOT_SUPPORTED', '该第三方 Provider 当前不支持请求的媒体能力');
     }
-  } else if (!getAppCapabilities().canUseCindyGateway) {
+  } else if (!getAppCapabilities().canUseAIbertGateway) {
     return failure('CONNECTION_UNAVAILABLE', `当前账号不能使用 ${BRAND_NAME} AI 网关`);
   }
   let resolvedGuide: ResolvedMediaInvocationGuide;
@@ -1590,7 +1590,7 @@ async function submitInvocation(
   // prepare 与实际付费提交之间可能隔着 Agent 组装参数的时间；提交边界重新读取
   // Gateway 清单和客户端停用状态，避免模型/供应商刚被停用后仍发出新请求。
   const models = await listAvailableMediaModels(invocation.capability, {
-    skipGateway: !getAppCapabilities().canUseCindyGateway,
+    skipGateway: !getAppCapabilities().canUseAIbertGateway,
     providerId: invocation.guide.binding.providerId,
   });
   assertAuthScope(scope, invocation.owner);
@@ -2061,7 +2061,7 @@ export async function callCindyMedia(
       let resolved: { absPath: string; mimeType: string };
       try {
         if (request.url.startsWith('aibert-media://')) {
-          if (!blobStore.parseBlobUrl(request.url)) throw new Error('invalid cindy-media url');
+          if (!blobStore.parseBlobUrl(request.url)) throw new Error('invalid aibert-media url');
           resolved = blobStore.resolveSafe(request.url);
         } else if (request.url.startsWith('xdt-image://')) {
           resolved = imageCacheStore.resolveSafe(request.url);
@@ -2097,7 +2097,7 @@ export async function callCindyMedia(
       const capability = request.capability as MediaCapability | undefined;
       const availability = await listExecutableMediaModels(
         capability ? [capability] : [],
-        { skipGateway: !getAppCapabilities().canUseCindyGateway },
+        { skipGateway: !getAppCapabilities().canUseAIbertGateway },
       );
       if (availability.models.length === 0 && capability) {
         if (availability.candidateCount === 0) {

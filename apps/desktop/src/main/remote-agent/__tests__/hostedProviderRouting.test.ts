@@ -9,7 +9,7 @@ import type { AgentEvent, AgentSessionHandle } from '@aibert/maker-core';
 import { buildUserProvider } from '@aibert/model-providers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../../maker-host/runtime-configs', () => ({ claudeUpstreamEndpoint: () => 'https://gateway.example.invalid' }));
 vi.mock('../../maker-host/silent-encrypted-retry-store', () => ({ readSilentEncryptedRetrySettings: () => ({ enabled: false }) }));
 vi.mock('../../maker-host/claude-fast-mode-log', () => ({

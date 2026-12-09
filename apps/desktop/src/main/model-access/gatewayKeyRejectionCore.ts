@@ -33,8 +33,8 @@ import type { ModelAccessCredentialSource } from '../../shared/modelAccess.js';
  */
 
 export interface GatewayKeyRejectionDeps {
-  /** 当前会话是否允许使用 Cindy 网关(getAppCapabilities().canUseCindyGateway)。 */
-  canUseCindyGateway(): boolean;
+  /** 当前会话是否允许使用 Cindy 网关(getAppCapabilities().canUseAIbertGateway)。 */
+  canUseAIbertGateway(): boolean;
   /** 是否正处于账号切换边界(isAppSessionBoundaryPending)。 */
   isSessionBoundaryPending(): boolean;
   /** 本机 Key 的来源标记;只处理服务端下发('server')的 Key。 */
@@ -104,7 +104,7 @@ export function createGatewayKeyRejectionReporter(
 
   /** 共同的跳过条件;通过时返回本机当前 Key。 */
   const currentServerKey = (): string | null => {
-    if (!deps.canUseCindyGateway()) return null;
+    if (!deps.canUseAIbertGateway()) return null;
     if (deps.isSessionBoundaryPending()) return null;
     if (deps.getCredentialSource() !== 'server') return null;
     return deps.readCurrentKey() || null;

@@ -16,7 +16,7 @@ const bridge = vi.hoisted(() => ({ get: vi.fn(() => ({ handle: vi.fn() })) }));
 vi.mock('../anthropic-responses-bridge-host.js', () => ({
   getResponsesBridgeHandler: bridge.get, getPiNativeSubscriptionHandler: vi.fn(),
 }));
-vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
+vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseAIbertGateway: true }) }));
 vi.mock('../logger-adapter', () => ({
   createMakerLogger: () => ({ trace() {}, debug() {}, info() {}, warn() {}, error() {}, child() { return this; } }),
   desktopMakerLogger: { trace() {}, debug() {}, info() {}, warn() {}, error() {}, child() { return this; } },

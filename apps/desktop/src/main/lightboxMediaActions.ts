@@ -78,7 +78,7 @@ export function classifyLightboxMediaUrl(url: string, forSave = false): Lightbox
   if (typeof url !== 'string' || url.length === 0) return { kind: 'unsupported' };
   if (forSave && url.startsWith('xdt-video://')) return { kind: 'image-cache', url };
   if (url.startsWith('xdt-image://')) return { kind: 'image-cache', url };
-  // cindy-media(媒体总仓 blob)与 xdt-image 同语义:本机缓存文件,可解析绝对
+  // aibert-media(媒体总仓 blob)与 xdt-image 同语义:本机缓存文件,可解析绝对
   // 路径;resolveImageCacheUrl 依赖按 scheme 分派到对应 store(bootstrap 接线)。
   if (url.startsWith('aibert-media://')) return { kind: 'image-cache', url };
   if (url.startsWith('xdt-file://')) {

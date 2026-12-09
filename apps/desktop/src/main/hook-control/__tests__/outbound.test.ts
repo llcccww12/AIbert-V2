@@ -215,7 +215,7 @@ describe('collectOutboundAttachments', () => {
     expect(r.skipped).toBe(0);
   });
 
-  it('cindy-media 图片引用同样收集(媒体总仓双协议;只认 xdt-image 会让 hook Slack 拿不到生成图)', async () => {
+  it('aibert-media 图片引用同样收集(媒体总仓双协议;只认 xdt-image 会让 hook Slack 拿不到生成图)', async () => {
     const hash = 'b'.repeat(64);
     const text = `画好了 ![猫](aibert-media://blobs/${hash}.png)`;
     const r = await collectOutboundAttachments(

@@ -79,7 +79,7 @@ vi.mock('../../secrets/providerSecretStore.js', () => ({ getProviderSecretStore:
 vi.mock('../../security/trustedAppRenderer.js', () => ({ assertTrustedAppRendererEvent: vi.fn() }));
 vi.mock('../../model-access/gatewayKeyRejection.js', () => ({ reportCindyGatewayKeyRejected: vi.fn() }));
 vi.mock('../FallbackAsrProvider.js', () => ({ FallbackAsrProvider: m.Provider }));
-vi.mock('../AIbertVoiceSessionClient.js', () => ({ CINDY_MANAGED_REFINER_PROVIDER: 'auto',
+vi.mock('../AIbertVoiceSessionClient.js', () => ({ AIBERT_MANAGED_REFINER_PROVIDER: 'auto',
   CindyVoiceRunContext: class {
     refineRequestBudget() { return 1; }
     supportsRefinementContextField(field: string) { return m.supportedContextFields.includes(field); }

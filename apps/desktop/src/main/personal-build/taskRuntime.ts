@@ -16,7 +16,7 @@ import {
 import { prepareCindyMakeEnvironment } from './prepare.js';
 import { untilAborted } from './doctor.js';
 import { prepareCindySource, readCurrentCindySourceStatus } from './sourcePreparation.js';
-import { createCindyMakeWorktree, installCindyMakeWorktree } from './taskWorkspace.js';
+import { createAIbertMakeWorktree, installCindyMakeWorktree } from './taskWorkspace.js';
 import { installScriptsTrust, remoteContentScriptsUnverified } from './installScriptsTrust.js';
 import { AIBERT_MAKE_RUN_ID_PATTERN, makeSourceRoot, makeTaskWorktreePath } from './sourcePaths.js';
 import { makeToolRoot } from './toolInstaller.js';
@@ -586,7 +586,7 @@ export async function startCindyMakeTask(raw: unknown, sender: number): Promise<
               ['git', 'node', 'pnpm', 'python'],
               signal,
             );
-            workspace = await createCindyMakeWorktree(userData, input.runId, signal, {
+            workspace = await createAIbertMakeWorktree(userData, input.runId, signal, {
               processEnvironment,
             });
             signal.throwIfAborted();

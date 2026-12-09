@@ -4,7 +4,7 @@
  * 身份翻转(2026-07-17)后 userData 目录从 `xdt-maker` 变为 `Cindy`,老用户的
  * 主库与媒体总仓留在同级的老目录里。本模块在「用户首次登录成功、db 尚未打开」
  * 时(registerLocalDbIpc 的 beforeEnsureReady 钩子)做一次**只读老目录**的简单
- * 迁移:复制主库(+wal/shm 附属文件)、`cindy-media` 目录、`dialogues` 无文件夹
+ * 迁移:复制主库(+wal/shm 附属文件)、`aibert-media` 目录、`dialogues` 无文件夹
  * 对话工作目录(agent 可能在里面写过真实文件,必须随迁;DB 里的 working_dir
  * 前缀改写由 db ready 后的 sweepLegacyDialogueWorkingDirs 完成)、agent 浏览器
  * profile(`browser-runtime/browser/XDMaker` → `browser/Cindy`,登录态随迁)到新
@@ -212,7 +212,7 @@ async function cleanupDbTmp(fs: LegacyMigrationFsDeps, targetDbPath: string): Pr
 
 /**
  * media 目录递归 merge:目标缺失 → tmp+rename 复制;目标存在且字节数一致 →
- * 跳过;字节数不一致(上次截断残留)→ 重拷修复。cindy-media 是内容寻址 blob
+ * 跳过;字节数不一致(上次截断残留)→ 重拷修复。aibert-media 是内容寻址 blob
  * 仓,"文件名在 = 内容对"必须由字节数兜底,否则截断 blob 永久坏(review P1)。
  */
 async function mergeCopyDir(
@@ -374,7 +374,7 @@ export async function runLegacyUserDataMigration(
         }
       }
 
-      // 3c. cindy-media 递归 merge(逐文件 tmp+rename;同名同字节跳过,字节不一致
+      // 3c. aibert-media 递归 merge(逐文件 tmp+rename;同名同字节跳过,字节不一致
       // 视为截断残留重拷修复);老目录没有则跳过。
       let mediaCopied = false;
       const legacyMediaDir = path.join(legacyDir, CINDY_MEDIA_DIR_NAME);
@@ -589,7 +589,7 @@ export function registerLegacyMigrationIpc(): void {
  *
  * 沙箱目录(如 <userData>-dev)与真实 userData 同级,首次登录时沙箱里没有 mToc
  * marker,探测会命中同级的真实老 xdt-maker 目录 → 弹确认窗并把用户真实主库 /
- * cindy-media / dialogues / 浏览器 profile 整套复制进临时沙箱。这既不是沙箱的
+ * aibert-media / dialogues / 浏览器 profile 整套复制进临时沙箱。这既不是沙箱的
  * 语义(隔离、不动正式数据),也会产生 GB 级无意义复制。isolated 的 argv 与 env
  * 两条声明通道最终都会把生效目录同步进 XDT_USER_DATA_DIR(main/index.ts),
  * 因此这里以该 env 为唯一检测面。packaged 永不跳过(线上升级迁移不受影响)。

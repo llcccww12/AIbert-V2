@@ -67,8 +67,8 @@ describe('hookReplyTarget', () => {
 });
 
 describe('read-only managed attachment paths', () => {
-  const macBlob = '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/a1b2c3d4.mp4';
-  const winBlob = 'C:\\Users\\alice\\AppData\\Roaming\\Cindy\\cindy-media\\blobs\\f0e1d2c3.jpg';
+  const macBlob = '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/a1b2c3d4.mp4';
+  const winBlob = 'C:\\Users\\alice\\AppData\\Roaming\\Cindy\\aibert-media\\blobs\\f0e1d2c3.jpg';
   const imStaged = '/Users/alice/Library/Application Support/Cindy/im-attachments/telegram/staging/abc-report.pdf';
   const imSession = '/Users/alice/Library/Application Support/Cindy/im-attachments/telegram/sessions/sess-1/中文报告 (1).pdf';
   const hookFile = '/Users/alice/Library/Application Support/Cindy/hook-attachments/sess-2/1234abcd-clip.txt';
@@ -107,12 +107,12 @@ describe('read-only managed attachment paths', () => {
     const projected = hookAutoReviewReferences(undefined, { images: 0, files: 1 }, [
       hookFile,
       '/Users/alice/Library/Application Support/Cindy',
-      '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs',
-      '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/',
-      '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/../../local.db',
-      '/Users/alice/Library/Application Support/Cindy/cindy-media/blobs/no-ext-dir',
+      '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs',
+      '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/',
+      '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/../../local.db',
+      '/Users/alice/Library/Application Support/Cindy/aibert-media/blobs/no-ext-dir',
       '/Users/alice/Library/Application Support/Cindy/hook-attachments/sess-2',
-      'relative/cindy-media/blobs/a1b2.mp4',
+      'relative/aibert-media/blobs/a1b2.mp4',
       `${macBlob}\nrm -rf /`,
     ]);
     expect(projected).toEqual({

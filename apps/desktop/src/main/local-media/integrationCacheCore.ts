@@ -25,7 +25,7 @@ import type { LedgerDb } from './ledger';
 import type { createMediaIngest } from './ingestCore.js';
 import { createLogger } from '../logger';
 
-const log = createLogger('cindy-media/integration-cache');
+const log = createLogger('aibert-media/integration-cache');
 
 /** 统一 cacheKey 形态:`<集成名>:<token>`(集成名小写,token 原样)。 */
 export function integrationCacheKey(integration: string, token: string): string {

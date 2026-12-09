@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createSourceFile, forEachChild, isCallExpression, isFunctionDeclaration, isVariableDeclaration, ScriptTarget, transpileModule, type Node } from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
-import { assertCindyMakeEnabled, assertCindyMakeSessionAvailable } from '../../personal-build/featureGate';
+import { assertAIbertMakeEnabled, assertCindyMakeSessionAvailable } from '../../personal-build/featureGate';
 import { assertReviewSessionExternalInputAllowed } from '../../reviewer/reviewSessionInputPolicy';
 
 const source = createSourceFile('register.ts', readFileSync(new URL('../register.ts', import.meta.url), 'utf8'), ScriptTarget.Latest, true);
@@ -24,7 +24,7 @@ function bind(expression: string, deps: Record<string, unknown>) {
 
 describe('disabled Cindy Make execution', () => {
   it('refuses direct feature operations and both persisted purposes but leaves ordinary sources available', () => {
-    expect(assertCindyMakeEnabled).toThrow(/\[UNSUPPORTED_CAPABILITY\]/);
+    expect(assertAIbertMakeEnabled).toThrow(/\[UNSUPPORTED_CAPABILITY\]/);
     for (const source of ['aibert-make', 'aibert-make-merge']) {
       expect(() => assertCindyMakeSessionAvailable(source)).toThrow(/\[UNSUPPORTED_CAPABILITY\]/);
     }

@@ -19,7 +19,7 @@ import { mcpAppDirectSandboxDocument } from './sandboxBridge.js';
 import { OwnerScopedAppResourceCache } from './appResourceCache.js';
 
 export const mcpAppSchemePrivilege = {
-  scheme: 'cindy-mcp-app',
+  scheme: 'aibert-mcp-app',
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
 };
 const headEndMarker = `<!--cindy-mcp-app-theme-${randomUUID()}-->`;
@@ -49,7 +49,7 @@ function hashText(value: string): string {
 function hashSdkAsset(sdk: NonNullable<McpAppDocument['sdk']>): string {
   const cached = sdkAssetHashes.get(sdk);
   if (cached) return cached;
-  const addon = sdk.addons?.['cindy/view-state'];
+  const addon = sdk.addons?.['aibert/view-state'];
   const composer = sdk.addons?.['cindy/composer-attachment'];
   const value = createHash('sha256')
     .update(sdk.source)
@@ -65,15 +65,15 @@ function hashSdkAsset(sdk: NonNullable<McpAppDocument['sdk']>): string {
 }
 function preparedAppHtml(document: McpAppDocument): string {
   const owner = getCurrentDbClientSnapshot();
-  const addons = document.sdk?.addons?.['cindy/view-state'];
+  const addons = document.sdk?.addons?.['aibert/view-state'];
   const composer = document.sdk?.addons?.['cindy/composer-attachment'];
   const key = `${hashText(document.html)}:${document.sdk ? hashSdkAsset(document.sdk) : 'none'}`;
   const template = (owner && preparedHtmlCache.get(owner, key)) ?? (() => {
-    const value = withHostAppSdk(document.html, 'cindy-mcp-app://' + viewIdPlaceholder + '-view' + HOST_APP_SDK_PATH,
+    const value = withHostAppSdk(document.html, 'aibert-mcp-app://' + viewIdPlaceholder + '-view' + HOST_APP_SDK_PATH,
       addons || composer ? {
-        coreUrl: 'cindy-mcp-app://' + viewIdPlaceholder + '-view' + CINDY_VIEW_STATE_SDK_PATH,
-        reactUrl: 'cindy-mcp-app://' + viewIdPlaceholder + '-view' + CINDY_VIEW_STATE_REACT_SDK_PATH,
-        ...(composer ? { composerUrl: 'cindy-mcp-app://' + viewIdPlaceholder + '-view' + CINDY_COMPOSER_ATTACHMENT_SDK_PATH } : {}),
+        coreUrl: 'aibert-mcp-app://' + viewIdPlaceholder + '-view' + CINDY_VIEW_STATE_SDK_PATH,
+        reactUrl: 'aibert-mcp-app://' + viewIdPlaceholder + '-view' + CINDY_VIEW_STATE_REACT_SDK_PATH,
+        ...(composer ? { composerUrl: 'aibert-mcp-app://' + viewIdPlaceholder + '-view' + CINDY_COMPOSER_ATTACHMENT_SDK_PATH } : {}),
       } : undefined, headEndMarker);
     if (owner) preparedHtmlCache.set(owner, key, { html: value });
     return { html: value };
@@ -199,14 +199,14 @@ export function assertMcpAppDocumentCaller(id: string, caller: string): void {
 }
 // Only the scheme hint may vary on a bridge's exact per-View wrapper URL.
 function isSandboxFrameUrl(url: string | undefined, id: string): boolean {
-  return url?.replace(/\?scheme=[^&#?]*$/, '') === `cindy-mcp-app://${id}/sandbox`;
+  return url?.replace(/\?scheme=[^&#?]*$/, '') === `aibert-mcp-app://${id}/sandbox`;
 }
 
 export function registerMcpAppProtocol(): void {
   // Only Chromium's actual requesting frame can acquire this Main-only channel key.
   // It never appears in HTML, a renderer IPC response, or a JavaScript Request object.
   session.defaultSession.webRequest.onBeforeSendHeaders(
-    { urls: ['cindy-mcp-app://*/*'] },
+    { urls: ['aibert-mcp-app://*/*'] },
     (details, callback) => {
       const url = new URL(details.url);
       if (url.hostname.endsWith('-view') && url.pathname.startsWith('/__cindy/files/')) {
@@ -215,7 +215,7 @@ export function registerMcpAppProtocol(): void {
         try {
           if (!entry || !frame || entry.owner !== getCurrentDbClientSnapshot() ||
               entry.caller !== `renderer:${details.webContentsId}` ||
-              frame.url !== `cindy-mcp-app://${url.hostname}/resource` ||
+              frame.url !== `aibert-mcp-app://${url.hostname}/resource` ||
               !['GET', 'HEAD'].includes(details.method)) { callback({ cancel: true }); return; }
         } catch (error) {
           if (!isDisposedFrameError(error)) throw error;
@@ -283,7 +283,7 @@ export function registerMcpAppProtocol(): void {
         return;
       try {
         for (let frame = contents.focusedFrame; frame; frame = frame.parent) {
-          if (!frame.url.startsWith('cindy-mcp-app:')) continue;
+          if (!frame.url.startsWith('aibert-mcp-app:')) continue;
           const url = new URL(frame.url);
           if (url.pathname !== '/sandbox' || url.hostname.endsWith('-view')) continue;
           const entry = documents.get(url.hostname);
@@ -307,7 +307,7 @@ export function registerMcpAppProtocol(): void {
         // itself or its trusted sandbox proxy.
         let nestedDomains: readonly string[] | undefined;
         for (let ancestor = event.frame?.parent; ancestor; ancestor = ancestor.parent) {
-          if (!ancestor.url.startsWith('cindy-mcp-app:')) continue;
+          if (!ancestor.url.startsWith('aibert-mcp-app:')) continue;
           const url = new URL(ancestor.url);
           if (!url.hostname.endsWith('-view') || url.pathname !== '/resource') continue;
           const entry = documents.get(url.hostname.slice(0, -5));
@@ -327,7 +327,7 @@ export function registerMcpAppProtocol(): void {
       }
     });
   });
-  protocol.handle('cindy-mcp-app', async (request) => {
+  protocol.handle('aibert-mcp-app', async (request) => {
     const url = new URL(request.url);
     const id = url.hostname.replace(/-view$/, '');
     const entry = documents.get(id);
@@ -342,10 +342,10 @@ export function registerMcpAppProtocol(): void {
         'X-Content-Type-Options': 'nosniff',
       } });
     }
-    if (url.hostname === `${id}-view` && url.pathname === CINDY_VIEW_STATE_SDK_PATH && request.method === 'GET' && !url.search && !url.hash && doc.sdk?.addons?.['cindy/view-state'])
-      return new Response(doc.sdk.addons['cindy/view-state'].source, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
-    if (url.hostname === `${id}-view` && url.pathname === CINDY_VIEW_STATE_REACT_SDK_PATH && request.method === 'GET' && !url.search && !url.hash && doc.sdk?.addons?.['cindy/view-state'])
-      return new Response(doc.sdk.addons['cindy/view-state'].reactSource, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    if (url.hostname === `${id}-view` && url.pathname === CINDY_VIEW_STATE_SDK_PATH && request.method === 'GET' && !url.search && !url.hash && doc.sdk?.addons?.['aibert/view-state'])
+      return new Response(doc.sdk.addons['aibert/view-state'].source, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    if (url.hostname === `${id}-view` && url.pathname === CINDY_VIEW_STATE_REACT_SDK_PATH && request.method === 'GET' && !url.search && !url.hash && doc.sdk?.addons?.['aibert/view-state'])
+      return new Response(doc.sdk.addons['aibert/view-state'].reactSource, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     if (url.hostname === `${id}-view` && url.pathname === CINDY_COMPOSER_ATTACHMENT_SDK_PATH && request.method === 'GET' && !url.search && !url.hash && doc.sdk?.addons?.['cindy/composer-attachment'])
       return new Response(doc.sdk.addons['cindy/composer-attachment'].source, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     if (url.hostname === `${id}-view` && url.pathname.startsWith('/__cindy/files/')) {
@@ -381,17 +381,17 @@ export function registerMcpAppProtocol(): void {
         : url.pathname !== '/resource' || url.hostname !== `${id}-view`
     )
       return new Response(null, { status: 404 });
-    const resourceUrl = `cindy-mcp-app://${id}-view/resource`;
+    const resourceUrl = `aibert-mcp-app://${id}-view/resource`;
     return new Response(isSandbox
       ? entry.bridge
-        ? mcpAppDirectSandboxDocument(resourceUrl, `cindy-mcp-app://${id}/bridge`, url.search === '?scheme=dark' ? 'dark' : 'light')
+        ? mcpAppDirectSandboxDocument(resourceUrl, `aibert-mcp-app://${id}/bridge`, url.search === '?scheme=dark' ? 'dark' : 'light')
         : mcpAppSandboxDocument('', resourceUrl)
       : entry.html, {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
         'Content-Security-Policy': isSandbox
-          ? `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src cindy-mcp-app://${id}-view; connect-src ${entry.bridge ? "'self'" : "'none'"}; object-src 'none'; base-uri 'none'; form-action 'none'`
+          ? `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src aibert-mcp-app://${id}-view; connect-src ${entry.bridge ? "'self'" : "'none'"}; object-src 'none'; base-uri 'none'; form-action 'none'`
           : doc.csp,
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), clipboard-write=()',
         'X-Content-Type-Options': 'nosniff',
@@ -410,7 +410,7 @@ export function isMcpAppPermissionRequest(
   origin?: string,
 ): boolean {
   const sources = [origin, details.requestingUrl, details.embeddingOrigin, details.securityOrigin];
-  if (sources.some((value) => value?.startsWith('cindy-mcp-app:'))) return true;
+  if (sources.some((value) => value?.startsWith('aibert-mcp-app:'))) return true;
   if (!contents && !details.isMainFrame) return true;
   const frames = contents?.mainFrame.framesInSubtree ?? [];
   // Match real frame ancestry as well: a nested frame can itself have an HTTPS
@@ -419,7 +419,7 @@ export function isMcpAppPermissionRequest(
     if (details.isMainFrame || (details.requestingUrl && frame.url !== details.requestingUrl))
       return false;
     for (let current: typeof frame | null = frame; current; current = current.parent) {
-      if (current.url.startsWith('cindy-mcp-app:')) return true;
+      if (current.url.startsWith('aibert-mcp-app:')) return true;
     }
     return false;
   });
@@ -430,11 +430,11 @@ export function isMcpAppFrameNavigationAllowed(
   nestedDomains?: readonly string[],
 ): boolean {
   if (nestedDomains !== undefined) return mcpAppFrameUrlAllowed(target, nestedDomains);
-  if (!source.startsWith('cindy-mcp-app:')) return true;
+  if (!source.startsWith('aibert-mcp-app:')) return true;
   try {
     const from = new URL(source),
       to = new URL(target);
-    if (to.protocol !== 'cindy-mcp-app:') return false;
+    if (to.protocol !== 'aibert-mcp-app:') return false;
     if (from.hostname.endsWith('-view'))
       return to.hostname === from.hostname && to.pathname === '/resource';
     return to.hostname === from.hostname + '-view' && to.pathname === '/resource';

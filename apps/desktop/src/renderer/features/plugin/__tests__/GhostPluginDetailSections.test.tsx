@@ -159,12 +159,12 @@ const permissions: GhostPermissionItem[] = [
   },
   {
     key: 'cindy:image.generate',
-    kind: 'cindy',
+    kind: 'aibert',
     labelKey: 'cindyImageGenerate',
   },
   {
     key: 'cindy:text.oneshot',
-    kind: 'cindy',
+    kind: 'aibert',
     labelKey: 'cindyTextOneshot',
     detailKey: 'cindyTextOneshotModelDetail',
     detailArgs: { model: 'codex/gpt-5.5' },

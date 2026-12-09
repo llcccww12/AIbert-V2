@@ -72,7 +72,7 @@ vi.mock('../../authManager.js', () => ({
   }),
 }));
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: !mocks.localMode }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: !mocks.localMode }),
 }));
 vi.mock('../../model-access/effectiveEndpoint.js', () => ({
   effectiveXdGatewayBaseUrl: () => 'https://gateway.example.com',

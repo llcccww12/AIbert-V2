@@ -63,7 +63,7 @@ vi.mock('../../logger', () => ({
 const serveSshRemoteMedia = vi.hoisted(() => vi.fn());
 vi.mock('../../file-browser/ssh-media', () => ({ serveSshRemoteMedia }));
 
-// cindy-media 本地优先短路的依赖:blobStore 解析、ledger LRU 刷新、fs 读盘。
+// aibert-media 本地优先短路的依赖:blobStore 解析、ledger LRU 刷新、fs 读盘。
 // 默认(beforeEach)设为「本机无此 blob」,既有远程管线用例语义不变。
 const blobResolveSafe = vi.hoisted(() => vi.fn());
 const openBlobFile = vi.hoisted(() => vi.fn());
@@ -99,7 +99,7 @@ beforeEach(() => {
   tryPeerFile.mockResolvedValue(null);
   lookup.mockReturnValue(undefined);
   evictEntry.mockReturnValue(true); // 默认无 in-flight 消费者,可逐出
-  // 默认:本机字节仓不命中(readFile ENOENT)→ cindy-media 用例照走远程管线
+  // 默认:本机字节仓不命中(readFile ENOENT)→ aibert-media 用例照走远程管线
   blobResolveSafe.mockImplementation((url: string) => ({
     absPath: `/tmp/blobs/${url.slice(-8)}`,
     mimeType: 'image/png',
@@ -365,7 +365,7 @@ describe('handleRemoteMedia', () => {
     expect(r.status).toBe(200);
   });
 
-  describe('cindy-media 本地优先', () => {
+  describe('aibert-media 本地优先', () => {
     const BLOB_URL = `aibert-media://blobs/${'a'.repeat(64)}.png`;
     const URL_BLOB = buildRemoteMediaUrl({ kind: 'device', deviceId: 'dev-1' }, BLOB_URL);
 
@@ -659,7 +659,7 @@ describe('handleRemoteMedia', () => {
     expect(r.status).toBe(200);
   });
 
-  it('cindy-media 大图流式条目首开失败(悬空 key)→ 同 xdt-image 自愈(也进被控端去重缓存)', async () => {
+  it('aibert-media 大图流式条目首开失败(悬空 key)→ 同 xdt-image 自愈(也进被控端去重缓存)', async () => {
     const BIG = 100 * 1024 * 1024;
     const URL_CINDY = buildRemoteMediaUrl(
       { kind: 'device', deviceId: 'dev-1' },

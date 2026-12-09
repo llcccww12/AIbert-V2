@@ -2,7 +2,7 @@ import path from 'node:path';
 import { realpath } from 'node:fs/promises';
 import { contentRef, taskCommitRef, taskContentRef, type ContentGit } from './sourceContent.js';
 import { commitLocalFiles } from './localHistory.js';
-import { makeTaskBranch, makeSourceCheckoutPath, isCindyMakeWorktreePath } from './sourcePaths.js';
+import { makeTaskBranch, makeSourceCheckoutPath, isAIbertMakeWorktreePath } from './sourcePaths.js';
 import type { AgentEvent } from '@aibert/maker-core';
 import { isTerminalAgentErrorEvent } from '@aibert/maker-core';
 import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
@@ -92,7 +92,7 @@ export function createCindyMakeCompletionTracker(
 }
 
 /** Finalize this managed task locally; personal/main branches are untouched. */
-export async function collectCindyMakeChanges(
+export async function collectAIbertMakeChanges(
   git: ContentGit,
   userData: string,
   worktree: string,
@@ -104,7 +104,7 @@ export async function collectCindyMakeChanges(
       ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
       : path.resolve(a) === path.resolve(b);
   if (
-    !isCindyMakeWorktreePath(userData, worktree) ||
+    !isAIbertMakeWorktreePath(userData, worktree) ||
     branch !== makeTaskBranch(runId) ||
     !samePath(await realpath(worktree), worktree) ||
     !samePath(

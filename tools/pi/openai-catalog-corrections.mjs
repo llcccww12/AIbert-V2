@@ -1,7 +1,7 @@
 // Explicit Astra support for the pinned Pi runtime, verified 2026-09-05.
 // API contract: https://developers.openai.com/api/docs/models/gpt-6-astra
 // Subscription window: Codex 0.153.0 model metadata (272K default, 872K maximum).
-// Keep the transports separate; public API cache compatibility lives in cindy-bridge.
+// Keep the transports separate; public API cache compatibility lives in aibert-bridge.
 export function applyAstraCatalogAdditions(providers) {
   const cost = {
     input: 10, output: 50, cacheRead: 1, cacheWrite: 12.5,

@@ -16,7 +16,7 @@ export type McpAppResourceSource = {
 export { McpAppViewSlots, McpAppWindowLimitError, confirmsMcpAppViewGone, isMcpAppOpenRejectedBeforeAllocation } from './mcpAppViewSlots.js';
 
 let nextOpenId = 0;
-const closeSafeMethods = new Set(['cindy/view-state/set', 'ui/set-view-state']);
+const closeSafeMethods = new Set(['aibert/view-state/set', 'ui/set-view-state']);
 
 /** The UI is a transport only; official negotiation, schemas and permissions live on the Host. */
 export class McpAppController {

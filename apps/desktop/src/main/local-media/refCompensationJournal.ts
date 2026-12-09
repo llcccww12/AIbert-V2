@@ -1,5 +1,5 @@
 /**
- * Durable compensation journal for staged cindy-media references.
+ * Durable compensation journal for staged aibert-media references.
  *
  * A DbClient worker can commit an INSERT and disappear before its RPC ACK is
  * delivered. The caller then knows the reserved reference id, but an immediate
@@ -54,7 +54,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
   const { getUserDataDir, activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } = ports;
 
 
-  const log = createLogger('cindy-media-ref-compensation');
+  const log = createLogger('aibert-media-ref-compensation');
 
   const JOURNAL_VERSION = 1 as const;
   const JOURNAL_DIRECTORY = 'ref-compensation-v1';
@@ -277,7 +277,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
     const locked = async (index: number): Promise<T> => {
       if (index < shards.length) {
         return withCrossProcessLock(shards[index].paths.lock,
-          { label: 'cindy-media-ref-compensation', waitMs: JOURNAL_LOCK_WAIT_MS },
+          { label: 'aibert-media-ref-compensation', waitMs: JOURNAL_LOCK_WAIT_MS },
           async status => {
             if (!status.held) throw new Error('aibert-media: reference compensation journal lock unavailable');
             return locked(index + 1);
@@ -452,7 +452,7 @@ export function createMediaRefCompensationJournal(ports: MediaJournalPorts) {
       const markerPath = parsed.state === 'pending' ? paths.pending : paths.committed;
       await withCrossProcessLock(
         paths.lock,
-        { label: 'cindy-media-ref-compensation-reconcile', waitMs: JOURNAL_LOCK_WAIT_MS },
+        { label: 'aibert-media-ref-compensation-reconcile', waitMs: JOURNAL_LOCK_WAIT_MS },
         async (status) => {
           if (!status.held) {
             result.busy += 1;

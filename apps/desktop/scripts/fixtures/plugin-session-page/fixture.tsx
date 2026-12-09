@@ -31,7 +31,7 @@ function supplyFixtureFrame(id: string): void {
     const send = (method: string) => {
       if (!element.isConnected) return;
       window.dispatchEvent(new MessageEvent('message', {
-        source: element.contentWindow, origin: 'cindy-mcp-app://' + id, data: { jsonrpc: '2.0', method },
+        source: element.contentWindow, origin: 'aibert-mcp-app://' + id, data: { jsonrpc: '2.0', method },
       }));
     };
     queueMicrotask(() => {

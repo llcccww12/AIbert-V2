@@ -30,7 +30,7 @@ export function privateMessageParts(raw: string, role: string) {
       names.push(typeof file?.name === 'string' && file.name || '文件');
     }
   } else if (role === 'assistant') {
-    urls.push(...taskImageReferences(text).map(ref => ref.url).filter(url => /^(?:cindy-media|xdt-image):\/\//.test(url)));
+    urls.push(...taskImageReferences(text).map(ref => ref.url).filter(url => /^(?:aibert-media|xdt-image):\/\//.test(url)));
   }
   return { text: text.trim() || null, attachments: names, imageUrls: [...new Set(urls)] };
 }

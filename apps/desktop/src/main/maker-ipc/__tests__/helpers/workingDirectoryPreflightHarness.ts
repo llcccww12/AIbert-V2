@@ -18,7 +18,7 @@ export function createPreflightHarness() {
     statWorkingDirectory: io.stat,
     readBoundWorkingDir,
     getUserDataPath: () => path.resolve('/user-data'),
-    isCindyMakeWorktreePath: vi.fn(() => false),
+    isAIbertMakeWorktreePath: vi.fn(() => false),
     assertCindyMakeWorkspace: vi.fn(async () => {}),
     getManagedWorktreeBasePath: vi.fn(() => null),
     getManagedWorktreeReadinessForSession: vi.fn(async () => 'gone' as const),

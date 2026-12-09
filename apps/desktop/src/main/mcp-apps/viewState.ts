@@ -1,7 +1,7 @@
 import { McpError } from '@modelcontextprotocol/sdk/types.js';
 
-export const VIEW_STATE_KEY = 'cindy/view-state';
-export const VIEW_STATE_METHOD = 'cindy/view-state/set';
+export const VIEW_STATE_KEY = 'aibert/view-state';
+export const VIEW_STATE_METHOD = 'aibert/view-state/set';
 export const VIEW_STATE_CAPABILITY = { version: 1, maxBytes: 65536, maxSessionBytes: 1048576 };
 export interface ViewStateSnapshot { json: string | null; bytes: number }
 export interface ViewStateStorage {

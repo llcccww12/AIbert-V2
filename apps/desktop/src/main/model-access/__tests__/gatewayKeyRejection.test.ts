@@ -9,13 +9,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const defaults = vi.hoisted(() => ({
   clearedListeners: new Set<() => void>(),
   providerDisabled: false,
-  canUseCindyGateway: true,
+  canUseAIbertGateway: true,
   boundaryPending: false,
   source: 'server' as 'server' | 'manual' | null,
   currentKey: null as string | null,
 }));
 vi.mock('../../appCapabilities.js', () => ({
-  getAppCapabilities: () => ({ canUseCindyGateway: defaults.canUseCindyGateway }),
+  getAppCapabilities: () => ({ canUseAIbertGateway: defaults.canUseAIbertGateway }),
 }));
 vi.mock('../../appSessionState.js', () => ({
   isAppSessionBoundaryPending: () => defaults.boundaryPending,
@@ -59,7 +59,7 @@ function harness(overrides: Partial<GatewayKeyRejectionDeps> = {}) {
   const requestSync = vi.fn(async () => undefined);
   const log = { info: vi.fn(), warn: vi.fn() };
   const deps: GatewayKeyRejectionDeps = {
-    canUseCindyGateway: () => true,
+    canUseAIbertGateway: () => true,
     isSessionBoundaryPending: () => false,
     getCredentialSource: () => 'server',
     readCurrentKey: () => currentKey,
@@ -98,7 +98,7 @@ describe('createGatewayKeyRejectionReporter', () => {
   });
 
   it.each([
-    ['gateway capability is unavailable', { canUseCindyGateway: () => false }],
+    ['gateway capability is unavailable', { canUseAIbertGateway: () => false }],
     ['an account switch is pending', { isSessionBoundaryPending: () => true }],
     ['the key was entered manually', { getCredentialSource: () => 'manual' as const }],
     ['the key has no source marker', { getCredentialSource: () => null }],
@@ -257,7 +257,7 @@ describe('reportCurrentKey (agent turns that do not reveal the key they used)', 
   });
 
   it.each([
-    ['gateway capability is unavailable', { canUseCindyGateway: () => false }],
+    ['gateway capability is unavailable', { canUseAIbertGateway: () => false }],
     ['an account switch is pending', { isSessionBoundaryPending: () => true }],
     ['the key was entered manually', { getCredentialSource: () => 'manual' as const }],
     ['there is no current key', { readCurrentKey: () => null }],
@@ -314,7 +314,7 @@ describe('reportCindyGatewayKeyRejected singleton', () => {
   // owner has suspended; both terminal errors and exact-key reports use this gate.
   it('ignores both 401 report entries while disabled and recovers after re-enabling', () => {
     Object.assign(defaults, {
-      canUseCindyGateway: true, boundaryPending: false, source: 'server',
+      canUseAIbertGateway: true, boundaryPending: false, source: 'server',
       currentKey: KEY_A, providerDisabled: true,
     });
     const requestSync = vi.fn(async () => undefined);
@@ -334,7 +334,7 @@ describe('reportCindyGatewayKeyRejected singleton', () => {
   });
 
   it('wires both entries to the default local dependencies and the installed sync', () => {
-    Object.assign(defaults, { canUseCindyGateway: true, boundaryPending: false, source: 'server', currentKey: KEY_A });
+    Object.assign(defaults, { canUseAIbertGateway: true, boundaryPending: false, source: 'server', currentKey: KEY_A });
     const requestSync = vi.fn(async () => undefined);
     installCindyGatewayKeyRejectionReporter(requestSync);
 
@@ -348,11 +348,11 @@ describe('reportCindyGatewayKeyRejected singleton', () => {
   });
 
   it.each([
-    ['gateway capability is unavailable', { canUseCindyGateway: false }],
+    ['gateway capability is unavailable', { canUseAIbertGateway: false }],
     ['an account switch is pending', { boundaryPending: true }],
     ['the key was entered manually', { source: 'manual' as const }],
   ])('default dependencies skip when %s', (_label, overrides) => {
-    Object.assign(defaults, { canUseCindyGateway: true, boundaryPending: false, source: 'server', currentKey: KEY_A }, overrides);
+    Object.assign(defaults, { canUseAIbertGateway: true, boundaryPending: false, source: 'server', currentKey: KEY_A }, overrides);
     const requestSync = vi.fn(async () => undefined);
     installCindyGatewayKeyRejectionReporter(requestSync);
     reportCindyGatewayKeyRejected(KEY_A);
@@ -361,7 +361,7 @@ describe('reportCindyGatewayKeyRejected singleton', () => {
   });
 
   it('uninstalls with null', () => {
-    Object.assign(defaults, { canUseCindyGateway: true, boundaryPending: false, source: 'server', currentKey: KEY_A });
+    Object.assign(defaults, { canUseAIbertGateway: true, boundaryPending: false, source: 'server', currentKey: KEY_A });
     const requestSync = vi.fn(async () => undefined);
     installCindyGatewayKeyRejectionReporter(requestSync);
     installCindyGatewayKeyRejectionReporter(null);

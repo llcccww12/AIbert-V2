@@ -12,6 +12,16 @@ const oldAgentTool = new RegExp('\\b' + 'cindy_' + 'helper\\b', 'i');
 const oldPackageExt = /(?<![\w-])\.cindy\b/i;
 const oldDeepLink = /\bcindy(?:[a-z-]+)?:\/\//i;
 const oldScriptProtocol = /\b(?:cindy-script\/1|CINDY_PRECHECK_OK)\b/;
+const retiredProtocolToken = new RegExp(
+  '(?:\\b(?:' +
+    'cindy-media://|cindy-remote-media://|cindy-ghost://|cindy-mcp-app://|' +
+    'minCindyVersion|window\\.cindy(?:UI|Mobile|Composer|Viewport)?\\b|' +
+    'cindy-windows-desktop-host|cindy-agent-net/|cindy-agent-net-sharing|' +
+    'cindy\\.(?:quote|work-record|membership)|' +
+    'x-cindy-(?:version|model-capabilities|update-channel|auth-realm|plugin-migrations|proxy-token)' +
+    '))',
+  'i',
+);
 const oldService = /(?:https?|wss?):\/\/[^\s"'<>]*\bcindy\.(?:app|cn|com\.cn)\b/i;
 const oldRepository = /https?:\/\/(?:github\.com|api\.github\.com\/repos|raw\.githubusercontent\.com)\/makecindy\/cindy(?=[\s./?'"<#]|$)/i;
 const oldServerSetup = /(?<![\w-])cindy-server(?![\w-])|--cindy-auth\b|\.cindy\/chat-server-dev\b|["']auth["']\s*:\s*["']cindy["']/i;
@@ -77,6 +87,9 @@ function rulesForLine(file, line, visibleMarkdown, role) {
   }
   if (oldScriptProtocol.test(line) && !compatibility.test(line) && !markdownFile.test(file)) {
     rules.push('old-script-protocol-in-source');
+  }
+  if (retiredProtocolToken.test(line) && !markdownFile.test(file)) {
+    rules.push('retired-cindy-protocol-in-source');
   }
   if (oldCommand.test(line) && !compatibility.test(line)) rules.push('old-command-in-usage');
   if (/^prototypes\/.*\.html$/i.test(file) && oldWord.test(line)) rules.push('old-product-in-prototype');

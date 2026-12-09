@@ -59,7 +59,7 @@ import {
   type ProviderUsageDayView,
   type ProviderUsageHistoryView,
 } from '../../shared/providerShare.js';
-import { getAuthState, getDeviceId } from '../authManager.js';
+import { getAuthState, getDeviceId } from './sharingIdentity.js';
 import { type ProviderShareInsights, parseProviderShareInsights, PROVIDER_SHARE_INSIGHTS_CHANNEL } from '../../shared/providerShareInsights.js';
 import { isProviderGroupProviderId } from '../../shared/providerGroup.js';
 import { pluginEngineKeyFromProviderId } from '../../shared/pluginEngines.js';

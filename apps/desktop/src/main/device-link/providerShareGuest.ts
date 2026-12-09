@@ -23,7 +23,8 @@ import {
 
 import { getActiveDataOwnerPushStamp, isAppSessionBoundaryPending } from '../appSessionState.js';
 import type { ProviderShareFavoriteRecovery, ProviderShareReceivedSnapshot, ProviderShareRegionBudget } from '../../shared/providerShare.js';
-import { getActiveAuthRealm, getAuthState } from '../authManager.js';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { getActiveAuthRealm, getAuthState } from './sharingIdentity.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { createLogger } from '../logger.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
@@ -498,7 +499,7 @@ export function startProviderShareGuest(events: ProviderShareGuestEvents, option
   };
   runtime = rt;
   void refreshReceivedShares('start');
-  if (options.userDataDir) startProviderShareCrossRegion({ changed: () => emitChanged(rt),
+  if (options.userDataDir && !ALBERT_DESKTOP_BRAND) startProviderShareCrossRegion({ changed: () => emitChanged(rt),
     catalogChanged: device => { if (current(rt)) rt.events.catalogChanged?.(device); },
   }, { userDataDir: options.userDataDir });
 }
@@ -693,6 +694,7 @@ export function getReceivedSharesSnapshot(recovery?: ProviderShareFavoriteRecove
 export async function resolveProviderShareLink(input: string | ProviderShareInvitationIntent): Promise<ResolvedLink> {
   const v2 = typeof input === 'string' ? resolveAgentNetProviderShareLink(input) : null;
   if (v2) return { intent: { invitation: v2.invitation, server: '' }, region: null, v2 };
+  if (ALBERT_DESKTOP_BRAND) throwIpcError('INVALID_PARAMS', 'AIbert enterprise provider sharing link required');
   const intent = typeof input === 'string'
     ? parseProviderShareInvitationIntent(input) ?? parseProviderShareLink(input)
     : input;

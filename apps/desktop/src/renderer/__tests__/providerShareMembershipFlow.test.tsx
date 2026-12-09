@@ -10,6 +10,11 @@ import type { ProviderShareCommand } from '../../shared/providerShare';
 const server = vi.hoisted(() => ({ fetch: vi.fn<typeof fetch>() }));
 const ownerStamp = { dataOwnerId: 'recipient', ownerGeneration: 1 };
 
+// This fixture exercises public account authorization and its existing share projections.
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
 vi.mock('../../main/serverApiClient.desktop.js', async () => {
   const { createServerApiClient } = await import('../../main/serverApiClient.js');
   return { serverApiFetch: createServerApiClient({

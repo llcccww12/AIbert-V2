@@ -20,6 +20,11 @@ import {
 } from '@aibert/device-link';
 
 const state = vi.hoisted(() => ({ root: '', active: true, historyReads: 0 }));
+// This fixture exercises public account authorization and its existing share projections.
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
 vi.mock('electron-store', () => ({ default: class {} }));
 vi.mock('electron', () => ({
   app: { getAppPath: () => state.root, getPath: () => state.root, getVersion: () => '0.0.0-test' },

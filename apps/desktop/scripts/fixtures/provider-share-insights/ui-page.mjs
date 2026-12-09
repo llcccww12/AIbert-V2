@@ -8,6 +8,9 @@ export default {
   notCovered:
     'Live cross-account transport, persisted permissions, real upstream quota, native save dialogs and filesystem publication. All numbers and names are fixture data.',
   stubs: {
+    'src/renderer/contexts/AuthContext': {
+      partial: `export const useAuth = () => ({ user: { name: 'Alex', avatar: null }, albertProfile: null });`,
+    },
     'src/renderer/hooks/useProviders': {
       partial: `export const useProviders = () => ({ providers: [{ id: 'xd', name: 'Cindy AI', source: 'builtin', auth: { method: 'oauth', native: 'claude' }, routing: {}, models: {}, subscriptionFastPolicy: { allowFast: true } }], loading: false });`,
     },
@@ -60,6 +63,7 @@ export default {
     await page
       .getByTestId('provider-share-visibility')
       .or(page.getByTestId('provider-share-insights'))
+      .first()
       .waitFor();
   },
   async check(page, ui) {

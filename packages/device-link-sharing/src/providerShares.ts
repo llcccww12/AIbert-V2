@@ -231,7 +231,7 @@ export function createProviderShareService(repo: ProviderShareRepository, option
     return share;
   }
   async function verify(cardValue: string, purpose: IdentityCardPurpose, nonce: string, actor: ProviderShareActor) {
-    return options.identityCards.verify(cardValue, { purpose, nonce, subject: actor.accountId });
+    return options.identityCards.verify(cardValue, { purpose, nonce, subject: actor.accountId, deviceId: actor.deviceId });
   }
   function bump(member: StoredProviderShareMember, status: ProviderShareMemberStatus): void {
     member.status = status;

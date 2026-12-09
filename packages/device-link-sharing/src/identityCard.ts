@@ -30,6 +30,7 @@ export interface IdentityCardExpectation {
   nonce: string;
   /** Same region: must equal the verified access-token subject (membershipId). */
   subject: string;
+  deviceId?: string;
 }
 export interface VerifiedCard { subject: string; person: VerifiedPerson }
 export interface IdentityCardVerifier {
@@ -49,6 +50,8 @@ export interface IdentityCardVerifierOptions {
   clockToleranceSec?: number;
   /** Peer verifiers pin the card `region` claim to the configured peer region. */
   region?: 'cn' | 'global';
+  /** Enterprise account authority signs a separate, device-bound card. */
+  enterprise?: boolean;
   /** Test clock in milliseconds. */
   now?: () => number;
 }
@@ -92,8 +95,8 @@ export function createIdentityCardVerifier(options: IdentityCardVerifierOptions)
     try {
       ({ payload } = await jwtVerify(card, keys, {
         issuer,
-        audience: IDENTITY_CARD_AUDIENCE,
-        algorithms: ['RS256'],
+        audience: options.enterprise ? 'aibert-provider-share' : IDENTITY_CARD_AUDIENCE,
+        algorithms: [options.enterprise ? 'EdDSA' : 'RS256'],
         clockTolerance,
         maxTokenAge: IDENTITY_CARD_MAX_AGE_SEC,
         requiredClaims: ['sub', 'iat', 'exp'],
@@ -107,6 +110,7 @@ export function createIdentityCardVerifier(options: IdentityCardVerifierOptions)
       payload.typ !== IDENTITY_CARD_TYP
       || payload.purpose !== expected.purpose
       || payload.nonce !== expected.nonce
+      || (options.enterprise && (!expected.deviceId || payload.device !== expected.deviceId))
       || typeof payload.sub !== 'string' || !SUBJECT.test(payload.sub)
       || typeof payload.exp !== 'number' || typeof payload.iat !== 'number'
       || payload.exp - payload.iat > IDENTITY_CARD_MAX_AGE_SEC

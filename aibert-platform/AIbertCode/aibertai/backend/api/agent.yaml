@@ -8,6 +8,25 @@ servers:
 security:
   - OAuthAccessToken: []
 paths:
+  /api/v1/provider-share-identity:
+    post:
+      summary: 签发企业模型分享身份名片
+      description: 仅限已完成设备绑定的当前企业桌面账号。名片有效期一分钟，仅用于当前设备上的创建链接或提交申请。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, nonce]
+              properties:
+                purpose: {type: string, enum: [share-link, share-request]}
+                nonce: {type: string, pattern: '^[0-9a-f]{64}$'}
+      responses:
+        '200': {description: 返回 accountId、deviceId、card 与 expiresAt。}
+        '400': {description: 用途或绑定摘要无效。}
+        '401': {description: 登录令牌缺失或失效。}
+        '403': {description: 当前授权缺少设备绑定与会话上报权限，或设备已被撤销。}
   /api/v1/project-chat/v1/me:
     get:
       summary: 获取项目群身份和能力

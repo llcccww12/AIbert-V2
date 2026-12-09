@@ -29,7 +29,7 @@ export function createAgentNetSharingAuth(config: SharingAuthConfig, testKeys?: 
     cacheMaxAge: 300_000, ...(config.fetch ? { [customFetch]: config.fetch } : {}),
   });
   const trusted = [{ issuer, region: config.region, keys,
-    cards: createIdentityCardVerifier({ issuer, keys: testKeys ?? config.jwksUrl ?? issuer + '/.well-known/jwks.json', region: config.region, fetch: config.fetch }), peer: false },
+    cards: createIdentityCardVerifier({ issuer, keys, region: config.region, enterprise: config.accountAlgorithm === 'EdDSA' }), peer: false },
     ...(config.peers ?? []).map(peer => {
       const issuer = stripTrailingSlashes(peer.issuer); safe(issuer); if (peer.jwksUrl) safe(String(peer.jwksUrl));
       if (peer.region !== 'cn' && peer.region !== 'global') throw new Error('INVALID_SHARING_AUTH_REGION');

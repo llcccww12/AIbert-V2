@@ -18,19 +18,30 @@ type BoundDevice = Pick<DeviceGrant, 'origin' | 'machineId' | 'accessToken'>;
 const channels = { acp: [1], runtime_api: [1] };
 const keyFields = ['origin', 'accountId', 'machineId'] as const;
 
-function deviceKey(grant: DeviceGrant) {
+function deviceKey(grant: DeviceGrant, create = true) {
   const saved = albertDeviceIdentitySecret.read(grant.dataOwnerId);
   if (saved) {
     const record = JSON.parse(saved) as Pick<DeviceGrant, typeof keyFields[number]> & { key: string };
     if (keyFields.some((field) => record[field] !== grant[field])) return null;
     return createPrivateKey({ key: Buffer.from(record.key, 'base64'), type: 'pkcs8', format: 'der' });
   }
+  if (!create) return null;
   const { privateKey } = generateKeyPairSync('ed25519');
   const record = {
     origin: grant.origin, accountId: grant.accountId, machineId: grant.machineId,
     key: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'),
   };
   return albertDeviceIdentitySecret.write(JSON.stringify(record), grant.dataOwnerId) ? privateKey : null;
+}
+
+/** An explicit Agent-Net recovery proves possession of the existing device key. */
+export function signAlbertAgentNetRecovery(grant: DeviceGrant, keys: { signingKey: string; transportKey: string }) {
+  const key = deviceKey(grant, false);
+  if (!key || key.asymmetricKeyType !== 'ed25519') throw new Error('AGENT_NET_RECOVERY_IDENTITY_REQUIRED');
+  const approvedAt = Date.now();
+  const payload = JSON.stringify(['aibert-agent-net/device-recovery/1', grant.origin, grant.accountId,
+    grant.machineId, grant.grantId, keys.signingKey, keys.transportKey, approvedAt]);
+  return { approvedAt, signature: sign(null, Buffer.from(payload), key).toString('base64url') };
 }
 
 export function startAlbertDevicePresence(

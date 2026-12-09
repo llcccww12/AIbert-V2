@@ -7611,6 +7611,7 @@
       },
       "rejoin": {
         "hint": "Dieses Gerät wurde aus deinem Konto entfernt. Wähle „Wieder beitreten“, um es zurückzuholen.",
+        "enterpriseHint": "Agent-Net muss die Identität dieses Geräts erneut prüfen. Wähle „Wieder beitreten“.",
         "action": "Wieder beitreten",
         "done": "Gerät wieder beigetreten",
         "doneWithoutAgentNet": "Gerät wieder beigetreten. Agent-Net ist noch nicht wiederhergestellt, vorerst wird Device Link verwendet",

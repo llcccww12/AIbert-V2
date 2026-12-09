@@ -7678,6 +7678,7 @@
       },
       "rejoin": {
         "hint": "Cet appareil a été retiré de votre compte. Choisissez « Rejoindre » pour le rétablir.",
+        "enterpriseHint": "Agent-Net doit vérifier à nouveau l’identité de cet appareil. Sélectionnez « Rejoindre » pour continuer.",
         "action": "Rejoindre",
         "done": "Appareil rétabli",
         "doneWithoutAgentNet": "Appareil rétabli. Agent-Net n'est pas encore rétabli : Device Link est utilisé en attendant",

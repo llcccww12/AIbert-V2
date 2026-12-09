@@ -7678,6 +7678,7 @@
       },
       "rejoin": {
         "hint": "Este dispositivo se eliminó de tu cuenta. Selecciona «Volver a unirse» para recuperarlo.",
+        "enterpriseHint": "Agent-Net debe volver a verificar la identidad de este dispositivo. Selecciona «Volver a unirse» para continuar.",
         "action": "Volver a unirse",
         "done": "Dispositivo unido de nuevo",
         "doneWithoutAgentNet": "Dispositivo unido de nuevo. Agent-Net aún no se ha restablecido, así que por ahora se usa Device Link",

@@ -7568,6 +7568,7 @@
       },
       "rejoin": {
         "hint": "这台设备已从账号中移除，点「重新加入」即可回来。",
+        "enterpriseHint": "Agent-Net 需要重新验证本机身份，请点击「重新加入」。",
         "action": "重新加入",
         "done": "已重新加入",
         "doneWithoutAgentNet": "已重新加入，Agent-Net 暂未恢复，先用 Device Link 连接",

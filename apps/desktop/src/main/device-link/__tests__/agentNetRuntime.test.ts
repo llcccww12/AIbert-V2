@@ -13,7 +13,11 @@ import { generateIdentity, issueCertificate, publicBytes } from '@aibert/agent-n
 import { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { outboundFetch } from '../../maker-host/outbound-fetch.desktop.js';
 const state = vi.hoisted(() => ({ owner: 'membership-a', pending: false, enabled: true, onlyEncrypted: false, secrets: null as any, writes: [] as any[],
-  official: false, officialBase: 'https://agent-net.example.test', officialApi: null as any, officialEnsure: vi.fn(), relayCredential: 'unit' }));
+  enterprise: false, official: false, officialBase: 'https://agent-net.example.test', officialApi: null as any, officialEnsure: vi.fn(), relayCredential: 'unit' }));
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  get ALBERT_DESKTOP_BRAND() { return state.enterprise; },
+}));
 vi.mock('electron', () => ({ app: { getAppPath: () => '/unit-only-app' } }));
 vi.mock('../../authManager.js', () => ({ getCurrentUserId: () => state.owner, getDeviceId: () => 'device-a' }));
 vi.mock('../../albertLogin.js', () => ({
@@ -89,9 +93,20 @@ it('asks the official services whether this computer was removed: missing from t
 });
 const relayId = '11111111-1111-4111-8111-111111111111';
 beforeEach(() => { state.owner = 'membership-a'; state.pending = false; state.enabled = true; state.onlyEncrypted = false; state.writes = [];
-  state.official = false; state.officialBase = 'https://agent-net.example.test'; state.officialApi = null; state.officialEnsure.mockReset(); state.relayCredential = 'unit';
+  state.enterprise = false; state.official = false; state.officialBase = 'https://agent-net.example.test'; state.officialApi = null; state.officialEnsure.mockReset(); state.relayCredential = 'unit';
   resetPeerOfficialStunCacheForTest(); delete process.env[AGENT_NET_UDP_PORT_ENV]; });
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); resetPeerOfficialStunCacheForTest(); delete process.env[AGENT_NET_UDP_PORT_ENV]; });
+// Unit regression via the transport factory: enterprise enrollment refusal
+// must surface the rejoin state, while routine connection errors still retry.
+it.each(['DEVICE_REENROLLMENT_REQUIRES_APPROVAL', 'NETWORK_ERROR'])('classifies enterprise initial enrollment error %s', async code => {
+  state.enterprise = true;
+  state.official = true;
+  const failure = Object.assign(new Error(code), { code });
+  state.officialEnsure.mockRejectedValue(failure);
+  const result = createAgentNetOrLegacySocket(() => 'device-link');
+  if (code === 'NETWORK_ERROR') await expect(result).rejects.toBe(failure);
+  else await expect(result).rejects.toBeInstanceOf(DeviceLinkRegistrationRemovedError);
+});
 // A still-valid cached certificate skips enrollment, so a failed first relay connection must also reveal confirmed removal.
 it.each([true])('routes confirmed removal on a cached desktop identity (encrypted only=%s)', async (onlyEncrypted) => {
   state.official = true;

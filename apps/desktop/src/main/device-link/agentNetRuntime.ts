@@ -479,8 +479,11 @@ export async function createAgentNetOrLegacySocket<T>(
   try { encrypted = await createAgentNetAppSocket(identityConflict); }
   catch (error) {
     if (scope !== refusalScope() || isAppSessionBoundaryPending()) throw error;
+    const code = (error as { code?: unknown } | null)?.code;
     if (!activeSelfHostedRelay() && agentNetRequiresEncryption()
-      && (error as { code?: unknown } | null)?.code === 'DEVICE_REVOKED') {
+      && (code === 'DEVICE_REVOKED' || (ALBERT_DESKTOP_BRAND && code === 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL'))) {
+      // Enterprise membership recovery needs an explicit local action. Use the
+      // existing rejoin state to stop retries of the rejected credential.
       throw new DeviceLinkRegistrationRemovedError();
     }
     if (!activeSelfHostedRelay() && (error as { code?: unknown } | null)?.code === 'DEVICE_REVOKED') noteAgentNetRemoved();

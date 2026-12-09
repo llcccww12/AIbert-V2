@@ -22,6 +22,29 @@ import (
 )
 
 var sharingNonce = regexp.MustCompile("^[0-9a-f]{64}$")
+var agentNetRecoveryKey = regexp.MustCompile("^[A-Za-z0-9_-]{43}$")
+
+type agentNetRecoveryProof struct {
+	ApprovedAt   int64
+	SigningKey   string
+	TransportKey string
+	Signature    string
+}
+
+func (proof agentNetRecoveryProof) valid(now time.Time, origin string, principal identity.Principal, publicKey []byte) bool {
+	if proof.ApprovedAt <= now.Add(-time.Minute).UnixMilli() || proof.ApprovedAt > now.UnixMilli() ||
+		!agentNetRecoveryKey.MatchString(proof.SigningKey) || !agentNetRecoveryKey.MatchString(proof.TransportKey) ||
+		len(publicKey) != ed25519.PublicKeySize {
+		return false
+	}
+	signature, err := base64.RawURLEncoding.Strict().DecodeString(proof.Signature)
+	if err != nil || len(signature) != ed25519.SignatureSize {
+		return false
+	}
+	payload, err := json.Marshal([]any{"aibert-agent-net/device-recovery/1", strings.TrimRight(origin, "/"), principal.UserID,
+		principal.MachineID, principal.GrantID, proof.SigningKey, proof.TransportKey, proof.ApprovedAt})
+	return err == nil && ed25519.Verify(ed25519.PublicKey(publicKey), payload, signature)
+}
 
 // The private Agent-Net process keeps transport certificates and encrypted
 // traffic. AIbert alone verifies its OAuth devices and determines membership.
@@ -126,8 +149,12 @@ func (s *Service) sharingIdentity(w http.ResponseWriter, r *http.Request, provid
 		failure(ctx, w, http.StatusForbidden, "device_identity_required")
 		return
 	}
-	var input struct{ Nonce, Purpose string }
+	var input struct {
+		Nonce, Purpose string
+		Recovery       *agentNetRecoveryProof
+	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 512)).Decode(&input) != nil ||
+		input.Recovery != nil && (providerShare || input.Nonce != "") ||
 		input.Nonce != "" && !sharingNonce.MatchString(input.Nonce) ||
 		providerShare && (input.Nonce == "" || input.Purpose != "share-link" && input.Purpose != "share-request") ||
 		!providerShare && input.Purpose != "" {
@@ -147,6 +174,14 @@ func (s *Service) sharingIdentity(w http.ResponseWriter, r *http.Request, provid
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	result := resource.Object{"accountId": p.UserID, "deviceId": p.MachineID}
+	if input.Recovery != nil {
+		device, err := s.devices.ReadState(ctx, tx, p.UserID, p.MachineID)
+		if err != nil || !input.Recovery.valid(time.Now(), s.config.PublicURL, p, device.PublicKey) {
+			failure(ctx, w, http.StatusForbidden, "device_recovery_proof_invalid")
+			return
+		}
+		result["recoveryApprovedAt"] = input.Recovery.ApprovedAt
+	}
 	if input.Nonce != "" {
 		now := time.Now()
 		expires := now.Add(time.Minute)

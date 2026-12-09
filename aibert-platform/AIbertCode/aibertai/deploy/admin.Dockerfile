@@ -5,7 +5,7 @@ COPY aibert-platform/AIbertCode/aibertai/admin/package.json aibert-platform/AIbe
 COPY aibert-platform/AIbertCode/aibertai/admin/patches ./patches
 RUN pnpm install --frozen-lockfile
 COPY aibert-platform/AIbertCode/aibertai/admin/ ./
-COPY packages/maker-shared/src/branding.ts packages/maker-shared/src/pluginIconPresentation.ts packages/maker-shared/src/skillImportArchive.ts /src/packages/maker-shared/src/
+COPY packages/maker-shared/src/branding.ts packages/maker-shared/src/pluginIconPresentation.ts packages/maker-shared/src/enterprisePluginCategory.ts packages/maker-shared/src/skillImportArchive.ts /src/packages/maker-shared/src/
 COPY apps/desktop/resources/system-skills/aibert-doc/references/ /src/apps/desktop/resources/system-skills/aibert-doc/references/
 RUN pnpm build
 

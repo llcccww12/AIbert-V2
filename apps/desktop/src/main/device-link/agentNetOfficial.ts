@@ -11,6 +11,8 @@ import { getActiveAuthRealm, getCurrentUserId, getDeviceId, getRetiredDeviceIds 
 import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { getAlbertApiSession } from '../albertApiClient.js';
 import { privateSharingIdentity } from './sharingIdentity.js';
+import { getAlbertTelemetryAuthorization } from '../albertLogin.js';
+import { signAlbertAgentNetRecovery } from '../albertDevicePresence.js';
 import { serverApiFetch } from '../serverApiClient.desktop.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { readRelaySecrets, writeRelaySecrets, relayDataPath, type RelaySecrets } from './selfHostedRelayConfig.js';
@@ -93,9 +95,10 @@ export function outgoingOfficialAgentNetClient(): AgentNetClient | null {
 export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: boolean } = {}): Promise<AgentNetClient> {
   const rejoin = options.rejoin === true;
   const base = officialAgentNetBase(), scope = activeOwnerScopeKey(), subject = getCurrentUserId(), slot = officialAgentNetSlot(base);
+  const deviceId = getDeviceId();
   const assertCurrent = () => {
     if (!base || !subject || activeOwnerScopeKey() !== scope || getCurrentUserId() !== subject || isAppSessionBoundaryPending()
-      || activeSelfHostedRelay() || officialAgentNetBase() !== base) throw new Error('AGENT_NET_OWNER_CHANGED');
+      || getDeviceId() !== deviceId || activeSelfHostedRelay() || officialAgentNetBase() !== base) throw new Error('AGENT_NET_OWNER_CHANGED');
   };
   assertCurrent();
   const url = new URL(base);
@@ -127,7 +130,17 @@ export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: b
     if (ready && ready.certificate.expiresAt - Date.now() > renewalMargin) return ready;
     const keys = identity(slot, secrets);
     const request = createEnrollmentRequest(keys, name.trim().slice(0, 64) || BRAND_NAME);
-    const body = rejoin ? { ...request, rejoin: true } : { ...request, reportRevocation: true };
+    let recovery: ReturnType<typeof signAlbertAgentNetRecovery> | undefined;
+    if (rejoin && ALBERT_DESKTOP_BRAND) {
+      const grant = await getAlbertTelemetryAuthorization();
+      assertCurrent();
+      if (!grant || grant.origin !== base || grant.accountId !== subject || grant.machineId !== deviceId) {
+        throw new Error('AGENT_NET_RECOVERY_IDENTITY_REQUIRED');
+      }
+      recovery = signAlbertAgentNetRecovery(grant, keys);
+    }
+    const body = rejoin ? { ...request, rejoin: true, ...(recovery ? { recovery } : {}) }
+      : { ...request, reportRevocation: true };
     let response: unknown;
     try { response = ALBERT_DESKTOP_BRAND
       ? await (await getAlbertApiSession()).json('/api/agent-net/enroll', {

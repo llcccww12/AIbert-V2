@@ -8,6 +8,31 @@ servers:
 security:
   - OAuthAccessToken: []
 paths:
+  /api/v1/shared-task-identity:
+    post:
+      summary: 核验企业桌面设备的 Agent-Net 身份
+      description: 已绑定设备重新加入时可附上当前授权和新中转公钥的短期设备签名。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nonce: {type: string, pattern: '^[0-9a-f]{64}$'}
+                recovery:
+                  type: object
+                  required: [approvedAt, signingKey, transportKey, signature]
+                  properties:
+                    approvedAt: {type: integer, format: int64, description: 签名时间（Unix 毫秒）}
+                    signingKey: {type: string}
+                    transportKey: {type: string}
+                    signature: {type: string}
+      responses:
+        '200': {description: 返回当前账号、设备，以及已验证的恢复签名时间（如有）。}
+        '400': {description: 请求参数无效。}
+        '401': {description: 登录令牌缺失或失效。}
+        '403': {description: 当前设备授权或恢复签名无效。}
   /api/v1/provider-share-identity:
     post:
       summary: 签发企业模型分享身份名片

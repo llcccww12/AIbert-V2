@@ -46,6 +46,7 @@ import { appLabel, deviceLabel, platformLabel, relativeTime, selfDeviceName } fr
 import { LocalNetworkPermission } from './LocalNetworkPermission';
 import { DeviceIdentityConflictRow, useDeviceIdentityConflict } from '@/features/device-link/DeviceIdentityConflict';
 import appI18n from 'i18next';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import type { SshDeviceHostView } from '../../../shared/sshAccess';
 import { SshDeviceHostRow } from './SshDeviceHostRow';
 
@@ -492,7 +493,7 @@ export function MyDevicesPanel({
                 // 官方网络上被移除:在本机点「重新加入」就回来,不需要重新登录。
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-11 text-[var(--error-fg)]">
-                    {t('settings.devices.rejoin.hint')}
+                    {t(ALBERT_DESKTOP_BRAND ? 'settings.devices.rejoin.enterpriseHint' : 'settings.devices.rejoin.hint')}
                   </span>
                   <Button data-setting-id={remoteControlSettings.devices.id}
                     variant="secondary"

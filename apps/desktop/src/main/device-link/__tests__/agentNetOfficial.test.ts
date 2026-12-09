@@ -24,6 +24,12 @@ vi.mock('../../albertLogin.js', () => ({
   getAlbertSharingIdentity: () => state.pending ? null : {
     origin: state.base, accountId: state.subject, machineId: state.deviceId,
   },
+  getAlbertTelemetryAuthorization: async () => ({
+    origin: state.base, accountId: state.subject, machineId: state.deviceId, grantId: 'unit-grant',
+  }),
+}));
+vi.mock('../../albertDevicePresence.js', () => ({
+  signAlbertAgentNetRecovery: () => ({ approvedAt: 100, signature: 'unit-test-signed-device-proof' }),
 }));
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => state.scope, isAppSessionBoundaryPending: () => state.pending }));
 vi.mock('../../authManager.js', () => ({ getCurrentUserId: () => state.subject, getActiveAuthRealm: () => 'global', getDeviceId: () => state.deviceId,
@@ -69,6 +75,8 @@ it('enrolls again on rejoin while the stored certificate is unexpired, and never
   expect(state.requests).toBe(1);
   const rejoined = await ensureOfficialAgentNetClient('Unit device', { rejoin: true });
   expect(state.bodies.map((body) => body.rejoin)).toEqual([undefined, true]);
+  expect(state.bodies[0].recovery).toBeUndefined();
+  expect(state.bodies[1].recovery).toEqual({ approvedAt: 100, signature: 'unit-test-signed-device-proof' });
   expect(rejoined.identity.signingKey).toBe(first.identity.signingKey);
   expect(state.secrets.get(officialAgentNetSlot()).agentNet.certificate.signature).toBe(rejoined.certificate.signature);
   state.beforeIssue = async () => { throw Object.assign(new Error('enrollment unavailable'), { status: 503, code: 'NETWORK_ERROR' }); };

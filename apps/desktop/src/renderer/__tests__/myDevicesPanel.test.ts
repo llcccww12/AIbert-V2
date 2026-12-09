@@ -17,6 +17,7 @@ vi.mock('react-i18next', async (importOriginal) => {
 
 import type { DeviceLinkSettings } from '@/hooks/useDeviceLinkSettings';
 import { MyDevicesPanel } from '@/components/settings/MyDevicesPanel';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 describe('MyDevicesPanel rename guards', () => {
   afterEach(cleanup);
@@ -47,7 +48,7 @@ describe('MyDevicesPanel removed device', () => {
   it('offers Rejoin only for a rejoinable removal and disables it while rejoining', () => {
     const s = { ...settings(), linkStatus: 'stopped', connectionIssue: { kind: 'device-removed', at: 1, rejoinable: true } } as DeviceLinkSettings;
     const { rerender } = render(createElement(MyDevicesPanel, { s, variant: 'self' }));
-    expect(screen.getByText('settings.devices.rejoin.hint')).toBeTruthy();
+    expect(screen.getByText(ALBERT_DESKTOP_BRAND ? 'settings.devices.rejoin.enterpriseHint' : 'settings.devices.rejoin.hint')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'settings.devices.rejoin.action' }));
     expect(s.rejoin).toHaveBeenCalledOnce();
     rerender(createElement(MyDevicesPanel, { s: { ...s, rejoining: true }, variant: 'self' }));

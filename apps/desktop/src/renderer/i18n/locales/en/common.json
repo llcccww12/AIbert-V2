@@ -7611,6 +7611,7 @@
       },
       "rejoin": {
         "hint": "This device was removed from your account. Select Rejoin to bring it back.",
+        "enterpriseHint": "Agent-Net requires this device’s identity to be verified again. Select Rejoin to continue.",
         "action": "Rejoin",
         "done": "Device rejoined",
         "doneWithoutAgentNet": "Device rejoined. Agent-Net isn’t back yet, so Device Link is used for now",

@@ -40,12 +40,17 @@ const relay = await startAgentNetRelay({
       || typeof signature !== 'string' || !verifySignature(signingKey, enrollmentPayload({ deviceId, signingKey, transportKey, name }), signature)) {
       throw new AppError('ENROLLMENT_PROOF_INVALID', 400, 'Invalid device enrollment proof');
     }
-    const bound = await request('/api/v1/shared-task-identity', { Authorization: req.headers.authorization }, {});
+    const recovery = body.rejoin === true && body.recovery && typeof body.recovery === 'object'
+      ? { approvedAt: body.recovery.approvedAt, signature: body.recovery.signature, signingKey, transportKey }
+      : undefined;
+    const bound = await request('/api/v1/shared-task-identity', { Authorization: req.headers.authorization },
+      recovery ? { recovery } : {});
     if (bound.deviceId !== deviceId || typeof bound.accountId !== 'string') throw new AppError('ACCOUNT_AUTH_INVALID', 403, 'Device does not match this account');
     const networkId = 'account:' + bound.accountId;
     const issue = serial => issueCertificate(root, { networkId, subject: bound.accountId,
       identity: { deviceId, signingKey, transportKey }, role: 'owner', lifetimeMs: 2 * 24 * 60 * 60_000, serial });
-    return { networkId, name: 'AIbert', deviceName: name, rootPublicKey: publicBytes(root), certificate: issue(), issueWithSerial: issue };
+    return { networkId, name: 'AIbert', deviceName: name, rootPublicKey: publicBytes(root), certificate: issue(),
+      issueWithSerial: issue, recoveryApprovedAt: bound.recoveryApprovedAt };
   },
 });
 for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => void relay.close().then(() => process.exit(0)));

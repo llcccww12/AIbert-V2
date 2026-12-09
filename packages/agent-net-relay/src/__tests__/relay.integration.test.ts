@@ -828,6 +828,35 @@ describe('independent V2 relay', () => {
     identities.first = generateIdentity('first');
     expect(await enroll('first', { rejoin: true })).toMatchObject({ status: 403, body: { error: { code: 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL' } } });
   });
+  // Integration: the production enrollment route replaces conflicting keys only
+  // on trusted, fresh device approval. The removal test does not cover active devices.
+  it('rotates one active device only with fresh approval and retires its previous certificate', async () => {
+    const root = generateKeyPairSync('ed25519').privateKey, rootPublicKey = publicBytes(root);
+    const oldIdentity = generateIdentity('device'), newIdentity = generateIdentity('device');
+    let identity = oldIdentity, approvedAt: number | undefined;
+    const f = await fixture({ mode: 'official', bootstrap: undefined, enroll: async () => {
+      const issueWithSerial = (serial?: string) => issueCertificate(root, {
+        networkId: 'account:one', subject: 'account:one', identity, role: 'owner', serial,
+      });
+      const certificate = issueWithSerial();
+      return { certificate, rootPublicKey, networkId: certificate.networkId, name: 'Account', deviceName: 'Computer',
+        issueWithSerial, recoveryApprovedAt: approvedAt };
+    } });
+    const enroll = (body: Record<string, unknown> = {}) => fetch(f.relay.url + API + '/enroll', {
+      method: 'POST', body: JSON.stringify(body),
+    });
+    const original = (await (await enroll()).json() as { certificate: ReturnType<typeof issueCertificate> }).certificate;
+    const oldClient = new AgentNetClient(f.relay.url, oldIdentity, original, rootPublicKey);
+    identity = newIdentity;
+    expect((await enroll({ rejoin: true, recoveryApprovedAt: Date.now() })).status).toBe(403);
+    approvedAt = original.issuedAt + 1;
+    expect((await enroll({ rejoin: true })).status).toBe(200);
+    await expect(oldClient.directory()).rejects.toMatchObject({ code: 'DEVICE_REVOKED' });
+    // Once the new certificate is issued, the original proof cannot rotate the
+    // device back to a different key.
+    identity = oldIdentity;
+    expect((await enroll({ rejoin: true })).status).toBe(403);
+  });
   // §5.5: another account gets its own network on a shared relay. Only the relay owner admits or revokes it,
   // and neither side reaches the other's devices. Minimal input: one invite, one approval, one revocation.
   it('admits another account into an isolated network only after relay-owner approval and revokes it', async () => {

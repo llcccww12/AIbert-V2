@@ -49,7 +49,16 @@ const identifier = (value: unknown): string => { const result = string(value); r
 const name = (value: unknown): string => string(value, 64).trim() || fail(400, 'BAD_REQUEST');
 
 export interface Bootstrap { networkId: string; name: string; rootPublicKey: string; ownerCertificate: DeviceCertificate; }
-export interface Enrollment { networkId: string; name: string; rootPublicKey: string; certificate: DeviceCertificate; deviceName: string; issueWithSerial?: (serial: string) => DeviceCertificate; }
+export interface Enrollment {
+  networkId: string;
+  name: string;
+  rootPublicKey: string;
+  certificate: DeviceCertificate;
+  deviceName: string;
+  issueWithSerial?: (serial: string) => DeviceCertificate;
+  /** Set only by an authority that verified possession of the registered enterprise device key. */
+  recoveryApprovedAt?: number;
+}
 export interface RelayLogger {
   info(fields: Record<string, unknown>, message: string): void;
   warn(fields: Record<string, unknown>, message: string): void;
@@ -769,6 +778,7 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
       let c = enrollment.certificate;
       if (!verifyCertificate(enrollment.rootPublicKey, c, now()) || c.networkId !== enrollment.networkId) return fail(500, 'ENROLLMENT_INVALID');
       await synchronize(req, [c.networkId]);
+      let replacedIdentity = false;
       await store.transaction((state) => {
         const n = own(state.networks, c.networkId) ?? blankNetwork(c.networkId, enrollment.name, enrollment.rootPublicKey, c.subject);
         if (n.rootPublicKey !== enrollment.rootPublicKey || n.subject !== c.subject) return fail(403, 'NETWORK_MISMATCH');
@@ -785,8 +795,17 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
         }
         const rejoining = body.rejoin === true && !!existing && existing.revokedAt !== null;
         if (!rejoining && existing && existing.revokedAt !== null && body.reportRevocation === true) return fail(403, 'DEVICE_REVOKED');
-        if (existing && !rejoining && (existing.revokedAt !== null || existing.certificate.signingKey !== c.signingKey || existing.certificate.transportKey !== c.transportKey)) return fail(403, 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL');
-        const generation = rejoining ? randomBytes(16).toString('hex') : existing?.membershipGeneration;
+        const keysChanged = !!existing && (existing.certificate.signingKey !== c.signingKey
+          || existing.certificate.transportKey !== c.transportKey);
+        const approvedAt = enrollment.recoveryApprovedAt;
+        replacedIdentity = body.rejoin === true && !!existing && existing.revokedAt === null && keysChanged
+          && typeof approvedAt === 'number' && Number.isSafeInteger(approvedAt)
+          && approvedAt > existing.certificate.issuedAt && approvedAt <= c.issuedAt;
+        if (!rejoining && !replacedIdentity && existing && (existing.revokedAt !== null || keysChanged)) {
+          return fail(403, 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL');
+        }
+        const newGeneration = rejoining || replacedIdentity;
+        const generation = newGeneration ? randomBytes(16).toString('hex') : existing?.membershipGeneration;
         if (generation) {
           const serial = 'rejoin-' + generation + '.' + randomUUID();
           const issued = enrollment.issueWithSerial?.(serial);
@@ -796,18 +815,19 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
           c = issued;
         }
         if (existing && c.issuedAt < (existing.notBefore ?? 0)) return fail(409, 'CERTIFICATE_NOT_NEWER');
-        if (rejoining && existing && c.issuedAt <= existing.certificate.issuedAt) return fail(409, 'CERTIFICATE_NOT_NEWER');
+        if (newGeneration && existing && c.issuedAt <= existing.certificate.issuedAt) return fail(409, 'CERTIFICATE_NOT_NEWER');
         if (!existing && Object.keys(n.devices).length >= 256) return fail(409, 'DEVICE_LIMIT');
-        const certificate = !rejoining && existing && sameMembership(existing, existing.certificate) && c.issuedAt < existing.certificate.issuedAt
+        const certificate = !newGeneration && existing && sameMembership(existing, existing.certificate) && c.issuedAt < existing.certificate.issuedAt
           ? existing.certificate : c;
         n.devices[c.deviceId] = { ...existing, certificate, name: existing?.name ?? name(enrollment.deviceName),
           reportedName: name(enrollment.deviceName), ...(!existing ? { customName: null } : {}), revokedAt: null,
-          ...(rejoining ? { notBefore: c.issuedAt, membershipGeneration: generation } : {}) };
-        if (rejoining && n.sharingOrigins) delete n.sharingOrigins[c.deviceId];
+          ...(newGeneration ? { notBefore: c.issuedAt, membershipGeneration: generation } : {}) };
+        if (newGeneration && n.sharingOrigins) delete n.sharingOrigins[c.deviceId];
         state.networks[n.id] = n;
       });
       options.accountRelay?.admit(c);
-      announce(c.networkId);
+      if (replacedIdentity) refresh(c.networkId);
+      else announce(c.networkId);
       return writeJson(res, 200, { rootPublicKey: enrollment.rootPublicKey, certificate: c });
     }
     if (url.pathname === API + '/join' && method === 'POST') {

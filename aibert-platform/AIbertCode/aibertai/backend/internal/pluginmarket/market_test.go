@@ -37,7 +37,11 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 		Manifest:    json.RawMessage(`{"id":"release-check","name":"Release Check","version":"1.0.0","author":"Original Author","description":"AIbert 内置的 Release Check"}`),
 		Icon:        &icon{SHA256: iconDigest, MIMEType: "image/png", SizeBytes: int64(len(picture))},
 	}}
-	catalog, err := json.Marshal([]plugin{approved})
+	const secondID = "c000000000000000000000002"
+	const retainedID = "c000000000000000000000003"
+	second, retained := approved, approved
+	second.ID, retained.ID = secondID, retainedID
+	catalog, err := json.Marshal([]plugin{approved, second, retained})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +79,7 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	request("/api/plugins/recommendations", false, http.StatusUnauthorized)
 	list := request("/api/plugins?query=release-check", true, http.StatusOK)
 	var listedView struct{ Plugins []plugin }
-	if err := json.Unmarshal(list.Body.Bytes(), &listedView); err != nil || len(listedView.Plugins) != 1 || listedView.Plugins[0].CurrentRelease.Icon == nil {
+	if err := json.Unmarshal(list.Body.Bytes(), &listedView); err != nil || len(listedView.Plugins) != 3 || listedView.Plugins[0].CurrentRelease.Icon == nil {
 		t.Fatalf("expected a catalog list icon: %s", list.Body)
 	}
 	detail := request("/api/plugins/"+id, true, http.StatusOK)
@@ -108,7 +112,7 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 		Plugins                []plugin
 		WindowStart, WindowEnd time.Time
 	}
-	if err := json.Unmarshal(recommendations.Body.Bytes(), &pool); err != nil || len(pool.Plugins) != 1 ||
+	if err := json.Unmarshal(recommendations.Body.Bytes(), &pool); err != nil || len(pool.Plugins) != 3 ||
 		pool.Plugins[0].CurrentRelease.Icon == nil || pool.Plugins[0].CurrentRelease.Manifest != nil ||
 		pool.WindowEnd.Sub(pool.WindowStart) != 24*time.Hour {
 		t.Fatalf("invalid recommendation pool: %s", recommendations.Body)
@@ -127,7 +131,7 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	}
 	listing := request("/plugin-market", true, http.StatusOK)
 	var catalogView struct{ Plugins []plugin }
-	if err := json.Unmarshal(listing.Body.Bytes(), &catalogView); err != nil || len(catalogView.Plugins) != 1 {
+	if err := json.Unmarshal(listing.Body.Bytes(), &catalogView); err != nil || len(catalogView.Plugins) != 3 {
 		t.Fatalf("invalid management catalog: %s", listing.Body)
 	}
 	listed := catalogView.Plugins[0]
@@ -154,9 +158,45 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	}
 	setEnabled("true")
 	request("/api/plugins/"+id, true, http.StatusOK)
-
-	query := ticket.Query()
+	unsigned := *ticket
+	query := unsigned.Query()
 	query.Del("sig")
-	ticket.RawQuery = query.Encode()
+	unsigned.RawQuery = query.Encode()
+	request(unsigned.RequestURI(), false, http.StatusNotFound)
+
+	// Integration coverage for the admin batch endpoint and member delivery: the
+	// existing single-entry status test cannot catch a stale batch or deletion of
+	// two listings that share the same stored release with a retained listing.
+	batch := func(requestOrigin, payload string, want int) {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodPost, "/plugin-market/batch", strings.NewReader(payload))
+		r.Header.Set("Origin", requestOrigin)
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("batch response: %d %s", w.Code, w.Body)
+		}
+		if want == http.StatusOK && !strings.Contains(w.Body.String(), `"updatedIds":["`+id+`","`+secondID+`"]`) {
+			t.Fatalf("batch result must report both selections: %s", w.Body)
+		}
+	}
+	batch(origin, `{"operation":"delete","ids":["`+id+`","c000000000000000000000009"]}`, http.StatusNotFound)
+	request(ticket.RequestURI(), false, http.StatusOK)
+	selection := `["` + id + `","` + secondID + `"]`
+	batch("https://other.example", `{"operation":"delete","ids":`+selection+`}`, http.StatusForbidden)
+	batch(origin, `{"operation":"unpublish","ids":`+selection+`}`, http.StatusOK)
+	request("/api/plugins/"+secondID, true, http.StatusNotFound)
+	request("/api/plugins/"+retainedID, true, http.StatusOK)
+	batch(origin, `{"operation":"publish","ids":`+selection+`}`, http.StatusOK)
+	request("/api/plugins/"+secondID, true, http.StatusOK)
+	batch(origin, `{"operation":"delete","ids":`+selection+`}`, http.StatusOK)
 	request(ticket.RequestURI(), false, http.StatusNotFound)
+	request(imageTicket.RequestURI(), false, http.StatusNotFound)
+	listing = request("/plugin-market", true, http.StatusOK)
+	if err := json.Unmarshal(listing.Body.Bytes(), &catalogView); err != nil || len(catalogView.Plugins) != 1 || catalogView.Plugins[0].ID != retainedID {
+		t.Fatalf("batch deletion must retain only the unselected listing: %s", listing.Body)
+	}
+	if content, err := os.ReadFile(filepath.Join(dir, digest+".aibert")); err != nil || !bytes.Equal(content, archive) {
+		t.Fatal("batch deletion must preserve release bytes shared with the retained listing")
+	}
 }

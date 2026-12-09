@@ -7,6 +7,7 @@
  */
 import { pluginCatalogPublisherGroup } from '@aibert/plugin-protocol';
 import { ALBERT_DESKTOP_BRAND, BRAND_NAME, brandProductCopy } from '@aibert/maker-shared/branding';
+import { enterpriseCatalogCategory, type EnterpriseCatalogCategory } from '@aibert/maker-shared/enterprise-plugin-category';
 import type { GhostInstallApproval } from '../../../../shared/ghost';
 import {
   createPluginLogicalIdentity,
@@ -19,20 +20,10 @@ import { isLegacySimulatorListing, isSimulatorMigrationTarget, LEGACY_SIMULATOR_
 
 export type PluginPresentationOrigin = 'public' | 'organization' | 'local' | 'custom';
 export type PublicPublisherFilter = 'official' | 'community';
-export type EnterpriseCatalogCategory = 'enterprise' | 'enterpriseInternational';
+export { enterpriseCatalogCategory };
+export type { EnterpriseCatalogCategory };
 export type PluginCatalogGroup = PublicPublisherFilter | EnterpriseCatalogCategory;
 export type PluginCatalogFilter = 'all' | 'public' | PluginCatalogGroup | 'organization' | 'custom';
-
-const internationalPluginIds = new Set([
-  'cindy-antigravity-acp', 'agy-acp', 'aibert-github', 'aibert-gitlab', 'aibert-notion',
-  'cloudflare-dns', 'grok-acp', 'icloud-mail', 'kiro-acp', 'outlook-mail',
-  'world-bank-open-data', 'x-manager', 'yahoo-mail',
-  'google-calendar', 'google-drive', 'google-gmail', 'google-sheets',
-]);
-
-export function enterpriseCatalogCategory(ghostId: string): EnterpriseCatalogCategory {
-  return internationalPluginIds.has(ghostId) ? 'enterpriseInternational' : 'enterprise';
-}
 
 /** Categories are only a projection of the existing public enterprise catalog. */
 export function pluginCatalogGroup(item: Pick<PluginMarketItem, 'ghostId' | 'scope' | 'sourceType' | 'publisherKind'>): PluginCatalogGroup | null {

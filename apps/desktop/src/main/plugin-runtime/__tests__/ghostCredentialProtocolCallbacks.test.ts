@@ -117,24 +117,26 @@ function harness(route: Route, opts: { omitGuard?: boolean; githubProbe?: boolea
 }
 
 describe('Credential protocol wiring through actual index callbacks', () => {
-  // Unit regression: the enterprise GitHub login must bind the approved archive
-  // and market origin before exposing the host's device authorization flow.
-  it.each(['reviewed', 'other-bytes', 'other-market', 'unconfirmed'] as const)(
+  // Unit regression: changing only the release hash must allow GitHub sign-in
+  // when both the enterprise market record and approved install receipt match.
+  it.each(['reviewed', 'updated-release', 'other-bytes', 'other-market', 'public-market', 'local-source', 'missing-receipt', 'invalid-digest', 'unconfirmed'] as const)(
     'checks market provenance before enabling GitHub device login: %s', (scenario) => {
-      const sha256 = 'c26bed602043164cd9ec8035dc736ff47735be42fea242eef570385cb5f61963';
+      const sha256 = scenario === 'invalid-digest' ? 'legacy-unverified'
+        : (scenario === 'updated-release' ? 'ab' : 'cd').repeat(32);
       const root = 'https://enterprise.example';
       const { canConnectEnterpriseGithub } = createGhostProductionCallbacks<{
         canConnectEnterpriseGithub(ghost: InstalledGhost): boolean;
       }>({
         functions: ['canConnectEnterpriseGithub'],
-        variables: ['ENTERPRISE_GITHUB_PACKAGE_SHA256'],
       })({
         canUseGithubHostCredentials,
+        privatePluginMarket: scenario !== 'public-market',
         getPluginMarketBaseUrl: () => root,
         getPluginMarketLedger: () => ({ installationForPlugin: () => ({
-          source: 'market', installed: true, sha256, serverRoot: scenario === 'other-market' ? 'https://elsewhere.example' : root,
+          source: scenario === 'local-source' ? 'local-market' : 'market',
+          installed: true, sha256, serverRoot: scenario === 'other-market' ? 'https://elsewhere.example' : root,
         }) }),
-        getGhostManager: () => ({ readApprovedInstallReceipt: () => ({
+        getGhostManager: () => ({ readApprovedInstallReceipt: () => scenario === 'missing-receipt' ? null : ({
           packageSha256: scenario === 'other-bytes' ? '0'.repeat(64) : sha256,
         }) }),
       });
@@ -145,9 +147,10 @@ describe('Credential protocol wiring through actual index callbacks', () => {
         dir: '/plugins/_ns/_root/aibert-github',
         manifest: { id: 'aibert-github', network: { secrets: [{ source: 'gh-cli' }] } },
       } as InstalledGhost;
-      expect(canConnectEnterpriseGithub(ghost)).toBe(scenario === 'reviewed');
+      expect(canConnectEnterpriseGithub(ghost)).toBe(scenario === 'reviewed' || scenario === 'updated-release');
     },
   );
+
   it.each(routes.flatMap((route) => (['replacement', 'invalid'] as const).map((change) => ({ route, change }))))(
     'blocks $route.pathname after $change while the old body is pending', async ({ route, change }) => {
       const target = harness(route);

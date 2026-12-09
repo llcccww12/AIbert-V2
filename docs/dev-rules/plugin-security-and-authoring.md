@@ -837,6 +837,9 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   连接分类、用户名和来源，不返回响应原文。插件设置页只能读取 `hostAvailable`、
   `hostManagedSetup` 布尔与备用 PAT 的 `saved/tail` 状态。该来源
   不允许 `exchange` 或 `setup.requires` 引用。安装确认须说明它能使用本机 GitHub 账号的实际权限。
+  `aibert-github` 的宿主设备登录仅接受当前企业市场安装的 root 实例。已安装市场记录必须匹配当前企业服务器，
+  其 Release SHA-256 必须与当前批准回执中的包摘要一致。换包和换账号后重新检查；新版本沿用市场下载校验，
+  不在客户端登记单个版本的摘要。
 - `network.connections[].source: "glab-cli"` 是按声明开放的本机 GitLab CLI 连接来源；仅已批准且身份已确认的实例可用。
   连接解析与出网注入统一以用户在插件设置页显式添加的同域名连接优先；未单独添加时，Host 从本机 `glab` 配置发现候选 HTTPS
   域名并经 `glab config get token --host <host>` 校验已登录态，在 `/connections` 中以只读 `source: "glab-cli"` 列出域名

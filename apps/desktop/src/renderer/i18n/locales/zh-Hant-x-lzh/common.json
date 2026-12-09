@@ -7568,6 +7568,7 @@
       },
       "rejoin": {
         "hint": "此裝置已自名籍中移除，點「重新加入」即可復歸。",
+        "enterpriseHint": "Agent-Net 須重驗此機身分，請點選「重新加入」。",
         "action": "重新加入",
         "done": "已重新加入",
         "doneWithoutAgentNet": "已重新加入，Agent-Net 暫未復，姑以 Device Link 相連",

@@ -7568,6 +7568,7 @@
       },
       "rejoin": {
         "hint": "このデバイスはアカウントから削除されました。「再参加」を選ぶと戻せます。",
+        "enterpriseHint": "Agent-Net でこのデバイスの識別情報を再確認する必要があります。「再参加」を選択して続行してください。",
         "action": "再参加",
         "done": "再参加しました",
         "doneWithoutAgentNet": "再参加しました。Agent-Net はまだ復旧していないため、当面は Device Link で接続します",

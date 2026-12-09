@@ -490,13 +490,25 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
   const requireRelayOwner = (p: Principal) => !p.delegation && p.certificate?.role === 'owner' && store.primaryNetworkId() !== undefined
     && p.networkId === store.primaryNetworkId() ? undefined : fail(403, 'FORBIDDEN');
   const expiredCredential = (p: Principal) => (p.certificate?.expiresAt ?? p.delegation?.expiresAt ?? Infinity) <= now();
+  const officialRosterCertificates = new WeakMap<NetworkRecord, DeviceRecord[]>();
+  function officialRoster(n: NetworkRecord): DeviceRecord[] {
+    const cached = officialRosterCertificates.get(n);
+    if (cached) return cached;
+    // A historical certificate can stay on disk after a signing-domain change.
+    // Verify it at issuance so valid offline devices remain visible even after expiry.
+    const verified = Object.values(n.devices).filter(({ certificate: c }) =>
+      c?.networkId === n.id && c.subject === n.subject && verifyCertificate(n.rootPublicKey, c, c.issuedAt));
+    officialRosterCertificates.set(n, verified);
+    return verified;
+  }
   function roster(p: Principal): DeviceView[] {
-    const n = network(p.networkId);
+    const n = peekNetwork(p.networkId);
     const delegated = p.delegation && own(n.grants, p.delegation.id)?.delegation;
     const entries = delegated ? [delegated.hostDeviceId, ...(delegated.executors ?? []).filter(e => e.expiresAt > now()).map(e => e.certificate.deviceId)]
       .flatMap(id => { const value = own(n.devices, id), expected = delegationEndpointCertificate(delegated, id, now());
         return value && expected && endpointUsable(n, delegated, id) && value.certificate.signingKey === expected.signingKey
-          && value.certificate.transportKey === expected.transportKey ? [value] : []; }) : Object.values(n.devices).filter((d) => d.revokedAt === null);
+          && value.certificate.transportKey === expected.transportKey ? [value] : []; })
+      : (mode === 'official' ? officialRoster(n) : Object.values(n.devices)).filter((d) => d.revokedAt === null);
     return entries.map((d) => {
       const session = sessions.get(key(n.id, d.certificate.deviceId));
       const reported = session?.metadata?.deviceName ?? d.reportedName ?? d.name;

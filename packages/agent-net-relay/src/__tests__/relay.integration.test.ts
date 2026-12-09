@@ -857,6 +857,37 @@ describe('independent V2 relay', () => {
     identity = oldIdentity;
     expect((await enroll({ rejoin: true })).status).toBe(403);
   });
+  // Enterprise branding migration: one unverifiable historical certificate in
+  // the stored account roster broke the REST directory and WebSocket handshake.
+  // Integration reproduces the two-row state through a relay restart.
+  it('keeps the official directory and uplink usable with a historical certificate', async () => {
+    const root = generateKeyPairSync('ed25519').privateKey, rootPublicKey = publicBytes(root);
+    const identity = generateIdentity('device'), historical = generateIdentity('historical');
+    const networkId = 'account:one';
+    const f = await fixture({ mode: 'official', bootstrap: undefined, enroll: async (_req, body) => {
+      const device = body.deviceId === historical.deviceId ? historical : identity;
+      const certificate = issueCertificate(root, { networkId, subject: 'one', identity: device, role: 'owner' });
+      return { certificate, rootPublicKey, networkId, name: 'Account', deviceName: 'Computer' };
+    } });
+    const enroll = async (deviceId: string) => {
+      const response = await fetch(f.relay.url + API + '/enroll', { method: 'POST', body: JSON.stringify({ deviceId }) });
+      expect(response.status).toBe(200);
+      return (await response.json() as { certificate: ReturnType<typeof issueCertificate> }).certificate;
+    };
+    const current = await enroll(identity.deviceId);
+    await enroll(historical.deviceId);
+    await f.relay.close();
+    const file = path.join(f.dataDir, 'agent-net-state.json');
+    const state = JSON.parse(await readFile(file, 'utf8'));
+    state.networks[networkId].devices[historical.deviceId].certificate.signature = signature(root, 'retired certificate domain');
+    await writeFile(file, JSON.stringify(state));
+    await f.restart();
+    const client = new AgentNetClient(f.relay.url, identity, current, rootPublicKey);
+    expect((await client.directory()).map(({ certificate }) => certificate.deviceId)).toEqual([identity.deviceId]);
+    f.uplinks.push(await client.connect());
+    await enroll(historical.deviceId);
+    expect((await client.directory()).map(({ certificate }) => certificate.deviceId)).toEqual([identity.deviceId, historical.deviceId]);
+  });
   // §5.5: another account gets its own network on a shared relay. Only the relay owner admits or revokes it,
   // and neither side reaches the other's devices. Minimal input: one invite, one approval, one revocation.
   it('admits another account into an isolated network only after relay-owner approval and revokes it', async () => {

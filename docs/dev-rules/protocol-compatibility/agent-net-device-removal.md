@@ -5,6 +5,8 @@
 
 ## 企业设备登记密钥发生冲突
 
+企业中转发出的目录（REST 与 WebSocket）只包含能用当前网络公钥验签、且属于该网络和账号的设备证书。对目录里的离线设备按证书签发时间校验，过期的有效证书仍可展示。旧签名域的记录保留在中转存储，设备完成正常续签或经批准重新加入后重新出现在目录。目录过滤不更改证书签发、准入或撤销规则。回归见 `relay.integration.test.ts` 的 `keeps the official directory and uplink usable with a historical certificate`。
+
 企业桌面版收到 `DEVICE_REENROLLMENT_REQUIRES_APPROVAL` 时，停止自动登记，在「设置 → 远程连接 → 本机」显示「重新加入」。正常续签仍走原请求。用户点击后，本机用企业后端已登记的设备密钥签名，签名绑定企业服务器、账号、当前授权、同一设备编号、两把 Agent-Net 新公钥和签名时间。企业后端核对设备绑定与撤销状态，再验证一分钟内的签名。Agent-Net 只接受比当前证书更新的恢复签名。成功时同一台设备换发证书，旧证书及它签出的传输授权失效。
 
 恢复只影响明确被拒的本机。正常设备和自建中转无需发起恢复请求。一次点击只提交一笔恢复请求，换账号或切换中转时终止本次恢复。部署时先更新企业后端及中转，再更新客户端。回归见 `agentNetRuntime.test.ts`、`agentNetOfficial.test.ts`、`sharedtasks_test.go` 和 `relay.integration.test.ts`。

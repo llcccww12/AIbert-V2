@@ -7678,6 +7678,7 @@
       },
       "rejoin": {
         "hint": "Este dispositivo foi removido da sua conta. Selecione “Reingressar” para trazê-lo de volta.",
+        "enterpriseHint": "O Agent-Net precisa verificar novamente a identidade deste dispositivo. Selecione “Reingressar” para continuar.",
         "action": "Reingressar",
         "done": "Reingresso concluído",
         "doneWithoutAgentNet": "Reingresso concluído. O Agent-Net ainda não foi restaurado, então o Device Link será usado por enquanto",

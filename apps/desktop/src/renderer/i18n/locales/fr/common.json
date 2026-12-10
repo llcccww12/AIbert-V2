@@ -15266,10 +15266,6 @@
         "label": "Envoyer un retour aux développeurs de {{appName}}",
         "prompt": "Aide-moi à transformer mes impressions sur {{appName}} en un retour clair. Laisse-moi le relire avant de l'envoyer."
       },
-      "readOwnSource": {
-        "label": "Explorer le code source de {{appName}}",
-        "prompt": "Montre-moi le code source de {{appName}}, explique comment tu es construite et explore avec moi quelques parties intéressantes."
-      },
       "whatAssistantCanDo": {
         "label": "Trouver quelques tâches où tu peux m'aider",
         "prompt": "En te basant sur mes tâches récentes et tes capacités actuelles, suggère des actions concrètes qui me feraient gagner du temps. Laisse-moi en choisir une pour commencer."

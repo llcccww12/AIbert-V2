@@ -15140,10 +15140,6 @@
         "label": "Send feedback to {{appName}}'s developers",
         "prompt": "Help me turn my thoughts about {{appName}} into clear feedback. Let me review it before submitting."
       },
-      "readOwnSource": {
-        "label": "Explore {{appName}}'s own source code",
-        "prompt": "Show me {{appName}}'s source code, explain how you're built, and explore some interesting parts with me."
-      },
       "whatAssistantCanDo": {
         "label": "Find a few things you can help me with",
         "prompt": "Based on my recent tasks and your current capabilities, suggest concrete things you could do to save me effort. Let me choose one to start."

@@ -70,7 +70,6 @@ const ICONS: Record<HomeSuggestionId, LucideIcon> = {
   initAgentDoc: FileText,
   makePlugin: Puzzle,
   sendFeedback: MessageSquarePlus,
-  readOwnSource: Code2,
 };
 
 export function HomeSuggestionList({

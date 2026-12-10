@@ -15081,10 +15081,6 @@
         "label": "給 {{appName}} 的開發者提個意見",
         "prompt": "幫我把對 {{appName}} 的意見整理成清楚的回饋，給我看過後再提交。"
       },
-      "readOwnSource": {
-        "label": "看看 {{appName}} 自己的原始碼",
-        "prompt": "帶我看看 {{appName}} 的原始碼，講講你是怎麼實作的，再挑有趣的部分深入看看。"
-      },
       "whatAssistantCanDo": {
         "label": "找出幾件你能幫我的事",
         "prompt": "結合我最近的任務和你現在的能力，推薦幾件能幫我省事的具體事情，讓我選一個開始。"

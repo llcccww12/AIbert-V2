@@ -26,7 +26,6 @@ export const HOME_SUGGESTION_CATALOG = [
   { id: 'devEnvironment', category: 'development' },
   { id: 'makePlugin', category: 'app' },
   { id: 'sendFeedback', category: 'app' },
-  { id: 'readOwnSource', category: 'app' },
   { id: 'whatAssistantCanDo', category: 'discovery' },
 ] as const;
 

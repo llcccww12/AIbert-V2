@@ -33,9 +33,9 @@ describe('homeSuggestions', () => {
     vi.unstubAllGlobals();
   });
 
-  it('provides the reviewed 25 topics across eight broad categories', () => {
-    expect(HOME_SUGGESTION_IDS).toHaveLength(25);
-    expect(new Set(HOME_SUGGESTION_IDS).size).toBe(25);
+  it('provides the reviewed 24 topics across eight broad categories', () => {
+    expect(HOME_SUGGESTION_IDS).toHaveLength(24);
+    expect(new Set(HOME_SUGGESTION_IDS).size).toBe(24);
     expect(new Set(HOME_SUGGESTION_CATALOG.map(({ category }) => category)).size).toBe(8);
     expect(HOME_SUGGESTION_BATCH_SIZE).toBe(4);
   });

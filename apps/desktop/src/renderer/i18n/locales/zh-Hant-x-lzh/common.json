@@ -15081,10 +15081,6 @@
         "label": "向 {{appName}} 之開發者進言",
         "prompt": "助吾將對 {{appName}} 之所見整為清晰之回饋，容吾過目再呈。"
       },
-      "readOwnSource": {
-        "label": "觀 {{appName}} 自身之原始碼",
-        "prompt": "引吾觀 {{appName}} 之原始碼，言汝如何造成，再擇有趣之處深究之。"
-      },
       "whatAssistantCanDo": {
         "label": "尋數事汝可助吾者",
         "prompt": "合吾近日之差事與汝今之才能，薦數件能為吾省力之實事，容吾擇一而始。"

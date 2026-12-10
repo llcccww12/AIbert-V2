@@ -1,5 +1,6 @@
 import { isCindyServiceUrl } from './aibertServiceUrl';
 
+export const DEFAULT_ALBERT_SERVER_URL = 'https://cac.century-albert.com:5173/';
 export const ALBERT_SERVER_MODEL_PROVIDER_ID = 'aibertai-dev';
 
 /** Root URL of an AIbert deployment. Plain HTTP is limited to local networks. */

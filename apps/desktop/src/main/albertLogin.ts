@@ -9,7 +9,7 @@ import { throwIpcError } from './utils/ipcValidate';
 import type { AlbertAccountProfile } from '../shared/albertAccountProfile';
 import { modelBrand } from '../shared/modelBrand';
 import { createIpcError } from '../shared/ipc-errors';
-import { ALBERT_SERVER_MODEL_PROVIDER_ID, parseAlbertServerUrl } from '../shared/albertServerUrl';
+import { ALBERT_SERVER_MODEL_PROVIDER_ID, DEFAULT_ALBERT_SERVER_URL, parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { userDataPath } from './userDataPath';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile';
 import { activeOwnerScopeKey, getActiveAppSession, isAlbertLocalOwnerId, isAppSessionBoundaryPending, LOCAL_DATA_OWNER_ID } from './appSessionState';
@@ -20,6 +20,7 @@ import { parseAvatarAction, validateAvatarUpload, type ProfileEditDeps } from '.
 const clientId = 'monkeyai-desktop';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const profileBindingFile = 'aibert-server.json';
+const browserAuthorizationTimeoutMs = 10 * 60_000;
 
 interface AlbertProfileBinding {
   origin: string;
@@ -352,15 +353,16 @@ async function exchangeAlbertTokens(origin: string, params: Record<string, strin
   return tokens;
 }
 
-function sendConnectPage(res: ServerResponse, language: string | undefined, boundOrigin: string | null, invalid = false) {
+function sendConnectPage(res: ServerResponse, language: string | undefined, boundOrigin: string | null, expiresAt: number, invalid = false) {
   const zh = /^zh(?:-|,|;|$)/i.test(language ?? '');
   // The saved origin already passed URL validation, but encode it for the HTML attribute.
-  const address = (boundOrigin ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+  const nonce = randomBytes(16).toString('base64url');
+  const address = (boundOrigin ?? DEFAULT_ALBERT_SERVER_URL).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
   res.writeHead(invalid ? 400 : 200, {
     'Content-Type': 'text/html; charset=utf-8',
     // Keep the same-origin POST's Origin header without referring the backend to the loopback page.
     'Referrer-Policy': 'same-origin',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' http: https:; frame-ancestors 'none'; base-uri 'none'",
+    'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; form-action 'self' http: https:; frame-ancestors 'none'; base-uri 'none'`,
     'X-Content-Type-Options': 'nosniff',
   }).end(`<!doctype html>
 <html lang="${zh ? 'zh' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -381,7 +383,19 @@ function sendConnectPage(res: ServerResponse, language: string | undefined, boun
 <input id="server" name="server" type="url" required maxlength="2048" value="${address}" placeholder="https://your-server.example.com" autofocus>
 ${invalid ? `<p role="alert">${zh ? `无法连接 ${BRAND_NAME} 服务，请检查地址后重试。` : `Could not connect to ${BRAND_NAME}. Check the server address and try again.`}</p>` : ''}
 <button>${zh ? '继续' : 'Continue'}</button>
-</form></main></html>`);
+</form>
+<p id="expired" role="alert" hidden>${zh ? `登录已超时，请返回 ${BRAND_NAME} 桌面应用重新登录。` : `Sign-in timed out. Return to the ${BRAND_NAME} desktop app and try again.`}</p>
+<script nonce="${nonce}">
+  const expiresAt = ${expiresAt};
+  function showTimeout() {
+    if (Date.now() < expiresAt) return;
+    document.querySelector('form').hidden = true;
+    document.getElementById('expired').hidden = false;
+  }
+  setTimeout(showTimeout, Math.max(0, expiresAt - Date.now()));
+  document.addEventListener('visibilitychange', showTimeout);
+  window.addEventListener('pageshow', showTimeout);
+</script></main></html>`);
 }
 
 async function readConnectAddress(req: IncomingMessage): Promise<string | null> {
@@ -411,6 +425,7 @@ export async function authorizeInBrowser(
   let redeemed = false;
   let closed = false;
   let authorizationUrl: string;
+  let expiresAt: number;
   const server = createServer({ headersTimeout: 5_000, requestTimeout: 10_000, maxHeaderSize: 8_192 }, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -422,7 +437,7 @@ export async function authorizeInBrowser(
     if (url.pathname === connectPath) {
       const language = req.headers['accept-language'];
       if (req.method === 'GET') {
-        sendConnectPage(res, language, boundOrigin);
+        sendConnectPage(res, language, boundOrigin, expiresAt);
       } else if (req.method === 'POST' && req.headers.origin === `http://${host}` && !submitting && !origin) {
         submitting = true;
         void (async () => {
@@ -430,7 +445,7 @@ export async function authorizeInBrowser(
           try {
             chosen = await readConnectAddress(req);
             if (!chosen) {
-              sendConnectPage(res, language, boundOrigin, true);
+              sendConnectPage(res, language, boundOrigin, expiresAt, true);
               return;
             }
             const metadata = await request<{
@@ -439,14 +454,14 @@ export async function authorizeInBrowser(
             if (parseAlbertServerUrl(metadata?.issuer) !== chosen ||
                 URL.parse(metadata.authorization_endpoint)?.href !== chosen + '/oauth/authorize' ||
                 URL.parse(metadata.token_endpoint)?.href !== chosen + '/oauth/token') {
-              sendConnectPage(res, language, chosen, true);
+              sendConnectPage(res, language, chosen, expiresAt, true);
               return;
             }
             if (closed || res.destroyed) return;
             origin = chosen;
             res.writeHead(303, { Location: chosen + authorizationUrl }).end();
           } catch {
-            if (!res.destroyed) sendConnectPage(res, language, chosen ?? boundOrigin, true);
+            if (!res.destroyed) sendConnectPage(res, language, chosen ?? boundOrigin, expiresAt, true);
           } finally {
             submitting = false;
           }
@@ -498,9 +513,10 @@ export async function authorizeInBrowser(
     scope: 'device:bind session:report', state, code_challenge: challenge, code_challenge_method: 'S256',
   });
   authorizationUrl = `/oauth/authorize?${query}`;
+  expiresAt = Date.now() + browserAuthorizationTimeoutMs;
   const timeout = setTimeout(() => {
     callback.reject(createIpcError('CONNECTION_TIMEOUT', `${BRAND_NAME} browser authorization timed out`));
-  }, 120_000);
+  }, browserAuthorizationTimeoutMs);
   try {
     const [result] = await Promise.all([callback.promise, openBrowser(`http://${host}${connectPath}`)]);
     return result;

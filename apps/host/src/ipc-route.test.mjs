@@ -321,3 +321,56 @@ test('desktop proxy and Host route agree over real HTTP with the production bind
     readOwner: () => view, applyAuthState: () => undefined });
   await assert.rejects(oldProxy.invoke(background, ['running']), { code: 'UNSUPPORTED_CAPABILITY' });
 });
+
+// Regression #17252 (integration): the existing preload channels must reach the
+// attached Host and its owner database, including a nullable summary and latest task.
+test('the desktop proxy reads plugin history only from the matching owner database on the native channel', { timeout: TEST_TIMEOUT_MS }, async t => {
+  t = lifoCleanup(t);
+  const sqlite = new Database(':memory:');
+  t.after(() => sqlite.close());
+  for (const migration of ['0128_demonic_odin', '0132_abnormal_dazzler']) {
+    sqlite.exec(fs.readFileSync(new URL('../../desktop/drizzle/' + migration + '.sql', import.meta.url), 'utf8'));
+  }
+  sqlite.exec("CREATE TABLE sessions(id TEXT PRIMARY KEY, title TEXT NOT NULL, status TEXT NOT NULL)");
+  const subject = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+  sqlite.prepare("INSERT INTO plugin_usage_subjects(id,ghost_id,display_name,source_kind,recording_started_at) VALUES (?,'example','Example plugin','manual',1)").run(subject);
+  sqlite.exec("INSERT INTO sessions VALUES ('task','使用插件的任务','active')");
+  sqlite.prepare("INSERT INTO plugin_usage_events(call_id,subject_id,history_generation,occurred_at,tool_name,session_id) VALUES ('call',?,0,2,'tool','task')").run(subject);
+  const client = createDbClientForHandle({ db: sqlite, drizzle: drizzle(sqlite) });
+  setCurrentDbClient(client, OWNER.dataOwnerId);
+  t.after(() => clearCurrentDbClient(client));
+
+  let owner = OWNER;
+  const entry = findHostIpcEntry('ghosts:usage-history');
+  const summary = findHostIpcEntry('ghosts:usage-history-summary');
+  const route = createHostIpcRoute({ instanceId: 'host-a', readOwnerStamp: () => owner,
+    bindings: createHostIpcBindings({ getLiveSession: () => undefined }) });
+  const server = createHostServer({ token: TOKEN, instanceId: 'host-a', ipcRoute: route, probe: () => ({}),
+    isOwnerReady: () => true, getAuthState: () => ({ ...owner, canEnterApp: true }) });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const proxy = createHostIpcProxy({ baseUrl, token: TOKEN, instanceId: 'host-a',
+    readOwner: () => ({ ...owner, canEnterApp: true }), applyAuthState: () => undefined });
+
+  assert.deepEqual(await proxy.invoke(entry, []), [
+    { subjectId: subject, ghostId: 'example', displayName: 'Example plugin', sourceKind: 'manual' },
+  ]);
+  const result = await proxy.invoke(summary, [subject]);
+  assert.equal(result.totalCalls, 1);
+  assert.deepEqual(result.recentTasks, [{ sessionId: 'task', title: '使用插件的任务', lastUsedAt: 2 }]);
+  assert.equal(checkHostIpcValue(summary.result, result), null);
+  assert.equal(await proxy.invoke(summary, ['bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee']), null);
+  await assert.rejects(proxy.invoke(summary, ['not-a-uuid']), { code: 'INVALID_PARAMS' });
+
+  const browserReply = await fetch(baseUrl + hostIpcPath(entry.channel), {
+    method: 'POST',
+    headers: { authorization: `Bearer ${TOKEN}`, 'x-aibert-host-instance': 'host-a',
+      'x-aibert-ipc-contract': hostIpcFingerprint(entry), origin: 'https://example.invalid',
+      'content-type': 'application/json' },
+    body: JSON.stringify({ owner, args: [] }),
+  });
+  assert.ok(browserReply.status === 401 || browserReply.status === 403);
+  owner = { dataOwnerId: 'another-owner', ownerGeneration: 4 };
+  await assert.rejects(proxy.invoke(entry, []), { code: 'PRECONDITION_FAILED' });
+});

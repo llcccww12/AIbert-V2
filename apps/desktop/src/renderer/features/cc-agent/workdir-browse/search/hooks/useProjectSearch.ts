@@ -29,6 +29,7 @@ const log = createLogger('cc-agent.workdir-browse.search');
 type SearchPushEvent = Parameters<Parameters<typeof window.electronAPI.search.onEvent>[0]>[0];
 
 const DEBOUNCE_MS = 250;
+let nextProjectSearch = 0;
 
 export interface MatchLine {
   lineNumber: number;
@@ -44,6 +45,7 @@ export interface FileResult {
 export type SearchStatus = 'idle' | 'searching' | 'done' | 'truncated' | 'error';
 
 export interface UseProjectSearchParams {
+  sessionId?: string | null;
   workdir: string;
   /** 非空 = SSH remote 会话:搜索在远端 daemon 内跑远端 rg,事件流形状与本地一致。 */
   remoteHostId?: string | null;
@@ -73,7 +75,7 @@ export interface UseProjectSearchReturn {
 }
 
 export function useProjectSearch(params: UseProjectSearchParams): UseProjectSearchReturn {
-  const { workdir, remoteHostId = null, deviceId = null, query, caseSensitive, maxMatches } = params;
+  const { sessionId, workdir, remoteHostId = null, deviceId = null, query, caseSensitive, maxMatches } = params;
 
   // 累积态: 用 ref 存"权威数据", state 存"渲染快照"。 收 match 高频,直接 setState
   // 会让 React 一秒 reconcile 几百次,所以拉一层 rAF flush 节流。
@@ -126,7 +128,9 @@ export function useProjectSearch(params: UseProjectSearchParams): UseProjectSear
   }, []);
 
   const clear = useCallback(() => {
+    const current = activeSearchRef.current;
     activeSearchRef.current = null;
+    if (current) void window.electronAPI.search.cancel({ searchId: current.id, remoteHostId: current.remoteHostId });
     resetAccum();
     setStatus('idle');
   }, [resetAccum]);
@@ -251,7 +255,10 @@ export function useProjectSearch(params: UseProjectSearchParams): UseProjectSear
             setStatus(collected.truncated ? 'truncated' : 'done');
             return;
           }
+          const clientSearchId = remoteHostId ? undefined : `project-search-${++nextProjectSearch}`;
+          if (clientSearchId) activeSearchRef.current = { id: clientSearchId, remoteHostId };
           const res = await window.electronAPI.search.start({
+            ...(clientSearchId ? { sessionId, clientSearchId } : {}),
             workdir,
             remoteHostId,
             query: trimmed,
@@ -265,13 +272,16 @@ export function useProjectSearch(params: UseProjectSearchParams): UseProjectSear
             return;
           }
           if (!res.ok) {
+            activeSearchRef.current = null;
             log.warn('search start rejected', { message: res.message, code: res.code });
             setStatus('error');
             setErrorMessage(res.message);
             setErrorCode(res.code ?? null);
             return;
           }
-          activeSearchRef.current = { id: res.searchId, remoteHostId };
+          if (res.searchId !== clientSearchId || activeSearchRef.current) {
+            activeSearchRef.current = { id: res.searchId, remoteHostId };
+          }
           // 回放随响应带回的启动窗口事件(可能已含终态)。
           if (res.replay) {
             for (const evt of res.replay) {
@@ -281,6 +291,7 @@ export function useProjectSearch(params: UseProjectSearchParams): UseProjectSear
           }
         } catch (err) {
           if (cancelled) return; // 过期请求的失败不污染新 query 的状态
+          activeSearchRef.current = null;
           log.error('search start threw', { error: String(err) });
           setStatus('error');
           setErrorMessage(String(err));
@@ -291,23 +302,13 @@ export function useProjectSearch(params: UseProjectSearchParams): UseProjectSear
     return () => {
       cancelled = true;
       clearTimeout(timer);
-    };
-  }, [workdir, remoteHostId, deviceId, query, caseSensitive, maxMatches, resetAccum, applySearchEvent]);
-
-  // 卸载 → 取消 active search(避免组件没了 rg 还在跑)。端点随 id 一起存在
-  // activeSearchRef 里,取消天然回到启动时的端点。
-  useEffect(() => {
-    return () => {
       const stale = activeSearchRef.current;
       if (stale) {
         activeSearchRef.current = null;
-        void window.electronAPI.search.cancel({
-          searchId: stale.id,
-          remoteHostId: stale.remoteHostId,
-        });
+        void window.electronAPI.search.cancel({ searchId: stale.id, remoteHostId: stale.remoteHostId });
       }
     };
-  }, []);
+  }, [sessionId, workdir, remoteHostId, deviceId, query, caseSensitive, maxMatches, resetAccum, applySearchEvent]);
 
   return useMemo(
     () => ({ results, totalMatches, totalFiles, status, errorMessage, errorCode, clear }),

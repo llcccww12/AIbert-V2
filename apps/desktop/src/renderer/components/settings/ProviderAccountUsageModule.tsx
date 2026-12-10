@@ -42,6 +42,9 @@ export function ProviderAccountUsageModule({
   const dashboardUrl = usage.result?.dashboardUrl ?? getProviderAccountUsageDashboardUrlView(provider);
   if (!deepSeek && !zhipu && !kimi && !opencodeGo && !commandCode) return null;
   const snapshot = usage.result?.status === 'ready' ? usage.result.snapshot : null;
+  const balanceReadAt = snapshot?.kind === 'deepseek-balance' ? new Date(snapshot.fetchedAt) : null;
+  const balanceRefreshFailed = deepSeek && usage.result?.status === 'ready' &&
+    usage.result.stale && usage.result.error !== undefined;
   const errorText =
     usage.result?.status === 'unavailable'
       ? t(`providerAccountUsage.${kimi ? 'kimi.' : ''}error.${usage.result.error}`)
@@ -82,7 +85,25 @@ export function ProviderAccountUsageModule({
         dashboardLabel={opencodeGo || commandCode ? undefined : kimi ? t('providerAccountUsage.kimi.usage') : deepSeek ? t('providerAccountUsage.openDashboard') : t('providerAccountUsage.zhipuCodingPlan.usage')}
         onOpenDashboard={!opencodeGo && !commandCode && dashboardUrl ? () => void window.electronAPI.openExternal(dashboardUrl) : undefined}
       >
-        {(kimi || opencodeGo || commandCode) && <div className="px-4 pb-2"><Button variant="secondary" tone="quiet" size="sm" disabled={usage.busy} onClick={usage.refresh}>{t('providerAccountUsage.kimi.refresh')}</Button></div>}
+        {deepSeek && usage.supported && (
+          <div className="flex flex-wrap items-center gap-2 px-4 pb-2">
+            <Button data-settings-search-action="Read the current DeepSeek account balance on demand"
+              variant="secondary" tone="quiet" size="sm" disabled={usage.busy} onClick={usage.refresh}>
+              {t('providerAccountUsage.deepSeek.refresh')}
+            </Button>
+            <div role="status" className="text-12 text-[var(--text-secondary)]">
+              {balanceReadAt && Number.isFinite(balanceReadAt.getTime()) && (
+                <time dateTime={balanceReadAt.toISOString()} className="tabular-nums">
+                  {t('providerAccountUsage.deepSeek.lastSuccessfulRead', {
+                    time: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'medium' }).format(balanceReadAt),
+                  })}
+                </time>
+              )}
+              {balanceRefreshFailed && <div>{t('providerAccountUsage.deepSeek.refreshFailed')}</div>}
+            </div>
+          </div>
+        )}
+        {(kimi || opencodeGo || commandCode) && <div className="px-4 pb-2"><Button data-settings-search-action="Read the connected provider quota on demand" variant="secondary" tone="quiet" size="sm" disabled={usage.busy} onClick={usage.refresh}>{t('providerAccountUsage.kimi.refresh')}</Button></div>}
       </QuotaHoverCard>
     </div>
   );

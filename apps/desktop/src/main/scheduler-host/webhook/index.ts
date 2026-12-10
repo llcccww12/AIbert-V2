@@ -198,10 +198,10 @@ export class ScheduleWebhookHost {
       fire: async (id, webhook, onRunCreated) => {
         // Plugin events never pass the server; they only need the local queue and scheduler.
         if (this.remote && !this.options.local && !isPluginSource(await scheduler.get(id))) {
-          // Offline disk backlog must observe account release before starting a new run.
-          await this.remote.refresh();
+          // Use the shared freshness window and honor authoritative release notifications.
+          await this.remote.refresh({ passive: true });
           if (this.remote.problem(id) === 'released') return {};
-          if (!this.remote.canDeliver(id)) return { deferred: true };
+          if (!this.remote.canStartQueuedRun(id)) return { deferred: true };
         }
         if (this.stopped) return { deferred: true };
         // 接收连接是在某次创建/更新任务的工具调用里打开的，回调会带上那次调用的
@@ -365,7 +365,7 @@ export class ScheduleWebhookHost {
   }
 
   async refreshStatus(): Promise<void> {
-    if (this.receiver() === 'cloud') await this.remote?.refresh();
+    if (this.receiver() === 'cloud') await this.remote?.refreshIfStale();
   }
 
   status(schedule: Schedule): ScheduleWebhookStatus | null {

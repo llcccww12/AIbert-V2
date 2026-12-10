@@ -142,10 +142,12 @@ export function SessionSnoozeCustomDialog({
   session,
   action: { snooze, saving },
   onDismiss,
+  zIndex,
 }: {
   session: TaskInboxState;
   action: SnoozeAction;
   onDismiss: () => void;
+  zIndex?: number;
 }) {
   const { t } = useTranslation();
   const [customValue, setCustomValue] = useState(() => {
@@ -161,6 +163,7 @@ export function SessionSnoozeCustomDialog({
   return (
     <ConfirmDialog
       open
+      zIndex={zIndex}
       onOpenChange={(open) => {
         if (!open) onDismiss();
       }}
@@ -243,11 +246,13 @@ export function SessionSnoozeAction({
   action,
   isActive,
   onOpenChange,
+  customDialogZIndex,
 }: {
   session: TaskInboxState;
   action: SnoozeAction;
   isActive: boolean;
   onOpenChange: (open: boolean) => void;
+  customDialogZIndex?: number;
 }) {
   const { t } = useTranslation();
   const { snooze, saving } = action;
@@ -301,6 +306,7 @@ export function SessionSnoozeAction({
         <SessionSnoozeCustomDialog
           action={action}
           session={session}
+          zIndex={customDialogZIndex}
           onDismiss={() => {
             setCustomOpen(false);
             triggerRef.current?.focus();

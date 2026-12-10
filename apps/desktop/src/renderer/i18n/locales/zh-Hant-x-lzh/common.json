@@ -66,6 +66,9 @@
     },
     "openDashboard": "啟 DeepSeek 耗用頁",
     "deepSeek": {
+      "refresh": "更閱餘款",
+      "lastSuccessfulRead": "前次查得：{{time}}",
+      "refreshFailed": "未能更閱，仍示前次餘款。",
       "balanceLine": "餘資 {{total}}（儲值 {{toppedUp}} / 贈送 {{granted}}）",
       "chipBalance": "餘資 {{balance}}",
       "unavailable": "此 DeepSeek 帳戶今不可用於儲值消耗，請啟耗用頁察帳戶之狀。"
@@ -75,6 +78,7 @@
       "noPlan": "此金鑰未訂 GLM Coding Plan（或為按量付費之帳戶），請於官網確認。"
     },
     "error": {
+      "updating": "聯接已更，請再取其新數。",
       "no-credentials": "此供方無可用之 API 金鑰，請修供方並補其金鑰。",
       "auth": "供方拒此 API 金鑰，請察之或易金鑰而後再試。",
       "rate-limited": "供方限餘資查詢之頻，請稍後再試。",
@@ -6010,6 +6014,7 @@
         "description": "Agent 專用之獨立瀏覽器，與君日常之 Chrome 兩不相擾",
         "toggleAria": "切換代操瀏覽器",
         "toggleHint": "本案之瀏覽器設定，於本案 Agent 會話開啟或重啟時生效。",
+        "userDefaultScopeHint": "此處所改，乃本機常例。欲改遙端專案之設定，須往該專案所在之機開啟設定。",
         "userDefaultToggleHint": "更易瀏覽器常例，AIbert 待本機 Codex 閒時自動更新。原差事與對話紀錄悉存。Codex 重讀諸內置工具之設定，先從各案覆寫。Pi 等其餘 Agent 俟再啟之時從瀏覽器常例。",
         "noProjectHint": "自案中差事開「規制」，可為該案開關代操瀏覽器。",
         "detected": "已偵得 {{browser}}",
@@ -10828,6 +10833,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "模型",
+      "plugins": "法器",
+      "description": "觀所行法器之機所錄私用之跡。",
+      "refresh": "更新",
+      "empty": "尚無法器用錄。",
+      "unsupported": "此版 Host 未備法器用錄。",
+      "loadFailed": "法器用錄未能載入。",
+      "totalCalls": "所召總數",
+      "callsLast7Days": "近七日所召",
+      "lastUsed": "最近所用"
+    },
     "description": "君諸機上 AIbert 內所生之 token 耗用，預設合併顯示，亦可獨觀一臺。他機須在線且允許遠端控制方可讀取；暫讀不得時，沿用上次所讀之資料。紀錄自此功能上線起累積，不補更早之歷史。",
     "empty": "尚無耗用紀錄。言談既起，涓滴自成江河。",
     "loadFailed": "耗用歷史無從載入。請重開規制後再試。",
@@ -11954,6 +11971,10 @@
       "followingMark": "{{names}}方跟進此差事"
     },
     "glance": {
+      "openWorkspace": "觀其務",
+      "workspaceTitle": "{{name}}之務",
+      "searchWorkspace": "以題尋務…",
+      "workspaceEmpty": "尚無事",
       "open": "{{name}}之近況",
       "computers": "機",
       "runningHere": "方行於此機",
@@ -13188,6 +13209,11 @@
         "dissolve": "解散群議",
         "dissolveNote": "解散之後不可復原。全體成員將不能遣訊，進行中之役將止，邀請皆失效。成員仍可覽原有權存取之舊訊。",
         "hide": "自我列表移除",
+        "hiddenGroups": "已隱群聊",
+        "hiddenGroupsEmpty": "並無已隱群聊",
+        "unhide": "復顯",
+        "checkingRestore": "群聊或已復，正核其表。",
+        "restoreUnverified": "群聊復否未明，可再取其表。",
         "hideNote": "自君所有裝置之列表移除此群議。不改成員之屬，不刪舊訊、不止進行中之役，亦不涉他成員。",
         "leave": "退出群議",
         "leaveNote": "君與君之同伴將退出此群議，不復收新訊，亦不能覽群中舊錄。",
@@ -18943,6 +18969,7 @@
         "deleteFile": "刪卷"
       },
       "searchPanel": {
+        "hostUnavailable": "此 Host 未備專案檢索。",
         "headingSearch": "尋",
         "placeholderSearch": "尋案",
         "matchCaseAria": "辨大小寫",

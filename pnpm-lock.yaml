@@ -699,6 +699,9 @@ importers:
       '@aibert/device-link':
         specifier: workspace:*
         version: link:../../packages/device-link
+      '@aibert/file-browser-core':
+        specifier: workspace:*
+        version: link:../../packages/file-browser-core
       '@aibert/maker-core':
         specifier: workspace:*
         version: link:../../packages/maker-core

@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UsageHistoryPayload } from '@/hooks/useUsageHistory';
 import { UsageHistorySection } from '../UsageHistorySection';
 
-const state = vi.hoisted(() => ({ history: null as UsageHistoryPayload | null, taskRange: '' }));
+const state = vi.hoisted(() => ({ history: null as UsageHistoryPayload | null, taskRange: '', owner: 'alpha' }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null, dataOwnerId: state.owner, dataOwnerGeneration: state.owner === 'alpha' ? 1 : 2 }) }));
 vi.mock('@/hooks/useUsageHistory', () => ({
   useUsageHistory: () => ({ history: state.history, refreshing: false }),
 }));
@@ -32,7 +32,11 @@ vi.mock('../UsageBreakdownTables', () => ({
     <output data-testid="models">{JSON.stringify(props)}</output>
   ),
 }));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  state.owner = 'alpha';
+  vi.unstubAllGlobals();
+});
 const money = {
   amount: 0,
   currency: 'USD' as const,
@@ -171,5 +175,47 @@ describe('Usage history selection behavior', () => {
     expect(oldestTarget.getAttribute('aria-pressed')).toBe('true');
     expect(date.value).toBe(state.taskRange.slice(4));
     expect(marks()).toEqual(initialMarks);
+  });
+});
+
+describe('plugin usage history', () => {
+  // Unit: the settings entry is lazy, and an old account's pending summary must
+  // never show its task titles after the data-owner view remounts.
+  it('reads only on the Plugins tab and discards a stale summary after switching accounts', async () => {
+    const oldSummary = Promise.withResolvers<unknown>();
+    const usageHistory = vi.fn(async () => [{
+      subjectId: state.owner, displayName: state.owner === 'alpha' ? 'Alpha plugin' : 'Beta plugin',
+    }]);
+    const usageHistorySummary = vi.fn((id: string) => id === 'alpha' ? oldSummary.promise : Promise.resolve({
+      deviceName: 'Beta host', totalCalls: 17, callsLast7Days: 3, lastUsedAt: null, recentTasks: [],
+    }));
+    vi.stubGlobal('electronAPI', { ghosts: { usageHistory, usageHistorySummary } });
+    const view = render(<UsageHistorySection />);
+    expect(usageHistory).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'usageHistory.pluginUsage.plugins' }));
+    await screen.findByText('Alpha plugin');
+    expect(usageHistorySummary).toHaveBeenCalledWith('alpha');
+    state.owner = 'beta';
+    view.rerender(<UsageHistorySection />);
+    await screen.findByText('Beta host');
+    await act(async () => { oldSummary.resolve({ deviceName: 'Private Alpha host' }); });
+    expect(screen.queryByText('Private Alpha host')).toBeNull();
+    expect(screen.getByText('17')).toBeTruthy();
+
+    usageHistorySummary.mockResolvedValueOnce({
+      deviceName: 'Beta host', totalCalls: 19, callsLast7Days: 5, lastUsedAt: null, recentTasks: [],
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'usageHistory.pluginUsage.refresh' }));
+    expect(await screen.findByText('19')).toBeTruthy();
+    expect(usageHistorySummary.mock.calls.map(([id]) => id)).toEqual(['alpha', 'beta', 'beta']);
+  });
+
+  it('distinguishes an older Host from an empty history', async () => {
+    const usageHistory = vi.fn().mockRejectedValue(new Error('[UNSUPPORTED_CAPABILITY] older host'));
+    vi.stubGlobal('electronAPI', { ghosts: { usageHistory } });
+    render(<UsageHistorySection />);
+    fireEvent.click(screen.getByRole('tab', { name: 'usageHistory.pluginUsage.plugins' }));
+    await screen.findByText('usageHistory.pluginUsage.unsupported');
+    expect(screen.queryByText('usageHistory.pluginUsage.empty')).toBeNull();
   });
 });

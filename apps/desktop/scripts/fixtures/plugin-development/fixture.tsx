@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import { PluginVirtualGrid } from '../../../src/renderer/features/plugin/PluginVirtualGrid';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { GhostPluginDetailView } from '../../../src/renderer/features/plugin/GhostPluginDetailView';
 import { MessageSourceLabels } from '../../../src/renderer/components/chat/MessageSourceLabels';
@@ -54,13 +56,40 @@ const authorApi: PluginContributionsApi = {
 };
 const authorCache = {};
 const noop = () => {};
+function PluginGridFixture() {
+  const scroll = useRef<HTMLElement>(null);
+  const [catalogVisible, setCatalogVisible] = useState(true);
+  const [narrow, setNarrow] = useState(false);
+  return (
+    <main ref={scroll} className="mx-auto h-[620px] max-w-[760px] overflow-auto p-6">
+      <div className="mb-6 flex gap-3">
+        <button type="button" onClick={() => setCatalogVisible(value => !value)}>切换插件页签</button>
+        <button type="button" onClick={() => setNarrow(value => !value)}>调整目录宽度</button>
+      </div>
+      <section hidden={!catalogVisible} style={{ width: narrow ? 500 : 690 }}>
+        <PluginVirtualGrid active={catalogVisible} scrollRef={scroll} count={36}
+          groupAt={index => index === 0 || index === 18}
+          renderGroup={index => <h2 className="pb-2 pt-1">{index === 0 ? '已安装' : '插件市场'}</h2>}
+          renderItem={index => (
+            <div className="flex items-center rounded-xl bg-[var(--surface-elevated)] p-4"
+              style={{ minHeight: index % 3 === 0 ? 92 : 64 }}>
+              示例插件 {index + 1}
+            </div>
+          )} />
+      </section>
+    </main>
+  );
+}
+
 mountPage({
   route: '/plugins?myPlugins=1&contribution=fixture-plugin',
   host: () => ({
     getFullscreenState: async () => false, onFullscreenChange: subscription('fullscreen'),
     ghosts: { activateBrowser: async () => ({ ok: true }), listSync: () => ({ ghosts: [ghost] }) },
   }),
-  render: ctx => ctx.case === 'remote-source'
+  render: ctx => ctx.case === 'catalog-row-sizing'
+    ? <PluginGridFixture />
+    : ctx.case === 'remote-source'
     ? <main className="p-6"><MessageSourceLabels sourcePlugin={{ pluginId: 'source-device::dashboard', name: 'Dashboard' }} /></main>
     : ctx.case === 'authoring'
     ? <MyPluginsPage reader={authorApi} cache={authorCache} installedPluginCount={2}

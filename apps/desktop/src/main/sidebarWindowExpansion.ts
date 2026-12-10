@@ -6,9 +6,16 @@ import {
   type WorkAreaScreen,
 } from './mainWindowWorkAreaBounds';
 
-/** Per-window, temporary geometry only; never changes the saved panel proportions. */
+interface ExpansionState {
+  before: Rectangle;
+  after: Rectangle;
+  contained: boolean;
+  expanding: boolean;
+}
+
+/** Per-window native geometry; panel proportions are saved by the renderer. */
 export class SidebarWindowExpansion {
-  private readonly expanded = new WeakMap<BrowserWindow, { before: Rectangle; after: Rectangle; contained: boolean }>();
+  private readonly expanded = new WeakMap<BrowserWindow, ExpansionState>();
 
   // The expanded width and the standalone rectangle are independent user states.
   // Keep this across sidebar toggles, but let destroyed windows release it.
@@ -24,12 +31,18 @@ export class SidebarWindowExpansion {
     return {
       ...windowStateView(win, () => {
         const state = open();
-        return state ? standaloneTarget(state, win.getBounds(), screenApi) : win.getBounds();
+        if (!state) return win.getBounds();
+        if (state.expanding) return { ...state.before };
+        const bounds = win.isMaximized() || win.isFullScreen() || win.isSimpleFullScreen() || win.isMinimized()
+          ? win.getNormalBounds?.() ?? state.after
+          : win.getBounds();
+        return standaloneTarget(state, bounds, screenApi);
       }),
       getLiveBounds: () => {
         const live = win.getBounds();
         const state = open();
-        const ours = state && (['x', 'y', 'width', 'height'] as const).every((k) => live[k] === state.after[k]);
+        const ours = state && (state.expanding
+          || (['x', 'y', 'width', 'height'] as const).every((k) => live[k] === state.after[k]));
         return ours ? state.before : live;
       },
     };
@@ -42,9 +55,12 @@ export class SidebarWindowExpansion {
     const bounds = win.getBounds();
     if (requested === 0) {
       if (previous) {
-        this.lastExpandedWidth.set(win, bounds.width);
-        // Divider and native-window size edits while open are temporary allocation only,
-        // but a window the user dragged stays where it was dragged to.
+        // Remember a user resize, or the first successful expansion. A later
+        // display-edge clamp must not replace the remembered expanded width.
+        if (bounds.width !== previous.after.width
+          || (!this.lastExpandedWidth.has(win) && previous.after.width > previous.before.width)) {
+          this.lastExpandedWidth.set(win, bounds.width);
+        }
         win.setBounds(standaloneTarget(previous, bounds, screenApi));
       }
       return win.getBounds().width - bounds.width;
@@ -52,30 +68,36 @@ export class SidebarWindowExpansion {
     if (previous) return 0;
     const room = Math.max(0, workArea.x + workArea.width - bounds.x - bounds.width);
     const targetWidth = this.lastExpandedWidth.get(win) ?? bounds.width + requested;
-    const growth = Math.min(Math.ceil(targetWidth - bounds.width), room);
-    // Record before setBounds: native resize listeners may persist synchronously.
-    const state = { before: bounds, after: bounds, contained: rectInsideWorkArea(bounds, workArea) };
+    const growth = Math.max(0, Math.min(Math.ceil(targetWidth - bounds.width), room));
+    const target = { ...bounds, width: bounds.width + growth };
+    // Synchronous resize listeners must persist the unexpanded baseline.
+    const state = {
+      before: bounds, after: target, contained: rectInsideWorkArea(bounds, workArea), expanding: growth > 0,
+    };
     this.expanded.set(win, state);
-    if (growth !== 0) win.setBounds({ ...bounds, width: bounds.width + growth });
-    const after = win.getBounds();
-    state.after = after;
-    return after.width - bounds.width;
+    try {
+      if (growth > 0) win.setBounds(target);
+    } finally {
+      state.expanding = false;
+      state.after = win.getBounds();
+    }
+    return state.after.width - bounds.width;
   }
 }
 
 /**
- * The standalone rectangle to return to: the size from before opening, moved by
- * however far the user dragged the combined window while the sidebar was open.
+ * Keep the standalone width and carry over the live height and position.
  */
 function standaloneTarget(
-  state: { before: Rectangle; after: Rectangle; contained: boolean },
+  state: ExpansionState,
   live: Rectangle,
   screenApi?: WorkAreaScreen,
 ): Rectangle {
   const target = {
-    ...state.before,
     x: state.before.x + live.x - state.after.x,
     y: state.before.y + live.y - state.after.y,
+    width: state.before.width,
+    height: live.height,
   };
   // Closing and saving must agree even after a drag, resize or display removal.
   // Preserve intentionally off-screen baselines; only repair formerly contained ones.

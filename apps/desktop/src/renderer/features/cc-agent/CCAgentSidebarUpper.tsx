@@ -86,7 +86,7 @@ import { SidebarRailNavigation, SidebarTopNav } from '@/components/sidebar/Sideb
 import { SidebarFilterPopover, type SidebarPluginHarness } from './sidebar/SidebarFilterPopover';
 import { PluginSessionCatalog } from './sidebar/PluginSessionIcon';
 import { matchesPluginSessionSource } from '@aibert/maker-shared/mcp-apps';
-import { useAgentIslandActivityMap } from '@/state/agentIslandActivity';
+import { useAgentIslandActivity, useAgentIslandActivityMap } from '@/state/agentIslandActivity';
 import { MainListScopeHeader } from './sidebar/MainListScopeHeader';
 import { useEnvironmentHealthAlerts } from './sidebar/useEnvironmentHealthAlerts';
 import { SharedTasksSection } from '@/features/device-link/SharedTasksSection';
@@ -238,6 +238,7 @@ import {
   getVisibleInboxTargets,
   getVisibleSidebarSessionIds,
   isSessionRemovalRouteCurrent,
+  useCanFinishSessionNavigation,
   pickSessionIdAfterRemoval,
 } from './lib/sessionRemovalNavigation';
 import { onRequestSessionSwitch, pickAdjacentSessionId } from './lib/sessionSwitchCommands';
@@ -285,6 +286,8 @@ import {
 } from './sidebar/railPanelStore';
 import { SessionEntryList } from './sidebar/SessionEntryList';
 import { useInboxUnread } from './sidebar/useInboxUnread';
+import { registerInboxCompletion } from './sidebar/taskInboxActions';
+import { useMarkActiveTaskUnpinned } from './lib/scrollIntoNearestView';
 import { AttentionDot } from '@/components/sidebar/AttentionDot';
 import {
   getDialogueCollapseLimit,
@@ -315,6 +318,7 @@ import {
 import {
   activePinnedSidebarEntryIds,
   buildPinnedSidebarRank,
+  pinnedProjectDisplaySessions,
   pinnedProjectEntryId,
   sortPinnedSidebarEntries,
   pinnedSidebarEntryComparisonKey,
@@ -1813,6 +1817,10 @@ function ExpandedView({
   /* ---- Grouping & collapse ---- */
   const { mode: taskListMode } = useTaskListMode();
   const pinnedSourceSessions = taskListMode === 'inbox' ? statusIndependentSidebarSessions : sidebarSessions;
+  useMarkActiveTaskUnpinned(
+    activeSessionId,
+    pinnedSourceSessions.some(session => session.id === activeSessionId && Boolean(session.pinnedAt)),
+  );
   const allGroups = useProjectGroups(
     pinnedSourceSessions,
     projectAliases.aliases,
@@ -2089,8 +2097,8 @@ function ExpandedView({
         {
           project,
           // Individually pinned conversations stay as their own siblings in the
-          // Pinned section; the project container only shows the remainder.
-          displaySessions: project.sessions.filter((session) => session.pinnedAt == null),
+          // Pinned section; inbox projects also omit archived and Worker rows.
+          displaySessions: pinnedProjectDisplaySessions(project.sessions, taskListMode),
         },
       ];
     });
@@ -2099,6 +2107,7 @@ function ExpandedView({
     hiddenProjectComparisonKeys,
     localPlatform,
     pinnedProjectComparisonKeys,
+    taskListMode,
   ]);
 
   const visiblePinnedEntries = useMemo<PinnedSidebarEntry[]>(() => {
@@ -2854,6 +2863,16 @@ function ExpandedView({
     return () => window.removeEventListener('focus', handler);
   }, [viewedSessionId, viewingOrdinarySession]);
 
+  const viewedActivity = useAgentIslandActivity(viewedSessionId ?? '');
+  const viewedCompletion = viewedActivity?.phase === 'completed' && viewedActivity.attention === true
+    ? viewedActivity.completionToken ?? String(viewedActivity.lastActivityAtMs ?? '')
+    : null;
+  useEffect(() => {
+    if (!viewedSessionId || !viewingOrdinarySession || viewedCompletion === null) return;
+    if (getSessionDeviceId(viewedSessionId) !== undefined || !document.hasFocus()) return;
+    clearSystemSessionAttention(viewedSessionId);
+  }, [viewedSessionId, viewingOrdinarySession, viewedCompletion]);
+
   const handleSessionClick = useCallback(
     async (id: string, modifiers?: SessionClickModifiers) => {
       const action = resolveSidebarSessionClickAction({
@@ -3438,6 +3457,7 @@ function ExpandedView({
       action: 'delete' | 'archive' | 'archive-now' | 'complete' | 'unarchive',
       sharedTaskId?: string,
       sessionOverride?: Session,
+      onConfirmationNeeded?: () => void,
     ) => {
       const session = sessionOverride ?? sessionsByIdRef.current.get(sessionId);
       const offlineDeviceId = session?.deviceLinkDeviceId;
@@ -3579,9 +3599,9 @@ function ExpandedView({
             // 同样要弹确认框,否则归档会静默回收可能带着未提交改动的 worktree
             // (greptile review)。'unknown' 时不摆 dirty 警告文案 —— 那会谎称有改动,
             // 走的是普通归档确认。
-            const confirmed = preflight === 'clean' && boundSchedules.length === 0
-              ? true
-              : await confirmTaskArchive(preflight, boundSchedules);
+            const needsConfirmation = preflight !== 'clean' || boundSchedules.length > 0;
+            if (needsConfirmation) onConfirmationNeeded?.();
+            const confirmed = needsConfirmation ? await confirmTaskArchive(preflight, boundSchedules) : true;
             if (!confirmed || !isCurrent()) return false;
             // 重定向判定用 viewedSessionId:files 路由下归档「正在浏览的会话」也要
             // 跳离失效的文件视图(codex review;正常路由下两者恒等)。经 ref 读:它随
@@ -3635,6 +3655,11 @@ function ExpandedView({
       handleActionClick(id, action, undefined, session),
     [handleActionClick],
   );
+
+  const inboxActionRef = useRef(handleActionClick);
+  useLayoutEffect(() => { inboxActionRef.current = handleActionClick; }, [handleActionClick]);
+  useLayoutEffect(() => registerInboxCompletion((session, onConfirmationNeeded) =>
+    inboxActionRef.current(session.id, 'complete', undefined, session, onConfirmationNeeded)), []);
 
   useLayoutEffect(() => {
     const pinIfRemote = (session?: Session) => {
@@ -3702,6 +3727,7 @@ function ExpandedView({
     setConfirm(CONFIRM_INITIAL);
   }, []);
 
+  const canFinishRemovalNavigation = useCanFinishSessionNavigation();
   const handleBulkDelete = useCallback(async () => {
     if (bulkActionPending !== null) return;
     if (selectedSessions.some(isRemoteSessionWriteBlocked)) {
@@ -3782,7 +3808,7 @@ function ExpandedView({
           viewedSessionId,
           orderedSessionIdsBeforeDelete,
         );
-        navigate(redirectRoute ?? '/cc-agent');
+        if (canFinishRemovalNavigation()) navigate(redirectRoute ?? '/cc-agent');
       }
 
       setSelectedSessionIds((prev) => {
@@ -3809,6 +3835,7 @@ function ExpandedView({
       setBulkActionPending(null);
     }
   }, [
+    canFinishRemovalNavigation,
     viewedSessionId,
     bulkActionPending,
     confirmDialog,
@@ -4062,6 +4089,8 @@ function ExpandedView({
           style={
             {
               scrollbarGutter: 'stable',
+              // Reordering tasks by activity should keep the user's scroll position.
+              overflowAnchor: 'none',
               // 顶部溢出渐隐:滚动后首行不再紧贴「新建」被硬切(见 topFade 注释)。
               // 24px 与右栏 TabBar 的横向 fade 同幅度,保持同一套视觉语言。
               ...(topFade && !search.trimmed

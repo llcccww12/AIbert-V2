@@ -66,6 +66,9 @@
     },
     "openDashboard": "Abrir el panel de uso de DeepSeek",
     "deepSeek": {
+      "refresh": "Actualizar saldo",
+      "lastSuccessfulRead": "Última consulta correcta: {{time}}",
+      "refreshFailed": "No se pudo actualizar. Se muestra el último saldo conocido.",
       "balanceLine": "Saldo {{total}} (recargado {{toppedUp}} / otorgado {{granted}})",
       "chipBalance": "Saldo {{balance}}",
       "unavailable": "Esta cuenta de DeepSeek no está disponible para gastar en este momento. Abre el panel de uso para comprobar la cuenta."
@@ -75,6 +78,7 @@
       "noPlan": "Esta clave no tiene suscripción a GLM Coding Plan (probablemente sea una cuenta de pago por uso). Consulta el sitio web."
     },
     "error": {
+      "updating": "La conexión cambió. Actualiza para obtener los datos más recientes.",
       "no-credentials": "No hay ninguna clave API disponible para este proveedor. Edita el proveedor y agrega la clave.",
       "auth": "El proveedor rechazó esta clave API. Revísala o reemplázala y vuelve a intentarlo.",
       "rate-limited": "El proveedor está limitando las consultas de saldo. Vuelve a intentarlo más tarde.",
@@ -6111,6 +6115,7 @@
         "description": "Un navegador para los Agents, separado de tu Chrome habitual",
         "toggleAria": "Alternar automatización del navegador",
         "toggleHint": "El ajuste del navegador de este proyecto se aplica al iniciar o reiniciar sus sesiones de Agent.",
+        "userDefaultScopeHint": "Aquí cambias el valor predeterminado de este equipo. Para cambiar la configuración de un proyecto remoto, abre Ajustes en el equipo donde se ejecuta el proyecto.",
         "userDefaultToggleHint": "Al cambiar el valor predeterminado del navegador, Codex local se actualiza automáticamente cuando queda inactivo. Se conservan tus sesiones y el historial del chat. Codex vuelve a cargar los ajustes de todas las herramientas integradas y da prioridad a los del proyecto. Pi y los demás Agents aplican el valor predeterminado del navegador al iniciar o reiniciar sus sesiones.",
         "noProjectHint": "Abre Configuración desde una sesión de proyecto para activar o desactivar la automatización del navegador en ese proyecto.",
         "detected": "Detectado {{browser}}",
@@ -10950,6 +10955,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "Modelos",
+      "plugins": "Complementos",
+      "description": "Llamadas personales registradas en el equipo que ejecuta los complementos.",
+      "refresh": "Actualizar",
+      "empty": "Todavía no hay registros de uso de complementos.",
+      "unsupported": "Esta versión de Host no admite el historial de uso de complementos.",
+      "loadFailed": "No se pudo cargar el historial de uso de complementos.",
+      "totalCalls": "Llamadas totales",
+      "callsLast7Days": "Llamadas de los últimos 7 días",
+      "lastUsed": "Último uso"
+    },
     "description": "Uso de tokens generado dentro de AIbert en tus computadoras, combinado de forma predeterminada; también puedes ver un dispositivo a la vez. Las otras computadoras deben estar en línea y permitir el control remoto para consultar sus datos; si no se puede acceder a una, se usan los últimos datos consultados. Los registros empiezan a acumularse cuando se lanza la función; no se incorporan datos históricos anteriores.",
     "empty": "Aún no hay uso registrado. Los datos aparecerán cuando inicies un chat.",
     "loadFailed": "No se pudo cargar el historial de uso. Vuelve a abrir Configuración para intentarlo de nuevo.",
@@ -12094,6 +12111,10 @@
       "followingMark": "{{names}} se encarga de esta tarea"
     },
     "glance": {
+      "openWorkspace": "Ver tareas",
+      "workspaceTitle": "Tareas de {{name}}",
+      "searchWorkspace": "Buscar por título…",
+      "workspaceEmpty": "Todavía no hay tareas",
       "open": "{{name}} de un vistazo",
       "computers": "Computadoras",
       "runningHere": "En ejecución aquí",
@@ -13347,6 +13368,11 @@
         "dissolve": "Disolver grupo",
         "dissolveNote": "Esto no se puede deshacer. Los mensajes se detendrán para todos, el trabajo activo se detendrá y las invitaciones caducarán. Los miembros mantienen el acceso al historial que ya pueden leer.",
         "hide": "Quitar de mi lista",
+        "hiddenGroups": "Chats de grupo ocultos",
+        "hiddenGroupsEmpty": "No hay chats de grupo ocultos",
+        "unhide": "Mostrar",
+        "checkingRestore": "Es posible que el chat de grupo ya se haya restaurado. Comprobando la lista actual…",
+        "restoreUnverified": "No se pudo comprobar si el chat de grupo se restauró. Vuelve a intentarlo para actualizar la lista.",
         "hideNote": "Elimina este chat de tu lista en todos tus dispositivos. Esto no cambia la membresía, no elimina el historial, no detiene el trabajo en curso ni afecta a otros miembros.",
         "leave": "Dejar grupo",
         "leaveNote": "Saldrás de este grupo junto con tus amigos. Ya no recibirás mensajes nuevos ni tendrás acceso a su historial.",
@@ -19223,6 +19249,7 @@
         "deleteFile": "Eliminar archivo"
       },
       "searchPanel": {
+        "hostUnavailable": "Este Host no admite la búsqueda en proyectos.",
         "headingSearch": "Buscar",
         "placeholderSearch": "Buscar en el proyecto",
         "matchCaseAria": "Distinguir mayúsculas y minúsculas",

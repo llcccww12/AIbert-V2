@@ -24,10 +24,12 @@ vi.mock('../remote.js', () => ({
     constructor(deps: ScheduleWebhookRemoteDeps) { remoteTransport.deps = deps; }
     async sync() { remoteTransport.syncs += 1; }
     async refresh() {}
+    async refreshIfStale() {}
     stop() {}
     pause() {}
     problem() { return undefined; }
     canDeliver() { return true; }
+    canStartQueuedRun() { return true; }
     canDeliverGithub() { return true; }
     view() { return { id: 'cloud-endpoint' }; }
   },

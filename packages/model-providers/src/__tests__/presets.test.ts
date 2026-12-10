@@ -1182,6 +1182,27 @@ describe('官方渠道预设契约', () => {
     }
   });
 
+  // Tier 1: opted-in models must resolve on the purchased plan's endpoint.
+  it.each([
+    ['aliyun-bailian-token-plan-cn', ['glm-5.4']],
+    ['aliyun-bailian-token-plan-team-cn', ['glm-5.4', 'kimi-k3.1-pro']],
+    ['aliyun-bailian-coding', []],
+  ] as const)('%s 将新模型限制在支持的套餐和端点', (id, expected) => {
+    const catalog = mergeWithBundled(minimalCatalog({ modelRegistry: BUNDLED_CATALOG.modelRegistry }));
+    const plan = catalog.presets!.find(candidate => candidate.id === id)!;
+    for (const agent of ['claude-code', 'codex', 'pi'] as const) {
+      const runtime = plan.runtimes[agent]!;
+      const models = runtime.models.filter(model => ['glm-5.4', 'kimi-k3.1-pro'].includes(model.id));
+      expect(models.map(model => model.id).sort()).toEqual(expected);
+      for (const model of models) {
+        expect(model).toMatchObject({ defaultEnabled: false, supportsImageInput: true });
+        expect(model.route?.baseUrl ?? runtime.baseUrl).toBe(agent === 'claude-code'
+          ? 'https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic'
+          : 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1');
+      }
+    }
+  });
+
   it.each(['zhipu-coding-plan-cn', 'zai-coding-plan-global'])(
     '%s 的 Coding Plan 按引擎推荐 GLM-5.4 和已有的 5.3 系列',
     (id) => {

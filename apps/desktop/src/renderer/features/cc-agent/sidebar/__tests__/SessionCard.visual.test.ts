@@ -26,9 +26,11 @@ import {
 } from '@/features/device-link/remoteSessionActivityStore';
 
 import { TASK_INFO_KEY } from '../../hooks/helpers/sidebarFilterCore';
+import { queueOfflineInboxComplete, resetOfflineInboxIntents } from '@/features/device-link/offlineInboxIntentsStore';
 import { SessionCard } from '../SessionCard';
 import type { Session } from '@/lib/ccAgent.types';
-import { SessionItem } from '../SessionItem';
+import { isNestedSessionRowAction, SessionItem } from '../SessionItem';
+import { useMarkActiveTaskUnpinned } from '../../lib/scrollIntoNearestView';
 import { sessionCardVisualCases } from '../__fixtures__/sessionCardVisualCases';
 import { SPLIT_GROUP_SESSION_MIME } from '../../splitGroupDnd';
 import { sharedTaskHostPeer } from '@aibert/device-link';
@@ -385,6 +387,38 @@ describe('SessionCard visual cases', () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     view.rerender(createElement(SessionItem, { ...props, session: updatedSession, isActive: false }));
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  // Tier 1: the same active task remounts under a different parent when unpinned.
+  it('keeps the scroll position when the active task moves out of Pinned', () => {
+    const props = {
+      session: sessionCardVisualCases[0].session, isActive: true, isRunning: false,
+      hasAttentionNotification: false, onClick: vi.fn(), onAction: vi.fn(),
+      onRename: vi.fn(), onTogglePin: vi.fn(),
+    };
+    function Sidebar({ pinned, visible }: { pinned: boolean; visible: boolean }) {
+      useMarkActiveTaskUnpinned(props.session.id, pinned);
+      return createElement('div', null,
+        createElement('div', null, pinned && visible && createElement(SessionItem, props)),
+        createElement('div', null, !pinned && visible && createElement(SessionItem, props)),
+      );
+    }
+    const scroll = vi.mocked(HTMLElement.prototype.scrollIntoView);
+    const view = render(createElement(Sidebar, { pinned: true, visible: true }));
+    scroll.mockClear();
+    view.rerender(createElement(Sidebar, { pinned: false, visible: true }));
+    expect(scroll).not.toHaveBeenCalled();
+
+    view.rerender(createElement(Sidebar, { pinned: true, visible: true }));
+    expect(scroll).toHaveBeenCalledOnce();
+    scroll.mockClear();
+    view.rerender(createElement(Sidebar, { pinned: true, visible: false }));
+    view.rerender(createElement(Sidebar, { pinned: false, visible: true }));
+    expect(scroll).not.toHaveBeenCalled();
+
+    view.rerender(createElement(Sidebar, { pinned: false, visible: false }));
+    view.rerender(createElement(Sidebar, { pinned: false, visible: true }));
+    expect(scroll).toHaveBeenCalledOnce();
   });
 
   it.each(['list', 'text'] as const)('reuses the %s presentation for shared navigation without task actions', (variant) => {
@@ -1593,6 +1627,21 @@ describe('SessionCard visual cases', () => {
           : createElement(SessionCard, { ...baseProps, session: pinnedProjectTask, variant, ...overrides }),
       );
 
+    // #17371: a portal can bubble into the React row even though its dialog lives outside the row DOM.
+    it('ignores a pointer target in a portal outside the task row', () => {
+      const { container } = renderVariant('text');
+      const row = container.querySelector('[data-sidebar-session-row="true"]')!;
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      document.body.append(dialog);
+      try {
+        expect(isNestedSessionRowAction(row, row)).toBe(false);
+        expect(isNestedSessionRowAction(dialog, row)).toBe(true);
+      } finally {
+        dialog.remove();
+      }
+    });
+
     it.each(['text', 'list', 'card'] as const)(
       '%s: 沿用收件箱显示（项目图标、无项目名与自动化标识）且不显示稍后处理／完成按钮',
       (variant) => {
@@ -1643,5 +1692,52 @@ describe('SessionCard visual cases', () => {
         expect(within(container).queryByRole('button', { name: 'ccAgent.sidebar.sessionMenu.moreActions' })).toBeNull();
       },
     );
+
+    // Production card/row, task menu and offline queue (task-inbox.md). Online and pinned
+    // coverage misses the disconnected remote row and its locally projected completion.
+    // Minimal input: disconnected same-account task in Inbox. Tier: unit (jsdom, no network).
+    const offlineTask: Session = {
+      ...baseSession,
+      id: 'offline-inbox-task',
+      title: '离线电脑任务',
+      deviceLinkDeviceId: 'offline-computer',
+      deviceLinkConnectionStatus: 'disconnected',
+    };
+
+    it.each(['text', 'card'] as const)('%s offers snooze in the offline inbox menu', (variant) => {
+      const { container } = renderVariant(variant, { session: offlineTask, inboxMode: true });
+      fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-sidebar-session-row="true"]')!);
+      const menu = within(screen.getByRole('menu'));
+      expect(menu.getByText('ccAgent.sidebar.inbox.snooze')).toBeTruthy();
+      expect(menu.getByRole('menuitem', { name: '删除' }).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('shows the card completion action for a disconnected inbox task', () => {
+      const onAction = vi.fn();
+      const { container } = renderVariant('card', { session: offlineTask, inboxMode: true, onAction });
+      fireEvent.click(within(container).getByRole('button', { name: 'ccAgent.sidebar.inbox.complete' }));
+      expect(onAction).toHaveBeenCalledWith(offlineTask.id, 'complete');
+    });
+
+    it('offers undo after offline completion from the card and its context menu', async () => {
+      const onAction = vi.fn();
+      await queueOfflineInboxComplete('offline-computer', offlineTask.id, offlineTask);
+      try {
+        const { container, unmount } = renderVariant('card', {
+          session: { ...offlineTask, status: 'archived' },
+          inboxMode: true,
+          onAction,
+        });
+        expect(within(container).getByRole('button', { name: '取消归档' })).toBeTruthy();
+        fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-sidebar-session-row="true"]')!);
+        const undo = within(screen.getByRole('menu')).getByRole('menuitem', { name: '取消归档' });
+        expect(undo.getAttribute('aria-disabled')).not.toBe('true');
+        fireEvent.click(undo);
+        expect(onAction).toHaveBeenCalledWith(offlineTask.id, 'unarchive');
+        unmount();
+      } finally {
+        resetOfflineInboxIntents();
+      }
+    });
   });
 });

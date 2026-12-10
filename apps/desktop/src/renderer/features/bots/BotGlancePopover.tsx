@@ -1,17 +1,30 @@
 /** Partner glance: existing computer controls, attributed tasks and outputs.
  * Task attention and PR state are read-only projections of the ordinary task list stores.
  */
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { Check, ChevronDown, LayoutGrid, Monitor, MessageCircle, GitPullRequest } from 'lucide-react';
+import * as Dialog from '@radix-ui/react-dialog';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { isCloudDeviceId } from '@aibert/device-link';
+import { isCloudDeviceId, isSharedTaskPeer } from '@aibert/device-link';
+import { isTeammateOwnInboxTask, taskInboxSection } from '@aibert/maker-shared/live-task-priority';
 
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
+import { Button } from '@/components/ui/button';
+import { SearchInput } from '@/components/ui/search-input';
+import { Tip } from '@/components/ui/tooltip';
 import { FileTypeIcon } from '@/components/ui/file-type-icon';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { AttentionDot } from '@/components/sidebar/AttentionDot';
-import { useSessionAttentionKind } from '@/lib/sessionAttentionStore';
+import { useSessionAttentionKinds } from '@/lib/sessionAttentionStore';
+import { useAgentIslandActivityMap } from '@/state/agentIslandActivity';
+import { getRemoteSessionActivity, useRemoteSessionActivityRevision } from '@/features/device-link/remoteSessionActivityStore';
+import { useTaskInboxClock } from '@/features/cc-agent/sidebar/useInboxUnread';
+import { useInboxCompletion } from '@/features/cc-agent/sidebar/taskInboxActions';
+import { SessionSnoozeAction, useSessionSnooze } from '@/features/cc-agent/sidebar/SessionSnoozeAction';
+import { isEmptyDraftSession } from '@/features/cc-agent/lib/sessionDisplayTitle';
+import { getOfflineInboxIntent, useOfflineInboxIntentsRevision } from '@/features/device-link/offlineInboxIntentsStore';
+import { useActiveFollowUpSessions } from '@/features/scheduler/lib/scheduleSessionBinding';
 import { useCCSessions } from '@/hooks/useCCSessions';
 import { usePrActions, usePrRefsForSessions, usePrStatuses } from '@/contexts/PrRefsContext';
 import { prStatusKey, sessionPrUrl, type SessionPrRef } from '@aibert/maker-shared';
@@ -26,6 +39,7 @@ import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDev
 import { resolveSessionRoute } from '@/lib/orcaSessionIdentity';
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
+import { Z_INDEX_LAYERS } from '@/styles/generated/token-mappings';
 import { shouldShowOpenPathError } from '../../../shared/openPathResult';
 import { BotAvatar } from './BotAvatar';
 import { isBotKnownOffline } from './BotConnectionStatus';
@@ -43,6 +57,7 @@ import { useRemoteBots, useRemoteCindyIds } from './useRemoteBots';
 const TASK_PREVIEW = 5;
 const OUTPUT_PREVIEW = 3;
 const OUTPUT_LIMIT = 30;
+const ignoreSnoozeOpenChange = () => {};
 
 function useToggle(): [boolean, () => void] {
   const [open, setOpen] = useState(false);
@@ -389,10 +404,18 @@ function Outputs({ sessionId, botId, onClose, prs }: { sessionId: string; botId:
 }
 
 // ---------------------------------------------------------------- 近期任务与 PR。
-function Activity({ bot, onClose }: { bot: BotChatIdentity; onClose(): void }) {
+export function PartnerActivity({ bot, onClose, onConfirmationNeeded, mode = 'glance', refreshRemote = true }: {
+  bot: BotChatIdentity;
+  onClose(): void;
+  onConfirmationNeeded(): void;
+  mode?: 'glance' | 'sidebar' | 'workspace';
+  refreshRemote?: boolean;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { sessions: local } = useCCSessions({ includeArchived: 'all' });
+  const workspace = mode === 'workspace';
+  const sidebar = mode === 'sidebar';
+  const { sessions: local, isLoading } = useCCSessions({ includeArchived: 'all' });
   const remote = useRemoteProjectSessions();
   const creators = useTaskCreatorIndex();
   const cloud = useCompanionCloud();
@@ -403,19 +426,68 @@ function Activity({ bot, onClose }: { bot: BotChatIdentity; onClose(): void }) {
     taskCreatorFilterKey(cindyIds.has(row.id) ? { ...row, templateId: 'cindy' } : row, cloud) === key)
     .map(row => [row.deviceId, row.deviceName])).entries()]);
   useEffect(() => {
+    if (!refreshRemote) return;
     // Archived remote tasks are lazily loaded by the sidebar; glance needs both buckets.
     for (const [id, name] of JSON.parse(hostsKey) as Array<[string, string]>) {
       for (const status of ['active', 'archived'] as const)
         void refreshRemoteDeviceSessions(id, name, { status, coalescingMode: 'weak' });
     }
-  }, [hostsKey]);
+  }, [hostsKey, refreshRemote]);
   const tasks = useMemo(() => [...local, ...remote]
     .filter(task => task.id !== bot.sessionId && task.orcaRole !== 'worker'
       && (task.status === 'active' || task.status === 'archived')
       && matchesTaskCreators(task, [key], creators))
     .sort((a, b) => sessionActivityMs(b) - sessionActivityMs(a)), [local, remote, creators, key, bot.sessionId]);
-  const recentTasks = useMemo(() => tasks.slice(0, OUTPUT_LIMIT), [tasks]);
+  const recentTasks = useMemo(() => mode === 'glance' ? tasks.slice(0, OUTPUT_LIMIT) : [], [mode, tasks]);
+  const [search, setSearch] = useState('');
+  const shownTasks = useMemo(() => {
+    if (mode === 'glance') return recentTasks;
+    const query = search.trim().toLocaleLowerCase();
+    return query ? tasks.filter(task => task.title?.toLocaleLowerCase().includes(query)) : tasks;
+  }, [mode, recentTasks, search, tasks]);
+  const taskPreview = workspace ? 20 : sidebar ? 3 : TASK_PREVIEW;
   const ids = useMemo(() => recentTasks.map(task => task.id), [recentTasks]);
+  const activity = useAgentIslandActivityMap();
+  const remoteRevision = useRemoteSessionActivityRevision();
+  const offlineInboxRevision = useOfflineInboxIntentsRevision();
+  const completeTask = useInboxCompletion();
+  const attention = useSessionAttentionKinds();
+  const following = useActiveFollowUpSessions(shownTasks);
+  const now = useTaskInboxClock(shownTasks);
+  const sections = useMemo(() => {
+    const groups = {
+      inbox: [] as Array<{ task: Session; unread: boolean }>,
+      working: [] as Array<{ task: Session; unread: boolean }>,
+      snoozed: [] as Array<{ task: Session; unread: boolean }>,
+      archived: [] as Array<{ task: Session; unread: boolean }>,
+      recent: [] as Array<{ task: Session; unread: boolean }>,
+    };
+    for (const task of shownTasks) {
+      const current = task.deviceLinkDeviceId
+        ? getRemoteSessionActivity(task.id, task.deviceLinkDeviceId)
+        : activity.get(task.id);
+      const phase = current?.phase;
+      const kind = task.deviceLinkDeviceId ? undefined : attention.get(task.id);
+      const running = phase === 'running';
+      const waiting = phase === 'needs-interaction' || phase === 'error' || task.orcaHasPendingQuestion === true
+        || (!running && (kind === 'awaiting' || kind === 'error' || Boolean(task.interruptedTurnStartedAt)));
+      const unread = !waiting && !running && (kind === 'done' || (phase === 'completed' && current?.attention === true));
+      const offline = getOfflineInboxIntent(task.deviceLinkDeviceId, task.id);
+      const section = offline?.kind === 'complete' ? 'archived' : offline?.kind === 'snooze' ? 'snoozed' : taskInboxSection(task, {
+        waiting,
+        running,
+        unread,
+        teammate: isTeammateOwnInboxTask(task),
+        following: following.has(task),
+      }, now);
+      const group = mode === 'glance' && (section === 'snoozed' || section === 'archived')
+        ? 'recent'
+        : section ?? 'recent';
+      groups[group].push({ task, unread });
+    }
+    return groups;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- revisions track the remote activity and offline intents read above.
+  }, [activity, attention, following, mode, now, offlineInboxRevision, shownTasks, remoteRevision]);
   const { registerPrConsumer } = usePrActions();
   useEffect(() => {
     const stops = recentTasks.map(task => registerPrConsumer(task.id, task.deviceLinkDeviceId));
@@ -433,32 +505,104 @@ function Activity({ bot, onClose }: { bot: BotChatIdentity; onClose(): void }) {
   const openTask = async (task: Session) => {
     if (task.deviceLinkDeviceId) remoteProjectsStore.pinSessionOrigin(task.deviceLinkDeviceId, task.id);
     onClose();
-    navigate(await resolveSessionRoute(task.id));
+    navigate(await resolveSessionRoute(task.id, task, { remote: !!task.deviceLinkDeviceId }));
   };
   return <>
-    {recentTasks.length > 0 ? <Section label={t('bots.glance.recentTasks')}>
-      {(allTasks ? recentTasks : recentTasks.slice(0, TASK_PREVIEW)).map(task =>
-        <RecentTask key={`task:${task.deviceLinkDeviceId ?? ''}:${task.id}`} task={task} onOpen={() => void openTask(task)} />)}
-      {recentTasks.length > TASK_PREVIEW ? <FoldRow indent open={allTasks} onClick={toggleTasks} label={t(allTasks ? 'bots.glance.showLess' : 'bots.glance.showMore')} /> : null}
-    </Section> : null}
-    <Outputs sessionId={bot.sessionId ?? ''} botId={bot.id} onClose={onClose} prs={prs} />
+    {workspace && (
+      <div className="px-2 pb-2">
+        <SearchInput aria-label={t('ccAgent.search.open')} placeholder={t('bots.glance.searchWorkspace')}
+          value={search} onChange={setSearch} />
+      </div>
+    )}
+    {mode !== 'glance' && shownTasks.length === 0 && (
+      <p role="status" className="px-2 py-2 text-12 text-[var(--text-secondary)]">
+        {t(isLoading ? 'ccAgent.common.loading' : search.trim() ? 'ccAgent.search.noResults' : 'bots.glance.workspaceEmpty')}
+      </p>
+    )}
+    {(['inbox', 'working', 'snoozed', 'archived', 'recent'] as const).map(section => {
+      const entries = sections[section];
+      if (!entries.length) return null;
+      const label = section === 'recent' ? 'bots.glance.recentTasks' : `ccAgent.sidebar.inbox.${section}`;
+      return (
+        <Section key={section} label={t(label)} divided={!sidebar}>
+          {(allTasks ? entries : entries.slice(0, taskPreview)).map(({ task, unread }) =>
+            <RecentTask key={`task:${task.deviceLinkDeviceId ?? ''}:${task.id}`} task={task} unread={unread}
+              completeTask={!sidebar && section === 'inbox' && completeTask ? () => completeTask(task, onConfirmationNeeded) : null}
+              onOpen={() => void openTask(task)} />)}
+        </Section>
+      );
+    })}
+    {!sidebar && Object.values(sections).some(entries => entries.length > taskPreview) ? (
+      <div className="px-2 pb-1.5">
+        <FoldRow indent open={allTasks} onClick={toggleTasks} label={t(allTasks ? 'bots.glance.showLess' : 'bots.glance.showMore')} />
+      </div>
+    ) : null}
+    {mode === 'glance' && <Outputs sessionId={bot.sessionId ?? ''} botId={bot.id} onClose={onClose} prs={prs} />}
   </>;
 }
 
-function RecentTask({ task, onOpen }: { task: Session; onOpen(): void }) {
-  const attention = useSessionAttentionKind(task.id);
+function RecentTask({ task, unread, completeTask, onOpen }: {
+  task: Session;
+  unread: boolean;
+  completeTask: (() => Promise<unknown>) | null;
+  onOpen(): void;
+}) {
   const { t } = useTranslation();
   // Older teammate routine lanes still read as automatic runs.
   const automatic = task.companion?.role === 'routine' || task.source === 'scheduler';
-  return <Row testId="bot-glance-task" icon={automatic
+  const row = <Row testId="bot-glance-task" icon={automatic
     ? <span role="img" aria-label={t('scheduler.page.title')}>
         <AutomationTimerIcon size={16} className="size-5" />
       </span>
     : <MessageCircle size={16} />} title={task.title}
     onClick={onOpen}
-    trailing={attention === 'done'
+    trailing={unread
       ? <span className="flex items-center" role="img" aria-label={t('bots.glance.unread')}><AttentionDot tone="done" /></span>
       : undefined} />;
+  if (!completeTask || task.status !== 'active' || isEmptyDraftSession(task)
+    || isSharedTaskPeer(task.deviceLinkDeviceId ?? '')) return row;
+  return (
+    <div className="flex items-center gap-1 pr-1">
+      <div className="min-w-0 flex-1">{row}</div>
+      <PartnerInboxActions task={task} completeTask={completeTask} />
+    </div>
+  );
+}
+
+function PartnerInboxActions({ task, completeTask }: {
+  task: Session;
+  completeTask: () => Promise<unknown>;
+}) {
+  const { t } = useTranslation();
+  const snoozeAction = useSessionSnooze(task);
+  const pending = useRef(false);
+  const [completing, setCompleting] = useState(false);
+  const complete = async () => {
+    if (pending.current || snoozeAction.saving) return;
+    pending.current = true;
+    setCompleting(true);
+    try {
+      await completeTask();
+    } catch {
+      toast.error(t('ccAgent.sidebar.archiveFailed'));
+    } finally {
+      pending.current = false;
+      setCompleting(false);
+    }
+  };
+  const label = t('ccAgent.sidebar.inbox.complete');
+  return <>
+    <SessionSnoozeAction session={task} action={{ ...snoozeAction, saving: completing || snoozeAction.saving }}
+      isActive={false} onOpenChange={ignoreSnoozeOpenChange}
+      customDialogZIndex={Z_INDEX_LAYERS['modal-popover-nested']} />
+    <Tip text={label}>
+      <Button variant="secondary" tone="quiet" type="button" aria-label={label}
+        disabled={completing || snoozeAction.saving} onClick={() => void complete()}
+        className="size-5 shrink-0 p-0 text-sidebar-action-icon">
+        <Check size={14} strokeWidth={2} aria-hidden />
+      </Button>
+    </Tip>
+  </>;
 }
 
 function PrOutput({ pr }: { pr: SessionPrRef }) {
@@ -487,6 +631,9 @@ function PrOutput({ pr }: { pr: SessionPrRef }) {
 export function BotGlanceButton({ bot, cloudHome }: { bot: BotChatIdentity; cloudHome: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const preventFocusRestore = useRef(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const homeSwitch = useCompanionHomeSwitch({ id: bot.id, name: bot.name }, 'toast');
   const sessionId = bot.sessionId ?? '';
   if (!sessionId) return null;
@@ -498,6 +645,7 @@ export function BotGlanceButton({ bot, cloudHome }: { bot: BotChatIdentity; clou
       <PopoverTrigger asChild>
         <button
           type="button"
+          ref={triggerRef}
           data-testid="bot-glance-button"
           aria-label={label}
           title={label}
@@ -516,12 +664,22 @@ export function BotGlanceButton({ bot, cloudHome }: { bot: BotChatIdentity; clou
         collisionPadding={12}
         data-testid="bot-glance-popover"
         aria-label={label}
+        onCloseAutoFocus={event => {
+          if (!preventFocusRestore.current) return;
+          preventFocusRestore.current = false;
+          event.preventDefault();
+        }}
         className="w-[360px] max-w-[calc(100vw-24px)] overflow-y-auto p-0"
         style={{ maxHeight: 'var(--radix-popover-content-available-height, calc(100dvh - 24px))', ...WINDOW_NO_DRAG_STYLE }}
       >
         <div className="flex items-center gap-3 px-4 pb-1 pt-3">
           <BotAvatar bot={bot} size="md" />
-          <span className="min-w-0 truncate text-15 font-medium text-[var(--text-primary)]">{bot.name}</span>
+          <span className="min-w-0 flex-1 truncate text-15 font-medium text-[var(--text-primary)]">{bot.name}</span>
+          <Button size="sm" variant="secondary" tone="quiet" compact onClick={() => {
+            preventFocusRestore.current = true;
+            setOpen(false);
+            setWorkspaceOpen(true);
+          }}>{t('bots.glance.openWorkspace')}</Button>
         </div>
         <Section label={t('bots.glance.computers')} divided={false}>
           <Computers
@@ -532,10 +690,56 @@ export function BotGlanceButton({ bot, cloudHome }: { bot: BotChatIdentity; clou
             onClose={() => setOpen(false)}
           />
         </Section>
-        <Activity bot={bot} onClose={() => setOpen(false)} />
+        <PartnerActivity bot={bot} onClose={() => setOpen(false)} onConfirmationNeeded={() => {
+          preventFocusRestore.current = true;
+          // The archive confirmation captures the focused control before opening.
+          triggerRef.current?.focus({ preventScroll: true });
+          setOpen(false);
+        }} />
       </PopoverContent>
     </Popover>
+    <PartnerWorkspaceDialog bot={bot} open={workspaceOpen} onOpenChange={setWorkspaceOpen} triggerRef={triggerRef} />
     {cloudHome ? <HomeSwitchConfirm bot={{ id: bot.id, name: bot.name }} state={homeSwitch} /> : null}
     </>
+  );
+}
+
+export function PartnerWorkspaceDialog({ bot, open, onOpenChange, triggerRef, refreshRemote = true }: {
+  bot: BotChatIdentity;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+  refreshRemote?: boolean;
+}) {
+  const { t } = useTranslation();
+  const handoffFocus = useRef(false);
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="modal-scrim fixed inset-0 z-modal" />
+        <Dialog.Content aria-describedby={undefined} data-testid="bot-task-workspace"
+          onPointerDownOutside={event => event.preventDefault()}
+          onCloseAutoFocus={event => {
+            event.preventDefault();
+            if (!handoffFocus.current) triggerRef.current?.focus({ preventScroll: true });
+            handoffFocus.current = false;
+          }}
+          className="modal-panel fixed inset-0 z-modal-raised m-auto flex h-fit max-h-[85vh] w-[min(460px,calc(100vw-32px))] flex-col gap-3 p-4 outline-none">
+          <Dialog.Title className="truncate text-18 font-medium text-[var(--confirm-title)]">
+            {t('bots.glance.workspaceTitle', { name: bot.name })}
+          </Dialog.Title>
+          <div className="min-h-0 overflow-auto">
+            <PartnerActivity bot={bot} mode="workspace" refreshRemote={refreshRemote} onClose={() => onOpenChange(false)} onConfirmationNeeded={() => {
+              handoffFocus.current = true;
+              triggerRef.current?.focus({ preventScroll: true });
+              onOpenChange(false);
+            }} />
+          </div>
+          <div className="flex justify-end">
+            <Dialog.Close asChild><Button variant="secondary">{t('bots.close')}</Button></Dialog.Close>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

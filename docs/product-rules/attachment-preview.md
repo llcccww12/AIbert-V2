@@ -15,6 +15,8 @@ Desktop 文档预览的 Tab 焦点留在预览窗内。Esc 先交给当前菜单
 回归见 `TextLightboxInteraction.test.tsx` 与
 `apps/desktop/scripts/fixtures/markdown-preview-find/ui-page.mjs`。
 
+桌面对话中的本地文件预览在「在系统中打开」成功后自动关闭。打开失败时保留当前预览，以便重试；如果等待时已切到另一文件，保留新预览。
+
 ## 类型能力
 
 | 内容 | 标准查看行为 |

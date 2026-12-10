@@ -68,9 +68,9 @@ describe('GhostFormDialogHost', () => {
 
   afterEach(() => cleanup());
 
-  const open = (requestId = 'r1') => {
+  const open = (requestId = 'r1', spec = SPEC) => {
     render(<GhostFormDialogHost />);
-    act(() => push!({ requestId, ghostId: 'xd-feishu', ghostName: 'XD Feishu', spec: SPEC }));
+    act(() => push!({ requestId, ghostId: 'xd-feishu', ghostName: 'XD Feishu', spec }));
   };
 
   it('必填项为空时保存被拦下并就地报错;新增一条时上一条收起成摘要,没填的新条目在保存时展开提示;回包带回已有条目 id', () => {
@@ -143,5 +143,33 @@ describe('GhostFormDialogHost', () => {
     await act(async () => { finishConfirm(true); });
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(resolveForm).not.toHaveBeenCalled();
+  });
+
+  // Unit / upstream #15208. Previous tests edit one-line controls only.
+  // A multiline plugin field should grow, scroll at its limit, and preserve manual resize.
+  it('fits a plugin text area up to its reading height and preserves a manual resize', () => {
+    const spec: GhostFormSpec = {
+      ...SPEC,
+      fields: [{ type: 'textarea', key: 'notes', label: 'Notes', placeholder: null, hint: null, required: false, maxLength: 180 }],
+      values: { notes: '' },
+    };
+    let naturalHeight = 56;
+    const spyWidth = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(260);
+    const spyHeight = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => naturalHeight);
+    try {
+      open('notes', spec);
+      const field = screen.getByLabelText('Notes') as HTMLTextAreaElement;
+      expect(field.style.height).toBe('58px');
+      naturalHeight = 280;
+      fireEvent.change(field, { target: { value: 'A longer note' } });
+      expect(field.style.height).toBe('240px');
+      expect(field.style.overflowY).toBe('auto');
+      field.style.height = '300px';
+      fireEvent.change(field, { target: { value: 'Another note' } });
+      expect(field.style.height).toBe('300px');
+    } finally {
+      spyHeight.mockRestore();
+      spyWidth.mockRestore();
+    }
   });
 });

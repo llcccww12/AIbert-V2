@@ -4618,6 +4618,15 @@ export const GHOST_INSTALL_CONSENT_DISMISSED_CHANNEL = 'ghosts:install-consent:d
 const installConsentWindowBridge = new GhostInstallConsentWindowBridge();
 const trackedInstallConsentRequesters = new WeakSet<WebContents>();
 
+export function resolveWindowGhostInstallConsent(senderId: number, raw: unknown): boolean {
+  const request = raw as { requestId?: unknown; confirmed?: unknown } | null;
+  if (!request || typeof request.requestId !== 'string' ||
+    request.requestId.length === 0 || request.requestId.length > 128 || typeof request.confirmed !== 'boolean') {
+    throwIpcError('INVALID_PARAMS', 'invalid plugin install confirmation');
+  }
+  return installConsentWindowBridge.resolve(senderId, request.requestId, request.confirmed);
+}
+
 function trackInstallConsentRequester(contents: WebContents): void {
   if (trackedInstallConsentRequesters.has(contents)) return;
   trackedInstallConsentRequesters.add(contents);
@@ -11025,19 +11034,7 @@ export function registerGhostIpc(): void {
   // 安装／更新确认框的回答只认发起安装的那个窗口(按 webContents id 绑定)。
   ipcMain.handle('ghosts:install-consent:resolve', async (event, raw: unknown) => {
     assertTrustedAppRendererEvent(event);
-    const p = raw as { requestId?: unknown; confirmed?: unknown } | null;
-    if (
-      !p ||
-      typeof p.requestId !== 'string' ||
-      p.requestId.length === 0 ||
-      p.requestId.length > 128 ||
-      typeof p.confirmed !== 'boolean'
-    ) {
-      throwIpcError('INVALID_PARAMS', 'invalid plugin install confirmation');
-    }
-    return {
-      handled: installConsentWindowBridge.resolve(event.sender.id, p.requestId, p.confirmed),
-    };
+    return { handled: resolveWindowGhostInstallConsent(event.sender.id, raw) };
   });
 
   // ── 意识聊天卡片取件(卡槽③;宿主 renderer 历史回放用)──────────────

@@ -1372,13 +1372,18 @@ describe('ErrorBanner OpenAI connection recovery', () => {
   // model-groups.md §6.1：换来源继续只在用户点了、且真的换成了之后才走原有的重试；取消确认则什么都不动。
   it.each([[true, 1], [false, 0]] as const)('retries through the existing path only after a model group switch applied=%s', async (applied, retries) => {
     const retry = vi.fn();
-    const onSwitch = vi.fn(async () => applied);
+    let finishSwitch!: (switched: boolean) => void;
+    const onSwitch = vi.fn(() => new Promise<boolean>((resolve) => { finishSwitch = resolve; }));
     render(<ErrorBanner error="usageLimitExceeded" retryText="retry this turn" onRetry={retry} agentKind="cc"
       usageLimitWait={{ resumeAt: Date.now() + 60 * 60 * 1000 }} onCancelUsageLimitWait={vi.fn()}
       usageLimitRecovery={{ resetAtMs: null, isAccountUsageLimit: true }}
       modelGroupSwitch={{ label: 'modelGroups.switchOffer.action', onSwitch }} />);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'modelGroups.switchOffer.action' })));
+    // #17080: a second click while the first action awaits confirmation must not dispatch a retry.
     expect(onSwitch).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'chat.errorBanner.retry' }));
+    expect(retry).not.toHaveBeenCalled();
+    await act(async () => finishSwitch(applied));
     expect(retry).toHaveBeenCalledTimes(retries);
     if (retries) expect(retry).toHaveBeenCalledWith('retry this turn');
     expect(screen.getByText('chat.errorBanner.usageLimitAutoContinueAt')).toBeTruthy();

@@ -18,6 +18,7 @@ import { createLogger } from '../../desktop/src/main/logger.ts';
 import { parseTypedError, typedErrorStatus } from './typed-error.mjs';
 import { createWebAuth, isLoopbackRequest, CONNECT_PAGE, CONNECT_SCRIPT } from './web-auth.mjs';
 import { buildWebShim } from './web-client-build.mjs';
+import { HOST_PROJECT_SEARCH_STREAM_PATH } from '@aibert/maker-shared/host-channel-contract';
 import { HOST_IPC_MANIFEST_PATH, HOST_IPC_PATH_PREFIX } from '@aibert/maker-shared/host-ipc-registry';
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
@@ -325,17 +326,44 @@ export function createHostServer(input) {
         }
         const caller = deps.webAuth.caller?.(request.headers.cookie)
           ?? (isAuthorized(request.headers.authorization, deps.token) ? `local-api:${deps.instanceId}` : null);
+        const trustedNativeClient = isLoopbackRequest(request) && !request.headers.origin
+          && isAuthorized(request.headers.authorization, deps.token)
+          && Boolean(deps.instanceId && request.headers['x-aibert-host-instance'] === deps.instanceId);
+        if (url.pathname === HOST_PROJECT_SEARCH_STREAM_PATH) {
+          if (!trustedNativeClient) { send(response, 403, { error: 'PERMISSION_DENIED' }); return; }
+          if (!deps.openProjectSearch) { send(response, 404, { error: 'not_found' }); return; }
+          const controller = new AbortController();
+          const close = () => controller.abort();
+          response.once('close', close);
+          try {
+            const run = await deps.openProjectSearch(body, controller.signal);
+            await run(event => {
+              if (controller.signal.aborted || !isWebAuthorized(request, deps)) return false;
+              if (response.writableLength > HOST_PROMPT_BUFFER_BYTES) {
+                response.destroy();
+                return false;
+              }
+              if (!response.headersSent) {
+                response.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' });
+              }
+              response.write(`${JSON.stringify(event)}\n`);
+              return true;
+            });
+          } finally {
+            response.off('close', close);
+            if (response.headersSent && !response.destroyed) response.end();
+          }
+          if (!response.headersSent && !response.destroyed) send(response, 409, { error: 'owner_runtime_unavailable' });
+          return;
+        }
         if (url.pathname.startsWith(HOST_IPC_PATH_PREFIX)) {
           if (!deps.ipcRoute) { send(response, 404, { error: 'not_found' }); return; }
           let channel;
           try { channel = decodeURIComponent(url.pathname.slice(HOST_IPC_PATH_PREFIX.length)); } catch { channel = ''; }
-          const routed = await deps.ipcRoute.handle({ channel, caller, headers: request.headers, body });
+          const routed = await deps.ipcRoute.handle({ channel, caller, headers: request.headers, body, trustedNativeClient });
           send(response, routed.status, routed.body);
           return;
         }
-        const trustedNativeClient = isLoopbackRequest(request) && !request.headers.origin
-          && isAuthorized(request.headers.authorization, deps.token)
-          && Boolean(deps.instanceId && request.headers['x-aibert-host-instance'] === deps.instanceId);
         const result = await service(url.pathname, body, { caller, trustedNativeClient });
         send(response, result.status, result.body);
         return;

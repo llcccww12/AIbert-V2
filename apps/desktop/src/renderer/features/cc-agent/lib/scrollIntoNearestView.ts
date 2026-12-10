@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 /**
  * scrollIntoNearestView — 把目标元素滚进 viewport 的统一封装
@@ -24,6 +24,21 @@ export function scrollIntoNearestView(el: Element | null | undefined): void {
   });
 }
 
+let unpinnedInCommit: string | null = null;
+
+/** An unpinned active row may remount under the main list or its pinned project. */
+export function useMarkActiveTaskUnpinned(sessionId: string | undefined, pinned: boolean): void {
+  const previous = useRef({ sessionId, pinned });
+  useLayoutEffect(() => {
+    if (sessionId && previous.current.sessionId === sessionId && previous.current.pinned && !pinned) {
+      unpinnedInCommit = sessionId;
+    }
+    previous.current = { sessionId, pinned };
+  }, [sessionId, pinned]);
+  // Child row effects read the marker before this parent effect clears it.
+  useEffect(() => { unpinnedInCommit = null; }, [sessionId, pinned]);
+}
+
 /**
  * The open task's row scrolls itself into view when it becomes active, or mounts already active
  * (a project or section expanding around it). In the inbox a row also remounts when its task moves
@@ -41,6 +56,7 @@ export function useScrollActiveRowIntoView(
     mounted.current = true;
     const row = ref.current;
     if (!row || !isActive || navigationOnly || (mounting && inboxMode)) return;
+    if (mounting && unpinnedInCommit !== null && row.getAttribute('data-session-id') === unpinnedInCommit) return;
     // Opening a pinned task can activate two rows. Keep the sidebar at the copy the user chose.
     const focusedRow = row.ownerDocument.activeElement?.closest('[data-sidebar-session-row="true"]');
     if (focusedRow && focusedRow !== row &&

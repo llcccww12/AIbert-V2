@@ -48,6 +48,12 @@ profile 所有权迁移或开启日常桌面迁移。实现与验证边界见
 
 ## 实验性 Host 通用 IPC 路由（未发布）
 
+插件使用历史的列表与摘要沿用桌面两个只读通道 `ghosts:usage-history` 和
+`ghosts:usage-history-summary`。Host 只接收拥有本机 bearer 和匹配实例头的原生客户端。
+入口、数据库快照和出口都绑定同一账号；查询期间切换账号时丢弃结果。Host 未声明
+匹配指纹时，桌面代理返回 `UNSUPPORTED_CAPABILITY`。清除历史、设备互联转发与网页
+调用不在这两个通道的范围。
+
 已登记的桌面 IPC 通道在客户端模式下经 `POST /api/ipc/<通道名>` 转给 Host；登记表
 `packages/maker-shared/src/hostIpcRegistry.ts` 是唯一合同，网页、桌面代理与 Host 共用，
 处理函数只在 Host（`apps/host/src/ipc-bindings/`）绑定。第一批只开放本机 bearer 调用方

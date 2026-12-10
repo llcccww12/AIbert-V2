@@ -9,6 +9,7 @@ export default {
   },
   cases: {
     default: { about: 'Development instance and browser selection' },
+    'catalog-row-sizing': { about: 'Variable-height plugin rows retain their spacing after a tab and column change', viewport: { width: 920, height: 700 } },
     narrow: { about: 'Development details at phone width', viewport: { width: 360, height: 900 } },
     authoring: { about: 'Choose the exact local or market instance before submission', viewport: { width: 360, height: 900 } },
     market: { about: 'Market details do not offer in-place file updates' },
@@ -18,6 +19,30 @@ export default {
     'host-tool-permissions': { about: 'Install consent for the five Host tool groups', viewport: { width: 360, height: 900 } },
   },
   async check(page, ui) {
+    if (ui.case === 'catalog-row-sizing') {
+      const grid = page.locator('.plugin-catalog-virtual-grid');
+      const stableRows = columns => page.waitForFunction(expected => {
+        const root = document.querySelector('.plugin-catalog-virtual-grid');
+        if (!root) return false;
+        const rows = [...root.children];
+        if (rows.length < 3 || rows[1].children.length !== expected) return false;
+        return rows.every((row, index) => {
+          const bounds = row.getBoundingClientRect();
+          if (bounds.height <= 0) return false;
+          const next = rows[index + 1];
+          return !next || Math.abs(next.getBoundingClientRect().top - bounds.bottom) < 1.5;
+        });
+      }, columns);
+      await stableRows(2);
+      await ui.capture('two-columns');
+      await page.getByRole('button', { name: '切换插件页签' }).click();
+      await grid.waitFor({ state: 'hidden' });
+      await page.getByRole('button', { name: '调整目录宽度' }).click();
+      await page.getByRole('button', { name: '切换插件页签' }).click();
+      await stableRows(1);
+      await ui.capture('one-column');
+      return;
+    }
     if (ui.case === 'remote-source') {
       assert.equal(await page.getByRole('button').count(), 0);
       return;

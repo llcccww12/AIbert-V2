@@ -30,6 +30,7 @@
     "@aibert/auth-client": "workspace:*",
     "@aibert/browser-control-runtime": "workspace:*",
     "@aibert/device-link": "workspace:*",
+    "@aibert/file-browser-core": "workspace:*",
     "@aibert/maker-core": "workspace:*",
     "@aibert/maker-shared": "workspace:*",
     "@aibert/mcps": "workspace:*",

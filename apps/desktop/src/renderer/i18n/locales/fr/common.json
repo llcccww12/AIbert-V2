@@ -66,6 +66,9 @@
     },
     "openDashboard": "Ouvrir le tableau de bord de consommation DeepSeek",
     "deepSeek": {
+      "refresh": "Actualiser le solde",
+      "lastSuccessfulRead": "Dernière vérification réussie : {{time}}",
+      "refreshFailed": "Échec de l’actualisation. Le dernier solde connu est affiché.",
       "balanceLine": "Solde {{total}} (rechargé {{toppedUp}} / offert {{granted}})",
       "chipBalance": "Solde {{balance}}",
       "unavailable": "Ce compte DeepSeek ne peut actuellement pas être débité. Ouvrez le tableau de bord de consommation pour vérifier le compte."
@@ -75,6 +78,7 @@
       "noPlan": "Cette clé n'a pas d'abonnement GLM Coding Plan (probablement un compte à l'usage). Consultez le site web."
     },
     "error": {
+      "updating": "La connexion a changé. Actualisez pour obtenir les dernières données.",
       "no-credentials": "Aucune clé API n'est disponible pour ce fournisseur. Modifiez le fournisseur et ajoutez la clé.",
       "auth": "Le fournisseur a refusé cette clé API. Vérifiez ou remplacez la clé, puis réessayez.",
       "rate-limited": "Le fournisseur limite les requêtes de solde. Réessayez plus tard.",
@@ -6111,6 +6115,7 @@
         "description": "Un navigateur dédié aux Agents, distinct de votre Chrome habituel",
         "toggleAria": "Activer ou désactiver l'automatisation du navigateur",
         "toggleHint": "Le réglage du navigateur de ce projet s’applique au démarrage ou au redémarrage de ses sessions Agent.",
+        "userDefaultScopeHint": "Ce réglage modifie la valeur par défaut sur cet ordinateur. Pour modifier le réglage d’un projet distant, ouvre les paramètres sur l’ordinateur où le projet s’exécute.",
         "userDefaultToggleHint": "Quand le réglage par défaut du navigateur change, Codex local se met à jour automatiquement dès qu’il est inactif. Vos sessions et l’historique du chat sont conservés. Codex recharge les réglages de tous les outils intégrés, en donnant la priorité à ceux du projet. Pi et les autres Agents appliquent le réglage par défaut du navigateur au démarrage ou au redémarrage de leurs sessions.",
         "noProjectHint": "Ouvrez les Paramètres depuis une session de projet pour activer ou désactiver l'automatisation du navigateur pour ce projet.",
         "detected": "{{browser}} détecté",
@@ -10950,6 +10955,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "Modèles",
+      "plugins": "Plugins",
+      "description": "Appels personnels enregistrés sur l’ordinateur qui exécute les plugins.",
+      "refresh": "Actualiser",
+      "empty": "Aucune utilisation d’plugin enregistrée.",
+      "unsupported": "Cette version de Host ne prend pas en charge l’historique d’utilisation des plugins.",
+      "loadFailed": "Impossible de charger l’historique d’utilisation des plugins.",
+      "totalCalls": "Total des appels",
+      "callsLast7Days": "Appels des 7 derniers jours",
+      "lastUsed": "Dernière utilisation"
+    },
     "description": "Consommation de jetons générée dans AIbert sur vos ordinateurs, cumulée par défaut ; vous pouvez aussi afficher un appareil à la fois. Les autres ordinateurs doivent être en ligne et autoriser le contrôle à distance pour être lus ; si l'un d'eux est injoignable, ses dernières données lues sont utilisées. Les données sont enregistrées à partir de la mise en service de la fonctionnalité ; l'historique antérieur n'est pas reconstitué.",
     "empty": "Aucune consommation enregistrée pour le moment. Les données apparaîtront dès votre première conversation.",
     "loadFailed": "Impossible de charger l'historique de consommation. Rouvrez les Paramètres pour réessayer.",
@@ -12094,6 +12111,10 @@
       "followingMark": "Cette tâche est suivie par {{names}}"
     },
     "glance": {
+      "openWorkspace": "Voir les tâches",
+      "workspaceTitle": "Tâches de {{name}}",
+      "searchWorkspace": "Rechercher par titre…",
+      "workspaceEmpty": "Aucune tâche pour le moment",
       "open": "{{name}} en un coup d'œil",
       "computers": "Ordinateurs",
       "runningHere": "S'exécute ici",
@@ -13347,6 +13368,11 @@
         "dissolve": "Dissoudre le groupe",
         "dissolveNote": "Cette action est irréversible. La messagerie s'arrêtera pour tout le monde, le travail en cours s'arrêtera et les invitations expireront. Les membres conservent l'accès à l'historique qu'ils peuvent déjà lire.",
         "hide": "Retirer de ma liste",
+        "hiddenGroups": "Discussions de groupe masquées",
+        "hiddenGroupsEmpty": "Aucune discussion de groupe masquée",
+        "unhide": "Afficher",
+        "checkingRestore": "La discussion de groupe a peut-être déjà été restaurée. Vérification de la liste en cours…",
+        "restoreUnverified": "Impossible de vérifier si la discussion de groupe a été restaurée. Réessayez pour actualiser la liste.",
         "hideNote": "Retire cette conversation de votre liste sur tous vos appareils. Cela ne modifie pas l'appartenance au groupe, ne supprime pas l'historique, n'arrête pas le travail en cours et n'affecte pas les autres membres.",
         "leave": "Quitter le groupe",
         "leaveNote": "Vos amis et vous quitterez ce groupe. Vous ne recevrez plus de nouveaux messages et n'aurez plus accès à son historique.",
@@ -19223,6 +19249,7 @@
         "deleteFile": "Supprimer le fichier"
       },
       "searchPanel": {
+        "hostUnavailable": "Ce Host ne prend pas en charge la recherche dans le projet.",
         "headingSearch": "Rechercher",
         "placeholderSearch": "Rechercher dans le projet",
         "matchCaseAria": "Respecter la casse",

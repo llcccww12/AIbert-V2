@@ -617,3 +617,6 @@ export function unsupportedHostChannel(path: string): Error & { code: string } {
     code: 'HOST_CHANNEL_UNSUPPORTED',
   });
 }
+
+/** Native-only Host output stream for the existing project search surface. */
+export const HOST_PROJECT_SEARCH_STREAM_PATH = '/api/project-search/stream';

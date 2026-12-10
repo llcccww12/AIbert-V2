@@ -69,6 +69,25 @@ const FALLBACK_ICON_CLASSES: Record<GhostPluginIconSize, string> = {
   detail: 'size-7',
 };
 
+// Track only readiness. The browser still owns image loading and decoded bytes.
+const LOADED_ICON_LIMIT = 512;
+const loadedPublicIconSources = new Set<string>();
+let loadedIconOwner: DataOwnerGeneration | undefined;
+
+function rememberLoadedPublicIconSource(source: string, owner: DataOwnerGeneration): void {
+  if (!/^https?:\/\//i.test(source) || !isDataOwnerGenerationCurrent(owner)) return;
+  if (loadedIconOwner !== owner) {
+    loadedPublicIconSources.clear();
+    loadedIconOwner = owner;
+  }
+  loadedPublicIconSources.delete(source);
+  loadedPublicIconSources.add(source);
+  if (loadedPublicIconSources.size > LOADED_ICON_LIMIT) {
+    const oldest = loadedPublicIconSources.values().next().value;
+    if (oldest !== undefined) loadedPublicIconSources.delete(oldest);
+  }
+}
+
 function isSvgIconSrc(src: string): boolean {
   return src.startsWith('data:image/svg+xml') || /\.svg(?:[?#]|$)/i.test(src);
 }
@@ -82,8 +101,7 @@ function departmentIconSource(source?: string): string | undefined {
   }
 }
 
-function useDepartmentIcon(source?: string, onError?: () => void): string | undefined {
-  const owner = useSyncExternalStore(subscribeDataOwnerGeneration, getDataOwnerGeneration);
+function useDepartmentIcon(owner: DataOwnerGeneration, source?: string, onError?: () => void): string | undefined {
   const [loaded, setLoaded] = useState<{ source: string; owner: DataOwnerGeneration; image: string }>();
   const errorHandler = useRef(onError);
   errorHandler.current = onError;
@@ -123,18 +141,22 @@ export function GhostPluginIcon({
   onIconLoadError?: () => void;
   size?: GhostPluginIconSize;
 }) {
+  const owner = useSyncExternalStore(subscribeDataOwnerGeneration, getDataOwnerGeneration);
   const departmentSource = departmentIconSource(iconDataUrl);
-  const departmentIcon = useDepartmentIcon(departmentSource, onIconLoadError);
+  const departmentIcon = useDepartmentIcon(owner, departmentSource, onIconLoadError);
   const source = ghostPluginIconSource(departmentSource ? departmentIcon : iconDataUrl);
-  const [imageState, setImageState] = useState({ source, failed: false });
+  const [imageState, setImageState] = useState({ source, failed: false, loaded: false });
   // Reset with the source, before committing the image. A passive reset can
   // otherwise erase an error delivered before the first effect runs.
   if (imageState.source !== source) {
-    setImageState({ source, failed: false });
+    setImageState({ source, failed: false, loaded: false });
   }
   const failed = imageState.source === source && imageState.failed;
   const antigravity = isAntigravityPluginId(iconId) || (officialCatalog && isAntigravityPluginName(iconName));
   const resolvedIconDataUrl = failed ? undefined : source;
+  const ready = Boolean(resolvedIconDataUrl?.startsWith('data:') ||
+    (resolvedIconDataUrl && !departmentSource && loadedIconOwner === owner && loadedPublicIconSources.has(resolvedIconDataUrl)) ||
+    (imageState.source === source && imageState.loaded));
   const svg = resolvedIconDataUrl ? isSvgIconSrc(resolvedIconDataUrl) : false;
   const FallbackIcon = FALLBACK_ICONS[fallbackKind ?? ghostFallbackIconKind(iconName, iconId)];
 
@@ -142,29 +164,41 @@ export function GhostPluginIcon({
     <span
       ref={iconContainerRef}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden border-[0.5px] border-[var(--border-default)]',
-        resolvedIconDataUrl
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden border-[0.5px] border-[var(--border-default)]',
+        resolvedIconDataUrl && ready
           ? 'bg-[var(--plugin-icon-surface)]'
           : 'bg-[var(--surface-elevated)] text-[var(--text-secondary)]',
         CONTAINER_CLASSES[size],
       )}
     >
       {resolvedIconDataUrl ? (
-        <img
-          src={resolvedIconDataUrl}
-          alt=""
-          draggable={false}
-          referrerPolicy="no-referrer"
-          onLoad={onIconLoad}
-          onError={() => {
-            setImageState({ source, failed: true });
-            onIconLoadError?.();
-          }}
-          className={cn(
-            svg ? SVG_ICON_CLASSES[size] : 'size-full object-cover',
-            iconId === 'aibert-github' && 'plugin-icon--github',
+        <>
+          <img
+            src={resolvedIconDataUrl}
+            alt=""
+            draggable={false}
+            referrerPolicy="no-referrer"
+            onLoad={() => {
+              if (!departmentSource) rememberLoadedPublicIconSource(resolvedIconDataUrl, owner);
+              setImageState({ source, failed: false, loaded: true });
+              onIconLoad?.();
+            }}
+            onError={() => {
+              if (!departmentSource && loadedIconOwner === owner) loadedPublicIconSources.delete(resolvedIconDataUrl);
+              setImageState({ source, failed: true, loaded: false });
+              onIconLoadError?.();
+            }}
+            className={cn(
+              svg ? SVG_ICON_CLASSES[size] : 'size-full object-cover',
+              iconId === 'aibert-github' && 'plugin-icon--github',
+              !ready && 'opacity-0',
+            )}
+          />
+          {!ready && (
+            <FallbackIcon aria-hidden="true" strokeWidth={1.7}
+              className={cn(FALLBACK_ICON_CLASSES[size], 'pointer-events-none absolute')} />
           )}
-        />
+        </>
       ) : antigravity ? (
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={SVG_ICON_CLASSES[size]}>
           <path d={ANTIGRAVITY_MARK_PATH} />

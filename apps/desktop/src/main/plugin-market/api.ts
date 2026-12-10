@@ -35,12 +35,15 @@ import {
 } from '../../shared/pluginMarket.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { createLogger } from '../logger.js';
-import { ServerApiError, serverApiFetch, type ApiFetchOptions } from '../serverApiClient.desktop.js';
+import { ServerApiError, type ApiFetchOptions } from '../serverApiClient.js';
+import { serverApiFetch } from '../serverApiClient.desktop.js';
 import { getPluginMarketBaseUrl, privatePluginMarket } from './endpoint.js';
 import { pluginObjectUrlOptions } from './objectUrlPolicy.js';
 
 const log = createLogger('plugin-market-api');
 const PLUGIN_MARKET_API_TIMEOUT_MS = 15_000;
+const MARKET_READ_COOLDOWN_MS = 60_000;
+const MAX_MARKET_COOLDOWNS = 8;
 
 /** 固定业务码，不含插件身份，可以穿过市场请求的脱敏边界。 */
 export const PLUGIN_MARKET_PASSTHROUGH_ERROR_CODES = [
@@ -116,7 +119,10 @@ const defaultFetcher: Fetcher = async (apiPath, options) => {
     ...options,
     baseUrl: privatePluginMarket ? baseUrl : getPluginMarketBaseUrl,
     ...(grant ? { token: grant.accessToken, redirect: 'error' as const, skipAutoRefresh: true,
-      skipSessionInvalidation: true, beforeHop: assertCurrent } : {}),
+      skipSessionInvalidation: true, beforeHop: (resolvedBaseUrl: string) => {
+        assertCurrent();
+        options.beforeHop?.(resolvedBaseUrl);
+      } } : {}),
     // 插件市场的 path 都带用户装的插件 ID(`/api/plugins/<pluginId>[/releases/<id>/download]`),
     // 4xx/5xx 落进 serverApiClient 的日志会外泄第三方插件身份。redactErrorDetails 压掉响应
     // 详情,logLabel 用不含 ID 的路由模板代替真实 path(2026-08-06 review)。
@@ -137,6 +143,64 @@ export class PluginMarketApi {
     private readonly getBaseUrl: () => string = getPluginMarketBaseUrl,
     private readonly now: () => number = Date.now,
   ) {}
+
+  private readCooldownOwner: string | null = null;
+  private readonly readCooldowns = new Map<string, number>();
+
+  readRetryAt(): number | undefined {
+    return this.activeReadCooldown(this.getBaseUrl(), activeOwnerScopeKey());
+  }
+
+  private activeReadCooldown(baseUrl: string, owner: string): number | undefined {
+    if (this.readCooldownOwner !== owner) return undefined;
+    const key = baseUrl.replace(/\/+$/, '');
+    const retryAt = this.readCooldowns.get(key);
+    if (retryAt !== undefined && retryAt > this.now()) return retryAt;
+    this.readCooldowns.delete(key);
+    return undefined;
+  }
+
+  private async fetchRead<T>(apiPath: string, options: Omit<ApiFetchOptions, 'baseUrl'>): Promise<T> {
+    const owner = activeOwnerScopeKey();
+    const requestedBaseUrl = this.getBaseUrl();
+    if (this.readCooldownOwner !== owner) {
+      this.readCooldowns.clear();
+      this.readCooldownOwner = owner;
+    }
+    const assertAvailable = (baseUrl: string) => {
+      const retryAt = this.activeReadCooldown(baseUrl, owner);
+      if (retryAt !== undefined) {
+        throw new ServerApiError('RATE_LIMITED', 429, 'Plugin market is temporarily rate limited', retryAt, baseUrl);
+      }
+    };
+    assertAvailable(requestedBaseUrl);
+    try {
+      return await this.fetcher<T>(apiPath, {
+        ...options,
+        beforeHop: (baseUrl) => {
+          options.beforeHop?.(baseUrl);
+          assertAvailable(baseUrl);
+        },
+      });
+    } catch (error) {
+      if (httpStatus(error) === 429 && this.readCooldownOwner === owner && activeOwnerScopeKey() === owner) {
+        const limited = error as { retryAt?: number; servedBaseUrl?: string };
+        const served = (limited.servedBaseUrl ?? requestedBaseUrl).replace(/\/+$/, '');
+        const now = this.now();
+        const retryAt = Number.isFinite(limited.retryAt) && limited.retryAt! > now
+          ? limited.retryAt!
+          : now + MARKET_READ_COOLDOWN_MS;
+        const current = this.readCooldowns.get(served) ?? 0;
+        this.readCooldowns.delete(served);
+        this.readCooldowns.set(served, Math.max(current, retryAt));
+        if (this.readCooldowns.size > MAX_MARKET_COOLDOWNS) {
+          const oldest = this.readCooldowns.keys().next().value;
+          if (oldest !== undefined) this.readCooldowns.delete(oldest);
+        }
+      }
+      throw error;
+    }
+  }
 
   private isKnownLegacyServer(): boolean {
     const key = this.getBaseUrl();
@@ -160,7 +224,7 @@ export class PluginMarketApi {
     const search = new URLSearchParams({ limit: '100', usage: 'none' });
     if (cursor) search.set('cursor', cursor);
     try {
-      return parsePluginReadPage(await this.fetcher<unknown>(`/api/plugins/defaults?${search}`, this.requestOptions()), pluginObjectUrlOptions());
+      return parsePluginReadPage(await this.fetchRead<unknown>(`/api/plugins/defaults?${search}`, this.requestOptions()), pluginObjectUrlOptions());
     } catch (error) {
       const status = httpStatus(error);
       if (status === 404 || status === 405 || (status === 400 && cursor === null)) {
@@ -216,7 +280,7 @@ export class PluginMarketApi {
     if (options.query?.trim()) search.set('query', options.query.trim());
     if (options.cursor) search.set('cursor', options.cursor);
     if (options.sort) search.set('sort', options.sort);
-    const response = await this.fetcher<unknown>(`/api/plugins/catalog?${search}`, {
+    const response = await this.fetchRead<unknown>(`/api/plugins/catalog?${search}`, {
       ...this.requestOptions(),
       ...(options.sort && options.cursor ? {
         allowedRedactedErrorCodes: [...PLUGIN_MARKET_PASSTHROUGH_ERROR_CODES, 'INVALID_PARAMS'],
@@ -273,7 +337,7 @@ export class PluginMarketApi {
     if (!privatePluginMarket && this.isKnownLegacyServer()) throw new PluginMarketEndpointUnsupportedError();
     try {
       const query = publishers === 'public' ? '?publishers=public&usage=none' : '?usage=none';
-      const response = await this.fetcher<unknown>(`/api/plugins/recommendations${query}`, this.requestOptions());
+      const response = await this.fetchRead<unknown>(`/api/plugins/recommendations${query}`, this.requestOptions());
       return parsePluginRecommendations(response, { ...pluginObjectUrlOptions(), publishers });
     } catch (error) {
       if (!privatePluginMarket && await this.confirmLegacyServer(error, true)) throw new PluginMarketEndpointUnsupportedError();
@@ -285,7 +349,7 @@ export class PluginMarketApi {
     const body = parsePluginResolveRequest({ targets, ...(query?.trim() ? { query: query.trim() } : {}) });
     if (this.isKnownLegacyServer()) return this.legacyResolve(targets, query);
     try {
-      return parsePluginResolveResponse(await this.fetcher<unknown>('/api/plugins/resolve?usage=none', {
+      return parsePluginResolveResponse(await this.fetchRead<unknown>('/api/plugins/resolve?usage=none', {
         ...this.requestOptions(), method: 'POST', body,
       }), targets, pluginObjectUrlOptions());
     } catch (error) {
@@ -361,7 +425,7 @@ export class PluginMarketApi {
       if (query?.trim()) search.set('query', query.trim());
       if (cursor) search.set('cursor', cursor);
       const response = parseListPluginsResponse(
-        await this.fetcher<unknown>(
+        await this.fetchRead<unknown>(
           `/api/plugins?${search.toString()}`,
           this.requestOptions(),
         ),
@@ -437,7 +501,7 @@ export class PluginMarketApi {
     const search = new URLSearchParams({ usage: options?.usage ?? 'none' });
     if (options?.readmeLocale) search.set('readmeLocale', options.readmeLocale);
     if (options?.includeUpdates) search.set('includeUpdates', 'true');
-    const response = await this.fetcher<unknown>(
+    const response = await this.fetchRead<unknown>(
       `/api/plugins/${encodeURIComponent(pluginId)}${search.size ? `?${search}` : ''}`,
       this.requestOptions(),
     );
@@ -453,7 +517,7 @@ export class PluginMarketApi {
   ): Promise<PluginDownloadResponse> {
     const baseUrl = privatePluginMarket ? this.getBaseUrl() : '';
     const download = parsePluginDownloadResponse(
-      await this.fetcher<unknown>(
+      await this.fetchRead<unknown>(
         `/api/plugins/${encodeURIComponent(pluginId)}/releases/${encodeURIComponent(releaseId)}/download`,
         this.requestOptions(),
       ),

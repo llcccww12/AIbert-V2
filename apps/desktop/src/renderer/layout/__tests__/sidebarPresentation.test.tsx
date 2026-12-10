@@ -181,6 +181,27 @@ it('a late rejection from a superseded request leaves the active listener armed'
   expect(result.current).toEqual({ collapsed: true, instant: true });
 });
 
+// Tier 1: the standalone width can be larger than the resized open window.
+it('releases the old layout when an early close restores a wider standalone viewport', async () => {
+  const resolvers: ((delta: number) => void)[] = [];
+  window.electronAPI = { windowSidebarExpansion: vi.fn(
+    () => new Promise<number>(done => { resolvers.push(done); }),
+  ) } as never;
+  const { result, rerender } = renderHook(({ collapsed }) => useSidebarPresentation(root, collapsed, true, width),
+    { initialProps: { collapsed: true } });
+  rerender({ collapsed: false });
+  window.innerWidth = 1800;
+  await act(async () => { resolvers[0](800); });
+  window.innerWidth = 800;
+  rerender({ collapsed: true });
+  expect(result.current.frozenWidth).toBe(800);
+  window.innerWidth = 1000;
+  act(() => { window.dispatchEvent(new Event('resize')); });
+  expect(result.current).toEqual({ collapsed: true, instant: true });
+  await act(async () => { resolvers[1](200); });
+  expect(result.current.collapsed).toBe(true);
+});
+
 // Bug: leaving the chat route retracts the expansion; returning must expand again
 // instead of adopting the shrunken window (repeated navigation narrowed it 1800 → 1399 → 998).
 it('re-expands when returning to a sidebar route after it was retracted', async () => {

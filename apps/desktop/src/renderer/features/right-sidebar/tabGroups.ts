@@ -25,6 +25,8 @@ export type { TabGroupId };
 const log = createLogger('rightSidebar.tabGroups');
 
 const STORAGE_KEY_PREFIX = 'xdt:sidebarTabGroups:v1:';
+const RESET_KEY_PREFIX = 'xdt:sidebarTabGroupReset:v1:';
+const RESET_WINDOW_MS = 30_000;
 const MAX_ENTRIES = 1000;
 export const DEFAULT_TAB_GROUP: TabGroupId = 'right';
 
@@ -35,6 +37,7 @@ const EMPTY: TabGroupAssignments = Object.freeze({}) as TabGroupAssignments;
 
 let cache: TabGroupAssignments | null = null;
 let cacheOwnerKey: string | null = null;
+let cacheOnly = false;
 const subscribers = new Set<() => void>();
 let storageListenerWired = false;
 /** `${groupId}|${sessionId ?? ''}` → 组内上次激活的页签。 */
@@ -42,6 +45,56 @@ const groupActive = new Map<string, string>();
 
 function ownerKey(): string {
   return STORAGE_KEY_PREFIX + (getDataOwnerGeneration().dataOwnerId ?? 'none');
+}
+
+function resetKey(key = ownerKey()): string {
+  return RESET_KEY_PREFIX + key.slice(STORAGE_KEY_PREFIX.length);
+}
+
+export function getTabGroupResetDeadline(): number {
+  try {
+    const marker = window.localStorage.getItem(resetKey());
+    const until = Number(marker?.split(':', 1)[0]);
+    return Number.isFinite(until) && until > Date.now() ? until : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function prepareTabGroupReset(): ((persisted: boolean) => boolean) | null {
+  const key = ownerKey();
+  const reset = resetKey(key);
+  const marker = `${Date.now() + RESET_WINDOW_MS}:${crypto.getRandomValues(new Uint32Array(4)).join('-')}`;
+  try {
+    if (getTabGroupResetDeadline()) return null;
+    window.localStorage.setItem(reset, marker);
+  } catch (err) {
+    log.warn('prepare tab group reset failed', { err });
+    return null;
+  }
+  notify();
+  return (persisted) => {
+    try {
+      if (window.localStorage.getItem(reset) !== marker) return false;
+      try {
+        if (persisted) {
+          window.localStorage.removeItem(key);
+          if (cacheOwnerKey === key) {
+            cache = EMPTY;
+            cacheOnly = false;
+          }
+        }
+      } finally {
+        window.localStorage.removeItem(reset);
+      }
+      return persisted;
+    } catch (err) {
+      log.warn('reset tab group assignments failed', { err });
+      return false;
+    } finally {
+      notify();
+    }
+  };
 }
 
 export function sanitizeTabGroupAssignments(raw: unknown): TabGroupAssignments {
@@ -74,7 +127,7 @@ function ensureStorageListener(): void {
   if (storageListenerWired || typeof window === 'undefined') return;
   storageListenerWired = true;
   window.addEventListener('storage', (event) => {
-    if (event.key !== null && event.key !== cacheOwnerKey) return;
+    if (event.key !== null && event.key !== ownerKey() && event.key !== resetKey()) return;
     cache = null;
     notify();
   });
@@ -91,6 +144,7 @@ export function getTabGroupAssignments(): TabGroupAssignments {
   if (cache === null || cacheOwnerKey !== key) {
     cache = load();
     cacheOwnerKey = key;
+    cacheOnly = false;
     ensureStorageListener();
   }
   return cache;
@@ -100,10 +154,12 @@ function persist(next: Record<string, TabGroupId>): void {
   const key = ownerKey();
   cache = next;
   cacheOwnerKey = key;
+  cacheOnly = false;
   try {
     if (Object.keys(next).length === 0) window.localStorage.removeItem(key);
     else window.localStorage.setItem(key, JSON.stringify(next));
   } catch (err) {
+    cacheOnly = true;
     log.warn('persist tab group assignments failed', { err });
   }
   notify();
@@ -112,6 +168,17 @@ function persist(next: Record<string, TabGroupId>): void {
 /** 某页签所在的组;没有记录 = 右侧组。 */
 export function getTabGroup(tabId: string): TabGroupId {
   return getTabGroupAssignments()[tabId] ?? DEFAULT_TAB_GROUP;
+}
+
+/** Recheck at the point a pane may write so another window's reset cannot recreate it. */
+export function canRestoreTabGroupPane(groupId: TabGroupId): boolean {
+  if (getTabGroupResetDeadline() !== 0) return false;
+  const assignments = cacheOnly && cache && cacheOwnerKey === ownerKey() ? cache : load();
+  return Object.values(assignments).includes(groupId);
+}
+
+export function useTabGroupResetDeadline(): number {
+  return useSyncExternalStore(subscribeTabGroups, getTabGroupResetDeadline);
 }
 
 export function tabGroupOf(assignments: TabGroupAssignments, tabId: string): TabGroupId {

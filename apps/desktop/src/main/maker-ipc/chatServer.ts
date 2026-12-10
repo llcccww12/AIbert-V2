@@ -2751,7 +2751,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       // The group's Cindy: the server hands this computer only its own account's requests to it, and
       // naming it in the availability probe is how this computer says it can take them.
       ...(boundAssistantDevice && assistantActorId && selfId ? [assistantActorId] : []),
-    ].map(executionCore.workStatus) : [],
+    ].map(actorId => ({
+      ...executionCore.workStatus(actorId),
+      probeWhileBusy: actorId === assistantActorId,
+    })) : [],
     canProbe: () => workAvailability,
     longIdle: () => workNotifications && connected,
     probe: async ids => {
@@ -2770,6 +2773,15 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     },
     claim: executionCore.claim,
     scan: actorId => executionCore.scan(actorId, () => current() && Date.now() >= workGate.until),
+    unnoticed: actorId => {
+      const cache = history();
+      for (const roomId of rooms.keys()) {
+        const snapshot = cache?.committedSnapshot<Snapshot>(roomId);
+        if (!snapshot || cache?.metadataStale(roomId) || (!!selfDeviceId && snapshot.room.assistant_device_id === selfDeviceId)) {
+          executionCore.noteRoomWork(actorId, roomId);
+        }
+      }
+    },
     accept: executionCore.acceptClaim,
     empty: executionCore.clearWorkHints,
     disabled: actorId => { actorsStale = true; disabledUntilRead.add(actorId); },
@@ -2876,6 +2888,18 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   const commitThreadPost = (post: ThreadPost) => { post.prepared?.commit(); post.prepared = undefined; };
   const draftProjectMaterial = deps.draftProjectMaterial;
   const chatServer: ChatServerApi = {
+    hiddenGroups: input => result(async () => {
+      const action = z.discriminatedUnion('type', [
+        z.object({ type: z.literal('list') }).strict(),
+        z.object({ type: z.literal('restore'), id, revision: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }).strict(),
+      ]).parse(input);
+      await ensureRegistered();
+      if (!supportsListRemoval) throw new Error('LIFECYCLE_UNAVAILABLE');
+      if (action.type === 'list') return { groups: await personalList.listHiddenGroups(api) };
+      await personalList.restoreHiddenGroup(api, action.id, action.revision, randomUUID());
+      changed(action.id);
+      return { groups: [] };
+    }),
     projectMaterials: createProjectMaterialsApi(api, () => supportsProjectMaterials, current,
       draftProjectMaterial && ((prompt, signal) => draftProjectMaterial(prompt, AbortSignal.any([signal, projectRequestLifetime.signal]))),
       () => supportsProjectWorkspace),

@@ -31,15 +31,15 @@ describe('sidebar window expansion', () => {
     expect(win.getBounds().width).toBe(900);
   });
   // Unit regression: closing used to snap a window dragged while open back to where
-  // it was before opening. Size edits stay temporary; the drag is kept.
-  it('keeps a drag while open but restores the standalone size, per window', () => {
+  // it was before opening. The drag and height are shared across both states.
+  it('keeps drag and height while restoring the standalone width, per window', () => {
     const a = fixture(); const b = fixture();
     const controller = new SidebarWindowExpansion();
     controller.update(a.native, 400, a.area);
     a.win.setBounds({ x: -1400, y: 90, width: 1200, height: 850 });
     controller.update(b.native, 0, b.area);
     controller.update(a.native, 0, a.area);
-    expect(a.win.getBounds()).toEqual({ x: -1400, y: 90, width: 900, height: 800 });
+    expect(a.win.getBounds()).toEqual({ x: -1400, y: 90, width: 900, height: 850 });
     expect(b.win.setBounds).not.toHaveBeenCalled();
   });
   // Unit regression: #9661 restored standalone geometry but reopening used the
@@ -57,12 +57,15 @@ describe('sidebar window expansion', () => {
     win.setBounds({ ...win.getBounds(), width: 1400 });
     controller.update(native, 0, area);
     expect(win.getBounds().width).toBe(900);
-    // A standalone edit remains the new close target, not the expanded target.
+    // Opening must not shrink the current window or replace its remembered expanded width.
     win.setBounds({ ...win.getBounds(), width: 1500 });
     controller.update(native, 500, area);
-    expect(win.getBounds().width).toBe(1400);
+    expect(win.getBounds().width).toBe(1500);
     controller.update(native, 0, area);
     expect(win.getBounds().width).toBe(1500);
+    win.setBounds({ ...win.getBounds(), width: 900 });
+    controller.update(native, 500, area);
+    expect(win.getBounds().width).toBe(1400);
   });
   it('keeps remembered expanded width per window and respects the current display edge', () => {
     const a = fixture(); const b = fixture();
@@ -76,6 +79,9 @@ describe('sidebar window expansion', () => {
     expect(a.win.getBounds().width).toBe(1200);
     controller.update(a.native, 0, a.area);
     expect(a.win.getBounds()).toEqual({ x: -1200, y: 40, width: 900, height: 800 });
+    a.win.setBounds({ x: -1600, y: 40, width: 900, height: 800 });
+    controller.update(a.native, 200, a.area);
+    expect(a.win.getBounds().width).toBe(1500);
   });
   it('leaves maximized/fullscreen windows alone', () => {
     const { win, native, area } = fixture();
@@ -97,10 +103,10 @@ describe('sidebar window expansion', () => {
     controller.update(native, 400, area);
     expect(saved.getBounds()).toEqual(before);
     win.setBounds({ ...win.getBounds(), width: 1500, height: 850 });
-    expect(saved.getBounds()).toEqual(before);
+    expect(saved.getBounds()).toEqual({ ...before, height: 850 });
     // Quitting after a drag while open must persist the same rectangle closing returns to.
     win.setBounds({ ...win.getBounds(), x: -1500, y: 90 });
-    const dragged = { ...before, x: -1500, y: 90 };
+    const dragged = { ...before, x: -1500, y: 90, height: 850 };
     expect(saved.getBounds()).toEqual(dragged);
     controller.update(native, 0, area);
     expect(win.getBounds()).toEqual(dragged);
@@ -125,8 +131,8 @@ describe('sidebar window expansion', () => {
     const before = win.getBounds();
     win.setBounds.mockImplementation((next) => {
       // Native resize persistence must see the baseline even during setBounds.
-      expect(keeper.getBounds()).toEqual(before);
       win.getBounds = () => ({ ...next });
+      expect(keeper.getBounds()).toEqual(before);
     });
     controller.update(native, 400, area);
     const stored = keeper.getBounds();
@@ -172,7 +178,7 @@ describe('sidebar window expansion', () => {
   });
   // Unit regression (review #11077): quitting with a resized/dragged sidebar
   // open must persist exactly the close target. Existing tests only moved within
-  // the display; y=450 with an 800px baseline exposes the missing clamp.
+  // the display; a 600px resized height at y=600 must land inside the work area.
   it.each(['darwin', 'win32'] as const)('persists the same bounded target as closing on %s', (platform) => {
     const { win, native, area } = fixture();
     const controller = new SidebarWindowExpansion();
@@ -187,13 +193,13 @@ describe('sidebar window expansion', () => {
       controller.persistenceView(native, screenApi), screenApi, platform,
     );
     controller.update(native, 400, area, screenApi);
-    win.setBounds({ x: -1600, y: 450, width: 1300, height: 600 });
-    expect(keeper.getBounds()).toEqual({ x: -1600, y: 280, width: 900, height: 800 });
+    win.setBounds({ x: -1600, y: 600, width: 1300, height: 600 });
+    expect(keeper.getBounds()).toEqual({ x: -1600, y: 480, width: 900, height: 600 });
     // Screen changes are read live by the saved view, not captured at startup.
     currentArea = { x: 0, y: 0, width: 1280, height: 720 };
-    win.setBounds({ x: 100, y: 50, width: 1100, height: 600 });
+    win.setBounds({ x: 100, y: 200, width: 1100, height: 600 });
     const stored = keeper.getBounds();
-    expect(stored).toEqual({ x: 100, y: 1, width: 900, height: 719 });
+    expect(stored).toEqual({ x: 100, y: 120, width: 900, height: 600 });
     controller.update(native, 0, currentArea, screenApi);
     expect(win.getBounds()).toEqual(stored);
   });
@@ -220,6 +226,6 @@ describe('sidebar window expansion', () => {
     const screenApi = { getPrimaryDisplay: () => ({ bounds: area, workArea: area }),
       getDisplayMatching: (r: { x: number }) => { const d = r.x < 0 ? area : other; return { bounds: d, workArea: d }; } };
     controller.update(native, 0, other, screenApi);
-    expect(win.getBounds()).toEqual({ x: 300, y: 50, width: 900, height: 800 });
+    expect(win.getBounds()).toEqual({ x: 300, y: 50, width: 900, height: 700 });
   });
 });

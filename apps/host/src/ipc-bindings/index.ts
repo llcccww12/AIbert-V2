@@ -5,11 +5,11 @@
  * Family keys match HOST_IPC_FAMILIES and stay sorted; the route test checks
  * that each family binds exactly its own channels. main.ts only passes deps.
  *
- * A handler receives the positional arguments after the route checked them.
- * It has no context yet (caller, owner stamp, AbortSignal): add one before
- * binding a write or a long-running read (see hostIpcRegistry.ts).
+ * A handler receives checked positional arguments and the ingress owner.
+ * Writes and long-running reads still require caller and cancellation context.
  */
 
+import type { HostIpcOwnerStamp } from '@aibert/maker-shared/host-ipc-registry';
 import {
   MAKER_SESSION_BACKGROUND_TASKS_RESULT_FIELDS,
   makerSessionBackgroundTasksIpcBindings,
@@ -17,7 +17,9 @@ import {
 } from './maker-session-background-tasks.js';
 import { MAKER_SIDE_CHAT_RESULT_FIELDS, makerSideChatIpcBindings } from './maker-side-chat.js';
 
-export type HostIpcBinding = (args: readonly unknown[]) => unknown;
+import { PLUGIN_USAGE_HISTORY_RESULT_FIELDS, pluginUsageHistoryIpcBindings } from './plugin-usage-history.js';
+
+export type HostIpcBinding = (args: readonly unknown[], owner: HostIpcOwnerStamp) => unknown;
 
 /**
  * Every property of `T`, marked the way the registry schema marks it. Used with
@@ -38,6 +40,7 @@ export type HostIpcResultFields = Readonly<Record<string, Readonly<Record<string
 export const HOST_IPC_RESULT_FIELDS: HostIpcResultFields = {
   ...MAKER_SESSION_BACKGROUND_TASKS_RESULT_FIELDS,
   ...MAKER_SIDE_CHAT_RESULT_FIELDS,
+  ...PLUGIN_USAGE_HISTORY_RESULT_FIELDS,
 };
 
 export type HostIpcBindingsDeps = MakerSessionBackgroundTasksDeps;
@@ -47,6 +50,7 @@ export function createHostIpcFamilyBindings(deps: HostIpcBindingsDeps): Record<s
   return {
     'maker-session-background-tasks': makerSessionBackgroundTasksIpcBindings(deps),
     'maker-side-chat': makerSideChatIpcBindings(),
+    'plugin-usage-history': pluginUsageHistoryIpcBindings(),
   };
 }
 

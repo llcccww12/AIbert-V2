@@ -32,6 +32,7 @@ import { isOrcaLeadSession, isOrcaWorkerSession } from '@/lib/orcaSessionIdentit
 import { orcaWorkflowsFor } from '@/lib/makerTransport';
 import { loadLastChatView } from './lib/lastViewStore';
 import { mergeSessionSources } from './lib/mergeSessionSources';
+import { useCanFinishSessionNavigation, useSessionRemovalOriginKey } from './lib/sessionRemovalNavigation';
 
 export function CCAgentIndexRedirect() {
   const { t } = useTranslation();
@@ -58,6 +59,8 @@ export function CCAgentIndexRedirect() {
     [allSessions],
   );
   const navigate = useNavigate();
+  const canFinishNavigation = useCanFinishSessionNavigation();
+  const removalOrigin = useSessionRemovalOriginKey();
   const hasRedirected = useRef(false);
 
   useEffect(() => {
@@ -65,13 +68,17 @@ export function CCAgentIndexRedirect() {
 
     let cancelled = false;
     const redirect = (route: string, genericNew = false) => {
-      if (cancelled || hasRedirected.current) return;
+      if (cancelled || hasRedirected.current || !canFinishNavigation()) return;
       // Lock only once navigation commits: an effect cancelled by a newer
       // snapshot (or StrictMode) must be allowed to resolve the route again.
       hasRedirected.current = true;
+      const state = {
+        ...(genericNew ? { workspacePrompt: 'generic' } : {}),
+        ...(removalOrigin ? { sessionRemovalOriginKey: removalOrigin } : {}),
+      };
       navigate(route, {
         replace: true,
-        ...(genericNew ? { state: { workspacePrompt: 'generic' } } : {}),
+        ...(genericNew || removalOrigin ? { state } : {}),
       });
     };
     void (async () => {
@@ -138,7 +145,7 @@ export function CCAgentIndexRedirect() {
     return () => {
       cancelled = true;
     };
-  }, [isLoading, sessions, allSessions, remoteLoadingDeviceIds, remoteInitialDiscoverySettled, navigate]);
+  }, [isLoading, sessions, allSessions, remoteLoadingDeviceIds, remoteInitialDiscoverySettled, navigate, canFinishNavigation, removalOrigin]);
 
   // Loading placeholder while data resolves.
   return (

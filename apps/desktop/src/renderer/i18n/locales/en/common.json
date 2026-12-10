@@ -66,6 +66,9 @@
     },
     "openDashboard": "Open DeepSeek usage dashboard",
     "deepSeek": {
+      "refresh": "Refresh balance",
+      "lastSuccessfulRead": "Last successful check: {{time}}",
+      "refreshFailed": "Refresh failed. Showing the last known balance.",
       "balanceLine": "Balance {{total}} (topped up {{toppedUp}} / granted {{granted}})",
       "chipBalance": "Balance {{balance}}",
       "unavailable": "This DeepSeek account is currently not available for spending. Open the usage dashboard to check the account."
@@ -75,6 +78,7 @@
       "noPlan": "This key has no GLM Coding Plan subscription (likely a pay-as-you-go account). Check the website."
     },
     "error": {
+      "updating": "The connection changed. Refresh to get the latest data.",
       "no-credentials": "No API key is available for this provider. Edit the provider and add the key.",
       "auth": "The provider rejected this API key. Check or replace the key, then retry.",
       "rate-limited": "The provider is limiting balance queries. Retry later.",
@@ -6053,6 +6057,7 @@
         "description": "A dedicated browser for agents — separate from your everyday Chrome",
         "toggleAria": "Toggle browser automation",
         "toggleHint": "This project’s Browser setting takes effect when its agent sessions start or restart.",
+        "userDefaultScopeHint": "This changes the default on this computer. To change a remote project’s setting, open Settings on the computer where the project runs.",
         "userDefaultToggleHint": "Changing the Browser default automatically refreshes local Codex when it is idle. Your tasks and chat history are kept. Codex reloads all built-in tool settings, with project overrides taking priority. Pi and other agents apply the Browser default the next time they start or restart.",
         "noProjectHint": "Open Settings from a project session to toggle browser automation for that project.",
         "detected": "Detected {{browser}}",
@@ -10872,6 +10877,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "Models",
+      "plugins": "Plugins",
+      "description": "Personal plugin calls recorded on the computer running these plugins.",
+      "refresh": "Refresh",
+      "empty": "No plugin usage has been recorded yet.",
+      "unsupported": "This version of the Host does not support plugin usage history.",
+      "loadFailed": "Couldn’t load plugin usage history.",
+      "totalCalls": "Total calls",
+      "callsLast7Days": "Calls in the last 7 days",
+      "lastUsed": "Last used"
+    },
     "description": "Token usage produced inside AIbert across your computers, combined by default; you can also view one device at a time. Other computers must be online and allow remote control to be read; when one can't be reached, its last-read data is used. Records start accumulating when the feature ships; earlier history is not backfilled.",
     "empty": "No usage recorded yet. This fills in once you start a chat.",
     "loadFailed": "Unable to load usage history. Reopen Settings to try again.",
@@ -12002,6 +12019,10 @@
       "followingMark": "This task is looked after by {{names}}"
     },
     "glance": {
+      "openWorkspace": "View tasks",
+      "workspaceTitle": "{{name}}’s tasks",
+      "searchWorkspace": "Search by task title…",
+      "workspaceEmpty": "No tasks yet",
       "open": "{{name}} at a glance",
       "computers": "Computers",
       "runningHere": "Running here",
@@ -13238,6 +13259,11 @@
         "dissolve": "Dissolve group",
         "dissolveNote": "This cannot be undone. Messaging will stop for everyone, active work will stop, and invitations will expire. Members keep access to the history they can already read.",
         "hide": "Remove from my list",
+        "hiddenGroups": "Hidden group chats",
+        "hiddenGroupsEmpty": "No hidden group chats",
+        "unhide": "Unhide",
+        "checkingRestore": "The group chat may already be restored. Checking the latest list…",
+        "restoreUnverified": "Couldn’t verify whether the group chat was restored. Retry to refresh the list.",
         "hideNote": "Remove this chat from your list on all your devices. This does not change membership, delete history, stop ongoing work, or affect other members.",
         "leave": "Leave group",
         "leaveNote": "You and your companions will leave this group. You will no longer receive new messages or have access to its history.",
@@ -19031,6 +19057,7 @@
         "deleteFile": "Delete File"
       },
       "searchPanel": {
+        "hostUnavailable": "This Host does not support project search.",
         "headingSearch": "Search",
         "placeholderSearch": "Search project",
         "matchCaseAria": "Match case",

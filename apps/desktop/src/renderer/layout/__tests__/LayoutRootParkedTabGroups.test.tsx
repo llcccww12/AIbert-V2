@@ -60,6 +60,8 @@ import { _resetStore } from '@/features/right-sidebar/store';
 import { useTabGroupPanes } from '@/features/right-sidebar/tabGroupPanes';
 import {
   __resetTabGroupsForTest,
+  getTabGroup,
+  prepareTabGroupReset,
   setTabGroup,
 } from '@/features/right-sidebar/tabGroups';
 import { __resetSidebarTabWindowsStateForTest } from '@/lib/sidebarTabWindowState';
@@ -148,6 +150,30 @@ function columnCell(group: 'top' | 'bottom'): HTMLElement {
 function dividerCount(): number {
   return document.querySelectorAll('[data-testid="layout-divider"]').length;
 }
+
+// Regression #17199 (standard): broadcast arrives before Settings receives the
+// successful reply. The old left tab must not immediately recreate its pane.
+it('restores the layout across the reset broadcast and moves the open tab to the right group', () => {
+  const tab = addGlobalPluginTab('alpha')!;
+  act(() => setTabGroup(tab.id, 'left'));
+  render(<Harness onChatRoute />);
+  expect(screen.getByTestId('tab-body-left')).toBeTruthy();
+  setLayoutMock.mockClear();
+
+  let finish!: ReturnType<typeof prepareTabGroupReset>;
+  act(() => { finish = prepareTabGroupReset(); });
+  expect(finish).toBeTypeOf('function');
+  act(() => {
+    currentLayout = createDefaultLayout();
+    changedListeners.forEach(onChanged => onChanged({ layout: currentLayout }));
+  });
+  expect(setLayoutMock).not.toHaveBeenCalled();
+  expect(getTabGroup(tab.id)).toBe('left');
+  act(() => { finish!(true); });
+  expect(getTabGroup(tab.id)).toBe('right');
+  expect(screen.queryByTestId('tab-body-left')).toBeNull();
+  expect(setLayoutMock).not.toHaveBeenCalled();
+});
 
 describe('边组 pane 往返不重建(#8081)', () => {
   it.each(GROUPS)('%s 组:聊天页 → /plugins → 聊天页,TabBody 挂载 1 次、卸载 0 次', (group) => {

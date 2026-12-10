@@ -269,6 +269,34 @@ it.each(['ready', 'unavailable'])('uses the queried dashboard in the settings ca
   expect(window.electronAPI.openExternal).toHaveBeenCalledExactlyOnceWith(dashboardUrl);
 });
 
+// Regression #17146 (standard): use a stale refresh of a valid balance to preserve the successful query time.
+it('refreshes the DeepSeek balance and keeps the previous query time if refreshing fails', async () => {
+  const fetchedAt = Date.parse('2026-12-10T10:30:00Z');
+  const snapshot = {
+    kind: 'deepseek-balance',
+    isAvailable: true,
+    fetchedAt,
+    balances: [{ currency: 'CNY', totalBalance: '2.50', grantedBalance: '0', toppedUpBalance: '2.50' }],
+  };
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ status: 'ready', stale: false, snapshot })
+    .mockResolvedValueOnce({ status: 'ready', stale: true, error: 'network', snapshot });
+  Object.assign(window.electronAPI.maker, { fetchProviderAccountUsage: fetch });
+  render(<ProviderAccountUsageModule provider={{
+    id: 'deepseek',
+    connected: true,
+    auth: { method: 'apiKey' },
+    routing: { pi: { upstream: 'https://api.deepseek.com', authStrategy: 'api-key-header' } },
+  } as ProviderView} />);
+
+  const timeLabel = 'providerAccountUsage.deepSeek.lastSuccessfulRead';
+  expect((await screen.findByText(timeLabel)).getAttribute('datetime')).toBe(new Date(fetchedAt).toISOString());
+  fireEvent.click(screen.getByRole('button', { name: 'providerAccountUsage.deepSeek.refresh' }));
+  expect(await screen.findByText('providerAccountUsage.deepSeek.refreshFailed')).toBeTruthy();
+  expect(fetch).toHaveBeenLastCalledWith({ providerId: 'deepseek', forceRefresh: true });
+  expect(screen.getByText(timeLabel).getAttribute('datetime')).toBe(new Date(fetchedAt).toISOString());
+});
+
 it('keeps the manual refresh action after the first OpenCode Go quota snapshot', async () => {
   Object.assign(window.electronAPI.maker, {
     fetchProviderAccountUsage: vi.fn(async () => ({

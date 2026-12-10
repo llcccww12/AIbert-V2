@@ -6,6 +6,11 @@ import {
   StableOwnerPostCommitStep,
 } from '../stableOwnerPostCommit';
 
+import {
+  PLUGIN_MARKET_PERIODIC_SYNC_MS,
+  PluginMarketBackgroundSyncScheduler,
+} from '../plugin-market/backgroundSyncScheduler';
+
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (error: Error) => void;
@@ -96,6 +101,10 @@ function pipeline() {
   });
   const deps = {
     StableOwnerPostCommitStep,
+    PluginMarketBackgroundSyncScheduler,
+    PLUGIN_MARKET_PERIODIC_SYNC_MS,
+    onAppSessionInvalidated: () => () => {},
+    getPluginMarketService: () => ({ readRetryAt: () => undefined }),
     createLogger: () => ({ warn }),
     authManager: {
       setStableOwnerPostCommitTask: (task: Parameters<typeof coordinator.setTask>[0]) =>

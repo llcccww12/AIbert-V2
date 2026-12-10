@@ -228,6 +228,29 @@ describe('RipgrepSearcher fatal exit handling', () => {
     expect(globs).not.toContain('*.nupkg');
   });
 
+  // Regression #17058 (unit). Existing local coverage cannot see Host-only
+  // flag restrictions or discard an out-of-tree relative path from the worker.
+  it('uses only the task root and ignores rg configuration in scoped mode', async () => {
+    const argsSeen = vi.fn();
+    const line = (name: string) => JSON.stringify({ type: 'match', data: {
+      path: { text: name }, lines: { text: 'needle' }, line_number: 1,
+      submatches: [{ start: 0, end: 6 }],
+    } });
+    spawnHandler = (_command, args) => {
+      argsSeen(args);
+      return createFakeChild(0, [line('./inside.txt'), line('../outside.txt')]);
+    };
+    const RipgrepSearcher = await importSearcher();
+    const searcher = new RipgrepSearcher({ rgPath: '/fake/rg', logger: makeLogger(), projectRootOnly: true });
+    const matches: string[] = [];
+    searcher.on('event', event => { if (event.type === 'match') matches.push(event.relPath); });
+    const id = searcher.start({ query: 'needle', workdir: '/tmp/work', caseSensitive: true, maxMatches: 10 });
+    await waitForSearch(searcher, id);
+    expect(argsSeen).toHaveBeenCalledWith(expect.arrayContaining(['--no-config', '--no-follow']));
+    expect(argsSeen.mock.calls[0][0].slice(-3)).toEqual(['--', 'needle', '.']);
+    expect(matches).toEqual(['inside.txt']);
+  });
+
   it('emits type:error when rg exits with code 2', async () => {
     spawnHandler = () => createFakeChild(2);
 

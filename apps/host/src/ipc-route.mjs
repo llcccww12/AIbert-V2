@@ -13,8 +13,8 @@
  * (ids, paths, names as keys); an entry that adds one must log the position
  * without those keys.
  *
- * Handlers get the checked arguments only; a proxy timeout does not cancel
- * them. Add a handler context before binding writes or long reads.
+ * Handlers receive checked arguments and the ingress owner. A proxy timeout
+ * does not cancel the handler. Writes and long reads need cancellation context.
  *
  * Deliberately served by the HTTP server only. Device Link dispatches through
  * `service.mjs` and never reaches this table, so remote callers stay out of it
@@ -53,7 +53,7 @@ function handlerFailure(error) {
 /**
  * @param {{
  *   instanceId?: string,
- *   bindings: Record<string, (args: unknown[]) => unknown>,
+ *   bindings: Record<string, import('./ipc-bindings/index.js').HostIpcBinding>,
  *   unsupported?: readonly string[],
  *   entries?: readonly import('@aibert/maker-shared/host-ipc-registry').HostIpcEntry[],
  *   readOwnerStamp: () => { dataOwnerId: string | null, ownerGeneration: number },
@@ -81,7 +81,7 @@ export function createHostIpcRoute(deps) {
   const now = deps.now ?? Date.now;
   const ownerStamp = () => (deps.isOwnerBoundaryPending?.() ? null : deps.readOwnerStamp());
 
-  async function admit({ channel, caller, headers, body }) {
+  async function admit({ channel, caller, headers, body, trustedNativeClient }) {
     // Before any lookup: a caller outside every audience learns nothing about
     // which channels exist.
     if (callerAudience(caller) !== 'local') return reject(403, HOST_IPC_REJECTION.audienceDenied, 'Caller is not allowed');
@@ -94,7 +94,7 @@ export function createHostIpcRoute(deps) {
     }
     const entry = byChannel.get(channel);
     if (!entry) return reject(404, HOST_IPC_REJECTION.channelUnknown, 'Channel is not registered');
-    if (!entry.audience.includes('local')) return reject(403, HOST_IPC_REJECTION.audienceDenied, 'Caller is not allowed');
+    if (!entry.audience.includes('local') || (entry.nativeOnly && !trustedNativeClient)) return reject(403, HOST_IPC_REJECTION.audienceDenied, 'Caller is not allowed');
     if (unsupported.has(channel)) return reject(501, HOST_IPC_REJECTION.channelUnsupported, 'Channel is not served by this Host');
     if (headers[HOST_IPC_CONTRACT_HEADER] !== fingerprints.get(channel)) {
       return reject(409, HOST_IPC_REJECTION.contractMismatch, 'Channel contract differs on this Host');
@@ -108,7 +108,7 @@ export function createHostIpcRoute(deps) {
     if (problem) return reject(400, 'INVALID_PARAMS', problem);
     let result;
     try {
-      result = await deps.bindings[channel](body.args);
+      result = await deps.bindings[channel](body.args, ingress);
     } catch (error) {
       return handlerFailure(error);
     }

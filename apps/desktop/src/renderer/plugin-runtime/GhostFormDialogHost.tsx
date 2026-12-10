@@ -1,12 +1,12 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { FormField } from '@/components/ui/form-field';
-import { Input, Textarea } from '@/components/ui/input';
+import { Input, Textarea, type TextareaProps } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -123,6 +123,51 @@ function itemSummary(field: GhostFormListField, item: GhostFormListItem): { titl
     .join(' · ');
   return { title, detail };
 }
+
+/** 多行字段随内容长高到这个高度(约 10 行),再多就在框里滚动;用户仍可往下拖大。 */
+const FORM_TEXTAREA_MAX_HEIGHT = 240;
+
+/**
+ * 插件表单的多行字段:至少 2 行,随内容长高到 FORM_TEXTAREA_MAX_HEIGHT,超出后框内滚动。
+ * 写法同 GhostCardForm 的 CardTextarea。弹窗宽度变化(换行数随之变化)时重新量;还没布局(宽度为 0)时不量,免得量成 0。
+ * 用户拖过(内联高度不再是上次自动设的值)就保留拖出来的高度、不再自动改高,内容超出时框内滚动。
+ */
+function FormTextarea(props: TextareaProps) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const autoHeight = useRef('');
+  useLayoutEffect(() => {
+    const input = ref.current;
+    if (!input) return;
+    const dragged = () => autoHeight.current !== '' && input.style.height !== autoHeight.current;
+    const fit = () => {
+      if (dragged()) {
+        input.style.overflowY = 'auto';
+        return;
+      }
+      if (!input.clientWidth) return;
+      input.style.height = 'auto';
+      const natural = input.scrollHeight + 2;
+      autoHeight.current = `${Math.min(natural, FORM_TEXTAREA_MAX_HEIGHT)}px`;
+      input.style.height = autoHeight.current;
+      input.style.overflowY = natural > FORM_TEXTAREA_MAX_HEIGHT ? 'auto' : 'hidden';
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    let width = input.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (dragged()) {
+        fit();
+      } else if (input.clientWidth !== width) {
+        width = input.clientWidth;
+        fit();
+      }
+    });
+    observer.observe(input);
+    return () => observer.disconnect();
+  }, [props.value]);
+  return <Textarea {...props} textareaRef={ref} />;
+}
+
 
 /** 左标签、右控件的一行(FormField 保留 label / 说明 / 报错的关联;报错落在控件下方)。 */
 const ROW_CLASS =
@@ -243,7 +288,7 @@ function GhostFormDialog({ request, onDone }: { request: FormRequest; onDone: (a
                 <Input {...control} surface="ivory" value={typeof value === 'string' ? value : ''} onChange={onChange}
                   placeholder={field.placeholder ?? undefined} maxLength={field.maxLength} />
               ) : (
-                <Textarea {...control} surface="ivory" rows={2} value={typeof value === 'string' ? value : ''} onChange={onChange}
+                <FormTextarea {...control} surface="ivory" rows={2} value={typeof value === 'string' ? value : ''} onChange={onChange}
                   placeholder={field.placeholder ?? undefined} maxLength={field.maxLength} />
               )
             }

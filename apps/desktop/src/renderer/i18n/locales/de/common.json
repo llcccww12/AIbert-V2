@@ -66,6 +66,9 @@
     },
     "openDashboard": "DeepSeek-Nutzungsübersicht öffnen",
     "deepSeek": {
+      "refresh": "Guthaben aktualisieren",
+      "lastSuccessfulRead": "Letzte erfolgreiche Abfrage: {{time}}",
+      "refreshFailed": "Aktualisierung fehlgeschlagen. Das zuletzt bekannte Guthaben wird angezeigt.",
       "balanceLine": "Guthaben {{total}} (aufgeladen {{toppedUp}} / gewährt {{granted}})",
       "chipBalance": "Guthaben {{balance}}",
       "unavailable": "Dieses DeepSeek-Konto kann derzeit nicht für Ausgaben verwendet werden. Öffne die Nutzungsübersicht, um das Konto zu prüfen."
@@ -75,6 +78,7 @@
       "noPlan": "Dieser Schlüssel hat kein GLM Coding Plan-Abonnement (wahrscheinlich ein Konto mit nutzungsbasierter Abrechnung). Prüfe dies auf der Website."
     },
     "error": {
+      "updating": "Die Verbindung wurde geändert. Aktualisieren, um die neuesten Daten abzurufen.",
       "no-credentials": "Für diesen Anbieter ist kein API-Schlüssel verfügbar. Bearbeite den Anbieter und füge den Schlüssel hinzu.",
       "auth": "Der Anbieter hat diesen API-Schlüssel abgelehnt. Prüfe oder ersetze den Schlüssel und versuche es erneut.",
       "rate-limited": "Der Anbieter begrenzt Guthabenabfragen. Versuche es später erneut.",
@@ -6053,6 +6057,7 @@
         "description": "Ein eigener Browser für Agents – getrennt von deinem alltäglichen Chrome",
         "toggleAria": "Browserautomatisierung umschalten",
         "toggleHint": "Die Browser-Einstellung dieses Projekts gilt ab dem Start oder Neustart seiner Agent-Sitzungen.",
+        "userDefaultScopeHint": "Hier änderst du den Standard auf diesem Computer. Um die Einstellung eines Remote-Projekts zu ändern, öffne die Einstellungen auf dem Computer, auf dem das Projekt ausgeführt wird.",
         "userDefaultToggleHint": "Wenn du den Browser-Standard änderst, wird der lokale Codex automatisch aktualisiert, sobald er nichts mehr ausführt. Deine Sitzungen und der Chatverlauf bleiben erhalten. Codex lädt alle Einstellungen für integrierte Werkzeuge neu. Projekteinstellungen haben Vorrang. Pi und andere Agents übernehmen den Browser-Standard beim Start oder Neustart ihrer Sitzungen.",
         "noProjectHint": "Öffne die Einstellungen in einer Projektsitzung, um die Browserautomatisierung für dieses Projekt umzuschalten.",
         "detected": "{{browser}} erkannt",
@@ -10872,6 +10877,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "Modelle",
+      "plugins": "Plugins",
+      "description": "Persönliche Plugin-Aufrufe, die auf dem ausführenden Computer erfasst wurden.",
+      "refresh": "Aktualisieren",
+      "empty": "Es wurde noch keine Plugin-Nutzung erfasst.",
+      "unsupported": "Diese Host-Version unterstützt keinen Plugin-Nutzungsverlauf.",
+      "loadFailed": "Der Plugin-Nutzungsverlauf konnte nicht geladen werden.",
+      "totalCalls": "Aufrufe insgesamt",
+      "callsLast7Days": "Aufrufe in den letzten 7 Tagen",
+      "lastUsed": "Zuletzt verwendet"
+    },
     "description": "Token-Nutzung in AIbert auf deinen Computern, standardmäßig zusammengefasst. Du kannst auch einzelne Geräte anzeigen. Andere Computer müssen online sein und Fernsteuerung erlauben, damit ihre Daten gelesen werden können. Ist ein Computer nicht erreichbar, werden seine zuletzt gelesenen Daten verwendet. Die Aufzeichnung beginnt mit der Veröffentlichung dieser Funktion; frühere Daten werden nicht nachträglich erfasst.",
     "empty": "Noch keine Nutzung erfasst. Sobald du einen Chat startest, erscheinen hier Daten.",
     "loadFailed": "Nutzungsverlauf konnte nicht geladen werden. Öffne die Einstellungen erneut, um es noch einmal zu versuchen.",
@@ -12002,6 +12019,10 @@
       "followingMark": "Diese Aufgabe wird von {{names}} betreut"
     },
     "glance": {
+      "openWorkspace": "Aufgaben ansehen",
+      "workspaceTitle": "Aufgaben von {{name}}",
+      "searchWorkspace": "Aufgabentitel suchen…",
+      "workspaceEmpty": "Noch keine Aufgaben",
       "open": "{{name}} auf einen Blick",
       "computers": "Computer",
       "runningHere": "Läuft hier",
@@ -13238,6 +13259,11 @@
         "dissolve": "Gruppe auflösen",
         "dissolveNote": "Dies kann nicht rückgängig gemacht werden. Nachrichten und laufende Arbeiten werden für alle gestoppt, und Einladungen laufen ab. Mitglieder behalten Zugriff auf den Verlauf, den sie bereits lesen können.",
         "hide": "Aus meiner Liste entfernen",
+        "hiddenGroups": "Ausgeblendete Gruppenchats",
+        "hiddenGroupsEmpty": "Keine ausgeblendeten Gruppenchats",
+        "unhide": "Einblenden",
+        "checkingRestore": "Der Gruppenchat wurde möglicherweise wiederhergestellt. Die aktuelle Liste wird geprüft.",
+        "restoreUnverified": "Ob der Gruppenchat wiederhergestellt wurde, ließ sich nicht prüfen. Versuche erneut, die Liste zu aktualisieren.",
         "hideNote": "Entferne diesen Chat auf allen deinen Geräten aus deiner Liste. Dies ändert weder die Mitgliedschaft noch löscht es den Verlauf, stoppt laufende Arbeiten oder wirkt sich auf andere Mitglieder aus.",
         "leave": "Gruppe verlassen",
         "leaveNote": "Du und deine Freunde verlassen diese Gruppe. Du erhältst keine neuen Nachrichten mehr und verlierst den Zugriff auf den Verlauf.",
@@ -19031,6 +19057,7 @@
         "deleteFile": "Datei löschen"
       },
       "searchPanel": {
+        "hostUnavailable": "Dieser Host unterstützt die Projektsuche nicht.",
         "headingSearch": "Suchen",
         "placeholderSearch": "Projekt durchsuchen",
         "matchCaseAria": "Groß-/Kleinschreibung beachten",

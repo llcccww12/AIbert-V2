@@ -71,7 +71,10 @@ export function BotSessionContentHeader({ bot }: { bot: BotChatIdentity }) {
       </button>
       <div className="ml-auto flex shrink-0 items-center gap-1">
         {bot.canonicalChat && !bot.deviceId ? <BotAddToGroupMenu botId={bot.id} /> : null}
-        {bot.sessionId ? <BotGlanceButton bot={bot} cloudHome={homeKnown} /> : null}
+        {bot.sessionId ? (
+          <BotGlanceButton key={JSON.stringify([bot.deviceId ?? null, bot.id, bot.sessionId])}
+            bot={bot} cloudHome={homeKnown} />
+        ) : null}
         <button
           type="button"
           onClick={openSettings}

@@ -6606,12 +6606,8 @@ export function MessageStream({
   // 派生 —— 导航条要给整段历史画刻度)。目标可能在渲染窗口外,跳转走下面的
   // layout effect:复用 focus-jump 的"先扩窗到目标、下一轮再滚动"两段式,
   // 以及 chip-jump 的 expandWindow/onLoadMore 抑制协议。
-  // 导航条是普通任务的个性化可选功能(Settings → 个性化 → 小技巧)。
-  // 伙伴长期对话不显示逐条刻度，也不为导航条派生条目或空闲补页。关闭时
-  // 不挂载组件(卸载时组件自会把 navRailCoversNav 报回 false,chip 兜底回归),
-  // 也不做下面的空闲补页。
-  const { enabled: navRailPreferenceEnabled } = useMessageNavRailPreference();
-  const navRailEnabled = navRailPreferenceEnabled && !simplifiedBotConversation;
+  // 普通任务与伙伴私聊共用个性化开关。伙伴只为已加载的历史显示刻度。
+  const { enabled: navRailEnabled } = useMessageNavRailPreference();
   const navRailEntries = useMemo(
     () => navigationProjection(visibleMessages, navRailEnabled),
     [navigationProjection, visibleMessages, navRailEnabled],
@@ -6638,8 +6634,7 @@ export function MessageStream({
   // 不能在 passive effect 再读,否则同一 mount 的 viewport-fill 先 mark 后会
   // 提前封死导航条自己的本轮预算。
   useEffect(() => {
-    if (!navRailEnabled) return;
-    if (!onLoadMore) return;
+    if (!navRailEnabled || simplifiedBotConversation || !onLoadMore) return;
     if (
       !shouldBackfillForNavRail({
         entryCount: navRailEntries.length,
@@ -6668,6 +6663,7 @@ export function MessageStream({
   }, [
     sessionId,
     navRailEnabled,
+    simplifiedBotConversation,
     navRailEntries.length,
     hasMoreMessages,
     isLoadingMore,

@@ -186,6 +186,7 @@ import {
 } from './profile-settings.mjs';
 import { createCredentialStore } from './credentials/store.mjs';
 import { createHostServer } from './server.mjs';
+import { createHostProjectSearch } from './assembly/project-search.js';
 import { createPlatformClientBridge } from './platform/client-bridge.js';
 import { createSnapshotProcess } from './snapshot-process.mjs';
 import { configureGhostSnapshotProcess } from '../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.js';
@@ -1882,8 +1883,29 @@ configureBotModelSelectionCoordinator(createBotModelSelectionCoordinator({
   invalidate: () => {}, // A hand-over rebuilds the canonical runtime before admitting work.
 }));
 
+const hostProjectSearch = createHostProjectSearch({
+  owner: () => isAppSessionBoundaryPending() ? null : getActiveDataOwnerPushStamp(),
+  held: () => Boolean(inputQueue.profileHoldReason()),
+  session: async id => {
+    const [task] = await getDbClient().drizzle.select({
+      workingDir: sessionTable.workingDir,
+      remoteHostId: sessionTable.remoteHostId,
+      agentDeviceId: sessionTable.agentDeviceId,
+      status: sessionTable.status,
+    }).from(sessionTable).where(eq(sessionTable.id, id)).limit(1);
+    return task ?? null;
+  },
+  localDevice: id => id === 'local' || id === currentDeviceId,
+  binary: () => {
+    if (!agentGraph) throwIpcError('PRECONDITION_FAILED', 'Project search is unavailable');
+    return agentGraph.getRipgrepBinaryPath();
+  },
+  logger: hostLog,
+});
+
 // The first step of every owner boundary: logout, session invalidation, shutdown (agent/owner-boundary.ts).
 const ownerBoundary = createOwnerBoundaryStop({ beginStop: () => {
+  hostProjectSearch.stop();
   stopCompanionRuntime();
   hostScheduler.beginStop();
   telegram?.stopIngress();
@@ -2055,6 +2077,7 @@ const serverDeps = {
   pluginChromium: () => chromiumReadiness,
   legacyPluginApprovals: () => plugins?.legacyPluginApprovals() ?? null,
   ipcRoute,
+  openProjectSearch: hostProjectSearch.open,
   // The HTTP logout's first step, before it closes the platform client and drains requests (server.mjs).
   beginOwnerBoundaryStop: () => ownerBoundary.begin(),
   // Coexistence plan A: while a desktop uses this profile, only reads, stops and answers reach the
@@ -2687,6 +2710,7 @@ function projectAuthState() {
 
 /** Ordered disposal also runs after partial startup or a failed sign-out. */
 async function disposeOwnerRuntime(): Promise<void> {
+  hostProjectSearch.stop();
   refreshCompanionRuntime = undefined;
   unsubscribeCompanionAuth?.();
   unsubscribeCompanionAuth = undefined;

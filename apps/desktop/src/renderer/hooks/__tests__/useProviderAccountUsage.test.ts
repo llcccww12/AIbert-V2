@@ -85,6 +85,40 @@ it.each([
   expect(hook.result.current.result).toEqual({ status: 'unavailable', error: 'auth' });
 });
 
+// #17379: a changed key leaves the provider ID, route and connection status unchanged.
+it.each([undefined, 'claude-code'] as const)('drops the old DeepSeek balance on a provider change (engine: %s)', async (agent) => {
+  let providerChanged = () => {};
+  let finishOld!: (result: ProviderAccountUsageResult) => void;
+  let finishNew!: (result: ProviderAccountUsageResult) => void;
+  const onProvidersChanged = vi.fn((callback: () => void) => {
+    providerChanged = callback;
+    return () => { providerChanged = () => {}; };
+  });
+  Object.assign(window.electronAPI.maker, { onProvidersChanged });
+  fetchUsage.mockResolvedValueOnce(ready)
+    .mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; }))
+    .mockImplementationOnce(() => new Promise(resolve => { finishNew = resolve; }));
+
+  const connection = { ...provider, connected: true };
+  const hook = renderHook(() => useProviderAccountUsage(connection, agent));
+  await act(async () => {});
+  expect(hook.result.current.result).toEqual(ready);
+  act(() => hook.result.current.refresh());
+  expect(fetchUsage).toHaveBeenCalledTimes(2);
+
+  act(() => providerChanged());
+  expect(hook.result.current.result).toBeNull();
+  expect(fetchUsage).toHaveBeenCalledTimes(3);
+  expect(fetchUsage).toHaveBeenLastCalledWith({ providerId: connection.id, forceRefresh: false, ...(agent ? { agent } : {}) });
+  await act(async () => finishOld(ready));
+  expect(hook.result.current.result).toBeNull();
+  expect(hook.result.current.busy).toBe(true);
+  const newResult = { status: 'unavailable', error: 'auth' } as const;
+  await act(async () => finishNew(newResult));
+  expect(hook.result.current.result).toEqual(newResult);
+  expect(hook.result.current.busy).toBe(false);
+});
+
 it('supports the official Zhipu Anthropic upstream with a trailing slash and fetches usage', async () => {
   const zhipuProvider = {
     ...provider,

@@ -40,11 +40,15 @@ function routingUpstreams(provider: ProviderView | undefined | null): string[] {
 }
 
 /** 任一 runtime 是否指向官方 DeepSeek 端点。 */
-export function hasDeepSeekOfficialRouteView(provider: ProviderView | undefined | null): boolean {
-  return routingUpstreams(provider).some((upstream) => {
-    if (!upstream) return false;
+export function hasDeepSeekOfficialRouteView(
+  provider: ProviderView | undefined | null,
+  agent?: AgentKind,
+): boolean {
+  const routes = agent ? [provider?.routing[agent]] : Object.values(provider?.routing ?? {});
+  return routes.some((route) => {
+    if (!route?.upstream || route.disabled) return false;
     try {
-      const url = new URL(upstream);
+      const url = new URL(route.upstream);
       return url.protocol === 'https:' && url.origin === DEEPSEEK_ORIGIN;
     } catch {
       return false;

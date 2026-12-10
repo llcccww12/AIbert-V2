@@ -310,6 +310,11 @@ import { REMOTE_LOADING_DELAY_MS, useRemoteSessionLoading } from '@/features/cc-
 import { RemoteSessionBanner } from './RemoteSessionBanner';
 import { AuxiliaryModelHealthBanner } from './AuxiliaryModelHealthBanner';
 import { WorkingDirectoryTip } from './WorkingDirectoryTip';
+import {
+  useCanFinishSessionNavigation,
+  useClearSessionRouteIntent,
+  useSessionRemovalOriginKey,
+} from './lib/sessionRemovalNavigation';
 import { decideRemoteSessionExit } from './remoteSessionExit';
 import { RemoteSessionLoading } from './RemoteSessionLoading';
 import {
@@ -436,7 +441,7 @@ import {
   restoreRemoteOptimisticDraft,
   type BuiltInSkillDraftIntent,
 } from '@/lib/composerDraftStore';
-import { setLastWorkingDir } from '@/state/lastWorkingDir';
+import { useLastLocalWorkingDir } from '@/state/lastWorkingDir';
 import { consumeComposerMentionDrop, isComposerAttachmentDrag } from '@/lib/composerDrop';
 import { hasSplitGroupSessionType } from './splitGroupDnd';
 import { splitGroupStore } from './splitGroupStore';
@@ -1101,26 +1106,14 @@ function CCAgentSessionContent({
       requestId: (current?.requestId ?? 0) + 1,
     }));
   }, []);
+  const clearRouteIntent = useClearSessionRouteIntent();
   const clearSearchJumpState = useCallback(() => {
     if (searchJumpProp !== undefined) {
       onSearchJumpConsumed?.();
       return;
     }
-    navigate(`${location.pathname}${location.search}`, {
-      replace: true,
-      state: {
-        ...((location.state as Record<string, unknown> | null) ?? {}),
-        searchJump: undefined,
-      },
-    });
-  }, [
-    location.pathname,
-    location.search,
-    location.state,
-    navigate,
-    onSearchJumpConsumed,
-    searchJumpProp,
-  ]);
+    clearRouteIntent(location.search, { searchJump: undefined });
+  }, [clearRouteIntent, location.search, onSearchJumpConsumed, searchJumpProp]);
   const [handoffPillDismissed, setHandoffPillDismissed] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: sessionId 是会话切换重置触发器。
   useEffect(() => {
@@ -1515,6 +1508,14 @@ function CCAgentSessionContent({
     });
   }, [remoteDeviceId, remoteModelMemoryScopeKey]);
 
+  const canFinishRemovalNavigation = useCanFinishSessionNavigation();
+  const removalOrigin = useSessionRemovalOriginKey() ?? location.key;
+  const exitRemovedSession = useCallback(() => {
+    if (canFinishRemovalNavigation()) {
+      navigate('/cc-agent', { replace: true, state: { sessionRemovalOriginKey: removalOrigin } });
+    }
+  }, [canFinishRemovalNavigation, navigate, removalOrigin]);
+
   // device-link 边界:正在查看的远程会话 origin 从 remoteProjectsStore 消失 → 优雅退回 /cc-agent,
   // 避免停留在 session=null 的失效视图。但必须区分"消失"的来因(以 store 真相 + 本机链路状态判定):
   //   - 本机 relay 瞬时重连(remoteConn==='reconnecting'):origin 是被本机断链 clear() 清掉的,
@@ -1545,8 +1546,8 @@ function CCAgentSessionContent({
       log.info('remote session exit ignored by embedded sidebar view', { sessionId });
       return;
     }
-    navigate('/cc-agent', { replace: true });
-  }, [sessionId, storeRemoteDeviceId, remoteConn, navigate, ownsWindowRoute, t]);
+    exitRemovedSession();
+  }, [sessionId, storeRemoteDeviceId, remoteConn, exitRemovedSession, ownsWindowRoute, t]);
 
   // F-COLLAB / 通用 stale 修复: serverSession 只在 sessionId 变化时拉一次, 之后
   // 永不更新; 而 `session = serverSession ?? sessionFromList`, serverSession 一旦
@@ -1606,9 +1607,9 @@ function CCAgentSessionContent({
         log.info('deleted session navigation ignored by embedded sidebar view', { sessionId });
         return;
       }
-      navigate('/cc-agent', { replace: true });
+      exitRemovedSession();
     }
-  }, [session?.status, sessionId, navigate, ownsWindowRoute]);
+  }, [session?.status, sessionId, exitRemovedSession, ownsWindowRoute]);
   const vendorAuthGate = useVendorAuthGate();
   const { confirm: confirmRebalance } = useConfirmDialog();
   const [workerRouteChecked, setWorkerRouteChecked] = useState<string | null>(null);
@@ -1985,17 +1986,7 @@ function CCAgentSessionContent({
   // directory too, but it is not a stable project preference scope; caching it
   // here was the root cause of every new dialogue getting a fresh setting.
   // Remote workingDir is also not a local project path.
-  useEffect(() => {
-    // Embedded rails and Orca panes share this component but do not own the
-    // active route. They must not overwrite the process-wide project scope
-    // selected by the route-owned conversation.
-    if (!ownsRoute) return;
-    if (session?.workspaceKind === 'project' && session.workingDir && !isRemoteSession) {
-      setLastWorkingDir(session.workingDir);
-      return;
-    }
-    setLastWorkingDir(null);
-  }, [ownsRoute, session?.workingDir, session?.workspaceKind, isRemoteSession]);
+  useLastLocalWorkingDir(ownsRoute, session, remoteDeviceId);
 
   // (订阅 desktop-command-triggered 的 useEffect 在下方 useCCAgentChat 解构出
   //  insertSystemCard / clearSession 之后才能挂, 见下面 "Desktop slash dispatch
@@ -3718,14 +3709,9 @@ function CCAgentSessionContent({
       const params = new URLSearchParams(location.search);
       params.delete('worker');
       params.delete('workerAgent');
-      const nextSearch = params.toString();
-      navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ''}`, {
-        replace: true,
-        state: {
-          ...((location.state as Record<string, unknown> | null) ?? {}),
-          orcaWorkersReveal: undefined,
-          ...(workerSearchJump ? { searchJump: undefined } : {}),
-        },
+      clearRouteIntent(params.toString(), {
+        orcaWorkersReveal: undefined,
+        ...(workerSearchJump ? { searchJump: undefined } : {}),
       });
     };
     const runAction = async (attempt = 0): Promise<void> => {
@@ -3763,14 +3749,12 @@ function CCAgentSessionContent({
       if (retryTimer !== null) window.clearTimeout(retryTimer);
     };
   }, [
+    clearRouteIntent,
     collabEnabled,
     hasExplicitOrcaWorkersReveal,
     hasWorkerSearchJump,
     isCompactRail,
-    location.pathname,
     location.search,
-    location.state,
-    navigate,
     orcaWorkersReveal,
     ownsRoute,
     rightSidebarCollapsedRecord,

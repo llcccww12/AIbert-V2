@@ -18,13 +18,26 @@ function answerSource(overLimit: boolean) {
   })).join('\n');
 }
 const invalidImageSource = JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'image', kind: 'image', props: { src: 'aibert-media://__SCALE__', alt: '图片对比' } });
-function Example({ readOnly, invalidImage, overLimit }: { readOnly: boolean; invalidImage: boolean; overLimit: boolean }) {
+const choiceSource = [
+  { id: 'choices', kind: 'grid', props: { columns: 3 } },
+  { id: 'short', kind: 'button', parent: 'choices', props: { label: '采用摘要', send: '请采用摘要。' } },
+  { id: 'long', kind: 'button', parent: 'choices', props: {
+    label: 'ReviewDesktopCompatibilityAndProviderAccess 先核对权限再发布',
+    send: '请先核对兼容性。',
+  } },
+  { id: 'later', kind: 'button', parent: 'choices', props: { label: '晚些处理', send: '请晚些处理。' } },
+].map((node, i) => JSON.stringify({ version: 1, seq: i + 1, op: 'create', ...node })).join('\n');
+
+function Example({ readOnly, variant }: { readOnly: boolean; variant: string }) {
+  const choices = variant.startsWith('choices');
+  const source = choices ? choiceSource : variant.startsWith('invalid-image')
+    ? invalidImageSource : answerSource(variant === 'argument-limit');
   const [messages, setMessages] = useState<string[]>([]);
-  return <main style={{ padding: 16, maxWidth: 560, margin: '0 auto' }}>
+  return <main style={{ padding: 16, maxWidth: choices ? 760 : 560, margin: '0 auto' }}>
     <SessionQuickSendProvider value={readOnly ? null : { send: async text => { setMessages(current => [...current, text]); return true; } }}>
-      <RichAnswer source={invalidImage ? invalidImageSource : answerSource(overLimit)} complete stateKey={`${invalidImage ? 'invalid-image' : 'fixture'}:${readOnly}`} renderMarkdown={text => <p>{text}</p>} />
+      <RichAnswer source={source} complete stateKey={`${variant}:${readOnly}`} renderMarkdown={text => <p>{text}</p>} />
     </SessionQuickSendProvider>
     <div data-testid="sent-messages">{messages.map((text, i) => <p key={i}>{text}</p>)}</div>
   </main>;
 }
-mountPage({ render: ctx => <Example readOnly={ctx.case.endsWith('readonly')} invalidImage={ctx.case.startsWith('invalid-image')} overLimit={ctx.case === 'argument-limit'} /> });
+mountPage({ render: ctx => <Example readOnly={ctx.case.endsWith('readonly')} variant={ctx.case} /> });

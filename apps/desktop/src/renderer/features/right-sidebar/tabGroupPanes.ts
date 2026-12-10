@@ -31,7 +31,9 @@ import { useGlobalTabs, type PluginViewTabState } from './globalTabs';
 import { getBucket, subscribe } from './store';
 import { projectAvailableTabs, buildTabAvailabilities } from './tabAvailability';
 import { tabGroupPanelComponent } from './TabGroupPanel';
-import { tabGroupOf, useTabGroupAssignments } from './tabGroups';
+import {
+  canRestoreTabGroupPane, tabGroupOf, useTabGroupAssignments, useTabGroupResetDeadline,
+} from './tabGroups';
 
 const log = createLogger('rightSidebar.tabGroupPanes');
 
@@ -111,6 +113,7 @@ export function useTabGroupPanes(input: TabGroupPanesInput): boolean {
   const bucket = useSyncExternalStore(subscribeBucket, getBucketSnapshot);
   const globalTabs = useGlobalTabs();
   const assignments = useTabGroupAssignments();
+  const resetDeadline = useTabGroupResetDeadline();
   const poppedOut = useSidebarTabWindowsState();
   const installedGhosts = useInstalledGhosts();
 
@@ -159,6 +162,11 @@ export function useTabGroupPanes(input: TabGroupPanesInput): boolean {
   // 任务页签沿原停放规则；显式打开的全局具名页不依赖任务路由。
   const mountedOnChatRef = useRef(new Set<EdgeTabGroupId>());
   const regions = usePluginUiRegions();
+  useEffect(() => {
+    if (!resetDeadline) return;
+    const timeout = window.setTimeout(() => setLayoutRevision(revision => revision + 1), Math.max(0, resetDeadline - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [resetDeadline]);
 
   useEffect(() => {
     const mountedOnChat = mountedOnChatRef.current;
@@ -179,10 +187,10 @@ export function useTabGroupPanes(input: TabGroupPanesInput): boolean {
         });
       }
       setPanelKindParked(kind, !availableOnRoute || !regions.workspace || !regions.tools);
-      ensurePaneInTree(groupId);
+      if (canRestoreTabGroupPane(groupId)) ensurePaneInTree(groupId);
     }
     // presentKey 是 present 的稳定字符串化;layoutRevision 触发树重检。
-  }, [present, presentKey, globalViewGroups, onChatRoute, layoutRevision, regions.workspace, regions.tools]);
+  }, [present, presentKey, globalViewGroups, onChatRoute, layoutRevision, resetDeadline, regions.workspace, regions.tools]);
 
   useEffect(() => {
     const mountedOnChat = mountedOnChatRef.current;

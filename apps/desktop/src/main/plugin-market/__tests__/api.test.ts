@@ -149,6 +149,29 @@ function legacyServer(plugins: unknown[], onUnknown: (path: string) => never = (
   return fetcher;
 }
 
+// #14202: production catalog readers must honor Retry-After across browse and maintenance.
+// Synthetic API responses cover the network requests and isolation that pagination tests miss.
+it('shares a market cooldown between catalog and maintenance without affecting another endpoint', async () => {
+  let now = 1_000;
+  let baseUrl = 'https://plugins.example.com';
+  const emptyPage = { schemaVersion: 2, plugins: [], nextCursor: null, counts: null };
+  const fetcher = vi.fn()
+    .mockRejectedValueOnce({ statusCode: 429, retryAt: 125_000 })
+    .mockResolvedValue(emptyPage);
+  const api = new PluginMarketApi(fetcher, undefined, () => baseUrl, () => now);
+  await expect(api.defaults()).rejects.toMatchObject({ statusCode: 429 });
+
+  now = 124_999;
+  await expect(api.catalog()).rejects.toMatchObject({ statusCode: 429, retryAt: 125_000 });
+  expect(fetcher).toHaveBeenCalledOnce();
+  baseUrl = 'https://other-market.example.com';
+  await expect(api.defaults()).resolves.toMatchObject({ plugins: [] });
+  baseUrl = 'https://plugins.example.com';
+  now = 125_000;
+  await expect(api.defaults()).resolves.toMatchObject({ plugins: [] });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+
 describe('PluginMarketApi 旧服务端兼容', () => {
   it('reads the AIbert catalog and recommendations even if defaults are unavailable', async () => {
     marketEndpoint.private = true;

@@ -22,7 +22,7 @@ import { ErrorNotice } from '@/components/ui/error-notice';
 
 import './usageCharts.css';
 
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Select } from '@/components/ui/select';
 import { RefreshCw } from 'lucide-react';
@@ -58,6 +58,8 @@ import {
   type UsageHistoryRange,
 } from './usageHistoryStats';
 import { SettingsPageHeader } from '@/components/ui/settings-rows';
+import { UnderlineTabs } from '@/components/ui/underline-tabs';
+import { PluginUsageHistory } from './PluginUsageHistory';
 
 function Card({
   title,
@@ -89,6 +91,33 @@ function Card({
 }
 
 export function UsageHistorySection(): React.JSX.Element {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<'models' | 'plugins'>('models');
+  const id = useId();
+  const title = t(usageHistorySettings.usage.titleKey);
+  const tabs = (['models', 'plugins'] as const).map(value => ({
+    value,
+    label: t(`usageHistory.pluginUsage.${value}`),
+    id: `${id}-${value}`,
+    'aria-controls': `${id}-${value}-panel`,
+  }));
+  return (
+    <div className="pb-2">
+      <div className="mb-4 max-w-[640px]">
+        <SettingsPageHeader title={title}
+          description={t(tab === 'plugins' ? 'usageHistory.pluginUsage.description' : 'usageHistory.description')} />
+      </div>
+      <UnderlineTabs value={tab} items={tabs} onValueChange={setTab} aria-label={title} className="mb-4" />
+      {tabs.map(({ value, id, 'aria-controls': panelId }) => (
+        <div key={value} id={panelId} role="tabpanel" aria-labelledby={id} hidden={tab !== value}>
+          {tab === value && (value === 'models' ? <ModelUsageHistory /> : <PluginUsageHistory />)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ModelUsageHistory(): React.JSX.Element {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   // 设备选择与记住的设备目录都属于某个账号:切换账号后不得带着旧账号的设备名或 deviceId。
@@ -186,13 +215,6 @@ export function UsageHistorySection(): React.JSX.Element {
 
   return (
     <div className="usage-history-charts pb-2">
-      <div className="mb-6 max-w-[640px]">
-        <SettingsPageHeader
-          title={t(usageHistorySettings.usage.titleKey)}
-          description={t('usageHistory.description')}
-        />
-      </div>
-
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="text-13 font-medium text-[var(--text-secondary)]">
           {t('usageHistory.range.label')}

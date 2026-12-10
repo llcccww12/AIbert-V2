@@ -63,6 +63,10 @@ kind 隐藏）；根横排里包着 `chat-main` 的那块是唯一的弹性区�
 弹到独立窗口、整栏分离、右栏窗口状态未加载仍然注销）；从未在聊天页出现过的组不挂载。
 停放项与解除停放后的容器必须同 key 同类型，否则 React 会重挂载。
 
+恢复默认布局后，左、上、下边组中的页签回到右侧组。边组等待当前账号的布局持久化完成后再收敛页签归属，
+避免其他窗口收到布局广播后把旧边组重新插回。保存失败时保留原来归属。重置期间的同步标记按账号隔离，
+发起窗口提前退出时会过期。
+
 布局结构以 `apps/desktop/src/shared/layoutTree.ts` 为准，持久化在
 `apps/desktop/src/main/layout/LayoutStore.ts`，注册在
 `apps/desktop/src/renderer/panels/registry.ts` 与 `builtinPanels.tsx`。

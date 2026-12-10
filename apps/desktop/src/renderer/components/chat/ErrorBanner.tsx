@@ -584,6 +584,7 @@ export function ErrorBanner({
   const [switchingModelGroupSource, setSwitchingModelGroupSource] = useState(false);
   const handleModelGroupSwitch = async () => {
     if (!modelGroupSwitch || switchingModelGroupSource || retryInFlight.current) return;
+    retryInFlight.current = true;
     setSwitchingModelGroupSource(true);
     let switched = false;
     try {
@@ -591,6 +592,7 @@ export function ErrorBanner({
     } catch {
       // 换模型的路径自己会提示失败原因。
     } finally {
+      retryInFlight.current = false;
       setSwitchingModelGroupSource(false);
     }
     // 取消了确认或没换成：什么都不动，错误、等待与重试照旧。
@@ -1246,7 +1248,7 @@ export function ErrorBanner({
             <Button
               size="sm"
               compact
-              disabled={forkStripEncryptedRunning}
+              disabled={forkStripEncryptedRunning || switchingModelGroupSource}
               loading={retrying}
               onClick={() => void handleRetry()}
               title={t(isReconnectStalled ? 'chat.errorBanner.silentStopContinueTitle' : 'chat.errorBanner.retryTitle')}

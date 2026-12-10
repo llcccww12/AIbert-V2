@@ -7,6 +7,7 @@ export * from './botGroupProcess.js';
 import type { BotGroupQuoteInput, BotGroupQuoteView } from './botGroupQuote';
 import type { BotGroupLiveTaskView, BotGroupTaskCardView } from './botGroupTask';
 import { BRAND_NAME } from './branding.js';
+import type { HiddenChatGroup, HiddenChatGroupsAction } from './chatConversationList.js';
 import { isOwnBotGroupSpeaker, isOwnBotGroupWork } from './teammateStatus.js';
 
 export * from './botGroupQuote';
@@ -1470,6 +1471,7 @@ export type ProjectWorkspaceResult = ChatServerResult<{
 }>;
 
 export interface ChatServerApi {
+  hiddenGroups?(input: HiddenChatGroupsAction): Promise<ChatServerResult<{ groups: HiddenChatGroup[] }>>;
   projectWorkspace?(input: ProjectWorkspaceInput): Promise<ProjectWorkspaceResult>;
   projectMaterials?(input: { groupId: string; action: ProjectMaterialsAction }): Promise<ProjectMaterialsResult>;
   mask?(input: { groupId: string; action?: ChatMaskAction; operationId?: string }): Promise<ChatServerResult<{ state: ChatMaskState }>>;

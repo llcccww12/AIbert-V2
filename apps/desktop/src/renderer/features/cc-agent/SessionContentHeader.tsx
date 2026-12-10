@@ -2,6 +2,14 @@ import { SessionProjectMenuButton } from './sidebar/SessionProjectMenuButton';
 import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { SessionDeviceIndicator } from './SessionDeviceIndicator';
 import { SessionTaskMenu } from './sidebar/SessionTaskMenu';
+import { useSessionSnooze } from './sidebar/SessionSnoozeAction';
+import { useTaskListMode } from '@/hooks/useTaskListMode';
+import {
+  getOfflineInboxIntent,
+  removeOfflineInboxIntent,
+  useOfflineInboxIntent,
+} from '@/features/device-link/offlineInboxIntentsStore';
+import { projectSessionWithOfflineInboxIntent } from '@aibert/maker-shared/offline-inbox-intent';
 import { PluginUiSlot } from '@/plugin-runtime/PluginUiContributions';
 import { TaskMigrationStatus } from './TaskMigrationStatus';
 /**
@@ -166,6 +174,17 @@ export function SessionContentHeader({
   const { confirm: confirmDialog } = useConfirmDialog();
   const confirmTaskArchive = useConfirmTaskArchive();
   const { runSessionAction, unarchiveSession } = useSessionLifecycleActions();
+
+  const { mode: taskListMode } = useTaskListMode();
+  const snoozeAction = useSessionSnooze(session);
+  const offlineDeviceId = session.deviceLinkDeviceId;
+  const offlineInboxIntent = useOfflineInboxIntent(offlineDeviceId, session.id);
+  const inboxActions = taskListMode === 'inbox' && !readOnly && !sharedGuest;
+  const canQueueOfflineInbox = inboxActions && isRemoteSessionWriteBlocked(session);
+  const menuSession = canQueueOfflineInbox
+    ? projectSessionWithOfflineInboxIntent(session, offlineInboxIntent)
+    : session;
+  const canUndoOfflineComplete = canQueueOfflineInbox && offlineInboxIntent?.kind === 'complete';
 
   const isPinned = session.pinnedAt != null;
   const isArchived = session.status === 'archived';
@@ -494,12 +513,21 @@ export function SessionContentHeader({
   ]);
 
   const handleUnarchive = useCallback(async () => {
+    if (canUndoOfflineComplete && offlineDeviceId &&
+      getOfflineInboxIntent(offlineDeviceId, session.id)?.kind === 'complete') {
+      try {
+        await removeOfflineInboxIntent(offlineDeviceId, session.id);
+      } catch {
+        toast.error(t('ccAgent.sidebar.unarchiveFailed'));
+      }
+      return;
+    }
     if (remoteWritesBlocked) {
       showRemoteWriteBlockedToast();
       return;
     }
     await unarchiveSession(session.id);
-  }, [remoteWritesBlocked, session.id, showRemoteWriteBlockedToast, unarchiveSession]);
+  }, [canUndoOfflineComplete, offlineDeviceId, remoteWritesBlocked, session.id, showRemoteWriteBlockedToast, t, unarchiveSession]);
 
   const handleDelete = useCallback(async () => {
     if (remoteWritesBlocked) {
@@ -697,9 +725,12 @@ export function SessionContentHeader({
           </DropdownMenuTrigger>
           <SessionTaskMenu
             key={`${session.deviceLinkDeviceId ?? ''}:${session.id}`}
-            session={session}
+            session={menuSession}
             open={menuOpen}
             writeBlocked={remoteWritesBlocked}
+            snoozeAction={inboxActions && !isEmpty ? snoozeAction : undefined}
+            allowSnoozeWhenWriteBlocked={canQueueOfflineInbox}
+            allowUnarchiveWhenWriteBlocked={canUndoOfflineComplete}
             returnFocus={() => menuTriggerRef.current?.focus()}
             onRename={startEdit}
             onPin={() => void handleTogglePin()}

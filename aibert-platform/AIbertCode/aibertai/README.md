@@ -128,9 +128,9 @@ python3 backend/tools/designcache/sync.py /srv/aibertai/design-cache --verify
 ## 业务和验证入口
 
 - **管理后台**支持成员、模型、知识库、资源和费用设置。在「其他设置 → 知识库设置」中选择已启用的 OpenAI 兼容 Embedding 模型作为默认模型。已有绑定的知识库可在详情页切换模型并重建索引。Reranker 通过兼容的 `/rerank` 接口调用，失败时沿用原排序。文档视觉解析使用支持图片输入的 Chat Completions 模型，解析 PDF 需要服务端 PATH 中的 Poppler `pdftoppm`。界面开发和验证见[管理后台说明](admin/README.md)。
-- **设计资源**通过后台导入资源包，或由部署方提供私有后端的本地目录缓存。设计案例、设计系统和媒体从已登录的 AIbertAI 服务读取。设计风格的目录与缩略图随员工端提供。[资源导入与缓存说明](design/design-resource-import.md)
+- **设计资源**通过后台导入资源包，或由部署方提供私有后端的本地目录缓存。设计案例、设计系统和媒体从已登录的 AIbertAI 服务读取。设计风格的目录与缩略图随员工端提供。
 - **远程执行**使用后端中转和设备审批，身份保存在 `AIBERTAI_RUNTIME_STATE_DIR`。后端路由和授权见[远程执行中转](backend/README.md#远程执行中转)。手工部署共享任务见[共享配置](../../../scripts/aibert-dev/README.md#企业技能mcp-与共享)。
-- **桌面端开发**常规改动用源码检查和针对性联调验证。安装包在需要跨设备验收或发版时构建。[Desktop 开发与验证](../../../docs/dev-rules/desktop-development.md)
+- **桌面端开发**常规改动用源码检查和针对性联调验证。安装包在需要跨设备验收或发版时构建。联调与构建见 [本地联调说明](../../../scripts/aibert-dev/README.md)。
 
 常规检查：
 
@@ -144,6 +144,4 @@ pnpm -C admin build
 
 - 部署、地址、环境变量与升级由本页维护。
 - 接口以 [OpenAPI](backend/api/README.md) 为准，排障、数据库和后端配置见 [后端说明](backend/README.md)。
-- 页面组件和浏览器验证见 [管理后台说明](admin/README.md)，桌面开发与验证见 [Desktop 开发指南](../../../docs/dev-rules/desktop-development.md)。
-
-`design/` 中带日期的方案和实施记录供查阅历史。交付改动直接更新对应的现行入口，验证截图和本机编译缓存留在临时目录。已由现行指南覆盖的过程清单可从仓库移除，历史在 Git 中查询。
+- 页面组件和浏览器验证见 [管理后台说明](admin/README.md)，桌面端联调见 [本地联调说明](../../../scripts/aibert-dev/README.md)。

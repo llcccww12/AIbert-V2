@@ -9,7 +9,6 @@ AIbert is an AI workspace that connects to your own backend. Use Claude Code, Co
 | Path | Contents |
 | --- | --- |
 | [Desktop](apps/desktop) | Electron client, personal builds, and updater |
-| [Mobile](apps/mobile) | Expo and React Native client |
 | [Headless](apps/aibert-headless) | Command-line client, runtime profiles, and evaluation |
 | [Shared packages](packages) | Agents, device connections, protocols, and model providers |
 | [Backend](aibert-platform/AIbertCode/aibertai/backend) | Account authorization, plugin marketplace, relay, and client updates |
@@ -20,8 +19,6 @@ AIbert is an AI workspace that connects to your own backend. Use Claude Code, Co
 Use Node.js 22.13 or later, the pnpm 11 version specified in the repository, and Git LFS. Install the workspace dependencies, start the backend, then connect the desktop client to the same backend address. The local development guide covers the update feed and development packaging.
 
 [Local development guide](scripts/aibert-dev/README.md)
-
-[Source delivery brand audit](docs/source-delivery-brand-audit.md)
 
 ## License
 

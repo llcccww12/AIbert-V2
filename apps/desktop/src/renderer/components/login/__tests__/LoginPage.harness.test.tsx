@@ -184,26 +184,6 @@ describe('wave4 stage 视觉', () => {
     expect(panel.style.height).toBe('500px');
   });
 
-  it('字标为 wave4 黑红版内层几何 423×145 @(698,1046)(368:1381)', async () => {
-    mount(await identifierState('providers:both'));
-    const wordmark = document.querySelector('img[src*="wordmark"]') as HTMLImageElement;
-    expect(wordmark).toBeTruthy();
-    expect(wordmark.style.left).toBe('698px');
-    expect(wordmark.style.top).toBe('1046px');
-    expect(wordmark.style.width).toBe('423px');
-    expect(wordmark.style.height).toBe('145px');
-  });
-
-  it('SLOGAN 为 #2A2828 矢量版资产,几何 453.22×129.12 @(1194,866)(368:1394)', async () => {
-    mount(await identifierState('providers:both'));
-    const slogan = screen.getByTestId('login-slogan') as HTMLImageElement;
-    expect(slogan.src).toContain('slogan');
-    expect(slogan.style.left).toBe('1194px');
-    expect(slogan.style.top).toBe('866px');
-    expect(slogan.style.width).toBe('453.22px');
-    expect(slogan.style.height).toBe('129.12px');
-  });
-
   it('slogan 窄窗左移只平移不缩放(demo applyDesktopScale 公式)', () => {
     const { scale } = desktopScale(560, 800);
     const shift = sloganShiftX(560, scale);

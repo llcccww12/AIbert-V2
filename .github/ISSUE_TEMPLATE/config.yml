@@ -1,5 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Security vulnerability
-    url: https://github.com/llcccww12/AIbert-V2/blob/main/SECURITY.en.md
-    about: Follow the AIbert policy to report vulnerabilities privately.

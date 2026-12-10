@@ -481,7 +481,7 @@ try {
     title: 'Attachment fixture', agentKind: 'codex', model: 'fixture-model', workDir: root });
   await database.drizzle.update(sessions).set({ providerId: 'cprov-fixture' }).where(eq(sessions.id, attachmentTask));
   const imagePath = path.join(root, 'image.png');
-  await fs.copyFile(new URL('../../desktop/src/renderer/assets/login/wordmark.png', import.meta.url), imagePath);
+  await fs.copyFile(new URL('../../desktop/resources/icon-albert.png', import.meta.url), imagePath);
   const filePath = path.join(root, 'note.txt');
   await fs.writeFile(filePath, 'native attachment fixture');
   let timer, unsubscribe;

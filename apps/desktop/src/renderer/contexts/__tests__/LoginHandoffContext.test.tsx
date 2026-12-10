@@ -512,9 +512,7 @@ async function flush() {
 }
 
 function loadBrandAssets() {
-  fireEvent.load(screen.getByTestId('login-brand-hero'));
-  fireEvent.load(screen.getByTestId('login-brand-wordmark'));
-  fireEvent.load(screen.getByTestId('login-slogan'));
+  // LoginBrandStage reports ready immediately on mount in AIbert single-brand mode.
 }
 
 describe('冷启动集成(resolved snapshot,禁 mock-reject)', () => {
@@ -589,13 +587,8 @@ describe('冷启动集成(resolved snapshot,禁 mock-reject)', () => {
     renderColdStart();
     await flush();
 
-    // ── 冷启动品牌屏(demo desktop-splash 相):品牌可见、Slogan 未出现、
-    //    Splash 统一面板在场、登录面板隐藏 ──
+    // ── 冷启动品牌屏:背景层在场、Splash 统一面板在场、登录面板隐藏 ──
     expect(screen.getAllByTestId('login-stage-root').length).toBe(1);
-    const hero = screen.getByTestId('login-brand-hero');
-    expect(hero.style.left).toBe('443px'); // wave4 品牌位 = 登录位(379:5xx 实测)
-    expect(hero.style.top).toBe('275px');
-    expect(screen.getByTestId('login-slogan').style.opacity).toBe('0');
     expect(screen.getByTestId('splash-panel')).toBeTruthy();
     const group = screen.getByTestId('login-group');
     expect(group.style.opacity).toBe('0'); // splash 期登录面板不可见 → 最多一个可见 panel
@@ -641,23 +634,18 @@ describe('冷启动集成(resolved snapshot,禁 mock-reject)', () => {
     expect(groupIn.style.opacity).toBe('1');
     expect(groupIn.style.transform).toContain('translateY(0px)');
     expect(groupIn.style.transition).toContain('420ms cubic-bezier(.35,.1,.25,1)');
-    expect(screen.getByTestId('login-slogan').style.opacity).toBe('0');
 
-    // +100ms Slogan 最后出现(500ms 缓入)
+    // +100ms 进入 slogan 阶段
     await act(async () => {
       vi.advanceTimersByTime(100);
     });
     expect(probe.current!.phase).toBe('slogan');
-    const slogan = screen.getByTestId('login-slogan');
-    expect(slogan.style.opacity).toBe('1');
-    expect(slogan.style.transition).toContain('500ms cubic-bezier(.55,.06,.38,.96)');
 
     // 收尾:done 后品牌固定登录位、面板可点击、全程单面板
     await act(async () => {
       vi.advanceTimersByTime(560);
     });
     expect(probe.current!.phase).toBe('done');
-    expect(screen.getByTestId('login-brand-hero').style.left).toBe('443px');
     expect(probe.current!.brandLayout).toBe('login');
     expect(screen.getByTestId('login-brand-canvas').style.transition).toBe('');
     const doneGroup = screen.getByTestId('login-group');
@@ -763,16 +751,9 @@ describe('冷启动集成(resolved snapshot,禁 mock-reject)', () => {
       });
     });
 
-    // 品牌层重挂(它是背景/立绘/字标/Slogan 唯一渲染者,缺席 = 悬空白面板)
+    // 品牌层重挂(它是背景唯一渲染者,缺席 = 悬空白面板)
     const overlay = screen.getByTestId('login-stage-root');
     expect(overlay.className).toContain('pointer-events-none');
-    // 终态:品牌固定登录位、Slogan 直落可见且无入场过渡(不重播,playedRef 语义)
-    const hero = screen.getByTestId('login-brand-hero');
-    expect(hero.style.left).toBe('443px');
-    expect(hero.style.top).toBe('275px');
-    const slogan = screen.getByTestId('login-slogan');
-    expect(slogan.style.opacity).toBe('1');
-    expect(slogan.style.transition).toBe('');
     // 登录面板同样直落终态可点击,无入场动画重播
     const group = screen.getByTestId('login-group');
     expect(group.style.opacity).toBe('1');
@@ -785,7 +766,6 @@ describe('冷启动集成(resolved snapshot,禁 mock-reject)', () => {
     expect(probe.current!.phase).toBe('done');
     act(() => vi.runAllTimers());
     expect(probe.current!.phase).toBe('done');
-    expect(screen.getByTestId('login-slogan').style.opacity).toBe('1');
     expect(screen.getByTestId('login-group').style.opacity).toBe('1');
     expect(screen.getByTestId('login-stage-root')).toBeTruthy();
     expect(vi.getTimerCount()).toBe(0);

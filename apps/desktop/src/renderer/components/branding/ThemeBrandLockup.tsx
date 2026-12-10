@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 
-import headImageDark from '@/assets/head-image-dark.png';
-import headImageLight from '@/assets/head-image-light.png';
-import { albertIcon, logoDark, logoLight } from '@/hooks/useBrandLogo';
+import { albertIcon } from '@/hooks/useBrandLogo';
 import { cn } from '@/lib/utils';
 import type { Theme, ThemeBrandAsset } from '@/themes/types';
 
@@ -74,10 +72,6 @@ function CroppedAssetImage({
   );
 }
 
-function isDarkTheme(theme: Theme | null): boolean {
-  return theme ? theme.type === 'dark' : document.documentElement.classList.contains('dark');
-}
-
 export interface ThemeBrandLockupProps {
   theme: Theme | null;
   className?: string;
@@ -105,19 +99,17 @@ export function ThemeBrandLockup({ theme, className, testId, textOnly }: ThemeBr
 }
 
 function ThemeArtworkLockup({ theme, className, testId }: ThemeBrandLockupProps) {
-  const dark = isDarkTheme(theme);
-  const defaultIcon: ThemeBrandAsset = { src: ALBERT_DESKTOP_BRAND ? albertIcon : dark ? headImageDark : headImageLight };
-  const defaultLogo: ThemeBrandAsset = { src: dark ? logoDark : logoLight };
+  const defaultIcon: ThemeBrandAsset = { src: albertIcon };
   const customIcon = theme?.brand?.icon;
   const customLogo = theme?.brand?.logo;
   const [iconFailed, setIconFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => setIconFailed(false), [customIcon, defaultIcon.src]);
-  useEffect(() => setLogoFailed(false), [customLogo, defaultLogo.src]);
+  useEffect(() => setLogoFailed(false), [customLogo]);
 
   const icon = customIcon && !iconFailed ? customIcon : defaultIcon;
-  const logo = customLogo && !logoFailed ? customLogo : defaultLogo;
+  const logo = customLogo && !logoFailed ? customLogo : null;
   const iconIsCustom = icon === customIcon;
 
   return (
@@ -143,7 +135,7 @@ function ThemeArtworkLockup({ theme, className, testId }: ThemeBrandLockupProps)
         data-testid={testId ? `${testId}-logo` : undefined}
         className="relative h-[37.5px] w-[110px] shrink-0 overflow-hidden"
       >
-        {ALBERT_DESKTOP_BRAND && logo === defaultLogo ? (
+        {!logo ? (
           <span className="flex h-full items-center text-24 font-medium text-[var(--text-primary)]">
             {BRAND_NAME}
           </span>

@@ -8,7 +8,7 @@ import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { normalizeBotName } from '../../../shared/botCreation';
-import { BOT_PORTRAIT_COUNT, BotPortraitPicker, galleryPortrait } from './BotPortraitPicker';
+import { BotPortraitPicker, galleryPortrait } from './BotPortraitPicker';
 import { addBotProfileAndWait, BotModelSelectionRequiredError, getEffectiveBotModelChain, subscribeBotGlobalModel, useBotProfiles, type BotProfile } from './botStore';
 import { useProviders } from '@/hooks/useProviders';
 import { BotModelChainEditor } from './BotModelChainEditor';
@@ -20,7 +20,6 @@ let providerSetupDraft: {
   dataOwnerId: string | null;
   name: string;
   portrait?: string;
-  initialPortrait: number;
   modelOverride: BotModelRoute[] | null;
 } | null = null;
 
@@ -47,7 +46,6 @@ export function BotRosterView({ onCreated, onClose, restoreFocus, inline = false
   const [importing, setImporting] = useState(false);
   const [name, setName] = useState(restoredDraft?.name ?? '');
   const [portrait, setPortrait] = useState<string | undefined>(restoredDraft?.portrait);
-  const [initialPortrait] = useState(() => restoredDraft?.initialPortrait ?? Math.floor(Math.random() * BOT_PORTRAIT_COUNT));
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submitting = useRef(false);
@@ -55,11 +53,11 @@ export function BotRosterView({ onCreated, onClose, restoreFocus, inline = false
   useEffect(() => {
     alive.current = true;
     let cancelled = false;
-    void galleryPortrait(initialPortrait).then(value => {
+    void galleryPortrait().then(value => {
       if (!cancelled) setPortrait(current => current ?? value);
     }).catch(() => { if (!cancelled) setError(t('bots.profile.avatarSelectionFailed')); });
     return () => { cancelled = true; alive.current = false; };
-  }, [initialPortrait]);
+  }, []);
   // Creation publishes its own optimistic profile before the request settles.
   const duplicate = !creating && bots.some(bot => bot.status !== 'archived' && normalizeBotName(bot.name) === normalizeBotName(name));
   const close = () => { if (onClose) onClose(); else navigate('/bots'); };
@@ -121,7 +119,7 @@ export function BotRosterView({ onCreated, onClose, restoreFocus, inline = false
             disabled={creating}
             onChange={(routes) => { setModelOverride(routes.slice(0, 1)); setError(null); }}
             onNavigateToProviders={() => {
-              providerSetupDraft = { owner: getDataOwnerGeneration(), dataOwnerId, name, portrait, initialPortrait, modelOverride };
+              providerSetupDraft = { owner: getDataOwnerGeneration(), dataOwnerId, name, portrait, modelOverride };
               navigate('/settings?tab=providers');
             }}
           />

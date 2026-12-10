@@ -12110,6 +12110,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "含笑",
+      "wave": "眨眼挥手",
+      "antenna": "铜色天线",
+      "headlamp": "蓝色头灯",
+      "headset": "紫灰耳麦"
+    },
     "profile": {
       "title": "小传",
       "changeAvatar": "易头像",

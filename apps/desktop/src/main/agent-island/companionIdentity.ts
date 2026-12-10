@@ -26,8 +26,8 @@ const COMPANION_SPEAKING_ROLES = ['canonical', 'history', 'thread', 'group', 'ch
 
 /** Map historical avatar values to the current companion artwork. */
 const PRESET_AVATAR_FILES: Readonly<Record<string, string>> = {
-  'cindy://avatar/preset/cindy': 'albert-companions/albert.webp',
-  [ALBERT_COMPANION_AVATAR]: 'albert-companions/albert.webp',
+  'cindy://avatar/preset/cindy': ALBERT_DESKTOP_BRAND ? 'albert-companions/mascot-default.webp' : 'albert-companions/albert.webp',
+  [ALBERT_COMPANION_AVATAR]: 'albert-companions/mascot-default.webp',
   'cindy://avatar/preset/dash': ALBERT_DESKTOP_BRAND ? 'albert-companions/dash.webp' : 'legacy-teammate-avatars/dash.png',
   'cindy://avatar/preset/lizi': ALBERT_DESKTOP_BRAND ? 'albert-companions/lizi.webp' : 'legacy-teammate-avatars/lizi.png',
 };

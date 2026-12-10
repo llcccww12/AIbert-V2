@@ -473,12 +473,30 @@ enum Logos {
   /// Main sends this instead of the AIbert mark's long path; see `MENUBAR_AIBERT_LOGO`.
   static let cindySentinel = "cindy:mark"
 
+  private static let albertPanelMark = """
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+    <g transform="rotate(-38 12 12)">
+      <ellipse cx="12" cy="12" rx="12.1" ry="2.7" fill="none" stroke="#000" stroke-width="1.75"/>
+      <path fill="#000" d="M3.8 12 A8.2 8.2 0 0 1 20.2 12 Q12 13.35 3.8 12 Z
+        M5.08 16.4 Q12 18 18.92 16.4 A8.2 8.2 0 0 1 5.08 16.4 Z"/>
+    </g>
+  </svg>
+  """
+
+  static func isAlbertPanelMark(_ svg: String) -> Bool {
+    svg == cindySentinel && HelperAssets.albertIconPath != nil
+  }
+
   static func image(_ svg: String) -> NSImage? {
-    if svg == cindySentinel, let albertTemplate { return albertTemplate }
     if let cached = cache[svg] { return cached }
-    let source = svg == cindySentinel
-      ? "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#000\" fill-rule=\"evenodd\" d=\"\(cindyMarkPath)\"/></svg>"
-      : svg
+    let source: String
+    if isAlbertPanelMark(svg) {
+      source = albertPanelMark
+    } else if svg == cindySentinel {
+      source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"#000\" fill-rule=\"evenodd\" d=\"\(cindyMarkPath)\"/></svg>"
+    } else {
+      source = svg
+    }
     guard let data = source.data(using: .utf8), let image = NSImage(data: data) else { return nil }
     image.isTemplate = true
     cache[svg] = image
@@ -586,6 +604,7 @@ enum Logos {
 }
 
 struct LogoView: View {
+  @Environment(\.colorScheme) private var colorScheme
   let svg: String
   var size: CGFloat = 13
   var color: Color = Palette.ink
@@ -598,7 +617,7 @@ struct LogoView: View {
         .interpolation(.high)
         .aspectRatio(contentMode: .fit)
         .frame(width: size, height: size)
-        .foregroundStyle(color)
+        .foregroundStyle(colorScheme == .dark && Logos.isAlbertPanelMark(svg) ? .white : color)
     } else {
       Color.clear.frame(width: size, height: size)
     }

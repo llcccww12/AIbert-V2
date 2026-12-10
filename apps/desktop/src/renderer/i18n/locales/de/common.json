@@ -12160,6 +12160,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "Lächeln",
+      "wave": "Zwinkern und winken",
+      "antenna": "Funkantenne",
+      "headlamp": "Helmlampe",
+      "headset": "Funk-Headset"
+    },
     "profile": {
       "title": "Profil",
       "changeAvatar": "Avatar ändern",

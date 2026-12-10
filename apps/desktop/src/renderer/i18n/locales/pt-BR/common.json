@@ -12254,6 +12254,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "Sorriso",
+      "wave": "Piscadela e aceno",
+      "antenna": "Antena de rádio",
+      "headlamp": "Lanterna de capacete",
+      "headset": "Fone com microfone"
+    },
     "profile": {
       "title": "Perfil",
       "changeAvatar": "Alterar avatar",

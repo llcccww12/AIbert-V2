@@ -672,7 +672,7 @@ it.each([
 });
 
 it.each([
-  { value: 'cindy://avatar/preset/cindy', kind: 'media', image: 'albert.webp' },
+  { value: 'cindy://avatar/preset/cindy', kind: 'media', image: 'mascot-default.webp' },
   { value: 'cindy://avatar/preset/dash', kind: 'asset', image: 'dash.webp' },
   { value: '🤖', kind: 'media', image: null },
   { value: '👩🏽‍💻', kind: 'emoji', image: null },

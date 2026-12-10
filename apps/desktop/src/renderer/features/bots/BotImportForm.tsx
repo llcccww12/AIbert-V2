@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/search-input';
 import { companionImportReasonKey, companionImportErrorCode, compactCompanionImportSelection, areCompanionImportEntriesSelected, toggleCompanionImportEntries, companionImportCategories, type CompanionImportCategory, type CompanionImportEntry, type CompanionImportApi, type CompanionImportPreview, type CompanionImportResult, type CompanionImportSelection, type CompanionImportSource } from '@aibert/maker-shared/companion-import';
 import { normalizeBotName } from '../../../shared/botCreation';
-import { BOT_PORTRAIT_COUNT, BotPortraitPicker, galleryPortrait } from './BotPortraitPicker';
+import { BotPortraitPicker, galleryPortrait } from './BotPortraitPicker';
 import { useBotProfiles } from './botStore';
 import { extractIpcError } from '../../utils/ipcError';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -23,7 +23,6 @@ export function BotImportForm({ api = window.electronAPI.companionImport, onBack
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState('');
   const [portrait, setPortrait] = useState<string>();
-  const [initialPortrait] = useState(() => Math.floor(Math.random() * BOT_PORTRAIT_COUNT));
   const [category, setCategory] = useState<CompanionImportCategory>();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -62,7 +61,7 @@ export function BotImportForm({ api = window.electronAPI.companionImport, onBack
   };
   const choose = (source: CompanionImportSource) => act(async () => {
     const next = await api.preview(source.id);
-    const avatar = next.avatarImageBase64 ? `data:image/png;base64,${next.avatarImageBase64}` : await galleryPortrait(initialPortrait);
+    const avatar = next.avatarImageBase64 ? `data:image/png;base64,${next.avatarImageBase64}` : await galleryPortrait();
     if (!alive.current) return;
     setPreview(next); setSelected(next.entries.filter(item => item.selected).map(item => item.id)); setName(next.name); setPortrait(avatar);
   });

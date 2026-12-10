@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   BotModelSelectionRequiredError: class extends Error {},
   addBotProfileAndWait: vi.fn(),
   generateDraft: vi.fn(),
-  galleryPortrait: vi.fn(async (_index: number) => 'data:image/png;base64,cG9ydHJhaXQ='),
+  galleryPortrait: vi.fn(async () => 'data:image/png;base64,cG9ydHJhaXQ='),
   defaultModel: 'cindy-selected-model',
   withDefaultBackup: false,
   navigate: vi.fn(),
@@ -115,7 +115,6 @@ vi.mock('@/components/new-chat/ModelSelector', async () => {
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate }));
 
 vi.mock('../BotPortraitPicker', () => ({
-  BOT_PORTRAIT_COUNT: 26,
   BotPortraitPicker: ({ value, onChange }: { value?: string; onChange: (value: string) => void }) => <button type="button" data-testid="portrait" onClick={() => onChange('data:image/png;base64,bWFudWFs')}>{value}</button>,
   galleryPortrait: mocks.galleryPortrait,
 }));
@@ -178,20 +177,18 @@ describe('name-only creation', () => {
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('');
   });
 
-  it('randomizes across all 26 portraits per new form, not by roster length', async () => {
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+  it('shows the default portrait on each new creation form', async () => {
     const first = render(<BotRosterView inline />);
-    await waitFor(() => expect(mocks.galleryPortrait).toHaveBeenCalledWith(0));
-    random.mockReturnValue(0.9999);
+    await waitFor(() => expect(screen.getByTestId('portrait').textContent).toBe('data:image/png;base64,cG9ydHJhaXQ='));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Cindy' } });
     first.rerender(<BotRosterView inline />);
     expect(mocks.galleryPortrait).toHaveBeenCalledTimes(1);
     first.unmount();
     render(<BotRosterView inline />);
-    await waitFor(() => expect(mocks.galleryPortrait).toHaveBeenLastCalledWith(25));
+    await waitFor(() => expect(screen.getByTestId('portrait').textContent).toBe('data:image/png;base64,cG9ydHJhaXQ='));
   });
 
-  it('does not replace a manual choice when the initial random image arrives late', async () => {
+  it('does not replace a manual choice when the default image arrives late', async () => {
     let complete!: (value: string) => void;
     mocks.galleryPortrait.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
     render(<BotRosterView inline />);

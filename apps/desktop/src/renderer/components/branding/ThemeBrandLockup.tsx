@@ -83,11 +83,12 @@ export interface ThemeBrandLockupProps {
   theme: Theme | null;
   className?: string;
   testId?: string;
+  home?: boolean;
 }
 
-export function ThemeBrandLockup({ theme, className, testId }: ThemeBrandLockupProps) {
+export function ThemeBrandLockup({ theme, className, testId, home }: ThemeBrandLockupProps) {
   if (ALBERT_DESKTOP_BRAND && (!theme?.brand || theme.id === 'aibert-light' || theme.id === 'aibert-dark')) {
-    return <CosmicLockup testId={testId} className={cn('text-24 text-[var(--text-primary)]', className)} />;
+    return <CosmicLockup testId={testId} home={home} className={cn('text-24 text-[var(--text-primary)]', className)} />;
   }
   return <ThemeArtworkLockup theme={theme} className={className} testId={testId} />;
 }

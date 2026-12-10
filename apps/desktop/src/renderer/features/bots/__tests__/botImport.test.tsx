@@ -4,34 +4,26 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { CompanionImportApi } from '@aibert/maker-shared/companion-import';
 import { BotImportForm } from '../BotImportForm';
 
-const portraits = vi.hoisted(() => ({ load: vi.fn(async (index: number) => `data:image/png;base64,portrait-${index}`) }));
+const portraits = vi.hoisted(() => ({ load: vi.fn(async () => 'data:image/png;base64,default-portrait') }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: Record<string, string>) => options ? `${key} ${Object.values(options).join(' ')}` : key }) }));
 vi.mock('../botStore', () => ({ useBotProfiles: () => [] }));
-vi.mock('../BotPortraitPicker', () => ({ BOT_PORTRAIT_COUNT: 26, galleryPortrait: portraits.load, BotPortraitPicker: ({ onChange, disabled }: { onChange(value: string): void; disabled: boolean }) => <button disabled={disabled} onClick={() => onChange('data:image/png;base64,chosen')}>existing-portrait-picker</button> }));
+vi.mock('../BotPortraitPicker', () => ({ galleryPortrait: portraits.load, BotPortraitPicker: ({ onChange, disabled }: { onChange(value: string): void; disabled: boolean }) => <button disabled={disabled} onClick={() => onChange('data:image/png;base64,chosen')}>existing-portrait-picker</button> }));
 beforeEach(() => portraits.load.mockClear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-it('draws from the existing full gallery once per form and retains the choice through editing', async () => {
-  const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+it('uses the default portrait for an import without artwork and retains it through editing', async () => {
   const api: CompanionImportApi = { sources: async () => [{ id: 'source', name: 'Ada', kind: 'hermes' }], preview: async () => ({ id: 'preview', name: 'Ada', source: { id: 'source', name: 'Ada', kind: 'hermes' }, entries: [] }), status: async () => undefined,
     start: vi.fn(async input => ({ requestId: input.requestId, botId: 'bot', status: 'complete' as const, checks: [] })) };
   const props = { api, onCreated() {}, onBack() {}, onBusy() {} };
   const first = render(<BotImportForm {...props} />);
   fireEvent.click(await screen.findByRole('button', { name: /Ada.*Hermes/ }));
   await screen.findByRole('button', { name: 'existing-portrait-picker' });
-  expect(portraits.load).toHaveBeenCalledWith(0);
-  random.mockReturnValue(0.9999);
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Grace' } });
   first.rerender(<BotImportForm {...props} />);
   fireEvent.click(screen.getByRole('button', { name: 'bots.import.submit' }));
-  await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ name: 'Grace', avatarImageBase64: 'portrait-0' })));
+  await waitFor(() => expect(api.start).toHaveBeenCalledWith(expect.objectContaining({ name: 'Grace', avatarImageBase64: 'default-portrait' })));
   expect(portraits.load).toHaveBeenCalledTimes(1);
-  first.unmount();
-  render(<BotImportForm {...props} />);
-  fireEvent.click(await screen.findByRole('button', { name: /Ada.*Hermes/ }));
-  await screen.findByRole('button', { name: 'existing-portrait-picker' });
-  expect(portraits.load).toHaveBeenLastCalledWith(25);
 });
 
 it('preserves an imported portrait instead of replacing it with a gallery default', async () => {

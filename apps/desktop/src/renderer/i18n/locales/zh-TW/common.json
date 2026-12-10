@@ -12110,6 +12110,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "正面微笑",
+      "wave": "眨眼揮手",
+      "antenna": "銅色天線",
+      "headlamp": "藍色頭燈",
+      "headset": "紫灰耳麥"
+    },
     "profile": {
       "title": "資料",
       "changeAvatar": "更換頭像",

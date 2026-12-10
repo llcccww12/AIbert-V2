@@ -229,7 +229,7 @@ describe('one Cindy entry across devices', () => {
     mocks.cloud = { enabled: true, selfDeviceId: 'desk', humanActorId: 'human', demotedBotIds: ['cindy-default'], actors: [
       { id: 'actor-cindy', externalId: 'cindy-default', name: 'Recovered Cindy', avatar: null, homeDeviceId: 'desk' }] };
     await renderSidebar();
-    fireEvent.click(screen.getByRole('button', { name: /Recovered Cindy/ }));
+    fireEvent.click(screen.getByText('Recovered Cindy', { exact: true }).closest('button')!);
     expect(mocks.navigate).toHaveBeenCalledWith('/bots/remote/desk/cindy-default');
   });
   const remote = (deviceId: string, deviceName: string, extra = {}) => ({

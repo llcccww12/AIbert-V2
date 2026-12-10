@@ -62,11 +62,12 @@ describe('RolePillDropdown worker effort label', () => {
 
     const modelName = screen.getByText('gpt-5.6-sol');
     const effort = screen.getByText('· effortLevels.xhigh');
+    const metadata = modelName.closest('[data-worker-metadata]');
     expect(modelName.classList.contains('truncate')).toBe(true);
     expect(effort.classList.contains('shrink-0')).toBe(true);
-    expect(modelName.parentElement?.classList.contains('text-12')).toBe(true);
-    expect(modelName.parentElement?.classList.contains('text-[var(--text-secondary)]')).toBe(true);
-    expect(modelName.parentElement?.classList.contains('mr-7')).toBe(true);
+    expect(metadata?.classList.contains('text-12')).toBe(true);
+    expect(metadata?.classList.contains('text-[var(--text-secondary)]')).toBe(true);
+    expect(metadata?.classList.contains('mr-7')).toBe(true);
     expect(screen.queryByLabelText(/^effort /)).toBeNull();
   });
 
@@ -124,11 +125,12 @@ describe('RolePillDropdown worker effort label', () => {
       const efforts = screen.getAllByText('· effortLevels.xhigh');
       expect(models).toHaveLength(efforts.length);
       models.forEach((model, index) => {
+        const metadata = model.closest('[data-worker-metadata]');
         expect(model.parentElement).toBe(efforts[index]!.parentElement);
         expect(model.classList.contains('truncate')).toBe(true);
         expect(efforts[index]!.classList.contains('shrink-0')).toBe(true);
-        expect(model.parentElement?.classList.contains('text-12')).toBe(true);
-        expect(model.parentElement?.classList.contains('text-[var(--text-secondary)]')).toBe(true);
+        expect(metadata?.classList.contains('text-12')).toBe(true);
+        expect(metadata?.classList.contains('text-[var(--text-secondary)]')).toBe(true);
       });
       expect(screen.queryByText('orca.rolePill.deviceUnreachable')).toBeNull();
     }
@@ -179,9 +181,10 @@ describe('RolePillDropdown worker effort label', () => {
     fireEvent.click(screen.getByRole('button', { name: /developer/ }));
 
     const modelName = screen.getByText('gpt-5.6-sol');
-    expect(modelName.parentElement?.classList.contains('text-12')).toBe(true);
-    expect(modelName.parentElement?.classList.contains('text-[var(--text-secondary)]')).toBe(true);
-    expect(modelName.parentElement?.classList.contains('opacity-80')).toBe(false);
+    const metadata = modelName.closest('[data-worker-metadata]');
+    expect(metadata?.classList.contains('text-12')).toBe(true);
+    expect(metadata?.classList.contains('text-[var(--text-secondary)]')).toBe(true);
+    expect(metadata?.classList.contains('opacity-80')).toBe(false);
     expect(screen.getByText('· effortLevels.xhigh').classList.contains('shrink-0')).toBe(true);
   });
 

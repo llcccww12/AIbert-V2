@@ -493,8 +493,8 @@ describe('TeammatesSection group chats', () => {
     mocks.profiles = [xiaoman, mimi];
     const view = await renderSidebar();
     const expectPinnedOrder = () => {
-      const firstRow = screen.getByRole('button', { name: new RegExp(first) });
-      const secondRow = screen.getByRole('button', { name: new RegExp(second) });
+      const firstRow = screen.getByText(first, { exact: true }).closest('button')!;
+      const secondRow = screen.getByText(second, { exact: true }).closest('button')!;
       expect(firstRow.compareDocumentPosition(secondRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     };
     expectPinnedOrder();

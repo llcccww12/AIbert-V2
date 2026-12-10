@@ -2248,9 +2248,7 @@
           "cat": "Schwarze Katze",
           "wordmark": "AIbert-Wortmarke",
           "mark": "AIbert-Symbol",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "Kupferring"
         }
       },
       "sidebarAndPanels": "Seitenleiste und Bereiche",
@@ -10612,7 +10610,8 @@
       "createDescPhone": "Mit dieser Nummer registrieren",
       "createDescSocial": "Mit diesem {{provider}}-Konto registrieren"
     },
-    "albertDevSubtitle": "Melde dich im Browser an, um fortzufahren.",
+    "albertSignIn": "Anmelden",
+    "albertDevSubtitle": "Kehre nach der Anmeldung im Browser zur App zurück.",
     "albertDevWaiting": "Warte auf die Autorisierung im Browser…",
     "albertDevTimedOut": "Die Autorisierung im Browser ist abgelaufen. Melde dich erneut an und schließe die Autorisierung im Browser ab.",
     "albertDevFailed": "Die Anmeldung bei {{appName}} ist fehlgeschlagen. Prüfe die Serveradresse und versuche es erneut."
@@ -10637,6 +10636,7 @@
       "updating": "AIbert wird aktualisiert…",
       "updateDone": "Update abgeschlossen, Neustart in Kürze…",
       "checkingEnv": "Laufzeitumgebung wird geprüft…",
+      "loadingGalaxy": "Galaxie wird geladen",
       "waking": "AIbert wird aufgeweckt…",
       "envFailed": "Einrichtung der Umgebung fehlgeschlagen — zum Wiederholen klicken"
     },

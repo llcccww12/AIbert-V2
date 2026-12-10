@@ -2218,9 +2218,7 @@
           "cat": "黒猫",
           "wordmark": "AIbert ロゴタイプ",
           "mark": "AIbert シンボル",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "銅色のリング"
         }
       },
       "sidebarAndPanels": "サイドバーとパネル",
@@ -10568,7 +10566,8 @@
       "createDescPhone": "この電話番号で登録",
       "createDescSocial": "この {{provider}} アカウントで登録"
     },
-    "albertDevSubtitle": "ブラウザーでログインして続行します。",
+    "albertSignIn": "ログイン",
+    "albertDevSubtitle": "ブラウザーでログイン後、アプリに戻ってください。",
     "albertDevWaiting": "ブラウザーでの認証を待っています…",
     "albertDevTimedOut": "ブラウザーでの認証がタイムアウトしました。再度ログインし、ブラウザーで認証を完了してください。",
     "albertDevFailed": "{{appName}} にログインできませんでした。サーバーアドレスを確認して再試行してください。"
@@ -10593,6 +10592,7 @@
       "updating": "AIbertを更新中…",
       "updateDone": "更新完了、まもなく自動的に再起動します…",
       "checkingEnv": "実行環境を確認中…",
+      "loadingGalaxy": "銀河を読み込み中",
       "waking": "AIbertを起こしています…",
       "envFailed": "環境の初期化に失敗しました。クリックして再試行してください"
     },

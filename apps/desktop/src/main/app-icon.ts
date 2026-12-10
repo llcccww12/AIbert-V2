@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { ALBERT_DOCK_ICON_ARTWORK, appIconArtwork } from '@aibert/maker-shared/app-icons';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
-import type { AppearanceSettings } from '../shared/appearanceSettings.js';
+import { resolveDockIcon, type AppearanceSettings } from '../shared/appearanceSettings.js';
 import { readAppearanceSettings } from './appearance-settings-store.js';
 import { resolveAppThemeIsDark } from './resolved-app-theme.js';
 
@@ -38,9 +38,10 @@ export function applyDockIcon(
   isDark?: boolean,
 ): void {
   if (process.platform !== 'darwin' || !app.dock) return;
-  if (settings.appIcon === 'default' && app.isPackaged && appliedIconPath === null) return;
+  const icon = resolveDockIcon(settings.appIcon);
+  if (icon === 'default' && app.isPackaged && appliedIconPath === null) return;
   const dark = isDark ?? resolveAppThemeIsDark(nativeTheme.shouldUseDarkColors);
-  const relativePath = dockIconPath(settings.appIcon, dark);
+  const relativePath = dockIconPath(icon, dark);
   const iconPath = app.isPackaged
     ? path.join(process.resourcesPath, relativePath)
     : path.join(__dirname, '../../resources', relativePath);

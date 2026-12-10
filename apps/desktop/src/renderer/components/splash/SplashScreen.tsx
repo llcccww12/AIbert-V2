@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import type {
   DbSlimmingStartupPhase,
   DbSlimmingStartupProgress,
@@ -18,6 +19,7 @@ import type {
 import { formatBytes } from '@/components/chat/formatBytes';
 
 import { cn } from '@/lib/utils';
+import galaxyLoading from '@/assets/login/galaxy-loading.png';
 import {
   readSplashPhaseFixture,
   splashPhaseForFixture,
@@ -97,7 +99,7 @@ function splashTitleFor(
     }
     case 'splash_passed':
     case 'fading_out':
-      return t('splash.tips.waking');
+      return t(ALBERT_DESKTOP_BRAND ? 'splash.tips.loadingGalaxy' : 'splash.tips.waking');
     case 'splash_failed':
       // wave4 379:655:标题「环境初始化失败」(现网 splash.tips.envFailed 语义拆分,
       // 「重试」交互改主按钮,PR2b 新增 5 语 key)。
@@ -470,6 +472,8 @@ export function SplashScreen() {
           : null;
   const isEnvFailed = displayPhase === 'splash_failed';
   const showSpinner = !startupMaintenanceActive && dialogKind === null && !isEnvFailed;
+  const needsDetailCard =
+    isDownloading || startupMaintenanceActive || dialogKind !== null || isEnvFailed;
   const workspaceMigrationPercent = workspaceMigrationProgress
     ? Math.round(Math.min(100, Math.max(0, workspaceMigrationProgress.progress)))
     : 0;
@@ -479,6 +483,19 @@ export function SplashScreen() {
   const dbCleanupPercent = dbCleanupProgress
     ? Math.round(Math.min(100, Math.max(0, dbCleanupProgress.progress)))
     : 0;
+  const subtitle = workspaceMigrationProgress
+    ? `${t(workspaceMigrationPhaseTranslationKey(workspaceMigrationProgress.phase))} · ${workspaceMigrationPercent}%`
+    : dbCleanupProgress
+      ? `${t(dbCleanupPhaseTranslationKey(dbCleanupProgress.phase))} · ${dbCleanupPercent}%`
+      : activeDbMigrationProgress
+        ? `${t(dbMigrationPhaseTranslationKey(activeDbMigrationProgress.phase))} · ${dbMigrationPercent}%`
+        : dialogKind === 'manifest'
+          ? t('splash.manifestFailed.description')
+          : dialogKind === 'download'
+            ? t('splash.downloadFailed.description')
+            : dialogKind === 'spawn'
+              ? t('splash.spawnFailed.description')
+              : undefined;
   const dbCleanupElapsedMs = dbCleanupProgress
     ? Math.max(0, dbCleanupNow - dbCleanupProgress.startedAt)
     : 0;
@@ -505,15 +522,14 @@ export function SplashScreen() {
   return (
     <div
       className={cn(
-        'fixed inset-0 z-fullscreen overflow-hidden',
+        'fixed inset-0 z-fullscreen flex flex-col overflow-hidden',
         (realPhase === 'fading_out' || shellCoverFading) && !fixture && !startupMaintenanceActive
           ? 'pointer-events-none opacity-0'
           : 'opacity-100',
       )}
       style={
         {
-          // 根透明:不透明白底全盖由 LoginBrandStage 背景子层(var(--surface))承载,
-          // 品牌五要素从下层透出——本层只叠状态面板与窗口 chrome。
+          // Only the status fades; the shared black-hole artwork stays visible.
           transition: `opacity ${
             isReturningSession ? 'var(--motion-enter)' : 'var(--splash-fade-duration)'
           } var(--splash-fade-easing)`,
@@ -532,17 +548,354 @@ export function SplashScreen() {
         )}
       </div>
 
-      {/* 1819×2098 设计画布(与 LoginBrandStage/LoginStage 同 desktopScale 对齐) */}
-      <div
-        data-testid="splash-stage"
-        className="absolute left-1/2 top-1/2"
-        style={{
-          width: STAGE.width,
-          height: STAGE.height,
-          transform: `translate(-50%, -50%) scale(${scale})`,
-          transformOrigin: '50% 50%',
-        }}
-      >
+      {ALBERT_DESKTOP_BRAND ? (
+        <div
+          data-testid="splash-stage"
+          className="relative flex flex-1 flex-col items-center px-6"
+        >
+          {!needsDetailCard ? (
+            <div
+              role="status"
+              data-testid="splash-loading-indicator"
+              className="splash-galaxy-status inline-flex max-w-full items-center gap-2 text-14 leading-snug select-none"
+            >
+              <img src={galaxyLoading} alt="" width={322} height={226} draggable={false} className="splash-galaxy" />
+              <span>{title ?? t('splash.tips.loadingGalaxy')}</span>
+            </div>
+          ) : (
+            <div className="relative z-raised flex w-full flex-1 flex-col items-center justify-end pb-14">
+              <div
+                data-testid="splash-brand-lockup"
+                className="sr-only"
+              >
+                {BRAND_NAME}
+              </div>
+              <div
+                data-testid="splash-panel"
+                className="flex w-full max-w-[400px] flex-col items-center rounded-xl px-7 py-6 text-center backdrop-blur-xl"
+                style={
+                  {
+                    background:
+                      'color-mix(in srgb, var(--settings-theme-auto-dark) 78%, transparent)',
+                    boxShadow:
+                      'inset 0 0 0 1px color-mix(in srgb, var(--lightbox-toolbar-border) 60%, transparent)',
+                    WebkitAppRegion: 'no-drag',
+                  } as React.CSSProperties
+                }
+              >
+                {title !== null && (
+                  <h2
+                    className="text-16 font-semibold leading-snug"
+                    style={{ color: 'var(--lightbox-toolbar-fg-hover)' }}
+                  >
+                    {title}
+                  </h2>
+                )}
+                {subtitle && (
+                  <p
+                    className="mt-2 line-clamp-3 text-13 leading-relaxed [text-wrap:pretty]"
+                    style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                  >
+                    {subtitle}
+                  </p>
+                )}
+
+                {isDownloading && (
+                  <div className="mt-5 w-full">
+                    <div
+                      data-testid="splash-progress-track"
+                      className="h-1.5 w-full overflow-hidden rounded-full"
+                      style={{ background: 'var(--lightbox-toolbar-hover-bg)' }}
+                    >
+                      <div
+                        data-testid="splash-progress-fill"
+                        className={cn(
+                          'h-full rounded-full',
+                          skipTransition ? '' : 'transition-[width] duration-[var(--motion-base)] ease-[var(--motion-ease-move)]',
+                        )}
+                        style={{
+                          width: `${statsProgress}%`,
+                          background: 'var(--lightbox-toolbar-fg-hover)',
+                        }}
+                      />
+                    </div>
+                    <div
+                      data-testid="splash-progress-stats"
+                      className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-12 tabular-nums"
+                      style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                    >
+                      <span>{statsPercent}%</span>
+                      {statsStatus ? (
+                        statsStatus.map((part) => (
+                          <span key={part} className="contents">
+                            <span>·</span>
+                            <span>{part}</span>
+                          </span>
+                        ))
+                      ) : (
+                        <>
+                          {statsInfo.speed && (
+                            <>
+                              <span>·</span>
+                              <span>{statsInfo.speed}</span>
+                            </>
+                          )}
+                          {statsInfo.downloaded && statsInfo.total && (
+                            <>
+                              <span>·</span>
+                              <span>
+                                {statsInfo.downloaded} / {statsInfo.total}
+                              </span>
+                            </>
+                          )}
+                          {statsEta && (
+                            <>
+                              <span>·</span>
+                              <span>{statsEta}</span>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {workspaceMigrationProgress && (
+                  <div className="mt-5 w-full">
+                    <div
+                      role="progressbar"
+                      aria-label={t('splash.workspaceMigration.progressLabel')}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={workspaceMigrationPercent}
+                      data-testid="workspace-migration-progress-track"
+                      className="h-1.5 w-full overflow-hidden rounded-full"
+                      style={{ background: 'var(--lightbox-toolbar-hover-bg)' }}
+                    >
+                      <div
+                        data-testid="workspace-migration-progress-fill"
+                        className="h-full rounded-full transition-[width] duration-[var(--motion-base)] ease-[var(--motion-ease-out)] motion-reduce:transition-none"
+                        style={{
+                          width: `${workspaceMigrationPercent}%`,
+                          background: 'var(--lightbox-toolbar-fg-hover)',
+                        }}
+                      />
+                    </div>
+                    {workspaceMigrationProgress.totalBytes > 0 ? (
+                      <div
+                        data-testid="workspace-migration-bytes"
+                        className="mt-2.5 text-12 tabular-nums"
+                        style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                      >
+                        {formatBytes(workspaceMigrationProgress.copiedBytes)} /{' '}
+                        {formatBytes(workspaceMigrationProgress.totalBytes)}
+                      </div>
+                    ) : null}
+                    <div
+                      data-testid="workspace-migration-safety-hint"
+                      className="mt-3 text-12 leading-relaxed [text-wrap:pretty]"
+                      style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                    >
+                      {t('splash.workspaceMigration.safetyHint')}
+                    </div>
+                  </div>
+                )}
+
+                {!workspaceMigrationProgress && dbCleanupProgress && (
+                  <div className="mt-5 w-full">
+                    <div
+                      role="progressbar"
+                      aria-label={t('splash.databaseCleanup.progressLabel')}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={dbCleanupPercent}
+                      data-testid="database-cleanup-progress-track"
+                      className="h-1.5 w-full overflow-hidden rounded-full"
+                      style={{ background: 'var(--lightbox-toolbar-hover-bg)' }}
+                    >
+                      <div
+                        data-testid="database-cleanup-progress-fill"
+                        className="h-full rounded-full transition-[width] duration-[var(--motion-base)] ease-[var(--motion-ease-move)] motion-reduce:transition-none"
+                        style={{
+                          width: `${dbCleanupPercent}%`,
+                          background: 'var(--lightbox-toolbar-fg-hover)',
+                        }}
+                      />
+                    </div>
+                    <div
+                      data-testid="database-cleanup-time"
+                      className="mt-2.5 text-12 tabular-nums"
+                      style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                    >
+                      {dbCleanupProgress.phase === 'finalizing'
+                        ? t('splash.databaseCleanup.elapsedFinalizing', {
+                            elapsed: formatDbCleanupDuration(dbCleanupElapsedMs),
+                          })
+                        : t('splash.databaseCleanup.elapsedAndRemaining', {
+                            elapsed: formatDbCleanupDuration(dbCleanupElapsedMs),
+                            remaining: formatDbCleanupDuration(dbCleanupRemainingMs),
+                          })}
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="database-cleanup-cancel"
+                      disabled={!dbCleanupProgress.cancellable || dbCleanupCancelPending}
+                      onClick={requestDbCleanupCancel}
+                      className="mt-3 inline-flex h-8 items-center justify-center rounded-full px-4 text-13 font-medium transition-colors hover:bg-[var(--lightbox-toolbar-hover-bg)] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                      style={{ color: 'var(--lightbox-toolbar-fg-hover)' }}
+                    >
+                      {dbCleanupProgress.phase === 'cancelling' || dbCleanupCancelPending
+                        ? t('splash.databaseCleanup.cancellingAction')
+                        : dbCleanupProgress.phase === 'finalizing'
+                          ? t('splash.databaseCleanup.finalizingAction')
+                          : t('splash.databaseCleanup.cancelAction')}
+                    </button>
+                    <div
+                      data-testid="database-cleanup-safety-hint"
+                      className="mt-2 text-12 leading-relaxed [text-wrap:pretty]"
+                      style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                    >
+                      {dbCleanupProgress.phase === 'finalizing'
+                        ? t('splash.databaseCleanup.finalizingHint')
+                        : dbCleanupProgress.phase === 'cancelling'
+                          ? t('splash.databaseCleanup.cancellingHint')
+                          : t('splash.databaseCleanup.cancelHint')}
+                    </div>
+                  </div>
+                )}
+
+                {!workspaceMigrationProgress && !dbCleanupProgress && activeDbMigrationProgress && (
+                  <div className="mt-5 w-full">
+                    <div
+                      role="progressbar"
+                      aria-label={t('splash.databaseMigration.progressLabel')}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={dbMigrationPercent}
+                      data-testid="database-migration-progress-track"
+                      className="h-1.5 w-full overflow-hidden rounded-full"
+                      style={{ background: 'var(--lightbox-toolbar-hover-bg)' }}
+                    >
+                      <div
+                        data-testid="database-migration-progress-fill"
+                        className="h-full rounded-full transition-[width] duration-[var(--motion-base)] ease-[var(--motion-ease-out)] motion-reduce:transition-none"
+                        style={{
+                          width: `${dbMigrationPercent}%`,
+                          background: 'var(--lightbox-toolbar-fg-hover)',
+                        }}
+                      />
+                    </div>
+                    {activeDbMigrationProgress.phase === 'backing-up' &&
+                    activeDbMigrationProgress.totalBytes > 0 ? (
+                      <div
+                        data-testid="database-migration-stats"
+                        className="mt-2.5 text-12 tabular-nums"
+                        style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                      >
+                        {formatBytes(activeDbMigrationProgress.copiedBytes)} /{' '}
+                        {formatBytes(activeDbMigrationProgress.totalBytes)}
+                      </div>
+                    ) : activeDbMigrationProgress.phase === 'migrating' &&
+                      activeDbMigrationProgress.totalMigrations > 0 ? (
+                      <div
+                        data-testid="database-migration-stats"
+                        className="mt-2.5 text-12 tabular-nums"
+                        style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                      >
+                        {t('splash.databaseMigration.stepCount', {
+                          current: Math.min(
+                            activeDbMigrationProgress.totalMigrations,
+                            activeDbMigrationProgress.completedMigrations + 1,
+                          ),
+                          total: activeDbMigrationProgress.totalMigrations,
+                        })}
+                      </div>
+                    ) : null}
+                    <div
+                      data-testid="database-migration-safety-hint"
+                      className="mt-3 text-12 leading-relaxed [text-wrap:pretty]"
+                      style={{ color: 'var(--lightbox-toolbar-fg)' }}
+                    >
+                      {t('splash.databaseMigration.safetyHint')}
+                    </div>
+                  </div>
+                )}
+
+                {isEnvFailed && (
+                  <button
+                    type="button"
+                    data-testid="splash-retry-button"
+                    onClick={onTipsClick}
+                    className="mt-5 flex h-10 w-full items-center justify-center rounded-full text-14 font-medium transition-opacity hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    style={{
+                      background: 'var(--lightbox-toolbar-fg-hover)',
+                      color: 'var(--settings-theme-auto-dark)',
+                    }}
+                  >
+                    {t('splash.envFailed.retry')}
+                  </button>
+                )}
+
+                {dialogKind === 'manifest' && (
+                  <button
+                    type="button"
+                    data-testid="splash-manifest-failed-cta"
+                    onClick={onRetryManifest}
+                    className="mt-5 flex h-10 w-full items-center justify-center rounded-full text-14 font-medium transition-opacity hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    style={{
+                      background: 'var(--lightbox-toolbar-fg-hover)',
+                      color: 'var(--settings-theme-auto-dark)',
+                    }}
+                  >
+                    {t('splash.manifestFailed.confirm')}
+                  </button>
+                )}
+
+                {dialogKind === 'download' && (
+                  <button
+                    type="button"
+                    data-testid="splash-download-failed-cta"
+                    onClick={onRetryDownload}
+                    className="mt-5 flex h-10 w-full items-center justify-center rounded-full text-14 font-medium transition-opacity hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    style={{
+                      background: 'var(--lightbox-toolbar-fg-hover)',
+                      color: 'var(--settings-theme-auto-dark)',
+                    }}
+                  >
+                    {t('splash.downloadFailed.confirm')}
+                  </button>
+                )}
+
+                {dialogKind === 'spawn' && (
+                  <button
+                    type="button"
+                    data-testid="splash-spawn-failed-cta"
+                    onClick={onSpawnFailedDownload}
+                    className="mt-5 flex h-10 w-full items-center justify-center rounded-full text-14 font-medium transition-opacity hover:opacity-90 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    style={{
+                      background: 'var(--lightbox-toolbar-fg-hover)',
+                      color: 'var(--settings-theme-auto-dark)',
+                    }}
+                  >
+                    {t('splash.spawnFailed.confirm')}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        /* 1819×2098 设计画布(与 LoginBrandStage/LoginStage 同 desktopScale 对齐) */
+        <div
+          data-testid="splash-stage"
+          className="absolute left-1/2 top-1/2"
+          style={{
+            width: STAGE.width,
+            height: STAGE.height,
+            transform: `translate(-50%, -50%) scale(${scale})`,
+            transformOrigin: '50% 50%',
+          }}
+        >
         {/* 统一白面板:登录同款(680×440 r36 @570,1229,wave4 五帧同位)。
             no-drag 盒高度取 SPLASH_PANEL.height 而非 LOGIN_GROUP.height:登录组高
             (620,含圆钮行)与 Splash 无关,跟着它会把面板底下的空白也划成不可拖拽区。
@@ -946,6 +1299,7 @@ export function SplashScreen() {
           </LoginPanel>
         </div>
       </div>
+      )}
     </div>
   );
 }

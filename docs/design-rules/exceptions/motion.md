@@ -20,6 +20,7 @@ not interaction tiers; do not reuse them.
 | Thinking dots | `.thinking-dot` in `ThinkingCard` (Mobile mirrors it in `ThinkingDots.tsx`) | Three dots brighten in turn, `thinking-dot-wave` 1.2s ease-in-out, opacity 0.25 ↔ 1, staggered 0.2s | Static |
 | GhostTool running sweep | `.ghost-card-sweep` in `GhostToolCard` while a plugin call runs | One diagonal neutral band crosses the card, `ghost-card-sweep` 2.2s ease-in-out, transform only; color exemption in §15.4 | Animation removed |
 | Agent Island mascot preview (D-07, **brand exception**) | `.agent-island-mascot-*` in Settings → Agent Island (`AgentIslandSection`): the row preview and the expanded character cards; the native Agent Island mascot (`native/agent-island/`) is covered by the same registration | Per-state loops on the character, eyes and sparkles: idle float 1.7s, working type 520ms, waiting focus 1.15s, completed hop + sparkle 720ms; the preview advances every character to its next state every 1.7s. Transform / opacity only. Parameters stay as shipped (maintainer: keep current behavior) | Static |
+| AIbert 登录与启动 | `.cosmic-accretion`、`.cosmic-stars`、`.cosmic-parallax` 与 `.splash-galaxy` | 仅对近侧盘面采样，沿弯曲盘面传播细小纹理扰动，中心带较快、外缘较慢；无周期性交叠或额外光源。无 WebGL 2 时保留原图。黑洞轮廓及字标固定，鼠标不影响盘面。远景星点每 22 秒、近景星点每 13 秒完成一次单程漂移；仅近景随鼠标轻微偏移，离窗复位。启动星系原图轻微推近并缓慢偏转，窗口隐藏时循环暂停 | 静态星图与状态文案 |
 
 The voice exception exists because rotating or scaling the whole inline `<svg>` sweeps a
 paint box over neighbouring wrapped lines and makes Chromium repaint that text every frame

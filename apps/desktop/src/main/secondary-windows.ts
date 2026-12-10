@@ -48,6 +48,7 @@ import {
   createWindowBackdropMaterialArgument,
   WINDOW_BACKDROP_MATERIAL_CHANGED_CHANNEL,
 } from '../shared/windowBackdrop.js';
+import { DEFAULT_FAMILY_ID } from '../shared/themeFamilies.js';
 import { isHardwareAccelerationDisabled } from './gpuRenderingPolicy.js';
 import type { WindowsBackdropMaterial } from './vibrancyConfig.js';
 import { installSelectionContextMenu } from './selection-context-menu.js';
@@ -164,7 +165,7 @@ export function openSessionInNewWindow(
         ? '#1f1f1e'
         : '#f8f8f6';
   const winBackdropConfig = resolveVibrancyConfig(
-    persistedTheme?.familyId ?? 'cindy',
+    persistedTheme?.familyId ?? DEFAULT_FAMILY_ID,
     isDark,
     process.platform,
   );

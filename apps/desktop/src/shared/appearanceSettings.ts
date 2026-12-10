@@ -1,4 +1,5 @@
 import { APP_ICONS, isAppIcon, type AppIcon } from '@aibert/maker-shared/app-icons';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { DEFAULT_FONT_SIZES } from './generated/appearance-tokens';
 import { normalizePluginAppearanceSettings, type PluginAppearanceSettingsFields } from './pluginAppearance';
 import type { AppearanceFontResource } from './pluginAppearance';
@@ -34,8 +35,17 @@ export interface AppearanceOverrides extends PluginAppearanceSettingsFields {
   appIcon?: AppIcon;
 }
 
-/** macOS Dock icon choices; the list and artwork are shared with Mobile. */
+/** Keep persisted IDs compatible with older desktop builds and iOS. */
 export { APP_ICONS, isAppIcon, type AppIcon };
+
+export const DOCK_ICON_CHOICES: readonly AppIcon[] = ALBERT_DESKTOP_BRAND
+  ? ['default', 'cat']
+  : APP_ICONS;
+
+/** Display retired Dock choices as the default while leaving the saved value readable. */
+export function resolveDockIcon(icon: AppIcon): AppIcon {
+  return DOCK_ICON_CHOICES.includes(icon) ? icon : 'default';
+}
 
 export type WallpaperMotion = 'static' | 'dynamic';
 

@@ -60,7 +60,7 @@ import {
 } from './LoginControls';
 import { useResendCountdown } from './useResendCountdown';
 import { CURRENT_AIBERT_REGION } from '../../../shared/brandRegion';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { shouldLabelRegion } from '../../../shared/regionCode';
 import { LEGAL_LINKS } from '../../../shared/legalLinks';
 import { resolveIdentifierMethod } from '../../../shared/loginIdentifierMethod';
@@ -1364,25 +1364,56 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
     );
   };
 
-  const renderContent = (): { node: ReactNode; ssoOrgGroupY: boolean; compact?: boolean } => {
+  const renderContent = (): {
+    node: ReactNode;
+    ssoOrgGroupY: boolean;
+    compact?: boolean;
+    cinema?: boolean;
+  } => {
     if (albertLogin && signInToAlbert && !hostNotStarted && !credentialStoreFailed) {
       return {
         ssoOrgGroupY: false,
         compact: true,
+        cinema: true,
         node: (
-          <LoginPanel testId="login-panel-albert-dev" compact>
-            <LoginTitleBlock title={BRAND_NAME} subtitle={t('login.albertDevSubtitle')} compact />
-            <LoginPrimaryButton
-              compact
+          <div
+            data-testid="login-panel-albert-dev"
+            className="flex flex-col items-start text-left select-none"
+            style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+          >
+            <p className="cosmic-login-hint text-14 leading-relaxed">
+              {t('login.albertDevSubtitle')}
+            </p>
+            <button
               type="button"
-              loading={localModePending}
-              testId="login-albert-dev"
+              data-testid="login-albert-dev"
+              disabled={localModePending}
               onClick={() => void completeLoginTransition(signInToAlbert)}
+              className="inline-flex min-h-[clamp(44px,4.25vw,60px)] w-full py-2 items-center justify-center gap-2 rounded-full px-8 text-16 font-medium transition-opacity hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              style={{
+                background: 'var(--lightbox-toolbar-fg-hover)',
+                color: 'var(--settings-theme-auto-dark)',
+              }}
             >
-              {t(localModePending ? 'login.albertDevWaiting' : 'login.signIn')}
-            </LoginPrimaryButton>
-            {albertLoginError && <LoginErrorText compact>{t(albertLoginError)}</LoginErrorText>}
-          </LoginPanel>
+              {localModePending && (
+                <span
+                  aria-hidden
+                  className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+                />
+              )}
+              <span>{t(localModePending ? 'login.albertDevWaiting' : 'login.albertSignIn')}</span>
+            </button>
+
+            {albertLoginError && (
+              <p
+                role="alert"
+                className="mt-3 max-w-[340px] text-12 leading-relaxed"
+                style={{ color: LOGIN_COLORS.errorFg }}
+              >
+                {t(albertLoginError)}
+              </p>
+            )}
+          </div>
         ),
       };
     }
@@ -1594,21 +1625,22 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
     };
   };
 
-  const { node, ssoOrgGroupY, compact } = renderContent();
+  const { node, ssoOrgGroupY, compact, cinema } = renderContent();
   if (loginState?.step === 'completed') return null;
 
   // handoff 面板入场(demo 步骤 4:opacity 0→1 + 自下而上 20px,420ms
   // cubic-bezier(.35,.1,.25,1));panelRevealed 前完全隐藏且不吃点击,
   // 播放期外(回访 /login、无 Provider 单测)直落终态无过渡。
   const panelHidden = !handoff.panelRevealed;
+  const panelTiming = `${LOGIN_HANDOFF_TIMINGS.panelMs}ms ${LOGIN_HANDOFF_TIMINGS.panelEasing}`;
   const groupStyle: CSSProperties = {
     opacity: panelHidden ? 0 : 1,
-    transform: panelHidden
+    transform: cinema ? undefined : panelHidden
       ? `translateY(${LOGIN_HANDOFF_TIMINGS.panelRisePx}px)`
       : 'translateY(0px)',
     pointerEvents: panelHidden ? 'none' : undefined,
     transition: handoff.isPlaying
-      ? `opacity ${LOGIN_HANDOFF_TIMINGS.panelMs}ms ${LOGIN_HANDOFF_TIMINGS.panelEasing}, transform ${LOGIN_HANDOFF_TIMINGS.panelMs}ms ${LOGIN_HANDOFF_TIMINGS.panelEasing}`
+      ? `opacity ${panelTiming}${cinema ? '' : `, transform ${panelTiming}`}`
       : undefined,
   };
   const loginFooter = showLocalModeFooter && !albertLogin ? (
@@ -1649,6 +1681,7 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
       <LoginStage
         ssoOrgGroupY={ssoOrgGroupY}
         compact={compact}
+        cinema={cinema}
         groupStyle={groupStyle}
         footer={loginFooter}
         bottomReserve={panelBottomReserve}

@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 // The isolated entry retains the previews for both product editions.
-const macPreviewCount = 9;
+const macPreviewCount = 7;
 
 async function emittedPngs(entryPath = entry) {
   const normalizedEntry = entryPath.replace(/\\/g, '/');

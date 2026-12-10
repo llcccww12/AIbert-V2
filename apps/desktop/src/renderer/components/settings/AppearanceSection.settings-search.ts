@@ -2,7 +2,7 @@ import { TAB_LABEL_KEY } from '@/lib/tabLabels';
 import { wallpaperOptionLabelKey } from '@/lib/wallpaper';
 import { ALBERT_DOCK_ICON_ARTWORK } from '@aibert/maker-shared/app-icons';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
-import { APP_ICONS, SELECTABLE_WALLPAPER_IDS, type AppIcon } from '../../../shared/appearanceSettings';
+import { DOCK_ICON_CHOICES, SELECTABLE_WALLPAPER_IDS, type AppIcon } from '../../../shared/appearanceSettings';
 import { defineSettings, type SettingsSearchModule } from './settingsSearchTypes';
 
 /** Search entries owned by the Appearance tab (AppearanceSection + StreamFadeSection). */
@@ -142,7 +142,7 @@ export const appearanceSettings = defineSettings({
     titleKey: 'settings.appearance.appIcon.label',
     sectionKey: 'settings.appearance.themeLabel',
     descriptionKey: 'settings.appearance.appIcon.description',
-    options: APP_ICONS.map((value) => ({ value, labelKey: dockAppIconLabelKey(value) })),
+    options: DOCK_ICON_CHOICES.map((value) => ({ value, labelKey: dockAppIconLabelKey(value) })),
     // Only macOS can swap the Dock icon at runtime (see main/app-icon.ts).
     isVisible: ({ platform }) => platform === 'darwin',
   },

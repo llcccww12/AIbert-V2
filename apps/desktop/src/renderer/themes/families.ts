@@ -26,9 +26,9 @@ export interface ThemeFamily {
   dark: Theme | null;
 }
 
-export const DEFAULT_FAMILY_ID = 'cindy';
+export { DEFAULT_FAMILY_ID } from '../../shared/themeFamilies';
 
-// 顺序就是设置 dropdown 的显示顺序:Cindy 作为新用户默认主题置顶,
+// 顺序就是设置 dropdown 的显示顺序:AIbert 品牌主题置顶,
 // 之后按 light→dark 双变体优先, 再列 dark-only 家族。
 const BUILTIN_FAMILIES: ThemeFamily[] = [
   {

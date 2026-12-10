@@ -151,6 +151,9 @@ test('old approved hljs and asset values are narrow, not file bypasses; retired 
     ['components/ui/toast/Toast.tsx', "export const VARIANT_MAP = { info: { color: '#417CDD' } };", 'block'],
     ['styles/globals.css', '[data-theme="aibert-dark"] .hljs-section { color: #2573ec; }', 'allowed'],
     ['styles/globals.css', '.new-control { color: #2573ec; }', 'block'],
+    // DS-7 guard: the login artwork tint may pass only on the approved wordmark selector.
+    ['styles/globals.css', '.cosmic-title { color: #eddfc7; }', 'allowed'],
+    ['styles/globals.css', '.splash-galaxy-status { color: #eddfc7; }', 'block'],
     // The composer fallback exemption expired on 2026-09-17 (“集成收口删”); the fallbacks were removed 2026-11-11 (A-07).
     ['components/new-chat/ChatInput.tsx', "'var(--composer-pill-bg, #FCFCFC)'", 'block'],
     ['components/new-chat/ChatInput.tsx', "'var(--composer-pill-bg, #123abc)'", 'block'],
@@ -170,8 +173,8 @@ test('old approved hljs and asset values are narrow, not file bypasses; retired 
   assert.deepEqual(objectPathAt(anonymous, anonymous.indexOf('"#fff"')), []);
   const css = fs.readFileSync(path.join(root,renderer,'styles/globals.css'),'utf8');
   const approvedSelectors = inspect(renderer+'styles/globals.css',css).filter(f=>f.rule==='bare-color' && f.disposition==='allowed');
-  // Composer Stop working glow palette (DESIGN §2, registered 2026-11-18), then the hljs pair.
-  assert.deepEqual(approvedSelectors.map(f=>f.value),['#32c850','#1eb9aa','#ff7828','#6446ff','#f032b4','#b428f0','#288cff','#ff3264','#ffffff','#000000','#2573ec','#c9d1d9']);
+  // Composer Stop working glow palette (DESIGN §2), login artwork tint (login-flow §16), then the hljs pair.
+  assert.deepEqual(approvedSelectors.map(f=>f.value),['#32c850','#1eb9aa','#ff7828','#6446ff','#f032b4','#b428f0','#288cff','#ff3264','#ffffff','#000000','#eddfc7','#2573ec','#c9d1d9']);
   for (const file of ['components/settings/AgentIslandSection.tsx', 'components/settings/WorkLouderCodexKeyboardLayout.tsx']) {
     const source = fs.readFileSync(path.join(root, renderer + file), 'utf8');
     const hits = inspect(renderer + file, source).filter(f => f.rule === 'bare-color');

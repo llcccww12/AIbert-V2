@@ -2218,9 +2218,7 @@
           "cat": "黑貓",
           "wordmark": "AIbert 字標",
           "mark": "AIbert 符號",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "銅色環"
         }
       },
       "sidebarAndPanels": "側邊欄與面板",
@@ -10568,7 +10566,8 @@
       "createDescPhone": "用這個手機號碼註冊 AIbert",
       "createDescSocial": "用這個 {{provider}} 帳號註冊"
     },
-    "albertDevSubtitle": "在瀏覽器登入，完成後返回應用程式。",
+    "albertSignIn": "登入",
+    "albertDevSubtitle": "瀏覽器登入後，請返回應用程式",
     "albertDevWaiting": "等待瀏覽器授權…",
     "albertDevTimedOut": "瀏覽器授權已逾時，請重新登入並在瀏覽器中完成授權。",
     "albertDevFailed": "{{appName}} 登入失敗，請確認伺服器位址後再試一次"
@@ -10593,6 +10592,7 @@
       "updating": "AIbert 更新中…",
       "updateDone": "更新完成，等待自動重啟…",
       "checkingEnv": "執行環境檢測中…",
+      "loadingGalaxy": "正在載入星系",
       "waking": "喚醒 AIbert 中…",
       "envFailed": "環境初始化失敗，點選重試"
     },

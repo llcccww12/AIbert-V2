@@ -2218,9 +2218,7 @@
           "cat": "黑猫",
           "wordmark": "AIbert 字标",
           "mark": "AIbert 符号",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "铜色环"
         }
       },
       "sidebarAndPanels": "侧边栏与面板",
@@ -10425,7 +10423,8 @@
     "ssoRequired": "该企业要求通过 SSO 登录",
     "ssoEntry": "使用企业 SSO 登录",
     "localModeEntry": "跳过登录",
-    "albertDevSubtitle": "在浏览器登录，完成后返回应用。",
+    "albertSignIn": "登入",
+    "albertDevSubtitle": "浏览器登入后，请返回应用",
     "albertDevWaiting": "等待浏览器授权",
     "albertDevTimedOut": "浏览器授权已超时，请重新登录并在浏览器中完成授权。",
     "albertDevFailed": "{{appName}} 登录失败，请检查服务器地址后重试",
@@ -10593,6 +10592,7 @@
       "updating": "AIbert 更新中…",
       "updateDone": "更新完成，等待自动重启…",
       "checkingEnv": "运行环境检测中…",
+      "loadingGalaxy": "正在载入星系",
       "waking": "唤醒 AIbert 中…",
       "envFailed": "环境初始化失败，点击重试"
     },

@@ -4,6 +4,7 @@ import type { AppPreferencePatch } from '../../shared/appPreferenceControl.js';
 import type { HostSettingState } from '../../shared/hostSettings.js';
 import type { SettingsEditableValue } from '../../shared/settingsEditableCatalog.js';
 import { SETTINGS_DISPLAY_LOCALES } from '../../shared/settingsReadCatalog.js';
+import { DEFAULT_FAMILY_ID } from '../../shared/themeFamilies.js';
 import { HostSettingsError } from './operations.js';
 
 /**
@@ -23,7 +24,7 @@ export const isDesktopPreferenceDomain = (domain: string): domain is DesktopPref
 
 // The desktop's own defaults (the setting hooks' fallbacks).
 const DEFAULTS: Record<string, SettingsEditableValue> = {
-  themeFamilyId: 'cindy', theme: 'system', locale: 'system', sidebarPinnedMode: 'text', sidebarMainMode: 'list', ghostPanelRestoreMode: 'bubble',
+  themeFamilyId: DEFAULT_FAMILY_ID, theme: 'system', locale: 'system', sidebarPinnedMode: 'text', sidebarMainMode: 'list', ghostPanelRestoreMode: 'bubble',
   composerSendShortcut: 'enter', webLinkOpenPreference: 'external', localLinkOpenPreference: 'sidebar', streamFadePreference: 'on',
   promptRecommendationEnabled: true, messageNavRailEnabled: true,
   notificationsEnabled: true, feishuNotificationsEnabled: false, swallowActivationClick: false, networkDebugEnabled: false,

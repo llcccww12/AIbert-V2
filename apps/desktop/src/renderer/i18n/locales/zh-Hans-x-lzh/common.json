@@ -2218,9 +2218,7 @@
           "cat": "玄猫",
           "wordmark": "AIbert 字标",
           "mark": "AIbert 符记",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "铜环"
         }
       },
       "sidebarAndPanels": "侧栏与面板",
@@ -10568,6 +10566,7 @@
       "createDescPhone": "以此手机号注籍 AIbert",
       "createDescSocial": "以此 {{provider}} 名籍注籍"
     },
+    "albertSignIn": "登门",
     "albertDevSubtitle": "于浏览器登入，既毕返应用。",
     "albertDevWaiting": "正待浏览器授权…",
     "albertDevTimedOut": "浏览器授权已超时，请重新登录并在浏览器中完成授权。",
@@ -10593,6 +10592,7 @@
       "updating": "AIbert 方脱胎换骨…",
       "updateDone": "更新已毕，少顷自行重启，焕然一新…",
       "checkingEnv": "方察运行环境，整装待发…",
+      "loadingGalaxy": "星系将现",
       "waking": "大梦谁先觉？AIbert 方醒…",
       "envFailed": "环境初始化未成，点此再试"
     },

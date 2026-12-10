@@ -8,7 +8,7 @@ import { Tip } from '@/components/ui/tooltip';
 import { getInitialAppearanceSettings } from '@/hooks/useFontSettings';
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
-import { APP_ICONS, normalizeAppearanceSettings, type AppIcon } from '../../../shared/appearanceSettings';
+import { DOCK_ICON_CHOICES, normalizeAppearanceSettings, resolveDockIcon, type AppIcon } from '../../../shared/appearanceSettings';
 import { appearanceSettings, dockAppIconLabelKey } from './AppearanceSection.settings-search';
 
 /**
@@ -49,7 +49,7 @@ function previewUrl(icon: AppIcon, dark: boolean): string {
 export function DockIconPicker() {
   const { t } = useTranslation();
   const isDark = useIsDarkMode();
-  const [selected, setSelected] = useState<AppIcon>(() => getInitialAppearanceSettings().appIcon);
+  const [selected, setSelected] = useState<AppIcon>(() => resolveDockIcon(getInitialAppearanceSettings().appIcon));
   const selectedRef = useRef(selected);
   const confirmedRef = useRef(selected);
   const pendingRef = useRef<Array<{ icon: AppIcon }>>([]);
@@ -64,7 +64,7 @@ export function DockIconPicker() {
   useEffect(
     () =>
       window.electronAPI?.appearanceSettings?.onChanged?.((next) => {
-        confirmedRef.current = normalizeAppearanceSettings(next).appIcon;
+        confirmedRef.current = resolveDockIcon(normalizeAppearanceSettings(next).appIcon);
         syncSelection();
       }),
     [syncSelection],
@@ -85,7 +85,7 @@ export function DockIconPicker() {
       .then(async () => {
         try {
           const saved = await bridge.setPatch({ appIcon: next });
-          confirmedRef.current = normalizeAppearanceSettings(saved).appIcon;
+          confirmedRef.current = resolveDockIcon(normalizeAppearanceSettings(saved).appIcon);
         } catch {
           toast.error(t('settings.appearance.appIcon.saveFailed'));
         } finally {
@@ -100,14 +100,15 @@ export function DockIconPicker() {
     if (!step) return;
     event.preventDefault();
     const index =
-      (APP_ICONS.indexOf(selectedRef.current) + step + APP_ICONS.length) % APP_ICONS.length;
-    select(APP_ICONS[index]);
+      (DOCK_ICON_CHOICES.indexOf(selectedRef.current) + step + DOCK_ICON_CHOICES.length) %
+      DOCK_ICON_CHOICES.length;
+    select(DOCK_ICON_CHOICES[index]);
     (event.currentTarget.parentElement?.children[index] as HTMLElement | undefined)?.focus();
   };
 
   return (
     <div className="flex gap-2" role="radiogroup" aria-label={t('settings.appearance.appIcon.label')}>
-      {APP_ICONS.map((icon) => {
+      {DOCK_ICON_CHOICES.map((icon) => {
         const isSelected = icon === selected;
         const label = t(dockAppIconLabelKey(icon));
         return (

@@ -29,6 +29,8 @@ const runtime: UiPageRuntime = {
 localStorage.clear();
 // Same preference keys the product reads on startup (useTheme STORAGE_KEY, localePreference),
 // plus the first-launch marker so the login light-mode gate does not override the theme.
+// Pin a dual-mode family for visual comparisons. The app default is dark-only.
+localStorage.setItem('theme.familyId', 'cindy');
 localStorage.setItem('theme', ctx.theme);
 localStorage.setItem('login.firstLaunchLightShown', '1');
 writeStoredLocale(ctx.locale);

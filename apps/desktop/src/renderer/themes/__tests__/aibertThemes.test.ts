@@ -401,7 +401,7 @@ describe('CINDY · ⑤ E1D 红色体系重构(中性 exact map + 红例外白名
 });
 
 // ===== ⑥ family =====
-describe('CINDY · ⑥ family(cindy 默认且置顶 / Classic 文案 / 9 主题快照)', () => {
+describe('CINDY · ⑥ family(GitHub 默认、cindy 置顶 / Classic 文案 / 9 主题快照)', () => {
   it('cindy family 存在,light/dark 双变体正确', () => {
     const families = getThemeFamilies();
     const fam = families.find((f) => f.id === 'cindy');
@@ -412,8 +412,8 @@ describe('CINDY · ⑥ family(cindy 默认且置顶 / Classic 文案 / 9 主题�
     expect(families[0]?.id).toBe('cindy');
   });
 
-  it('新用户默认选择 cindy,原 default 家族展示为 Classic', () => {
-    expect(DEFAULT_FAMILY_ID).toBe('cindy');
+  it('新用户默认选择 GitHub,原 default 家族展示为 Classic', () => {
+    expect(getThemeFamilies().find((f) => f.id === DEFAULT_FAMILY_ID)?.dark?.id).toBe('github-dark');
     expect(getThemeFamilies().find((f) => f.id === 'default')?.name).toBe('Classic');
   });
 

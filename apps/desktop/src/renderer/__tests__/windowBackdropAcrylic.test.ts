@@ -34,10 +34,10 @@ describe('Windows Acrylic resize backing contract', () => {
 
   it('uses the persisted family when choosing the creation-time material', () => {
     expect(bootstrapSource).toContain(
-      "persistedTheme?.familyId ?? 'cindy',\n    isDark,\n    process.platform,",
+      "persistedTheme?.familyId ?? DEFAULT_FAMILY_ID,\n    isDark,\n    process.platform,",
     );
     expect(secondaryWindowsSource).toContain(
-      "persistedTheme?.familyId ?? 'cindy',\n    isDark,\n    process.platform,",
+      "persistedTheme?.familyId ?? DEFAULT_FAMILY_ID,\n    isDark,\n    process.platform,",
     );
   });
 

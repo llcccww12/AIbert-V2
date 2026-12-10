@@ -3,6 +3,10 @@ import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding'
 
 import { LOGIN_HANDOFF_TIMINGS, useLoginHandoff } from '@/contexts/LoginHandoffContext';
 import { useIsDarkMode } from '@/components/markdown/useIsDarkMode';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { CosmicLockup } from '@/components/branding/CosmicLockup';
+import { AccretionFlow } from './AccretionFlow';
+import cosmicStage from '@/assets/login/cosmic-stage.png';
 
 import heroPng from '@/assets/login/hero.png';
 import heroPng2x from '@/assets/login/hero@2x.png';
@@ -45,11 +49,44 @@ import { useViewportSize } from './LoginStage';
  */
 export function LoginBrandStage() {
   const handoff = useLoginHandoff();
+  const reducedMotion = useReducedMotion();
   const { brandStageMounted, reportBrandAssetsReady } = handoff;
   useEffect(() => {
-    if (ALBERT_DESKTOP_BRAND && brandStageMounted) reportBrandAssetsReady();
-  }, [brandStageMounted, reportBrandAssetsReady]);
+    if (!ALBERT_DESKTOP_BRAND) return;
+    const root = document.documentElement;
+    if (brandStageMounted) {
+      root.setAttribute('data-cinema-stage', '1');
+    } else {
+      root.removeAttribute('data-cinema-stage');
+    }
+    return () => {
+      root.removeAttribute('data-cinema-stage');
+    };
+  }, [brandStageMounted]);
   const { width, height } = useViewportSize();
+  const artworkRef = useRef<HTMLImageElement>(null);
+  const starsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const stars = starsRef.current;
+    if (!stars || reducedMotion || !brandStageMounted) return;
+    const follow = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const x = (event.clientX / window.innerWidth - 0.5) * 18;
+      const y = (event.clientY / window.innerHeight - 0.5) * 12;
+      stars.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    const reset = () => { stars.style.transform = ''; };
+    window.addEventListener('pointermove', follow, { passive: true });
+    document.documentElement.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('pointermove', follow);
+      document.documentElement.removeEventListener('pointerleave', reset);
+      window.removeEventListener('blur', reset);
+      reset();
+    };
+  }, [brandStageMounted, reducedMotion]);
+
   const panelBottomReserve =
     handoff.panelBottomReserve ??
     (handoff.brandLayout === 'login' ? LOGIN_LOCAL_MODE.reservedHeight : 0);
@@ -134,8 +171,38 @@ export function LoginBrandStage() {
           backgroundColor: LOGIN_COLORS.bgBase,
         }}
       />
+      {ALBERT_DESKTOP_BRAND && (
+        <div
+          aria-hidden
+          data-testid="login-brand-cinema-bg"
+          className="splash-cinema-canvas absolute inset-0"
+        />
+      )}
       {/* 可动画内容子层:立绘/字标/Slogan(1819×2098 画布居中等比缩放) */}
       <div data-testid="login-brand-content" className="absolute inset-0" style={contentStyle}>
+        {ALBERT_DESKTOP_BRAND && (
+          <div
+            data-testid="login-brand-cinema-hero"
+            className="pointer-events-none absolute inset-0 flex flex-col select-none"
+          >
+            <div className="cosmic-scene">
+              <img
+                alt=""
+                ref={artworkRef}
+                src={cosmicStage}
+                className="cosmic-disc"
+                onLoad={reportBrandAssetsReady}
+                onError={reportBrandAssetsReady}
+              />
+              {!reducedMotion && <AccretionFlow source={artworkRef} />}
+            </div>
+            <div aria-hidden className="cosmic-stars absolute inset-0" />
+            <div ref={starsRef} aria-hidden className="cosmic-parallax absolute inset-0">
+              <div className="cosmic-stars cosmic-stars-near absolute inset-0" />
+            </div>
+            <CosmicLockup className="cosmic-anchor cosmic-title" />
+          </div>
+        )}
         <div
           data-testid="login-brand-canvas"
           className="absolute left-1/2 top-1/2"

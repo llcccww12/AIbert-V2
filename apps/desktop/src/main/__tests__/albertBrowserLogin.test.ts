@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, expect, it, vi } from 'vitest';
+import { DEFAULT_ALBERT_SERVER_URL } from '../../shared/albertServerUrl';
 
 vi.mock('electron', () => ({ app: {}, shell: {} }));
 const scope = vi.hoisted(() => ({
@@ -49,33 +50,37 @@ afterEach(() => {
   }
 });
 
-function submitAddress(entry: string, server: string, origin = new URL(entry).origin) {
-  return fetch(entry, {
-    method: 'POST',
-    redirect: 'manual',
-    headers: { Origin: origin },
-    body: new URLSearchParams({ server }),
-  });
+const configuredOrigin = new URL(DEFAULT_ALBERT_SERVER_URL).origin;
+
+function deploymentMetadata(origin: string) {
+  return {
+    issuer: origin,
+    authorization_endpoint: origin + '/oauth/authorize',
+    token_endpoint: origin + '/oauth/token',
+  };
 }
 
-// Browser integration. The existing tenant-switch tests only cover the saved
-// address. A new profile starts with the enterprise URL and can wait past two minutes.
-it('prefills the first server address and reports a ten-minute authorization timeout', async () => {
+// Browser integration: first sign-in opens the configured OAuth endpoint without
+// an address form, while the desktop still times out and closes its callback.
+it('opens the configured browser sign-in and times out after ten minutes', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  const fetcher = vi.fn().mockResolvedValue(Response.json(deploymentMetadata(configuredOrigin)));
+  vi.stubGlobal('fetch', fetcher);
   const opened = Promise.withResolvers<string>();
-  const result = authorizeInBrowser(null, async (entry) => opened.resolve(entry));
-  const observed = result.catch((error: unknown) => error);
+  const observed = authorizeInBrowser(null, async (entry) => opened.resolve(entry))
+    .catch((error: unknown) => error);
 
   try {
-    const entry = await opened.promise;
-    const form = await fetch(entry, { headers: { 'Accept-Language': 'zh-CN' } });
-    const html = await form.text();
-    expect(html).toContain('value="https://cac.century-albert.com:5173/"');
-    expect(html).toContain('登录已超时');
+    const authorize = new URL(await opened.promise);
+    expect(authorize.origin).toBe(configuredOrigin);
+    expect(authorize.pathname).toBe('/oauth/authorize');
+    expect(authorize.searchParams.get('redirect_uri')).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/oauth\/callback$/);
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      configuredOrigin + '/.well-known/oauth-authorization-server',
+      expect.objectContaining({ redirect: 'error' }),
+    );
     await vi.advanceTimersByTimeAsync(599_999);
-    const stillOpen = await fetch(entry);
-    expect(stillOpen.status).toBe(200);
-    await stillOpen.text();
+    expect(await Promise.race([observed, Promise.resolve('pending')])).toBe('pending');
     await vi.advanceTimersByTimeAsync(1);
     expect(await observed).toMatchObject({ message: expect.stringContaining('[CONNECTION_TIMEOUT]') });
   } finally {
@@ -83,9 +88,18 @@ it('prefills the first server address and reports a ten-minute authorization tim
   }
 });
 
-// Browser integration regression for the saved address and account mismatch in desktop login.
-// The older callback test stopped at token exchange and never verified workspace ownership.
-it.each(['different server', 'different account'])('allows an edited address and isolates a %s', async (change) => {
+// A misconfigured issuer or endpoint must never open a page on another host.
+it.each(['issuer', 'authorization_endpoint', 'token_endpoint'])('rejects a mismatched %s before opening the browser', async (key) => {
+  const metadata = { ...deploymentMetadata(configuredOrigin), [key]: 'https://other.example.test' };
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(metadata)));
+  const openBrowser = vi.fn();
+  await expect(authorizeInBrowser(null, openBrowser)).rejects.toThrow('[CONNECTION_FAILED]');
+  expect(openBrowser).not.toHaveBeenCalled();
+});
+
+// Browser integration regression: sign-in continues on the saved deployment
+// and only replaces account state after the correct workspace is active.
+it.each(['same account', 'different account'])('opens the saved deployment and binds a %s through the callback', async (change) => {
   let tenant: string;
   let tokenRequests = 0;
   let codeVerifier = '';
@@ -146,22 +160,12 @@ it.each(['different server', 'different account'])('allows an edited address and
   await new Promise<void>((resolve, reject) => fixture.once('error', reject).listen(0, '127.0.0.1', resolve));
   tenant = `http://127.0.0.1:${(fixture.address() as AddressInfo).port}`;
 
-  const previous = change === 'different server' ? scope.legacyBinding.origin : tenant;
-  const previousBinding = { ...scope.legacyBinding, origin: previous };
+  const previousBinding = { ...scope.legacyBinding, origin: tenant };
   scope.binding = JSON.stringify(previousBinding);
   const oldGrant = JSON.stringify({ ...previousBinding, refreshToken: 'fixture-refresh' });
   scope.secrets.set(scope.owner, oldGrant);
   const result = await connectAlbertModel(async (entry) => {
-    expect(entry).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/connect\/[\w-]+$/);
-    const form = await fetch(entry);
-    expect(form.headers.get('referrer-policy')).toBe('same-origin');
-    expect(await form.text()).toContain(`value="${previous}" placeholder="https://your-server.example.com" autofocus`);
-    expect((await submitAddress(entry, tenant, 'https://untrusted.example')).status).toBe(400);
-    expect((await submitAddress(entry, 'https://cindy.app')).status).toBe(400);
-
-    const redirect = await submitAddress(entry, tenant);
-    expect(redirect.status).toBe(303);
-    const authorize = new URL(redirect.headers.get('location')!);
+    const authorize = new URL(entry);
     expect(authorize.origin).toBe(tenant);
     expect(authorize.pathname).toBe('/oauth/authorize');
     const callback = new URL(authorize.searchParams.get('redirect_uri')!);
@@ -176,10 +180,14 @@ it.each(['different server', 'different account'])('allows an edited address and
     expect(createHash('sha256').update(codeVerifier).digest('base64url'))
       .toBe(authorize.searchParams.get('code_challenge'));
   });
-  expect(result.dataOwnerId).toMatch(/^albert-/);
-  expect(result.rememberAuthorization).toThrow(/Account changed/);
-  expect(isAlbertWorkspaceAuthorized()).toBe(false);
-  scope.owner = result.dataOwnerId;
+  if (change === 'different account') {
+    expect(result.dataOwnerId).toMatch(/^albert-/);
+    expect(result.rememberAuthorization).toThrow(/Account changed/);
+    expect(isAlbertWorkspaceAuthorized()).toBe(false);
+    scope.owner = result.dataOwnerId;
+  } else {
+    expect(result.dataOwnerId).toBe('local-v1');
+  }
   expect(result.rememberAuthorization()).toMatchObject(account);
   expect(isAlbertWorkspaceAuthorized()).toBe(true);
   await expect(getAlbertAccountProfile()).resolves.toMatchObject(account);
@@ -197,10 +205,16 @@ it.each(['different server', 'different account'])('allows an edited address and
   await expect(prepareAlbertModelsForAccount(true)).resolves.toMatchObject({ keys: {} });
   expect(modelKeyRequests).toBe(1);
 
-  expect(scope.secrets.get('local-v1')).toBe(oldGrant);
-  scope.owner = 'local-v1';
-  expect(isAlbertWorkspaceAuthorized()).toBe(false);
-  expect(hasAlbertAuthorization()).toBe(false);
+  if (change === 'different account') {
+    expect(scope.secrets.get('local-v1')).toBe(oldGrant);
+    scope.owner = 'local-v1';
+    expect(isAlbertWorkspaceAuthorized()).toBe(false);
+    expect(hasAlbertAuthorization()).toBe(false);
+  } else {
+    expect(JSON.parse(scope.secrets.get('local-v1')!)).toMatchObject({
+      origin: tenant, accountId: account.id, refreshToken: 'test-refresh',
+    });
+  }
 });
 
 // Cold-start regression: pre-existing local mode or a saved address can exist without a grant.

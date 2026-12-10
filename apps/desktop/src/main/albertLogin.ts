@@ -1,6 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { type AddressInfo } from 'node:net';
 import { app, shell } from 'electron';
 import type { CustomProviderConfig, PiReasoningEffort, ProviderRuntimeModelConfig } from '@aibert/model-providers';
@@ -353,79 +352,31 @@ async function exchangeAlbertTokens(origin: string, params: Record<string, strin
   return tokens;
 }
 
-function sendConnectPage(res: ServerResponse, language: string | undefined, boundOrigin: string | null, expiresAt: number, invalid = false) {
-  const zh = /^zh(?:-|,|;|$)/i.test(language ?? '');
-  // The saved origin already passed URL validation, but encode it for the HTML attribute.
-  const nonce = randomBytes(16).toString('base64url');
-  const address = (boundOrigin ?? DEFAULT_ALBERT_SERVER_URL).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-  res.writeHead(invalid ? 400 : 200, {
-    'Content-Type': 'text/html; charset=utf-8',
-    // Keep the same-origin POST's Origin header without referring the backend to the loopback page.
-    'Referrer-Policy': 'same-origin',
-    'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; form-action 'self' http: https:; frame-ancestors 'none'; base-uri 'none'`,
-    'X-Content-Type-Options': 'nosniff',
-  }).end(`<!doctype html>
-<html lang="${zh ? 'zh' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>${zh ? '登录' : 'Sign in to'} ${BRAND_NAME}</title>
-<style>
-  :root{color-scheme:light dark;font-family:system-ui}
-  body{margin:0;min-height:100svh;display:grid;place-items:center;background:Canvas;color:CanvasText;padding:1rem;box-sizing:border-box}
-  main{box-sizing:border-box;width:min(100%,27rem);padding:2rem;border:1px solid color-mix(in srgb,CanvasText 16%,Canvas);border-radius:1rem}
-  h1{font-size:1.5rem;margin:0 0 1.5rem}
-  label{display:block;font-weight:600;margin-bottom:.5rem}
-  input,button{font:inherit;box-sizing:border-box;width:100%;padding:.7rem .85rem;border-radius:.5rem;border:1px solid color-mix(in srgb,CanvasText 30%,Canvas)}
-  input{background:Field;color:FieldText}
-  button{margin-top:1rem;background:CanvasText;color:Canvas;cursor:pointer}
-</style>
-<main><h1>${zh ? '登录' : 'Sign in to'} ${BRAND_NAME}</h1>
-<form method="post">
-<label for="server">${zh ? '服务器地址' : 'Server address'}</label>
-<input id="server" name="server" type="url" required maxlength="2048" value="${address}" placeholder="https://your-server.example.com" autofocus>
-${invalid ? `<p role="alert">${zh ? `无法连接 ${BRAND_NAME} 服务，请检查地址后重试。` : `Could not connect to ${BRAND_NAME}. Check the server address and try again.`}</p>` : ''}
-<button>${zh ? '继续' : 'Continue'}</button>
-</form>
-<p id="expired" role="alert" hidden>${zh ? `登录已超时，请返回 ${BRAND_NAME} 桌面应用重新登录。` : `Sign-in timed out. Return to the ${BRAND_NAME} desktop app and try again.`}</p>
-<script nonce="${nonce}">
-  const expiresAt = ${expiresAt};
-  function showTimeout() {
-    if (Date.now() < expiresAt) return;
-    document.querySelector('form').hidden = true;
-    document.getElementById('expired').hidden = false;
-  }
-  setTimeout(showTimeout, Math.max(0, expiresAt - Date.now()));
-  document.addEventListener('visibilitychange', showTimeout);
-  window.addEventListener('pageshow', showTimeout);
-</script></main></html>`);
-}
-
-async function readConnectAddress(req: IncomingMessage): Promise<string | null> {
-  if (!req.headers['content-type']?.startsWith('application/x-www-form-urlencoded')) return null;
-  let input = '';
-  for await (const chunk of req) {
-    input += chunk;
-    if (input.length > 8192) return null;
-  }
-  const addresses = new URLSearchParams(input).getAll('server');
-  return addresses.length === 1 ? parseAlbertServerUrl(addresses[0]) : null;
-}
-
 export async function authorizeInBrowser(
   boundOrigin: string | null,
   openBrowser = (url: string) => shell.openExternal(url),
 ): Promise<{ origin: string; tokens: AlbertTokens }> {
+  const origin = parseAlbertServerUrl(boundOrigin ?? DEFAULT_ALBERT_SERVER_URL);
+  if (!origin) throwIpcError('CONNECTION_FAILED', 'Invalid enterprise sign-in address');
+  const authorizationEndpoint = origin + '/oauth/authorize';
+  const metadata = await request<{
+    issuer: string;
+    authorization_endpoint: string;
+    token_endpoint: string;
+  }>(origin, '/.well-known/oauth-authorization-server');
+  if (parseAlbertServerUrl(metadata?.issuer) !== origin ||
+      URL.parse(metadata.authorization_endpoint)?.href !== authorizationEndpoint ||
+      URL.parse(metadata.token_endpoint)?.href !== origin + '/oauth/token') {
+    throwIpcError('CONNECTION_FAILED', 'Enterprise sign-in endpoints do not match the configured address');
+  }
+
   const state = randomBytes(32).toString('base64url');
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
   const callbackPath = '/oauth/callback';
-  const connectPath = `/connect/${randomBytes(24).toString('base64url')}`;
   const callback = Promise.withResolvers<{ origin: string; tokens: AlbertTokens }>();
   let host: string;
-  let origin: string | null = null;
-  let submitting = false;
   let redeemed = false;
-  let closed = false;
-  let authorizationUrl: string;
-  let expiresAt: number;
   const server = createServer({ headersTimeout: 5_000, requestTimeout: 10_000, maxHeaderSize: 8_192 }, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -434,52 +385,14 @@ export async function authorizeInBrowser(
       res.writeHead(400).end('Invalid authorization response');
       return;
     }
-    if (url.pathname === connectPath) {
-      const language = req.headers['accept-language'];
-      if (req.method === 'GET') {
-        sendConnectPage(res, language, boundOrigin, expiresAt);
-      } else if (req.method === 'POST' && req.headers.origin === `http://${host}` && !submitting && !origin) {
-        submitting = true;
-        void (async () => {
-          let chosen: string | null = null;
-          try {
-            chosen = await readConnectAddress(req);
-            if (!chosen) {
-              sendConnectPage(res, language, boundOrigin, expiresAt, true);
-              return;
-            }
-            const metadata = await request<{
-              issuer: string; authorization_endpoint: string; token_endpoint: string;
-            }>(chosen, '/.well-known/oauth-authorization-server');
-            if (parseAlbertServerUrl(metadata?.issuer) !== chosen ||
-                URL.parse(metadata.authorization_endpoint)?.href !== chosen + '/oauth/authorize' ||
-                URL.parse(metadata.token_endpoint)?.href !== chosen + '/oauth/token') {
-              sendConnectPage(res, language, chosen, expiresAt, true);
-              return;
-            }
-            if (closed || res.destroyed) return;
-            origin = chosen;
-            res.writeHead(303, { Location: chosen + authorizationUrl }).end();
-          } catch {
-            if (!res.destroyed) sendConnectPage(res, language, chosen ?? boundOrigin, expiresAt, true);
-          } finally {
-            submitting = false;
-          }
-        })();
-      } else {
-        res.writeHead(400).end('Invalid sign-in request');
-      }
-      return;
-    }
     const [returnedState, duplicate] = url.searchParams.getAll('state');
     const matchesState = returnedState !== undefined && /^[\w-]{43}$/.test(returnedState) && duplicate === undefined &&
       timingSafeEqual(Buffer.from(returnedState), Buffer.from(state));
-    if (req.method !== 'GET' || url.pathname !== callbackPath || !matchesState || !origin || redeemed) {
+    if (req.method !== 'GET' || url.pathname !== callbackPath || !matchesState || redeemed) {
       res.writeHead(400).end('Invalid authorization response');
       return;
     }
     redeemed = true;
-    const verifiedOrigin = origin;
     const [code, duplicateCode] = url.searchParams.getAll('code');
     if (!code || duplicateCode !== undefined || code.length > 1024 || url.searchParams.has('error')) {
       const message = `${BRAND_NAME} authorization was not completed`;
@@ -487,7 +400,7 @@ export async function authorizeInBrowser(
       callback.reject(new Error(message));
       return;
     }
-    void exchangeAlbertTokens(verifiedOrigin, {
+    void exchangeAlbertTokens(origin, {
       client_id: clientId, grant_type: 'authorization_code', redirect_uri: `http://${host}${callbackPath}`,
       code_verifier: verifier, code,
     }).then((tokens) => {
@@ -495,7 +408,7 @@ export async function authorizeInBrowser(
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(
         zh ? `${BRAND_NAME} 授权成功，可以返回桌面应用。` : `${BRAND_NAME} authorized. You can return to the desktop app.`
       );
-      callback.resolve({ origin: verifiedOrigin, tokens });
+      callback.resolve({ origin, tokens });
     }).catch((error: unknown) => {
       res.writeHead(400).end(`${BRAND_NAME} authorization was not completed`);
       callback.reject(error);
@@ -512,16 +425,13 @@ export async function authorizeInBrowser(
     client_id: clientId, response_type: 'code', redirect_uri: redirect,
     scope: 'device:bind session:report', state, code_challenge: challenge, code_challenge_method: 'S256',
   });
-  authorizationUrl = `/oauth/authorize?${query}`;
-  expiresAt = Date.now() + browserAuthorizationTimeoutMs;
   const timeout = setTimeout(() => {
     callback.reject(createIpcError('CONNECTION_TIMEOUT', `${BRAND_NAME} browser authorization timed out`));
   }, browserAuthorizationTimeoutMs);
   try {
-    const [result] = await Promise.all([callback.promise, openBrowser(`http://${host}${connectPath}`)]);
+    const [result] = await Promise.all([callback.promise, openBrowser(`${authorizationEndpoint}?${query}`)]);
     return result;
   } finally {
-    closed = true;
     clearTimeout(timeout);
     server.close();
     server.closeIdleConnections();

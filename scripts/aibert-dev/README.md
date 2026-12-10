@@ -6,7 +6,7 @@ AIbertAI 源码快照来自 `AI平台桌面端-20261122` 的 `d9d4445`，放在�
 
 开发机需要 Go、PostgreSQL（带 pgvector）、RustFS 和 migrate。启动脚本优先用 PATH 上的 RustFS 和 migrate，也可用环境变量 `AIBERT_DEV_RUSTFS`、`AIBERT_DEV_MIGRATE` 指定路径。在本机已把这两个可执行文件放进测试状态目录的 `bin/`。
 
-首次拉取后，在 `aibert-platform/AIbertCode/aibertai/admin` 执行 `pnpm install --frozen-lockfile`。AIbert 的依赖按仓库开发文档安装。
+首次拉取后，在 `aibert-platform/AIbertCode/aibertai/admin` 执行 `pnpm install --frozen-lockfile`。AIbert 的依赖按仓库开发文档安装。用独立的本地联调工作区，将 [albertServerUrl.ts](../../apps/desktop/src/shared/albertServerUrl.ts) 的 `DEFAULT_ALBERT_SERVER_URL` 设为 `http://aibert.localhost:15183`，与隔离后台的公开地址一致。
 
 在仓库根目录分别打开终端，运行以下命令：
 
@@ -24,7 +24,7 @@ bash scripts/aibert-dev/start-desktop.sh
 ```
 
 - 管理后台地址为 <http://aibert.localhost:15183/console/statistics/models>。这个本地域名使浏览器登录状态与其他 localhost 服务隔离。测试邮箱为 `admin@aibert.test`，密码在测试状态目录的 `secrets` 文件的 `admin_password` 项。
-- 完成下方的邮件设置后，启动桌面端并在登录页点击「登录」。在浏览器的「服务器地址」页填写 `http://aibert.localhost:15183`，点击「继续」，使用后台启用的登录方式并完成授权。进入工作台后，在新建任务的模型选择器中选「AIbert local fixture」并发送测试消息。回复为 `AIBERT-E2E-OK`。
+- 完成下方的邮件设置后，启动桌面端并在登录页点击「登录」。浏览器会打开隔离后台的授权页。使用后台启用的登录方式并完成授权。进入工作台后，在新建任务的模型选择器中选「AIbert local fixture」并发送测试消息。回复为 `AIBERT-E2E-OK`。
 - 「客户端统计」会出现 AIbert Desktop 的登记记录。「模型统计」应新增 1 次调用、17 个输入 token、8 个输出 token。也可用 `node scripts/aibert-dev/admin-fixture.mjs --usage` 查看用量统计。
 
 ## 邮箱验证码联调
@@ -39,7 +39,7 @@ node scripts/aibert-dev/admin-fixture.mjs --email-login desktop-otp@aibert.test
 
 使用实际邮箱时，在该环境的管理后台打开「其他设置」，在「邮件设置」填写发件地址和 SMTP 参数，再在「登录方式」启用邮箱验证码。是否允许新用户通过验证码自动注册可在同一栏配置。
 
-私有化部署时，在浏览器的服务器地址页填写与后台 `PUBLIC_URL`（直接运行 Go 服务时为 `AIBERTAI_PUBLIC_URL`）一致的完整根地址，保留必要端口。地址支持 HTTPS，回环和私网 IPv4 也支持 HTTP。首次登录预填 `https://cac.century-albert.com:5173/`，后续预填上次成功登录的服务器地址。地址可直接修改。桌面端等待浏览器授权 10 分钟，超时后返回桌面重新点击登录。桌面授权、设备登记和模型调用使用同一服务器。应用内更新源由打包配置管理，见下方说明。
+私有化打包前，按[部署说明](../../aibert-platform/AIbertCode/aibertai/README.md#内网服务器部署)核对客户端默认登录地址与后台公开地址。首次登录直接打开配置的企业授权页。已有成功登录记录的客户端继续使用已绑定的地址。桌面端等待浏览器授权 10 分钟，超时后可返回桌面重新点击登录。
 
 AIbert 私有化客户端使用后台启用的登录方式。构建排除上游端点清单下载器、TapDB SDK 和日志上传模块。桌面端保留本地日志、诊断脱敏和配置的 AIbert 更新源。后台配置的模型、连接器和 SMTP 由部署方管理。
 
@@ -95,7 +95,7 @@ pnpm --filter desktop release:package -- --platform win32 --region global
 
 无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包在企业账号登录后，从当前服务器的 HTTPS 地址 `/api/public/v1/desktop-releases` 获取更新清单、热更新包和更新说明。切换服务器后使用新服务器的更新清单和安装包。还在使用历史固定更新源的旧客户端需通过原入口升级一次。隔离联调包还可使用构建时配置的回环发布源。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/desktop-updater.md)。
 
-本地更新源为 `http://127.0.0.1:15183/api/public/v1/desktop-releases`。本机 macOS 联调包使用 `dev` 构建区域及非零版本号，设置 `VITE_ALBERT_BRAND=1`、`AIBERT_DESKTOP_ISOLATED_RELEASE=1`。隔离包首次启动时显示登录页，在浏览器选择服务器并完成授权后进入工作台。验证更新时，将 `AIBERT_UPDATE_BASE_URL` 指向这个回环更新源。源码开发版 `0.0.0` 点击火苗会打开最新已发布版本的更新说明，尚未发布时提示「暂无更新公告」。安装验收使用有版本的隔离包。
+本地更新源为 `http://127.0.0.1:15183/api/public/v1/desktop-releases`。本机 macOS 联调包使用 `dev` 构建区域及非零版本号，设置 `VITE_ALBERT_BRAND=1`、`AIBERT_DESKTOP_ISOLATED_RELEASE=1`。隔离包首次启动时显示登录页，在浏览器打开配置的隔离服务器并完成授权后进入工作台。验证更新时，将 `AIBERT_UPDATE_BASE_URL` 指向这个回环更新源。源码开发版 `0.0.0` 点击火苗会打开最新已发布版本的更新说明，尚未发布时提示「暂无更新公告」。安装验收使用有版本的隔离包。
 
 启动隔离后台后，从仓库根目录发布已有的 AIbert 更新包。macOS 隔离构建满足上一段的配置时，ad-hoc 签名流程会同时产出手动安装 ZIP 和 `hotfix.zip`。第二个参数为可选的更新说明 JSON，版本号须和包一致。
 

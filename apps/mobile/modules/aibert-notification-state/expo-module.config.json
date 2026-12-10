@@ -1,1 +1,0 @@
-{"platforms":["apple"],"apple":{"podspecPath":"./ios/AIbertNotificationState.podspec","modules":["AIbertNotificationStateModule"],"appDelegateSubscribers":["AIbertNotificationStateSubscriber"]}}

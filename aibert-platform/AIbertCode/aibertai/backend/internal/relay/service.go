@@ -119,7 +119,7 @@ func NewService(pool *pgxpool.Pool, identities *identity.Service, devices *endpo
 		}
 	}
 	for _, origin := range config.DesktopOrigins {
-		if origin == "app://monkeyai" {
+		if origin == "app://aibert" {
 			continue
 		}
 		u, err := url.Parse(origin)
@@ -211,7 +211,7 @@ func (s *Service) Run(ctx context.Context) {
 
 func (s *Service) DeviceAuthorizationKey() []byte {
 	mac := hmac.New(sha256.New, s.key.Seed())
-	mac.Write([]byte("monkeyai:device-authorization:v1"))
+	mac.Write([]byte("aibert:device-authorization:v1"))
 	return mac.Sum(nil)
 }
 

@@ -26,7 +26,7 @@ type attachmentExtraction struct {
 
 func (s *Service) extractAttachment(w http.ResponseWriter, r *http.Request) {
 	principal, ok := identity.PrincipalFromContext(r.Context())
-	if !ok || principal.ClientID != "monkeyai-desktop" {
+	if !ok || principal.ClientID != "aibert-desktop" {
 		resource.Fail(r.Context(), w, &resource.Error{Status: http.StatusForbidden, Code: "attachment_permission_denied", Message: "此接口供桌面客户端读取附件"})
 		return
 	}

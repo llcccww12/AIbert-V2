@@ -45,7 +45,7 @@ type FileGrantV1 struct {
 
 func FileGrantV1Bytes(grant FileGrantV1) ([]byte, error) {
 	data, err := json.Marshal(grant)
-	return append([]byte("monkeyai.file-grant.v1\n"), data...), err
+	return append([]byte("aibert.file-grant.v1\n"), data...), err
 }
 
 type FileGrant struct {
@@ -71,7 +71,7 @@ type FileGrant struct {
 
 func FileGrantBytes(grant FileGrant) ([]byte, error) {
 	data, err := json.Marshal(grant)
-	return append([]byte("monkeyai:file-grant:v1\n"), data...), err
+	return append([]byte("aibert:file-grant:v1\n"), data...), err
 }
 
 func (s *Service) verifyFileV1(ctx context.Context, machine, raw, requested string) (FileGrant, *route, error) {
@@ -82,7 +82,7 @@ func (s *Service) verifyFileV1(ctx context.Context, machine, raw, requested stri
 	}
 	payload, err := base64.RawURLEncoding.Strict().DecodeString(parts[1])
 	var in FileGrantV1
-	if err != nil || len(payload) > 8<<10 || decodeMessage(payload, &in) != nil || in.Type != "monkeyai.file-grant.v1" || in.Version != 1 || in.KeyID == "" || in.SessionID == "" || in.Path == "" || (in.Purpose != "resource" && in.Purpose != "download") {
+	if err != nil || len(payload) > 8<<10 || decodeMessage(payload, &in) != nil || in.Type != "aibert.file-grant.v1" || in.Version != 1 || in.KeyID == "" || in.SessionID == "" || in.Path == "" || (in.Purpose != "resource" && in.Purpose != "download") {
 		if err != nil {
 			slog.WarnContext(ctx, "操作失败", "module", "relay", "operation", "verifyFileV1", "error", err)
 		}
@@ -238,7 +238,7 @@ func (s *Service) file(w http.ResponseWriter, r *http.Request) {
 	a := &access{id: grant.ConnectionID, clientGrant: grant.ClientGrantID, accessVersion: grant.AccessVersion, verifiedAt: time.Now(), expiresAt: grant.ExpiresAt, fileExpiresAt: grant.ExpiresAt, scopes: slices.Clone(grant.Scopes), grantVersion: grant.GrantVersion}
 	assertion := ""
 	if grant.ConnectionID != "" {
-		assertion, err = signWire(s.key, s.kid, map[string]any{"type": "monkeyai.access.assertion.v1", "issuer": s.config.PublicURL, "audience": "monkeyai-runtime", "kid": s.kid,
+		assertion, err = signWire(s.key, s.kid, map[string]any{"type": "aibert.access.assertion.v1", "issuer": s.config.PublicURL, "audience": "aibert-runtime", "kid": s.kid,
 			"authorization": map[string]any{"server_id": s.config.ServerID, "owner_user_id": grant.OwnerUserID, "machine_id": machine, "connection_id": grant.ConnectionID, "client_grant_id": grant.ClientGrantID,
 				"grant_version": grant.GrantVersion, "access_version": grant.AccessVersion, "lease_epoch": grant.LeaseEpoch, "scopes": grant.Scopes}, "expires_at": grant.ExpiresAt.UTC().Format(time.RFC3339Nano)})
 		if err != nil {

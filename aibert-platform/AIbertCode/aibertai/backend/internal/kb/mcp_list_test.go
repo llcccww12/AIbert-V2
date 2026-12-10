@@ -156,7 +156,7 @@ func TestMCPKBListResponseMatchesREST(t *testing.T) {
 		t.Fatal(err)
 	}
 	request := httptest.NewRequest(http.MethodGet, "/kb?owner=mine&page=1&page_size=1", nil)
-	request.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: session})
+	request.AddCookie(&http.Cookie{Name: "aibert_session", Value: session})
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, request)
 	if response.Code != http.StatusOK {

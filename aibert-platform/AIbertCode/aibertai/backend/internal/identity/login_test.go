@@ -93,8 +93,8 @@ func checkClientAuthorization(t *testing.T, s *Service, cookie *http.Cookie, use
 	const verifier = "012345678901234567890123456789012345678901234567890123456789"
 	digest := sha256.Sum256([]byte(verifier))
 	request, err := s.BeginAuthorization(t.Context(), url.Values{
-		"response_type": {"code"}, "client_id": {"monkeyai-desktop"},
-		"redirect_uri": {"monkeyai-desktop://oauth/callback"}, "state": {"login-state"},
+		"response_type": {"code"}, "client_id": {"aibert-desktop"},
+		"redirect_uri": {"aibert-desktop://oauth/callback"}, "state": {"login-state"},
 		"code_challenge": {base64.RawURLEncoding.EncodeToString(digest[:])}, "code_challenge_method": {"S256"},
 	})
 	if err != nil {

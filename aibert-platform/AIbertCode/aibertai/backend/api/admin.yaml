@@ -723,7 +723,7 @@ paths:
             Set-Cookie:
               schema:
                 type: string
-              description: monkeyai_session 会话 Cookie，默认有效期 7 天。
+              description: aibert_session 会话 Cookie，默认有效期 7 天。
         "400":
           description: 请求无效，或验证码无效、过期、超过错误次数限制
           content:
@@ -807,7 +807,7 @@ paths:
             Set-Cookie:
               schema:
                 type: string
-              description: monkeyai_session 会话 Cookie，默认有效期 7 天。
+              description: aibert_session 会话 Cookie，默认有效期 7 天。
         "400":
           description: 请求无效，或验证码无效、过期、超过错误次数限制
           content:
@@ -4887,12 +4887,12 @@ components:
     BrowserSession:
       type: apiKey
       in: cookie
-      name: monkeyai_session
+      name: aibert_session
       description: 任意有效浏览器登录会话，不要求管理员角色。
     AdminSession:
       type: apiKey
       in: cookie
-      name: monkeyai_session
+      name: aibert_session
       description: 管理后台登录后设置的 HttpOnly Session Cookie。
   parameters:
     ResourceID:

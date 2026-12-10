@@ -20,9 +20,9 @@ import (
 
 func kbTestPool(t *testing.T) (*pgxpool.Pool, string) {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行知识库数据库测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行知识库数据库测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -147,7 +147,7 @@ func TestRegisterAdminDeleteRemovesKbRelations(t *testing.T) {
 	call := func(id, match string, want int) {
 		t.Helper()
 		request := httptest.NewRequest(http.MethodDelete, "/kb/"+id, nil)
-		request.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: session})
+		request.AddCookie(&http.Cookie{Name: "aibert_session", Value: session})
 		if match != "" {
 			request.Header.Set("If-Match", match)
 		}

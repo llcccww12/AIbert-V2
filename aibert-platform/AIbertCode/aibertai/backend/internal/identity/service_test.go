@@ -14,8 +14,8 @@ import (
 
 func TestClientRegistry(t *testing.T) {
 	tests := map[string]string{
-		"monkeyai-desktop": "monkeyai-desktop://oauth/callback",
-		"monkeyai-mobile":  "monkeyai-mobile://oauth/callback",
+		"aibert-desktop": "aibert-desktop://oauth/callback",
+		"aibert-mobile":  "aibert-mobile://oauth/callback",
 	}
 	for clientID, redirectURI := range tests {
 		client, ok := Clients[clientID]
@@ -60,7 +60,7 @@ func TestAuthorizationRequestUsesClientRedirectURI(t *testing.T) {
 	redirectURI := "http://127.0.0.1:54321/oauth/callback"
 	request, err := service.newAuthorizationRequest(url.Values{
 		"response_type":         {"code"},
-		"client_id":             {"monkeyai-desktop"},
+		"client_id":             {"aibert-desktop"},
 		"redirect_uri":          {redirectURI},
 		"state":                 {"state"},
 		"code_challenge":        {"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},

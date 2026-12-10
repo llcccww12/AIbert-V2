@@ -1,2 +1,0 @@
--keep class app.aibert.agentnet.AIbertAgentNetModule { *; }
--keep class app.aibert.agentnet.AgentNetNotifications { *; }

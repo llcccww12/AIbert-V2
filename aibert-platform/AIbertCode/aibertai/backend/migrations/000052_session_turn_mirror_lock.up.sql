@@ -2,7 +2,7 @@ BEGIN;
 
 CREATE OR REPLACE FUNCTION session_turns_mirror() RETURNS trigger
 LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
-DECLARE progress session_turns_partition_state; marker text := coalesce(current_setting('monkeyai.turns_mirror',true),'');
+DECLARE progress session_turns_partition_state; marker text := coalesce(current_setting('aibert.turns_mirror',true),'');
     destination regclass; assignments text; conflict_columns text; data jsonb; sid uuid; verified boolean;
 BEGIN
     IF marker<>'' THEN RETURN NULL; END IF;
@@ -25,7 +25,7 @@ BEGIN
     IF TG_ARGV[0]='forward' OR progress.mirror_legacy THEN
         destination := CASE WHEN TG_ARGV[0]='forward' THEN progress.target_relation ELSE progress.source_relation END;
         conflict_columns := CASE WHEN TG_ARGV[0]='forward' THEN 'session_id,turn_index,started_at' ELSE 'session_id,turn_index' END;
-        PERFORM set_config('monkeyai.turns_mirror','mirror',true);
+        PERFORM set_config('aibert.turns_mirror','mirror',true);
         IF TG_OP='DELETE' THEN
             EXECUTE format('DELETE FROM %s WHERE session_id=$1 AND turn_index=$2 AND started_at=$3',destination)
                 USING OLD.session_id,OLD.turn_index,OLD.started_at;
@@ -35,7 +35,7 @@ BEGIN
             EXECUTE format('INSERT INTO %s SELECT (jsonb_populate_record(NULL::%s,$1)).* ON CONFLICT (%s) DO UPDATE SET %s',destination,destination,conflict_columns,assignments)
                 USING data;
         END IF;
-        PERFORM set_config('monkeyai.turns_mirror',marker,true);
+        PERFORM set_config('aibert.turns_mirror',marker,true);
     END IF;
     IF TG_OP='DELETE' THEN
         DELETE FROM session_turns_keys WHERE session_id=OLD.session_id AND turn_index=OLD.turn_index;

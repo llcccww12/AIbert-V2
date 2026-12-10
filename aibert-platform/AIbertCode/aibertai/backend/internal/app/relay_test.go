@@ -43,7 +43,7 @@ func (t connectorQueryTrace) TraceQueryStart(ctx context.Context, _ *pgx.Conn, d
 func (connectorQueryTrace) TraceQueryEnd(context.Context, *pgx.Conn, pgx.TraceQueryEndData) {}
 
 func TestRuntimeRelayApplication(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" || envconfig.Getenv("AIBERTAI_S3_ENDPOINT") == "" {
 		t.Skip("需要隔离 PostgreSQL 和 RustFS 测试环境")
 	}
@@ -87,13 +87,13 @@ func TestRuntimeRelayApplication(t *testing.T) {
 	if err = pool.QueryRow(ctx, "INSERT INTO users(name,email,role) VALUES('集成管理员','runtime-app@example.com','admin') RETURNING id").Scan(&user); err != nil {
 		t.Fatal(err)
 	}
-	if err = pool.QueryRow(ctx, "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'monkeyai-desktop',$2,now()+interval '1 day') RETURNING id", user, []string{"device:bind", "device:connect", "device:manage", "session:report"}).Scan(&grant); err != nil {
+	if err = pool.QueryRow(ctx, "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'aibert-desktop',$2,now()+interval '1 day') RETURNING id", user, []string{"device:bind", "device:connect", "device:manage", "session:report"}).Scan(&grant); err != nil {
 		t.Fatal(err)
 	}
 	token := "runtime-app-test"
 	digest := sha256.Sum256([]byte(token))
 	if _, err = pool.Exec(ctx, `INSERT INTO oauth_tokens(user_id,client_id,grant_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at)
-		VALUES($1,'monkeyai-desktop',$2,$3,'test-refresh',now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(digest[:])); err != nil {
+		VALUES($1,'aibert-desktop',$2,$3,'test-refresh',now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(digest[:])); err != nil {
 		t.Fatal(err)
 	}
 	_, signing, err := ed25519.GenerateKey(rand.Reader)
@@ -115,7 +115,7 @@ func TestRuntimeRelayApplication(t *testing.T) {
 		Issuer  string `json:"issuer"`
 		Runtime struct {
 			Features map[string]bool `json:"features"`
-		} `json:"monkeyai_runtime"`
+		} `json:"aibert_runtime"`
 	}
 	if err := json.Unmarshal(discovery.Body.Bytes(), &metadata); err != nil || discovery.Code != 200 || discovery.Header().Get("Cache-Control") != "no-store" || metadata.Issuer != "http://192.168.1.20:8080" || !metadata.Runtime.Features["terminal_ws"] || !metadata.Runtime.Features["runtime_relay"] {
 		t.Fatalf("终端发现声明未正确集成: %s %v", discovery.Body.String(), err)

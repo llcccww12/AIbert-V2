@@ -187,7 +187,7 @@ $$;
 CREATE FUNCTION billing_activity_mirror() RETURNS trigger
 LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
 DECLARE kind text := TG_ARGV[0]; direction text := TG_ARGV[1]; progress billing_activity_partition_state;
-    marker text := coalesce(current_setting('monkeyai.activity_mirror',true),'');
+    marker text := coalesce(current_setting('aibert.activity_mirror',true),'');
     destination regclass; assignments text; data jsonb; clock_column text; keys_table regclass;
 BEGIN
     -- Nested changes to a DIFFERENT table (billing -> model usage_known) must mirror.
@@ -205,7 +205,7 @@ BEGIN
     END IF;
     IF direction='forward' OR progress.mirror_legacy THEN
         destination := CASE WHEN direction='forward' THEN progress.target_relation ELSE progress.source_relation END;
-        PERFORM set_config('monkeyai.activity_mirror',marker || ',' || kind || ',',true);
+        PERFORM set_config('aibert.activity_mirror',marker || ',' || kind || ',',true);
         IF TG_OP='DELETE' THEN
             EXECUTE format('DELETE FROM %s WHERE id=$1 AND %I=$2',destination,progress.time_column)
                 USING OLD.id,(data->>progress.time_column)::timestamptz;
@@ -215,7 +215,7 @@ BEGIN
             EXECUTE format('INSERT INTO %s SELECT (jsonb_populate_record(NULL::%s,$1)).* ON CONFLICT (id,%I) DO UPDATE SET %s',destination,destination,progress.time_column,assignments)
                 USING data;
         END IF;
-        PERFORM set_config('monkeyai.activity_mirror',marker,true);
+        PERFORM set_config('aibert.activity_mirror',marker,true);
     END IF;
     IF TG_OP='DELETE' THEN
         EXECUTE format('DELETE FROM %s WHERE id=$1',keys_table) USING OLD.id;
@@ -254,11 +254,11 @@ BEGIN
     END IF;
     EXECUTE format('CREATE TABLE %I (LIKE %s INCLUDING DEFAULTS INCLUDING CONSTRAINTS)',part_name,progress.target_relation);
     -- Physical relocation is not a logical delete. Preserve keys, mirrors and projections.
-    marker := coalesce(current_setting('monkeyai.activity_mirror',true),'');
-    PERFORM set_config('monkeyai.activity_mirror',marker || ',' || kind || ',',true);
+    marker := coalesce(current_setting('aibert.activity_mirror',true),'');
+    PERFORM set_config('aibert.activity_mirror',marker || ',' || kind || ',',true);
     EXECUTE format('WITH moved AS (DELETE FROM %s WHERE %I >= $1 AND %I < $2 RETURNING *) INSERT INTO %I SELECT * FROM moved',default_table,progress.time_column,progress.time_column,part_name)
         USING starts_at,ends_at;
-    PERFORM set_config('monkeyai.activity_mirror',marker,true);
+    PERFORM set_config('aibert.activity_mirror',marker,true);
     EXECUTE format('ALTER TABLE %s ATTACH PARTITION %I FOR VALUES FROM (%L) TO (%L)',progress.target_relation,part_name,starts_at,ends_at);
 END;
 $$;

@@ -32,7 +32,7 @@ func (s *logoStore) PutBrandingLogo(ctx context.Context, key, user string) (Reco
 	if s.fail {
 		return Record{}, errors.New("write failed")
 	}
-	value := map[string]any{"workspace_name": "Monkey AI", "product_name": "MonkeyAI"}
+	value := map[string]any{"workspace_name": "Monkey AI", "product_name": "AIbert"}
 	if old, ok := s.records["branding"]; ok {
 		if err := json.Unmarshal(old.Value, &value); err != nil {
 			return Record{}, err

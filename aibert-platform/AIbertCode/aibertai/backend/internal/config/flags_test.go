@@ -10,7 +10,7 @@ import (
 )
 
 func TestLogLevelDefaultsAndOverrides(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://test")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://test")
 	for _, test := range []struct {
 		name string
 		env  string
@@ -25,7 +25,7 @@ func TestLogLevelDefaultsAndOverrides(t *testing.T) {
 		{name: "显式 WARN", env: "info", args: []string{"--log-level=warn"}, want: slog.LevelWarn},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			t.Setenv("MONKEYAI_LOG_LEVEL", test.env)
+			t.Setenv("AIBERTAI_LOG_LEVEL", test.env)
 			level, err := ParseLogLevel(test.args)
 			if err != nil || level != test.want {
 				t.Fatalf("日志构造级别 = %s，期望 %s: %v", level, test.want, err)
@@ -39,9 +39,9 @@ func TestLogLevelDefaultsAndOverrides(t *testing.T) {
 }
 
 func TestParseLogLevelWithoutBusinessConfiguration(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "")
-	t.Setenv("MONKEYAI_SHUTDOWN_TIMEOUT", "invalid")
-	t.Setenv("MONKEYAI_LOG_LEVEL", "warn")
+	t.Setenv("AIBERTAI_DATABASE_URL", "")
+	t.Setenv("AIBERTAI_SHUTDOWN_TIMEOUT", "invalid")
+	t.Setenv("AIBERTAI_LOG_LEVEL", "warn")
 	for _, test := range []struct {
 		args []string
 		want slog.Level
@@ -68,8 +68,8 @@ func TestParseLogLevelWithoutBusinessConfiguration(t *testing.T) {
 }
 
 func TestHelpDoesNotIncludeEnvironmentSecrets(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://private-secret")
-	t.Setenv("MONKEYAI_LOG_LEVEL", "error")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://private-secret")
+	t.Setenv("AIBERTAI_LOG_LEVEL", "error")
 	var output bytes.Buffer
 	PrintUsage(&output)
 	if strings.Contains(output.String(), "private-secret") || !strings.Contains(output.String(), "-log-level") || !strings.Contains(output.String(), `(default "WARN")`) {

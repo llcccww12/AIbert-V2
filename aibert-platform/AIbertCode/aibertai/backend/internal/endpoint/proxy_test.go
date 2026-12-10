@@ -16,16 +16,16 @@ import (
 )
 
 func TestNginxUpgrade(t *testing.T) {
-	image := os.Getenv("MONKEYAI_TEST_NGINX_IMAGE")
+	image := os.Getenv("AIBERTAI_TEST_NGINX_IMAGE")
 	if image == "" {
-		t.Skip("设置 MONKEYAI_TEST_NGINX_IMAGE 通过本地 Docker 验证实际 Nginx 桥接入口")
+		t.Skip("设置 AIBERTAI_TEST_NGINX_IMAGE 通过本地 Docker 验证实际 Nginx 桥接入口")
 	}
 	f := newFixture(t)
 	upstream, err := url.Parse(f.server.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
-	config := fmt.Sprintf("events {}\nhttp { upstream monkeyai_backend { server host.docker.internal:%s; } server { listen 8080; include /etc/nginx/bridge-app.conf; } }\n", upstream.Port())
+	config := fmt.Sprintf("events {}\nhttp { upstream aibert_backend { server host.docker.internal:%s; } server { listen 8080; include /etc/nginx/bridge-app.conf; } }\n", upstream.Port())
 	configPath := filepath.Join(t.TempDir(), "nginx.conf")
 	if err = os.WriteFile(configPath, []byte(config), 0600); err != nil {
 		t.Fatal(err)
@@ -36,7 +36,7 @@ func TestNginxUpgrade(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
-	data, err := exec.CommandContext(ctx, "docker", "create", "--label", "monkeyai.task=endpoint-bridge-test", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::8080", image).CombinedOutput()
+	data, err := exec.CommandContext(ctx, "docker", "create", "--label", "aibert.task=endpoint-bridge-test", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::8080", image).CombinedOutput()
 	if err != nil {
 		t.Fatalf("启动 Nginx: %s %v", data, err)
 	}

@@ -134,7 +134,7 @@ func TestBillingUserSelectionHistory(t *testing.T) {
 	}{{"", 401}, {other, 403}, {user, 200}} {
 		request := httptest.NewRequest("GET", "/billing/users", nil)
 		if tc.token != "" {
-			request.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: tc.token})
+			request.AddCookie(&http.Cookie{Name: "aibert_session", Value: tc.token})
 		}
 		w := httptest.NewRecorder()
 		protected.ServeHTTP(w, request)

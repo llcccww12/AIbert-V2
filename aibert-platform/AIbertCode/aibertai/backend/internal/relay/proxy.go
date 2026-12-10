@@ -70,7 +70,7 @@ func requestPath(r *http.Request, value string) (string, error) {
 }
 
 func (s *Service) proxyOrigin(origin string) bool {
-	if origin == "" || origin == s.config.PublicURL || origin == "app://monkeyai" {
+	if origin == "" || origin == s.config.PublicURL || origin == "app://aibert" {
 		return true
 	}
 	return slices.Contains(s.config.DesktopOrigins, origin)
@@ -167,13 +167,13 @@ func (s *Service) proxy(w http.ResponseWriter, r *http.Request) {
 	} else {
 		for _, protocol := range protocols {
 			protocol = strings.TrimSpace(protocol)
-			if strings.HasPrefix(protocol, "monkeyai.token.") {
+			if strings.HasPrefix(protocol, "aibert.token.") {
 				if raw != "" {
 					failure(r.Context(), w, 400, "invalid_request")
 					return
 				}
-				raw = strings.TrimPrefix(protocol, "monkeyai.token.")
-			} else if protocol == "monkeyai.v1" {
+				raw = strings.TrimPrefix(protocol, "aibert.token.")
+			} else if protocol == "aibert.v1" {
 				remaining = append(remaining, protocol)
 			}
 		}
@@ -232,7 +232,7 @@ func (s *Service) proxy(w http.ResponseWriter, r *http.Request) {
 		}
 		fileExpiry = grant.ExpiresAt
 	}
-	if p == "/acp" && !slices.Equal(remaining, []string{"monkeyai.v1"}) && len(remaining) != 0 {
+	if p == "/acp" && !slices.Equal(remaining, []string{"aibert.v1"}) && len(remaining) != 0 {
 		failure(r.Context(), w, 400, "invalid_request")
 		return
 	}
@@ -252,7 +252,7 @@ func (s *Service) proxy(w http.ResponseWriter, r *http.Request) {
 		a.expiresAt = minTime(a.expiresAt, fileExpiry)
 		a.fileExpiresAt = fileExpiry
 	}
-	assertion, err := signWire(s.key, s.kid, map[string]any{"type": "monkeyai.access.assertion.v1", "issuer": s.config.PublicURL, "audience": "monkeyai-runtime", "kid": s.kid,
+	assertion, err := signWire(s.key, s.kid, map[string]any{"type": "aibert.access.assertion.v1", "issuer": s.config.PublicURL, "audience": "aibert-runtime", "kid": s.kid,
 		"authorization": map[string]any{"server_id": s.config.ServerID, "owner_user_id": row.UserID, "machine_id": machine, "connection_id": row.ID, "client_grant_id": row.ClientGrantID,
 			"grant_version": row.GrantVersion, "access_version": row.AccessVersion, "lease_epoch": current.state.LeaseEpoch, "scopes": row.Scopes}, "expires_at": row.ExpiresAt.UTC().Format(time.RFC3339Nano)})
 	if err != nil {
@@ -413,14 +413,14 @@ func (s *Service) forward(w http.ResponseWriter, r *http.Request, route *route, 
 			request.Out.URL.RawQuery = r.URL.RawQuery
 			request.Out.Host = "device.internal"
 			for key := range request.Out.Header {
-				if strings.HasPrefix(strings.ToLower(key), "x-mai-") || strings.HasPrefix(strings.ToLower(key), "x-monkeyai-") || strings.HasPrefix(strings.ToLower(key), "x-forwarded-") {
+				if strings.HasPrefix(strings.ToLower(key), "x-mai-") || strings.HasPrefix(strings.ToLower(key), "x-aibert-") || strings.HasPrefix(strings.ToLower(key), "x-forwarded-") {
 					request.Out.Header.Del(key)
 				}
 			}
 			for _, key := range []string{"Authorization", "Cookie", "Forwarded", "Proxy-Authorization"} {
 				request.Out.Header.Del(key)
 			}
-			request.Out.Header.Set("X-MonkeyAI-Access", assertion)
+			request.Out.Header.Set("X-AIbert-Access", assertion)
 			if terminal {
 				request.Out.URL.RawQuery = ""
 				if candidate {

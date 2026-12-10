@@ -15,7 +15,7 @@ import (
 )
 
 func TestDiscoverOAuth(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	for _, scenario := range []string{"challenge", "resource-path", "resource-root", "legacy", "oidc", "basic", "post", "bad-issuer", "bad-resource", "bad-endpoint", "no-registration", "no-pkce", "unsupported-auth", "malformed", "oversized", "redirect"} {
 		t.Run(scenario, func(t *testing.T) {
 			var origin string
@@ -106,7 +106,7 @@ func TestDiscoverOAuth(t *testing.T) {
 }
 
 func TestOAuthDiscoverySafety(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 	var calls atomic.Int32
 	blocked := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1) }))
 	defer blocked.Close()
@@ -117,7 +117,7 @@ func TestOAuthDiscoverySafety(t *testing.T) {
 		t.Fatal("接受 HTTPS 降级或包含凭证的地址")
 	}
 	// 初始 MCP 地址允许访问，不代表它引用的元数据地址也允许。
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.1/32")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.1/32")
 	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("WWW-Authenticate", `Bearer resource_metadata="http://127.0.0.2/metadata"`)
 		w.WriteHeader(401)

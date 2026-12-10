@@ -68,13 +68,13 @@ func TestResetAdminPasswordRevokesAccess(t *testing.T) {
 	}
 	for _, query := range []string{
 		`INSERT INTO browser_sessions(token_hash,user_id,authentication_method,expires_at) VALUES('session',$1,'password',now()+interval '1 hour')`,
-		`WITH g AS (INSERT INTO oauth_grants(user_id,client_id,expires_at) VALUES($1,'monkeyai-desktop',now()+interval '1 day') RETURNING id)
+		`WITH g AS (INSERT INTO oauth_grants(user_id,client_id,expires_at) VALUES($1,'aibert-desktop',now()+interval '1 day') RETURNING id)
 		 INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at,grant_id)
-		 SELECT $1,'monkeyai-desktop','access','refresh',now()+interval '1 hour',now()+interval '1 day',id FROM g`,
+		 SELECT $1,'aibert-desktop','access','refresh',now()+interval '1 hour',now()+interval '1 day',id FROM g`,
 		`WITH r AS (INSERT INTO oauth_authorization_requests(client_id,redirect_uri,state,code_challenge,code_challenge_method,expires_at)
-		 VALUES('monkeyai-desktop','http://localhost','state','challenge','S256',now()+interval '1 hour') RETURNING id)
+		 VALUES('aibert-desktop','http://localhost','state','challenge','S256',now()+interval '1 hour') RETURNING id)
 		 INSERT INTO oauth_authorization_codes(code_hash,authorization_request_id,user_id,client_id,redirect_uri,code_challenge,expires_at)
-		 SELECT 'code',id,$1,'monkeyai-desktop','http://localhost','challenge',now()+interval '1 hour' FROM r`,
+		 SELECT 'code',id,$1,'aibert-desktop','http://localhost','challenge',now()+interval '1 hour' FROM r`,
 	} {
 		if _, err := pool.Exec(ctx, query, id); err != nil {
 			t.Fatal(err)

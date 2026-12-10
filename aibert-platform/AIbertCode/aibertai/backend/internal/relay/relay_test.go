@@ -24,7 +24,7 @@ func TestRelayConnectionProxyRotationAndRevocation(t *testing.T) {
 	connection := f.connection(t, runtime.hello.MachineID, ConnectionRequest{Scopes: &scopes, SupportedProtocols: runtime.hello.Protocols}, f.token)
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	ws, _, err := websocket.Dial(ctx, strings.Replace(f.server.URL, "http", "ws", 1)+"/api/v1/endpoints/"+runtime.hello.MachineID+"/proxy/acp", &websocket.DialOptions{Subprotocols: []string{"monkeyai.v1", "monkeyai.token." + connection.Ticket}})
+	ws, _, err := websocket.Dial(ctx, strings.Replace(f.server.URL, "http", "ws", 1)+"/api/v1/endpoints/"+runtime.hello.MachineID+"/proxy/acp", &websocket.DialOptions{Subprotocols: []string{"aibert.v1", "aibert.token." + connection.Ticket}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestRelayConnectionProxyRotationAndRevocation(t *testing.T) {
 }
 
 func runtimePrincipal(f *fixture, r *runtimeFixture) identity.Principal {
-	return identity.Principal{UserID: f.user, ClientID: "monkeyai-desktop", GrantID: f.grant, Audience: identity.Audience, Purpose: "user", RevocationVersion: 1}
+	return identity.Principal{UserID: f.user, ClientID: "aibert-desktop", GrantID: f.grant, Audience: identity.Audience, Purpose: "user", RevocationVersion: 1}
 }
 
 func TestRelayFileGrantAndUpload(t *testing.T) {

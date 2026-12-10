@@ -47,9 +47,9 @@ func (s videoStorage) Ping(context.Context) error                 { return nil }
 
 func videoPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行视频结果数据库集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行视频结果数据库集成测试")
 	}
 	root, err := pgxpool.New(t.Context(), dsn)
 	if err != nil {

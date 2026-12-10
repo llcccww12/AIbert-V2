@@ -17,7 +17,7 @@ import { albertDeviceIdentitySecret, albertOAuthSecret, publishAlbertAuthState }
 
 import { parseAvatarAction, validateAvatarUpload, type ProfileEditDeps } from './profileEdit';
 
-const clientId = 'monkeyai-desktop';
+const clientId = 'aibert-desktop';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const profileBindingFile = 'aibert-server.json';
 

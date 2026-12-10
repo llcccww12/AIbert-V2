@@ -40,7 +40,7 @@ func TestOIDCDiscoveryAndUserInfo(t *testing.T) {
 	}))
 	defer upstream.Close()
 	issuer = upstream.URL
-	s := NewService(nil, nil, "https://monkeyai.example")
+	s := NewService(nil, nil, "https://aibert.example")
 	connection := OAuthConnection{Provider: "oidc", IssuerURL: issuer, ClientID: "client", ClientSecret: "secret"}
 	for _, tc := range []struct {
 		provider string
@@ -157,7 +157,7 @@ func TestExchangeUpstreamDoesNotExposeTokenResponse(t *testing.T) {
 		}
 	}))
 	defer upstream.Close()
-	s := NewService(nil, nil, "https://monkeyai.example")
+	s := NewService(nil, nil, "https://aibert.example")
 	connection := OAuthConnection{Provider: "oidc", AuthorizationURL: upstream.URL, TokenURL: upstream.URL, UserInfoURL: upstream.URL}
 	_, err := s.exchangeUpstream(t.Context(), connection, "code")
 	if err == nil || !strings.Contains(err.Error(), "HTTP 401") || strings.Contains(err.Error(), "private-") {
@@ -175,7 +175,7 @@ func TestUpstreamFailureLogPreservesOriginalError(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&output, nil)))
 	t.Cleanup(func() { slog.SetDefault(previous) })
 
-	s := NewService(nil, nil, "https://monkeyai.example")
+	s := NewService(nil, nil, "https://aibert.example")
 	connection := OAuthConnection{
 		Provider: "oidc", AuthorizationURL: "https://example.com/authorize%zz?client_secret=private-authorize",
 		TokenURL: "https://example.com/token?client_secret=private-token", UserInfoURL: "https://example.com/userinfo?access_token=private-userinfo",
@@ -229,7 +229,7 @@ func TestUpstreamResponseCloseLogsOriginalError(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&output, nil)))
 	t.Cleanup(func() { slog.SetDefault(previous) })
 
-	s := NewService(nil, nil, "https://monkeyai.example")
+	s := NewService(nil, nil, "https://aibert.example")
 	s.client = &http.Client{Transport: upstreamTransport(func(r *http.Request) (*http.Response, error) {
 		var content string
 		switch r.URL.Path {

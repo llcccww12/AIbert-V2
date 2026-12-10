@@ -17,7 +17,7 @@ func TestCatalogToolsPreservesCancellationAndAuthorization(t *testing.T) {
 		t.Fatalf("目录降级不应绕过认证检查: %v", err)
 	}
 
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		w.WriteHeader(http.StatusServiceUnavailable)
 	}))

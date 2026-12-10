@@ -16,9 +16,9 @@ import (
 )
 
 func TestRuntimeMigrationsIdempotent(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 验证迁移 SQL 重复执行")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 验证迁移 SQL 重复执行")
 	}
 	root, err := pgx.Connect(t.Context(), dsn)
 	if err != nil {
@@ -109,8 +109,8 @@ func TestRuntimeMigrationsIdempotent(t *testing.T) {
 	}
 	exec(`INSERT INTO users(id,name,email) VALUES('00000000-0000-0000-0000-000000000001','幂等测试','repeat@example.com');
 INSERT INTO oauth_tokens(id,user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at,revoked_at) VALUES
-('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','monkeyai-desktop','legacy-access','legacy-refresh',now()+interval '1 hour',now()+interval '1 day',NULL),
-('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000001','monkeyai-desktop','revoked-access','revoked-refresh',now()+interval '1 hour',now()+interval '1 day',now()-interval '1 hour');`)
+('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','aibert-desktop','legacy-access','legacy-refresh',now()+interval '1 hour',now()+interval '1 day',NULL),
+('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000001','aibert-desktop','revoked-access','revoked-refresh',now()+interval '1 hour',now()+interval '1 day',now()-interval '1 hour');`)
 	for _, path := range runtimeUp {
 		apply(path)
 		before := snapshot()
@@ -118,13 +118,13 @@ INSERT INTO oauth_tokens(id,user_id,client_id,access_token_hash,refresh_token_ha
 		unchanged(before)
 	}
 	exec(`INSERT INTO oauth_grants(id,user_id,client_id,scopes,purpose,machine_id,key_id,revocation_version,expires_at,revoked_at,revoke_reason) VALUES
-('00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000001','monkeyai-desktop','{device:bind,session:read}','user','00000000-0000-0000-0000-000000000010','device-key',9,now()+interval '1 day',now()-interval '1 hour','user_logout'),
-('00000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-000000000001','monkeyai-runtime','{device:bind,device:publish,session:report}','runtime','00000000-0000-0000-0000-000000000010','device-key',7,now()+interval '1 day',NULL,NULL);
+('00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000001','aibert-desktop','{device:bind,session:read}','user','00000000-0000-0000-0000-000000000010','device-key',9,now()+interval '1 day',now()-interval '1 hour','user_logout'),
+('00000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-000000000001','aibert-runtime','{device:bind,device:publish,session:report}','runtime','00000000-0000-0000-0000-000000000010','device-key',7,now()+interval '1 day',NULL,NULL);
 UPDATE oauth_grants SET requested_machine_id=machine_id,requested_key_id=key_id,restore_approved=true WHERE purpose='runtime';
 INSERT INTO oauth_tokens(id,user_id,client_id,grant_id,parent_id,rotated_at,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at,revoked_at) VALUES
-('00000000-0000-0000-0000-000000000006','00000000-0000-0000-0000-000000000001','monkeyai-desktop','00000000-0000-0000-0000-000000000004',NULL,now(),'modern-root','modern-refresh',now()+interval '1 hour',now()+interval '1 day',NULL),
-('00000000-0000-0000-0000-000000000007','00000000-0000-0000-0000-000000000001','monkeyai-desktop','00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000006',NULL,'modern-child','child-refresh',now()+interval '1 hour',now()+interval '1 day',now()-interval '30 minutes'),
-('00000000-0000-0000-0000-000000000008','00000000-0000-0000-0000-000000000001','monkeyai-runtime','00000000-0000-0000-0000-000000000005',NULL,NULL,'runtime-access','runtime-refresh',now()+interval '1 hour',now()+interval '1 day',NULL);
+('00000000-0000-0000-0000-000000000006','00000000-0000-0000-0000-000000000001','aibert-desktop','00000000-0000-0000-0000-000000000004',NULL,now(),'modern-root','modern-refresh',now()+interval '1 hour',now()+interval '1 day',NULL),
+('00000000-0000-0000-0000-000000000007','00000000-0000-0000-0000-000000000001','aibert-desktop','00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000006',NULL,'modern-child','child-refresh',now()+interval '1 hour',now()+interval '1 day',now()-interval '30 minutes'),
+('00000000-0000-0000-0000-000000000008','00000000-0000-0000-0000-000000000001','aibert-runtime','00000000-0000-0000-0000-000000000005',NULL,NULL,'runtime-access','runtime-refresh',now()+interval '1 hour',now()+interval '1 day',NULL);
 INSERT INTO endpoints(user_id,machine_id,device_name,platform,os_version,arch,client_version,protocol_version,execution_public_key,key_id,deployment_mode,remote_access_state,active_grant_id,registration_version,grant_version,lease_epoch)
 VALUES('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000010','独立设备','linux','test','amd64','test',1,decode(repeat('ab',32),'hex'),'device-key','standalone','enabled','00000000-0000-0000-0000-000000000005',3,4,5);
 INSERT INTO sessions(owner_user_id,title,session_type,client_type,client_name,device_id,started_at,last_active_at,host_verified,host_revision,last_live_report_at,live_boot_id,live_lease_epoch)
@@ -132,7 +132,7 @@ VALUES('00000000-0000-0000-0000-000000000001','保留标题','conversation','des
 INSERT INTO device_client_connections(user_id,machine_id,client_grant_id,grant_version,scopes,protocol,ticket_hash,expires_at)
 VALUES('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000010','00000000-0000-0000-0000-000000000004',4,'{session:read}','{}','ticket-hash',now()+interval '1 hour');
 INSERT INTO oauth_device_requests(id,client_id,device_code_hash,user_code_hash,machine_id,execution_public_key,key_id,display_name,platform,arch,requested_scopes,expires_at)
-VALUES('00000000-0000-0000-0000-000000000012','monkeyai-runtime','device-hash','user-hash','00000000-0000-0000-0000-000000000010',decode(repeat('ab',32),'hex'),'device-key','独立设备','linux','amd64','{device:bind}',now()+interval '10 minutes');
+VALUES('00000000-0000-0000-0000-000000000012','aibert-runtime','device-hash','user-hash','00000000-0000-0000-0000-000000000010',decode(repeat('ab',32),'hex'),'device-key','独立设备','linux','amd64','{device:bind}',now()+interval '10 minutes');
 INSERT INTO oauth_login_states(state_hash,connection_id,purpose,device_request_id,expires_at)
 VALUES('device-state','test','device','00000000-0000-0000-0000-000000000012',now()+interval '10 minutes');
 INSERT INTO api_keys(id,user_id,name,key_prefix,key_hash,scopes,expires_at,machine_id,runtime_grant_id,revoked_at) VALUES
@@ -158,7 +158,7 @@ INSERT INTO api_keys(id,user_id,name,key_prefix,key_hash,scopes,expires_at,machi
 		}
 	}
 	exec(`INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at)
-VALUES('00000000-0000-0000-0000-000000000001','monkeyai-desktop','trigger-access','trigger-refresh',now()+interval '1 hour',now()+interval '1 day');`)
+VALUES('00000000-0000-0000-0000-000000000001','aibert-desktop','trigger-access','trigger-refresh',now()+interval '1 hour',now()+interval '1 day');`)
 	var compatible bool
 	if err := conn.QueryRow(t.Context(), `SELECT g.id<>t.id AND cardinality(g.scopes)=0 FROM oauth_tokens t JOIN oauth_grants g ON g.id=t.grant_id WHERE t.access_token_hash='trigger-access'`).Scan(&compatible); err != nil || !compatible {
 		t.Fatalf("重复升级后旧写入触发器失效或扩权: %v", err)

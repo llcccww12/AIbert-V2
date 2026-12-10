@@ -18,7 +18,7 @@ func TestSameOrigin(t *testing.T) {
 		{name: "浏览器显式 HTTPS 默认端口", origin: "https://ai.example.com:443", publicURL: "https://ai.example.com", valid: true},
 		{name: "浏览器省略 HTTP 默认端口", origin: "http://ai.example.com", publicURL: "http://ai.example.com:80", valid: true},
 		{name: "主机名大小写不同", origin: "https://ai.example.com", publicURL: "https://AI.Example.COM", valid: true},
-		{name: "公共地址带路径前缀", origin: "https://ai.example.com", publicURL: "https://ai.example.com/monkeyai", valid: true},
+		{name: "公共地址带路径前缀", origin: "https://ai.example.com", publicURL: "https://ai.example.com/aibert", valid: true},
 		{name: "IPv6 默认端口", origin: "https://[::1]", publicURL: "https://[::1]:443", valid: true},
 		{name: "非默认端口不同", origin: "https://ai.example.com:8443", publicURL: "https://ai.example.com", valid: false},
 		{name: "非默认端口一致", origin: "https://ai.example.com:8443", publicURL: "https://ai.example.com:8443", valid: true},

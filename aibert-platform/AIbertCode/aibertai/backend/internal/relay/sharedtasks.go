@@ -144,7 +144,7 @@ func (s *Service) sharingIdentity(w http.ResponseWriter, r *http.Request, provid
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
 	defer cancel()
 	p, _ := identity.PrincipalFromContext(ctx)
-	if p.Purpose != "user" || p.ClientID != "monkeyai-desktop" || !p.Has("device:bind") ||
+	if p.Purpose != "user" || p.ClientID != "aibert-desktop" || !p.Has("device:bind") ||
 		!p.Has("session:report") || p.MachineID == "" || p.KeyID == "" {
 		failure(ctx, w, http.StatusForbidden, "device_identity_required")
 		return

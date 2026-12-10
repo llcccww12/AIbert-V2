@@ -11,7 +11,7 @@ import (
 
 func catalogRemote(t testing.TB) string {
 	t.Helper()
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		if req.Method == http.MethodDelete {
 			w.WriteHeader(http.StatusOK)

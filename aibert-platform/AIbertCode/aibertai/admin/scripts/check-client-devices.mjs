@@ -61,8 +61,8 @@ async function click(page, selector, text) {
       el.scrollIntoView({ block: "center", inline: "nearest" })
       const r = el.getBoundingClientRect()
       // Wait for popup motion to settle before issuing a native pointer click.
-      const previous = window.__monkeyaiDeviceClickRect
-      window.__monkeyaiDeviceClickRect = {
+      const previous = window.__aibertDeviceClickRect
+      window.__aibertDeviceClickRect = {
         el,
         x: r.x,
         y: r.y,
@@ -306,7 +306,7 @@ try {
       }
       try {
         await page.goto(
-          "http://monkeyai.test/console/statistics/clients"
+          "http://aibert.test/console/statistics/clients"
         )
         await page.waitForFunction(
           () =>

@@ -183,7 +183,7 @@ try {
           return json({
             request_id: "review",
             client: {
-              client_id: "monkeyai-desktop",
+              client_id: "aibert-desktop",
               name: "AIbert Desktop",
               redirect_uri: redirect,
             },

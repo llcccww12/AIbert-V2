@@ -101,7 +101,7 @@ func TestKnowledgeImages(t *testing.T) {
 		if _, err := pool.Exec(ctx, `INSERT INTO browser_sessions(token_hash,user_id,authentication_method,expires_at) VALUES($1,$2,'password',now()+interval '1 hour')`, hex.EncodeToString(hash[:]), user); err != nil {
 			t.Fatal(err)
 		}
-		return &http.Cookie{Name: "monkeyai_session", Value: token}
+		return &http.Cookie{Name: "aibert_session", Value: token}
 	}
 	adminCookie, memberCookie := cookie(admin, "asset-admin"), cookie(member, "asset-member")
 	router := chi.NewRouter()

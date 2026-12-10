@@ -68,9 +68,9 @@ func TestKnowledgePackageValidation(t *testing.T) {
 	}
 }
 func TestKnowledgeRealPandaWikiPackage(t *testing.T) {
-	name := os.Getenv("MONKEYAI_KB_FIXTURE_ZIP")
+	name := os.Getenv("AIBERTAI_KB_FIXTURE_ZIP")
 	if name == "" {
-		t.Skip("设置 MONKEYAI_KB_FIXTURE_ZIP 验证真实导出包")
+		t.Skip("设置 AIBERTAI_KB_FIXTURE_ZIP 验证真实导出包")
 	}
 	file, err := os.Open(name)
 	if err != nil {
@@ -99,7 +99,7 @@ func TestKnowledgeRealPandaWikiPackage(t *testing.T) {
 func TestKnowledgeImportLearning(t *testing.T) {
 	pool, actor := kbTestPool(t)
 	raw := importFixture(t, nil)
-	if name := os.Getenv("MONKEYAI_KB_FIXTURE_ZIP"); name != "" {
+	if name := os.Getenv("AIBERTAI_KB_FIXTURE_ZIP"); name != "" {
 		var err error
 		raw, err = os.ReadFile(name)
 		if err != nil {

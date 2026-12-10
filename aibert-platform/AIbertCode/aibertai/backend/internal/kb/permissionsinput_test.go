@@ -44,7 +44,7 @@ func TestPersonalPermissionsRequiresExplicitGrantArray(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPut, "/kb/permissions/update", strings.NewReader(string(encoded)))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("If-Match", etag)
-		req.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: owner})
+		req.AddCookie(&http.Cookie{Name: "aibert_session", Value: owner})
 		result := httptest.NewRecorder()
 		router.ServeHTTP(result, req)
 		if result.Code != want {

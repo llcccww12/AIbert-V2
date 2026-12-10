@@ -74,7 +74,7 @@ func TestAdminDocumentVisionImport(t *testing.T) {
 		t.Helper()
 		r := httptest.NewRequest(method, path, body)
 		r.Header.Set("Content-Type", contentType)
-		r.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: token})
+		r.AddCookie(&http.Cookie{Name: "aibert_session", Value: token})
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, r)
 		return w

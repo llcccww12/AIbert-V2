@@ -112,7 +112,7 @@ func signWire(key ed25519.PrivateKey, kid string, value any) (string, error) {
 		return "", errors.New("访问签名载荷超过上限")
 	}
 	encoded := base64.RawURLEncoding.EncodeToString(payload)
-	message := []byte("monkeyai.access.signed.v1." + encoded)
+	message := []byte("aibert.access.signed.v1." + encoded)
 	signature := base64.RawURLEncoding.EncodeToString(ed25519.Sign(key, message))
 	wire := encoded + "." + signature
 	if len(wire) > 16<<10 {
@@ -137,7 +137,7 @@ func verifyWire(public ed25519.PublicKey, wire string) (json.RawMessage, bool) {
 		return nil, false
 	}
 	signature, err := base64.RawURLEncoding.Strict().DecodeString(parts[1])
-	if err != nil || !ed25519.Verify(public, []byte("monkeyai.access.signed.v1."+parts[0]), signature) {
+	if err != nil || !ed25519.Verify(public, []byte("aibert.access.signed.v1."+parts[0]), signature) {
 		if err != nil {
 			slog.Warn("操作失败", "module", "relay", "operation", "verifyWire", "error", err)
 		}

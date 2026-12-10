@@ -116,7 +116,7 @@ export function startAlbertDevicePresence(
             serverId = msg.server_id;
             // Match AIbert's existing Go endpoint proof, including JSON's HTML escaping.
             const payload = JSON.stringify([
-              'monkeyai.endpoint.proof.v1',
+              'aibert.endpoint.proof.v1',
               [hello.tunnel_version, hello.channel_kind, hello.intent, hello.machine_id,
                 hello.execution_public_key, hello.boot_id, hello.display_name, hello.platform, hello.arch,
                 hello.deployment_mode, hello.lease_epoch, hello.restore_revoked, channels.acp, channels.runtime_api],

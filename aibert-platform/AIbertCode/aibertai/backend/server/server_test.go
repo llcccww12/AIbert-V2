@@ -23,7 +23,7 @@ func TestRunRequiresLoggerAndInstallsExactRootBeforeConfig(t *testing.T) {
 	if slog.Default() != logger {
 		t.Fatal("root logger was not retained")
 	}
-	t.Setenv("MONKEYAI_DATABASE_URL", "")
+	t.Setenv("AIBERTAI_DATABASE_URL", "")
 	called := false
 	factory := func(*pgxpool.Pool) (member.UserWriter, member.GroupWriter, error) {
 		called = true

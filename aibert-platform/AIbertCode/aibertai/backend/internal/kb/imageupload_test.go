@@ -70,12 +70,12 @@ func TestContentImageUploadPermissionsAndReadback(t *testing.T) {
 			exec(`INSERT INTO users(id,name,email) VALUES($1,'image user',$2)`, user, user+"@example.test")
 		}
 		var grant string
-		if err := pool.QueryRow(ctx, `INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'monkeyai-desktop','{}',now()+interval '1 day') RETURNING id`, user).Scan(&grant); err != nil {
+		if err := pool.QueryRow(ctx, `INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'aibert-desktop','{}',now()+interval '1 day') RETURNING id`, user).Scan(&grant); err != nil {
 			t.Fatal(err)
 		}
 		token := resource.ID()
 		digest := sha256.Sum256([]byte(token))
-		exec(`INSERT INTO oauth_tokens(user_id,client_id,grant_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'monkeyai-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(digest[:]), "refresh-"+token)
+		exec(`INSERT INTO oauth_tokens(user_id,client_id,grant_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'aibert-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(digest[:]), "refresh-"+token)
 		tokens[user] = token
 	}
 	adminDigest := sha256.Sum256([]byte(admin))
@@ -114,7 +114,7 @@ func TestContentImageUploadPermissionsAndReadback(t *testing.T) {
 		req.Header.Set("Content-Type", form.FormDataContentType())
 		if actor != "" {
 			if management {
-				req.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: actor})
+				req.AddCookie(&http.Cookie{Name: "aibert_session", Value: actor})
 			} else {
 				req.Header.Set("Authorization", "Bearer "+tokens[actor])
 			}
@@ -152,7 +152,7 @@ func TestContentImageUploadPermissionsAndReadback(t *testing.T) {
 		t.Helper()
 		req := httptest.NewRequest("GET", result.String("url"), nil)
 		// A browser cookie must not elevate an OAuth-authenticated request.
-		req.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: admin})
+		req.AddCookie(&http.Cookie{Name: "aibert_session", Value: admin})
 		if oauth {
 			req.Header.Set("Authorization", "Bearer "+tokens[admin])
 		}

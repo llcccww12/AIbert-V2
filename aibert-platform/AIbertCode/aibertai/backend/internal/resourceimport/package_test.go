@@ -31,7 +31,7 @@ func packageFixture(t *testing.T, mutate func(*Manifest, map[string][]byte)) []b
 	if mutate != nil {
 		mutate(&m, files)
 	}
-	release := Release{Publisher: Publisher{Name: "monkeyai-respub", Version: "16"}, ReleaseID: releaseID, Version: 16,
+	release := Release{Publisher: Publisher{Name: "aibert-respub", Version: "16"}, ReleaseID: releaseID, Version: 16,
 		ManifestSHA256: "different-unchecked-digest",
 		Counts:         map[string]int{"skill": len(m.AgentResources.Skills), "connector": len(m.AgentResources.Connectors)}}
 	files["release.json"], _ = json.Marshal(release)
@@ -158,7 +158,7 @@ func TestConnectorManifestMetadataAndAvatar(t *testing.T) {
 }
 
 func TestPublishedReleaseZIP(t *testing.T) {
-	name := os.Getenv("MONKEYAI_RELEASE_FIXTURE_ZIP")
+	name := os.Getenv("AIBERTAI_RELEASE_FIXTURE_ZIP")
 	if name == "" {
 		t.Skip("未指定本地发布 ZIP")
 	}
@@ -193,7 +193,7 @@ func TestPublishedReleaseZIP(t *testing.T) {
 }
 
 func TestPublishedReleaseFixture(t *testing.T) {
-	root := os.Getenv("MONKEYAI_RELEASE_FIXTURE_DIR")
+	root := os.Getenv("AIBERTAI_RELEASE_FIXTURE_DIR")
 	if root == "" {
 		t.Skip("未指定本地发布包目录")
 	}

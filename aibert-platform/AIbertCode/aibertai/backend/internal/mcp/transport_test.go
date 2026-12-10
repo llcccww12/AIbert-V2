@@ -21,7 +21,7 @@ import (
 
 func TestOutboundPolicy(t *testing.T) {
 	for _, cidrs := range []string{"", " \t"} {
-		t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", cidrs)
+		t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", cidrs)
 		for _, addr := range []string{"8.8.8.8", "2001:4860:4860::8888", "10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.1", "fc00::1", "fd00::1", "::ffff:10.1.2.3"} {
 			if !allowedIP(netip.MustParseAddr(addr)) {
 				t.Errorf("默认未放行公网或私网地址 %s", addr)
@@ -33,7 +33,7 @@ func TestOutboundPolicy(t *testing.T) {
 			}
 		}
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", " 10.1.0.0/16, 127.0.0.0/8 ")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", " 10.1.0.0/16, 127.0.0.0/8 ")
 	for _, addr := range []string{"10.1.2.3", "127.0.0.1", "::ffff:127.0.0.1", "8.8.8.8"} {
 		if !allowedIP(netip.MustParseAddr(addr)) {
 			t.Errorf("未放行白名单或公网地址 %s", addr)
@@ -46,7 +46,7 @@ func TestOutboundPolicy(t *testing.T) {
 	}
 }
 func TestDiscoveryPagination(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	t.Setenv("HTTP_PROXY", "http://127.0.0.1:1")
 	t.Setenv("HTTPS_PROXY", "http://127.0.0.1:1")
 	pages := 0
@@ -85,7 +85,7 @@ func TestDiscoveryPagination(t *testing.T) {
 }
 
 func TestToolCallIgnoresEnvironmentProxy(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	t.Setenv("HTTP_PROXY", "http://127.0.0.1:1")
 	t.Setenv("HTTPS_PROXY", "http://127.0.0.1:1")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -138,11 +138,11 @@ func TestClientDirectTransport(t *testing.T) {
 	defer s.Close()
 	c := client(nil)
 	defer c.CloseIdleConnections()
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 	if _, err := c.Get(s.URL); err == nil || upstreamFailure(err, "").Code != "mcp_address_denied" {
 		t.Fatalf("直连地址限制失效: %v", err)
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	resp, err := c.Get(s.URL)
 	if err != nil {
 		t.Fatalf("白名单内直连失败: %v", err)
@@ -157,7 +157,7 @@ func TestClientDirectTransport(t *testing.T) {
 }
 
 func TestTokenProxyPinsConnectIPAndKeepsTLSIdentity(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	var host, serverName string
 	token := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, serverName = r.Host, r.TLS.ServerName
@@ -242,7 +242,7 @@ func TestTokenProxyPinsConnectIPAndKeepsTLSIdentity(t *testing.T) {
 }
 
 func TestTokenProxyAllowsPrivateTargetsByDefault(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 	p, _ := url.Parse("http://127.0.0.1:3128")
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, "https://example.com/token", nil)
 	h, target, err := tokenClient(req, func(*http.Request) (*url.URL, error) { return p, nil }, func(context.Context, string, string) ([]netip.Addr, error) {
@@ -270,7 +270,7 @@ func TestTokenProxyRejectsUnsafeTargets(t *testing.T) {
 		{"HTTP 目标", "http://example.com/token", []netip.Addr{netip.MustParseAddr("8.8.8.8")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+			t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 			req, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, tc.target, nil)
 			_, _, err := tokenClient(req, proxy, func(context.Context, string, string) ([]netip.Addr, error) { return tc.ips, nil }, nil)
 			if err == nil {

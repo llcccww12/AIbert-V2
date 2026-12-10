@@ -23,13 +23,13 @@ func TestVerifiedHostCannotDowngradeToMachineHeader(t *testing.T) {
 	machine, sessionID := resource.ID(), resource.ID()
 	var grant string
 	scopes := []string{"device:bind", "session:report"}
-	if err := s.pool.QueryRow(t.Context(), "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'monkeyai-desktop',$2,now()+interval '1 day') RETURNING id", user, scopes).Scan(&grant); err != nil {
+	if err := s.pool.QueryRow(t.Context(), "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'aibert-desktop',$2,now()+interval '1 day') RETURNING id", user, scopes).Scan(&grant); err != nil {
 		t.Fatal(err)
 	}
 	raw := resource.ID()
 	hash := sha256.Sum256([]byte(raw))
 	if _, err := s.pool.Exec(t.Context(), `INSERT INTO oauth_tokens(user_id,client_id,grant_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at)
-		VALUES($1,'monkeyai-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(hash[:]), resource.ID()); err != nil {
+		VALUES($1,'aibert-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(hash[:]), resource.ID()); err != nil {
 		t.Fatal(err)
 	}
 	public, _, err := ed25519.GenerateKey(rand.Reader)
@@ -37,7 +37,7 @@ func TestVerifiedHostCannotDowngradeToMachineHeader(t *testing.T) {
 		t.Fatal(err)
 	}
 	execution := endpoint.NewExecution(s.pool, ids)
-	_, err = execution.Enroll(t.Context(), identity.Principal{UserID: user, ClientID: "monkeyai-desktop", GrantID: grant, Scopes: scopes, Audience: identity.Audience, Purpose: "user", RevocationVersion: 1}, endpoint.Enrollment{MachineID: machine, PublicKey: public, DisplayName: "上报宿主", Platform: "macos", Arch: "arm64", Intent: "bind_identity"}, 0)
+	_, err = execution.Enroll(t.Context(), identity.Principal{UserID: user, ClientID: "aibert-desktop", GrantID: grant, Scopes: scopes, Audience: identity.Audience, Purpose: "user", RevocationVersion: 1}, endpoint.Enrollment{MachineID: machine, PublicKey: public, DisplayName: "上报宿主", Platform: "macos", Arch: "arm64", Intent: "bind_identity"}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

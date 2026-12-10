@@ -11,7 +11,7 @@ BEGIN
         EXECUTE format('LOCK TABLE %s IN ACCESS EXCLUSIVE MODE NOWAIT',progress.target_relation);
         marker := marker || ',' || progress.table_name || ',';
     END LOOP;
-    PERFORM set_config('monkeyai.activity_mirror',marker,true);
+    PERFORM set_config('aibert.activity_mirror',marker,true);
     FOR progress IN SELECT * FROM billing_activity_partition_state ORDER BY table_name LOOP
         EXECUTE format('DROP TRIGGER activity_mirror ON %s',progress.source_relation);
         EXECUTE format('DROP TRIGGER activity_mirror ON %s',progress.target_relation);

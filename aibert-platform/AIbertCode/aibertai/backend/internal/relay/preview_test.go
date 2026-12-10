@@ -35,7 +35,7 @@ func TestArtifactPreviewBindsHostGrantAndOpaqueSandbox(t *testing.T) {
 		t.Helper()
 		request, _ := http.NewRequestWithContext(t.Context(), "GET", f.server.URL+"/preview/"+grant.MachineID+"/"+raw+"/"+p, nil)
 		request.Host = host
-		request.Header.Set("Cookie", "monkeyai_session=secret; parent_cookie=secret")
+		request.Header.Set("Cookie", "aibert_session=secret; parent_cookie=secret")
 		response, err := http.DefaultClient.Do(request)
 		if err != nil {
 			t.Fatal(err)

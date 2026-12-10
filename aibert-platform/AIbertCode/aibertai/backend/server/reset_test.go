@@ -17,9 +17,9 @@ import (
 
 func resetDatabase(t *testing.T) (*pgxpool.Pool, string) {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行 reset 命令集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行 reset 命令集成测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -68,11 +68,11 @@ func resetDatabase(t *testing.T) (*pgxpool.Pool, string) {
 
 func TestReset(t *testing.T) {
 	pool, dsn := resetDatabase(t)
-	t.Setenv("MONKEYAI_DATABASE_URL", dsn)
+	t.Setenv("AIBERTAI_DATABASE_URL", dsn)
 	// 恢复命令不依赖其他服务的配置。
-	t.Setenv("MONKEYAI_PUBLIC_URL", "invalid")
-	t.Setenv("MONKEYAI_INITIAL_ADMIN_EMAIL", "incomplete@example.com")
-	t.Setenv("MONKEYAI_INITIAL_ADMIN_PASSWORD", "")
+	t.Setenv("AIBERTAI_PUBLIC_URL", "invalid")
+	t.Setenv("AIBERTAI_INITIAL_ADMIN_EMAIL", "incomplete@example.com")
+	t.Setenv("AIBERTAI_INITIAL_ADMIN_PASSWORD", "")
 	for _, tc := range []struct {
 		name         string
 		anotherAdmin bool
@@ -140,7 +140,7 @@ func TestReset(t *testing.T) {
 }
 
 func TestResetFlags(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "")
+	t.Setenv("AIBERTAI_DATABASE_URL", "")
 	for _, tc := range []struct {
 		name    string
 		args    []string
@@ -169,7 +169,7 @@ func TestResetFlags(t *testing.T) {
 }
 
 func TestEmbeddedResetCommand(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "")
+	t.Setenv("AIBERTAI_DATABASE_URL", "")
 	args := []string{"reset", "--database-url", "postgres://test", "--help"}
 	if _, err := ParseLogLevel([]string{"reset", "--database-url", "postgres://test"}); err != nil {
 		t.Fatalf("嵌入入口未识别 reset: %v", err)

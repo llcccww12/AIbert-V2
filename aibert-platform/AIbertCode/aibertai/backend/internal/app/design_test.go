@@ -19,7 +19,7 @@ import (
 
 func designAppDatabase(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("需要专用 PostgreSQL/S3 测试环境")
 	}

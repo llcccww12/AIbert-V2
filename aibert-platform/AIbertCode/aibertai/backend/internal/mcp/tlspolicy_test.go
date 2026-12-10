@@ -9,7 +9,7 @@ import (
 )
 
 func TestSkipTLSVerifyEnforcesBlacklist(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	server := tlsTestRemote(t)
 	for _, proxied := range []bool{false, true} {
 		s := (&Service{}).WithNetworkSettings(&networkTestSettings{

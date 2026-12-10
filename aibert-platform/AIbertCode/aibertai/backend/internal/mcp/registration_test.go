@@ -17,7 +17,7 @@ import (
 )
 
 func TestRegisterOAuthClient(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	redirect := "https://app.example.com/oauth/connectors/test/callback"
 	for _, tc := range []struct {
 		name       string
@@ -104,14 +104,14 @@ func TestRegistrationConfigValidation(t *testing.T) {
 }
 
 func TestRegistrationNetworkSafety(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 	var calls atomic.Int32
 	remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1) }))
 	defer remote.Close()
 	if _, err := registerOAuthClient(t.Context(), oauthConfig{RegistrationURL: remote.URL}, "https://app.example.com/callback"); err == nil || calls.Load() != 0 {
 		t.Fatal("动态注册绕过私网地址限制")
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	bounce := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, remote.URL, http.StatusTemporaryRedirect)
 	}))
@@ -122,7 +122,7 @@ func TestRegistrationNetworkSafety(t *testing.T) {
 }
 
 func TestExchangeClientAuthentication(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	for _, method := range []string{"", "none", "client_secret_post", "client_secret_basic"} {
 		t.Run(method, func(t *testing.T) {
 			remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

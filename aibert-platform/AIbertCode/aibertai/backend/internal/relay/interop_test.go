@@ -37,14 +37,14 @@ func TestDesktopProxyOriginsRoutesAndCORS(t *testing.T) {
 	f.s.config.DesktopOrigins = []string{"http://localhost:5173"}
 	scopes := []string{"files:read", "files:write", "resources:manage", "session:control", "session:read"}
 	connection := f.connection(t, runtime.hello.MachineID, ConnectionRequest{Scopes: &scopes, SupportedProtocols: runtime.hello.Protocols}, f.token)
-	for _, origin := range []string{"app://monkeyai", "http://localhost:5173"} {
+	for _, origin := range []string{"app://aibert", "http://localhost:5173"} {
 		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-		ws, _, err := websocket.Dial(ctx, strings.Replace(f.server.URL, "http", "ws", 1)+"/api/v1/endpoints/"+runtime.hello.MachineID+"/proxy/acp", &websocket.DialOptions{HTTPHeader: http.Header{"Origin": {origin}}, Subprotocols: []string{"monkeyai.v1", "monkeyai.token." + connection.Ticket}})
+		ws, _, err := websocket.Dial(ctx, strings.Replace(f.server.URL, "http", "ws", 1)+"/api/v1/endpoints/"+runtime.hello.MachineID+"/proxy/acp", &websocket.DialOptions{HTTPHeader: http.Header{"Origin": {origin}}, Subprotocols: []string{"aibert.v1", "aibert.token." + connection.Ticket}})
 		if err != nil {
 			cancel()
 			t.Fatal(err)
 		}
-		if ws.Subprotocol() != "monkeyai.v1" {
+		if ws.Subprotocol() != "aibert.v1" {
 			t.Fatal("没有回选业务子协议")
 		}
 		ws.CloseNow()
@@ -53,7 +53,7 @@ func TestDesktopProxyOriginsRoutesAndCORS(t *testing.T) {
 	base := f.server.URL + "/api/v1/endpoints/" + runtime.hello.MachineID + "/proxy"
 	for _, path := range []string{"/read/session", "/read/config", "/read/interaction", "/write/resource"} {
 		req, _ := http.NewRequestWithContext(t.Context(), "POST", base+path, strings.NewReader(`{}`))
-		req.Header.Set("Origin", "app://monkeyai")
+		req.Header.Set("Origin", "app://aibert")
 		req.Header.Set("Authorization", "Bearer "+connection.Ticket)
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
@@ -61,12 +61,12 @@ func TestDesktopProxyOriginsRoutesAndCORS(t *testing.T) {
 		}
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
-		if resp.StatusCode != 200 || resp.Header.Get("Access-Control-Allow-Origin") != "app://monkeyai" {
+		if resp.StatusCode != 200 || resp.Header.Get("Access-Control-Allow-Origin") != "app://aibert" {
 			t.Fatalf("%s: %d %s", path, resp.StatusCode, body)
 		}
 	}
 	req, _ := http.NewRequestWithContext(t.Context(), "OPTIONS", base+"/uploads/u1", nil)
-	req.Header.Set("Origin", "app://monkeyai")
+	req.Header.Set("Origin", "app://aibert")
 	req.Header.Set("Access-Control-Request-Method", "PUT")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -86,7 +86,7 @@ func TestDesktopProxyOriginsRoutesAndCORS(t *testing.T) {
 		t.Fatal("未配置来源不能放行")
 	}
 	req, _ = http.NewRequestWithContext(t.Context(), "PUT", base+"/uploads/test", strings.NewReader("data"))
-	req.Header.Set("Origin", "app://monkeyai")
+	req.Header.Set("Origin", "app://aibert")
 	req.Header.Set("Authorization", "Bearer "+connection.Ticket)
 	req.Header.Set("Upload-Session-ID", "upload-session")
 	resp, err = http.DefaultClient.Do(req)
@@ -264,7 +264,7 @@ func runtimePrincipalWithScopes(f *fixture, r *runtimeFixture) identity.Principa
 func fg1(t *testing.T, f *fixture, r *runtimeFixture, row sqlc.GetConnectionRow, path string) string {
 	t.Helper()
 	now := time.Now().UnixMilli()
-	in := FileGrantV1{Type: "monkeyai.file-grant.v1", Version: 1, KeyID: endpoint.KeyID(r.private.Public().(ed25519.PublicKey)), Authorization: f.s.authorization(f.s.current(target{f.user, r.hello.MachineID}), row), SessionID: "legacy-session-name", Path: path, Purpose: "download", IssuedAt: now, ExpiresAt: now + 300000}
+	in := FileGrantV1{Type: "aibert.file-grant.v1", Version: 1, KeyID: endpoint.KeyID(r.private.Public().(ed25519.PublicKey)), Authorization: f.s.authorization(f.s.current(target{f.user, r.hello.MachineID}), row), SessionID: "legacy-session-name", Path: path, Purpose: "download", IssuedAt: now, ExpiresAt: now + 300000}
 	raw, _ := json.Marshal(in)
 	message, _ := FileGrantV1Bytes(in)
 	return "fg1." + base64.RawURLEncoding.EncodeToString(raw) + "." + base64.RawURLEncoding.EncodeToString(ed25519.Sign(r.private, message))

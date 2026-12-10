@@ -120,7 +120,7 @@ migrate -path migrations -database "$AIBERTAI_DATABASE_URL" version
 升级回归测试使用独立临时 schema，通过真实 `migrate` CLI 验证版本顺序、业务数据保留、冻结额清理、新增结构与重复执行，需要本地安装 `migrate`：
 
 ```sh
-MONKEYAI_TEST_DATABASE_URL="postgres://..." go test ./migrations -v
+AIBERTAI_TEST_DATABASE_URL="postgres://..." go test ./migrations -v
 ```
 
 `000024_remote_runtime` 的 up/down SQL 将当前工作树新增的远程执行结构作为一个版本执行，支持重复执行。重复升级保留已有授权族、刷新链、设备版本、会话摘要和密钥绑定；旧 token 只在尚未绑定授权族时回填。重复回滚会保留既有撤销时间和原因，重新升级不会恢复已撤销凭据。
@@ -152,7 +152,7 @@ MONKEYAI_TEST_DATABASE_URL="postgres://..." go test ./migrations -v
 
 新宿主enabled默认false、最大环境数默认0，管理员配置后才能分配；每用户默认环境数量为3，收费默认关闭、两项单价0，规格未配置。宿主和用户都按未确认删除的环境计数，停止仍占名额，确认删除才释放；降低上限不清理已有环境，重启不重复申请名额。允许分配规格总量超过物理CPU／内存，仅保留单环境运行限制和计费规格。授权复用resource_access_grants的host类型，新宿主由管理员保存范围，撤回仅限制新建／再次启动，不打断原运行与连接。
 
-接入凭证由服务器级持久签名密钥签发，包含宿主ID、版本和有效期，不写宿主认证字段；签名文件位于MONKEYAI_RUNTIME_STATE_DIR下host-signing.key，权限0600，须随server状态保留。重发命令会撤销原待接入记录并创建新ID，不能在原安装过程中重发。首次注册绑定公钥并写activated_at，创建者来自管理员登录态。
+接入凭证由服务器级持久签名密钥签发，包含宿主ID、版本和有效期，不写宿主认证字段；签名文件位于AIBERTAI_RUNTIME_STATE_DIR下host-signing.key，权限0600，须随server状态保留。重发命令会撤销原待接入记录并创建新ID，不能在原安装过程中重发。首次注册绑定公钥并写activated_at，创建者来自管理员登录态。
 
 心跳和环境交换使用v2签名，包含用途、服务端根地址、宿主ID、服务端/time返回的at和正文摘要。原子推进已接受业务报告时间，旧时间／重放拒绝，不能推进费用；不保存挑战或nonce。server、engine和installer需配套更新，保留宿主原私钥及配置。Server显式HTTP支持保留，第三方HTTPS校验不变。
 

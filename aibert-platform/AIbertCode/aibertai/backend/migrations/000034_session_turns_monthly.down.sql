@@ -9,7 +9,7 @@ BEGIN
     SELECT * INTO STRICT progress FROM session_turns_partition_state FOR UPDATE;
     EXECUTE format('LOCK TABLE %s IN ACCESS EXCLUSIVE MODE NOWAIT',progress.source_relation);
     EXECUTE format('LOCK TABLE %s IN ACCESS EXCLUSIVE MODE NOWAIT',progress.target_relation);
-    PERFORM set_config('monkeyai.turns_mirror','rollback',true);
+    PERFORM set_config('aibert.turns_mirror','rollback',true);
     EXECUTE format('DROP TRIGGER turns_key ON %s',progress.source_relation);
     EXECUTE format('DROP TRIGGER turns_mirror ON %s',progress.source_relation);
     EXECUTE format('DROP TRIGGER turns_key ON %s',progress.target_relation);

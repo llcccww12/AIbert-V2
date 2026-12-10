@@ -36,7 +36,7 @@ func TestAdminDeviceInventory(t *testing.T) {
 			m = machine
 		}
 		exec(`INSERT INTO endpoints(id,user_id,machine_id,device_name,platform,os_version,arch,client_version,client_type,client_name,locale,system_locale,runtime_version,engine_version,created_at,last_seen_at,last_reported_at,status,revoked_at)
- VALUES($1,$2,$3,$4,$5,'11','arm64',$6,'desktop','MonkeyAI','zh-CN','en-US','22.1','1.9','2025-01-01',
+ VALUES($1,$2,$3,$4,$5,'11','arm64',$6,'desktop','AIbert','zh-CN','en-US','22.1','1.9','2025-01-01',
  CASE WHEN $7=3 THEN NULL ELSE ('2026-10-20'::timestamptz+$7*interval '1 day') END,
  CASE WHEN $7=3 THEN NULL ELSE ('2026-10-20'::timestamptz+$7*interval '2 day') END,
  CASE WHEN $7=4 THEN 'revoked' ELSE 'active' END,CASE WHEN $7=4 THEN now() ELSE NULL END)`, ids[i], owner, m, fmt.Sprintf("测试设备 %d", i), []string{"windows", "Windows", "linux", "custom-os", "macos"}[i], fmt.Sprintf("1.%d", i), i)
@@ -58,7 +58,7 @@ func TestAdminDeviceInventory(t *testing.T) {
 		t.Helper()
 		r := httptest.NewRequest("GET", path, nil)
 		if token != "" {
-			r.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: token})
+			r.AddCookie(&http.Cookie{Name: "aibert_session", Value: token})
 		}
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, r)
@@ -105,7 +105,7 @@ func TestAdminDeviceInventory(t *testing.T) {
 		count, users int
 	}{
 		{"", 5, 3}, {"user_id=" + admin, 2, 1}, {"query=" + url.QueryEscape("普通成员"), 2, 1}, {"query=ADMIN%40INVENTORY.TEST", 2, 1},
-		{"query=MonkeyAI", 5, 3}, {"query=%25", 0, 0}, {"query=%5F", 0, 0}, {"query=" + machine, 2, 2},
+		{"query=AIbert", 5, 3}, {"query=%25", 0, 0}, {"query=%5F", 0, 0}, {"query=" + machine, 2, 2},
 		{"platform=WINDOWS", 2, 1}, {"client_type=DESKTOP", 5, 3}, {"arch=ARM64", 5, 3}, {"client_version=1.2", 1, 1},
 		{"status=revoked", 1, 1}, {"status=active&platform=linux", 1, 1},
 		{"from=2026-10-24T00:00:00Z", 2, 2}, {"until=2026-10-24T00:00:00Z", 2, 1},

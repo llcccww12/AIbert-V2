@@ -2,13 +2,8 @@ package envconfig
 
 import "testing"
 
-func TestLookupEnvPrefersCurrentKey(t *testing.T) {
+func TestLookupEnvReadsCurrentKey(t *testing.T) {
 	const key = "AIBERTAI_ENVCONFIG_TEST"
-	t.Setenv("MONKEYAI_ENVCONFIG_TEST", "previous")
-
-	if value := Getenv(key); value != "previous" {
-		t.Fatalf("legacy value = %q", value)
-	}
 
 	t.Setenv(key, "current")
 	if value := Getenv(key); value != "current" {

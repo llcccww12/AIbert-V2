@@ -107,7 +107,7 @@ END;
 $$;
 CREATE FUNCTION session_turns_mirror() RETURNS trigger
 LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
-DECLARE progress session_turns_partition_state; marker text := coalesce(current_setting('monkeyai.turns_mirror',true),'');
+DECLARE progress session_turns_partition_state; marker text := coalesce(current_setting('aibert.turns_mirror',true),'');
     destination regclass; assignments text; conflict_columns text; data jsonb; sid uuid; verified boolean;
 BEGIN
     IF marker<>'' THEN RETURN NULL; END IF;
@@ -127,7 +127,7 @@ BEGIN
     IF TG_ARGV[0]='forward' OR progress.mirror_legacy THEN
         destination := CASE WHEN TG_ARGV[0]='forward' THEN progress.target_relation ELSE progress.source_relation END;
         conflict_columns := CASE WHEN TG_ARGV[0]='forward' THEN 'session_id,turn_index,started_at' ELSE 'session_id,turn_index' END;
-        PERFORM set_config('monkeyai.turns_mirror','mirror',true);
+        PERFORM set_config('aibert.turns_mirror','mirror',true);
         IF TG_OP='DELETE' THEN
             EXECUTE format('DELETE FROM %s WHERE session_id=$1 AND turn_index=$2 AND started_at=$3',destination)
                 USING OLD.session_id,OLD.turn_index,OLD.started_at;
@@ -137,7 +137,7 @@ BEGIN
             EXECUTE format('INSERT INTO %s SELECT (jsonb_populate_record(NULL::%s,$1)).* ON CONFLICT (%s) DO UPDATE SET %s',destination,destination,conflict_columns,assignments)
                 USING data;
         END IF;
-        PERFORM set_config('monkeyai.turns_mirror',marker,true);
+        PERFORM set_config('aibert.turns_mirror',marker,true);
     END IF;
     IF TG_OP='DELETE' THEN
         DELETE FROM session_turns_keys WHERE session_id=OLD.session_id AND turn_index=OLD.turn_index;
@@ -179,10 +179,10 @@ BEGIN
     SELECT count(*) INTO pending FROM (SELECT 1 FROM session_turns_default LIMIT CASE WHEN move_limit=0 THEN 1 ELSE move_limit+1 END) p;
     IF move_limit>0 AND pending>move_limit THEN RAISE EXCEPTION '轮次默认分区积压超限，请在维护窗口按月搬迁' USING ERRCODE='55000'; END IF;
     EXECUTE format('CREATE TABLE %I (LIKE %s INCLUDING DEFAULTS INCLUDING CONSTRAINTS)',part_name,progress.target_relation);
-    marker := coalesce(current_setting('monkeyai.turns_mirror',true),'');
-    PERFORM set_config('monkeyai.turns_mirror','move',true);
+    marker := coalesce(current_setting('aibert.turns_mirror',true),'');
+    PERFORM set_config('aibert.turns_mirror','move',true);
     EXECUTE format('WITH moved AS (DELETE FROM session_turns_default WHERE started_at >= $1 AND started_at < $2 RETURNING *) INSERT INTO %I SELECT * FROM moved',part_name) USING starts_at,ends_at;
-    PERFORM set_config('monkeyai.turns_mirror',marker,true);
+    PERFORM set_config('aibert.turns_mirror',marker,true);
     EXECUTE format('ALTER TABLE %s ATTACH PARTITION %I FOR VALUES FROM (%L) TO (%L)',progress.target_relation,part_name,starts_at,ends_at);
 END;
 $$;
@@ -259,12 +259,12 @@ BEGIN
     FOR month_time IN SELECT DISTINCT date_trunc('month',(v->>'started_at')::timestamptz AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai' FROM jsonb_array_elements(rows_json) v LOOP
         PERFORM session_create_turn_month(month_time);
     END LOOP;
-    marker := coalesce(current_setting('monkeyai.turns_mirror',true),'');
-    PERFORM set_config('monkeyai.turns_mirror','copy',true);
+    marker := coalesce(current_setting('aibert.turns_mirror',true),'');
+    PERFORM set_config('aibert.turns_mirror','copy',true);
     EXECUTE format('INSERT INTO %s SELECT * FROM jsonb_populate_recordset(NULL::%s,$1) ON CONFLICT (session_id,turn_index,started_at) DO NOTHING',progress.target_relation,progress.target_relation) USING rows_json;
     EXECUTE format('SELECT count(*) FROM jsonb_populate_recordset(NULL::%s,$1) a CROSS JOIN LATERAL
         (SELECT b.* FROM %s b WHERE b.session_id=a.session_id AND b.turn_index=a.turn_index AND b.started_at=a.started_at OFFSET 0) b WHERE to_jsonb(a)=to_jsonb(b)',progress.source_relation,progress.target_relation) INTO matched USING rows_json;
-    PERFORM set_config('monkeyai.turns_mirror',marker,true);
+    PERFORM set_config('aibert.turns_mirror',marker,true);
     IF matched<>copied THEN RAISE EXCEPTION '轮次回填校验失败，游标保持不变'; END IF;
     UPDATE session_turns_partition_state SET cursor_session=(selected_keys->(scanned-1)->>'session_id')::uuid,cursor_turn=(selected_keys->(scanned-1)->>'turn_index')::integer,checked_rows=checked_rows+copied;
     RETURN scanned;

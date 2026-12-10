@@ -141,7 +141,7 @@ func TestPairingFlow(t *testing.T) {
 	if err := s.db.QueryRow(t.Context(), `SELECT EXISTS(SELECT 1 FROM audits WHERE action='pairing.approved' AND target_id=$1 AND actor_user_id=$2 AND request_params->>'pairing_id'=$1::text AND request_params->>'platform'='harmonyos' AND request_params->>'display_name'='HUAWEI Mate 60')`, created.ID, user.ID).Scan(&audited); err != nil || !audited {
 		t.Fatalf("批准审计缺失: %v", err)
 	}
-	form := url.Values{"grant_type": {PairingGrantType}, "client_id": {"monkeyai-mobile"}, "device_code": {joined.DeviceCode}, "code_verifier": {verifier}}
+	form := url.Values{"grant_type": {PairingGrantType}, "client_id": {"aibert-mobile"}, "device_code": {joined.DeviceCode}, "code_verifier": {verifier}}
 	r := httptest.NewRequest("POST", "/token", strings.NewReader(form.Encode()))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
@@ -159,15 +159,15 @@ func TestPairingFlow(t *testing.T) {
 		t.Fatalf("手机配对不应登记执行设备: %d %v", endpoints, err)
 	}
 	principal := tokenPrincipal(t, s, token.AccessToken, http.StatusNoContent)
-	if principal.ClientID != "monkeyai-mobile" || principal.Purpose != "user" || principal.UserID != user.ID || principal.MachineID != "" || !slices.Equal(principal.Scopes, wantScopes) {
+	if principal.ClientID != "aibert-mobile" || principal.Purpose != "user" || principal.UserID != user.ID || principal.MachineID != "" || !slices.Equal(principal.Scopes, wantScopes) {
 		t.Fatalf("手机登录态不兼容账号授权: %+v", principal)
 	}
 	if row := pairingRow(t, s, created.ID); row.Status != "consumed" {
 		t.Fatal("兑换未消费配对")
 	}
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier)
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier)
 	oauthCode(t, err, "invalid_grant")
-	refreshed, err := s.Refresh(t.Context(), "monkeyai-mobile", token.RefreshToken)
+	refreshed, err := s.Refresh(t.Context(), "aibert-mobile", token.RefreshToken)
 	if err != nil || refreshed.GrantID != token.GrantID || refreshed.Scope != token.Scope {
 		t.Fatalf("配对登录态不能按现有流程刷新: %v", err)
 	}
@@ -295,14 +295,14 @@ func TestPairingApprovalFailuresAndExpiry(t *testing.T) {
 		}
 	}
 	pairingError(t, pairingApprove(t, s, access, created.ID, joined.UserCode, 409), "pairing_resolved")
-	_, err := s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier)
+	_, err := s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier)
 	oauthCode(t, err, "access_denied")
 	expired := pairingCreate(t, s, access)
 	expiredJoin, expiredVerifier := pairingJoinRequest(t, s, expired)
 	now := s.now().Add(61 * time.Second)
 	s.now = func() time.Time { return now }
 	pairingError(t, pairingApprove(t, s, access, expired.ID, expiredJoin.UserCode, 409), "pairing_expired")
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", expiredJoin.DeviceCode, expiredVerifier)
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", expiredJoin.DeviceCode, expiredVerifier)
 	oauthCode(t, err, "expired_token")
 }
 
@@ -313,18 +313,18 @@ func TestPairingPollingPKCEAndClient(t *testing.T) {
 	access := grantToken(t, s, user.ID, "device:manage").AccessToken
 	created := pairingCreate(t, s, access)
 	joined, verifier := pairingJoinRequest(t, s, created)
-	for _, client := range []string{"", "monkeyai-desktop", RuntimeClientID} {
+	for _, client := range []string{"", "aibert-desktop", RuntimeClientID} {
 		_, err := s.ExchangePairingCode(t.Context(), client, joined.DeviceCode, verifier)
 		oauthCode(t, err, "invalid_client")
 	}
-	_, err := s.ExchangePairingCode(t.Context(), "monkeyai-mobile", "unknown", verifier)
+	_, err := s.ExchangePairingCode(t.Context(), "aibert-mobile", "unknown", verifier)
 	oauthCode(t, err, "invalid_grant")
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, "short")
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, "short")
 	oauthCode(t, err, "invalid_grant")
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier)
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier)
 	oauthCode(t, err, "authorization_pending")
 	for _, interval := range []int64{10000, 15000} {
-		_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier)
+		_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier)
 		oauthCode(t, err, "slow_down")
 		if row := pairingRow(t, s, created.ID); row.IntervalMs != interval || row.NextPollAt.Sub(now.Add(time.Duration(interval)*time.Millisecond)).Abs() > time.Millisecond {
 			t.Fatalf("轮询退避未持久化: %+v", row)
@@ -332,24 +332,24 @@ func TestPairingPollingPKCEAndClient(t *testing.T) {
 	}
 	pairingApprove(t, s, access, created.ID, joined.UserCode, 200)
 	now = now.Add(15 * time.Second)
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, strings.Repeat("w", 64))
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, strings.Repeat("w", 64))
 	oauthCode(t, err, "invalid_grant")
 	if row := pairingRow(t, s, created.ID); row.Status != "approved" {
 		t.Fatal("错误 PKCE 消费了配对")
 	}
 	now = now.Add(15 * time.Second)
-	if _, err := s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier); err != nil {
+	if _, err := s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier); err != nil {
 		t.Fatalf("正确 PKCE 不能兑换: %v", err)
 	}
 	consumedAt := now
 	now = now.Add(2 * time.Minute)
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier)
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier)
 	oauthCode(t, err, "invalid_grant")
 	now = consumedAt
 	expired := pairingCreate(t, s, access)
 	expiredJoin, v := pairingJoinRequest(t, s, expired)
 	now = now.Add(61 * time.Second)
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", expiredJoin.DeviceCode, v)
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", expiredJoin.DeviceCode, v)
 	oauthCode(t, err, "expired_token")
 	if pairingRow(t, s, expired.ID).Status != "expired" {
 		t.Fatal("兑换超时未保存 expired")
@@ -392,7 +392,7 @@ func TestPairingPasswordChangeRevokesAllStates(t *testing.T) {
 		}
 	}
 	for _, code := range []string{joinedCodes.DeviceCode, approvedCodes.DeviceCode} {
-		_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", code, verifier)
+		_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", code, verifier)
 		oauthCode(t, err, "access_denied")
 	}
 	pairingApprove(t, s, access, approved.ID, approvedCodes.UserCode, 401)
@@ -427,7 +427,7 @@ func TestPairingConcurrentApprovalAndExchange(t *testing.T) {
 	results := make(chan error, 2)
 	for range 2 {
 		workers.Go(func() {
-			_, err := s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier)
+			_, err := s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier)
 			results <- err
 		})
 	}
@@ -437,7 +437,7 @@ func TestPairingConcurrentApprovalAndExchange(t *testing.T) {
 		t.Fatalf("配对必须只兑换一次: %v %v", a, b)
 	}
 	var grants int
-	if err := s.db.QueryRow(t.Context(), "SELECT count(*) FROM oauth_grants WHERE client_id='monkeyai-mobile'").Scan(&grants); err != nil || grants != 1 {
+	if err := s.db.QueryRow(t.Context(), "SELECT count(*) FROM oauth_grants WHERE client_id='aibert-mobile'").Scan(&grants); err != nil || grants != 1 {
 		t.Fatalf("配对重复签发 grant: %d %v", grants, err)
 	}
 }
@@ -458,7 +458,7 @@ func TestPairingExchangeDoesNotWaitForRequestLock(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
 	defer cancel()
-	_, err = s.ExchangePairingCode(ctx, "monkeyai-mobile", joined.DeviceCode, verifier)
+	_, err = s.ExchangePairingCode(ctx, "aibert-mobile", joined.DeviceCode, verifier)
 	oauthCode(t, err, "authorization_pending")
 	if _, err := sqlc.New(tx).LockProfileCredentials(ctx, user.ID); err != nil {
 		t.Fatalf("兑换未释放用户锁，可能与改密死锁: %v", err)
@@ -466,7 +466,7 @@ func TestPairingExchangeDoesNotWaitForRequestLock(t *testing.T) {
 	if err := tx.Rollback(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier); err != nil {
+	if _, err := s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier); err != nil {
 		t.Fatalf("锁释放后不能兑换: %v", err)
 	}
 }
@@ -530,7 +530,7 @@ func TestPairingPasswordChangeRacesAuthorization(t *testing.T) {
 			go func() {
 				<-start
 				if operation == "exchange" {
-					_, err := s.ExchangePairingCode(t.Context(), "monkeyai-mobile", joined.DeviceCode, verifier)
+					_, err := s.ExchangePairingCode(t.Context(), "aibert-mobile", joined.DeviceCode, verifier)
 					result <- err
 					return
 				}
@@ -613,12 +613,12 @@ func TestPairingPendingCodeAndInactiveUser(t *testing.T) {
 	if _, err := s.db.Exec(t.Context(), "UPDATE oauth_pairing_requests SET device_code_hash=$2 WHERE id=$1", created.ID, tokenHash("pending-code")); err != nil {
 		t.Fatal(err)
 	}
-	_, err := s.ExchangePairingCode(t.Context(), "monkeyai-mobile", "pending-code", verifier)
+	_, err := s.ExchangePairingCode(t.Context(), "aibert-mobile", "pending-code", verifier)
 	oauthCode(t, err, "authorization_pending")
 	if _, err := s.db.Exec(t.Context(), "UPDATE users SET status='disabled' WHERE id=$1", user.ID); err != nil {
 		t.Fatal(err)
 	}
-	_, err = s.ExchangePairingCode(t.Context(), "monkeyai-mobile", "pending-code", verifier)
+	_, err = s.ExchangePairingCode(t.Context(), "aibert-mobile", "pending-code", verifier)
 	oauthCode(t, err, "invalid_grant")
 }
 

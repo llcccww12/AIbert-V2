@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS oauth_grants (
     user_id uuid NOT NULL REFERENCES users(id),
     client_id text NOT NULL,
     scopes text[] NOT NULL DEFAULT '{}',
-    audience text NOT NULL DEFAULT 'monkeyai-api' CHECK (audience = 'monkeyai-api'),
+    audience text NOT NULL DEFAULT 'aibert-api' CHECK (audience = 'aibert-api'),
     purpose text NOT NULL DEFAULT 'user' CHECK (purpose IN ('user', 'runtime')),
     machine_id uuid,
     key_id text,
@@ -25,10 +25,10 @@ CREATE INDEX IF NOT EXISTS oauth_grants_machine_idx ON oauth_grants(user_id, mac
 
 ALTER TABLE oauth_authorization_requests
     ADD COLUMN IF NOT EXISTS scopes text[] NOT NULL DEFAULT '{}',
-    ADD COLUMN IF NOT EXISTS audience text NOT NULL DEFAULT 'monkeyai-api' CHECK (audience = 'monkeyai-api');
+    ADD COLUMN IF NOT EXISTS audience text NOT NULL DEFAULT 'aibert-api' CHECK (audience = 'aibert-api');
 ALTER TABLE oauth_authorization_codes
     ADD COLUMN IF NOT EXISTS scopes text[] NOT NULL DEFAULT '{}',
-    ADD COLUMN IF NOT EXISTS audience text NOT NULL DEFAULT 'monkeyai-api' CHECK (audience = 'monkeyai-api');
+    ADD COLUMN IF NOT EXISTS audience text NOT NULL DEFAULT 'aibert-api' CHECK (audience = 'aibert-api');
 
 ALTER TABLE oauth_tokens
     ADD COLUMN IF NOT EXISTS grant_id uuid,
@@ -117,7 +117,7 @@ CREATE INDEX IF NOT EXISTS sessions_owner_machine_index ON sessions(owner_user_i
 -- 000026_identity_device_grant.up.sql
 CREATE TABLE IF NOT EXISTS oauth_device_requests (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    client_id text NOT NULL CHECK (client_id='monkeyai-runtime'),
+    client_id text NOT NULL CHECK (client_id='aibert-runtime'),
     device_code_hash text NOT NULL UNIQUE,
     user_code_hash text NOT NULL UNIQUE,
     machine_id uuid NOT NULL,

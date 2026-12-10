@@ -18,7 +18,7 @@ import (
 )
 
 func TestMemberAnalysisAdminAccess(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("需要 PostgreSQL 测试环境")
 	}
@@ -59,12 +59,12 @@ func TestMemberAnalysisAdminAccess(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	storage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) }))
 	t.Cleanup(storage.Close)
-	t.Setenv("MONKEYAI_S3_ENDPOINT", storage.URL)
-	t.Setenv("MONKEYAI_S3_ACCESS_KEY", "member-analysis-test")
-	t.Setenv("MONKEYAI_S3_SECRET_KEY", "member-analysis-test")
+	t.Setenv("AIBERTAI_S3_ENDPOINT", storage.URL)
+	t.Setenv("AIBERTAI_S3_ACCESS_KEY", "member-analysis-test")
+	t.Setenv("AIBERTAI_S3_SECRET_KEY", "member-analysis-test")
 	handler, err := newMemberTestHandler(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), pool, config.Config{PublicURL: "http://localhost:8080", InitialAdminName: "分析管理员", InitialAdminEmail: "member-analysis@example.test", InitialAdminPassword: "member-analysis-test-password"})
 	if err != nil {
 		t.Fatal(err)

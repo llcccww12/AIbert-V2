@@ -16,9 +16,9 @@ import (
 )
 
 const resourceBucket = "aibertai-resources"
-const legacyResourceBucket = "monkeyai-resources"
+const legacyResourceBucket = "aibert-legacy-resources"
 const bucketMigrationKey = ".aibertai-migration/resource-bucket-v1"
-const bucketMigrationReceipt = "monkeyai-resources -> aibertai-resources v1\n"
+const bucketMigrationReceipt = "aibert-legacy-resources -> aibertai-resources v1\n"
 
 func (s *S3) bucketMigrationComplete(ctx context.Context) (bool, error) {
 	object, err := s.client.GetObject(ctx, &s3.GetObjectInput{

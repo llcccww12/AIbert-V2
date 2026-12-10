@@ -1,16 +1,10 @@
-// Package envconfig reads AIbertAI deployment settings and supports existing environments.
+// Package envconfig reads AIbertAI deployment settings.
 package envconfig
 
-import (
-	"os"
-	"strings"
-)
+import "os"
 
 func LookupEnv(key string) (string, bool) {
-	if value, ok := os.LookupEnv(key); ok {
-		return value, true
-	}
-	return os.LookupEnv("MONKEYAI_" + strings.TrimPrefix(key, "AIBERTAI_"))
+	return os.LookupEnv(key)
 }
 
 func Getenv(key string) string {

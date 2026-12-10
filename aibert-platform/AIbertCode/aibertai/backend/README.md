@@ -169,13 +169,13 @@ WebSocket 协议随 `AIBERTAI_PUBLIC_URL` 选择：HTTP 使用 WS，HTTPS 使用
 
 access token 刷新后旧连接凭据失效，客户端应通过统一 OAuth 管理器轮换并重新连接。服务端每 30 秒复验一次，超时 5 秒；已知到期时间直接限制路由，数据库撤销或用户停用最多约 35 秒收敛。桥接不定义会话控制、文件操作等 Agent 业务方法。
 
-纯协议测试运行 `go test ./internal/endpoint/...`；设置隔离的 `MONKEYAI_TEST_DATABASE_URL` 后，同一命令还覆盖真实数据库与 WebSocket，并可加 `-race` 验证并发路径。
+纯协议测试运行 `go test ./internal/endpoint/...`；设置隔离的 `AIBERTAI_TEST_DATABASE_URL` 后，同一命令还覆盖真实数据库与 WebSocket，并可加 `-race` 验证并发路径。
 
 ## 远程执行中转
 
 服务端默认开启中转，可用 `AIBERTAI_RUNTIME_RELAY=false` 关闭。首次启动会在 `AIBERTAI_RUNTIME_STATE_DIR`（默认相对工作目录的 `data/runtime`）原子生成 `identity.json`。将该目录长期保留，限制到运行账号访问。身份损坏或不可读时启动失败，避免生成新的身份。开发配置使用 `../.local-dev/runtime`，以平台目录为工作目录。
 
-文件 origin 默认沿用 `AIBERTAI_PUBLIC_URL`，公网和内网均支持 HTTP/HTTPS。Desktop 业务代理默认允许部署 origin 和 `app://monkeyai`；开发版必须显式配置实际来源及端口，例如 `AIBERTAI_RUNTIME_DESKTOP_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`，不自动放开全部回环端口。
+文件 origin 默认沿用 `AIBERTAI_PUBLIC_URL`，公网和内网均支持 HTTP/HTTPS。Desktop 业务代理默认允许部署 origin 和 `app://aibert`；开发版必须显式配置实际来源及端口，例如 `AIBERTAI_RUNTIME_DESKTOP_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`，不自动放开全部回环端口。
 
 配置公开根地址即可，HTTP 对应 `ws://`，HTTPS 对应 `wss://`；如需独立文件域名或由部署系统管理身份，可显式覆盖：
 
@@ -194,7 +194,7 @@ AIBERTAI_RUNTIME_SIGNING_KEY_FILE=/run/secrets/runtime-access.pem
 
 执行设备主动建立控制和数据两条 WebSocket/yamux，协议沿用公开地址的 WS/WSS 配置。控制面只转发，关闭观察流不取消目标已经受理的任务。托管关闭远程保留 Desktop 登录、公钥、网关密钥和认证宿主补传；旧 restore 不恢复新远程访问。
 
-独立 runtime 使用 `monkeyai-runtime` client 的 RFC8628 设备授权：申请 `/oauth/device/authorization`，用户在 `/device` 明确批准，再轮询 `/oauth/token` 的 device grant。申请设备和公钥冻结，证明后才能发布或上报；运行方式切为 standalone 时保留原 machine/session，替换旧专用执行授权，保留 Desktop 自身登录。独立调用密钥限定本设备和授权族，撤销或替换授权后立即失效。
+独立 runtime 使用 `aibert-runtime` client 的 RFC8628 设备授权：申请 `/oauth/device/authorization`，用户在 `/device` 明确批准，再轮询 `/oauth/token` 的 device grant。申请设备和公钥冻结，证明后才能发布或上报；运行方式切为 standalone 时保留原 machine/session，替换旧专用执行授权，保留 Desktop 自身登录。独立调用密钥限定本设备和授权族，撤销或替换授权后立即失效。
 
 本人会话目录位于 GET `/api/v1/sessions` 和 `/api/v1/sessions/{id}`，要求 session:read 并遵循会话上报策略；stats 级不返回标题。仅认证宿主摘要进入目录，离线、旧 boot/epoch 或实时报告超时标记 stale。`session_index` 能力随策略动态发布。
 
@@ -204,14 +204,14 @@ HTTP 产物预览需另外配置 `AIBERTAI_RUNTIME_PREVIEW_ORIGIN_TEMPLATE=https
 
 预览按 server/user/machine/session/artifact 派生独立域名，file grant 同时绑定 artifact 和 Host。HTTP 模式强制 opaque 无存储沙箱，禁止 Cookie、localStorage、IndexedDB、ServiceWorker、表单和外部网络，Desktop 自定义产物 origin 的持久存储语义保持独立。只有配置模板时发布预览能力。
 
-服务端组件测试：`go test ./internal/relay/... ./internal/endpoint/... ./internal/session/...`，设置隔离 `MONKEYAI_TEST_DATABASE_URL` 后覆盖真实数据库和双通道；`MONKEYAI_TEST_NGINX_IMAGE=nginx:1.28-alpine` 只用于用隔离夹具验证外部 Nginx 的协议兼容性。应用组装测试还需配置隔离的 `AIBERTAI_S3_*`，执行 `go test ./internal/app -run '^TestRuntimeRelayApplication$'`。功能上线仍需真实 Mac/Win runtime 的操作恢复、权限、产物预览及代理验收。
+服务端组件测试：`go test ./internal/relay/... ./internal/endpoint/... ./internal/session/...`，设置隔离 `AIBERTAI_TEST_DATABASE_URL` 后覆盖真实数据库和双通道；`AIBERTAI_TEST_NGINX_IMAGE=nginx:1.28-alpine` 只用于用隔离夹具验证外部 Nginx 的协议兼容性。应用组装测试还需配置隔离的 `AIBERTAI_S3_*`，执行 `go test ./internal/app -run '^TestRuntimeRelayApplication$'`。功能上线仍需真实 Mac/Win runtime 的操作恢复、权限、产物预览及代理验收。
 
 ## 资源功能验证
 
 `go test ./...` 和 `go vet ./...` 运行常规检查。真实 PostgreSQL / RustFS 集成验证需要：
 
 ```bash
-export MONKEYAI_TEST_DATABASE_URL='postgres://测试账号:测试密码@127.0.0.1:5432/测试库?sslmode=disable'
+export AIBERTAI_TEST_DATABASE_URL='postgres://测试账号:测试密码@127.0.0.1:5432/测试库?sslmode=disable'
 export AIBERTAI_S3_ENDPOINT='http://127.0.0.1:9000'
 export AIBERTAI_S3_ACCESS_KEY='测试访问密钥'
 export AIBERTAI_S3_SECRET_KEY='测试访问密钥密码'

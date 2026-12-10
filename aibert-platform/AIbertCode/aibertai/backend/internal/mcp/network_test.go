@@ -29,7 +29,7 @@ func (p networkTestProxy) ProxyURL(context.Context, string) (string, error) {
 }
 
 func TestMCPBlacklistOverridesAllowlist(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "10.0.0.0/8,fc00::/7,127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "10.0.0.0/8,fc00::/7,127.0.0.0/8")
 	settings := &networkTestSettings{blocked: []netip.Prefix{
 		netip.MustParsePrefix("10.1.0.0/16"),
 		netip.MustParsePrefix("fd00::/8"),
@@ -60,7 +60,7 @@ func TestMCPBlacklistOverridesAllowlist(t *testing.T) {
 }
 
 func TestMCPDirectBlacklistChangesApplyToExistingClient(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	var called atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		called.Add(1)
@@ -97,7 +97,7 @@ func TestMCPDirectBlacklistChangesApplyToExistingClient(t *testing.T) {
 }
 
 func TestMCPConfiguredProxyEnforcesBlacklist(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 	var called atomic.Int32
 	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		called.Add(1)
@@ -133,7 +133,7 @@ func TestMCPConfiguredProxyEnforcesBlacklist(t *testing.T) {
 }
 
 func TestMCPTokenProxyRejectsBlacklistedDNSAnswers(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 	p, _ := url.Parse("http://127.0.0.1:3128")
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodPost, "https://example.com/token", nil)
 	settings := &networkTestSettings{blocked: []netip.Prefix{netip.MustParsePrefix("10.1.0.0/16")}}

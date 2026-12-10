@@ -76,7 +76,7 @@ func (s *Service) saveOutput(ctx context.Context, client *http.Client, jobID, ad
 	}()
 	failure.expected = expected
 	failure.phase = "create_temp"
-	file, err := os.CreateTemp("", "monkeyai-video-*.mp4")
+	file, err := os.CreateTemp("", "aibert-video-*.mp4")
 	if err != nil {
 		return VideoOutput{}, err
 	}

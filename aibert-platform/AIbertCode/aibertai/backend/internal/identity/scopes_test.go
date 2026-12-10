@@ -36,7 +36,7 @@ func TestEnvironmentScopesRollbackDoesNotRestoreCredentials(t *testing.T) {
 		}
 		revoked = state
 	}
-	if _, err := s.Refresh(t.Context(), "monkeyai-desktop", cloud.RefreshToken); err == nil {
+	if _, err := s.Refresh(t.Context(), "aibert-desktop", cloud.RefreshToken); err == nil {
 		t.Fatal("重新升级恢复了已回滚授权")
 	}
 	approval := []string{"environment:manage"}

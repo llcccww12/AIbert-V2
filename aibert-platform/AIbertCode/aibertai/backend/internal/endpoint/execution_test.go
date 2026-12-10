@@ -17,7 +17,7 @@ import (
 
 func executionPrincipal(t *testing.T, pool *pgxpool.Pool, userID string, scopes []string) identity.Principal {
 	t.Helper()
-	p := identity.Principal{UserID: userID, ClientID: "monkeyai-desktop", Audience: identity.Audience, Purpose: "user", Scopes: scopes, RevocationVersion: 1}
+	p := identity.Principal{UserID: userID, ClientID: "aibert-desktop", Audience: identity.Audience, Purpose: "user", Scopes: scopes, RevocationVersion: 1}
 	if err := pool.QueryRow(t.Context(), `INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at)
 		VALUES($1,$2,$3,now()+interval '1 day') RETURNING id`, userID, p.ClientID, scopes).Scan(&p.GrantID); err != nil {
 		t.Fatal(err)
@@ -181,7 +181,7 @@ func runtimeExecutionPrincipal(t *testing.T, pool *pgxpool.Pool, user string, in
 	t.Helper()
 	p := identity.Principal{UserID: user, ClientID: identity.RuntimeClientID, Scopes: []string{"device:bind", "device:publish", "session:report"}, Audience: identity.Audience, Purpose: "runtime", RevocationVersion: 1}
 	if err := pool.QueryRow(t.Context(), `INSERT INTO oauth_grants(user_id,client_id,scopes,purpose,requested_machine_id,requested_key_id,restore_approved,expires_at)
-	VALUES($1,'monkeyai-runtime',$2,'runtime',$3,$4,$5,now()+interval '1 day') RETURNING id`, user, p.Scopes, in.MachineID, KeyID(in.PublicKey), restore).Scan(&p.GrantID); err != nil {
+	VALUES($1,'aibert-runtime',$2,'runtime',$3,$4,$5,now()+interval '1 day') RETURNING id`, user, p.Scopes, in.MachineID, KeyID(in.PublicKey), restore).Scan(&p.GrantID); err != nil {
 		t.Fatal(err)
 	}
 	return p

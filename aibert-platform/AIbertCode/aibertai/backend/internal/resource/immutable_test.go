@@ -11,7 +11,7 @@ import (
 )
 
 func TestS3Immutable(t *testing.T) {
-	if os.Getenv("MONKEYAI_TEST_DATABASE_URL") == "" {
+	if os.Getenv("AIBERTAI_TEST_DATABASE_URL") == "" {
 		t.Skip("通过集成测试环境启用真实 S3 不可变对象测试")
 	}
 	s, err := NewS3(t.Context())

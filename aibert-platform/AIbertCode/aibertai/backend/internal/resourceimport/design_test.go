@@ -133,7 +133,7 @@ func TestDesignSectionsIntegration(t *testing.T) {
 			b, _ = json.Marshal(body)
 		}
 		r := httptest.NewRequest(method, path, bytes.NewReader(b))
-		r.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: "design-session"})
+		r.AddCookie(&http.Cookie{Name: "aibert_session", Value: "design-session"})
 		r.Header.Set("Content-Type", "application/json")
 		if _, ok := body.([]byte); ok {
 			r.Header.Set("Content-Type", "application/octet-stream")

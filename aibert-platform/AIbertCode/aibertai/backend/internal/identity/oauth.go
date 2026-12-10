@@ -118,13 +118,13 @@ func (s *Service) OAuthMetadata(w http.ResponseWriter, r *http.Request) {
 			}
 			runtime["features"] = features
 		}
-		metadata["monkeyai_runtime"] = runtime
+		metadata["aibert_runtime"] = runtime
 	}
 	writeJSON(r.Context(), w, http.StatusOK, metadata)
 }
 
 func (s *Service) clients(w http.ResponseWriter, r *http.Request) {
-	clients := []Client{Clients["monkeyai-desktop"], Clients["monkeyai-mobile"]}
+	clients := []Client{Clients["aibert-desktop"], Clients["aibert-mobile"]}
 	if s.deviceEnabled() {
 		clients = append(clients, Clients[RuntimeClientID])
 	}

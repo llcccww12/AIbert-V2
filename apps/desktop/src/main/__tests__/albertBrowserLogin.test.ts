@@ -211,7 +211,7 @@ it('revokes the saved grant at its bound origin before clearing local credential
     expect(url).toBe(scope.legacyBinding.origin + '/oauth/revoke');
     expect(init).toMatchObject({ method: 'POST', redirect: 'error' });
     expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({
-      client_id: 'monkeyai-desktop', token: 'fixture-refresh', token_type_hint: 'refresh_token',
+      client_id: 'aibert-desktop', token: 'fixture-refresh', token_type_hint: 'refresh_token',
     });
     expect(hasAlbertAuthorization()).toBe(true);
     return new Response(null, { status: 200 });

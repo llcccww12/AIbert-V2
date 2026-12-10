@@ -95,7 +95,7 @@ func TestActivityWeeklyRefund(t *testing.T) {
 	for range 2 {
 		req := httptest.NewRequest(http.MethodPost, "/billing/transactions/"+r.ID+"/refund", strings.NewReader(`{"reason":"分区后退款回归"}`))
 		req.Header.Set("Content-Type", "application/json")
-		req.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: token})
+		req.AddCookie(&http.Cookie{Name: "aibert_session", Value: token})
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
 		if w.Code != 200 {

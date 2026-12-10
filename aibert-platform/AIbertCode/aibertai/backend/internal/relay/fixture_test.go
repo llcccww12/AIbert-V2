@@ -51,9 +51,9 @@ func newFixture(t *testing.T) *fixture {
 
 func newFixtureOrigin(t *testing.T, origin string) *fixture {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行真实中转测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行真实中转测试")
 	}
 	root, err := pgxpool.New(t.Context(), dsn)
 	if err != nil {
@@ -123,14 +123,14 @@ func newFixtureOrigin(t *testing.T, origin string) *fixture {
 func (f *fixture) mint(t *testing.T, user string, scopes []string) (string, string) {
 	t.Helper()
 	var grant string
-	if err := f.pool.QueryRow(t.Context(), "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'monkeyai-desktop',$2,now()+interval '1 day') RETURNING id", user, scopes).Scan(&grant); err != nil {
+	if err := f.pool.QueryRow(t.Context(), "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'aibert-desktop',$2,now()+interval '1 day') RETURNING id", user, scopes).Scan(&grant); err != nil {
 		t.Fatal(err)
 	}
 	raw := uuid.New().String()
 	hash := sha256.Sum256([]byte(raw))
 	refresh := sha256.Sum256([]byte(raw + "refresh"))
 	if _, err := f.pool.Exec(t.Context(), `INSERT INTO oauth_tokens(user_id,client_id,grant_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at)
-		VALUES($1,'monkeyai-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(hash[:]), hex.EncodeToString(refresh[:])); err != nil {
+		VALUES($1,'aibert-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(hash[:]), hex.EncodeToString(refresh[:])); err != nil {
 		t.Fatal(err)
 	}
 	return raw, grant
@@ -273,7 +273,7 @@ func (f *fixture) runtimeHandler(t *testing.T, handler func(http.ResponseWriter,
 				return
 			}
 			if r.URL.Path == "/acp" || r.URL.Path == "/terminal" || strings.HasPrefix(r.URL.Path, "/read/") || r.URL.Path == "/write/resource" {
-				payload, ok := verifyWire(f.s.key.Public().(ed25519.PublicKey), r.Header.Get("X-MonkeyAI-Access"))
+				payload, ok := verifyWire(f.s.key.Public().(ed25519.PublicKey), r.Header.Get("X-AIbert-Access"))
 				var claim struct {
 					Authorization FileAuthorization `json:"authorization"`
 					ExpiresAt     string            `json:"expires_at"`
@@ -306,7 +306,7 @@ func (f *fixture) runtimeHandler(t *testing.T, handler func(http.ResponseWriter,
 				}
 			}
 			if strings.HasPrefix(r.URL.Path, "/files/fg1.") {
-				payload, ok := verifyWire(f.s.key.Public().(ed25519.PublicKey), r.Header.Get("X-MonkeyAI-Access"))
+				payload, ok := verifyWire(f.s.key.Public().(ed25519.PublicKey), r.Header.Get("X-AIbert-Access"))
 				var claim struct {
 					Authorization FileAuthorization `json:"authorization"`
 					ExpiresAt     string            `json:"expires_at"`
@@ -321,7 +321,7 @@ func (f *fixture) runtimeHandler(t *testing.T, handler func(http.ResponseWriter,
 				return
 			}
 			if r.URL.Path == "/acp" || r.URL.Path == "/terminal" {
-				protocol := "monkeyai.v1"
+				protocol := "aibert.v1"
 				if r.URL.Path == "/terminal" {
 					protocol = terminalProtocol
 				}

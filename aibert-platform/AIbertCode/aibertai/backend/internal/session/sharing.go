@@ -35,7 +35,7 @@ func (s *Service) sharedTaskAccess(w http.ResponseWriter, r *http.Request) {
 	var db sqlc.DBTX = s.pool
 	if r.Method == http.MethodPost {
 		principal, _ := identity.PrincipalFromContext(r.Context())
-		if principal.Purpose != "user" || principal.ClientID != "monkeyai-desktop" {
+		if principal.Purpose != "user" || principal.ClientID != "aibert-desktop" {
 			resource.Fail(r.Context(), w, sessionFailure(http.StatusForbidden, "permission_denied", "共享任务只能由桌面宿主的交互式授权核验"))
 			return
 		}

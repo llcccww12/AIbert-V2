@@ -1,8 +1,0 @@
-{
-  "ios": {
-    "NSLocalNetworkUsageDescription": "AIbert finds your paired devices on this network so they can connect directly.",
-    "NSMicrophoneUsageDescription": "AIbert needs microphone access for voice input in remote sessions.",
-    "NSCameraUsageDescription": "AIbert needs camera access to take photos for remote sessions and to scan sign-in QR codes.",
-    "NSPhotoLibraryUsageDescription": "AIbert needs photo library access to show recent photos and screenshots for quick attaching."
-  }
-}

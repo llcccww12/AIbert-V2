@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const terminalProtocol = "monkeyai.terminal.v1"
+const terminalProtocol = "aibert.terminal.v1"
 
 func headerToken(h http.Header, key, token string) bool {
 	for _, line := range h.Values(key) {
@@ -74,9 +74,9 @@ func terminalHandshake(r *http.Request) (string, bool, bool) {
 			switch {
 			case value == terminalProtocol:
 				business++
-			case strings.HasPrefix(value, "monkeyai.token."):
+			case strings.HasPrefix(value, "aibert.token."):
 				credentials++
-				raw := strings.TrimPrefix(value, "monkeyai.token.")
+				raw := strings.TrimPrefix(value, "aibert.token.")
 				if raw == "" || ticket != "" && raw != ticket {
 					return "", false, false
 				}

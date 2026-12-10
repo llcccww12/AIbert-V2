@@ -23,9 +23,9 @@ import (
 )
 
 func TestGroups(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行分组集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行分组集成测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -82,7 +82,7 @@ func TestGroups(t *testing.T) {
 		}
 		req := httptest.NewRequest(method, path, bytes.NewReader(data))
 		if token != "" {
-			req.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: token})
+			req.AddCookie(&http.Cookie{Name: "aibert_session", Value: token})
 		}
 		response := httptest.NewRecorder()
 		router.ServeHTTP(response, req)

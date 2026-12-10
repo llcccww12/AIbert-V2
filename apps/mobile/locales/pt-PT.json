@@ -1,8 +1,0 @@
-{
-  "ios": {
-    "NSLocalNetworkUsageDescription": "A AIbert procura os seus dispositivos emparelhados nesta rede para os ligar diretamente.",
-    "NSMicrophoneUsageDescription": "O AIbert precisa de acesso ao microfone para a introdução por voz em sessões remotas.",
-    "NSCameraUsageDescription": "O AIbert precisa de acesso à câmara para anexar fotografias a sessões remotas e ler códigos QR de início de sessão.",
-    "NSPhotoLibraryUsageDescription": "O AIbert precisa de acesso à fototeca para mostrar fotografias e capturas de ecrã recentes e permitir anexá-las rapidamente."
-  }
-}

@@ -179,7 +179,7 @@ func TestDeviceGrantPollingConsentAndBinding(t *testing.T) {
 	if p.MachineID != token.MachineID {
 		t.Fatal("证明后宿主未绑定")
 	}
-	_, err = s.Refresh(t.Context(), "monkeyai-desktop", token.RefreshToken)
+	_, err = s.Refresh(t.Context(), "aibert-desktop", token.RefreshToken)
 	oauthCode(t, err, "invalid_grant")
 	refreshed, err := s.Refresh(t.Context(), RuntimeClientID, token.RefreshToken)
 	if err != nil || refreshed.GrantID != token.GrantID || refreshed.MachineID != token.MachineID {

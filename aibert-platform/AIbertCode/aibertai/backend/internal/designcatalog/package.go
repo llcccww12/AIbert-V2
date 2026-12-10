@@ -184,7 +184,7 @@ func Parse(ctx context.Context, reader io.ReaderAt, size int64) (_ *Package, err
 	if err != nil {
 		return nil, err
 	}
-	dir, err := os.MkdirTemp("", "monkeyai-design-*")
+	dir, err := os.MkdirTemp("", "aibert-design-*")
 	if err != nil {
 		return nil, err
 	}

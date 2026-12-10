@@ -156,7 +156,7 @@ func (e *Execution) Enroll(ctx context.Context, p identity.Principal, in Enrollm
 		!slices.Contains([]string{"macos", "windows", "linux"}, in.Platform) || !slices.Contains([]string{"publish", "bind_identity"}, in.Intent) {
 		return ExecutionState{}, executionFailure(http.StatusBadRequest, "invalid_request")
 	}
-	managed := p.ClientID == "monkeyai-desktop" && p.Purpose == "user" && in.DeploymentMode == "desktop_managed"
+	managed := p.ClientID == "aibert-desktop" && p.Purpose == "user" && in.DeploymentMode == "desktop_managed"
 	standalone := p.ClientID == identity.RuntimeClientID && p.Purpose == "runtime" && in.DeploymentMode == "standalone"
 	if !p.Has("device:bind") || (in.Intent == "publish" && (!p.Has("device:publish") || !managed && !standalone)) {
 		return ExecutionState{}, executionFailure(http.StatusForbidden, "permission_denied")

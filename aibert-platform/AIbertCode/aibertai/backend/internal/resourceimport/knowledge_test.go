@@ -66,7 +66,7 @@ func TestKnowledgeImportHTTP(t *testing.T) {
 		return u
 	}
 	raw := knowledgeFixture(t)
-	if name := os.Getenv("MONKEYAI_KB_FIXTURE_ZIP"); name != "" {
+	if name := os.Getenv("AIBERTAI_KB_FIXTURE_ZIP"); name != "" {
 		var err error
 		raw, err = os.ReadFile(name)
 		if err != nil {

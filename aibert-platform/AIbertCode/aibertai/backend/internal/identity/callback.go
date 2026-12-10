@@ -18,7 +18,7 @@ func validClientRedirect(clientID, raw string) bool {
 	if raw == client.RedirectURI {
 		return true
 	}
-	if clientID != "monkeyai-desktop" || strings.Contains(raw, "#") {
+	if clientID != "aibert-desktop" || strings.Contains(raw, "#") {
 		return false
 	}
 	u, err := url.Parse(raw)

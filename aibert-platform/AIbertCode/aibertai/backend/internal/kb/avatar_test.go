@@ -32,7 +32,7 @@ func TestKbAvatarAtomicSave(t *testing.T) {
 	cookie := func(id, token string) *http.Cookie {
 		digest := sha256.Sum256([]byte(token))
 		exec(`INSERT INTO browser_sessions(token_hash,user_id,authentication_method,expires_at) VALUES($1,$2,'oauth',now()+interval '1 hour')`, hex.EncodeToString(digest[:]), id)
-		return &http.Cookie{Name: "monkeyai_session", Value: token}
+		return &http.Cookie{Name: "aibert_session", Value: token}
 	}
 	adminCookie, memberCookie := cookie(adminID, "avatar-admin-token"), cookie(memberID, "avatar-member-token")
 	storage := &avatarStorage{files: map[string][]byte{}}

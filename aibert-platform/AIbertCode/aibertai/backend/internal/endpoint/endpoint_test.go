@@ -27,9 +27,9 @@ import (
 
 func testDatabase(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行端点桥接数据库与真实 WebSocket 测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行端点桥接数据库与真实 WebSocket 测试")
 	}
 	root, err := pgxpool.New(t.Context(), dsn)
 	if err != nil {
@@ -80,7 +80,7 @@ func testUser(t *testing.T, pool *pgxpool.Pool, token string) string {
 	}
 	hash := sha256.Sum256([]byte(token))
 	refreshHash := sha256.Sum256([]byte(token + "-refresh"))
-	if _, err := pool.Exec(t.Context(), `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'monkeyai-desktop',$2,$3,now()+interval '1 hour',now()+interval '1 day')`, user, hex.EncodeToString(hash[:]), hex.EncodeToString(refreshHash[:])); err != nil {
+	if _, err := pool.Exec(t.Context(), `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'aibert-desktop',$2,$3,now()+interval '1 hour',now()+interval '1 day')`, user, hex.EncodeToString(hash[:]), hex.EncodeToString(refreshHash[:])); err != nil {
 		t.Fatal(err)
 	}
 	return user

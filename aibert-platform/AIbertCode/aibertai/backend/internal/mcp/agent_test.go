@@ -47,9 +47,9 @@ type fixture struct {
 
 func setup(t *testing.T) *fixture {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行凭证数据库测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行凭证数据库测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -101,7 +101,7 @@ func setup(t *testing.T) *fixture {
 		r.Route("/agent", s.RegisterAgent)
 		r.Route("/admin", s.RegisterAdmin)
 	})
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	return &fixture{t, pool, s, router, users}
 }
 func (f *fixture) call(method, path string, body any, user, match string, want int) resource.Object {

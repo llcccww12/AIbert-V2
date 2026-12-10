@@ -24,7 +24,7 @@ func terminalRequest(target string) *http.Request {
 	r.Header.Set("Upgrade", "websocket")
 	r.Header.Set("Sec-WebSocket-Version", "13")
 	r.Header.Set("Sec-WebSocket-Key", "dGhlIHNhbXBsZSBub25jZQ==")
-	r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", monkeyai.token.test-ticket")
+	r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", aibert.token.test-ticket")
 	return r
 }
 
@@ -47,12 +47,12 @@ func TestTerminalHandshakeBoundaries(t *testing.T) {
 		{"重复Authorization", func(r *http.Request) {
 			r.Header["Authorization"] = []string{"Bearer test-ticket", "Bearer test-ticket"}
 		}, false, false},
-		{"重复票据", func(r *http.Request) { r.Header.Add("Sec-WebSocket-Protocol", "monkeyai.token.test-ticket") }, false, false},
+		{"重复票据", func(r *http.Request) { r.Header.Add("Sec-WebSocket-Protocol", "aibert.token.test-ticket") }, false, false},
 		{"重复业务", func(r *http.Request) { r.Header.Add("Sec-WebSocket-Protocol", terminalProtocol) }, false, false},
-		{"额外业务", func(r *http.Request) { r.Header.Add("Sec-WebSocket-Protocol", "monkeyai.v1") }, false, false},
-		{"缺业务", func(r *http.Request) { r.Header.Set("Sec-WebSocket-Protocol", "monkeyai.token.test-ticket") }, false, false},
-		{"空票据", func(r *http.Request) { r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", monkeyai.token.") }, false, false},
-		{"重复Origin", func(r *http.Request) { r.Header["Origin"] = []string{"app://monkeyai", "https://evil.test"} }, false, false},
+		{"额外业务", func(r *http.Request) { r.Header.Add("Sec-WebSocket-Protocol", "aibert.v1") }, false, false},
+		{"缺业务", func(r *http.Request) { r.Header.Set("Sec-WebSocket-Protocol", "aibert.token.test-ticket") }, false, false},
+		{"空票据", func(r *http.Request) { r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", aibert.token.") }, false, false},
+		{"重复Origin", func(r *http.Request) { r.Header["Origin"] = []string{"app://aibert", "https://evil.test"} }, false, false},
 		{"非GET", func(r *http.Request) { r.Method = "POST" }, false, false},
 		{"缺Upgrade", func(r *http.Request) { r.Header.Del("Upgrade") }, false, false},
 		{"缺Connection", func(r *http.Request) { r.Header.Del("Connection") }, false, false},
@@ -89,11 +89,11 @@ func TestTerminalUpgradeValidation(t *testing.T) {
 		response.Header.Set("Sec-WebSocket-Accept", base64.StdEncoding.EncodeToString(hash[:]))
 		switch change {
 		case "protocol":
-			response.Header.Set("Sec-WebSocket-Protocol", "monkeyai.v1")
+			response.Header.Set("Sec-WebSocket-Protocol", "aibert.v1")
 		case "empty":
 			response.Header.Del("Sec-WebSocket-Protocol")
 		case "token":
-			response.Header.Set("Sec-WebSocket-Protocol", "monkeyai.token.test-ticket")
+			response.Header.Set("Sec-WebSocket-Protocol", "aibert.token.test-ticket")
 		case "accept":
 			response.Header.Set("Sec-WebSocket-Accept", "bad")
 		case "compression":
@@ -137,7 +137,7 @@ func terminalURL(f *fixture, runtime *runtimeFixture) string {
 }
 
 func dialTerminal(ctx context.Context, f *fixture, runtime *runtimeFixture, ticket, query string) (*websocket.Conn, *http.Response, error) {
-	return websocket.Dial(ctx, terminalURL(f, runtime)+query, &websocket.DialOptions{HTTPHeader: http.Header{"Origin": {"app://monkeyai"}}, Subprotocols: []string{terminalProtocol, "monkeyai.token." + ticket}})
+	return websocket.Dial(ctx, terminalURL(f, runtime)+query, &websocket.DialOptions{HTTPHeader: http.Header{"Origin": {"app://aibert"}}, Subprotocols: []string{terminalProtocol, "aibert.token." + ticket}})
 }
 
 func TestTerminalProxyFreshLeaseHeadersRotationAndNarrowing(t *testing.T) {
@@ -160,8 +160,8 @@ func TestTerminalProxyFreshLeaseHeadersRotationAndNarrowing(t *testing.T) {
 	connection := f.connection(t, runtime.hello.MachineID, ConnectionRequest{Scopes: &scopes, SupportedProtocols: runtime.hello.Protocols}, f.token)
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
-	headers := http.Header{"X-Request-ID": {"forged-client"}, "Origin": {"app://monkeyai"}, "Cookie": {"secret=private"}, "Authorization": {"Bearer " + connection.Ticket}, "X-MonkeyAI-Access": {"forged", "forged-again"}, "X-MonkeyAI-Owner": {"forged"}, "X-MAI-Role": {"host"}}
-	ws, response, err := websocket.Dial(ctx, terminalURL(f, runtime), &websocket.DialOptions{HTTPHeader: headers, Subprotocols: []string{terminalProtocol, "monkeyai.token." + connection.Ticket}})
+	headers := http.Header{"X-Request-ID": {"forged-client"}, "Origin": {"app://aibert"}, "Cookie": {"secret=private"}, "Authorization": {"Bearer " + connection.Ticket}, "X-AIbert-Access": {"forged", "forged-again"}, "X-AIbert-Owner": {"forged"}, "X-MAI-Role": {"host"}}
+	ws, response, err := websocket.Dial(ctx, terminalURL(f, runtime), &websocket.DialOptions{HTTPHeader: headers, Subprotocols: []string{terminalProtocol, "aibert.token." + connection.Ticket}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func TestTerminalProxyFreshLeaseHeadersRotationAndNarrowing(t *testing.T) {
 		t.Fatalf("终端响应丢失或采用外部请求关联 ID: %q", id)
 	}
 	request := <-seen
-	if request.Host != "device.internal" || request.URL.Path != "/terminal" || request.URL.RawQuery != "" || request.Header.Get("Sec-WebSocket-Protocol") != terminalProtocol || len(request.Header.Values("X-MonkeyAI-Access")) != 1 || request.Header.Get("X-MonkeyAI-Owner") != "" {
+	if request.Host != "device.internal" || request.URL.Path != "/terminal" || request.URL.RawQuery != "" || request.Header.Get("Sec-WebSocket-Protocol") != terminalProtocol || len(request.Header.Values("X-AIbert-Access")) != 1 || request.Header.Get("X-AIbert-Owner") != "" {
 		t.Fatal("上游头或路由错误")
 	}
 	echo := func() {

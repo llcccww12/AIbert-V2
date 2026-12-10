@@ -3,13 +3,13 @@ import test from "node:test"
 import { isSafeClientLaunchURL } from "../src/lib/client-callback.ts"
 
 for (const [client, redirect] of [
-  ["monkeyai-desktop", "monkeyai-desktop://oauth/callback"],
-  ["monkeyai-mobile", "monkeyai-mobile://oauth/callback"],
-  ["monkeyai-desktop", "http://127.0.0.1:54321/oauth/callback"],
-  ["monkeyai-desktop", "http://[::1]:54321/oauth/callback"],
-  ["monkeyai-desktop", "http://127.0.0.1:80/oauth/callback"],
-  ["monkeyai-desktop", "http://localhost:54321/oauth/callback"],
-  ["monkeyai-desktop", "http://localhost:80/oauth/callback"],
+  ["aibert-desktop", "aibert-desktop://oauth/callback"],
+  ["aibert-mobile", "aibert-mobile://oauth/callback"],
+  ["aibert-desktop", "http://127.0.0.1:54321/oauth/callback"],
+  ["aibert-desktop", "http://[::1]:54321/oauth/callback"],
+  ["aibert-desktop", "http://127.0.0.1:80/oauth/callback"],
+  ["aibert-desktop", "http://localhost:54321/oauth/callback"],
+  ["aibert-desktop", "http://localhost:80/oauth/callback"],
 ]) {
   test(`authorization launch stays bound to ${redirect}`, () => {
     assert.equal(
@@ -25,7 +25,7 @@ for (const [client, redirect] of [
       "javascript:alert(1)//?code=code&state=state",
       "data:text/html,test?code=code&state=state",
       "//attacker.example/callback?code=code&state=state",
-      "monkeyai-desktop://other/callback?code=code&state=state",
+      "aibert-desktop://other/callback?code=code&state=state",
       `${redirect}?code=code&state=state#fragment`,
       `${redirect}?code=code&state=state&next=https://attacker.example`,
       `${redirect}?code=first&code=second&state=state`,
@@ -71,7 +71,7 @@ test("unregistered destinations and clients cannot authorize a manual launch lin
   ])
     assert.equal(
       isSafeClientLaunchURL(
-        "monkeyai-desktop",
+        "aibert-desktop",
         redirect,
         `${redirect}?code=code&state=state`
       ),
@@ -80,7 +80,7 @@ test("unregistered destinations and clients cannot authorize a manual launch lin
     )
   assert.equal(
     isSafeClientLaunchURL(
-      "monkeyai-mobile",
+      "aibert-mobile",
       "http://127.0.0.1:54321/oauth/callback",
       "http://127.0.0.1:54321/oauth/callback?code=code&state=state"
     ),
@@ -88,7 +88,7 @@ test("unregistered destinations and clients cannot authorize a manual launch lin
   )
   assert.equal(
     isSafeClientLaunchURL(
-      "monkeyai-mobile",
+      "aibert-mobile",
       "http://localhost:54321/oauth/callback",
       "http://localhost:54321/oauth/callback?code=code&state=state"
     ),
@@ -96,7 +96,7 @@ test("unregistered destinations and clients cannot authorize a manual launch lin
   )
   assert.equal(
     isSafeClientLaunchURL(
-      "monkeyai-desktop",
+      "aibert-desktop",
       "http://localhost:54321/oauth/callback",
       "http://127.0.0.1:54321/oauth/callback?code=code&state=state"
     ),
@@ -105,14 +105,14 @@ test("unregistered destinations and clients cannot authorize a manual launch lin
   assert.equal(
     isSafeClientLaunchURL(
       "unknown",
-      "monkeyai-desktop://oauth/callback",
-      "monkeyai-desktop://oauth/callback?code=code&state=state"
+      "aibert-desktop://oauth/callback",
+      "aibert-desktop://oauth/callback?code=code&state=state"
     ),
     false
   )
   assert.equal(
     isSafeClientLaunchURL(
-      "monkeyai-desktop",
+      "aibert-desktop",
       "http://127.0.0.1:54321/oauth/callback",
       "http://127.0.0.1:54322/oauth/callback?code=code&state=state"
     ),

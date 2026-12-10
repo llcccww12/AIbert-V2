@@ -29,7 +29,7 @@ UPDATE oauth_device_requests SET status=$2 WHERE id=$1;
 
 -- name: CreateRuntimeGrant :one
 INSERT INTO oauth_grants(user_id,client_id,scopes,audience,purpose,requested_machine_id,requested_key_id,restore_approved,expires_at)
-VALUES($1,'monkeyai-runtime',$2,'monkeyai-api','runtime',$3,$4,$5,$6) RETURNING *;
+VALUES($1,'aibert-runtime',$2,'aibert-api','runtime',$3,$4,$5,$6) RETURNING *;
 
 -- name: ConsumeRestoreApproval :execrows
 UPDATE oauth_grants SET restore_approved=false WHERE id=$1 AND restore_approved AND revoked_at IS NULL;

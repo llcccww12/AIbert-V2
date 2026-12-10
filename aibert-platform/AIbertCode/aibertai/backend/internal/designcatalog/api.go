@@ -220,7 +220,7 @@ func (s *Service) configuration(w http.ResponseWriter, r *http.Request) {
 		respub = map[string]string{"base_url": s.access.RespubURL}
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	resource.JSON(r.Context(), w, 200, map[string]any{"schema_version": SchemaVersion, "publisher_id": publisher, "respub": respub, "monkeyai": map[string]any{"base_url": s.base(), "available": current != nil, "snapshot": current}})
+	resource.JSON(r.Context(), w, 200, map[string]any{"schema_version": SchemaVersion, "publisher_id": publisher, "respub": respub, "aibert": map[string]any{"base_url": s.base(), "available": current != nil, "snapshot": current}})
 }
 func (s *Service) token(w http.ResponseWriter, r *http.Request) {
 	var input struct {
@@ -232,7 +232,7 @@ func (s *Service) token(w http.ResponseWriter, r *http.Request) {
 		controlError(w, r, fault(400, "invalid_argument", "Token 请求无效"))
 		return
 	}
-	if input.Target != "respub" && input.Target != "monkeyai-media" {
+	if input.Target != "respub" && input.Target != "aibert-media" {
 		controlError(w, r, fault(400, "invalid_argument", "Token target 不支持"))
 		return
 	}
@@ -255,7 +255,7 @@ func (s *Service) token(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	key := s.access.MediaSecret
-	audience := "monkeyai-design-media"
+	audience := "aibert-design-media"
 	subject := user.ID
 	if input.Target == "respub" {
 		key = s.access.RespubSecret
@@ -270,7 +270,7 @@ func (s *Service) token(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now().UTC()
-	claims := Claims{Issuer: "monkeyai", Audience: audience, InstanceID: s.access.InstanceID, ClientID: machine, Subject: subject, IssuedAt: now.Unix(), ExpiresAt: now.Add(10 * time.Minute).Unix()}
+	claims := Claims{Issuer: "aibert", Audience: audience, InstanceID: s.access.InstanceID, ClientID: machine, Subject: subject, IssuedAt: now.Unix(), ExpiresAt: now.Add(10 * time.Minute).Unix()}
 	w.Header().Set("Cache-Control", "no-store")
 	resource.JSON(r.Context(), w, 200, map[string]any{"token": signClaims(claims, key), "expires_at": time.Unix(claims.ExpiresAt, 0).UTC()})
 }

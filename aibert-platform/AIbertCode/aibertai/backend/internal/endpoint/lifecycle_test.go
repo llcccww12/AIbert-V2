@@ -43,7 +43,7 @@ func TestOriginAndHelloRejections(t *testing.T) {
 func TestTokenRotation(t *testing.T) {
 	f := newFixture(t)
 	old := dial(t, f, machineA, "owner")
-	pair, err := f.service.auth.(testAuth).Service.Refresh(t.Context(), "monkeyai-desktop", "owner-refresh")
+	pair, err := f.service.auth.(testAuth).Service.Refresh(t.Context(), "aibert-desktop", "owner-refresh")
 	if err != nil {
 		t.Fatal(err)
 	}

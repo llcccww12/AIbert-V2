@@ -75,7 +75,7 @@ func (gatewayKeys) Authenticate(_ context.Context, token, scope string) (string,
 
 func TestGatewayTransport(t *testing.T) {
 	router := chi.NewRouter()
-	(&Service{PublicURL: "https://monkeyai.example"}).RegisterGateway(router, gatewayKeys{}, nil)
+	(&Service{PublicURL: "https://aibert.example"}).RegisterGateway(router, gatewayKeys{}, nil)
 	for _, test := range []struct {
 		name, method, token, origin, media, version string
 		status                                      int
@@ -83,13 +83,13 @@ func TestGatewayTransport(t *testing.T) {
 		{name: "匿名", method: "POST", status: 401},
 		{name: "错误密钥", method: "POST", token: "wrong", status: 401},
 		{name: "外站来源", method: "POST", token: "invoke-key", origin: "https://evil.example", status: 403},
-		{name: "来源带用户信息", method: "POST", token: "invoke-key", origin: "https://name@monkeyai.example", status: 403},
+		{name: "来源带用户信息", method: "POST", token: "invoke-key", origin: "https://name@aibert.example", status: 403},
 		{name: "空来源", method: "POST", token: "invoke-key", origin: "null", status: 403},
 		{name: "不支持订阅", method: "GET", token: "invoke-key", status: 405},
 		{name: "不维护下游会话", method: "DELETE", token: "invoke-key", status: 405},
 		{name: "不支持表单", method: "POST", token: "invoke-key", media: "text/plain", status: 415},
 		{name: "不支持版本", method: "POST", token: "invoke-key", media: "application/json", version: "2099-01-01", status: 400},
-		{name: "同站请求解析", method: "POST", token: "invoke-key", origin: "https://monkeyai.example", media: "application/json", version: protocolVersion, status: 400},
+		{name: "同站请求解析", method: "POST", token: "invoke-key", origin: "https://aibert.example", media: "application/json", version: protocolVersion, status: 400},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			r := httptest.NewRequest(test.method, "/mcp/connectors/example", strings.NewReader("{"))

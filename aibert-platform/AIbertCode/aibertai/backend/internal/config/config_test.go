@@ -7,35 +7,35 @@ import (
 )
 
 func TestRuntimeRelayDefaultsAndDisable(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://test")
-	t.Setenv("MONKEYAI_RUNTIME_RELAY", "")
-	t.Setenv("MONKEYAI_RUNTIME_SERVER_ID", "")
-	t.Setenv("MONKEYAI_RUNTIME_SIGNING_KEY_FILE", "")
-	t.Setenv("MONKEYAI_RUNTIME_FILES_ORIGIN", "")
-	t.Setenv("MONKEYAI_RUNTIME_STATE_DIR", "")
-	t.Setenv("MONKEYAI_PUBLIC_URL", "https://control.example.com/")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://test")
+	t.Setenv("AIBERTAI_RUNTIME_RELAY", "")
+	t.Setenv("AIBERTAI_RUNTIME_SERVER_ID", "")
+	t.Setenv("AIBERTAI_RUNTIME_SIGNING_KEY_FILE", "")
+	t.Setenv("AIBERTAI_RUNTIME_FILES_ORIGIN", "")
+	t.Setenv("AIBERTAI_RUNTIME_STATE_DIR", "")
+	t.Setenv("AIBERTAI_PUBLIC_URL", "https://control.example.com/")
 	cfg, err := Load(nil)
 	if err != nil || !cfg.RuntimeRelay || cfg.RuntimeStateDir != "data/runtime" || cfg.RuntimeFilesOrigin != "https://control.example.com" {
 		t.Fatalf("默认开启或身份配置回退异常: %+v %v", cfg, err)
 	}
-	t.Setenv("MONKEYAI_RUNTIME_RELAY", "false")
+	t.Setenv("AIBERTAI_RUNTIME_RELAY", "false")
 	cfg, err = Load(nil)
 	if err != nil || cfg.RuntimeRelay {
 		t.Fatalf("显式关闭未生效: %+v %v", cfg, err)
 	}
-	t.Setenv("MONKEYAI_RUNTIME_RELAY", "invalid")
+	t.Setenv("AIBERTAI_RUNTIME_RELAY", "invalid")
 	if _, err := Load(nil); err == nil {
 		t.Fatal("不能接受无效开关")
 	}
 }
 
 func TestRuntimeRelayConfigOverrides(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://test")
-	t.Setenv("MONKEYAI_RUNTIME_RELAY", "true")
-	t.Setenv("MONKEYAI_RUNTIME_STATE_DIR", "/runtime/state")
-	t.Setenv("MONKEYAI_RUNTIME_SERVER_ID", "00000000-0000-4000-8000-000000000001")
-	t.Setenv("MONKEYAI_RUNTIME_SIGNING_KEY_FILE", "/run/secrets/runtime.pem")
-	t.Setenv("MONKEYAI_RUNTIME_FILES_ORIGIN", "https://files.example.com/")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://test")
+	t.Setenv("AIBERTAI_RUNTIME_RELAY", "true")
+	t.Setenv("AIBERTAI_RUNTIME_STATE_DIR", "/runtime/state")
+	t.Setenv("AIBERTAI_RUNTIME_SERVER_ID", "00000000-0000-4000-8000-000000000001")
+	t.Setenv("AIBERTAI_RUNTIME_SIGNING_KEY_FILE", "/run/secrets/runtime.pem")
+	t.Setenv("AIBERTAI_RUNTIME_FILES_ORIGIN", "https://files.example.com/")
 	cfg, err := Load(nil)
 	if err != nil || !cfg.RuntimeRelay || cfg.RuntimeServerID == "" || cfg.RuntimeStateDir != "/runtime/state" || cfg.RuntimeFilesOrigin != "https://files.example.com" {
 		t.Fatalf("显式身份配置未生效: %+v %v", cfg, err)
@@ -43,11 +43,11 @@ func TestRuntimeRelayConfigOverrides(t *testing.T) {
 }
 
 func TestLoad(t *testing.T) {
-	t.Setenv("MONKEYAI_HTTP_ADDR", "")
-	t.Setenv("MONKEYAI_PPROF_ADDR", "")
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://monkeyai:secret@localhost:5432/monkeyai")
-	t.Setenv("MONKEYAI_SHUTDOWN_TIMEOUT", "")
-	t.Setenv("MONKEYAI_LOG_LEVEL", "")
+	t.Setenv("AIBERTAI_HTTP_ADDR", "")
+	t.Setenv("AIBERTAI_PPROF_ADDR", "")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://aibert:secret@localhost:5432/aibert")
+	t.Setenv("AIBERTAI_SHUTDOWN_TIMEOUT", "")
+	t.Setenv("AIBERTAI_LOG_LEVEL", "")
 
 	cfg, err := Load([]string{
 		"-http-addr=127.0.0.1:9000",
@@ -73,8 +73,8 @@ func TestLoad(t *testing.T) {
 }
 
 func TestLoadRequiresDatabaseURL(t *testing.T) {
-	t.Setenv("MONKEYAI_PPROF_ADDR", "")
-	t.Setenv("MONKEYAI_DATABASE_URL", "")
+	t.Setenv("AIBERTAI_PPROF_ADDR", "")
+	t.Setenv("AIBERTAI_DATABASE_URL", "")
 
 	if _, err := Load(nil); err == nil {
 		t.Fatal("期望数据库地址为空时返回错误")
@@ -82,9 +82,9 @@ func TestLoadRequiresDatabaseURL(t *testing.T) {
 }
 
 func TestLoadRejectsInvalidShutdownTimeout(t *testing.T) {
-	t.Setenv("MONKEYAI_PPROF_ADDR", "")
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://localhost/monkeyai")
-	t.Setenv("MONKEYAI_SHUTDOWN_TIMEOUT", "later")
+	t.Setenv("AIBERTAI_PPROF_ADDR", "")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://localhost/aibert")
+	t.Setenv("AIBERTAI_SHUTDOWN_TIMEOUT", "later")
 
 	if _, err := Load(nil); err == nil {
 		t.Fatal("期望退出超时时间非法时返回错误")
@@ -92,8 +92,8 @@ func TestLoadRejectsInvalidShutdownTimeout(t *testing.T) {
 }
 
 func TestLoadRequiresPprofAddr(t *testing.T) {
-	t.Setenv("MONKEYAI_PPROF_ADDR", " ")
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://localhost/monkeyai")
+	t.Setenv("AIBERTAI_PPROF_ADDR", " ")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://localhost/aibert")
 
 	if _, err := Load(nil); err == nil {
 		t.Fatal("期望 pprof 监听地址为空时返回错误")
@@ -101,10 +101,10 @@ func TestLoadRequiresPprofAddr(t *testing.T) {
 }
 
 func TestLoadRejectsNonLoopbackPprof(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://localhost/monkeyai")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://localhost/aibert")
 	for _, address := range []string{":6060", "0.0.0.0:6060", "[::]:6060", "192.0.2.10:6060"} {
 		t.Run(address, func(t *testing.T) {
-			t.Setenv("MONKEYAI_PPROF_ADDR", address)
+			t.Setenv("AIBERTAI_PPROF_ADDR", address)
 			if _, err := Load(nil); err == nil {
 				t.Fatal("期望拒绝非回环调试监听地址")
 			}
@@ -113,8 +113,8 @@ func TestLoadRejectsNonLoopbackPprof(t *testing.T) {
 }
 
 func TestLoadRejectsInvalidPublicURL(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://localhost/monkeyai")
-	t.Setenv("MONKEYAI_PUBLIC_URL", "javascript:alert(1)")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://localhost/aibert")
+	t.Setenv("AIBERTAI_PUBLIC_URL", "javascript:alert(1)")
 
 	if _, err := Load(nil); err == nil {
 		t.Fatal("期望公网地址非法时返回错误")
@@ -137,8 +137,8 @@ func TestLoadPublicURL(t *testing.T) {
 		{name: "命令行覆盖", env: "http://localhost:8080", args: []string{"-public-url=https://ai.example.com/"}, want: "https://ai.example.com"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			t.Setenv("MONKEYAI_DATABASE_URL", "postgres://localhost/monkeyai")
-			t.Setenv("MONKEYAI_PUBLIC_URL", test.env)
+			t.Setenv("AIBERTAI_DATABASE_URL", "postgres://localhost/aibert")
+			t.Setenv("AIBERTAI_PUBLIC_URL", test.env)
 			cfg, err := Load(test.args)
 			if err != nil {
 				t.Fatal(err)
@@ -151,14 +151,14 @@ func TestLoadPublicURL(t *testing.T) {
 }
 
 func TestEndpointConnections(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://localhost/monkeyai")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://localhost/aibert")
 	for _, value := range []string{"0", "-1", "many"} {
-		t.Setenv("MONKEYAI_ENDPOINT_MAX_CONNECTIONS", value)
+		t.Setenv("AIBERTAI_ENDPOINT_MAX_CONNECTIONS", value)
 		if _, err := Load(nil); err == nil {
 			t.Fatalf("接受了连接上限 %q", value)
 		}
 	}
-	t.Setenv("MONKEYAI_ENDPOINT_MAX_CONNECTIONS", "25")
+	t.Setenv("AIBERTAI_ENDPOINT_MAX_CONNECTIONS", "25")
 	cfg, err := Load(nil)
 	if err != nil || cfg.EndpointMaxConnections != 25 {
 		t.Fatalf("配置未生效: %+v %v", cfg, err)
@@ -170,10 +170,10 @@ func TestEndpointConnections(t *testing.T) {
 }
 
 func TestLoadRejectsIncompleteInitialAdmin(t *testing.T) {
-	t.Setenv("MONKEYAI_DATABASE_URL", "postgres://localhost/monkeyai")
-	t.Setenv("MONKEYAI_PUBLIC_URL", "http://localhost:8080")
-	t.Setenv("MONKEYAI_INITIAL_ADMIN_EMAIL", "admin@example.com")
-	t.Setenv("MONKEYAI_INITIAL_ADMIN_PASSWORD", "")
+	t.Setenv("AIBERTAI_DATABASE_URL", "postgres://localhost/aibert")
+	t.Setenv("AIBERTAI_PUBLIC_URL", "http://localhost:8080")
+	t.Setenv("AIBERTAI_INITIAL_ADMIN_EMAIL", "admin@example.com")
+	t.Setenv("AIBERTAI_INITIAL_ADMIN_PASSWORD", "")
 
 	if _, err := Load(nil); err == nil {
 		t.Fatal("期望首次管理员配置不完整时返回错误")

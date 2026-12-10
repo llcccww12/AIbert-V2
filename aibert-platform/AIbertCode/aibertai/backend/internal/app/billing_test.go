@@ -25,7 +25,7 @@ import (
 )
 
 func TestBillingIntegration(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("需要 PostgreSQL 与 RustFS 测试环境")
 	}
@@ -62,7 +62,7 @@ func TestBillingIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	handler, err := newMemberTestHandler(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), pool, config.Config{PublicURL: "http://localhost:8080", InitialAdminName: "计费测试", InitialAdminEmail: "billing-http@example.com", InitialAdminPassword: "billing-test-password"})
 	if err != nil {
 		t.Fatal(err)

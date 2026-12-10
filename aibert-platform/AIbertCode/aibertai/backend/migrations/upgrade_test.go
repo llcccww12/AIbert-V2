@@ -15,9 +15,9 @@ import (
 )
 
 func TestUpgradeFrom14(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 并安装 migrate 运行迁移升级测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 并安装 migrate 运行迁移升级测试")
 	}
 	command, err := exec.LookPath("migrate")
 	if err != nil {

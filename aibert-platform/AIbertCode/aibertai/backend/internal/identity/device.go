@@ -29,7 +29,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const RuntimeClientID = "monkeyai-runtime"
+const RuntimeClientID = "aibert-runtime"
 const DeviceGrantType = "urn:ietf:params:oauth:grant-type:device_code"
 
 var runtimeScopes = []string{"device:bind", "device:publish", "session:report"}
@@ -87,7 +87,7 @@ func (s *Service) deviceLimit(r *http.Request, kind string, limit int) bool {
 }
 func (s *Service) userCodeHash(code string) string {
 	mac := hmac.New(sha256.New, s.device.key)
-	mac.Write([]byte("monkeyai:device-user-code:v1:" + code))
+	mac.Write([]byte("aibert:device-user-code:v1:" + code))
 	return hex.EncodeToString(mac.Sum(nil))
 }
 func canonicalUserCode(code string) (string, bool) {

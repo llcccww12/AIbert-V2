@@ -302,7 +302,7 @@ func testModelSharing(t *testing.T, pool *pgxpool.Pool, handler http.Handler, us
 	assertAccess(users[1], ids[1], false)
 	_, beforeDelete := call("GET", "/models", "a", nil, 200)
 	req := httptest.NewRequest("DELETE", "/api/admin/v1/groups/"+groupID, nil)
-	req.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: "sharing-admin"})
+	req.AddCookie(&http.Cookie{Name: "aibert_session", Value: "sharing-admin"})
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, req)
 	if response.Code != 204 {

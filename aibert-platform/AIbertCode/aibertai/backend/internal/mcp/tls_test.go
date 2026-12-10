@@ -85,7 +85,7 @@ func tlsTestRemote(t *testing.T) *httptest.Server {
 }
 
 func TestConnectorSkipTLSVerify(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	server := tlsTestRemote(t)
 	for _, mode := range []string{"direct", "http_proxy", "https_proxy"} {
 		t.Run(mode, func(t *testing.T) {
@@ -125,7 +125,7 @@ func TestConnectorSkipTLSVerify(t *testing.T) {
 					t.Fatalf("开启跳过 TLS 校验后工具调用失败: %v", err)
 				}
 			}
-			t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+			t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 			c["skip_tls_verify"] = true
 			h, err := s.clientFor(t.Context(), c)
 			if err != nil {
@@ -141,7 +141,7 @@ func TestConnectorSkipTLSVerify(t *testing.T) {
 }
 
 func TestOAuthSkipTLSVerify(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/token":

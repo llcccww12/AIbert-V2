@@ -88,9 +88,9 @@ func TestFilters(t *testing.T) {
 
 func fixture(t *testing.T) (*Service, Actor) {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行审计数据库测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行审计数据库测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)

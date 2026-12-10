@@ -17,9 +17,9 @@ import (
 
 func catalogDatabase(t testing.TB) (*Resources, string, string) {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行资源目录数据库测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行资源目录数据库测试")
 	}
 	ctx := context.Background()
 	root, err := pgxpool.New(ctx, dsn)

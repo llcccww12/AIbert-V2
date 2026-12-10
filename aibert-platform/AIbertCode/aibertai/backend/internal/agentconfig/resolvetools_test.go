@@ -18,7 +18,7 @@ func TestResolveConnectorTools(t *testing.T) {
 	for _, mode := range []string{"none", "centralized", "independent"} {
 		t.Run(mode, func(t *testing.T) {
 			r, user, other := catalogDatabase(t)
-			t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+			t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 			var revision atomic.Int32
 			var calls atomic.Int32
 			remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {

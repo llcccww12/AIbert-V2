@@ -18,7 +18,7 @@ func TestRelayHTTPOrigins(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	for _, origin := range []string{
 		"http://ai.example.com:8080", "http://203.0.113.20:8080", "http://10.0.0.20:8080",
-		"http://172.16.0.20:8080", "http://192.168.1.20:8080", "http://monkeyai.internal:8080",
+		"http://172.16.0.20:8080", "http://192.168.1.20:8080", "http://aibert.internal:8080",
 		"http://[fd00::20]:8080", "http://[::1]:8080", "http://localhost:8080", "http://127.0.0.1:8080",
 		"https://ai.example.com", "https://ai.example.com:8443",
 	} {

@@ -122,8 +122,8 @@ func TestOAuthSeatErrorRedirects(t *testing.T) {
 				requestID := ""
 				if purpose == loginPurposeClient {
 					authorization, err := service.BeginAuthorization(t.Context(), url.Values{
-						"response_type": {"code"}, "client_id": {"monkeyai-desktop"},
-						"redirect_uri": {"monkeyai-desktop://oauth/callback"}, "state": {"client-state"},
+						"response_type": {"code"}, "client_id": {"aibert-desktop"},
+						"redirect_uri": {"aibert-desktop://oauth/callback"}, "state": {"client-state"},
 						"code_challenge": {strings.Repeat("A", 43)}, "code_challenge_method": {"S256"},
 					})
 					if err != nil {

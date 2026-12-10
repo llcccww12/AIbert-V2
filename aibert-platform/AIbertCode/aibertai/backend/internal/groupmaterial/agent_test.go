@@ -26,9 +26,9 @@ import (
 // the registered HTTP routes. The group owner and an invited administrator have
 // different rights even though both are active accounts in the same deployment.
 func TestGroupMaterialsPermissionsAndRevisions(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("set MONKEYAI_TEST_DATABASE_URL to verify project material authorization and persistence")
+		t.Skip("set AIBERTAI_TEST_DATABASE_URL to verify project material authorization and persistence")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)

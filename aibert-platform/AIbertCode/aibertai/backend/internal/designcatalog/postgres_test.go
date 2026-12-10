@@ -65,9 +65,9 @@ func (m *memoryStorage) GetRange(_ context.Context, key string, start, end int64
 }
 func designDatabase(t *testing.T) (*pgxpool.Pool, string) {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行设计快照集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行设计快照集成测试")
 	}
 	root, err := pgxpool.New(t.Context(), dsn)
 	if err != nil {

@@ -48,9 +48,9 @@ type importTest struct {
 
 func newImportTest(t *testing.T) *importTest {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行资源包标签数据库测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行资源包标签数据库测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -90,7 +90,7 @@ func newImportTest(t *testing.T) *importTest {
 		fixture.exec(string(data))
 	}
 	fixture.exec(`INSERT INTO users(id,name,email,role) VALUES($1,'管理员','import@example.com','admin')`, fixture.actor)
-	fixture.cookie = &http.Cookie{Name: "monkeyai_session", Value: resource.ID()}
+	fixture.cookie = &http.Cookie{Name: "aibert_session", Value: resource.ID()}
 	hash := sha256.Sum256([]byte(fixture.cookie.Value))
 	fixture.exec(`INSERT INTO browser_sessions(token_hash,user_id,authentication_method,expires_at) VALUES($1,$2,'password',now()+interval '1 hour')`, hex.EncodeToString(hash[:]), fixture.actor)
 	router := chi.NewRouter()
@@ -179,7 +179,7 @@ func TestImportTags(t *testing.T) {
 		f.post(data, &preview, http.StatusOK)
 	}
 	apply(16, []string{"测试办公", "WORK", "work"}, "create")
-	current, err := bindings(t.Context(), f.pool, "monkeyai-respub")
+	current, err := bindings(t.Context(), f.pool, "aibert-respub")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,7 +240,7 @@ CREATE TRIGGER reject_connector_tag BEFORE INSERT ON resource_tags FOR EACH ROW 
 	if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM resource_imports WHERE version=23`).Scan(&count); err != nil || count != 0 {
 		t.Fatalf("失败导入留下了成功批次: %d %v", count, err)
 	}
-	updated, err := bindings(t.Context(), f.pool, "monkeyai-respub")
+	updated, err := bindings(t.Context(), f.pool, "aibert-respub")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -255,9 +255,9 @@ CREATE TRIGGER reject_connector_tag BEFORE INSERT ON resource_tags FOR EACH ROW 
 }
 
 func TestTaggedReleaseImport(t *testing.T) {
-	path := os.Getenv("MONKEYAI_TAGGED_RELEASE_FIXTURE")
+	path := os.Getenv("AIBERTAI_TAGGED_RELEASE_FIXTURE")
 	if path == "" {
-		t.Skip("设置 MONKEYAI_TAGGED_RELEASE_FIXTURE 运行真实标签发布包导入测试")
+		t.Skip("设置 AIBERTAI_TAGGED_RELEASE_FIXTURE 运行真实标签发布包导入测试")
 	}
 	f := newImportTest(t)
 	data, err := os.ReadFile(path)

@@ -22,7 +22,7 @@ func TestImportedResourcesEnabled(t *testing.T) {
 		f.post(data, &preview, http.StatusOK)
 	}
 	apply(taggedFixture(t, 30, []string{"初始标签"}))
-	current, err := bindings(t.Context(), f.pool, "monkeyai-respub")
+	current, err := bindings(t.Context(), f.pool, "aibert-respub")
 	if err != nil {
 		t.Fatal(err)
 	}

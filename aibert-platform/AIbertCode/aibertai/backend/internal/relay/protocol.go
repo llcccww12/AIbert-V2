@@ -78,7 +78,7 @@ type ReadyAck struct {
 // ProofBytes encodes the shared fixed-array proof payload.
 func ProofBytes(hello Hello, challenge Challenge) ([]byte, error) {
 	return json.Marshal([]any{
-		"monkeyai.endpoint.proof.v1",
+		"aibert.endpoint.proof.v1",
 		[]any{hello.TunnelVersion, hello.ChannelKind, hello.Intent, hello.MachineID,
 			hello.ExecutionPublicKey, hello.BootID, hello.DisplayName, hello.Platform,
 			hello.Arch, hello.DeploymentMode, hello.LeaseEpoch, hello.RestoreRevoked,

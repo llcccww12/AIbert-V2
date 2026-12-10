@@ -47,7 +47,7 @@ func TestUpstreamFailureCodes(t *testing.T) {
 }
 
 func TestOAuthDiscoveryFailureCodes(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	for _, tc := range []struct{ kind, code string }{
 		{"missing", "oauth_metadata_not_found"},
 		{"invalid", "oauth_metadata_invalid"},
@@ -88,7 +88,7 @@ func TestOAuthDiscoveryFailureCodes(t *testing.T) {
 }
 
 func TestOAuthRegistrationFailureCodes(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	for _, tc := range []struct {
 		status int
 		code   string

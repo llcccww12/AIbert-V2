@@ -24,7 +24,7 @@ func TestAgentBillingRequiresToken(t *testing.T) {
 	NewService(nil).RegisterAgent(router)
 	for _, path := range []string{"/billing/account", "/billing/entries"} {
 		r := httptest.NewRequest(http.MethodGet, path, nil)
-		r.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: "browser-session"})
+		r.AddCookie(&http.Cookie{Name: "aibert_session", Value: "browser-session"})
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, r)
 		if w.Code != http.StatusUnauthorized {

@@ -45,7 +45,7 @@ func billingAdmin(t *testing.T, s *Service, user string) func(string, string, an
 		r := httptest.NewRequest(method, path, bytes.NewReader(raw))
 		r.Header.Set("Content-Type", "application/json")
 		if status != 401 {
-			r.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: token})
+			r.AddCookie(&http.Cookie{Name: "aibert_session", Value: token})
 		}
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, r)

@@ -12,9 +12,9 @@ import (
 )
 
 func TestKbPermissionsMigrationPreservesData(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 验证权限迁移及回滚")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 验证权限迁移及回滚")
 	}
 	ctx := t.Context()
 	root, err := pgx.Connect(ctx, dsn)

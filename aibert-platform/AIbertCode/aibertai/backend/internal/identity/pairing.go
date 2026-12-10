@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	PairingGrantType = "urn:monkeyai:params:oauth:grant-type:pairing_code"
+	PairingGrantType = "urn:aibert:params:oauth:grant-type:pairing_code"
 	PairingTTL       = 60 * time.Second
 	PairingMaxTTL    = 180 * time.Second
 	PairingMaxFailed = 5
@@ -325,7 +325,7 @@ func (s *Service) approvePairing(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) ExchangePairingCode(ctx context.Context, clientID, deviceCode, verifier string) (Token, error) {
-	if !s.deviceEnabled() || clientID != "monkeyai-mobile" {
+	if !s.deviceEnabled() || clientID != "aibert-mobile" {
 		return Token{}, oauthError("invalid_client", "手机配对客户端无效")
 	}
 	if !verifierPattern.MatchString(verifier) {

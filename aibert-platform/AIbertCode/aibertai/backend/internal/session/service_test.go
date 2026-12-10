@@ -362,9 +362,9 @@ func TestDecodeBodyLimit(t *testing.T) {
 
 func sessionDBFixture(t *testing.T) (*Service, *identity.Service, string, string) {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行会话数据库集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行会话数据库集成测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -418,7 +418,7 @@ func sessionDBFixture(t *testing.T) (*Service, *identity.Service, string, string
 	}
 	hash := sha256.Sum256([]byte(token))
 	if _, err := pool.Exec(ctx, `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at)
-VALUES($1,'monkeyai-desktop',$2,$3,now()+interval '1 hour',now()+interval '1 day')`, userID, hex.EncodeToString(hash[:]), resource.ID()); err != nil {
+VALUES($1,'aibert-desktop',$2,$3,now()+interval '1 hour',now()+interval '1 day')`, userID, hex.EncodeToString(hash[:]), resource.ID()); err != nil {
 		t.Fatal(err)
 	}
 	identities := identity.NewService(pool, nil, "http://localhost")
@@ -813,7 +813,7 @@ VALUES($1,$2,'password',now()+interval '1 hour')`, hex.EncodeToString(adminHash[
 	clear := func(targetID, confirmation string, want int) {
 		t.Helper()
 		r := httptest.NewRequest(http.MethodDelete, "/sessions/"+targetID, nil)
-		r.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: adminToken})
+		r.AddCookie(&http.Cookie{Name: "aibert_session", Value: adminToken})
 		r.Header.Set("X-Confirm-Session-ID", confirmation)
 		w := httptest.NewRecorder()
 		protected.ServeHTTP(w, r)

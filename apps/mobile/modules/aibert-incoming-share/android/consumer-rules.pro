@@ -1,2 +1,0 @@
--keep class app.aibert.incomingshare.AIbertIncomingShareModule { *; }
--keep class app.aibert.incomingshare.IncomingShareActivity { *; }

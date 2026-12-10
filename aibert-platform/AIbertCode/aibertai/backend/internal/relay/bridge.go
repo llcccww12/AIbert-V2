@@ -47,7 +47,7 @@ func (s *Service) bridge(w http.ResponseWriter, r *http.Request) {
 		failure(r.Context(), w, 403, "permission_denied")
 		return
 	}
-	if presence && (channel != "control" || p.ClientID != "monkeyai-desktop" || p.Purpose != "user" || !p.Has("session:report")) {
+	if presence && (channel != "control" || p.ClientID != "aibert-desktop" || p.Purpose != "user" || !p.Has("session:report")) {
 		failure(r.Context(), w, 403, "permission_denied")
 		return
 	}

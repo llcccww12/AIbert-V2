@@ -12,9 +12,9 @@ import (
 )
 
 func TestBrowserDeviceConsent(t *testing.T) {
-	output := os.Getenv("MONKEYAI_BROWSER_DEVICE_DIR")
+	output := os.Getenv("AIBERTAI_BROWSER_DEVICE_DIR")
 	if output == "" {
-		t.Skip("设置 MONKEYAI_BROWSER_DEVICE_DIR 配合真实浏览器验收设备确认")
+		t.Skip("设置 AIBERTAI_BROWSER_DEVICE_DIR 配合真实浏览器验收设备确认")
 	}
 	s, _, cookie, _ := deviceService(t)
 	s.publicURL = ""

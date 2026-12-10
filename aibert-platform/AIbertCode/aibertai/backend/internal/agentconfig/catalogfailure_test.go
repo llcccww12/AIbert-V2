@@ -15,7 +15,7 @@ import (
 
 func TestCatalogFailureIsolation(t *testing.T) {
 	r, user, _ := catalogDatabase(t)
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	var logs bytes.Buffer
 	logger := slog.Default()
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))

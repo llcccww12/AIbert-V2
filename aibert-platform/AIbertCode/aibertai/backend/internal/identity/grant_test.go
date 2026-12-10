@@ -23,18 +23,18 @@ func TestAuthorizationScopes(t *testing.T) {
 		client, value string
 		valid         bool
 	}{
-		{"monkeyai-desktop", "device:bind device:publish session:report", true},
-		{"monkeyai-mobile", "device:connect session:read files:read", true},
-		{"monkeyai-mobile", "device:publish", false},
-		{"monkeyai-desktop", "admin:write", false},
-		{"monkeyai-desktop", "", true},
+		{"aibert-desktop", "device:bind device:publish session:report", true},
+		{"aibert-mobile", "device:connect session:read files:read", true},
+		{"aibert-mobile", "device:publish", false},
+		{"aibert-desktop", "admin:write", false},
+		{"aibert-desktop", "", true},
 	} {
 		_, err := parseScopes(tc.client, tc.value)
 		if (err == nil) != tc.valid {
 			t.Fatalf("client=%s scopes=%s error=%v", tc.client, tc.value, err)
 		}
 	}
-	scopes, err := parseScopes("monkeyai-desktop", "files:read session:read files:read")
+	scopes, err := parseScopes("aibert-desktop", "files:read session:read files:read")
 	if err != nil || !slices.Equal(scopes, []string{"files:read", "session:read"}) {
 		t.Fatalf("未规范化权限：%v %v", scopes, err)
 	}
@@ -58,8 +58,8 @@ func TestDesktopAuthorizationDefaultsRuntimeScopes(t *testing.T) {
 	digest := sha256.Sum256([]byte(verifier))
 	for _, scope := range []string{"", "device:bind device:connect device:publish session:report"} {
 		request, err := s.newAuthorizationRequest(url.Values{
-			"response_type": {"code"}, "client_id": {"monkeyai-desktop"},
-			"redirect_uri": {"monkeyai-desktop://oauth/callback"}, "state": {"scope-test"},
+			"response_type": {"code"}, "client_id": {"aibert-desktop"},
+			"redirect_uri": {"aibert-desktop://oauth/callback"}, "state": {"scope-test"},
 			"code_challenge": {base64.RawURLEncoding.EncodeToString(digest[:])}, "code_challenge_method": {"S256"}, "scope": {scope},
 		})
 		if err != nil {
@@ -70,7 +70,7 @@ func TestDesktopAuthorizationDefaultsRuntimeScopes(t *testing.T) {
 			t.Fatalf("Desktop scope=%q 默认权限 = %v, want %v", scope, request.Scopes, want)
 		}
 	}
-	values := authorizationValues("monkeyai-desktop", Clients["monkeyai-desktop"].RedirectURI)
+	values := authorizationValues("aibert-desktop", Clients["aibert-desktop"].RedirectURI)
 	values.Set("scope", strings.Repeat(" ", 1025))
 	if _, err := s.newAuthorizationRequest(values); err == nil {
 		t.Fatal("空白 scope 也必须遵守长度限制")
@@ -81,8 +81,8 @@ func grantRequest(t *testing.T, s *Service, scopes string) (AuthorizationRequest
 	t.Helper()
 	verifier := strings.Repeat("v", 64)
 	digest := sha256.Sum256([]byte(verifier))
-	r, err := s.BeginAuthorization(t.Context(), url.Values{"response_type": {"code"}, "client_id": {"monkeyai-desktop"},
-		"redirect_uri": {"monkeyai-desktop://oauth/callback"}, "state": {"grant-test"},
+	r, err := s.BeginAuthorization(t.Context(), url.Values{"response_type": {"code"}, "client_id": {"aibert-desktop"},
+		"redirect_uri": {"aibert-desktop://oauth/callback"}, "state": {"grant-test"},
 		"code_challenge": {base64.RawURLEncoding.EncodeToString(digest[:])}, "code_challenge_method": {"S256"}, "scope": {scopes}})
 	if err != nil {
 		t.Fatal(err)
@@ -126,7 +126,7 @@ func TestEnvironmentAuthorizationRoundTrip(t *testing.T) {
 	if !p.Has("environment:read") || !p.Has("environment:manage") || !p.Has("device:connect") {
 		t.Fatal("客户端环境权限未保存", p)
 	}
-	next, err := s.Refresh(t.Context(), "monkeyai-desktop", token.RefreshToken)
+	next, err := s.Refresh(t.Context(), "aibert-desktop", token.RefreshToken)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -163,7 +163,7 @@ func TestGrantRotationAndReplay(t *testing.T) {
 	if p.GrantID != first.GrantID || !p.Has("device:publish") || p.MachineID != "" {
 		t.Fatalf("Principal 错误：%+v", p)
 	}
-	rotated, err := s.Refresh(t.Context(), "monkeyai-desktop", first.RefreshToken)
+	rotated, err := s.Refresh(t.Context(), "aibert-desktop", first.RefreshToken)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,11 +172,11 @@ func TestGrantRotationAndReplay(t *testing.T) {
 	}
 	tokenPrincipal(t, s, first.AccessToken, http.StatusUnauthorized)
 	tokenPrincipal(t, s, rotated.AccessToken, http.StatusNoContent)
-	if _, err := s.Refresh(t.Context(), "monkeyai-mobile", first.RefreshToken); err == nil {
+	if _, err := s.Refresh(t.Context(), "aibert-mobile", first.RefreshToken); err == nil {
 		t.Fatal("错误 client 应拒绝")
 	}
 	tokenPrincipal(t, s, rotated.AccessToken, http.StatusNoContent)
-	if _, err := s.Refresh(t.Context(), "monkeyai-desktop", first.RefreshToken); err == nil {
+	if _, err := s.Refresh(t.Context(), "aibert-desktop", first.RefreshToken); err == nil {
 		t.Fatal("重放应拒绝")
 	}
 	tokenPrincipal(t, s, rotated.AccessToken, http.StatusUnauthorized)
@@ -197,7 +197,7 @@ func TestConcurrentRefreshRevokesReplayedFamily(t *testing.T) {
 	errors := make(chan error, 2)
 	for range 2 {
 		wg.Go(func() {
-			token, err := s.Refresh(t.Context(), "monkeyai-desktop", first.RefreshToken)
+			token, err := s.Refresh(t.Context(), "aibert-desktop", first.RefreshToken)
 			if err != nil {
 				errors <- err
 			} else {
@@ -218,20 +218,20 @@ func TestRevokeOldTokenRevokesOnlyItsFamily(t *testing.T) {
 	user := grantUser(t, s)
 	first := grantToken(t, s, user.ID, "")
 	other := grantToken(t, s, user.ID, "")
-	rotated, err := s.Refresh(t.Context(), "monkeyai-desktop", first.RefreshToken)
+	rotated, err := s.Refresh(t.Context(), "aibert-desktop", first.RefreshToken)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.revokeToken(t.Context(), tokenHash(first.AccessToken), "monkeyai-mobile"); err != nil {
+	if err := s.revokeToken(t.Context(), tokenHash(first.AccessToken), "aibert-mobile"); err != nil {
 		t.Fatal(err)
 	}
 	tokenPrincipal(t, s, rotated.AccessToken, http.StatusNoContent)
-	if err := s.revokeToken(t.Context(), tokenHash(first.RefreshToken), "monkeyai-desktop"); err != nil {
+	if err := s.revokeToken(t.Context(), tokenHash(first.RefreshToken), "aibert-desktop"); err != nil {
 		t.Fatal(err)
 	}
 	tokenPrincipal(t, s, rotated.AccessToken, http.StatusUnauthorized)
 	tokenPrincipal(t, s, other.AccessToken, http.StatusNoContent)
-	if err := s.revokeToken(t.Context(), tokenHash(first.RefreshToken), "monkeyai-desktop"); err != nil {
+	if err := s.revokeToken(t.Context(), tokenHash(first.RefreshToken), "aibert-desktop"); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -327,7 +327,7 @@ func TestGrantInfrastructureFailureIsNotInvalidGrant(t *testing.T) {
 	pool := emailDatabase(t)
 	s := NewService(pool, nil, "http://localhost")
 	pool.Close()
-	_, err := s.Refresh(context.Background(), "monkeyai-desktop", "unavailable")
+	_, err := s.Refresh(context.Background(), "aibert-desktop", "unavailable")
 	var protocol protocolError
 	if err == nil || errors.As(err, &protocol) {
 		t.Fatalf("数据库故障不应误报凭据失效：%v", err)
@@ -340,7 +340,7 @@ func TestLegacyGrantMigration(t *testing.T) {
 	user := grantUser(t, s)
 	for _, value := range []string{"old-a", "old-b"} {
 		if _, err := pool.Exec(t.Context(), `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at)
-		VALUES($1,'monkeyai-desktop',$2,$3,now()+interval '1 hour',now()+interval '1 day')`, user.ID, tokenHash(value), tokenHash(value+"-refresh")); err != nil {
+		VALUES($1,'aibert-desktop',$2,$3,now()+interval '1 hour',now()+interval '1 day')`, user.ID, tokenHash(value), tokenHash(value+"-refresh")); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -349,7 +349,7 @@ func TestLegacyGrantMigration(t *testing.T) {
 	if first.GrantID == second.GrantID || len(first.Scopes) != 0 || first.Has("device:bind") {
 		t.Fatal("旧 token 未保持独立且无新增权限的兼容授权族")
 	}
-	rotated, err := s.Refresh(t.Context(), "monkeyai-desktop", "old-a-refresh")
+	rotated, err := s.Refresh(t.Context(), "aibert-desktop", "old-a-refresh")
 	if err != nil || rotated.GrantID != first.GrantID || rotated.Scope != "" {
 		t.Fatalf("兼容凭据刷新异常：%v", err)
 	}

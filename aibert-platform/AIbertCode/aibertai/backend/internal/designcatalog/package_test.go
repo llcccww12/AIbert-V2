@@ -143,9 +143,9 @@ func TestCanonical(t *testing.T) {
 }
 
 func TestRealDesignPackage(t *testing.T) {
-	name := os.Getenv("MONKEYAI_DESIGN_FIXTURE_ZIP")
+	name := os.Getenv("AIBERTAI_DESIGN_FIXTURE_ZIP")
 	if name == "" {
-		t.Skip("设置 MONKEYAI_DESIGN_FIXTURE_ZIP 验证真实发布包")
+		t.Skip("设置 AIBERTAI_DESIGN_FIXTURE_ZIP 验证真实发布包")
 	}
 	p, err := ParseFile(context.Background(), name)
 	if err != nil {

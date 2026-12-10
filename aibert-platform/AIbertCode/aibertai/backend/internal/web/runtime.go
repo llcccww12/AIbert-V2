@@ -25,7 +25,7 @@ func (s *Runtime) WithTracerProvider(provider trace.TracerProvider) *Runtime {
 }
 func (s *Runtime) Middleware(next http.Handler) http.Handler {
 	observed := logging.HTTPWithErrorResponder(s.logger, InternalResponse)(next)
-	tracer := s.provider.Tracer("monkeyai/web")
+	tracer := s.provider.Tracer("aibert/web")
 	return i18n.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := propagation.TraceContext{}.Extract(r.Context(), propagation.HeaderCarrier(r.Header))
 		ctx, span := tracer.Start(ctx, r.Method, trace.WithSpanKind(trace.SpanKindServer))

@@ -25,9 +25,9 @@ import (
 )
 
 func TestResourceIntegration(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 和 MONKEYAI_S3_* 运行 PostgreSQL / RustFS 集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 和 AIBERTAI_S3_* 运行 PostgreSQL / RustFS 集成测试")
 	}
 	ctx := context.Background()
 	root, err := pgxpool.New(ctx, dsn)
@@ -67,7 +67,7 @@ func TestResourceIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	handler, err := newMemberTestHandler(ctx, slog.New(slog.NewTextHandler(io.Discard, nil)), pool, config.Config{PublicURL: "http://localhost:8080", InitialAdminName: "测试管理员", InitialAdminEmail: "resources@example.com", InitialAdminPassword: "resource-test-password"})
 	if err != nil {
 		t.Fatal(err)

@@ -72,7 +72,7 @@ func (s *Service) mediaClaims(token string, now time.Time) (Claims, error) {
 		return c, unauthorized
 	}
 	n := now.Unix()
-	if c.Issuer != "monkeyai" || c.Audience != "monkeyai-design-media" || c.InstanceID != s.access.InstanceID || c.ClientID == "" || c.Subject == "" || c.IssuedAt <= 0 || c.IssuedAt > n+30 || c.ExpiresAt <= c.IssuedAt || c.ExpiresAt-c.IssuedAt > 600 || c.ExpiresAt <= n-30 {
+	if c.Issuer != "aibert" || c.Audience != "aibert-design-media" || c.InstanceID != s.access.InstanceID || c.ClientID == "" || c.Subject == "" || c.IssuedAt <= 0 || c.IssuedAt > n+30 || c.ExpiresAt <= c.IssuedAt || c.ExpiresAt-c.IssuedAt > 600 || c.ExpiresAt <= n-30 {
 		return c, unauthorized
 	}
 	return c, nil

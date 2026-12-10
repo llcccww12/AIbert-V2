@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-const Audience = "monkeyai-api"
+const Audience = "aibert-api"
 
 var scopeNames = map[string]string{
 	"environment:read":   "读取自己的云环境",
@@ -76,7 +76,7 @@ func parseScopes(clientID, value string) ([]string, error) {
 		if clientID == RuntimeClientID && !slices.Contains(runtimeScopes, scope) {
 			return nil, oauthError("invalid_scope", "独立执行授权仅限本设备执行和上报")
 		}
-		if clientID == "monkeyai-mobile" && slices.Contains([]string{"device:bind", "device:publish", "session:report"}, scope) {
+		if clientID == "aibert-mobile" && slices.Contains([]string{"device:bind", "device:publish", "session:report"}, scope) {
 			return nil, oauthError("invalid_scope", "此客户端不能发布执行设备")
 		}
 	}

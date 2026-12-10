@@ -1223,7 +1223,7 @@ func (q *Queries) LockGrant(ctx context.Context, id string) (LockGrantRow, error
 
 const lockInitialAdmin = `-- name: LockInitialAdmin :execresult
 SELECT
-    pg_advisory_xact_lock(hashtext('monkeyai:initial-admin'))
+    pg_advisory_xact_lock(hashtext('aibert:initial-admin'))
 `
 
 func (q *Queries) LockInitialAdmin(ctx context.Context) (pgconn.CommandTag, error) {

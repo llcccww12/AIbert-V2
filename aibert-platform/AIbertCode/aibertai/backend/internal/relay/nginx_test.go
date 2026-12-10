@@ -18,13 +18,13 @@ import (
 )
 
 func TestNginxRelay(t *testing.T) {
-	image := os.Getenv("MONKEYAI_TEST_NGINX_IMAGE")
+	image := os.Getenv("AIBERTAI_TEST_NGINX_IMAGE")
 	if image == "" {
-		t.Skip("设置 MONKEYAI_TEST_NGINX_IMAGE 运行 Nginx 集成验证")
+		t.Skip("设置 AIBERTAI_TEST_NGINX_IMAGE 运行 Nginx 集成验证")
 	}
 	f := newFixture(t)
 	upstream, _ := url.Parse(f.server.URL)
-	config := fmt.Sprintf("events {}\nhttp { upstream monkeyai_backend { server host.docker.internal:%s; } server { listen 8080; include /etc/nginx/relay-app.conf; } }\n", upstream.Port())
+	config := fmt.Sprintf("events {}\nhttp { upstream aibert_backend { server host.docker.internal:%s; } server { listen 8080; include /etc/nginx/relay-app.conf; } }\n", upstream.Port())
 	configPath := filepath.Join(t.TempDir(), "nginx.conf")
 	if err := os.WriteFile(configPath, []byte(config), 0600); err != nil {
 		t.Fatal(err)
@@ -39,7 +39,7 @@ func TestNginxRelay(t *testing.T) {
 		}
 		return strings.TrimSpace(string(data))
 	}
-	id := command("create", "--label", "monkeyai.task=remote-runtime-test", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::8080", image)
+	id := command("create", "--label", "aibert.task=remote-runtime-test", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::8080", image)
 	t.Cleanup(func() {
 		cleanup, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()

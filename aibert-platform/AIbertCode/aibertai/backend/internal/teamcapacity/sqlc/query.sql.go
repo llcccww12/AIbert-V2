@@ -38,7 +38,7 @@ func (q *Queries) IsLastActiveAdmin(ctx context.Context, id string) (bool, error
 }
 
 const lockActiveAdmin = `-- name: LockActiveAdmin :exec
-SELECT pg_advisory_xact_lock(hashtext('monkeyai:active-admin'))
+SELECT pg_advisory_xact_lock(hashtext('aibert:active-admin'))
 `
 
 func (q *Queries) LockActiveAdmin(ctx context.Context) error {

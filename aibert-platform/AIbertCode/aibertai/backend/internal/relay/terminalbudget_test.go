@@ -145,23 +145,23 @@ func TestTerminalPreUpgradeSecurityAndFreshStateFailure(t *testing.T) {
 		{"恶意Origin", func(r *http.Request) { r.Header.Set("Origin", "https://evil.test") }, 403, "permission_denied"},
 		{"未配置开发Origin", func(r *http.Request) { r.Header.Set("Origin", "http://localhost:56123") }, 403, "permission_denied"},
 		{"重复Origin", func(r *http.Request) {
-			r.Header.Add("Origin", "app://monkeyai")
+			r.Header.Add("Origin", "app://aibert")
 			r.Header.Add("Origin", "https://evil.test")
 		}, 400, "invalid_request"},
 		{"未知query", func(r *http.Request) { r.URL.RawQuery = "terminalId=other" }, 400, "invalid_request"},
 		{"缺票据且无Origin", func(r *http.Request) { r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol) }, 401, "connection_expired"},
 		{"OAuth不是票据", func(r *http.Request) {
-			r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", monkeyai.token."+f.token)
+			r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", aibert.token."+f.token)
 		}, 401, "connection_expired"},
 		{"设备不匹配", func(r *http.Request) {
 			r.URL.Path = strings.Replace(r.URL.Path, runtime.hello.MachineID, "10000000-0000-4000-8000-000000000003", 1)
 		}, 401, "connection_expired"},
-		{"额外业务协议", func(r *http.Request) { r.Header.Add("Sec-WebSocket-Protocol", "monkeyai.v1") }, 400, "invalid_request"},
+		{"额外业务协议", func(r *http.Request) { r.Header.Add("Sec-WebSocket-Protocol", "aibert.v1") }, 400, "invalid_request"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := terminalRequest(base)
 			r.RequestURI = ""
-			r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", monkeyai.token."+connection.Ticket)
+			r.Header.Set("Sec-WebSocket-Protocol", terminalProtocol+", aibert.token."+connection.Ticket)
 			tc.mutate(r)
 			response, err := http.DefaultClient.Do(r)
 			if err != nil {

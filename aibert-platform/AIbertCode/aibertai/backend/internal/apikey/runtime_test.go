@@ -22,7 +22,7 @@ import (
 )
 
 func TestRuntimeGatewayKeysStayWithinExecutionGrant(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("需要隔离 PostgreSQL")
 	}
@@ -84,7 +84,7 @@ func TestRuntimeGatewayKeysStayWithinExecutionGrant(t *testing.T) {
 		var grant string
 		scopes := []string{"device:bind", "device:publish", "session:report"}
 		if err = pool.QueryRow(t.Context(), `INSERT INTO oauth_grants(user_id,client_id,scopes,purpose,requested_machine_id,requested_key_id,expires_at)
-		VALUES($1,'monkeyai-runtime',$2,'runtime',$3,$4,now()+interval '1 day') RETURNING id`, user, scopes, in.MachineID, endpoint.KeyID(public)).Scan(&grant); err != nil {
+		VALUES($1,'aibert-runtime',$2,'runtime',$3,$4,now()+interval '1 day') RETURNING id`, user, scopes, in.MachineID, endpoint.KeyID(public)).Scan(&grant); err != nil {
 			t.Fatal(err)
 		}
 		p := identity.Principal{UserID: user, ClientID: identity.RuntimeClientID, GrantID: grant, Scopes: scopes, Audience: identity.Audience, Purpose: "runtime", RevocationVersion: 1}
@@ -94,7 +94,7 @@ func TestRuntimeGatewayKeysStayWithinExecutionGrant(t *testing.T) {
 		token := uuid.New().String()
 		hash := sha256.Sum256([]byte(token))
 		if _, err = pool.Exec(t.Context(), `INSERT INTO oauth_tokens(user_id,client_id,grant_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at)
-		VALUES($1,'monkeyai-runtime',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(hash[:]), uuid.New().String()); err != nil {
+		VALUES($1,'aibert-runtime',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')`, user, grant, hex.EncodeToString(hash[:]), uuid.New().String()); err != nil {
 			t.Fatal(err)
 		}
 		return installation{token: token, grant: grant, machine: in.MachineID, p: p}

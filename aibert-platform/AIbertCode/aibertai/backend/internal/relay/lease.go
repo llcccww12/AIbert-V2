@@ -124,7 +124,7 @@ type leaseResponse struct {
 }
 
 func (s *Service) revocation(r *route, connection string, version int64) string {
-	payload := map[string]any{"type": "monkeyai.access.revocation.v1", "issuer": s.config.PublicURL, "audience": "monkeyai-runtime", "kid": s.kid,
+	payload := map[string]any{"type": "aibert.access.revocation.v1", "issuer": s.config.PublicURL, "audience": "aibert-runtime", "kid": s.kid,
 		"server_id": s.config.ServerID, "owner_user_id": r.target.user, "machine_id": r.target.machine, "boot_id": r.hello.BootID, "lease_epoch": r.state.LeaseEpoch}
 	if connection != "" {
 		payload["connection_id"] = connection
@@ -279,7 +279,7 @@ func (s *Service) lease(ctx context.Context, r *route, in LeaseRequest) (leaseRe
 		slog.WarnContext(ctx, "操作失败", "module", "relay", "operation", "lease", "error", err)
 		state = "grace"
 	}
-	wire, err := signWire(s.key, s.kid, map[string]any{"type": "monkeyai.access.lease.v1", "issuer": s.config.PublicURL, "audience": "monkeyai-runtime", "kid": s.kid,
+	wire, err := signWire(s.key, s.kid, map[string]any{"type": "aibert.access.lease.v1", "issuer": s.config.PublicURL, "audience": "aibert-runtime", "kid": s.kid,
 		"authorization": auth, "nonce": in.Nonce, "lease_seq": in.LeaseSeq, "boot_id": in.BootID, "ttl_ms": ttl.Milliseconds(), "ticket_remaining_ms": min(int64(900000), max(0, time.Until(expires).Milliseconds())), "auth_age_ms": age, "server_time": now.UTC().Format(time.RFC3339Nano), "verification_state": state})
 	if err != nil {
 		slog.WarnContext(ctx, "操作失败", "module", "relay", "operation", "lease", "error", err)

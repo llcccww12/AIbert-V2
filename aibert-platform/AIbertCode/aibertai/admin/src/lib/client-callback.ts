@@ -1,10 +1,10 @@
 const registeredCallbacks: Record<string, string> = {
-  "monkeyai-desktop": "monkeyai-desktop://oauth/callback",
-  "monkeyai-mobile": "monkeyai-mobile://oauth/callback",
+  "aibert-desktop": "aibert-desktop://oauth/callback",
+  "aibert-mobile": "aibert-mobile://oauth/callback",
 }
 
 export function isDesktopLoopbackRedirect(clientID: string, redirectURI: string): boolean {
-  if (clientID !== "monkeyai-desktop") return false
+  if (clientID !== "aibert-desktop") return false
   const loopback =
     /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):([1-9]\d{0,4})\/oauth\/callback$/.exec(
       redirectURI

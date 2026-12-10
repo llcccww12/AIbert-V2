@@ -1,6 +1,6 @@
 -- name: LockInitialAdmin :execresult
 SELECT
-    pg_advisory_xact_lock(hashtext('monkeyai:initial-admin'));
+    pg_advisory_xact_lock(hashtext('aibert:initial-admin'));
 
 -- name: CountUsers :one
 SELECT

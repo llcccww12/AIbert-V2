@@ -93,7 +93,7 @@ func (q *Queries) CreateDeviceRequest(ctx context.Context, arg CreateDeviceReque
 
 const createRuntimeGrant = `-- name: CreateRuntimeGrant :one
 INSERT INTO oauth_grants(user_id,client_id,scopes,audience,purpose,requested_machine_id,requested_key_id,restore_approved,expires_at)
-VALUES($1,'monkeyai-runtime',$2,'monkeyai-api','runtime',$3,$4,$5,$6) RETURNING id, user_id, client_id, scopes, audience, purpose, machine_id, key_id, revocation_version, expires_at, created_at, revoked_at, revoke_reason, requested_machine_id, requested_key_id, restore_approved
+VALUES($1,'aibert-runtime',$2,'aibert-api','runtime',$3,$4,$5,$6) RETURNING id, user_id, client_id, scopes, audience, purpose, machine_id, key_id, revocation_version, expires_at, created_at, revoked_at, revoke_reason, requested_machine_id, requested_key_id, restore_approved
 `
 
 type CreateRuntimeGrantParams struct {

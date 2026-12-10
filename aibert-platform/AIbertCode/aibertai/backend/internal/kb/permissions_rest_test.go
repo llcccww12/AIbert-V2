@@ -43,7 +43,7 @@ func TestPersonalPermissionsRESTAndAtomicBatch(t *testing.T) {
 		if revision != "" {
 			req.Header.Set("If-Match", revision)
 		}
-		req.AddCookie(&http.Cookie{Name: "monkeyai_session", Value: actor})
+		req.AddCookie(&http.Cookie{Name: "aibert_session", Value: actor})
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, req)
 		if w.Code != want {

@@ -48,7 +48,7 @@ func TestCatalogContract(t *testing.T) {
 	store := newStorage()
 	s := NewService(pool, store).WithAccess(AccessConfig{PublicURL: "https://local.example", InstanceID: "fixture-instance", MediaSecret: "fixture-local-media-secret", RespubSecret: "fixture-hub-secret", RespubURL: "https://hub.example/api/design"}).WithDevices(ownedDevices{})
 	tokenHash := sha256.Sum256([]byte("agent-access"))
-	if _, err := pool.Exec(t.Context(), "INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'monkeyai-desktop',$2,'design-refresh',now()+interval '1 hour',now()+interval '1 day')", actor, hex.EncodeToString(tokenHash[:])); err != nil {
+	if _, err := pool.Exec(t.Context(), "INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'aibert-desktop',$2,'design-refresh',now()+interval '1 hour',now()+interval '1 day')", actor, hex.EncodeToString(tokenHash[:])); err != nil {
 		t.Fatal(err)
 	}
 	router := chi.NewRouter()
@@ -84,7 +84,7 @@ func TestCatalogContract(t *testing.T) {
 		t.Fatal("未导入配置错误")
 	}
 	call("POST", base+"/token", "agent-access", nil, map[string]any{"machine_id": "foreign", "target": "respub"}, 403)
-	tokenResponse := call("POST", base+"/token", "agent-access", nil, map[string]any{"machine_id": "owned-machine", "target": "monkeyai-media"}, 200)
+	tokenResponse := call("POST", base+"/token", "agent-access", nil, map[string]any{"machine_id": "owned-machine", "target": "aibert-media"}, 200)
 	var token struct {
 		Token string `json:"token"`
 	}
@@ -114,7 +114,7 @@ func TestCatalogContract(t *testing.T) {
 	if err = json.Unmarshal(body, &hubClaims); err != nil {
 		t.Fatal(err)
 	}
-	if hubClaims["aud"] != "respub-design" || hubClaims["iss"] != "monkeyai" || hubClaims["client_id"] != "owned-machine" || hubClaims["sub"] != nil {
+	if hubClaims["aud"] != "respub-design" || hubClaims["iss"] != "aibert" || hubClaims["client_id"] != "owned-machine" || hubClaims["sub"] != nil {
 		t.Fatal("hub claims错误", hubClaims)
 	}
 	p := fixture(t)
@@ -267,12 +267,12 @@ func TestCatalogContract(t *testing.T) {
 		t.Fatal("离线配置错误")
 	}
 	call("POST", base+"/token", "agent-access", nil, map[string]any{"machine_id": "owned-machine", "target": "respub"}, 503)
-	call("POST", base+"/token", "agent-access", nil, map[string]any{"machine_id": "owned-machine", "target": "monkeyai-media"}, 200)
+	call("POST", base+"/token", "agent-access", nil, map[string]any{"machine_id": "owned-machine", "target": "aibert-media"}, 200)
 }
 func TestDesignTokenValidation(t *testing.T) {
 	s := NewService(nil, nil).WithAccess(AccessConfig{InstanceID: "instance", MediaSecret: "local-secret"})
 	now := time.Now()
-	valid := Claims{Issuer: "monkeyai", Audience: "monkeyai-design-media", InstanceID: "instance", ClientID: "machine", Subject: "user", IssuedAt: now.Unix(), ExpiresAt: now.Add(10 * time.Minute).Unix()}
+	valid := Claims{Issuer: "aibert", Audience: "aibert-design-media", InstanceID: "instance", ClientID: "machine", Subject: "user", IssuedAt: now.Unix(), ExpiresAt: now.Add(10 * time.Minute).Unix()}
 	if _, err := s.mediaClaims(signClaims(valid, "local-secret"), now); err != nil {
 		t.Fatal(err)
 	}

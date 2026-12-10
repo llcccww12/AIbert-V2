@@ -26,7 +26,7 @@ import (
 )
 
 func TestNginxPreviewTLS(t *testing.T) {
-	image := os.Getenv("MONKEYAI_TEST_NGINX_IMAGE")
+	image := os.Getenv("AIBERTAI_TEST_NGINX_IMAGE")
 	if image == "" {
 		t.Skip("需要测试 Nginx 镜像")
 	}
@@ -59,9 +59,9 @@ func TestNginxPreviewTLS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	preview := strings.NewReplacer("${MONKEYAI_PREVIEW_DOMAIN}", "preview.example.net", "${MONKEYAI_RUNTIME_PREVIEW_CERT_FILE}", "/etc/nginx/tls.crt", "${MONKEYAI_RUNTIME_PREVIEW_KEY_FILE}", "/etc/nginx/tls.key").Replace(string(previewData))
+	preview := strings.NewReplacer("${AIBERTAI_PREVIEW_DOMAIN}", "preview.example.net", "${AIBERTAI_RUNTIME_PREVIEW_CERT_FILE}", "/etc/nginx/tls.crt", "${AIBERTAI_RUNTIME_PREVIEW_KEY_FILE}", "/etc/nginx/tls.key").Replace(string(previewData))
 	upstream, _ := url.Parse(f.server.URL)
-	config := "events {}\nhttp { upstream monkeyai_backend { server host.docker.internal:" + upstream.Port() + "; } server { listen 8080; location / { proxy_pass http://monkeyai_backend; proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection upgrade; } } include /etc/nginx/preview.conf; }"
+	config := "events {}\nhttp { upstream aibert_backend { server host.docker.internal:" + upstream.Port() + "; } server { listen 8080; location / { proxy_pass http://aibert_backend; proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection upgrade; } } include /etc/nginx/preview.conf; }"
 	configPath, previewPath := filepath.Join(dir, "nginx.conf"), filepath.Join(dir, "preview.conf")
 	os.WriteFile(configPath, []byte(config), 0600)
 	os.WriteFile(previewPath, []byte(preview), 0600)
@@ -75,7 +75,7 @@ func TestNginxPreviewTLS(t *testing.T) {
 		}
 		return strings.TrimSpace(string(data))
 	}
-	id := command("create", "--label", "monkeyai.task=preview-tls-test", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::8443", image)
+	id := command("create", "--label", "aibert.task=preview-tls-test", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::8443", image)
 	t.Cleanup(func() { exec.CommandContext(context.Background(), "docker", "rm", "-f", id).Run() })
 	for _, pair := range [][2]string{{configPath, "/etc/nginx/nginx.conf"}, {previewPath, "/etc/nginx/preview.conf"}, {certPath, "/etc/nginx/tls.crt"}, {keyPath, "/etc/nginx/tls.key"}} {
 		command("cp", pair[0], id+":"+pair[1])
@@ -129,7 +129,7 @@ func TestNginxPreviewTLS(t *testing.T) {
 	message, _ := FileGrantBytes(grant)
 	raw := base64.RawURLEncoding.EncodeToString(payload) + "." + base64.RawURLEncoding.EncodeToString(ed25519.Sign(runtime.private, message))
 	request, _ = http.NewRequestWithContext(ctx, "GET", grant.PreviewOrigin+"/preview/"+grant.MachineID+"/"+raw+"/output/app/index.html", nil)
-	request.Header.Set("Cookie", "monkeyai_session=secret")
+	request.Header.Set("Cookie", "aibert_session=secret")
 	response, err = client.Do(request)
 	if err != nil {
 		t.Fatal(err)

@@ -448,7 +448,7 @@ paths:
   /api/v1/design-resources/token:
     post:
       summary: 为当前用户已登记设备签发设计凭据
-      description: hub JWT 使用 aud=respub-design；本地媒体 JWT 使用 aud=monkeyai-design-media 及 sub=用户ID，密钥独立，有效期10分钟。instance_id 由宿主提供。响应 no-store，禁止记录凭据。设备移除后不得签发，已签发短期凭据按过期时间失效。
+      description: hub JWT 使用 aud=respub-design；本地媒体 JWT 使用 aud=aibert-design-media 及 sub=用户ID，密钥独立，有效期10分钟。instance_id 由宿主提供。响应 no-store，禁止记录凭据。设备移除后不得签发，已签发短期凭据按过期时间失效。
       requestBody:
         required: true
         content:
@@ -458,7 +458,7 @@ paths:
               required: [machine_id, target]
               properties:
                 machine_id: {type: string}
-                target: {type: string, enum: [respub, monkeyai-media]}
+                target: {type: string, enum: [respub, aibert-media]}
       responses:
         '200':
           description: 裸对象，不使用 catalog 信封
@@ -652,7 +652,7 @@ paths:
                 properties:
                   grant_types_supported:
                     type: array
-                    items: {type: string, enum: [authorization_code, refresh_token, 'urn:ietf:params:oauth:grant-type:device_code', 'urn:monkeyai:params:oauth:grant-type:pairing_code']}
+                    items: {type: string, enum: [authorization_code, refresh_token, 'urn:ietf:params:oauth:grant-type:device_code', 'urn:aibert:params:oauth:grant-type:pairing_code']}
                     description: 仅在设备授权启用时包含 device_code 和 pairing_code
   /oauth/authorize:
     get:
@@ -661,13 +661,13 @@ paths:
       security: []
       parameters:
         - {name: response_type, in: query, required: true, schema: {type: string, const: code}}
-        - {name: client_id, in: query, required: true, schema: {type: string, enum: [monkeyai-desktop, monkeyai-mobile]}}
+        - {name: client_id, in: query, required: true, schema: {type: string, enum: [aibert-desktop, aibert-mobile]}}
         - {name: redirect_uri, in: query, required: true, schema: {type: string}}
         - {name: state, in: query, required: true, schema: {type: string}}
         - {name: code_challenge, in: query, required: true, schema: {type: string}}
         - {name: code_challenge_method, in: query, required: true, schema: {type: string, const: S256}}
         - {name: scope, in: query, schema: {type: string, maxLength: 1024}, description: 空格分隔；Mobile 不允许 device:bind、device:publish、session:report。}
-        - {name: audience, in: query, schema: {type: string, const: monkeyai-api, default: monkeyai-api}}
+        - {name: audience, in: query, schema: {type: string, const: aibert-api, default: aibert-api}}
       responses:
         '302': {description: 跳转浏览器登录和授权确认页面}
         '400': {description: OAuth invalid_request、invalid_scope 或 invalid_target}
@@ -675,7 +675,7 @@ paths:
   /oauth/token:
     post:
       summary: 兑换授权码、手机配对码或轮换安装凭据
-      description: 刷新保持 grant_id、scope 和机器绑定；已轮换 refresh token 重放会撤销整个授权族。手机配对使用 urn:monkeyai:params:oauth:grant-type:pairing_code，仅允许 monkeyai-mobile，必须提供 device_code 和 43–128 字符的 code_verifier；固定签发 device:connect、files:read、files:write、resources:manage、session:control、session:read 账号权限，不绑定执行设备。等待批准返回 authorization_pending；并发改密或批准占用配对锁时也返回该可重试错误。轮询遵守 join 返回的 interval，每次 slow_down 增加 5 秒。所有响应 no-store。
+      description: 刷新保持 grant_id、scope 和机器绑定；已轮换 refresh token 重放会撤销整个授权族。手机配对使用 urn:aibert:params:oauth:grant-type:pairing_code，仅允许 aibert-mobile，必须提供 device_code 和 43–128 字符的 code_verifier；固定签发 device:connect、files:read、files:write、resources:manage、session:control、session:read 账号权限，不绑定执行设备。等待批准返回 authorization_pending；并发改密或批准占用配对锁时也返回该可重试错误。轮询遵守 join 返回的 interval，每次 slow_down 增加 5 秒。所有响应 no-store。
       security: []
       requestBody:
         required: true
@@ -685,8 +685,8 @@ paths:
               type: object
               required: [grant_type, client_id]
               properties:
-                grant_type: {type: string, enum: [authorization_code, refresh_token, 'urn:ietf:params:oauth:grant-type:device_code', 'urn:monkeyai:params:oauth:grant-type:pairing_code']}
-                client_id: {type: string, enum: [monkeyai-desktop, monkeyai-mobile, monkeyai-runtime]}
+                grant_type: {type: string, enum: [authorization_code, refresh_token, 'urn:ietf:params:oauth:grant-type:device_code', 'urn:aibert:params:oauth:grant-type:pairing_code']}
+                client_id: {type: string, enum: [aibert-desktop, aibert-mobile, aibert-runtime]}
                 device_code: {type: string}
                 code: {type: string}
                 redirect_uri: {type: string}
@@ -919,7 +919,7 @@ paths:
                   providers: {type: array, items: {type: object}}
                   scopes: {type: array, items: {type: string}}
                   scope_descriptions: {type: object, additionalProperties: {type: string}}
-                  audience: {type: string, const: monkeyai-api}
+                  audience: {type: string, const: aibert-api}
                   consent_required: {type: boolean, const: true, description: 空权限列表也必须明确确认}
                   csrf_token: {type: string, description: 绑定当前浏览器登录和申请，提交时通过 X-CSRF-Token 回传}
         '404': {description: 申请不存在、已完成或过期}
@@ -970,7 +970,7 @@ paths:
               type: object
               required: [client_id, machine_id, execution_public_key, display_name, platform, arch]
               properties:
-                client_id: {type: string, const: monkeyai-runtime}
+                client_id: {type: string, const: aibert-runtime}
                 scope: {type: string, default: 'device:bind device:publish session:report'}
                 machine_id: {type: string, format: uuid}
                 execution_public_key: {type: string, description: Ed25519 原始公钥的无填充 base64url}
@@ -1441,7 +1441,7 @@ paths:
       - {$ref: '#/components/parameters/EndpointMachine'}
     get:
       summary: 通过设备数据通道附着远程终端
-      description: '远程执行中转启用时默认提供终端入口，并发布布尔 features.terminal_ws=true，无需终端专用环境变量。必须提供 monkeyai.terminal.v1 业务子协议，票据通过 monkeyai.token.<ticket> 或 Bearer 传递；双来源必须一致，拒绝重复凭据、额外业务子协议和未知查询参数。要求 session:control，observe 亦然。复用签名访问断言及实时租约，固定上游 Host device.internal、路径 /terminal。安装版允许 app://monkeyai，开发来源沿精确白名单。每数据隧道共享 15 条常规数据流（终端最多 8 条），另留 1 条候选；候选累计 5 秒内须转入常规，否则关闭。101 后透明转发，不启动或关闭 shell。详见 design/remote-terminal-backend.md。'
+      description: '远程执行中转启用时默认提供终端入口，并发布布尔 features.terminal_ws=true，无需终端专用环境变量。必须提供 aibert.terminal.v1 业务子协议，票据通过 aibert.token.<ticket> 或 Bearer 传递；双来源必须一致，拒绝重复凭据、额外业务子协议和未知查询参数。要求 session:control，observe 亦然。复用签名访问断言及实时租约，固定上游 Host device.internal、路径 /terminal。安装版允许 app://aibert，开发来源沿精确白名单。每数据隧道共享 15 条常规数据流（终端最多 8 条），另留 1 条候选；候选累计 5 秒内须转入常规，否则关闭。101 后透明转发，不启动或关闭 shell。详见 design/remote-terminal-backend.md。'
       security:
         - RuntimeTicket: []
       parameters:
@@ -1452,9 +1452,9 @@ paths:
           schema: {type: string, const: '1'}
       responses:
         '101':
-          description: 执行端成功升级，回选 monkeyai.terminal.v1；不返回 token 子协议、Cookie 或压缩扩展。
+          description: 执行端成功升级，回选 aibert.terminal.v1；不返回 token 子协议、Cookie 或压缩扩展。
           headers:
-            Sec-WebSocket-Protocol: {schema: {type: string, const: monkeyai.terminal.v1}}
+            Sec-WebSocket-Protocol: {schema: {type: string, const: aibert.terminal.v1}}
             Cache-Control: {schema: {type: string, const: no-store}}
         '400': {description: invalid_request；执行端非 101 错误按实际状态及内容类型透传}
         '401': {description: connection_expired}
@@ -1468,7 +1468,7 @@ paths:
       - {name: path, in: path, required: true, schema: {type: string}, description: 'ACP、cap/{server}/mcp、uploads/* 或 files/{grant}/* 白名单目标'}
     get:
       summary: 转发 WebSocket、MCP SSE 或获准文件
-      description: ticket Bearer 或 monkeyai.v1 与 monkeyai.token.<ticket> WebSocket 子协议；中转消费票据，只转发 monkeyai.v1。安装版允许 app://monkeyai，开发 Origin 通过 AIBERTAI_RUNTIME_DESKTOP_ORIGINS 显式配置；业务 Host 为 device.internal。文件另外要求限定 grant。不接受 OAuth token 替代 ticket，已转发 JSON-RPC 错误保留原格式。
+      description: ticket Bearer 或 aibert.v1 与 aibert.token.<ticket> WebSocket 子协议；中转消费票据，只转发 aibert.v1。安装版允许 app://aibert，开发 Origin 通过 AIBERTAI_RUNTIME_DESKTOP_ORIGINS 显式配置；业务 Host 为 device.internal。文件另外要求限定 grant。不接受 OAuth token 替代 ticket，已转发 JSON-RPC 错误保留原格式。
       security:
         - RuntimeTicket: []
       responses:
@@ -1953,7 +1953,7 @@ paths:
             Set-Cookie:
               schema:
                 type: string
-              description: monkeyai_session 会话 Cookie，默认有效期 7 天。
+              description: aibert_session 会话 Cookie，默认有效期 7 天。
         "400":
           description: 请求无效，或验证码无效、过期、超过错误次数限制
           content:
@@ -2038,7 +2038,7 @@ paths:
             Set-Cookie:
               schema:
                 type: string
-              description: monkeyai_session 会话 Cookie，默认有效期 7 天。
+              description: aibert_session 会话 Cookie，默认有效期 7 天。
         "400":
           description: 请求无效，或验证码无效、过期、超过错误次数限制
           content:
@@ -3571,7 +3571,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: 仅aud=monkeyai-design-media，不能使用Agent access token或hub JWT
+      description: 仅aud=aibert-design-media，不能使用Agent access token或hub JWT
     DesignMediaQuery:
       type: apiKey
       in: query
@@ -3580,11 +3580,11 @@ components:
     RuntimeTicket:
       type: http
       scheme: bearer
-      description: 只允许指定目标设备和批准业务权限的短期票据；WebSocket 使用 monkeyai.v1 与 monkeyai.token.<ticket> 子协议。
+      description: 只允许指定目标设备和批准业务权限的短期票据；WebSocket 使用 aibert.v1 与 aibert.token.<ticket> 子协议。
     BrowserSession:
       type: apiKey
       in: cookie
-      name: monkeyai_session
+      name: aibert_session
       description: 浏览器登录会话；新增 scope 确认同时要求绑定申请的 CSRF token。
     ModelInvocationKey:
       type: http
@@ -3878,14 +3878,14 @@ components:
         digest_schema: {type: string, const: design-content-v1}
     DesignConfig:
       type: object
-      required: [schema_version, publisher_id, respub, monkeyai]
+      required: [schema_version, publisher_id, respub, aibert]
       properties:
         schema_version: {type: integer, const: 1}
         publisher_id: {type: [string, 'null']}
         respub:
           type: [object, 'null']
           properties: {base_url: {type: string, format: uri}}
-        monkeyai:
+        aibert:
           type: object
           required: [base_url, available, snapshot]
           properties:

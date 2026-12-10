@@ -22,7 +22,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const sessionCookie = "monkeyai_session"
+const sessionCookie = "aibert_session"
 
 var verifierPattern = regexp.MustCompile(`^[A-Za-z0-9._~-]{43,128}$`)
 
@@ -33,16 +33,16 @@ type Client struct {
 }
 
 var Clients = map[string]Client{
-	"monkeyai-runtime": {ID: RuntimeClientID, Name: defaultProductName + " Runtime"},
-	"monkeyai-desktop": {
-		ID:          "monkeyai-desktop",
+	"aibert-runtime": {ID: RuntimeClientID, Name: defaultProductName + " Runtime"},
+	"aibert-desktop": {
+		ID:          "aibert-desktop",
 		Name:        defaultProductName + " Desktop",
-		RedirectURI: "monkeyai-desktop://oauth/callback",
+		RedirectURI: "aibert-desktop://oauth/callback",
 	},
-	"monkeyai-mobile": {
-		ID:          "monkeyai-mobile",
+	"aibert-mobile": {
+		ID:          "aibert-mobile",
 		Name:        defaultProductName + " Mobile",
-		RedirectURI: "monkeyai-mobile://oauth/callback",
+		RedirectURI: "aibert-mobile://oauth/callback",
 	},
 }
 
@@ -221,7 +221,7 @@ func (s *Service) newAuthorizationRequest(values url.Values) (AuthorizationReque
 	}
 
 	scopeValue := values.Get("scope")
-	if client.ID == "monkeyai-desktop" && scopeValue == "" && s.deviceEnabled() {
+	if client.ID == "aibert-desktop" && scopeValue == "" && s.deviceEnabled() {
 		scopeValue = strings.Join([]string{"device:bind", "device:publish", "device:connect", "session:report"}, " ")
 	}
 	scopes, err := parseScopes(client.ID, scopeValue)

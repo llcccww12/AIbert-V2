@@ -105,7 +105,7 @@ aibertai-server migrate-resource-bucket
 
 命令保留旧桶，按原对象键复制到新桶，相同对象复用，遇到同名异内容时保留两份并报错。复制完成后，取消显式的旧桶配置或设置 `AIBERTAI_S3_BUCKET=aibertai-resources`，再启动后端。对象存储凭据须能列出、读取和写入相应的桶。
 
-回滚时同样先停服，执行 `aibertai-server migrate-resource-bucket --rollback`，成功后设置 `AIBERTAI_S3_BUCKET=monkeyai-resources` 再启动。回滚会把新版新增对象同步到旧桶。若同一键的两个对象已各自更新，先确认应保留哪个版本再重试。Compose 可用 `docker compose --env-file deploy/.env -f deploy/compose.yaml run --rm --no-deps backend migrate-resource-bucket --rollback`，并把桶配置写入 `deploy/.env`。数据库里的资源引用保持原对象键。
+回滚时同样先停服，执行 `aibertai-server migrate-resource-bucket --rollback`，成功后设置 `AIBERTAI_S3_BUCKET=aibert-legacy-resources` 再启动。回滚会把新版新增对象同步到旧桶。若同一键的两个对象已各自更新，先确认应保留哪个版本再重试。Compose 可用 `docker compose --env-file deploy/.env -f deploy/compose.yaml run --rm --no-deps backend migrate-resource-bucket --rollback`，并把桶配置写入 `deploy/.env`。数据库里的资源引用保持原对象键。
 
 ### 部署设计案例缓存
 

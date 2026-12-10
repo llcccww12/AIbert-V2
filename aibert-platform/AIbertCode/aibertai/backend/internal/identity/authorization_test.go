@@ -21,7 +21,7 @@ func authorizationValues(clientID, redirectURI string) url.Values {
 }
 
 func TestAuthorizationRedirectPolicy(t *testing.T) {
-	for _, clientID := range []string{"monkeyai-desktop", "monkeyai-mobile"} {
+	for _, clientID := range []string{"aibert-desktop", "aibert-mobile"} {
 		t.Run(clientID, func(t *testing.T) {
 			s := NewService(nil, nil, "https://ai.example.com")
 			for _, redirect := range []string{
@@ -31,7 +31,7 @@ func TestAuthorizationRedirectPolicy(t *testing.T) {
 				"http://localhost:54321/oauth/callback",
 				"http://[::1]:65535/oauth/callback",
 			} {
-				if clientID != "monkeyai-desktop" && redirect != Clients[clientID].RedirectURI {
+				if clientID != "aibert-desktop" && redirect != Clients[clientID].RedirectURI {
 					continue
 				}
 				t.Run(redirect, func(t *testing.T) {
@@ -57,8 +57,8 @@ func TestAuthorizationRedirectPolicy(t *testing.T) {
 				"http://127.0.0.1:54321/oauth/callback?", "http://127.0.0.1:54321/oauth/callback#",
 				Clients[clientID].RedirectURI + ".evil", Clients[clientID].RedirectURI + "#fragment",
 				Clients[clientID].RedirectURI + "?next=evil", Clients[clientID].RedirectURI + "#",
-				"monkeyai-desktop-evil://oauth/callback", "monkeyai-desktop://oauth.evil/callback",
-				"monkeyai-desktop://user@oauth/callback", "monkeyai-mobile://user@oauth/callback",
+				"aibert-desktop-evil://oauth/callback", "aibert-desktop://oauth.evil/callback",
+				"aibert-desktop://user@oauth/callback", "aibert-mobile://user@oauth/callback",
 			} {
 				t.Run(redirect, func(t *testing.T) {
 					response := httptest.NewRecorder()
@@ -73,12 +73,12 @@ func TestAuthorizationRedirectPolicy(t *testing.T) {
 					}
 				})
 			}
-			other := "monkeyai-mobile"
+			other := "aibert-mobile"
 			if clientID == other {
-				other = "monkeyai-desktop"
+				other = "aibert-desktop"
 			}
 			redirects := []string{Clients[other].RedirectURI}
-			if clientID == "monkeyai-mobile" {
+			if clientID == "aibert-mobile" {
 				redirects = append(redirects, "http://127.0.0.1:54321/oauth/callback", "http://localhost:54321/oauth/callback", "http://[::1]:54321/oauth/callback")
 			}
 			for _, redirect := range redirects {
@@ -91,7 +91,7 @@ func TestAuthorizationRedirectPolicy(t *testing.T) {
 }
 
 func TestEmptyScopeRequiresBrowserConsent(t *testing.T) {
-	for _, clientID := range []string{"monkeyai-desktop", "monkeyai-mobile"} {
+	for _, clientID := range []string{"aibert-desktop", "aibert-mobile"} {
 		t.Run(clientID, func(t *testing.T) {
 			pool := emailDatabase(t)
 			s := NewService(pool, authenticationStub{json.RawMessage(`{}`)}, "https://ai.example.com")
@@ -265,7 +265,7 @@ func TestStoredUnsafeRedirectCannotCompleteOrExchange(t *testing.T) {
 
 func TestAuthorizationScopeInput(t *testing.T) {
 	for _, enabled := range []bool{false, true} {
-		for _, clientID := range []string{"monkeyai-desktop", "monkeyai-mobile"} {
+		for _, clientID := range []string{"aibert-desktop", "aibert-mobile"} {
 			s := NewService(nil, nil, "https://ai.example.com")
 			if enabled {
 				s.WithDeviceAuthorization("server", []byte(strings.Repeat("k", 32)), &deviceRegistryStub{})
@@ -291,7 +291,7 @@ func TestAuthorizationScopeInput(t *testing.T) {
 				var want []string
 				if value == "session:read" {
 					want = []string{value}
-				} else if enabled && clientID == "monkeyai-desktop" {
+				} else if enabled && clientID == "aibert-desktop" {
 					want = []string{"device:bind", "device:connect", "device:publish", "session:report"}
 				}
 				if !slices.Equal(request.Scopes, want) {
@@ -303,7 +303,7 @@ func TestAuthorizationScopeInput(t *testing.T) {
 }
 
 func TestEnvironmentScopesAreExplicitAndUnavailableToRuntime(t *testing.T) {
-	scopes, err := parseScopes("monkeyai-desktop", "environment:read environment:manage")
+	scopes, err := parseScopes("aibert-desktop", "environment:read environment:manage")
 	if err != nil || len(scopes) != 2 {
 		t.Fatalf("客户端不能申请环境权限：%v", err)
 	}

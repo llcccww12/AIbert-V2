@@ -13,7 +13,7 @@ SET last_login_at = now(), updated_at = now()
 WHERE id = $1 AND status = 'active' AND deleted_at IS NULL;
 
 -- name: LockActiveAdmin :exec
-SELECT pg_advisory_xact_lock(hashtext('monkeyai:active-admin'));
+SELECT pg_advisory_xact_lock(hashtext('aibert:active-admin'));
 
 -- name: IsLastActiveAdmin :one
 SELECT (EXISTS (SELECT 1 FROM users WHERE id = sqlc.arg('id')::uuid AND role = 'admin' AND status = 'active' AND deleted_at IS NULL)

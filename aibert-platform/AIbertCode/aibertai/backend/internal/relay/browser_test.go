@@ -17,9 +17,9 @@ import (
 )
 
 func TestBrowserPreviewSandbox(t *testing.T) {
-	output := os.Getenv("MONKEYAI_BROWSER_PREVIEW_DIR")
+	output := os.Getenv("AIBERTAI_BROWSER_PREVIEW_DIR")
 	if output == "" {
-		t.Skip("设置 MONKEYAI_BROWSER_PREVIEW_DIR 配合真实浏览器验收")
+		t.Skip("设置 AIBERTAI_BROWSER_PREVIEW_DIR 配合真实浏览器验收")
 	}
 	f := newFixture(t)
 	f.previewHTML = true

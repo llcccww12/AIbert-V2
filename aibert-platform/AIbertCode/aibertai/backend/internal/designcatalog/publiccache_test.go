@@ -23,7 +23,7 @@ func TestPublicCacheListsAndChecksDetailDigest(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "catalog.json"), []byte(snapshot), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MONKEYAI_DESIGN_PUBLIC_CACHE_DIR", dir)
+	t.Setenv("AIBERTAI_DESIGN_PUBLIC_CACHE_DIR", dir)
 	router := chi.NewRouter()
 	(&Service{}).RegisterCatalog(router, func(next http.Handler) http.Handler { return next })
 	read := func(path string, status int) *httptest.ResponseRecorder {
@@ -75,7 +75,7 @@ func TestPublicCacheHidesBundlesWithoutPackage(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "catalog.json"), []byte(snapshot), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MONKEYAI_DESIGN_PUBLIC_CACHE_DIR", dir)
+	t.Setenv("AIBERTAI_DESIGN_PUBLIC_CACHE_DIR", dir)
 	router := chi.NewRouter()
 	(&Service{}).RegisterCatalog(router, func(next http.Handler) http.Handler { return next })
 	for _, query := range []string{"mode=deck", "q=deck"} {

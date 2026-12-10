@@ -18,7 +18,7 @@ import (
 )
 
 func TestExchangeRejectsInvalidExpiresIn(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	for _, expiry := range []string{"invalid", "999999999999999999999999"} {
 		t.Run(expiry, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -39,7 +39,7 @@ func TestExchangeRejectsInvalidExpiresIn(t *testing.T) {
 }
 
 func TestExchangeHTTPFailureExcludesResponse(t *testing.T) {
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadGateway)
 		fmt.Fprint(w, "access_token=private-token&error=upstream-failed")
@@ -65,11 +65,11 @@ func TestExchangeNoProxyKeepsDirectPolicy(t *testing.T) {
 	config := func(target string) resource.Object {
 		return resource.Object{"oauth_config": oauthConfig{ClientID: "client", TokenURL: target}}
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "")
 	if _, err := exchangeWithProxy(t.Context(), config(server.URL), url.Values{"grant_type": {"refresh_token"}}, noProxy, nil); err == nil || upstreamFailure(err, "").Code != "mcp_address_denied" {
 		t.Fatalf("未继承直连目标 IP 校验: %v", err)
 	}
-	t.Setenv("MONKEYAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
+	t.Setenv("AIBERTAI_MCP_ALLOWED_CIDRS", "127.0.0.0/8")
 	result, err := exchangeWithProxy(t.Context(), config(server.URL), url.Values{"grant_type": {"authorization_code"}}, noProxy, nil)
 	if err != nil || result.Access != "direct" {
 		t.Fatalf("无代理时 OAuth 授权交换未直连: %+v %v", result, err)

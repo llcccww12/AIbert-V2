@@ -22,7 +22,7 @@ func consentToken(r *http.Request, requestID string) string {
 		return ""
 	}
 	mac := hmac.New(sha256.New, []byte(cookie.Value))
-	mac.Write([]byte("monkeyai:client-consent:" + requestID))
+	mac.Write([]byte("aibert:client-consent:" + requestID))
 	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
 }
 

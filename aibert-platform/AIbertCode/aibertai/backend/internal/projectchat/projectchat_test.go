@@ -26,7 +26,7 @@ import (
 
 func chatDatabase(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("需要隔离 PostgreSQL 测试环境")
 	}
@@ -87,12 +87,12 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 		if err := pool.QueryRow(t.Context(), "INSERT INTO users(name,email,role) VALUES($1,$2,'user') RETURNING id", name, name+"@example.com").Scan(&uid); err != nil {
 			t.Fatal(err)
 		}
-		if err := pool.QueryRow(t.Context(), "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'monkeyai-desktop',$2,now()+interval '1 day') RETURNING id", uid, []string{"device:bind"}).Scan(&grant); err != nil {
+		if err := pool.QueryRow(t.Context(), "INSERT INTO oauth_grants(user_id,client_id,scopes,expires_at) VALUES($1,'aibert-desktop',$2,now()+interval '1 day') RETURNING id", uid, []string{"device:bind"}).Scan(&grant); err != nil {
 			t.Fatal(err)
 		}
 		hash := sha256.Sum256([]byte("fake-" + name))
 		if _, err := pool.Exec(t.Context(), "INSERT INTO oauth_tokens(user_id,client_id,grant_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) "+
-			"VALUES($1,'monkeyai-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')", uid, grant, hex.EncodeToString(hash[:]), "fake-refresh-"+name); err != nil {
+			"VALUES($1,'aibert-desktop',$2,$3,$4,now()+interval '1 hour',now()+interval '1 day')", uid, grant, hex.EncodeToString(hash[:]), "fake-refresh-"+name); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -22,9 +22,9 @@ import (
 )
 
 func TestPostgresBrandingUpdatesPreserveIndependentFields(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("set MONKEYAI_TEST_DATABASE_URL to test branding SQL")
+		t.Skip("set AIBERTAI_TEST_DATABASE_URL to test branding SQL")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -139,7 +139,7 @@ func TestPostgresBrandingUpdatesPreserveIndependentFields(t *testing.T) {
 		if _, err := pool.Exec(ctx, `INSERT INTO browser_sessions(token_hash,user_id,authentication_method,expires_at) VALUES($1,$2,'oauth',now()+interval '1 hour')`, hex.EncodeToString(digest[:]), id); err != nil {
 			t.Fatal(err)
 		}
-		return &http.Cookie{Name: "monkeyai_session", Value: token}
+		return &http.Cookie{Name: "aibert_session", Value: token}
 	}
 	adminCookie := session(user, "logo-admin")
 	var member string

@@ -25,9 +25,9 @@ import (
 )
 
 func TestRootGroupSharing(t *testing.T) {
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 和 MONKEYAI_S3_* 运行根分组分享集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 和 AIBERTAI_S3_* 运行根分组分享集成测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)

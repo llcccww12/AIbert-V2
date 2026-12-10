@@ -35,9 +35,9 @@ func (m *mailStub) Send(_ context.Context, _, _, body string) error {
 
 func emailDatabase(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("MONKEYAI_TEST_DATABASE_URL")
+	dsn := os.Getenv("AIBERTAI_TEST_DATABASE_URL")
 	if dsn == "" {
-		t.Skip("设置 MONKEYAI_TEST_DATABASE_URL 运行邮箱认证集成测试")
+		t.Skip("设置 AIBERTAI_TEST_DATABASE_URL 运行邮箱认证集成测试")
 	}
 	ctx := t.Context()
 	root, err := pgxpool.New(ctx, dsn)
@@ -162,7 +162,7 @@ func TestEmailAuthentication(t *testing.T) {
 		t.Fatal(err)
 	}
 	request, err := s.BeginAuthorization(ctx, url.Values{
-		"response_type": {"code"}, "client_id": {"monkeyai-desktop"}, "redirect_uri": {"monkeyai-desktop://oauth/callback"}, "state": {"test-state"}, "code_challenge": {strings.Repeat("A", 43)}, "code_challenge_method": {"S256"},
+		"response_type": {"code"}, "client_id": {"aibert-desktop"}, "redirect_uri": {"aibert-desktop://oauth/callback"}, "state": {"test-state"}, "code_challenge": {strings.Repeat("A", 43)}, "code_challenge_method": {"S256"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -171,7 +171,7 @@ func TestEmailAuthentication(t *testing.T) {
 	if _, err := s.completeAuthorization(ctx, request.ID, userID, &approval); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'monkeyai-desktop','access-hash','refresh-hash',now()+interval '1 hour',now()+interval '1 day')`, userID); err != nil {
+	if _, err := pool.Exec(ctx, `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'aibert-desktop','access-hash','refresh-hash',now()+interval '1 hour',now()+interval '1 day')`, userID); err != nil {
 		t.Fatal(err)
 	}
 	clearLimit()

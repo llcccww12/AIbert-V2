@@ -44,9 +44,9 @@ describe('host plugin recommendation selection', () => {
       ...empty,
       sources: [{ ghostId: 'google-gmail', name: 'Gmail', enabled: true, items: [] }],
     };
-    expect(buildHomeTaskCatalog(snapshot, 'en', t)).toHaveLength(25);
-    expect(buildHomeTaskCatalog({ ...empty, ownerId: null }, 'en', t)).toHaveLength(25);
-    expect(buildHomeTaskCatalog(empty, 'en', t, false)).toHaveLength(25);
+    expect(buildHomeTaskCatalog(snapshot, 'en', t)).toHaveLength(24);
+    expect(buildHomeTaskCatalog({ ...empty, ownerId: null }, 'en', t)).toHaveLength(24);
+    expect(buildHomeTaskCatalog(empty, 'en', t, false)).toHaveLength(24);
   });
   it('uses broad host categories across publishers', () => {
     expect(pluginSuggestionCategory(task)).toBe('email');

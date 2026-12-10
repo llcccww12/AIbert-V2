@@ -15140,10 +15140,6 @@
         "label": "Sende Feedback an das Entwicklungsteam von {{appName}}",
         "prompt": "Hilf mir, meine Gedanken zu {{appName}} als klares Feedback zu formulieren. Lass es mich vor dem Absenden prüfen."
       },
-      "readOwnSource": {
-        "label": "Erkunde {{appName}}s eigenen Quellcode",
-        "prompt": "Zeig mir {{appName}}s Quellcode, erkläre, wie du aufgebaut bist, und erkunde mit mir ein paar interessante Stellen."
-      },
       "whatAssistantCanDo": {
         "label": "Finde ein paar Dinge, bei denen du mir helfen kannst",
         "prompt": "Schlage anhand meiner letzten Aufgaben und deiner aktuellen Fähigkeiten konkrete Dinge vor, mit denen du mir Arbeit abnehmen könntest. Lass mich eines für den Anfang auswählen."

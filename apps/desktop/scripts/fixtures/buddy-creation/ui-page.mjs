@@ -19,12 +19,19 @@ export default {
   },
   async check(page, ui) {
     if (ui.case === 'portraits') {
-      // The picker unit test stubs image decode. This scenario exercises the
-      // three actual bundled images and the canvas export in the create dialog.
+      // Exercise the six bundled images and the actual canvas export.
       const trigger = page.getByRole('button', {
         name: await ui.t('bots.profile.changeAvatar'),
       });
-      const names = ['AIbert', 'Dash', 'Lizi'];
+      const names = ['AIbert'];
+      for (const style of ['smile', 'wave', 'antenna', 'headlamp', 'headset']) {
+        names.push(await ui.t(`bots.portraits.${style}`));
+      }
+      const readPortrait = () => trigger.locator('img').evaluate(async (image) => {
+        await image.decode();
+        return image.src;
+      });
+      const initialPortrait = await readPortrait();
       const sources = new Set();
       for (const name of names) {
         await trigger.click();
@@ -35,10 +42,9 @@ export default {
         }
         await option.click();
         await option.waitFor({ state: 'hidden' });
-        sources.add(await trigger.locator('img').evaluate(async (image) => {
-          await image.decode();
-          return image.src;
-        }));
+        const selected = await readPortrait();
+        if (name === names[0]) assert.equal(selected, initialPortrait);
+        sources.add(selected);
       }
       assert.equal(sources.size, names.length);
       return;

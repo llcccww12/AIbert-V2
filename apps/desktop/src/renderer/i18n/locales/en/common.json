@@ -12139,6 +12139,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "Smile",
+      "wave": "Wink and wave",
+      "antenna": "Radio antenna",
+      "headlamp": "Helmet lamp",
+      "headset": "Comms headset"
+    },
     "profile": {
       "title": "Profile",
       "changeAvatar": "Change avatar",

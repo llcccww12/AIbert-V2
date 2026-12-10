@@ -8503,13 +8503,14 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
               style={{ maxWidth: ALBERT_DESKTOP_BRAND ? `min(760px, ${inputWidth})` : inputWidth }}
             >
               <div className={ALBERT_DESKTOP_BRAND
-                ? 'mb-4 flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2'
+                ? 'mb-2 flex w-full flex-wrap items-end justify-between gap-x-4 gap-y-2'
                 : 'contents'}
               >
                 {ALBERT_DESKTOP_BRAND && (
                   <ThemeBrandLockup
                     theme={activeColorTheme}
                     testId="create-agent-brand-lockup"
+                    home
                     className={isDraftNarrow ? 'text-20' : 'text-24'}
                   />
                 )}
@@ -8521,7 +8522,7 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
                 className={cn(
                   'inline-flex items-center gap-2',
                   ALBERT_DESKTOP_BRAND
-                    ? 'min-w-0 max-w-full flex-wrap'
+                    ? 'mb-1 ml-auto min-w-0 max-w-full flex-wrap'
                     : isDraftNarrow
                       ? 'static order-2 mb-3 w-full flex-wrap justify-start'
                       : 'absolute right-0 top-[22px] z-raised',

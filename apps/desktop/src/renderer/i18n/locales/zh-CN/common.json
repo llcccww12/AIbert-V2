@@ -12089,6 +12089,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "正面微笑",
+      "wave": "眨眼挥手",
+      "antenna": "铜色天线",
+      "headlamp": "蓝色头灯",
+      "headset": "紫灰耳麦"
+    },
     "profile": {
       "title": "资料",
       "changeAvatar": "更换头像",

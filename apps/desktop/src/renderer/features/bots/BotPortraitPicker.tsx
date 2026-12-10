@@ -17,7 +17,7 @@ import {
 export const BOT_PORTRAIT_COUNT = albertCompanionPortraits.length;
 
 /** Load one bundled portrait through the same PNG upload path as a selected image. */
-export async function galleryPortrait(index: number): Promise<string> {
+export async function galleryPortrait(index = 0): Promise<string> {
   if (!Number.isInteger(index) || index < 0 || index >= BOT_PORTRAIT_COUNT) {
     throw new Error('Unknown portrait');
   }
@@ -220,16 +220,17 @@ export function BotPortraitPicker({
             className="z-dropdown w-60 max-w-[calc(100vw-32px)] rounded-xl border border-[var(--border-default)] bg-[var(--confirm-bg)] p-3"
           >
             <div className="grid grid-cols-4 gap-2">
-              {albertCompanionPortraits.map(({ label, src }, index) => {
+              {albertCompanionPortraits.map((portrait, index) => {
+                const label = 'label' in portrait ? portrait.label : t(portrait.labelKey);
                 return (
-                  <Tip key={index} text={label}>
+                  <Tip key={portrait.src} text={label}>
                     <button
                       type="button"
                       aria-label={label}
                       onClick={() => void select(index)}
                       className="aspect-square rounded-full outline-none ring-offset-2 ring-offset-[var(--confirm-bg)] hover:ring-1 hover:ring-[var(--border-default)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       style={{
-                        backgroundImage: `url(${src})`,
+                        backgroundImage: `url(${portrait.src})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                       }}

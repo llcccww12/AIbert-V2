@@ -27,6 +27,6 @@ export default {
     default: { about: 'Browser sign-in' },
     startup: { about: 'Galaxy startup indicator before sign-in' },
     handoff: { about: 'Login controls entering after startup completes' },
-    identity: { about: 'Home brand and the three bundled portraits' },
+    identity: { about: 'Home mascot and wordmark, with the default and legacy companion portraits' },
   },
 };

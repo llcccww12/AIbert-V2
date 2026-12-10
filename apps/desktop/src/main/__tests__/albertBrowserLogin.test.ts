@@ -58,12 +58,26 @@ function submitAddress(entry: string, server: string, origin = new URL(entry).or
   });
 }
 
-it('reports an unfinished browser authorization as a timeout', async () => {
+// Browser integration. The existing tenant-switch tests only cover the saved
+// address. A new profile starts with the enterprise URL and can wait past two minutes.
+it('prefills the first server address and reports a ten-minute authorization timeout', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  const opened = Promise.withResolvers<string>();
+  const result = authorizeInBrowser(null, async (entry) => opened.resolve(entry));
+  const observed = result.catch((error: unknown) => error);
+
   try {
-    await expect(authorizeInBrowser(null, async () => {
-      vi.advanceTimersByTime(120_000);
-    })).rejects.toThrow('[CONNECTION_TIMEOUT]');
+    const entry = await opened.promise;
+    const form = await fetch(entry, { headers: { 'Accept-Language': 'zh-CN' } });
+    const html = await form.text();
+    expect(html).toContain('value="https://cac.century-albert.com:5173/"');
+    expect(html).toContain('登录已超时');
+    await vi.advanceTimersByTimeAsync(599_999);
+    const stillOpen = await fetch(entry);
+    expect(stillOpen.status).toBe(200);
+    await stillOpen.text();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await observed).toMatchObject({ message: expect.stringContaining('[CONNECTION_TIMEOUT]') });
   } finally {
     vi.useRealTimers();
   }

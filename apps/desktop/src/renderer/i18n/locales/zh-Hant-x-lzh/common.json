@@ -2218,9 +2218,7 @@
           "cat": "玄貓",
           "wordmark": "AIbert 字標",
           "mark": "AIbert 符記",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "銅環"
         }
       },
       "sidebarAndPanels": "側欄與面板",
@@ -10568,6 +10566,7 @@
       "createDescPhone": "以此手機號註籍 AIbert",
       "createDescSocial": "以此 {{provider}} 名籍註籍"
     },
+    "albertSignIn": "登門",
     "albertDevSubtitle": "於瀏覽器登入，既畢返應用。",
     "albertDevWaiting": "正待瀏覽器授權…",
     "albertDevTimedOut": "瀏覽器授權已逾時，請重新登入並在瀏覽器中完成授權。",
@@ -10593,6 +10592,7 @@
       "updating": "AIbert 方脫胎換骨…",
       "updateDone": "更新已畢，少頃自行重啟，煥然一新…",
       "checkingEnv": "方察執行環境，整裝待發…",
+      "loadingGalaxy": "星系將現",
       "waking": "大夢誰先覺？AIbert 方醒…",
       "envFailed": "環境初始化未成，點此再試"
     },

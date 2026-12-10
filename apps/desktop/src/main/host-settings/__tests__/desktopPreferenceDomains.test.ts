@@ -19,17 +19,17 @@ vi.mock('../../app-settings/preferences.js', () => ({
   manageAppPreferences: async (operation: string, patch?: Record<string, unknown>) => {
     if (window.failing) throw new Error('PREFERENCE_WINDOW_NOT_READY');
     if (operation === 'update') { window.updates.push(patch!); Object.assign(window.prefs, patch); }
-    return { value: { ...window.prefs }, themeFamilies: ['cindy', 'ocean'] };
+    return { value: { ...window.prefs }, themeFamilies: ['github', 'ocean'] };
   },
 }));
 vi.mock('../additionalRuntime.js', () => ({
   additionalSettingsRuntime: () => null,
-  additionalNativeOperations: () => ({ themeChoices: () => [{ value: 'cindy', label: 'Cindy' }, { value: 'ocean', label: 'Ocean' }] }),
+  additionalNativeOperations: () => ({ themeChoices: () => [{ value: 'github', label: 'GitHub' }, { value: 'ocean', label: 'Ocean' }] }),
 }));
 import { getHostSettings, updateHostSettings } from '../index.js';
 
 const caller = { id: 'cloud-page', assertCurrent() {} };
-const defaults = { theme: 'system', themeFamily: 'cindy', language: 'system', notifications: true, sendShortcut: 'enter',
+const defaults = { theme: 'system', themeFamily: 'github', language: 'system', notifications: true, sendShortcut: 'enter',
   webLinks: 'external', localLinks: 'sidebar', streamFade: 'on', messageNavigation: true, showIgnoredDirectories: false,
   homeUsageDashboard: true, promptRecommendations: true, sidebarPinned: 'text', sidebarTasks: 'list',
   feishuNotifications: false, swallowActivationClick: false, networkDebug: false };
@@ -45,8 +45,9 @@ describe('cloud desktop preferences through the app preferences section', () => 
   it('reads the window preferences under the cloud field names, customized by value', async () => {
     Object.assign(window.prefs, { language: 'ja', sidebarPinned: 'card', feishuNotifications: true });
     expect(await read('desktopGeneral')).toMatchObject({
-      value: { themeFamilyId: 'cindy', theme: 'system', locale: 'ja', sidebarPinnedMode: 'card', sidebarMainMode: 'list', ghostPanelRestoreMode: 'bubble' },
-      customizedKeys: ['locale', 'sidebarPinnedMode'], choices: { themeFamilyId: [{ value: 'cindy' }, { value: 'ocean' }] },
+      value: { themeFamilyId: 'github', theme: 'system', locale: 'ja', sidebarPinnedMode: 'card', sidebarMainMode: 'list', ghostPanelRestoreMode: 'bubble' },
+      defaults: { themeFamilyId: 'github' },
+      customizedKeys: ['locale', 'sidebarPinnedMode'], choices: { themeFamilyId: [{ value: 'github' }, { value: 'ocean' }] },
     });
     expect(await read('desktopNotifications')).toMatchObject({
       value: { notificationsEnabled: true, feishuNotificationsEnabled: true, swallowActivationClick: false, networkDebugEnabled: false },

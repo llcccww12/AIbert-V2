@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 625" preserveAspectRatio="none">
+  <g fill="#eee3d1">
+    <circle cx="65" cy="98" r=".85" opacity=".73"/>
+    <circle cx="168" cy="115" r="1.15" opacity=".82"/>
+    <circle cx="184" cy="108" r=".65" opacity=".58"/>
+    <circle cx="391" cy="166" r="1.05" opacity=".76"/>
+    <circle cx="579" cy="77" r=".8" opacity=".62"/>
+    <circle cx="811" cy="43" r="1.2" opacity=".82"/>
+    <circle cx="984" cy="335" r=".9" opacity=".72"/>
+    <circle cx="883" cy="488" r=".85" opacity=".65"/>
+    <circle cx="719" cy="571" r="1.15" opacity=".78"/>
+    <circle cx="295" cy="488" r="1.05" opacity=".8"/>
+  </g>
+  <g fill="#dadee6">
+    <circle cx="312" cy="49" r=".8" opacity=".62"/>
+    <circle cx="495" cy="119" r=".9" opacity=".68"/>
+    <circle cx="933" cy="183" r=".75" opacity=".65"/>
+    <circle cx="705" cy="583" r=".68" opacity=".58"/>
+    <circle cx="388" cy="554" r=".96" opacity=".71"/>
+    <circle cx="86" cy="487" r=".85" opacity=".69"/>
+  </g>
+</svg>

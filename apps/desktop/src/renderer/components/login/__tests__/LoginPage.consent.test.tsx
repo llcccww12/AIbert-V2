@@ -114,7 +114,7 @@ describe('AIbert browser sign-in', () => {
     mount(null, { signInToAlbert });
     expect(screen.queryByRole('textbox')).toBeNull();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'login.signIn' }));
+      fireEvent.click(screen.getByRole('button', { name: 'login.albertSignIn' }));
     });
     expect(signInToAlbert).toHaveBeenCalledExactlyOnceWith();
     expect(screen.queryByRole('button', { name: 'login.consentDialog.agree' })).toBeNull();
@@ -128,7 +128,7 @@ describe('AIbert browser sign-in', () => {
   ])('shows the reason and allows retry after %s', async (message, errorKey) => {
     const signInToAlbert = vi.fn(async () => undefined).mockRejectedValueOnce(new Error(message));
     mount(null, { signInToAlbert });
-    const button = screen.getByRole('button', { name: 'login.signIn' });
+    const button = screen.getByRole('button', { name: 'login.albertSignIn' });
     await act(async () => { fireEvent.click(button); });
     expect(screen.getByText(errorKey)).toBeTruthy();
     await act(async () => { fireEvent.click(button); });

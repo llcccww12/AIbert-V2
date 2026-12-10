@@ -101,8 +101,6 @@ import { themeService } from '@/themes/theme-service';
 import type { Theme as ColorTheme } from '@/themes/types';
 import { ThemeBrandLockup } from '@/components/branding/ThemeBrandLockup';
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
-import albertHomeSticker from '@/assets/albert-home-sticker.webp';
-import './albert-home.css';
 import { ChatInput } from '@/components/new-chat/ChatInput';
 import { useTaskBotMentions } from './hooks/useTaskBotMentions';
 import {
@@ -8509,29 +8507,11 @@ function NewMakerDraftForm({ composerKey: NEW_MAKER_DRAFT_KEY }: { composerKey: 
                 : 'contents'}
               >
                 {ALBERT_DESKTOP_BRAND && (
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={albertHomeSticker}
-                      alt=""
-                      draggable={false}
-                      width={432}
-                      height={288}
-                      data-testid="albert-home-sticker"
-                      className={cn(
-                        'pointer-events-none shrink-0 select-none object-cover',
-                        isDraftNarrow ? 'size-14' : 'size-[84px]',
-                      )}
-                    />
-                    <ThemeBrandLockup
-                      theme={activeColorTheme}
-                      textOnly
-                      testId="create-agent-brand-lockup"
-                      className={cn(
-                        'albert-home-wordmark h-auto font-medium tracking-normal',
-                        isDraftNarrow ? 'text-24' : 'text-28',
-                      )}
-                    />
-                  </div>
+                  <ThemeBrandLockup
+                    theme={activeColorTheme}
+                    testId="create-agent-brand-lockup"
+                    className={isDraftNarrow ? 'text-20' : 'text-24'}
+                  />
                 )}
               {/* mode pill + worktree 高级入口同排(齿轮在 pill 右侧,对齐旧 F1-E 布局)。
                   2026-07-19 修复:488cb33 对齐 Figma 重排时把 WorktreeChipsRow 注入删丢,

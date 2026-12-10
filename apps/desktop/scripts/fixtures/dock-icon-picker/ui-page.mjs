@@ -12,21 +12,36 @@ export default {
         'Keyboard focus is independent of selection; arrow navigation keeps labels and roving tab stops',
     },
     hover: { about: 'Every icon-only option exposes its localized visible name on hover' },
+    retired: {
+      about: 'A saved third icon displays the default and keyboard navigation still works',
+      data: { retiredChoice: true },
+    },
   },
   async check(page, ui) {
-    const icons = ['default', 'cat', 'wordmark', 'mark'];
+    const branded = await page.locator('main').getAttribute('data-albert-brand') === 'true';
+    const icons = branded ? ['default', 'albert'] : ['default', 'cat', 'wordmark', 'mark'];
     const option = async (icon) =>
       page.getByRole('radio', {
         name: await ui.t(`settings.appearance.appIcon.options.${icon}`),
         exact: true,
       });
+    const sources = new Set();
     for (const icon of icons) {
+      const radio = await option(icon);
       assert.equal(
-        await (await option(icon)).getAttribute('data-setting-id'),
+        await radio.getAttribute('data-setting-id'),
         'settings.appearance.appIcon.label',
         'Every Dock icon option must bind to the registered settings search definition',
       );
+      if (branded) {
+        sources.add(await radio.locator('img').evaluate(async (image) => {
+          await image.decode();
+          return image.src;
+        }));
+      }
     }
+    assert.equal(await page.getByRole('radio').count(), icons.length);
+    if (branded) assert.equal(sources.size, 2);
     if (ui.case === 'hover') {
       for (const icon of icons) {
         await (await option(icon)).hover();
@@ -41,7 +56,9 @@ export default {
       await ui.capture('option-name');
       return;
     }
-    const selected = await option('default');
+    // Older stored IDs must leave a visible checked radio and a working tab stop.
+    const selected = await option(ui.case === 'retired' && !branded ? 'wordmark' : 'default');
+    assert.equal(await selected.getAttribute('aria-checked'), 'true');
     const shadow = () => selected.evaluate((button) => getComputedStyle(button).boxShadow);
     const unfocusedShadow = await shadow();
     await page.getByTestId('before-picker').click();
@@ -57,9 +74,9 @@ export default {
     await page.getByRole('tooltip').waitFor({ timeout: 2000 });
     await ui.capture('keyboard-focus');
     await page.keyboard.press('ArrowRight');
-    const cat = await option('cat');
-    assert.equal(await cat.evaluate((button) => button === document.activeElement), true);
-    assert.equal(await cat.getAttribute('aria-checked'), 'true');
+    const second = await option(ui.case === 'retired' && !branded ? 'mark' : icons[1]);
+    assert.equal(await second.evaluate((button) => button === document.activeElement), true);
+    assert.equal(await second.getAttribute('aria-checked'), 'true');
     assert.equal(
       await page
         .getByRole('radio')

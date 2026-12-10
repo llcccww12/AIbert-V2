@@ -6,13 +6,19 @@
 
 ### 15.7 Brand Assets (icon + logo)
 
-The new-session brand block is fixed at a 50×50px square icon + 110×37.5px horizontal logo with a 9px gap (2026-07 design). `ThemeBrandLockup` is the sole renderer. Themes swap artwork only via `theme.brand.icon/logo` — never rescale the finalized lockup; local images are cropped at load time to their alpha visible bounds (source files untouched). cindy-light uses the black-text logo (`aibert-logo-light.png`), cindy-dark the white-text one (`aibert-logo-dark.png`).
+AIbert 桌面端的新对话页由 `ThemeBrandLockup` 显示双旋臂星系图标，搭配与[登入画布](../login-flow.md)相同的 AIbert 字标。
+内置主题用当前主题的正文颜色显示标志。用户主题提供的自定义品牌素材仍走下述双槽布局。
+桌面伙伴的三个预设头像使用同一套手绘宇航服插画。AIbert 是橘猫，Dash 是人类飞行员，Lizi 是机器人。头像按圆形显示，用户上传的图片、表情和已保存的媒体引用仍按原值加载。
+
+The custom-theme and legacy new-session brand block is fixed at a 50×50px square icon + 110×37.5px horizontal logo with a 9px gap (2026-07 design). `ThemeBrandLockup` is the sole renderer. Themes swap artwork only via `theme.brand.icon/logo` — never rescale the finalized lockup; local images are cropped at load time to their alpha visible bounds (source files untouched). cindy-light uses the black-text logo (`aibert-logo-light.png`), cindy-dark the white-text one (`aibert-logo-dark.png`).
 
 The brand block reads only `brand.icon/logo` — no compatibility with the legacy top-level `logo`, `logoScale`, or the interim `brand.mark/wordmark`; the structures differ semantically, never guess a mapping. Settings → Appearance offers no brand preview or asset picker; local theme actions are in §10. Exported standard JSON ships self-describing example paths (`icon-square-50x50px.png` / `logo-horizontal-110x37.5px.png`) so the config file documents both purpose and final display area; sources may export 2x/3x at the same aspect ratio. No extra README, no JSONC.
 
 > The logo-asset red `#F70121` is intrinsic to the official brand artwork (the WORD MARK arrow glyph); it coexists with — and differs from — UI brand red `#DF0C27`. Logos are image assets outside the token system; keep the original color. Do not "correct" it to `#DF0C27`.
 
-The splash wordmark is a separate asset pair (`assets/splash/wordmark.png`, white text, for DARK / `wordmark-light.png`, dark text, for LIGHT): both 459×156 (@2x) with a 229.5×78 render frame (its exact 2x full frame), and **neither carries a drop shadow** — `SplashScreen.test.tsx` asserts the absence. (Asset-size and shadow history: decision log.)
+The legacy splash wordmark is a separate asset pair (`assets/splash/wordmark.png`, white text, for DARK / `wordmark-light.png`, dark text, for LIGHT): both 459×156 (@2x) with a 229.5×78 render frame (its exact 2x full frame), and **neither carries a drop shadow** — `SplashScreen.test.tsx` asserts the absence. (Asset-size and shadow history: decision log.)
+
+**桌面应用图标。** 默认图标是与登入页呼应的黑金黑洞。macOS「外观 → Dock 图标」可选默认款和铜色环。默认款在应用图标和设置缩略图中使用相同的构图。旧版的侧视黑洞和双弧显示为默认款。
 
 **Reserved artwork namespace — Bot avatar sentinels (Desktop registered 2026-08-17).**
 

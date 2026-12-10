@@ -153,27 +153,21 @@ function panel(): HTMLElement {
   return screen.getByTestId('splash-panel');
 }
 
-/** 面板承载几何:登录同款白面板(680×440 r36,wave4 描边 token)。 */
-function expectUnifiedPanel() {
-  const p = panel();
-  expect(p.style.width).toBe('680px');
-  expect(p.style.height).toBe('440px');
-  expect(p.style.borderRadius).toBe('36px');
-  expect(p.style.background).toContain('var(--login-panel-bg)');
-  expect(p.style.boxShadow).toContain('inset 0 0 0 1px var(--login-panel-border)');
+/** 常态等待(去卡片):星系原图配合可读状态。 */
+function expectBrandWaitingView() {
+  expect(screen.queryByTestId('splash-panel')).toBeNull();
+  const indicator = screen.getByTestId('splash-loading-indicator');
+  expect(indicator.getAttribute('role')).toBe('status');
+  expect(indicator.querySelector('img[alt=""]')).toBeTruthy();
+  expect(indicator.textContent).not.toBe('');
 }
 
-/** spinner 64×64 @面板内(308,188),内弧 token;动画挂 HTML wrapper(规则 7)。 */
-function expectSpinner() {
-  const ring = screen.getByTestId('splash-loading-ring');
-  expect(ring.tagName).toBe('SPAN');
-  expect(ring.className).toContain('animate-spin');
-  expect(ring.className).toContain('motion-reduce:animate-none');
-  expect(ring.style.left).toBe('308px');
-  expect(ring.style.top).toBe('188px');
-  expect(ring.style.width).toBe('64px');
-  expect(ring.style.height).toBe('64px');
-  expect(ring.style.borderTopColor).toContain('var(--login-secondary-text)');
+/** 详情态卡片(下载 / 维护 / 失败):悬浮在实时宇宙画布之上的深色磨砂卡片(跨模式 token)。 */
+function expectDetailCard() {
+  expect(screen.getByTestId('splash-brand-lockup')).toBeTruthy();
+  const p = panel();
+  expect(p.style.background).toContain('var(--settings-theme-auto-dark)');
+  expect(p.style.boxShadow).toContain('var(--lightbox-toolbar-border)');
 }
 
 beforeEach(() => {
@@ -197,16 +191,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('SplashScreen wave4 统一面板', () => {
-  it('checking_update:统一面板 + 现网 checkingUpdate 文案 + spinner(379:581 样式)', () => {
+describe('SplashScreen AIbert 极简启动页', () => {
+  it('checking_update:常态去卡片 + 品牌锁组 + 现网 checkingUpdate 文案 + 细长进度条', () => {
     renderSplash('splash_checking_update');
-    expectUnifiedPanel();
-    expectSpinner();
+    expectBrandWaitingView();
     expect(screen.getByText('splash.tips.checkingUpdate')).toBeTruthy();
     expect(screen.queryByTestId('splash-progress-track')).toBeNull();
   });
 
-  it('updating:进度条 轨 501×16 r12 @(90,346) token + 填充 + 明细行 20px(379:525 样式)', () => {
+  it('updating:紧致卡片 + 进度条 token + 填充 + 明细行', () => {
     mocks.splash.downloadProgress = 38;
     mocks.splash.downloadInfo = {
       progress: 38,
@@ -215,26 +208,17 @@ describe('SplashScreen wave4 统一面板', () => {
       total: '65.3 MB',
     };
     renderSplash('splash_updating');
-    expectUnifiedPanel();
-    expectSpinner();
+    expectDetailCard();
     expect(screen.getByText('splash.tips.updating')).toBeTruthy();
 
     const track = screen.getByTestId('splash-progress-track');
-    expect(track.style.left).toBe('90px');
-    expect(track.style.top).toBe('346px');
-    expect(track.style.width).toBe('501px');
-    expect(track.style.height).toBe('16px');
-    expect(track.style.borderRadius).toBe('12px');
-    expect(track.style.background).toContain('var(--login-splash-progress-track)');
+    expect(track.style.background).toContain('var(--lightbox-toolbar-hover-bg)');
 
     const fill = screen.getByTestId('splash-progress-fill');
     expect(fill.style.width).toBe('38%');
-    expect(fill.style.background).toContain('var(--login-splash-progress-fill)');
+    expect(fill.style.background).toContain('var(--lightbox-toolbar-fg-hover)');
 
     const stats = screen.getByTestId('splash-progress-stats');
-    expect(stats.style.fontSize).toBe('20px');
-    expect(stats.style.left).toBe('41px');
-    expect(stats.style.top).toBe('375px');
     expect(stats.textContent).toContain('38%');
     expect(stats.textContent).toContain('3.2 MB/s');
     expect(stats.textContent).toContain('24.8 MB');
@@ -326,55 +310,46 @@ describe('SplashScreen wave4 统一面板', () => {
     },
   );
 
-  it('update_done:统一面板 + 现网 updateDone 文案 + spinner(379:607 样式)', () => {
+  it('update_done:常态去卡片 + 现网 updateDone 文案 + 细长进度条', () => {
     renderSplash('splash_update_done');
-    expectUnifiedPanel();
-    expectSpinner();
+    expectBrandWaitingView();
     expect(screen.getByText('splash.tips.updateDone')).toBeTruthy();
     expect(screen.queryByTestId('splash-progress-track')).toBeNull();
   });
 
-  it('checking:统一面板 + 现网 checkingEnv 文案 + spinner(379:633 样式)', () => {
+  it('checking:常态去卡片 + 现网 checkingEnv 文案 + 细长进度条', () => {
     renderSplash('splash_checking');
-    expectUnifiedPanel();
-    expectSpinner();
+    expectBrandWaitingView();
     expect(screen.getByText('splash.tips.checkingEnv')).toBeTruthy();
     expect(screen.queryByTestId('splash-progress-track')).toBeNull();
   });
 
-  it('downloading:复用更新下载态面板形态 + 现网 waking 文案与 (x/2) 标签(379:525 复用)', () => {
+  it('downloading:紧致卡片 + 现网 waking 文案与 (x/2) 标签 + 进度条', () => {
     mocks.env.step = 1;
     mocks.env.totalSteps = 2;
     mocks.splash.downloadProgress = 12;
     renderSplash('splash_downloading');
-    expectUnifiedPanel();
-    expectSpinner();
-    // D 场景 (x/2) 标签;文案 = 现网 splash.tips.waking verbatim(§8.1 延展,无专属帧)
+    expectDetailCard();
     expect(screen.getByText('splash.tips.waking(1/2)')).toBeTruthy();
     expect(screen.getByTestId('splash-progress-track')).toBeTruthy();
     expect(screen.getByTestId('splash-progress-fill').style.width).toBe('12%');
   });
 
-  it('failed:标题「环境初始化失败」+ 主按钮「重试」540×80@70,300 → checkEnvironment(379:655 样式)', () => {
+  it('failed:紧致卡片 + 标题「环境初始化失败」+ 主按钮「重试」→ checkEnvironment', () => {
     renderSplash('splash_failed');
-    expectUnifiedPanel();
-    // 取代旧白字下划线交互:无 spinner,标题 + 主按钮
-    expect(screen.queryByTestId('splash-loading-ring')).toBeNull();
+    expectDetailCard();
+    expect(screen.queryByTestId('splash-loading-indicator')).toBeNull();
     expect(screen.getByText('splash.envFailed.title')).toBeTruthy();
 
     const retry = screen.getByTestId('splash-retry-button');
     expect(retry.textContent).toContain('splash.envFailed.retry');
-    expect(retry.style.left).toBe('70px');
-    expect(retry.style.top).toBe('300px');
-    expect(retry.style.width).toBe('540px');
-    expect(retry.style.height).toBe('80px');
     fireEvent.click(retry);
     expect(mocks.splash.onTipsClick).toHaveBeenCalledTimes(1);
   });
 
-  it('manifest_failed:统一面板视觉 + 现网文案 + CTA=重试动作(onRetryManifest)', () => {
+  it('manifest_failed:紧致卡片 + 现网文案 + CTA=重试动作(onRetryManifest)', () => {
     renderSplash('splash_manifest_failed');
-    expectUnifiedPanel();
+    expectDetailCard();
     expect(screen.getByText('splash.manifestFailed.title')).toBeTruthy();
     expect(screen.getByText('splash.manifestFailed.description')).toBeTruthy();
     const cta = screen.getByTestId('splash-manifest-failed-cta');
@@ -384,9 +359,9 @@ describe('SplashScreen wave4 统一面板', () => {
     expect(mocks.splash.onSpawnFailedDownload).not.toHaveBeenCalled();
   });
 
-  it('download_failed:统一面板视觉 + 现网文案 + CTA=重试动作(onRetryDownload)', () => {
+  it('download_failed:紧致卡片 + 现网文案 + CTA=重试动作(onRetryDownload)', () => {
     renderSplash('splash_download_failed');
-    expectUnifiedPanel();
+    expectDetailCard();
     expect(screen.getByText('splash.downloadFailed.title')).toBeTruthy();
     expect(screen.getByText('splash.downloadFailed.description')).toBeTruthy();
     const cta = screen.getByTestId('splash-download-failed-cta');
@@ -396,9 +371,9 @@ describe('SplashScreen wave4 统一面板', () => {
     expect(mocks.splash.onSpawnFailedDownload).not.toHaveBeenCalled();
   });
 
-  it('spawn_failed:统一面板视觉 + CTA=「前往下载」onSpawnFailedDownload,禁 retry(v6.12/v6.14)', () => {
+  it('spawn_failed:紧致卡片 + CTA=「前往下载」onSpawnFailedDownload,禁 retry(v6.12/v6.14)', () => {
     renderSplash('splash_spawn_failed');
-    expectUnifiedPanel();
+    expectDetailCard();
     expect(screen.getByText('splash.spawnFailed.title')).toBeTruthy();
     expect(screen.getByText('splash.spawnFailed.description')).toBeTruthy();
     const cta = screen.getByTestId('splash-spawn-failed-cta');
@@ -411,28 +386,32 @@ describe('SplashScreen wave4 统一面板', () => {
     expect(mocks.splash.onTipsClick).not.toHaveBeenCalled();
   });
 
-  it('六可见态遍历:每态渲染统一面板且状态特征互斥(demo 阶段选择器 6 态覆盖)', () => {
-    const cases: Array<{ phase: string; text: string; bar: boolean; retry: boolean }> = [
+  it('六可见态遍历:常态去卡片,下载/失败态渲染单张紧致卡片且特征互斥', () => {
+    const cases: Array<{ phase: string; text: string; bar: boolean; retry: boolean; card: boolean }> = [
       {
         phase: 'splash_checking_update',
         text: 'splash.tips.checkingUpdate',
         bar: false,
         retry: false,
+        card: false,
       },
-      { phase: 'splash_updating', text: 'splash.tips.updating', bar: true, retry: false },
-      { phase: 'splash_update_done', text: 'splash.tips.updateDone', bar: false, retry: false },
-      { phase: 'splash_checking', text: 'splash.tips.checkingEnv', bar: false, retry: false },
-      { phase: 'splash_downloading', text: 'splash.tips.waking', bar: true, retry: false },
-      { phase: 'splash_failed', text: 'splash.envFailed.title', bar: false, retry: true },
+      { phase: 'splash_updating', text: 'splash.tips.updating', bar: true, retry: false, card: true },
+      { phase: 'splash_update_done', text: 'splash.tips.updateDone', bar: false, retry: false, card: false },
+      { phase: 'splash_checking', text: 'splash.tips.checkingEnv', bar: false, retry: false, card: false },
+      { phase: 'splash_downloading', text: 'splash.tips.waking', bar: true, retry: false, card: true },
+      { phase: 'splash_failed', text: 'splash.envFailed.title', bar: false, retry: true, card: true },
     ];
     for (const c of cases) {
       const view = renderSplash(c.phase);
-      expectUnifiedPanel();
+      if (c.card) {
+        expectDetailCard();
+        expect(screen.getAllByTestId('splash-panel').length).toBe(1);
+      } else {
+        expectBrandWaitingView();
+      }
       expect(screen.getByText(c.text, { exact: false })).toBeTruthy();
       expect(!!screen.queryByTestId('splash-progress-track')).toBe(c.bar);
       expect(!!screen.queryByTestId('splash-retry-button')).toBe(c.retry);
-      // 全程只有一块面板(统一面板化,无第二 panel)
-      expect(screen.getAllByTestId('splash-panel').length).toBe(1);
       view.unmount();
     }
   });
@@ -538,12 +517,11 @@ describe('SplashScreen wave4 统一面板', () => {
     expect(view.container.firstElementChild).toBeNull();
   });
 
-  it('LocalDbGate 未就绪时 splash_done 仍保持加载面板(登录后不得露白底)', () => {
+  it('LocalDbGate 未就绪时 splash_done 仍保持加载视图(登录后不得露白底)', () => {
     mocks.coverHeld = true;
     renderSplash('splash_done');
-    expect(screen.getByTestId('splash-panel')).toBeTruthy();
-    expectSpinner();
-    expect(screen.getByText('splash.tips.waking')).toBeTruthy();
+    expectBrandWaitingView();
+    expect(screen.getByText('splash.tips.loadingGalaxy')).toBeTruthy();
     expect(document.documentElement.getAttribute('data-splash-active')).toBe('1');
   });
 
@@ -590,7 +568,7 @@ describe('SplashScreen wave4 统一面板', () => {
     })) as unknown as typeof window.matchMedia;
     mocks.coverHeld = true;
     const view = renderSplash('splash_done');
-    expect(screen.getByTestId('splash-panel')).toBeTruthy();
+    expectBrandWaitingView();
     mocks.coverHeld = false;
     view.rerender(<SplashScreen />);
     expect(view.container.firstElementChild).toBeNull();

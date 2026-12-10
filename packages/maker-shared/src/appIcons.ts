@@ -8,12 +8,12 @@ import { APP_ICONS, APP_ICON_ARTWORK } from "./appIcons.generated.js";
 export { APP_ICONS };
 export type AppIcon = (typeof APP_ICONS)[number];
 
-/** Albert replaces each Dock graphic while keeping existing icon preferences. */
+/** AIbert Dock artwork stems. Retired choices resolve to the default artwork. */
 export const ALBERT_DOCK_ICON_ARTWORK = {
   default: "default",
   cat: "albert",
-  wordmark: "dash",
-  mark: "lizi",
+  wordmark: "default",
+  mark: "default",
 } as const satisfies Record<AppIcon, string>;
 
 export function isAppIcon(value: unknown): value is AppIcon {

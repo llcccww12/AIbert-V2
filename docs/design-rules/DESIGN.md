@@ -99,7 +99,7 @@ Inter 是标题与正文共用的唯一无衬线字体，配柔和几何让强�
 
 ## 2. Color Palette & Roles
 
-> **Multi-theme note**: this section names roles and their tokens, not color values. Every theme family resolves the same tokens to its own colors: the Classic values (theme family `default`, shown as Classic in Settings) are in the §10 generated table, and the AIbert values — the family new users start on (`DEFAULT_FAMILY_ID = 'cindy'`) — are in §15.16. At runtime **every color is consumed through a token** (see §10 Theme System & Token Reference), so the same component automatically renders each theme's own colors under other themes (Eclipse / One Dark Pro / Monokai Pro, …). **When implementing components, always write tokens, never hex** — rules in §10.
+> **Multi-theme note**: this section names roles and their tokens, not color values. Every theme family resolves the same tokens to its own colors: the Classic values (theme family `default`, shown as Classic in Settings) are in the §10 generated table, and the AIbert values are in §15.16. At runtime **every color is consumed through a token** (see §10 Theme System & Token Reference), so the same component automatically renders each theme's own colors under other themes (Eclipse / One Dark Pro / Monokai Pro, …). **When implementing components, always write tokens, never hex** — rules in §10.
 
 ### Primary Text
 
@@ -958,6 +958,9 @@ Always write the token, never the value. The values per theme family are in the 
 
 ### Light / Dark Dual-Mode Delivery Gate(双模式交付门槛)
 
+桌面端无已保存主题或可迁移的旧主题时默认选择 GitHub（仅深色）。「外观」仍可切换主题与显示模式。
+已有用户选择优先。双模式截图检查固定使用提供亮暗两种变体的 AIbert 家族，避免浅色检查回退到 GitHub 深色。
+
 - **Every UI must be implemented for both Light and Dark modes.** When adding or changing any page, component, layout, style, motion, or UI copy, both modes must be designed and built within the same piece of work; designing or implementing only one mode counts as incomplete. **Visual QA in both modes is expected effort, not a blocking gate** — see the last bullet.
 - Both modes must cover every state actually touched by the change — default, hover, pressed, selected, focus, disabled, loading, empty, error, overlays and scrims. States the change does not touch need not be retrofitted just to tick a box.
 - Colors must be consumed through semantic tokens; hardcoded values or conditional patches that only fit one mode are forbidden. When the design mock provides only one mode, the other mode must still be filled in through the existing token system; if a clear semantic mapping is missing, request a design ruling first — never ship with a mode omitted.
@@ -1036,7 +1039,7 @@ Settings → Appearance opens with the settings page title (see “Desktop setti
 
 ### Built-in Themes
 
-The implementation truth is `builtinThemes` in `apps/desktop/src/renderer/themes/registry.ts` for lookup and `BUILTIN_FAMILIES` in `themes/families.ts` for what Settings shows; adding or removing themes does not require updating this document. The Classic light/dark themes (family `default`) are exactly the §2 palette; new users start on the AIbert family (`DEFAULT_FAMILY_ID`, §15).
+The implementation truth is `builtinThemes` in `apps/desktop/src/renderer/themes/registry.ts` for lookup and `BUILTIN_FAMILIES` in `themes/families.ts` for what Settings shows; adding or removing themes does not require updating this document. The Classic light/dark themes (family `default`) are exactly the §2 palette.
 
 ### Adding a New Theme (full flow)
 
@@ -1358,9 +1361,9 @@ _Reference-implementation paths in this table are relative to `apps/desktop/src/
   known, then the connection state, path, protocol and measured latency when available, or the last
   seen time when offline. The card contains no controls.
 
-## 15. AIbert Skin Family(品牌化 family,新用户默认)
+## 15. AIbert Skin Family
 
-> This section records the AIbert skin family, the default for new users; it does **not** rewrite the §1–7 rules, which name roles and tokens rather than values; the Classic values are in the §10 generated table. Values were finalized from design-stage working files (`skin-docs/10-specs/` desktop, `skin-docs/30-mobile/` mobile errata — **not in this repo**, same status as the §16 login working files) plus the user's final sign-off of 2026-07-18. Zero discretion at implementation time: within the repo, the authoritative encodings are the DTCG sources in `packages/design-tokens` (generated into `aibert-light.ts` / `aibert-dark.ts`), `aibertDecisionData.ts`, and the frozen tests — this section is their prose summary.
+> This section records the AIbert skin family. Sections 1–7 define shared roles and tokens. Section 10 lists the Classic values. Values were finalized from design-stage working files (`skin-docs/10-specs/` desktop, `skin-docs/30-mobile/` mobile errata — **not in this repo**, same status as the §16 login working files) plus the user's final sign-off of 2026-07-18. Zero discretion at implementation time: within the repo, the authoritative encodings are the DTCG sources in `packages/design-tokens` (generated into `aibert-light.ts` / `aibert-dark.ts`), `aibertDecisionData.ts`, and the frozen tests — this section is their prose summary.
 >
 > Subsection numbers are **stable identifiers** (referenced by §16, code comments, frozen tests, and other documents; 15.9 was never assigned) — do not renumber. Decision history for this section is archived in [`design-decision-log.md`](./design-decision-log.md).
 

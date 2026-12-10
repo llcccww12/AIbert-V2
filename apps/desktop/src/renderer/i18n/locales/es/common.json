@@ -2286,9 +2286,7 @@
           "cat": "Gato negro",
           "wordmark": "Logotipo de AIbert",
           "mark": "Símbolo de AIbert",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "Anillo de cobre"
         }
       },
       "sidebarAndPanels": "Barra lateral y paneles",
@@ -10690,7 +10688,8 @@
       "createDescPhone": "Regístrate con este número",
       "createDescSocial": "Regístrate con esta cuenta de {{provider}}"
     },
-    "albertDevSubtitle": "Inicia sesión en el navegador para continuar.",
+    "albertSignIn": "Iniciar sesión",
+    "albertDevSubtitle": "Vuelve a la aplicación tras iniciar sesión en el navegador.",
     "albertDevWaiting": "Esperando autorización en el navegador…",
     "albertDevTimedOut": "La autorización en el navegador ha caducado. Vuelve a iniciar sesión y completa la autorización en el navegador.",
     "albertDevFailed": "No se pudo iniciar sesión en {{appName}}. Comprueba la dirección del servidor e inténtalo de nuevo."
@@ -10715,6 +10714,7 @@
       "updating": "Actualizando AIbert…",
       "updateDone": "Actualización completada, se reiniciará en breve…",
       "checkingEnv": "Comprobando el entorno de ejecución…",
+      "loadingGalaxy": "Cargando la galaxia",
       "waking": "Activando AIbert…",
       "envFailed": "La configuración del entorno falló; haz clic para volver a intentarlo"
     },

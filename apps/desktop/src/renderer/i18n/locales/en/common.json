@@ -2248,9 +2248,7 @@
           "cat": "Black cat",
           "wordmark": "AIbert wordmark",
           "mark": "AIbert symbol",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "Copper ring"
         }
       },
       "sidebarAndPanels": "Sidebar & panels",
@@ -10469,7 +10467,8 @@
     "ssoRequired": "This organization requires SSO sign-in",
     "ssoEntry": "Sign in with enterprise SSO",
     "localModeEntry": "Skip Sign-In",
-    "albertDevSubtitle": "Sign in with your browser to continue.",
+    "albertSignIn": "Sign in",
+    "albertDevSubtitle": "Return to the app after signing in through your browser.",
     "albertDevWaiting": "Waiting for browser authorization",
     "albertDevTimedOut": "Browser authorization timed out. Try signing in again and finish in your browser.",
     "albertDevFailed": "{{appName}} sign-in failed. Check the server address and try again.",
@@ -10637,6 +10636,7 @@
       "updating": "Updating AIbert…",
       "updateDone": "Update complete, restarting shortly…",
       "checkingEnv": "Checking runtime environment…",
+      "loadingGalaxy": "Loading the galaxy",
       "waking": "Waking AIbert…",
       "envFailed": "Environment setup failed — click to retry"
     },

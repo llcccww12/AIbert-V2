@@ -2286,9 +2286,7 @@
           "cat": "Chat noir",
           "wordmark": "Logotype AIbert",
           "mark": "Symbole AIbert",
-          "albert": "{{appName}}",
-          "dash": "Dash",
-          "lizi": "Lizi"
+          "albert": "Anneau cuivré"
         }
       },
       "sidebarAndPanels": "Barre latérale et panneaux",
@@ -10690,7 +10688,8 @@
       "createDescPhone": "S'inscrire avec ce numéro",
       "createDescSocial": "S'inscrire avec ce compte {{provider}}"
     },
-    "albertDevSubtitle": "Connectez-vous dans votre navigateur pour continuer.",
+    "albertSignIn": "Se connecter",
+    "albertDevSubtitle": "Revenez dans l’application après la connexion dans le navigateur.",
     "albertDevWaiting": "En attente de l’autorisation dans le navigateur…",
     "albertDevTimedOut": "L’autorisation dans le navigateur a expiré. Reconnectez-vous et terminez l’autorisation dans le navigateur.",
     "albertDevFailed": "La connexion à {{appName}} a échoué. Vérifiez l’adresse du serveur et réessayez."
@@ -10715,6 +10714,7 @@
       "updating": "Mise à jour de AIbert…",
       "updateDone": "Mise à jour terminée, redémarrage imminent…",
       "checkingEnv": "Vérification de l'environnement d'exécution…",
+      "loadingGalaxy": "Chargement de la galaxie",
       "waking": "Réveil de AIbert…",
       "envFailed": "Échec de la configuration de l'environnement : cliquez pour réessayer"
     },

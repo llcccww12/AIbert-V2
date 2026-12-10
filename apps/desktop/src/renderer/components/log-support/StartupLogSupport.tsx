@@ -48,15 +48,15 @@ export function StartupLogSupport() {
     <>
       {visible && (
         <div
-          className="pointer-events-none fixed inset-x-0 bottom-2 z-fullscreen flex justify-center"
+          className="pointer-events-none fixed inset-x-0 bottom-5 z-fullscreen flex justify-center"
           style={WINDOW_NO_DRAG_STYLE}
         >
-          {/* Login's bare-text action treatment; only the label's padded hit area is interactive. */}
+          {/* Subtle pill ghost entry; only the padded button hit area is interactive. */}
           <button
             type="button"
             aria-haspopup="dialog"
             aria-expanded={open}
-            className="pointer-events-auto flex h-8 items-center justify-center border-0 bg-transparent px-4 text-12 font-normal leading-4 text-[var(--login-secondary-text)] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="startup-log-support-btn pointer-events-auto flex h-7 items-center justify-center rounded-full border-0 bg-transparent px-3 text-12 font-normal leading-4 text-[var(--login-secondary-text)] transition-colors hover:bg-[var(--login-control-bg)] hover:text-[var(--login-title-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             onClick={() => setOpen(true)}
           >
             {t('logSupport.title')}

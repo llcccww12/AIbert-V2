@@ -144,6 +144,16 @@
       animation: none !important;
     }
 
+    .cosmic-accretion {
+      display: none;
+    }
+
+    .cosmic-stars,
+    .splash-galaxy {
+      animation: none !important;
+    }
+
+
     .animate-confirm-overlay-in,
     .animate-confirm-overlay-out,
     .animate-confirm-content-in,
@@ -1496,6 +1506,9 @@ body.resizing-pane [data-ghost-webview] {
 [data-app-hidden='true'] .ghost-card-sweep,
 [data-app-hidden='true'] .summon-seal-spin,
 [data-app-hidden='true'] .brand-loading-mark-sheen::before,
+[data-app-hidden='true'] .cosmic-stars,
+[data-app-hidden='true'] .cosmic-stars-near,
+[data-app-hidden='true'] .splash-galaxy,
 [data-app-hidden='true'] .ghost-bubble-face,
 [data-app-hidden='true'] .agent-island-mascot-character,
 [data-app-hidden='true'] .agent-island-mascot-eyes,
@@ -1525,6 +1538,184 @@ body.resizing-pane [data-ghost-webview] {
   50% {
     opacity: 0.45;
   }
+}
+
+/* Only the right side of the 1586 × 992 concept is visible. */
+.splash-cinema-canvas {
+  background-color: black;
+}
+
+.cosmic-scene {
+  position: absolute;
+  width: 100vw;
+  aspect-ratio: 1586 / 992;
+  top: 49%;
+  left: 74%;
+  transform: translate(-74%, -49%);
+  mask-image: linear-gradient(to right, transparent 32%, black 40%);
+}
+
+.cosmic-disc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Cropped to the same source rectangle used by the accretion shader. */
+.cosmic-accretion {
+  position: absolute;
+  left: 38%;
+  top: 30%;
+  width: 62%;
+  height: 37%;
+}
+
+.cosmic-parallax {
+  transition: transform 600ms ease-out;
+}
+
+.cosmic-stars {
+  background: url('../assets/login/cosmic-stars.svg') center / 100% 100% no-repeat;
+  animation: cosmic-drift 22s ease-in-out -8s infinite alternate;
+}
+
+.cosmic-stars-near {
+  background-image: url('../assets/login/cosmic-stars-near.svg');
+  animation: cosmic-near-drift 13s ease-in-out -4s infinite alternate;
+}
+
+@keyframes cosmic-drift {
+  from { transform: translate(-4px, 3px); }
+  to { transform: translate(5px, -4px); }
+}
+
+@keyframes cosmic-near-drift {
+  from { transform: translate(-7px, 5px); }
+  to { transform: translate(8px, -5px); }
+}
+
+.cosmic-lockup {
+  display: flex;
+  align-items: center;
+  gap: .32em;
+  width: max-content;
+  max-width: 100%;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.cosmic-lockup:not(.cosmic-title)::before {
+  content: '';
+  width: 1.28em;
+  flex-shrink: 0;
+  aspect-ratio: 431 / 277;
+  background: currentColor;
+  mask: url('../assets/login/galaxy-lockup-mark.png') center / contain no-repeat luminance;
+}
+
+.cosmic-lockup::after {
+  content: '';
+  width: 4em;
+  aspect-ratio: 1024 / 192;
+  background: currentColor;
+  mask: url('../assets/login/galaxy-wordmark.png') center / contain no-repeat;
+}
+
+/* Keep the brand and login controls aligned across the handoff. */
+.cosmic-anchor {
+  position: fixed;
+  left: 11vw;
+  top: 45vh;
+  width: clamp(224px, 20.5vw, 328px);
+}
+
+.cosmic-title {
+  width: max-content;
+  transform: translateY(calc(-100% - 32px));
+  color: #eddfc7;
+  font-size: clamp(36px, 3.4vw, 50px);
+}
+
+.cosmic-login-hint {
+  color: var(--lightbox-toolbar-fg);
+  margin-bottom: clamp(16px, 2.5vw, 36px);
+}
+
+.cosmic-actions {
+  max-height: calc(55vh - 60px);
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
+  box-sizing: content-box;
+}
+
+@media (max-width: 680px) and (min-height: 520px) {
+  .cosmic-scene {
+    width: min(195vw, 110vh);
+    left: auto;
+    right: 0;
+    transform: translateY(-49%);
+    top: 28%;
+  }
+
+  .cosmic-anchor {
+    left: calc(50vw - 112px);
+    top: 69vh;
+  }
+
+  .cosmic-title {
+    left: 50vw;
+    transform: translate(-50%, calc(-100% - 32px));
+  }
+
+  .cosmic-actions {
+    max-height: calc(31vh - 52px);
+  }
+}
+
+[data-cinema-stage='1'] .startup-log-support-btn {
+  position: fixed;
+  left: 2vw;
+  bottom: 18px;
+}
+
+.splash-galaxy-status {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  color: color-mix(in srgb, #eddfc7 76%, transparent);
+}
+
+@media (max-width: 680px) {
+  .splash-galaxy-status { bottom: 32px; }
+}
+
+.splash-galaxy {
+  width: 44px;
+  flex-shrink: 0;
+  mix-blend-mode: screen;
+  height: auto;
+  animation: galaxy-approach 8s ease-in-out infinite alternate;
+}
+
+@keyframes galaxy-approach {
+  from { transform: scale(.96) rotate(-2deg); }
+  to { transform: scale(1.04) rotate(2deg); }
+}
+
+[data-splash-active='1'] .startup-log-support-btn,
+[data-cinema-stage='1'] .startup-log-support-btn {
+  color: color-mix(in srgb, var(--lightbox-toolbar-fg) 58%, transparent);
+}
+
+[data-splash-active='1'] .startup-log-support-btn:hover,
+[data-cinema-stage='1'] .startup-log-support-btn:hover {
+  color: var(--lightbox-toolbar-fg-hover);
+  background-color: var(--lightbox-toolbar-hover-bg);
 }
 
 /* 流式正文分段淡入(§14.4 第五个 sanctioned motion class,2026-08-07):

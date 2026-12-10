@@ -1,5 +1,6 @@
 import { mountPage, subscription } from '../../ui-page/harness';
 import { DockIconPicker } from '../../../src/renderer/components/settings/DockIconPicker';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { DEFAULT_APPEARANCE_SETTINGS } from '../../../src/shared/appearanceSettings';
 
 // PR #9139: render the production controls/styles/Tip in Chromium. Host writes
@@ -15,7 +16,9 @@ import { DEFAULT_APPEARANCE_SETTINGS } from '../../../src/shared/appearanceSetti
 void mountPage({
   host: (ctx) => ({
     appearanceSettings: {
-      getSync: () => DEFAULT_APPEARANCE_SETTINGS,
+      getSync: () => ctx.data.retiredChoice
+        ? { ...DEFAULT_APPEARANCE_SETTINGS, appIcon: 'wordmark' }
+        : DEFAULT_APPEARANCE_SETTINGS,
       onChanged: subscription('appearanceChanged'),
       setPatch: async (patch: { appIcon: string }) => {
         ctx.data.savedIcon = patch.appIcon;
@@ -24,7 +27,7 @@ void mountPage({
     },
   }),
   render: () => (
-    <main className="p-8">
+    <main className="p-8" data-albert-brand={ALBERT_DESKTOP_BRAND}>
       <button type="button" data-ui-page-control data-testid="before-picker">
         Before
       </button>

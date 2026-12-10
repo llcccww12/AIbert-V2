@@ -160,7 +160,7 @@ describe('useTheme 跨窗口主题同步(D2-3)', () => {
         id: `${family}-${type}-local`, family, name: family, type, colors: { surface: '#fafafa' },
         packageSha256: 'a'.repeat(64), appearance: { density: 0.9 },
       });
-      let previousFamily = scenario === 'builtin' ? 'default' : scenario === 'absent' ? 'cindy' : 'kept-local';
+      let previousFamily = scenario === 'builtin' ? 'default' : scenario === 'absent' ? 'github' : 'kept-local';
       if (scenario !== 'absent') {
         localStorage.setItem('theme', 'system');
         localStorage.setItem('theme.familyId', previousFamily);
@@ -262,6 +262,7 @@ describe('useTheme 跨窗口主题同步(D2-3)', () => {
   );
 
   it('把应用主题模式同步给 main 作为下次 Windows 创建期 backing 镜像', () => {
+    localStorage.setItem('theme.familyId', 'cindy');
     localStorage.setItem('theme', 'dark');
     renderHook(() => useTheme(), { wrapper });
 
@@ -282,17 +283,17 @@ describe('useTheme 跨窗口主题同步(D2-3)', () => {
     expect(applyVibrancyMock).toHaveBeenCalledWith('eclipse', true, 'system', false, false, null);
   });
 
-  it('系统深色下真首启按亮色门的实际主题上报 backing，门结束后恢复深色', () => {
+  it('真首启 GitHub 只有深色变体，登录前后上报实际深色 backing', () => {
     systemPrefersDark = true;
-    expect(getInitialThemeVariant().theme.type).toBe('light');
+    expect(getInitialThemeVariant().theme.id).toBe('github-dark');
 
     renderHook(() => useTheme(), { wrapper });
-    expect(applyVibrancyMock).toHaveBeenLastCalledWith('cindy', false, 'system', true, false, null);
+    expect(applyVibrancyMock).toHaveBeenLastCalledWith('github', true, 'system', false, false, null);
 
     act(() => {
       endLoginFirstLaunchLightGate();
     });
-    expect(applyVibrancyMock).toHaveBeenLastCalledWith('cindy', true, 'system', true, false, null);
+    expect(applyVibrancyMock).toHaveBeenLastCalledWith('github', true, 'system', false, false, null);
   });
 
   it('其他窗口切 theme → storage 事件 → 本窗口 theme state 跟随并重应用', () => {
@@ -307,6 +308,7 @@ describe('useTheme 跨窗口主题同步(D2-3)', () => {
 
   // Protocol regression: wallpaper rendering used to leave the native material enabled.
   it('reports actual canvas coverage, deduplicates unchanged coverage and stops observing on unmount', async () => {
+    localStorage.setItem('theme.familyId', 'cindy');
     localStorage.setItem('theme', 'dark');
     const { result, unmount } = renderHook(() => useTheme(), { wrapper });
     const root = document.documentElement;
@@ -339,25 +341,29 @@ describe('useTheme 跨窗口主题同步(D2-3)', () => {
   });
 
   it('reports a wallpaper canvas already present at ThemeProvider mount', () => {
+    localStorage.setItem('theme.familyId', 'cindy');
     localStorage.setItem('theme', 'dark');
     document.documentElement.dataset.wallpaperActive = 'true';
     renderHook(() => useTheme(), { wrapper });
     expect(applyVibrancyMock).toHaveBeenLastCalledWith('cindy', true, 'dark', true, true, null);
   });
 
-  it('无存档时默认 cindy,其他窗口切 familyId=default 后本窗口跟随', () => {
+  it('无存档时默认 GitHub,其他窗口切 familyId=default 后本窗口跟随', () => {
     const { result } = renderHook(() => useTheme(), { wrapper });
-    expect(result.current.familyId).toBe('cindy');
+    expect(result.current.familyId).toBe('github');
     act(() => {
       dispatchStorage('theme.familyId', 'default');
     });
     expect(result.current.familyId).toBe('default');
   });
 
-  it('保留已有用户存储的主题家族选择', () => {
-    localStorage.setItem('theme.familyId', 'default');
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    expect(result.current.familyId).toBe('default');
+  it('首次登入后手动改选 Eclipse，重新打开仍使用 Eclipse', () => {
+    const first = renderHook(() => useTheme(), { wrapper });
+    expect(first.result.current.familyId).toBe('github');
+    act(() => first.result.current.setFamily('eclipse'));
+    first.unmount();
+    expect(getInitialThemeVariant().theme.id).toBe('eclipse');
+    expect(renderHook(() => useTheme(), { wrapper }).result.current.familyId).toBe('eclipse');
   });
 
   it('同一主题家族再次应用时仍通知主题订阅者', () => {

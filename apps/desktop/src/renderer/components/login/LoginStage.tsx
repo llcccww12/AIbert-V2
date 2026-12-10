@@ -38,6 +38,7 @@ export function LoginStage({
   footer,
   bottomReserve = 0,
   compact = false,
+  cinema = false,
 }: {
   children: ReactNode;
   /** sso-org 族状态登录组 y=1227,其余 1229(figma §5.1 / demo loginY)。 */
@@ -49,6 +50,7 @@ export function LoginStage({
   /** 登录组下方内容需要预留的屏幕高度，由 LoginPage 与品牌层共享同一值。 */
   bottomReserve?: number;
   compact?: boolean;
+  cinema?: boolean;
 }) {
   const { width, height } = useViewportSize();
   const groupY = ssoOrgGroupY ? LOGIN_GROUP.ySsoOrg : LOGIN_GROUP.yDefault;
@@ -57,9 +59,32 @@ export function LoginStage({
     ? Math.max(56, (height - LOGIN_GROUP.height * placement.scale - bottomReserve) / 2)
     : placement.topY;
 
-  if (compact) {
+  if (cinema) {
     return (
-      <div className="fixed inset-0 overflow-y-auto" data-testid="login-panel-stage-root">
+      <div
+        className="fixed inset-0 flex flex-col overflow-hidden"
+        data-testid="login-panel-stage-root"
+      >
+        <div data-testid="login-stage" className="cosmic-anchor cosmic-actions">
+          <div data-testid="login-group" style={groupStyle}>
+            {children}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (compact) {
+    const coverCinemaHero = ALBERT_DESKTOP_BRAND && groupStyle?.opacity !== 0;
+    return (
+      <div
+        className={
+          coverCinemaHero
+            ? 'splash-cinema-canvas fixed inset-0 overflow-y-auto'
+            : 'fixed inset-0 overflow-y-auto'
+        }
+        data-testid="login-panel-stage-root"
+      >
         <div data-testid="login-stage" className="flex min-h-full justify-center px-5 py-16">
           <div data-testid="login-group" className="my-auto w-full max-w-[380px]" style={groupStyle}>
             {children}

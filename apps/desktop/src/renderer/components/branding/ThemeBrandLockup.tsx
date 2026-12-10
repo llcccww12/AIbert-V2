@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 
+import { CosmicLockup } from './CosmicLockup';
 import headImageDark from '@/assets/head-image-dark.png';
 import headImageLight from '@/assets/head-image-light.png';
 import { albertIcon, logoDark, logoLight } from '@/hooks/useBrandLogo';
@@ -82,24 +83,11 @@ export interface ThemeBrandLockupProps {
   theme: Theme | null;
   className?: string;
   testId?: string;
-  textOnly?: boolean;
 }
 
-export function ThemeBrandLockup({ theme, className, testId, textOnly }: ThemeBrandLockupProps) {
-  if (textOnly) {
-    return (
-      <h1 data-testid={testId} className={cn('flex h-[50px] items-center text-24 font-medium tracking-tight text-[var(--text-primary)]', className)}>
-        {BRAND_NAME}
-      </h1>
-    );
-  }
+export function ThemeBrandLockup({ theme, className, testId }: ThemeBrandLockupProps) {
   if (ALBERT_DESKTOP_BRAND && (!theme?.brand || theme.id === 'aibert-light' || theme.id === 'aibert-dark')) {
-    return (
-      <div data-testid={testId} className={cn('flex h-[50px] items-center gap-[9px]', className)}>
-        <img src={albertIcon} alt="" draggable={false} className="size-[50px] select-none object-contain" />
-        <span className="text-24 font-medium text-[var(--text-primary)]">{BRAND_NAME}</span>
-      </div>
-    );
+    return <CosmicLockup testId={testId} className={cn('text-24 text-[var(--text-primary)]', className)} />;
   }
   return <ThemeArtworkLockup theme={theme} className={className} testId={testId} />;
 }

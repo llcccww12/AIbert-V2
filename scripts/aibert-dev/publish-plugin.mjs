@@ -93,7 +93,7 @@ try {
   if (current?.currentRelease?.version === manifest.version && current.currentRelease.sha256 !== sha256) {
     throw new Error('同一个版本不能发布不同内容');
   }
-  putObject(stage, join(dir, `${sha256}.cindy`), bytes, sha256);
+  putObject(stage, join(dir, `${sha256}${AIBERT_PACKAGE_EXT}`), bytes, sha256);
   if (icon) putObject(stage, join(dir, `${icon.sha256}.icon`), iconBytes, icon.sha256);
   const record = current?.currentRelease?.sha256 === sha256 ? current : plugin;
   if (current?.authorizedGroupIds !== undefined) record.authorizedGroupIds = current.authorizedGroupIds;

@@ -611,7 +611,7 @@ export function SplashScreen() {
                         data-testid="splash-progress-fill"
                         className={cn(
                           'h-full rounded-full',
-                          skipTransition ? '' : 'transition-[width] duration-300',
+                          skipTransition ? '' : 'transition-[width] duration-[var(--motion-base)] ease-[var(--motion-ease-move)]',
                         )}
                         style={{
                           width: `${statsProgress}%`,
@@ -715,7 +715,7 @@ export function SplashScreen() {
                     >
                       <div
                         data-testid="database-cleanup-progress-fill"
-                        className="h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
+                        className="h-full rounded-full transition-[width] duration-[var(--motion-base)] ease-[var(--motion-ease-move)] motion-reduce:transition-none"
                         style={{
                           width: `${dbCleanupPercent}%`,
                           background: 'var(--lightbox-toolbar-fg-hover)',

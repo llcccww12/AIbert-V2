@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import path from 'node:path';
+import { DEFAULT_FAMILY_ID } from '../../../shared/themeFamilies.js';
 
 const context = vi.hoisted(() => ({ locale: 'ja' as string }));
 vi.mock('electron', () => ({ app: { getPath: () => path.join('/nonexistent', 'cloud-locale-wire') } }));
@@ -13,9 +14,9 @@ vi.mock('../../appSessionState.js', () => ({
   dataOwnerStorageKey: (id: string) => `test-${id}`,
   ownerScopedUserDataPath: (...segments: string[]) => path.join('/nonexistent', ...segments),
 }));
-// Desktop preferences come from the app window through the app preferences section.
+// Only the locale differs from the defaults in this app preference response.
 vi.mock('../../app-settings/preferences.js', () => ({
-  manageAppPreferences: async () => ({ value: { theme: 'system', themeFamily: 'cindy', language: context.locale, sidebarPinned: 'text', sidebarTasks: 'list' } }),
+  manageAppPreferences: async () => ({ value: { theme: 'system', themeFamily: DEFAULT_FAMILY_ID, language: context.locale, sidebarPinned: 'text', sidebarTasks: 'list' } }),
 }));
 import { readAdditionalSettings } from '../additional.js';
 import { CLOUD_SETTINGS_LOCALES, normalizeAdditionalSettingsChange } from '../../../shared/settingsEditableCatalog.js';

@@ -1687,7 +1687,7 @@ body.resizing-pane [data-ghost-webview] {
   width: max-content;
   max-width: calc(100% - 32px);
   transform: translateX(-50%);
-  color: color-mix(in srgb, #eddfc7 76%, transparent);
+  color: color-mix(in srgb, var(--lightbox-toolbar-fg) 83%, transparent);
 }
 
 @media (max-width: 680px) {

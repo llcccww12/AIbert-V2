@@ -10839,7 +10839,7 @@
       "description": "플러그인이 실행되는 컴퓨터에 기록된 개인 호출 내역입니다.",
       "refresh": "새로 고침",
       "empty": "기록된 플러그인 사용 내역이 없습니다.",
-      "unsupported": "현재 Host 버전에서는 플러그인 사용 내역을 지원하지 않습니다.",
+      "unsupported": "현재 {{appName}} 백그라운드 서비스 버전은 플러그인 사용 내역을 지원하지 않습니다.",
       "loadFailed": "플러그인 사용 내역을 불러오지 못했습니다.",
       "totalCalls": "총 호출 횟수",
       "callsLast7Days": "최근 7일간 호출",
@@ -18976,7 +18976,7 @@
         "deleteFile": "파일 삭제"
       },
       "searchPanel": {
-        "hostUnavailable": "이 Host는 프로젝트 검색을 지원하지 않습니다.",
+        "hostUnavailable": "현재 {{appName}} 백그라운드 서비스 버전은 프로젝트 검색을 지원하지 않습니다.",
         "headingSearch": "검색",
         "placeholderSearch": "프로젝트 검색",
         "matchCaseAria": "대소문자 구분",

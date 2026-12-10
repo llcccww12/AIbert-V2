@@ -10961,7 +10961,7 @@
       "description": "Llamadas personales registradas en el equipo que ejecuta los complementos.",
       "refresh": "Actualizar",
       "empty": "Todavía no hay registros de uso de complementos.",
-      "unsupported": "Esta versión de Host no admite el historial de uso de complementos.",
+      "unsupported": "Esta versión del servicio en segundo plano de {{appName}} no admite el historial de uso de complementos.",
       "loadFailed": "No se pudo cargar el historial de uso de complementos.",
       "totalCalls": "Llamadas totales",
       "callsLast7Days": "Llamadas de los últimos 7 días",
@@ -19256,7 +19256,7 @@
         "deleteFile": "Eliminar archivo"
       },
       "searchPanel": {
-        "hostUnavailable": "Este Host no admite la búsqueda en proyectos.",
+        "hostUnavailable": "Esta versión del servicio en segundo plano de {{appName}} no admite la búsqueda en proyectos.",
         "headingSearch": "Buscar",
         "placeholderSearch": "Buscar en el proyecto",
         "matchCaseAria": "Distinguir mayúsculas y minúsculas",

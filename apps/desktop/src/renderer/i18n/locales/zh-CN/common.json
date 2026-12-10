@@ -10839,7 +10839,7 @@
       "description": "查看运行插件的电脑上记录的个人调用历史。",
       "refresh": "刷新",
       "empty": "暂无插件调用记录。",
-      "unsupported": "当前 Host 版本暂不支持插件用量历史。",
+      "unsupported": "当前版本的 {{appName}} 后台服务暂不支持插件用量历史。",
       "loadFailed": "无法加载插件用量历史。",
       "totalCalls": "累计调用",
       "callsLast7Days": "近 7 天调用",
@@ -18976,7 +18976,7 @@
         "deleteFile": "删除文件"
       },
       "searchPanel": {
-        "hostUnavailable": "当前 Host 暂不支持项目搜索。",
+        "hostUnavailable": "当前版本的 {{appName}} 后台服务暂不支持项目搜索。",
         "headingSearch": "搜索",
         "placeholderSearch": "搜索项目",
         "matchCaseAria": "区分大小写",

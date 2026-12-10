@@ -10839,7 +10839,7 @@
       "description": "查看執行插件的電腦上記錄的個人呼叫記錄。",
       "refresh": "重新整理",
       "empty": "目前沒有插件呼叫記錄。",
-      "unsupported": "目前的 Host 版本不支援插件用量記錄。",
+      "unsupported": "目前版本的 {{appName}} 後台服務不支援插件用量記錄。",
       "loadFailed": "無法載入插件用量記錄。",
       "totalCalls": "累計呼叫",
       "callsLast7Days": "最近 7 天的呼叫",
@@ -18976,7 +18976,7 @@
         "deleteFile": "刪除檔案"
       },
       "searchPanel": {
-        "hostUnavailable": "目前的 Host 尚不支援專案搜尋。",
+        "hostUnavailable": "目前版本的 {{appName}} 後台服務尚不支援專案搜尋。",
         "headingSearch": "搜尋",
         "placeholderSearch": "搜尋專案",
         "matchCaseAria": "區分大小寫",

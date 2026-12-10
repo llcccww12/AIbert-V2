@@ -10961,7 +10961,7 @@
       "description": "Chamadas pessoais registadas no computador que executa os plugins.",
       "refresh": "Atualizar",
       "empty": "Ainda não foi registada utilização de plugins.",
-      "unsupported": "Esta versão do Host não suporta o histórico de utilização de plugins.",
+      "unsupported": "Esta versão do serviço em segundo plano do {{appName}} não suporta o histórico de utilização de plugins.",
       "loadFailed": "Não foi possível carregar o histórico de utilização de plugins.",
       "totalCalls": "Total de chamadas",
       "callsLast7Days": "Chamadas dos últimos 7 dias",
@@ -19256,7 +19256,7 @@
         "deleteFile": "Eliminar ficheiro"
       },
       "searchPanel": {
-        "hostUnavailable": "Este Host não suporta a pesquisa no projeto.",
+        "hostUnavailable": "Esta versão do serviço em segundo plano do {{appName}} não suporta a pesquisa no projeto.",
         "headingSearch": "Pesquisar",
         "placeholderSearch": "Pesquisar no projeto",
         "matchCaseAria": "Distinguir maiúsculas de minúsculas",

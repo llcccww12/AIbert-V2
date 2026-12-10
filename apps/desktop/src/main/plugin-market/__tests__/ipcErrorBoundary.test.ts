@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+import { PLUGIN_MARKET_PERIODIC_SYNC_MS } from '../backgroundSyncScheduler';
 
 /**
  * The IPC registration module imports Electron and the full Ghost host graph,
@@ -199,7 +200,9 @@ describe('Plugin Market IPC error boundary', () => {
     expect(ownerSyncBody).toContain('if (scope === pluginMarketSyncInFlightScope) return;');
     expect(ownerSyncBody).toContain('void marketPostCommitStep.run(scope,');
     expect(ownerSyncBody).toContain('pluginMarketSyncInFlightScope = null;');
-    expect(bootstrapSource).toContain('PLUGIN_MARKET_PERIODIC_SYNC_MS = 30 * 60 * 1000');
+    expect(PLUGIN_MARKET_PERIODIC_SYNC_MS).toBe(30 * 60 * 1000);
+    expect(bootstrapSource).toContain('periodic: () => syncPluginMarketForActiveOwner(PLUGIN_MARKET_PERIODIC_SYNC_MS),');
+    expect(bootstrapSource).toContain('pluginMarketSyncScheduler.start();');
     expect(bootstrapSource).toContain("syncPluginMarketForActiveOwner(30_000, 'resume');");
   });
 });

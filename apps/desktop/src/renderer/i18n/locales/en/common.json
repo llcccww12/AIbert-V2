@@ -10883,7 +10883,7 @@
       "description": "Personal plugin calls recorded on the computer running these plugins.",
       "refresh": "Refresh",
       "empty": "No plugin usage has been recorded yet.",
-      "unsupported": "This version of the Host does not support plugin usage history.",
+      "unsupported": "This version of the {{appName}} background service does not support plugin usage history.",
       "loadFailed": "Couldn’t load plugin usage history.",
       "totalCalls": "Total calls",
       "callsLast7Days": "Calls in the last 7 days",
@@ -19064,7 +19064,7 @@
         "deleteFile": "Delete File"
       },
       "searchPanel": {
-        "hostUnavailable": "This Host does not support project search.",
+        "hostUnavailable": "This version of the {{appName}} background service does not support project search.",
         "headingSearch": "Search",
         "placeholderSearch": "Search project",
         "matchCaseAria": "Match case",

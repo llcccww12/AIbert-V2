@@ -10839,7 +10839,7 @@
       "description": "プラグインを実行するコンピューターに記録された個人の呼び出し履歴を表示します。",
       "refresh": "更新",
       "empty": "プラグインの利用履歴はまだありません。",
-      "unsupported": "現在の Host はプラグインの利用履歴に対応していません。",
+      "unsupported": "現在の {{appName}} バックグラウンドサービスはプラグインの利用履歴に対応していません。",
       "loadFailed": "プラグインの利用履歴を読み込めませんでした。",
       "totalCalls": "総呼び出し回数",
       "callsLast7Days": "過去 7 日間の呼び出し",
@@ -18976,7 +18976,7 @@
         "deleteFile": "ファイルを削除"
       },
       "searchPanel": {
-        "hostUnavailable": "この Host ではプロジェクト内検索を利用できません。",
+        "hostUnavailable": "現在の {{appName}} バックグラウンドサービスではプロジェクト内検索を利用できません。",
         "headingSearch": "検索",
         "placeholderSearch": "プロジェクトを検索",
         "matchCaseAria": "大文字小文字を区別",

@@ -10961,7 +10961,7 @@
       "description": "Appels personnels enregistrés sur l’ordinateur qui exécute les plugins.",
       "refresh": "Actualiser",
       "empty": "Aucune utilisation d’plugin enregistrée.",
-      "unsupported": "Cette version de Host ne prend pas en charge l’historique d’utilisation des plugins.",
+      "unsupported": "Cette version du service en arrière-plan de {{appName}} ne prend pas en charge l’historique d’utilisation des plugins.",
       "loadFailed": "Impossible de charger l’historique d’utilisation des plugins.",
       "totalCalls": "Total des appels",
       "callsLast7Days": "Appels des 7 derniers jours",
@@ -19256,7 +19256,7 @@
         "deleteFile": "Supprimer le fichier"
       },
       "searchPanel": {
-        "hostUnavailable": "Ce Host ne prend pas en charge la recherche dans le projet.",
+        "hostUnavailable": "Cette version du service en arrière-plan de {{appName}} ne prend pas en charge la recherche dans le projet.",
         "headingSearch": "Rechercher",
         "placeholderSearch": "Rechercher dans le projet",
         "matchCaseAria": "Respecter la casse",

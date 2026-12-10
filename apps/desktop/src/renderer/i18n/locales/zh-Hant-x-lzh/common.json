@@ -10839,7 +10839,7 @@
       "description": "觀所行法器之機所錄私用之跡。",
       "refresh": "更新",
       "empty": "尚無法器用錄。",
-      "unsupported": "此版 Host 未備法器用錄。",
+      "unsupported": "此版 {{appName}} 後台服務未備法器用錄。",
       "loadFailed": "法器用錄未能載入。",
       "totalCalls": "所召總數",
       "callsLast7Days": "近七日所召",
@@ -18976,7 +18976,7 @@
         "deleteFile": "刪卷"
       },
       "searchPanel": {
-        "hostUnavailable": "此 Host 未備專案檢索。",
+        "hostUnavailable": "此版 {{appName}} 後台服務未備專案檢索。",
         "headingSearch": "尋",
         "placeholderSearch": "尋案",
         "matchCaseAria": "辨大小寫",

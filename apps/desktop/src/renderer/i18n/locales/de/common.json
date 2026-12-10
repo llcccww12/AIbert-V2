@@ -10883,7 +10883,7 @@
       "description": "Persönliche Plugin-Aufrufe, die auf dem ausführenden Computer erfasst wurden.",
       "refresh": "Aktualisieren",
       "empty": "Es wurde noch keine Plugin-Nutzung erfasst.",
-      "unsupported": "Diese Host-Version unterstützt keinen Plugin-Nutzungsverlauf.",
+      "unsupported": "Diese Version des {{appName}}-Hintergrunddienstes unterstützt keinen Plugin-Nutzungsverlauf.",
       "loadFailed": "Der Plugin-Nutzungsverlauf konnte nicht geladen werden.",
       "totalCalls": "Aufrufe insgesamt",
       "callsLast7Days": "Aufrufe in den letzten 7 Tagen",
@@ -19064,7 +19064,7 @@
         "deleteFile": "Datei löschen"
       },
       "searchPanel": {
-        "hostUnavailable": "Dieser Host unterstützt die Projektsuche nicht.",
+        "hostUnavailable": "Diese Version des {{appName}}-Hintergrunddienstes unterstützt die Projektsuche nicht.",
         "headingSearch": "Suchen",
         "placeholderSearch": "Projekt durchsuchen",
         "matchCaseAria": "Groß-/Kleinschreibung beachten",

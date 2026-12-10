@@ -6,9 +6,9 @@
 
 ### 15.7 Brand Assets (icon + logo)
 
-AIbert 桌面端的新对话页由 `ThemeBrandLockup` 显示双旋臂星系图标，搭配与[登入画布](../login-flow.md)相同的 AIbert 字标。
-内置主题用当前主题的正文颜色显示标志。用户主题提供的自定义品牌素材仍走下述双槽布局。
-桌面伙伴的三个预设头像使用同一套手绘宇航服插画。AIbert 是橘猫，Dash 是人类飞行员，Lizi 是机器人。头像按圆形显示，用户上传的图片、表情和已保存的媒体引用仍按原值加载。
+AIbert 桌面端仅在新对话首页的品牌区展示绒面宇航员半身像。小人位于左侧，底边略高，右侧 AIbert 字标靠近输入框上沿。
+`ThemeBrandLockup` 复用与[登入画布](../login-flow.md)相同的字标轮廓，按当前主题的正文颜色绘制。用户主题的自定义品牌素材走下述双槽布局。
+创建伙伴和修改头像使用同一套六款圆形预设。内置伙伴、新建伙伴和无原头像的导入伙伴默认用歪头款，其余为正面微笑、眨眼挥手、铜色天线、蓝色头灯和紫灰耳麦。已保存的自定义图片、表情和旧预设仍能显示。
 
 The custom-theme and legacy new-session brand block is fixed at a 50×50px square icon + 110×37.5px horizontal logo with a 9px gap (2026-07 design). `ThemeBrandLockup` is the sole renderer. Themes swap artwork only via `theme.brand.icon/logo` — never rescale the finalized lockup; local images are cropped at load time to their alpha visible bounds (source files untouched). cindy-light uses the black-text logo (`aibert-logo-light.png`), cindy-dark the white-text one (`aibert-logo-dark.png`).
 
@@ -22,7 +22,7 @@ The legacy splash wordmark is a separate asset pair (`assets/splash/wordmark.png
 
 **Reserved artwork namespace — Bot avatar sentinels (Desktop registered 2026-08-17).**
 
-- **Where**: the Bot identity mark only — `features/bots/BotAvatar.tsx`. A Bot's `avatar` field holds either one grapheme or a reserved `cindy://avatar/…` sentinel (`botAvatarIdentity.ts`). The three user-selected AIbert, Dash and LiZi preset portraits share this component and its round crop. Custom graphemes and the initial-letter fallback render over the §10 `--bot-avatar-*-bg` hue.
+- **Where**: the Bot identity mark only — `features/bots/BotAvatar.tsx`. The built-in AIbert portrait and legacy Dash and LiZi portraits have reserved `cindy://avatar/…` sentinels (`botAvatarIdentity.ts`). Selected gallery portraits follow the existing image upload path and round crop. Custom graphemes and the initial-letter fallback render over the §10 `--bot-avatar-*-bg` hue.
 - **Forward compatibility**: a sentinel this build cannot resolve (artwork added by a newer client, or shipped by a future release) renders the neutral initial — never a broken `<img>` and never the raw `cindy://avatar/…` string as text. Contract test: `botAvatar.test.tsx`. Unknown sentinels retain this fallback contract; additional portrait sets require artwork-surface approval.
 
 **Sanctioned brand surface — session-switch deferred-loading overlay.**

@@ -50,6 +50,7 @@ describe('shared teammate portrait gallery', () => {
     expect(document.querySelector('img')?.getAttribute('src')).toBe('existing.png');
     fireEvent.click(screen.getByRole('button', { name: 'bots.profile.changeAvatar' }));
     const buttons = within(screen.getByRole('dialog')).getAllByRole('button');
+    expect(buttons).toHaveLength(7);
     expect(buttons[0].getAttribute('aria-label')).toBe('AIbert');
     const upload = within(screen.getByRole('dialog')).getByRole('button', { name: 'bots.guided.upload' });
     expect(buttons.at(-1)).toBe(upload);
@@ -67,13 +68,13 @@ describe('shared teammate portrait gallery', () => {
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith('data:image/png;base64,cG9ydHJhaXQ='),
     );
-    expect(drawImage.mock.calls[0][0].src).toContain('albert.webp');
+    expect(drawImage.mock.calls[0][0].src).toContain('mascot-default.webp');
     expect(drawImage.mock.calls[0].slice(1)).toEqual([0, 0, 1024, 1024, 0, 0, 256, 256]);
   });
 
   it('decodes the current gallery portraits as individual images', async () => {
     await galleryPortrait(1);
-    expect(drawImage.mock.calls[0][0].src).toContain('dash.webp');
+    expect(drawImage.mock.calls[0][0].src).toContain('mascot-smile.webp');
     expect(drawImage.mock.calls[0].slice(1)).toEqual([0, 0, 1024, 1024, 0, 0, 256, 256]);
   });
 
@@ -125,7 +126,7 @@ it.each(['cindy://avatar/preset/cindy', '🤖', '👩🏽‍💻'])(
     const view = render(<BotPortraitPicker fallback={fallback} onChange={vi.fn()} />);
     const trigger = screen.getByRole('button', { name: 'bots.profile.changeAvatar' });
     if (avatar.startsWith('cindy://'))
-      expect(trigger.querySelector('img')?.getAttribute('src')).toContain('albert.webp');
+      expect(trigger.querySelector('img')?.getAttribute('src')).toContain('mascot-default.webp');
     else expect(trigger.textContent).toContain(avatar);
     view.rerender(
       <BotPortraitPicker
@@ -175,7 +176,7 @@ it('keeps the newer gallery operation pending when an older decode settles', asy
   render(<BotPortraitPicker onChange={onChange} onPreparingChange={pending} />);
   fireEvent.click(screen.getByRole('button', { name: 'bots.profile.changeAvatar' }));
   fireEvent.click(screen.getByRole('button', { name: 'AIbert' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Dash' }));
+  fireEvent.click(screen.getByRole('button', { name: 'bots.portraits.smile' }));
   await act(async () => decodes[0]());
   expect(pending.mock.calls).toEqual([[true]]);
   expect(onChange).not.toHaveBeenCalled();

@@ -12089,6 +12089,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "미소",
+      "wave": "윙크와 손 인사",
+      "antenna": "무선 안테나",
+      "headlamp": "헬멧 조명",
+      "headset": "통신 헤드셋"
+    },
     "profile": {
       "title": "프로필",
       "changeAvatar": "아바타 변경",

@@ -23,9 +23,9 @@ function StartupPreview() {
 void mountPage({
   render: ctx => ctx.case === 'identity' ? (
     <div className="flex flex-col items-start gap-6 p-12">
-      <ThemeBrandLockup theme={null} />
+      <ThemeBrandLockup theme={null} home />
       <div className="flex gap-4">
-        {['cindy', 'dash', 'lizi'].map(name => (
+        {['albert', 'dash', 'lizi'].map(name => (
           <BotAvatar key={name} bot={{ name, avatar: 'cindy://avatar/preset/' + name }} />
         ))}
       </div>

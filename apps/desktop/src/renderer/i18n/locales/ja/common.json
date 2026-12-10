@@ -12089,6 +12089,13 @@
         }
       }
     },
+    "portraits": {
+      "smile": "ほほえみ",
+      "wave": "ウィンクと手振り",
+      "antenna": "無線アンテナ",
+      "headlamp": "ヘルメットライト",
+      "headset": "通信用ヘッドセット"
+    },
     "profile": {
       "title": "プロフィール",
       "changeAvatar": "アバターを変更",

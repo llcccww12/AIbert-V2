@@ -63,8 +63,8 @@ const HUE_TOKENS: Record<BotAvatarHue, string> = {
 };
 
 const BUNDLED_AVATAR_BY_SENTINEL: Readonly<Record<string, string>> = {
-  'cindy://avatar/preset/cindy': albertCompanionArtwork.albert,
-  [ALBERT_COMPANION_AVATAR]: albertCompanionArtwork.albert,
+  'cindy://avatar/preset/cindy': ALBERT_DESKTOP_BRAND ? albertCompanionArtwork.mascot : albertCompanionArtwork.albert,
+  [ALBERT_COMPANION_AVATAR]: albertCompanionArtwork.mascot,
   'cindy://avatar/preset/dash': ALBERT_DESKTOP_BRAND ? albertCompanionArtwork.dash : dashPresetAvatar,
   'cindy://avatar/preset/lizi': ALBERT_DESKTOP_BRAND ? albertCompanionArtwork.lizi : liziPresetAvatar,
 };

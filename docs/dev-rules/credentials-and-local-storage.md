@@ -567,9 +567,8 @@ Git checkout；浅克隆先 `git fetch --unshallow`，不在缺失历史时假�
 的已核验技能入口，成功后随同一 `.active` 指针发布新技能，不要求用户重新安装。
 
 AIbert 只与自身共享目录里的 `.aibert-system-skills.json` 比较版本。首次升级从当前安装包
-发布新目录，避免原 Cindy 目录中更高的版本号拦截 AIbert 随包技能。新目录生效后清理当前
-profile 中可确认由应用托管的旧创作者链接，保留原 Cindy 共享包供仍在使用该目录的版本访问。
-启用偏好沿用原来的稳定键。
+发布新目录，版本独立于旧品牌的共享包。新目录生效后清理当前 profile 中可确认由应用托管的旧
+创作者链接，旧共享包留给仍从该目录读取的客户端。启用偏好沿用原来的稳定键。
 
 内置技能字节在 AIbert 的 `shared-system-skills` 中随应用版本管理，当前实例在
 `<userData>/managed-agent-skills/cindy` 中建立私有入口。三套 Harness 分别通过本地

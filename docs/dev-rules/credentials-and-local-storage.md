@@ -567,11 +567,11 @@ Git checkout；浅克隆先 `git fetch --unshallow`，不在缺失历史时假�
 的已核验技能入口，成功后随同一 `.active` 指针发布新技能，不要求用户重新安装。
 
 AIbert 只与自身共享目录里的 `.aibert-system-skills.json` 比较版本。首次升级从当前安装包
-发布新目录，版本独立于旧品牌的共享包。新目录生效后清理当前 profile 中可确认由应用托管的旧
-创作者链接，旧共享包留给仍从该目录读取的客户端。启用偏好沿用原来的稳定键。
+发布新目录，版本独立于旧品牌的共享包。旧共享包及旧 Claude 私有入口保留供降级使用。
+启用偏好沿用旧共享目录解析后的稳定键。
 
 内置技能字节在 AIbert 的 `shared-system-skills` 中随应用版本管理，当前实例在
-`<userData>/managed-agent-skills/cindy` 中建立私有入口。三套 Harness 分别通过本地
+`<userData>/managed-agent-skills/aibert` 中建立私有入口。三套 Harness 分别通过本地
 Claude plugin、AIbert 的 `CODEX_HOME/skills`、Pi 显式 `--skill` 加载；不再安装到
 `~/.agents/skills` 或 `~/.claude/skills`。存量插件技能使用账号隔离的
 `<ghost-install-state>/agent-skills`，继续只指向已批准快照。
@@ -580,6 +580,9 @@ Claude plugin、AIbert 的 `CODEX_HOME/skills`、Pi 显式 `--skill` 加载；�
 三套 Harness 均加载核验后的物理来源；Codex 在默认及独立账号的 `CODEX_HOME` 中
 逐个挂载这些技能，每次本地任务启动（包括复用 app-server）都刷新实际 home 的入口，
 并通过原生 `skills/list forceReload` 清除旧发现缓存；刷新失败则不提交新线程。
+Codex 对每个已验证的官方技能通过 `<userData>/managed-agent-skills/codex/shared-system-skills`
+指向共享包中的固定版本。升级识别原 home 内指向旧版本目录的同名官方技能链接，降级时
+原客户端可按 profile 内的目标归属重建单个链接。两个版本共用会话目录。
 投影函数统一要求每个托管来源为已建立或保持正确链接；缺失、冲突、扫描环及 I/O 错误
 直接抛出，默认账号、独立账号和复用进程均不能把 warning 当作成功。用户技能兼容根
 仍保留原有 warning 行为，用户实体目录及外来链接不被覆盖。

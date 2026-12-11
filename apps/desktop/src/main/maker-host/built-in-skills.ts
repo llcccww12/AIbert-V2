@@ -1,4 +1,4 @@
-import { builtInSkillsRoot, legacySharedBuiltInSkillsRoot, sharedBuiltInSkillsRoot, validActiveBundle } from './built-in-skill-activation';
+import { builtInSkillsRoot, sharedBuiltInSkillsRoot, validActiveBundle } from './built-in-skill-activation';
 export { builtInSkillsRoot, sharedBuiltInSkillsRoot, canonicalBuiltInSkillActivationPath } from './built-in-skill-activation';
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -155,7 +155,8 @@ export function resolveBundledSystemSkillsRoot(input: {
 }
 
 export function builtInSkillPluginRoot(userDataDir: string): string {
-  return path.join(userDataDir, 'managed-agent-skills', 'cindy');
+  // Older releases can still use their original private links on downgrade.
+  return path.join(userDataDir, 'managed-agent-skills', 'aibert');
 }
 
 export function builtInSkillDescriptors(
@@ -608,11 +609,6 @@ async function isCindyManagedSystemSkillTarget(
       ...(legacyUserDataDir ? [builtInSkillsRoot(legacyUserDataDir)] : []),
       ...(appDataDir ? [sharedBuiltInSkillsRoot(appDataDir)] : []),
     ];
-    if (appDataDir && legacyUserDataDir && samePath(
-      path.dirname(linkPath), path.join(builtInSkillPluginRoot(legacyUserDataDir), 'skills'),
-    )) {
-      managedRoots.push(legacySharedBuiltInSkillsRoot(appDataDir));
-    }
     for (const root of managedRoots) {
       const name = path.basename(target);
       const sameSkill = canonicalBuiltInSkillName(name) === canonicalBuiltInSkillName(descriptor.name);
@@ -1106,7 +1102,7 @@ async function projectBuiltInSkillLinksUnlocked(
   });
 }
 
-/** Retire only superseded names in this profile's private discovery directory. */
+/** Retire superseded names inside the current release's private projection. */
 async function retireLegacyCreatorProjections(
   descriptors: readonly BuiltInSkillDescriptor[],
   { userDataDir, appDataDir }: PrepareBuiltInSkillsOptions,

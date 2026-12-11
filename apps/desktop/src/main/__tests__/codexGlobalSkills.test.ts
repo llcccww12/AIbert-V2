@@ -45,6 +45,44 @@ afterEach(async () => {
 });
 
 describe('prepareCodexGlobalSkillsLinks', () => {
+  // Unit regression for #56: the previous version owns links by their lexical
+  // target. A fresh home alone cannot catch an incompatible upgrade or rollback.
+  it('loads the current bundle after upgrade and the previous bundle after rollback in the same home', async () => {
+    const root = await makeTmpDir();
+    const homeDir = path.join(root, 'home');
+    const appDataDir = path.join(root, 'app-data');
+    const userDataDir = path.join(appDataDir, 'AIbertGlobal');
+    const codexHome = path.join(userDataDir, 'codex-home');
+    const legacyRoot = path.join(appDataDir, 'Cindy', 'shared-system-skills');
+    const currentRoot = path.join(appDataDir, 'AIbert', 'shared-system-skills');
+    const bundle = 'v360-0123456789abcdef-11111111-1111-1111-1111-111111111111';
+    const name = 'aibert-doc';
+    const previous = path.join(legacyRoot, '.versions', bundle);
+    const current = path.join(currentRoot, '.versions', bundle);
+    await writeSkill(previous, name);
+    await writeSkill(current, name);
+    const command = `aibert:${name}`;
+    const link = path.join(codexHome, 'skills', codexManagedSkillLinkName(command));
+    const options = (sharedRoot: string, version: string) => ({
+      homeDir,
+      managedRoots: [userDataDir, sharedRoot],
+      managedSkills: [{ path: path.join(version, name, 'SKILL.md'), claudeCommandName: command }],
+    });
+    const oldOptions = options(legacyRoot, previous);
+    await prepareCodexGlobalSkillsLinks(codexHome, oldOptions);
+    const foreign = path.join(root, 'foreign');
+    await fs.mkdir(foreign);
+    const foreignLink = path.join(codexHome, 'skills', 'aibert-foreign');
+    await fs.symlink(foreign, foreignLink, process.platform === 'win32' ? 'junction' : 'dir');
+
+    const newOptions = { ...options(currentRoot, current), builtInStorage: { appDataDir, userDataDir } };
+    await prepareCodexGlobalSkillsLinks(codexHome, newOptions);
+    expect(await sameRealPath(link, path.join(current, name))).toBe(true);
+    await prepareCodexGlobalSkillsLinks(codexHome, oldOptions);
+    expect(await sameRealPath(link, path.join(previous, name))).toBe(true);
+    expect(await sameRealPath(foreignLink, foreign)).toBe(true);
+  });
+
   it('loads only verified individual sources, retires old aggregates and preserves foreign occupants', async () => {
     const root = await makeTmpDir();
     const homeDir = path.join(root, 'home');

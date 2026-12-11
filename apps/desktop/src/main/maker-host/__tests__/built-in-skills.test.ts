@@ -125,6 +125,11 @@ describe('built-in Skills', () => {
   it('restores the AIbert catalog when a higher-version Cindy bundle is installed', async () => {
     const input = fixture();
     const legacyRoot = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
+    const legacyStorage = path.join(input.appDataDir, 'legacy-storage');
+    const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+    fs.mkdirSync(path.dirname(legacyRoot), { recursive: true });
+    fs.mkdirSync(legacyStorage);
+    fs.symlinkSync(legacyStorage, legacyRoot, linkType);
     const legacyBundle = 'v360-0123456789abcdef-11111111-1111-1111-1111-111111111111';
     const legacyVersion = path.join(legacyRoot, '.versions', legacyBundle);
     const legacyName = 'cindy-theme-creator';
@@ -141,13 +146,13 @@ describe('built-in Skills', () => {
     });
     fs.writeFileSync(legacyManifestPath, legacyManifest);
     const active = path.join(legacyRoot, '.active');
-    const linkType = process.platform === 'win32' ? 'junction' : 'dir';
     fs.symlinkSync(legacyVersion, active, linkType);
-    const projectedSkills = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills');
+    const projectedSkills = path.join(input.userDataDir, 'managed-agent-skills', 'cindy', 'skills');
     fs.mkdirSync(projectedSkills, { recursive: true });
     const legacyLink = path.join(projectedSkills, legacyName);
     fs.symlinkSync(path.join(active, legacyName), legacyLink, linkType);
-    fs.symlinkSync(path.join(active, legacyName), path.join(projectedSkills, 'aibert-theme-creator'), linkType);
+    const previousThemeLink = path.join(projectedSkills, 'aibert-theme-creator');
+    fs.symlinkSync(path.join(active, legacyName), previousThemeLink, linkType);
     const foreignLink = path.join(projectedSkills, 'cindy-plugin-creator');
     fs.symlinkSync(input.source, foreignLink, linkType);
 
@@ -162,7 +167,10 @@ describe('built-in Skills', () => {
     ].sort());
     const theme = listed.find(skill => skill.name === 'aibert-theme-creator')!;
     expect(fs.realpathSync(theme.nativeClaudePath)).toBe(fs.realpathSync(theme.absolutePath));
-    expect(() => fs.lstatSync(legacyLink)).toThrow(/ENOENT/);
+    expect(fs.realpathSync(legacyLink)).toBe(fs.realpathSync(legacyTheme));
+    expect(fs.realpathSync(previousThemeLink)).toBe(fs.realpathSync(legacyTheme));
+    const preferenceKey = (source: string) => canonicalBuiltInSkillActivationPath(source, input.userDataDir, input.appDataDir);
+    expect(preferenceKey(theme.absolutePath)).toBe(preferenceKey(fs.realpathSync(legacyTheme)));
     expect(fs.realpathSync(foreignLink)).toBe(fs.realpathSync(input.source));
     expect(fs.readFileSync(legacyManifestPath, 'utf8')).toBe(legacyManifest);
     expect(fs.readFileSync(path.join(active, legacyName, 'SKILL.md'), 'utf8')).toBe(legacyBytes);

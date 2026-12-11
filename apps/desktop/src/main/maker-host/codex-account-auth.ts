@@ -7,11 +7,11 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import type { AgentDeps, AuthState } from '@aibert/maker-core';
+import type { AuthState } from '@aibert/maker-core';
 import { getActiveAppSession } from '../appSessionState.js';
 import { getActiveCatalog } from './active-catalog.js';
 import { terminateCodexLoginProcess, codexLoginArgs, type CodexLoginMode } from './codex-auth-state.js';
-import { prepareCodexGlobalSkillsLinks } from './codex-global-skills.js';
+import { prepareCodexGlobalSkillsLinks, type CodexGlobalSkillsOptions } from './codex-global-skills.js';
 import { prepareCodexGlobalRulesCopy } from './codex-global-rules.js';
 import { prepareCodexGlobalPluginsBridge } from './codex-global-plugins.js';
 import { DESKTOP_CAPABILITY_ROUTING_POLICY } from './capability-routing.js';
@@ -111,10 +111,10 @@ function codexAccountState(providerId: string): AuthState {
   }
 }
 
-async function prepareCodexAccountHome(providerId: string, managedRoots: readonly string[], managedSkills: Awaited<ReturnType<NonNullable<AgentDeps['getManagedSkills']>>>): Promise<string> {
+async function prepareCodexAccountHome(providerId: string, skillOptions: CodexGlobalSkillsOptions): Promise<string> {
   if (!codexAccountState(providerId).authenticated) throw new Error('Codex account requires login');
   const home = codexAccountHome(providerId);
-  await Promise.all([prepareCodexGlobalSkillsLinks(home, { managedRoots, managedSkills }), prepareCodexGlobalRulesCopy(home)]);
+  await Promise.all([prepareCodexGlobalSkillsLinks(home, skillOptions), prepareCodexGlobalRulesCopy(home)]);
   const plugins = await prepareCodexGlobalPluginsBridge(home, {
     capabilityRouting: DESKTOP_CAPABILITY_ROUTING_POLICY,
   });

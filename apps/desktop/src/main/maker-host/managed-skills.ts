@@ -3,7 +3,8 @@ import {
   getActiveAppSession,
 } from '../appSessionState.js';
 import { withSharedGlobalSkillProjectionMutation } from '../authBoundaryQuarantine.js';
-import { prepareCodexGlobalSkillsLinks } from './codex-global-skills.js';
+import { getAppDataDir, getUserDataDir } from '../userDataPath.js';
+import { prepareCodexGlobalSkillsLinks, type CodexGlobalSkillsOptions } from './codex-global-skills.js';
 import { createManagedSkills, type ManagedSkill } from './managedSkillsCore.js';
 
 // The listing lives in managedSkillsCore.ts (shared with the Node Host); this
@@ -20,16 +21,17 @@ const managedSkills = createManagedSkills({
 export async function prepareCindyCodexSkills(codexHome: string): Promise<void> {
   const ownerId = getActiveAppSession().dataOwnerId;
   await withSharedGlobalSkillProjectionMutation(ownerId, async () => {
-    await prepareCodexGlobalSkillsLinks(codexHome, {
-      managedRoots: await cindyManagedSkillRoots(),
-      managedSkills: await listCindyManagedSkills(),
-    });
+    await prepareCodexGlobalSkillsLinks(codexHome, await getCodexManagedSkillOptions());
   });
 }
 
-/** Ownership roots for retiring private Codex links, never directories to scan. */
-export async function cindyManagedSkillRoots(): Promise<string[]> {
-  return managedSkills.cindyManagedSkillRoots();
+/** Use the verified catalog for both Codex launch routes and in-process refresh. */
+export async function getCodexManagedSkillOptions(): Promise<CodexGlobalSkillsOptions> {
+  return {
+    managedRoots: await managedSkills.cindyManagedSkillRoots(),
+    managedSkills: await listCindyManagedSkills(),
+    builtInStorage: { appDataDir: getAppDataDir(), userDataDir: getUserDataDir() },
+  };
 }
 
 export const listCindyManagedSkills = (): Promise<ManagedSkill[]> => managedSkills.listCindyManagedSkills();

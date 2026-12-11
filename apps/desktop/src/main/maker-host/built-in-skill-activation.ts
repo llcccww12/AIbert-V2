@@ -51,7 +51,7 @@ export function canonicalBuiltInSkillActivationPath(
   const resolvedRoot = realPathOrNormalized(stableRoot);
   if (appDataDir && resolvedRoot === realPathOrNormalized(sharedBuiltInSkillsRoot(appDataDir))) {
     // Keep the existing preference key so upgraded and older releases read the same toggle.
-    return path.join(legacySharedBuiltInSkillsRoot(realPathOrNormalized(appDataDir)), preferenceName);
+    return path.join(realPathOrNormalized(legacySharedBuiltInSkillsRoot(appDataDir)), preferenceName);
   }
   const managedRoots = [
     builtInSkillsRoot(userDataDir),

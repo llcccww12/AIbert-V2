@@ -181,6 +181,40 @@ afterEach(() => {
 });
 
 describe('TeammatesSection group chats', () => {
+  // Unit: open the real menu with a browser Host proxy that claims every path is callable.
+  it('only offers local hidden group recovery on a supported desktop', async () => {
+    const hiddenGroups = vi.fn();
+    Object.assign(window.electronAPI, { hostConnection: { client: 'browser' } });
+    Object.assign(window.electronAPI.maker.chatServer, { hiddenGroups });
+    await renderSidebar();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'ccAgent.sidebar.viewStyle' }), { key: 'Enter' });
+    await screen.findByRole('menu');
+    expect(screen.queryByRole('menuitem', { name: 'bots.groupChat.lifecycle.hiddenGroups' })).toBeNull();
+    expect(hiddenGroups).not.toHaveBeenCalled();
+  });
+
+  // Unit / #16563 and #17267. A hidden group has no normal row to recover from.
+  // After an ambiguous write the real sidebar dialog verifies state with a read.
+  it('verifies a hidden group restore after the response is lost', async () => {
+    const hiddenGroups = vi.fn()
+      .mockResolvedValueOnce({ ok: true, groups: [{ id: 'hidden-group', name: 'Hidden crew', revision: 3 }] })
+      .mockResolvedValueOnce({ ok: false, errorCode: 'RESULT_UNKNOWN' })
+      .mockResolvedValueOnce({ ok: true, groups: [] });
+    Object.assign(window.electronAPI.maker.chatServer, { hiddenGroups });
+    await renderSidebar();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'ccAgent.sidebar.viewStyle' }), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'bots.groupChat.lifecycle.hiddenGroups' }));
+    await screen.findByText('Hidden crew');
+    fireEvent.click(screen.getByRole('button', { name: /bots.list.unhideNamed/ }));
+    await screen.findByText('bots.groupChat.lifecycle.hiddenGroupsEmpty');
+    expect(hiddenGroups.mock.calls).toEqual([
+      [{ type: 'list' }],
+      [{ type: 'restore', id: 'hidden-group', revision: 3 }],
+      [{ type: 'list' }],
+    ]);
+    expect(mocks.refreshGroups).toHaveBeenCalled();
+  });
+
   // #10822 / unit: exercise the real group row with an already-read server
   // group and a retained hidden error. Earlier sidebar cases omit this overlap.
   it('uses the server group result after stopping while preserving new failures and decisions', async () => {
@@ -471,8 +505,8 @@ describe('TeammatesSection group chats', () => {
     mocks.profiles = [xiaoman, mimi];
     const view = await renderSidebar();
     const expectPinnedOrder = () => {
-      const firstRow = screen.getByRole('button', { name: new RegExp(first) });
-      const secondRow = screen.getByRole('button', { name: new RegExp(second) });
+      const firstRow = screen.getByText(first, { exact: true }).closest('button')!;
+      const secondRow = screen.getByText(second, { exact: true }).closest('button')!;
       expect(firstRow.compareDocumentPosition(secondRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     };
     expectPinnedOrder();

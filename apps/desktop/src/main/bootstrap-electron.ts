@@ -3,7 +3,7 @@ import { createCompanyTokenReporting } from './usage/companyTokenReporting.deskt
 import type { HostConnectionState } from '@aibert/maker-shared/host-event-stream';
 import { applyMacWindowBackdrop, setMacSidebarWidth } from './macosDesktopBlur';
 import { createPersonalBuildMonitor, createPersonalRendererProbe, personalMonitorEnvironment } from './personalBuildMonitor.js';
-import { setPrPublishFallbackGoalActiveProvider, updatePersonalLocalPlugins } from './plugin-runtime/index.js';
+import { resolveWindowGhostInstallConsent, setPrPublishFallbackGoalActiveProvider, updatePersonalLocalPlugins } from './plugin-runtime/index.js';
 import { observeDesktopStartupResult } from './devStartupStatus.js';
 import { getClaudeSessionBackgroundActivity } from './maker-host/claude-session-background-activity';
 import { registerRuntimeSettingsSection } from './app-settings/runtime.js';
@@ -84,6 +84,7 @@ import {
 import { tryGetDbClient } from './localDb/client/current';
 import {
   app,
+  BaseWindow,
   BrowserWindow,
   clipboard,
   dialog,
@@ -1197,6 +1198,7 @@ import { disposeHtmlPreviews } from './file-browser/html-preview-ipc.js';
 import { disposeRemoteFileBrowser } from './file-browser/remote-deps.js';
 import { registerFileBrowserDeviceOp } from './file-browser/device-op.js';
 import { registerSearchIpc } from './file-browser/search/index.js';
+import { registerHostProjectSearch } from './file-browser/search/hostProjectSearch.js';
 import { registerVoiceInputIpc } from './voice-input/index.js';
 import { initRegionScreenshot, setRegionScreenshotLocale, stopRegionScreenshot } from './region-screenshot/index.js';
 import { installWindowHiddenBroadcast } from './windowHiddenBroadcast.js';
@@ -1256,6 +1258,7 @@ import {
   hideWindowToWindowsTray,
   popUpWindowsTrayMenu,
   requestWindowsTrayQuit,
+  type WindowsTrayMenuAnchor,
 } from './windowsTrayLifecycle.js';
 import { createLinuxTrayController } from './linuxTrayLifecycle.js';
 import {
@@ -1399,6 +1402,10 @@ import {
   syncDefaultMarketPlugins,
   refreshForegroundMarketPlugins,
 } from './plugin-market/registerIpc.js';
+import {
+  PLUGIN_MARKET_PERIODIC_SYNC_MS,
+  PluginMarketBackgroundSyncScheduler,
+} from './plugin-market/backgroundSyncScheduler.js';
 import { getPluginMarketService } from './plugin-market/service.js';
 import { configurePrivatePluginMarket } from './plugin-market/endpoint.js';
 import { installLocalPluginShare } from './plugin-market/localSharing.js';
@@ -1493,6 +1500,18 @@ function installHostClientMode(): boolean {
   // The host owns the profile's database too; a local open would be a second writer.
   setHostClientMode(true);
   const hostClient = createHostClient(delegation);
+  const projectSearch = registerHostProjectSearch({
+    ipc: ipcMain,
+    host: delegation,
+    owner: () => {
+      const state = authManager.getAuthState();
+      return isAppSessionBoundaryPending() || state.ownerBoundaryPending ? null : projectWindowOwnerStamp();
+    },
+    assertTrusted: assertTrustedAppRendererEvent,
+    trusted: sender => !sender.isDestroyed() && isTrustedAppRendererWindow(BrowserWindow.fromWebContents(sender)),
+  });
+  const stopProjectSearch = onAppSessionInvalidated(projectSearch.reset);
+  app.once('before-quit', () => { stopProjectSearch(); projectSearch.reset(); });
   const pluginConfirmations = new Map<string, { window: BrowserWindow; channel: string }>();
   const confirmationWindows = new WeakSet<BrowserWindow>();
   const cancelWindowConfirmations = (window: BrowserWindow) => {
@@ -1508,6 +1527,7 @@ function installHostClientMode(): boolean {
   const installed = registerHostDelegatedIpc({ client: hostClient, ipcMain,
     forwardProjectWrite: (client, event, input) => forwardProjectWrite(client, event, input, projectWindowOwnerStamp),
     assertTrusted: assertTrustedAppRendererEvent,
+    resolveLocalPluginInstallConsent: resolveWindowGhostInstallConsent,
     authorizePluginApproval: (event, channel, args) => {
       if (!isTrustedAppRendererEvent(event)) return false;
       if (channel === 'ghosts:request-task-approval') return true;
@@ -3300,6 +3320,17 @@ const oauthPostCommitStep = new StableOwnerPostCommitStep({
   name: 'plugin-oauth', timeoutMs: 30_000,
   warn: (message, meta) => ownerBackgroundLog.warn(message, meta),
 });
+const pluginMarketSyncScheduler = new PluginMarketBackgroundSyncScheduler({
+  isScopeCurrent: (scope) => Boolean(getActiveAppSession().dataOwnerId) && !isAppSessionBoundaryPending()
+    && activeOwnerScopeKey() === scope,
+  readRetryAt: () => getPluginMarketService().readRetryAt(),
+  periodic: () => syncPluginMarketForActiveOwner(PLUGIN_MARKET_PERIODIC_SYNC_MS),
+  retry: (scope, trigger) => {
+    if (activeOwnerScopeKey() === scope) syncPluginMarketForActiveOwner(0, trigger);
+  },
+});
+const disposePluginMarketBoundaryListener = onAppSessionInvalidated(() => pluginMarketSyncScheduler.resetRetry());
+
 authManager.setStableOwnerPostCommitTask(async ({ reason, scopeKey, dataOwnerId }) => {
   const isCurrent = () => !isAppSessionBoundaryPending()
     && activeOwnerScopeKey() === scopeKey
@@ -3337,7 +3368,10 @@ authManager.setStableOwnerPostCommitTask(async ({ reason, scopeKey, dataOwnerId 
     return syncDefaultMarketPlugins('owner-ready');
   });
   if (!isCurrent()) return 'deferred';
-  if (marketOutcome === 'failed') needsRetry = true;
+  if (marketOutcome === 'completed') pluginMarketSyncScheduler.resetRetry();
+  if (marketOutcome === 'failed' && !pluginMarketSyncScheduler.scheduleRetry(scopeKey, 'owner-ready')) {
+    needsRetry = true;
+  }
   if (marketOutcome === 'deferred') deferred = true;
 
   const oauthOutcome = await oauthPostCommitStep.run(scopeKey, async () => {
@@ -4085,6 +4119,55 @@ function refreshDesktopTrayMenus(): void {
   linuxTray.refreshMenu();
 }
 
+/**
+ * 每次弹托盘菜单临时建一个 1×1 透明、无 renderer 的 BaseWindow 当菜单 owner,并让它
+ * 获得前台;菜单关闭后销毁。Windows 只在 owner 处于前台时才会在点击外部时关掉菜单,
+ * 而不传 owner 的 `Menu.popup()` 会挂到隐藏的主窗口上(#14445)。
+ *
+ * 这是平台约束下的一次性透明浮层,不走辅助窗口的预热/复用基线:它没有 webContents,
+ * 不承载内容,常驻反而会让隐藏窗口残留在窗口列表里。坐标只用于选对显示器,菜单位置
+ * 仍由 Electron 读取原生光标位置决定。
+ */
+function openWindowsTrayMenuAnchor(): WindowsTrayMenuAnchor<BaseWindow> {
+  const cursor = screen.getCursorScreenPoint();
+  const anchor = new BaseWindow({
+    x: cursor.x,
+    y: cursor.y,
+    width: 1,
+    height: 1,
+    show: false,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    thickFrame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+  });
+  try {
+    anchor.setIgnoreMouseEvents(true);
+    // 托盘点击时 Shell 允许本进程抢前台;全屏应用在前台等场景会失败,菜单仍照常弹出。
+    anchor.show();
+    anchor.focus();
+  } catch (error) {
+    anchor.destroy();
+    throw error;
+  }
+  return {
+    window: anchor,
+    dispose: () => {
+      // 菜单关闭回调里 Electron 可能还在收尾这次菜单运行,下一轮事件循环再销毁 owner。
+      setImmediate(() => {
+        if (!anchor.isDestroyed()) anchor.destroy();
+      });
+    },
+  };
+}
+
 function openWindowsTrayMenu(): void {
   // 这条日志是长期诊断留的,不是临时排查: 上游那条弹不出的 bug 是静默失败(不抛错),
   // 所以日志里有没有这一行,是区分 "右键事件没到" 与 "事件到了但菜单没弹" 的唯一依据。
@@ -4093,7 +4176,7 @@ function openWindowsTrayMenu(): void {
   // debug 会被 shouldLog 过滤掉 —— 那样它恰好在唯一需要它的场景(用户手上的正式包)
   // 里不会出现。频率上也不担心刷屏: 只有用户真的右键托盘图标才会走到这里。
   windowsTrayLog.info('tray right-click received, opening tray menu');
-  popUpWindowsTrayMenu<Menu>({
+  popUpWindowsTrayMenu<Menu, BaseWindow>({
     tray: windowsTray,
     menu: windowsTrayMenu,
     buildMenu: buildDesktopTrayMenu,
@@ -4105,6 +4188,12 @@ function openWindowsTrayMenu(): void {
     },
     releaseActiveMenu: (menu) => {
       activeWindowsTrayMenus.delete(menu);
+    },
+    openAnchor: openWindowsTrayMenuAnchor,
+    onAnchorError: (error) => {
+      windowsTrayLog.warn('tray menu anchor unavailable; menu opens without outside-click dismissal', {
+        error: error instanceof Error ? error.message : String(error),
+      });
     },
     onUnavailable: (reason) => {
       windowsTrayLog.warn('tray menu requested without a live tray icon', { reason });
@@ -4910,6 +4999,7 @@ const createWindow = () => {
         createWindowBackdropMaterialArgument(winBackdropConfig.backgroundMaterial ?? 'none'),
         ...(gpuFallback ? [createGpuFallbackArgument()] : []),
         ...cloudWindowArguments(),
+        ...(hostClientMode ? ['--xdt-host-client'] : []),
       ],
       spellcheck: false,
       // 默认保留 Chromium 后台节流；只有 active turn 或 terminal grace 期间才由
@@ -5348,8 +5438,7 @@ let lastPluginMarketSyncScope: string | null = null;
 let lastPluginMarketSyncAt = 0;
 let lastPluginMarketForegroundScope: string | null = null;
 let lastPluginMarketForegroundAt = 0;
-let pluginMarketPeriodicSyncTimer: ReturnType<typeof setInterval> | null = null;
-const PLUGIN_MARKET_PERIODIC_SYNC_MS = 30 * 60 * 1000;
+
 
 let startupDatabaseSizeWarningStatus: DatabaseSizeWarningStatus = { databaseBytes: null };
 let startupDatabaseSizeWarningStatusChecked = false;
@@ -5400,7 +5489,7 @@ function checkDatabaseSizeWarningAtStartup(): void {
 }
 
 /** Run market discovery and automatic updates for the current stable owner. */
-function syncPluginMarketForActiveOwner(minIntervalMs = 0, trigger: 'foreground' | 'resume' | 'periodic' = 'periodic'): void {
+function syncPluginMarketForActiveOwner(minIntervalMs = 0, trigger: 'foreground' | 'owner-ready' | 'resume' | 'periodic' = 'periodic'): void {
   const session = getActiveAppSession();
   if (!session.dataOwnerId || isAppSessionBoundaryPending()) return;
   const scope = activeOwnerScopeKey();
@@ -5425,6 +5514,10 @@ function syncPluginMarketForActiveOwner(minIntervalMs = 0, trigger: 'foreground'
     lastPluginMarketSyncScope = scope;
     lastPluginMarketSyncAt = Date.now();
     return syncDefaultMarketPlugins(trigger);
+  }).then((outcome) => {
+    if (isAppSessionBoundaryPending() || activeOwnerScopeKey() !== scope) return;
+    if (outcome === 'completed') pluginMarketSyncScheduler.resetRetry();
+    else if (outcome === 'failed') pluginMarketSyncScheduler.scheduleRetry(scope, trigger);
   }).finally(() => {
     if (pluginMarketSyncInFlightScope === scope) pluginMarketSyncInFlightScope = null;
   });
@@ -8624,11 +8717,7 @@ const registerIpcHandlers = () => {
   // 默认插件同步不能依赖用户先打开插件页。启动时本地 owner 已经稳定则立刻
   // 复用市场快照；云端登录/切号的通知可能早于 owner boundary 释放，因此
   // 延迟到当前调用栈结束后再按已提交的新 owner 补跑一次。
-  pluginMarketPeriodicSyncTimer ??= setInterval(
-    () => syncPluginMarketForActiveOwner(PLUGIN_MARKET_PERIODIC_SYNC_MS),
-    PLUGIN_MARKET_PERIODIC_SYNC_MS,
-  );
-  pluginMarketPeriodicSyncTimer.unref();
+  pluginMarketSyncScheduler.start();
   // ── Dialog: 目录选择器（v0.6 新增，与旧 show-open-directory-dialog 并存） ──
   ipcMain.handle(
     'dialog:show-open-directory',
@@ -11977,8 +12066,8 @@ onQuit(
   'plugin-market-periodic-sync',
   () => {
     disposePluginIdleUpgradeGate();
-    if (pluginMarketPeriodicSyncTimer) clearInterval(pluginMarketPeriodicSyncTimer);
-    pluginMarketPeriodicSyncTimer = null;
+    disposePluginMarketBoundaryListener();
+    pluginMarketSyncScheduler.dispose();
   },
   'sync',
 );

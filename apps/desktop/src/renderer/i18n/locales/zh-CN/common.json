@@ -66,6 +66,9 @@
     },
     "openDashboard": "打开 DeepSeek 用量页",
     "deepSeek": {
+      "refresh": "刷新余额",
+      "lastSuccessfulRead": "上次成功查询：{{time}}",
+      "refreshFailed": "刷新失败，显示上次查询的余额。",
       "balanceLine": "余额 {{total}}（充值 {{toppedUp}} / 赠送 {{granted}}）",
       "chipBalance": "余额 {{balance}}",
       "unavailable": "DeepSeek 账户当前无法用于消费，请打开用量页确认账户状态。"
@@ -75,6 +78,7 @@
       "noPlan": "这个 key 没有订阅 GLM Coding Plan（可能是按量付费账户），请在官网确认。"
     },
     "error": {
+      "updating": "连接已变更，请刷新获取最新数据。",
       "no-credentials": "这个供应商没有可用的 API 密钥，请编辑供应商并补齐密钥。",
       "auth": "供应商拒绝了这个 API 密钥，请检查或更换密钥后重试。",
       "rate-limited": "供应商限制了余额查询频率，请稍后重试。",
@@ -6010,6 +6014,7 @@
         "description": "一个 Agent 专用的独立浏览器，与你日常的 Chrome 互不影响",
         "toggleAria": "切换浏览器自动化",
         "toggleHint": "此项目的浏览器设置在该项目的 Agent 会话启动或重启时生效。",
+        "userDefaultScopeHint": "这里修改的是本机默认值。要修改远程项目的设置，请到项目所在的电脑打开设置。",
         "userDefaultToggleHint": "更改浏览器默认值后，AIbert 会在本地 Codex 空闲时自动刷新。原任务和对话记录会保留。Codex 会重新读取所有内置工具设置，并优先采用项目覆盖。Pi 等其他 Agent 在下次启动或重启时采用浏览器默认值。",
         "noProjectHint": "从项目任务中打开「设置」可针对该项目开关浏览器自动化。",
         "detected": "已检测到 {{browser}}",
@@ -10828,6 +10833,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "模型",
+      "plugins": "插件",
+      "description": "查看运行插件的电脑上记录的个人调用历史。",
+      "refresh": "刷新",
+      "empty": "暂无插件调用记录。",
+      "unsupported": "当前版本的 {{appName}} 后台服务暂不支持插件用量历史。",
+      "loadFailed": "无法加载插件用量历史。",
+      "totalCalls": "累计调用",
+      "callsLast7Days": "近 7 天调用",
+      "lastUsed": "最近调用"
+    },
     "description": "你各台电脑上 AIbert 内部产生的 token 用量，默认合并显示，也可以只看某一台。其它电脑需要在线并允许远程控制才能读取，暂时读不到时沿用上次读到的数据。记录从该功能上线起积累，不回填更早的历史。",
     "empty": "还没有用量记录。跑过对话之后，这里会开始积累。",
     "loadFailed": "无法加载用量历史。请重新打开设置后重试。",
@@ -11958,6 +11975,10 @@
       "followingMark": "{{names}}在跟进这个任务"
     },
     "glance": {
+      "openWorkspace": "查看任务",
+      "workspaceTitle": "{{name}} 的任务",
+      "searchWorkspace": "搜索任务标题…",
+      "workspaceEmpty": "暂无任务",
       "open": "{{name}}的近况",
       "computers": "电脑",
       "runningHere": "正在这台电脑上运行",
@@ -13199,6 +13220,11 @@
         "dissolve": "解散群聊",
         "dissolveNote": "解散后无法恢复。所有成员将无法发送消息，进行中的工作会停止，邀请会失效。成员仍可查看原本有权访问的历史消息。",
         "hide": "从我的列表移除",
+        "hiddenGroups": "已隐藏的群聊",
+        "hiddenGroupsEmpty": "没有已隐藏的群聊",
+        "unhide": "取消隐藏",
+        "checkingRestore": "群聊可能已恢复，正在核对最新列表。",
+        "restoreUnverified": "暂时无法核对群聊是否已恢复。请重试以刷新列表。",
         "hideNote": "从你所有设备的列表中移除此群聊。不改变成员关系，不删除历史消息、不停止进行中的工作，也不影响其他成员。",
         "leave": "退出群聊",
         "leaveNote": "你和你的伙伴将退出此群聊，不再接收新消息，也无法查看群历史。",
@@ -18954,6 +18980,7 @@
         "deleteFile": "删除文件"
       },
       "searchPanel": {
+        "hostUnavailable": "当前版本的 {{appName}} 后台服务暂不支持项目搜索。",
         "headingSearch": "搜索",
         "placeholderSearch": "搜索项目",
         "matchCaseAria": "区分大小写",

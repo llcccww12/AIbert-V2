@@ -3753,6 +3753,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // 会自动 cancel 旧的)。详见 main/file-browser/search/index.ts。
   search: {
     start: (params: {
+      sessionId?: string | null;
+      clientSearchId?: string;
       /** 非空 = SSH remote 会话,操作经远端 file-service 执行(main 侧路由)。 */
       remoteHostId?: string | null;
       workdir: string;
@@ -7242,6 +7244,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.invoke('maker:chat-server:mentions', input),
       manage: (input: Parameters<import('../shared/botGroupChat').ChatServerApi['manage']>[0]): ReturnType<import('../shared/botGroupChat').ChatServerApi['manage']> =>
         ipcRenderer.invoke('maker:chat-server:manage', input),
+      ...(process.argv.includes('--xdt-host-client') ? {} : {
+        hiddenGroups: (input: Parameters<NonNullable<import('../shared/botGroupChat').ChatServerApi['hiddenGroups']>>[0]):
+          ReturnType<NonNullable<import('../shared/botGroupChat').ChatServerApi['hiddenGroups']>> =>
+          ipcRenderer.invoke('maker:chat-server:hiddenGroups', input),
+      }),
       projectWorkspace: (input: import('../shared/botGroupChat').ProjectWorkspaceInput): Promise<import('../shared/botGroupChat').ProjectWorkspaceResult> =>
         ipcRenderer.invoke('maker:chat-server:project-workspace', input),
       projectMaterials: (input: Parameters<NonNullable<import('../shared/botGroupChat').ChatServerApi['projectMaterials']>>[0]): ReturnType<NonNullable<import('../shared/botGroupChat').ChatServerApi['projectMaterials']>> =>

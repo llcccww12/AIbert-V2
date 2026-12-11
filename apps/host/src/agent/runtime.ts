@@ -1155,7 +1155,7 @@ export function createHostAgentGraph(options: HostAgentGraphOptions) {
     if (kind !== 'acp') return Boolean(agents[kind]);
     try { maker.getCapabilities('acp'); return true; } catch { return false; }
   };
-  return { maker, agent, codex, pi, gatewayRestart, capabilitiesByAgent, instances: agents, autoReview, piPackages, piKernel,
+  return { getRipgrepBinaryPath: runtimeConfigs.getRipgrepBinaryPath, maker, agent, codex, pi, gatewayRestart, capabilitiesByAgent, instances: agents, autoReview, piPackages, piKernel,
     contextRecovery, modelWindow, disposePluginEngines, hasEngine,
     refreshModels: () => refreshCatalogDerivedModels(maker, modelContext.getSelectableCatalog()),
     agents: Object.keys(agents) as AgentKind[] };

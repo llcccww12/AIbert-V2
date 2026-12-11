@@ -62,10 +62,12 @@ import { AIbertDeviceRow } from './AIbertDeviceRow';
 import { cindyDeviceKey, cindyDeviceOptions } from './aibertDeviceRoster';
 import { BotAvatar } from './BotAvatar';
 import { BotCreateMenu } from './BotCreateMenu';
+import { PartnerSidebarEntry } from './PartnerSidebarEntry';
 import { BotDeleteDialog } from './BotDeleteDialog';
 import { BotGroupSidebarRow } from './BotGroupSidebarRow';
 import { BotGroupSidebarAvatar } from './BotGroupAvatars';
 import { refreshBotGroups, useBotGroupList } from './botGroupStore';
+import { HiddenChatGroupsDialog } from './HiddenChatGroupsDialog';
 import { BOT_GROUP_SETTINGS_PARAM, botGroupActivityAt } from './botGroupPresentation';
 import { chatErrorKey } from './chatError';
 import { subscribeBotReadState, getBotLastReadAtMap, isBotGroupUnread } from './botReadState';
@@ -154,6 +156,9 @@ export function TeammatesSection() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { dataOwnerId } = useAuth();
+  const [hiddenGroupsOwner, setHiddenGroupsOwner] = useState<string>();
+  const canRecoverGroups = Boolean(dataOwnerId && window.electronAPI?.hostConnection?.client !== 'browser'
+    && window.electronAPI?.maker?.chatServer?.hiddenGroups);
   // The sidebar lives in the shell, outside the child route's params context.
   const remoteRoute = matchPath('/bots/remote/:deviceId/:botId', pathname);
   const localRoute = [
@@ -191,6 +196,7 @@ export function TeammatesSection() {
   const [avatarRowElement, setAvatarRowElement] = useState<HTMLDivElement | null>(null);
   const avatarCapacity = useAvatarRowCapacity(avatarRowElement);
   useEffect(() => {
+    setHiddenGroupsOwner(undefined);
     setCollapsed(readTeammatesSectionCollapsed(dataOwnerId));
     setViewMode(readTeammatesViewMode(dataOwnerId));
     setShowCollapsedAvatars(readCollapsedTeammateAvatars(dataOwnerId));
@@ -923,8 +929,20 @@ export function TeammatesSection() {
               <DropdownMenuCheckboxItem checked={showCollapsedAvatars} onCheckedChange={changeCollapsedAvatars}>
                 {t('bots.list.showCollapsedTeammateAvatars')}
               </DropdownMenuCheckboxItem>
+              {canRecoverGroups && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setHiddenGroupsOwner(dataOwnerId ?? undefined)}>
+                    <Eye size={15} />
+                    {t('bots.groupChat.lifecycle.hiddenGroups')}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
+          {canRecoverGroups && hiddenGroupsOwner === dataOwnerId && (
+            <HiddenChatGroupsDialog key={dataOwnerId} onClose={() => setHiddenGroupsOwner(undefined)} />
+          )}
         </div>
       </div>
 
@@ -1096,7 +1114,9 @@ export function TeammatesSection() {
                       remote={'deviceId' in otherBot ? { deviceId: otherBot.deviceId, botId: otherBot.id } : undefined}
                     /></>
                   : botListSubtitleText(bot, t('bots.list.startChat'));
-                return <AIbertDeviceRow key="cindy-devices" current={currentCindy} options={cindyOptions}
+                return <PartnerSidebarEntry key={JSON.stringify([dataOwnerId, 'aibert-devices'])}
+                  bot={local ? { ...local, sessionId: canonicalBotSessionId(local) } : bot} enabled={!collapsed}>
+                  <AIbertDeviceRow current={currentCindy} options={cindyOptions}
                   status={cindyStatus === 'done' || cindyStatus === 'unread' ? statusForBot(bot) : cindyStatus} selected={selected} typing={Boolean(activity || remoteRunning || otherRunning)} subtitle={subtitleText}
                   timestamp={formatBotListTimestamp(local
                     ? botListTimestampAt({ lastMessageAt: local.lastMessageAt, working: Boolean(activity) }, now)
@@ -1120,7 +1140,8 @@ export function TeammatesSection() {
                     openContextMenu('bot', local.id, event.currentTarget, rect.left + 10, rect.bottom);
                   } : 'deviceId' in bot ? remoteBotMenuProps(bot).onKeyDown : undefined}>
                   {local ? renderBotContextMenu(local, selected) : null}
-                </AIbertDeviceRow>;
+                  </AIbertDeviceRow>
+                </PartnerSidebarEntry>;
               }
               const bot = entry.bot;
               if ('deviceId' in bot) {
@@ -1130,7 +1151,8 @@ export function TeammatesSection() {
                 const showRunning = status !== 'awaiting' && bot.online
                   && Boolean(bot.generation || bot.teammateActivity?.phase === 'running');
                 return (
-                  <button key={remoteBotKey(bot)} type="button" aria-current={selected ? 'page' : undefined}
+                  <PartnerSidebarEntry key={JSON.stringify([dataOwnerId, remoteBotKey(bot)])} bot={bot} enabled={!collapsed}>
+                  <button type="button" aria-current={selected ? 'page' : undefined}
                     {...companionDragProps(chatRoute(entry), bot.name)}
                     {...remoteBotMenuProps(bot)}
                     onMouseDown={preventMiddleClickAutoscroll}
@@ -1165,6 +1187,7 @@ export function TeammatesSection() {
                     </span>
                     <span data-teammate-timestamp className={cn('min-w-10 shrink-0 self-start whitespace-nowrap pt-0.5 text-right text-11 tabular-nums', selected ? 'opacity-70' : 'text-[var(--sidebar-list-muted)]')}>{formatBotListTimestamp(bot.activityAt, now, t)}</span>
                   </button>
+                  </PartnerSidebarEntry>
                 );
               }
               const selected = !deviceId && bot.id === botId;
@@ -1191,8 +1214,8 @@ export function TeammatesSection() {
               // tertiary token everywhere else.
               const mutedClass = selected ? 'opacity-70' : 'text-[var(--sidebar-list-muted)]';
               return (
+                <PartnerSidebarEntry key={JSON.stringify([dataOwnerId, bot.id])} bot={{ ...bot, sessionId: canonicalBotSessionId(bot) }} enabled={!collapsed}>
                 <div
-                  key={bot.id}
                   className={cn(
                     'group relative flex w-full items-center rounded-lg transition-colors',
                     selected
@@ -1290,6 +1313,7 @@ export function TeammatesSection() {
                   </button>
                   {renderBotContextMenu(bot, selected)}
                 </div>
+                </PartnerSidebarEntry>
               );
             })}
             {!collapsed && visibleChats.length > CHAT_PREVIEW_LIMIT ? (

@@ -1,5 +1,6 @@
 import {
   activeScheduleFailures,
+  compareFailedScheduleRuns,
   isAutoResumeFailureSupersededBySession,
   isScheduleModelOverloaded,
   type ScheduleSessionProgress,
@@ -280,15 +281,16 @@ export function buildEnvironmentHealthAlerts(
         continue;
       }
       const existing = brokenBySchedule.get(run.scheduleId);
-      const firedAt = run.firedAt ?? 0;
-      const existingFiredAt = existing?.firedAt ?? -1;
-      if (!existing || firedAt > existingFiredAt) {
+      if (!existing || compareFailedScheduleRuns(
+        { runId: run.runId, firedAt: run.firedAt ?? 0 },
+        { runId: existing.runId, firedAt: existing.firedAt ?? 0 },
+      ) > 0) {
         brokenBySchedule.set(run.scheduleId, run);
       }
     }
-    const brokenSchedules = [...brokenBySchedule.values()].sort((a, b) =>
-      a.scheduleId.localeCompare(b.scheduleId),
-    );
+    const brokenSchedules = [...brokenBySchedule.values()]
+      .filter((run) => run.readAt == null)
+      .sort((a, b) => a.scheduleId.localeCompare(b.scheduleId));
     if (brokenSchedules.length === 1) {
       const target = brokenSchedules[0];
       const focusPath = (inputs.scheduleFocusPath ?? DEFAULT_SCHEDULE_FOCUS_PATH)(

@@ -21,12 +21,12 @@
  *   Hosts keeps calling the old name until they are gone;
  * - a change of meaning without a shape change bumps `contractVersion`.
  *
- * Handlers receive the checked positional arguments only. Before a write
- * channel or a long-running read is registered, the handler signature must
- * gain a context (caller audience, ingress owner stamp, AbortSignal): today a
- * proxy timeout or abort does not cancel the Host-side handler.
+ * Handlers receive checked positional arguments and the ingress owner stamp.
+ * Before adding a write or a long-running read, pass caller and cancellation
+ * context. A proxy timeout or abort does not cancel the Host-side handler.
  */
 
+import { PLUGIN_USAGE_HISTORY_IPC } from './hostIpcEntries/pluginUsageHistory.js';
 import { MAKER_SESSION_BACKGROUND_TASKS_IPC } from './hostIpcEntries/makerSessionBackgroundTasks.js';
 import { MAKER_SIDE_CHAT_IPC } from './hostIpcEntries/makerSideChat.js';
 
@@ -56,6 +56,7 @@ export type HostIpcSchema = (
 ) & {
   /** Object property only: may be absent (JSON drops `undefined`). */
   readonly optional?: boolean;
+  readonly nullable?: boolean;
 };
 
 export interface HostIpcEntry {
@@ -64,6 +65,7 @@ export interface HostIpcEntry {
   readonly contractVersion: number;
   readonly audience: readonly HostIpcAudience[];
   readonly access: HostIpcAccess;
+  readonly nativeOnly?: boolean;
   readonly sender: HostIpcSenderKind;
   /** Positional renderer arguments, checked on the Host before the handler runs. */
   readonly params: readonly HostIpcSchema[];
@@ -116,6 +118,7 @@ export interface HostIpcManifest {
 export const HOST_IPC_FAMILIES: Readonly<Record<string, readonly HostIpcEntry[]>> = {
   'maker-session-background-tasks': MAKER_SESSION_BACKGROUND_TASKS_IPC,
   'maker-side-chat': MAKER_SIDE_CHAT_IPC,
+  'plugin-usage-history': PLUGIN_USAGE_HISTORY_IPC,
 };
 
 const byChannel = (a: HostIpcEntry, b: HostIpcEntry) => (a.channel < b.channel ? -1 : a.channel > b.channel ? 1 : 0);
@@ -172,6 +175,7 @@ export function hostIpcFingerprint(entry: HostIpcEntry): string {
  * schema with user data as object keys needs a keyless position first.
  */
 export function checkHostIpcValue(schema: HostIpcSchema, value: unknown, at = 'value'): string | null {
+  if (value === null && schema.nullable) return null;
   switch (schema.type) {
     case 'string':
       if (typeof value !== 'string') return `${at} must be a string`;

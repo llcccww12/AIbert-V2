@@ -66,6 +66,9 @@
     },
     "openDashboard": "開啟 DeepSeek 用量頁",
     "deepSeek": {
+      "refresh": "重新整理餘額",
+      "lastSuccessfulRead": "上次成功查詢：{{time}}",
+      "refreshFailed": "重新整理失敗，顯示上次查詢的餘額。",
       "balanceLine": "餘額 {{total}}（儲值 {{toppedUp}} / 贈送 {{granted}}）",
       "chipBalance": "餘額 {{balance}}",
       "unavailable": "DeepSeek 帳戶目前無法用於儲值消耗，請開啟用量頁確認帳戶狀態。"
@@ -75,6 +78,7 @@
       "noPlan": "這把金鑰沒有訂閱 GLM Coding Plan（可能是按用量付費帳戶），請在官網確認。"
     },
     "error": {
+      "updating": "連線已變更，請重新整理以取得最新資料。",
       "no-credentials": "這個供應商沒有可用的 API 金鑰，請編輯供應商並補齊金鑰。",
       "auth": "供應商拒絕了這個 API 金鑰，請檢查或更換金鑰後重試。",
       "rate-limited": "供應商限制了餘額查詢頻率，請稍後重試。",
@@ -6010,6 +6014,7 @@
         "description": "一個 Agent 專用的獨立瀏覽器，與你日常的 Chrome 互不影響",
         "toggleAria": "切換瀏覽器自動化",
         "toggleHint": "此專案的瀏覽器設定在該專案的 Agent 會話啟動或重新啟動時生效。",
+        "userDefaultScopeHint": "這裡修改的是本機預設值。若要修改遠端專案的設定，請在專案所在的電腦開啟設定。",
         "userDefaultToggleHint": "變更瀏覽器預設值後，AIbert 會在本機 Codex 閒置時自動重新載入。原任務和對話記錄會保留。Codex 會重新讀取所有內建工具設定，並優先採用專案覆蓋。Pi 等其他 Agent 在下次啟動或重新啟動時採用瀏覽器預設值。",
         "noProjectHint": "從專案任務中開啟「設定」可針對該專案開關瀏覽器自動化。",
         "detected": "已偵測到 {{browser}}",
@@ -10828,6 +10833,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "模型",
+      "plugins": "插件",
+      "description": "查看執行插件的電腦上記錄的個人呼叫記錄。",
+      "refresh": "重新整理",
+      "empty": "目前沒有插件呼叫記錄。",
+      "unsupported": "目前版本的 {{appName}} 後台服務不支援插件用量記錄。",
+      "loadFailed": "無法載入插件用量記錄。",
+      "totalCalls": "累計呼叫",
+      "callsLast7Days": "最近 7 天的呼叫",
+      "lastUsed": "上次呼叫"
+    },
     "description": "你各台電腦上 AIbert 內部產生的 token 用量，預設合併顯示，也可以只看某一台。其他電腦需要在線並允許遠端控制才能讀取，暫時讀不到時沿用上次讀到的資料。紀錄從該功能上線起累積，不回填更早的歷史。",
     "empty": "還沒有用量紀錄。跑過對話之後，這裡會開始累積。",
     "loadFailed": "無法載入用量歷史。請重新開啟設定後再試一次。",
@@ -11958,6 +11975,10 @@
       "followingMark": "{{names}}在跟進這個任務"
     },
     "glance": {
+      "openWorkspace": "查看任務",
+      "workspaceTitle": "{{name}} 的任務",
+      "searchWorkspace": "搜尋任務標題…",
+      "workspaceEmpty": "目前沒有任務",
       "open": "{{name}}的近況",
       "computers": "電腦",
       "runningHere": "正在這台上執行",
@@ -13199,6 +13220,11 @@
         "dissolve": "解散群聊",
         "dissolveNote": "解散後無法恢復。所有成員將無法傳送訊息，進行中的工作會停止，邀請會失效。成員仍可查看原本有權存取的歷史訊息。",
         "hide": "從我的列表移除",
+        "hiddenGroups": "已隱藏的群聊",
+        "hiddenGroupsEmpty": "沒有已隱藏的群聊",
+        "unhide": "取消隱藏",
+        "checkingRestore": "群聊可能已恢復，正在核對最新清單。",
+        "restoreUnverified": "暫時無法確認群聊是否已恢復。請重試以重新整理清單。",
         "hideNote": "從你所有裝置的列表中移除此群聊。不改變成員關係，不刪除歷史訊息、不停止進行中的工作，也不影響其他成員。",
         "leave": "退出群聊",
         "leaveNote": "你和你的夥伴將退出此群聊，不再接收新訊息，也無法查看群歷史。",
@@ -18954,6 +18980,7 @@
         "deleteFile": "刪除檔案"
       },
       "searchPanel": {
+        "hostUnavailable": "目前版本的 {{appName}} 後台服務尚不支援專案搜尋。",
         "headingSearch": "搜尋",
         "placeholderSearch": "搜尋專案",
         "matchCaseAria": "區分大小寫",

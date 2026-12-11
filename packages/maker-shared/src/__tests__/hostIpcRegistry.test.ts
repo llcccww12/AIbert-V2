@@ -28,6 +28,8 @@ import {
  * editing this table. Keys stay sorted (checked below).
  */
 const LOCKED_FINGERPRINTS: Record<string, string> = {
+  'ghosts:usage-history': '0b377213f3dbbd1c',
+  'ghosts:usage-history-summary': '330dd0a136040520',
   'maker:session-background-tasks:list': '57eb48ca440d1aa0',
   'maker:side-chat:list:v1': '6190d57f7d39b3a1',
 };

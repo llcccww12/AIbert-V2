@@ -10,6 +10,8 @@ export default {
   },
   cases: {
     default: { about: 'Edit values and explicitly submit the displayed message' },
+    choices: { about: 'Rich answer choices flow across available space', viewport: { width: 760, height: 520 } },
+    'choices-narrow': { about: 'Long mixed-language choice labels wrap in one column at 320px', viewport: { width: 320, height: 520 } },
     narrow: { about: 'Controls and submitted message at 320px', viewport: { width: 320, height: 520 } },
     readonly: { about: 'Read-only history cannot send a message' },
     'argument-limit': { about: '#13479: a send expression with 33 entries keeps selection editable and explains the limit at 320px', viewport: { width: 320, height: 520 } },
@@ -18,6 +20,42 @@ export default {
     'invalid-image-readonly': { about: 'Read-only invalid images cannot submit recovery messages' },
   },
   async check(page, ui) {
+    if (ui.case.startsWith('choices')) {
+      const choice = page.getByRole('button', { name: /ReviewDesktop/ });
+      const group = page.locator('[data-rich-node="choices"]');
+      await choice.waitFor();
+      const geometry = await group.evaluate(node => {
+        const buttons = [...node.querySelectorAll('button')];
+        const groupBounds = node.getBoundingClientRect();
+        const label = buttons[1].firstElementChild;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const lines = [...range.getClientRects()].filter(rect => rect.width > 0);
+        return {
+          fits: buttons.every(button => {
+            const bounds = button.getBoundingClientRect();
+            return bounds.left >= groupBounds.left && bounds.right <= groupBounds.right + 1
+              && button.scrollWidth <= button.clientWidth + 1;
+          }),
+          tops: buttons.map(button => button.getBoundingClientRect().top),
+          lineCount: new Set(lines.map(rect => rect.top)).size,
+        };
+      });
+      assert.equal(geometry.fits, true);
+      if (ui.case.endsWith('narrow')) {
+        assert.equal(new Set(geometry.tops).size, 3);
+        assert.ok(geometry.lineCount > 1);
+      } else {
+        assert.ok(new Set(geometry.tops).size < 3);
+      }
+      assert.equal(await page.getByTestId('sent-messages').innerText(), '');
+      await ui.capture('choices');
+      await choice.click();
+      await page.waitForFunction(() => document.querySelector('[data-testid="sent-messages"]').textContent === '请先核对兼容性。');
+      assert.equal(await choice.isDisabled(), true);
+      assert.equal(await page.getByRole('button', { name: '采用摘要', exact: true }).isEnabled(), true);
+      return;
+    }
     if (ui.case.startsWith('invalid-image')) {
       assert.equal(await page.getByRole('status').innerText(), await ui.t('richAnswer.invalidImageReference'));
       const button = page.getByRole('button', { name: await ui.t('richAnswer.requestImageAgain'), exact: true });

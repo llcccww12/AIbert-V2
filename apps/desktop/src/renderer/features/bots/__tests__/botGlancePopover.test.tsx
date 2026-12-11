@@ -12,12 +12,14 @@
  * - tier：unit（jsdom 渲染真实组件，宿主 API 用内存 fake）。
  * - 实测耗时：见 PR（pnpm --dir apps/desktop exec vitest run 本文件）。
  */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BotChatIdentity } from '../BotSessionContentHeader';
+import { registerInboxCompletion } from '@/features/cc-agent/sidebar/taskInboxActions';
 
 const h = vi.hoisted(() => ({
   navigate: vi.fn(),
+  patchMeta: vi.fn(),
   insert: vi.fn(),
   toastInfo: vi.fn(),
   toastError: vi.fn(),
@@ -30,6 +32,11 @@ const h = vi.hoisted(() => ({
   refs: [] as Array<Record<string, unknown>>,
   statuses: new Map(),
   attention: new Map(),
+  localActivity: new Map(),
+  remoteActivity: new Map(),
+  remoteFailed: new Set<string>(),
+  remoteQuestions: new Set<string>(),
+  pendingSnoozes: new Map<string, string | null>(),
   scopes: [] as Array<Record<string, unknown>>,
   pin: vi.fn(),
   openExternal: vi.fn(),
@@ -49,6 +56,7 @@ vi.mock('@/lib/orcaSessionIdentity', () => ({ resolveSessionRoute: async (id: st
 vi.mock('@/lib/makerChatStore', () => ({ makerChatStore: { sendMessage: h.send } }));
 vi.mock('@/lib/sessionService', () => ({
   get: async (id: string) => ({ id, model: 'm', effort: 'high', permissionMode: 'auto', workingDir: '/w' }),
+  patchMeta: h.patchMeta,
 }));
 vi.mock('../BotAvatar', () => ({ BotAvatar: () => <span data-testid="bot-avatar" /> }));
 vi.mock('../BotHomeComputerSetting', () => ({
@@ -65,15 +73,34 @@ vi.mock('@/features/device-link/refreshRemoteSessions', () => ({ refreshRemoteDe
 vi.mock('@/hooks/useCCSessions', () => ({ useCCSessions: () => ({ sessions: h.sessions }) }));
 vi.mock('@/features/device-link/remoteProjectsStore', () => ({
   useRemoteProjectSessions: () => h.remoteSessions,
+  useRemoteFailedScheduleRows: () => h.remoteFailed,
   remoteProjectsStore: { getSessionDeviceId: (id: string) => h.remoteSessions.find(task => task.id === id)?.deviceLinkDeviceId,
     getDeviceSessions: () => h.remoteSessions, pinSessionOrigin: h.pin },
 }));
 vi.mock('../botFollowScopes', async importOriginal => {
   const actual = await importOriginal<typeof import('../botFollowScopes')>();
-  return { ...actual, useTaskCreatorIndex: () => new Map(h.scopes.map(scope =>
-    [JSON.stringify([scope.deviceId ?? null, scope.sessionId]), new Set([JSON.stringify([null, 'bot-1'])])])) };
+  return { ...actual, useTaskCreatorIndex: () => new Map(h.scopes.map(scope => [
+    typeof scope.botId === 'string'
+      ? `creator:${actual.taskBotKey({ id: scope.botId, deviceId: String(scope.deviceId) })}`
+      : JSON.stringify([scope.deviceId ?? null, scope.sessionId]),
+    new Set([JSON.stringify([null, 'bot-1'])]),
+  ])) };
 });
-vi.mock('@/lib/sessionAttentionStore', () => ({ useSessionAttentionKind: (id: string) => h.attention.get(id) }));
+vi.mock('@/lib/sessionAttentionStore', () => ({ useSessionAttentionKinds: () => h.attention }));
+vi.mock('@/state/agentIslandActivity', () => ({ useAgentIslandActivityMap: () => h.localActivity }));
+vi.mock('@/features/device-link/offlineInboxIntentsStore', async importOriginal => ({
+  ...await importOriginal<typeof import('@/features/device-link/offlineInboxIntentsStore')>(),
+  getOfflineInboxIntent: (_deviceId: string, id: string) => h.pendingSnoozes.has(id)
+    ? { kind: 'snooze', snoozedUntil: h.pendingSnoozes.get(id) } : undefined,
+}));
+vi.mock('@/features/device-link/remoteSessionActivityStore', () => ({
+  getRemoteSessionActivity: (id: string, deviceId: string) => h.remoteActivity.get(`${deviceId}:${id}`),
+  useRemoteSessionActivityRevision: () => 0,
+}));
+vi.mock('@/features/cc-agent/lib/orcaLeadWorkerAttention', () => ({
+  useRemoteOrcaQuestionLeadRows: () => h.remoteQuestions,
+}));
+vi.mock('@/features/scheduler/lib/scheduleSessionBinding', () => ({ useActiveFollowUpSessions: () => new Set() }));
 vi.mock('@/contexts/PrRefsContext', () => ({
   usePrActions: () => ({ registerPrConsumer: () => () => undefined }),
   usePrRefsForSessions: (ids: string[]) => h.refs.filter(ref => ids.includes(ref.sessionId as string)),
@@ -89,7 +116,10 @@ const { BotGlanceButton } = await import('../BotGlancePopover');
 const openPath = vi.fn(async () => ({ ok: true }));
 
 beforeEach(() => {
-  h.sessions = []; h.remoteSessions = []; h.refs = []; h.scopes = []; h.statuses.clear(); h.attention.clear();
+  h.sessions = []; h.remoteSessions = []; h.refs = []; h.scopes = []; h.statuses.clear(); h.attention.clear(); h.localActivity.clear(); h.remoteActivity.clear();
+  h.pendingSnoozes.clear();
+  h.remoteFailed.clear();
+  h.remoteQuestions.clear();
   h.local = [];
   h.remote = [];
   h.delegations = [];
@@ -136,6 +166,87 @@ describe('BotGlanceButton', () => {
     fireEvent.click(screen.getByText('Session title B'));
     await waitFor(() => expect(h.navigate).toHaveBeenCalledWith('/cc-agent/task-b'));
     expect(h.pin).toHaveBeenCalledWith('mini', 'task-b');
+  });
+
+  // Tier 1: earlier the glance mixed running work and tasks awaiting the user.
+  it('groups partner tasks by their live local or remote state and keeps archived history visible', async () => {
+    const base = { status: 'active', updatedAt: '2026-10-28T10:00:00Z' };
+    h.sessions = [
+      { ...base, id: 'local', title: 'Waiting for approval' },
+      { ...base, id: 'history', title: 'Archived result', status: 'archived' },
+    ];
+    h.remoteSessions = [{ ...base, id: 'remote', title: 'Remote task running', deviceLinkDeviceId: 'mini' }];
+    h.scopes = [{ sessionId: 'local' }, { sessionId: 'history' }, { sessionId: 'remote', deviceId: 'mini' }];
+    h.localActivity.set('local', { phase: 'needs-interaction' });
+    h.remoteActivity.set('mini:remote', { phase: 'running' });
+    await openGlance();
+
+    const tasksUnder = (label: string) => within(screen.getByRole('heading', { name: label }).closest('section')!);
+    expect(tasksUnder('ccAgent.sidebar.inbox.inbox').getByText('Waiting for approval')).toBeTruthy();
+    expect(tasksUnder('ccAgent.sidebar.inbox.working').getByText('Remote task running')).toBeTruthy();
+    expect(tasksUnder('bots.glance.recentTasks').getByText('Archived result')).toBeTruthy();
+  });
+
+  it('keeps remote failures and unanswered worker questions in the partner inbox without live activity', async () => {
+    const base = { status: 'active', deviceLinkDeviceId: 'mini', updatedAt: '2026-10-28T10:00:00Z' };
+    const routine = { ...base, source: 'bot', companion: { id: 'bot-1', role: 'routine' } };
+    const failed = { ...routine, id: 'failed', title: 'Remote automation failed' };
+    const waiting = { ...routine, id: 'question', title: 'Remote worker awaiting a reply' };
+    h.remoteSessions = [failed, waiting];
+    h.scopes = [{ botId: 'bot-1', deviceId: 'mini' }];
+    h.remoteFailed.add('mini:failed');
+    h.remoteQuestions.add('mini:question');
+    await openGlance();
+    const inbox = within(screen.getByRole('heading', { name: 'ccAgent.sidebar.inbox.inbox' }).closest('section')!);
+    expect(inbox.getByText(failed.title)).toBeTruthy();
+    expect(inbox.getByText(waiting.title)).toBeTruthy();
+  });
+
+  // Unit: the remote list already projects queued snoozes, but the real partner inbox
+  // used to force canceled or expired rows into a later section while the host was offline.
+  it('returns canceled and expired offline snoozes to the partner inbox', async () => {
+    const base = { status: 'active', deviceLinkDeviceId: 'mini', updatedAt: '2026-10-28T10:00:00Z' };
+    const canceled = { ...base, id: 'canceled', title: 'Canceled snooze', snoozedUntil: null };
+    const expired = { ...base, id: 'expired', title: 'Expired snooze', snoozedUntil: '2000-01-01T00:00:00Z' };
+    h.remoteSessions = [canceled, expired];
+    h.scopes = [canceled, expired].map(task => ({ sessionId: task.id, deviceId: 'mini' }));
+    h.pendingSnoozes.set(canceled.id, canceled.snoozedUntil);
+    h.pendingSnoozes.set(expired.id, expired.snoozedUntil);
+    await openGlance();
+    const inbox = within(screen.getByRole('heading', { name: 'ccAgent.sidebar.inbox.inbox' }).closest('section')!);
+    expect(inbox.getByText(canceled.title)).toBeTruthy();
+    expect(inbox.getByText(expired.title)).toBeTruthy();
+  });
+
+  // Tier 1: activate the actual partner controls, with an ordinary inbox handler and mocked host.
+  it('dispatches completion with the exact host row and lets the owner defer a pending task', async () => {
+    const task = { id: 'pending', title: 'Review result', status: 'active', updatedAt: '2026-10-28T10:00:00Z' };
+    h.sessions = [task];
+    h.scopes = [{ sessionId: task.id }];
+    h.patchMeta.mockImplementation(async (_id: string, patch: { snoozedUntil: string }) => ({ ...task, ...patch }));
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const complete = vi.fn(() => promise);
+    const unregister = registerInboxCompletion(complete);
+
+    try {
+      await openGlance();
+      const done = screen.getByRole('button', { name: 'ccAgent.sidebar.inbox.complete' });
+      fireEvent.click(done);
+      fireEvent.click(done);
+      expect(complete).toHaveBeenCalledExactlyOnceWith(task, expect.any(Function));
+      expect(h.navigate).not.toHaveBeenCalled();
+
+      await act(async () => resolve());
+      const snooze = screen.getByRole('button', { name: 'ccAgent.sidebar.inbox.snooze' });
+      fireEvent.keyDown(snooze, { key: 'Enter' });
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'ccAgent.sidebar.inbox.indefinite' }));
+      await waitFor(() => expect(h.patchMeta).toHaveBeenCalledExactlyOnceWith(
+        task.id, { snoozedUntil: '9999-12-31T23:59:59.999Z' }, { kind: 'local' },
+      ));
+      expect(h.navigate).not.toHaveBeenCalled();
+    } finally {
+      act(unregister);
+    }
   });
 
   it('lists Cindy on each computer: this one first, online ones selectable, offline ones folded', async () => {

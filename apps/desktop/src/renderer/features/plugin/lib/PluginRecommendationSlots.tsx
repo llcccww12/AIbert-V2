@@ -12,7 +12,7 @@ const OVERLAY = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="li
 const CLOSED = '[hidden], [aria-hidden="true"], [data-state="closed"]';
 
 /** Kept in the existing catalog view memory across tab, search and detail visits. */
-export type PluginRecommendationOrder = { ids: string[]; completed?: number };
+export type PluginRecommendationOrder = { ids: string[]; completed?: number; seenIds?: string[] };
 export type PluginRecommendationDeck = { items: readonly PluginMarketItem[]; outgoingId?: string };
 
 export function selectPluginRecommendationBatch(items: readonly PluginMarketItem[], ids: readonly string[]) {
@@ -22,15 +22,25 @@ export function selectPluginRecommendationBatch(items: readonly PluginMarketItem
     .filter(item => item !== undefined);
 }
 
-function shuffleBatch(items: readonly PluginMarketItem[], currentIds: readonly string[]) {
-  const shuffled = [...items];
+function shuffleIds(ids: readonly string[]) {
+  const shuffled = [...ids];
   for (let index = shuffled.length - 1; index > 0; index--) {
     const other = Math.floor(Math.random() * (index + 1));
     [shuffled[index], shuffled[other]] = [shuffled[other]!, shuffled[index]!];
   }
-  const batch = shuffled.slice(0, 3);
-  if (batch.every(item => currentIds.includes(item.pluginId))) batch[2] = shuffled[3]!;
-  return batch.map(item => item.pluginId);
+  return shuffled;
+}
+
+function pickNextRecommendationBatch(items: readonly PluginMarketItem[], order: PluginRecommendationOrder): string[] {
+  const candidates = [...new Set(items.map(item => item.pluginId))];
+  const current = new Set(order.ids);
+  const seen = new Set([...order.seenIds ?? [], ...order.ids]);
+  const unseen = shuffleIds(candidates.filter(id => !seen.has(id)));
+  const previouslySeen = shuffleIds(candidates.filter(id => seen.has(id) && !current.has(id)));
+  const visible = shuffleIds(candidates.filter(id => current.has(id)));
+  const next = [...unseen, ...previouslySeen, ...visible].slice(0, 3);
+  order.seenIds = unseen.length <= next.length ? next : candidates.filter(id => seen.has(id) || next.includes(id));
+  return next;
 }
 
 /** The loaded cards and placeholders use the exact same grid and row height. */
@@ -68,6 +78,9 @@ export function PluginRecommendationSlots({ loading, items, order, active, busy,
       const ids = slots.map(item => item.pluginId);
       if (ids.some(id => !order.ids.includes(id))) order.completed = 0;
       order.ids = ids;
+      if (ids.some(id => !order.seenIds?.includes(id))) {
+        order.seenIds = [...new Set([...(order.seenIds ?? []), ...ids])];
+      }
     }
     synchronizeRef.current?.();
   });
@@ -147,7 +160,7 @@ export function PluginRecommendationSlots({ loading, items, order, active, busy,
         if (clock.playState === 'running') clock.pause();
       } else if (!push && (order.completed ?? 0) >= 3 && (shuffleRef.current?.candidates.length ?? 0) > 3) {
         const next = shuffleRef.current!;
-        const ids = shuffleBatch(next.candidates, order.ids);
+        const ids = pickNextRecommendationBatch(next.candidates, order);
         order.completed = 0;
         order.ids = ids;
         clock.currentTime = 0;
@@ -280,7 +293,7 @@ export function PluginRecommendationSlots({ loading, items, order, active, busy,
       <h2 className="text-16 font-medium text-[var(--text-primary)]">{shuffle.title}</h2>
       <Button variant="secondary" size="sm" compact disabled={!canShuffle} onClick={event => {
         if (!canShuffle) return;
-        const ids = shuffleBatch(shuffle.candidates, slots.map(item => item.pluginId));
+        const ids = pickNextRecommendationBatch(shuffle.candidates, order);
         order.completed = 0;
         order.ids = ids;
         shuffle.onChange(ids);

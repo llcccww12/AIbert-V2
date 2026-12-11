@@ -24,10 +24,25 @@ export default {
     'src/renderer/features/bots/botGroupStore': { partial: `export const useBotGroupList=()=>({groups:${data}.groups||[],loaded:true});` },
     'src/renderer/features/device-link/useDeviceLinkDeviceList': { partial: 'export const useDeviceLinkDeviceList=()=>[]; export const useDeviceLinkDeviceListRequestState=()=>({status:"ready",error:null});' },
     'src/renderer/state/agentIslandActivity': { partial: `export const useAgentIslandActivityMap=()=>new Map(${data}.activities||[]);` },
+    'src/renderer/hooks/useCCSessions': { partial: `const empty=[]; export const useCCSessions=()=>({ sessions:${data}.tasks??empty,isLoading:false });` },
+    'src/renderer/features/bots/botFollowScopes': { partial: `export const useTaskCreatorIndex=()=>new Map((${data}.tasks??[]).map(task=>[JSON.stringify([null,task.id]),new Set([JSON.stringify([null,task.owner])])]));` },
     'src/renderer/features/bots/BotCreateMenu': 'export const BotCreateMenu=()=>null;',
     'src/renderer/features/bots/BotDeleteDialog': 'export const BotDeleteDialog=()=>null;',
   },
   cases: {
+    'partner-tasks': {
+      about: 'Expand the actual teammate list, keeping each partner’s work separate',
+      data: {
+        profiles: profiles.slice(1, 3).map((profile, index) => ({ ...profile, lastMessageAt: Date.now() - (index + 2) * 60_000 })),
+        remoteBots: [], route: '/bots/mate-2',
+        tasks: [
+          { id: 'writer-task', title: 'Draft project brief', owner: 'mate-2', status: 'active' },
+          { id: 'writer-done', title: 'Send weekly notes', owner: 'mate-2', status: 'archived' },
+          { id: 'writer-later', title: 'Review images', owner: 'mate-2', status: 'active', snoozedUntil: '9999-12-31T23:59:59.999Z' },
+          { id: 'research-task', title: 'Read interviews', owner: 'mate-3', status: 'active' },
+        ],
+      },
+    },
     'startup-read-pending': {
       about: '#9706: initial read is pending; show loading instead of implying no buddies',
       data: { profiles: [], remoteBots: [], route: '/bots', loadState: 'pending' },
@@ -276,6 +291,23 @@ export default {
     },
   },
   async check(page, ui) {
+    if (ui.case === 'partner-tasks') {
+      const writer = page.getByRole('button', { name: await ui.t('bots.glance.workspaceTitle', { name: 'Writer' }), exact: true });
+      await writer.click();
+      await page.getByText('Draft project brief', { exact: true }).waitFor();
+      await page.getByText('Send weekly notes', { exact: true }).waitFor();
+      await page.getByText('Review images', { exact: true }).waitFor();
+      assert.equal(await page.getByText('Read interviews', { exact: true }).count(), 0);
+      await ui.capture('partner-tasks');
+      await writer.click();
+      await page.getByText('Draft project brief', { exact: true }).waitFor({ state: 'hidden' });
+      const researcher = page.getByRole('button', {
+        name: await ui.t('bots.glance.workspaceTitle', { name: 'Researcher' }), exact: true,
+      });
+      await researcher.click();
+      await page.getByText('Read interviews', { exact: true }).waitFor();
+      return;
+    }
     if (ui.case === 'archived-groups') {
       const entry = page.getByRole('button', { name: await ui.t('bots.groupChat.sidebar.archivedGroups') });
       assert.equal(await entry.getAttribute('aria-expanded'), 'false');

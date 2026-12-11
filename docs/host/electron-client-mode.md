@@ -57,7 +57,12 @@ CINDY_HOST_API=http://127.0.0.1:3456 pnpm --filter desktop dev
 | `app-shortcuts:read` / `write` | `POST /api/settings/shortcuts/*` |
 | `local-db:project-aliases:list` / `set` / `delete` | `POST /api/project-aliases/*` |
 | `auth:refresh` / `auth:get-state` | `POST /api/auth/*`（单写者令牌刷新） |
+| `maker:search:start` / `cancel` / `event` | `POST /api/project-search/stream` |
 | 事件流 | `GET /events`（带序号断线重连补读） → `maker:event` 及各项设置/会话/消息广播 |
+
+项目搜索使用独立的原生回环流。Host 以已登记的本机任务工作目录为准，校验发起账号、Host 实例和目录边界。
+搜索结果只返回给发起窗口。发起新搜索、关窗或切换账号会中止旧搜索，取消不会影响其他窗口的事件流。
+旧 Host 返回能力不支持，界面提示当前 Host 暂不支持项目搜索。
 
 ## 实测发现并修掉的问题
 

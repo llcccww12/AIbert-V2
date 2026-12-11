@@ -72,6 +72,29 @@ function fixture(loadPage: (query: PluginMarketQuery) => Promise<PluginMarketPag
   return { cache, view };
 }
 
+// Unit / #17449: a hidden prewarm should not compete with the visible page's first frame.
+it('defers idle catalog reads and cancels them when the retained browser unmounts', async () => {
+  const loadPage = vi.fn(async () => page(0, 1));
+  const cache = { current: emptyPluginBrowserCache() };
+  const idle = vi.fn((_callback: IdleRequestCallback) => 7);
+  const cancelIdle = vi.fn();
+  vi.stubGlobal('requestIdleCallback', idle);
+  vi.stubGlobal('cancelIdleCallback', cancelIdle);
+  try {
+    const browser = render(<PluginCatalogBrowser cacheRef={cache} ownerKey="owner" revision="revision"
+      query="" scope="all" onScope={() => {}} visible={false} prewarm showOrganization={false}
+      scrollRef={createRef<HTMLElement | null>()} loadPage={loadPage}
+      renderItem={row => <article>{row.name}</article>} />);
+    expect(idle).toHaveBeenCalledTimes(1);
+    expect(loadPage).not.toHaveBeenCalled();
+    browser.unmount();
+    expect(cancelIdle).toHaveBeenCalledWith(7);
+    expect(loadPage).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 function openSourceMenu() {
   fireEvent.keyDown(screen.getByRole('combobox', { name: /^settings\.ghosts\.page\.filtersAria/ }), { key: 'ArrowDown' });
 }

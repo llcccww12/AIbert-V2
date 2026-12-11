@@ -38,6 +38,8 @@ In AIbert, work-log rows use readable titles for the host’s MCP calls. A recor
 
 ### Desktop message nav rail preview
 
+提问导航条在普通任务和伙伴私聊里使用同一个个性化开关。伙伴私聊仅为已加载的消息显示导航，开启该功能不会触发伙伴历史的后台补页。
+
 提问导航条的悬停预览在首行标出发送者，有发送时间时一并显示。圆角底框只用来标出本人的提问：只有本人提问才放进与用户气泡同色（`--msg-user-bg`）的圆角框。本人身份与聊天来源一致，设备标签只说明发送设备。其他来源沿用聊天的署名和图标，正文使用次级文字色，不得加圆角底框；给所有消息加框就无法一眼认出自己的提问。
 
 ### Desktop chat threads

@@ -17,6 +17,7 @@ import {
   atomicWriteFileSync,
   readAtomicFileSync,
 } from '../utils/atomicWriteFile.js';
+import { acquirePluginMarketLedgerWriteLock, PluginMarketLedgerBusyError } from './ledgerWriteLock.js';
 
 const LEDGER_SCHEMA_VERSION = 1;
 export const LEDGER_PENDING_FILE = 'ledger.v1.pending.json';
@@ -246,11 +247,15 @@ type InstallationsFileRead = {
 };
 
 /** 读取并解析一个账本 JSON 文件的 installations 段;文件不存在返回空。 */
-function readInstallationsFile(filePath: string): InstallationsFileRead {
+function readInstallationsFile(filePath: string, repair = true): InstallationsFileRead {
   // 读失败与解析失败分开处理:文件不存在(ENOENT)才是空;文件在但读不到(文件锁/
   // 权限/瞬时 I/O)或备份救不回来时由 readAtomicFileSync **上抛**——降级成空会让
   // 紧接着的写入把真实记录覆盖掉；损坏的文件也必须留给上层处理。
-  const text = readAtomicFileSync(filePath);
+  const text = readAtomicFileSync(filePath, { repair });
+  return parseInstallationsText(text);
+}
+
+function parseInstallationsText(text: string | null): InstallationsFileRead {
   if (text === null) return { kind: 'absent', installations: {}, raw: null };
   let parsed: unknown;
   try {
@@ -349,15 +354,12 @@ export class PluginMarketLedger {
     return path.join(path.dirname(this.filePath()), LEDGER_PENDING_FILE);
   }
 
-  private recoverPendingWrite(): void {
-    const text = readAtomicFileSync(this.pendingFilePath());
-    if (text === null) return;
+  private readPendingWrite(): LedgerWriteJournal['targets'] | null {
+    const text = readAtomicFileSync(this.pendingFilePath(), { repair: false });
+    if (text === null) return null;
     let parsed: unknown;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      throw new Error('Plugin market ledger pending write is unreadable');
-    }
+    try { parsed = JSON.parse(text); }
+    catch { throw new Error('Plugin market ledger pending write is unreadable'); }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
         (parsed as Record<string, unknown>).schemaVersion !== LEDGER_SCHEMA_VERSION) {
       throw new Error('Plugin market ledger pending write is unreadable');
@@ -372,13 +374,28 @@ export class PluginMarketLedger {
         !isLedgerSnapshotText(snapshot.main)) {
       throw new Error('Plugin market ledger pending write is unreadable');
     }
-    atomicWriteFileSync(this.nsFilePath(), snapshot.namespaced);
-    atomicWriteFileSync(this.customFilePath(), snapshot.custom);
-    atomicWriteFileSync(this.filePath(), snapshot.main);
+    return { namespaced: snapshot.namespaced, custom: snapshot.custom, main: snapshot.main };
+  }
+
+  private finishPendingWrite(): void {
+    fs.rmSync(this.pendingFilePath() + '.bak', { force: true });
+    fs.rmSync(this.pendingFilePath(), { force: true });
+  }
+
+  private beginWrite(waitOnHost = true): Disposable {
+    const lock = acquirePluginMarketLedgerWriteLock(this.filePath(), waitOnHost);
     try {
-      fs.unlinkSync(this.pendingFilePath());
+      const pending = this.readPendingWrite();
+      if (pending) {
+        atomicWriteFileSync(this.nsFilePath(), pending.namespaced);
+        atomicWriteFileSync(this.customFilePath(), pending.custom);
+        atomicWriteFileSync(this.filePath(), pending.main);
+        this.finishPendingWrite();
+      }
+      return lock;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      lock[Symbol.dispose]();
+      throw error;
     }
   }
 
@@ -387,12 +404,37 @@ export class PluginMarketLedger {
     custom: InstallationsFileRead;
     namespaced: InstallationsFileRead;
   } {
-    this.recoverPendingWrite();
-    return {
-      main: readInstallationsFile(this.filePath()),
-      custom: readInstallationsFile(this.customFilePath()),
-      namespaced: readInstallationsFile(this.nsFilePath()),
+    const file = this.filePath();
+    const stamp = () => {
+      const stat = fs.statSync(file, { bigint: true, throwIfNoEntry: false });
+      return stat && `${stat.dev}:${stat.ino}:${stat.ctimeNs}`;
     };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const before = stamp();
+      const pending = this.readPendingWrite();
+      if (pending) {
+        try {
+          // Recover an abandoned journal only if its writer has released the lock.
+          // A live writer's complete journal can be read without rewriting any files.
+          using lock = this.beginWrite(false);
+          return this.readFiles();
+        } catch (error) {
+          if (!(error instanceof PluginMarketLedgerBusyError)) throw error;
+          return {
+            main: parseInstallationsText(pending.main),
+            custom: parseInstallationsText(pending.custom),
+            namespaced: parseInstallationsText(pending.namespaced),
+          };
+        }
+      }
+      const files = {
+        main: readInstallationsFile(file, false),
+        custom: readInstallationsFile(this.customFilePath(), false),
+        namespaced: readInstallationsFile(this.nsFilePath(), false),
+      };
+      if (this.readPendingWrite() === null && before === stamp()) return files;
+    }
+    throw new Error('Plugin market ledger changed during read');
   }
 
   private mergeInstallations(
@@ -510,14 +552,19 @@ export class PluginMarketLedger {
   }
 
   markRemovedRecordIfUnchanged(record: PluginMarketInstallationRecord, userId: string | null): boolean {
-    const current = this.installationForPlugin(record);
+    using lock = this.beginWrite();
+    const data = this.read();
+    const current = data.installations[pluginLedgerRecordKey(record)];
     if (!current) return false;
-    // A verified reporting-root backfill does not replace the captured installation.
-    // Every other provenance field (and an already pinned root) still participates in CAS.
-    const expected = record.serverRoot === undefined && current.serverRoot
-      ? { ...record, serverRoot: current.serverRoot } : record;
+    // A catalog backfill for the same public key or a verified reporting-root backfill
+    // does not replace the captured installation. Keep comparing the remaining provenance.
+    const expected = { ...record };
+    if (expected.serverRoot === undefined && current.serverRoot) expected.serverRoot = current.serverRoot;
+    if (expected.scope === 'public' && !hasDeliveryNamespace(expected) && current.namespace === null) {
+      expected.namespace = null;
+    }
     if (canonicalJson(current) !== canonicalJson(expected)) return false;
-    this.markRemovedRecord(current, userId);
+    this.publishRemoval(data, current, userId);
     return true;
   }
 
@@ -603,6 +650,7 @@ export class PluginMarketLedger {
   }
 
   upsertInstallation(record: PluginMarketInstallationRecord): void {
+    using lock = this.beginWrite();
     const data = this.read();
     this.putRecord(data, record);
     this.write(data);
@@ -614,6 +662,7 @@ export class PluginMarketLedger {
    * 返回是否确有退订被清除。
    */
   upsertInstallationAndClearOptOut(record: PluginMarketInstallationRecord, userId: string): boolean {
+    using lock = this.beginWrite();
     const data = this.read();
     this.putRecord(data, record);
     const cleared = removeDefaultInstallOptOut(data, userId, record.pluginId);
@@ -627,6 +676,7 @@ export class PluginMarketLedger {
    * 市场来源才清；并发卸载会原子写 installed=false 并补退订，比对失败即保持不变。
    */
   clearOptOutIfStillInstalled(expected: PluginMarketInstallationRecord, userId: string): boolean {
+    using lock = this.beginWrite();
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(expected)];
     if (
@@ -644,6 +694,7 @@ export class PluginMarketLedger {
 
   /** The simulator keeps its server resource; replace both local route keys in one ledger write. */
   migrateSimulatorInstallation(expected: PluginMarketInstallationRecord, next: PluginMarketInstallationRecord): boolean {
+    using lock = this.beginWrite();
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(expected)];
     const target = data.installations[pluginLedgerRecordKey(next)];
@@ -658,6 +709,7 @@ export class PluginMarketLedger {
   }
 
   backfillServerRoot(expected: PluginMarketInstallationRecord, serverRoot: string): boolean {
+    using lock = this.beginWrite();
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(expected)];
     if (!current || current.serverRoot || canonicalJson(current) !== canonicalJson(expected)) return false;
@@ -672,6 +724,7 @@ export class PluginMarketLedger {
    */
   stampNamespaceIfAbsent(ghostId: string, namespace: string | null): boolean {
     if (namespace !== null && !isValidPluginNamespace(namespace)) return false;
+    using lock = this.beginWrite();
     const data = this.read();
     const current = uniqueInstalledRecordForGhostId(data.installations, ghostId);
     if (!current) return false;
@@ -695,6 +748,7 @@ export class PluginMarketLedger {
     organizationId: string | null;
     namespace?: string | null;
   }[]): number {
+    using lock = this.beginWrite();
     const data = this.read();
     let changed = 0;
     for (const plugin of plugins) {
@@ -734,6 +788,7 @@ export class PluginMarketLedger {
     rawManifestSha256: string,
   ): boolean {
     if (!/^[a-f0-9]{64}$/.test(rawManifestSha256)) return false;
+    using lock = this.beginWrite();
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(expected)];
     if (!current || canonicalJson(current) !== canonicalJson(expected)) return false;
@@ -759,6 +814,7 @@ export class PluginMarketLedger {
     if (!/^[a-f0-9]{64}$/.test(manifestDigest) || !/^[a-f0-9]{64}$/.test(rawManifestSha256)) {
       return false;
     }
+    using lock = this.beginWrite();
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(expected)];
     if (!current || canonicalJson(current) !== canonicalJson(expected)) return false;
@@ -776,6 +832,7 @@ export class PluginMarketLedger {
     record: PluginMarketInstallationRecord,
     optOut?: { userId: string; suppressed: boolean },
   ): void {
+    using lock = this.beginWrite();
     const data = this.read();
     this.putRecord(data, record);
     if (optOut) {
@@ -808,6 +865,7 @@ export class PluginMarketLedger {
     if (rawManifestSha256 !== undefined && !/^[a-f0-9]{64}$/.test(rawManifestSha256)) {
       return false;
     }
+    using lock = this.beginWrite();
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(expected)];
     if (
@@ -835,9 +893,13 @@ export class PluginMarketLedger {
 
 
   markRemovedRecord(record: PluginMarketInstallationRecord, userId: string | null): void {
+    using lock = this.beginWrite();
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(record)];
-    if (!current) return;
+    if (current) this.publishRemoval(data, current, userId);
+  }
+
+  private publishRemoval(data: PluginMarketLedgerData, current: PluginMarketInstallationRecord, userId: string | null): void {
     this.replaceRecord(data, current, {
       ...current,
       installed: false,
@@ -971,10 +1033,6 @@ export class PluginMarketLedger {
     atomicWriteFileSync(this.nsFilePath(), targets.namespaced);
     atomicWriteFileSync(this.customFilePath(), targets.custom);
     atomicWriteFileSync(this.filePath(), targets.main);
-    try {
-      fs.unlinkSync(this.pendingFilePath());
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    }
+    this.finishPendingWrite();
   }
 }

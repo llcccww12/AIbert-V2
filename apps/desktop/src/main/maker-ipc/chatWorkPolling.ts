@@ -1,10 +1,11 @@
 /** Discovery may be batched. Lease acquisition stays an independent operation per actor. */
-export interface WorkActor { id: string; busy: boolean; ready: boolean }
+export interface WorkActor { id: string; busy: boolean; ready: boolean; probeWhileBusy?: boolean }
 export interface WorkAvailability { botId: string; pending: boolean; enabled: boolean }
 export interface WorkError { status?: number; retryAt?: number }
 
 const MAX_PARALLEL_ACTIONS = 4;
 const RATE_LIMIT_RECOVERY_MS = 15_000;
+const BUSY_PROBE_MS = 30_000;
 
 export class WorkRequestDeferred extends Error {
   constructor(readonly retryAt: number) { super('CHAT_WORK_DEFERRED'); }
@@ -41,7 +42,7 @@ export function createWorkRequestGate(errorInfo: (error: unknown) => WorkError) 
 }
 
 type State = { revision: number; direct: boolean; available: boolean; wakeAt: number; next: number; misses: number;
-  actionAfter: number; actionFailures: number; probeAfter: number; probeFailures: number };
+  actionAfter: number; actionFailures: number; probeAfter: number; probeFailures: number; probedAt: number };
 
 export function createChatWorkPolling<E>(deps: {
   current(): boolean;
@@ -53,6 +54,7 @@ export function createChatWorkPolling<E>(deps: {
   probe(ids: string[]): Promise<WorkAvailability[]>;
   claim(id: string): Promise<E | null>;
   scan(id: string): Promise<void>;
+  unnoticed(id: string): void;
   accept(execution: E): void;
   empty(id: string): void;
   disabled(id: string): void;
@@ -64,6 +66,7 @@ export function createChatWorkPolling<E>(deps: {
   // Claim and busy scan are mutually exclusive for one actor, never across actors.
   const acting = new Set<string>();
   let probes = 0, closed = false;
+  let probeTimeouts = 0, probeRetryAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let timerAt = Infinity;
   const current = () => !closed && deps.current();
@@ -71,7 +74,7 @@ export function createChatWorkPolling<E>(deps: {
     let value = states.get(id);
     if (!value) {
       value = { revision: 0, direct: false, available: false, wakeAt: 0, next: 0, misses: 0,
-        actionAfter: 0, actionFailures: 0, probeAfter: 0, probeFailures: 0 };
+        actionAfter: 0, actionFailures: 0, probeAfter: 0, probeFailures: 0, probedAt: 0 };
       states.set(id, value);
     }
     return value;
@@ -124,15 +127,28 @@ export function createChatWorkPolling<E>(deps: {
   }
   function probe(ids: string[]) {
     probes++;
-    const revisions = new Map(ids.map(id => { probing.add(id); return [id, state(id).revision]; }));
+    const revisions = new Map(ids.map(id => {
+      probing.add(id);
+      const value = state(id);
+      value.probedAt = Date.now();
+      return [id, value.revision];
+    }));
     void (async () => {
       deps.gate.check();
       const items = await deps.probe(ids);
       if (!current()) return;
+      if (Date.now() >= probeRetryAt) probeTimeouts = 0;
       for (const item of items) {
         const actor = deps.actors().find(actor => actor.id === item.botId);
         const value = state(item.botId);
-        if (!actor || actor.busy || !actor.ready || acting.has(actor.id) || value.revision !== revisions.get(actor.id)) continue;
+        if (!actor || !actor.ready || value.revision !== revisions.get(actor.id)) continue;
+        if (actor.busy) {
+          value.probeFailures = 0;
+          value.probeAfter = 0;
+          if (actor.probeWhileBusy && item.enabled && item.pending) deps.unnoticed(actor.id);
+          continue;
+        }
+        if (acting.has(actor.id)) continue;
         value.probeFailures = 0; value.probeAfter = 0;
         if (!item.enabled) { value.next = Date.now() + 2_000; deps.disabled(actor.id); }
         else if (!item.pending) idle(actor.id, value.revision, true);
@@ -148,7 +164,12 @@ export function createChatWorkPolling<E>(deps: {
       // A missing read-only endpoint has no ambiguous mutations. Legacy claims
       // can proceed after the adapter disables probing.
       if (!deps.canProbe()) return;
-      for (const id of ids) if (state(id).revision === revisions.get(id) && !acting.has(id)) failed(id, error, 'probe');
+      // A transport timeout can affect every actor in the same account.
+      // Throttle availability reads together without reserving any claim slots.
+      if (error instanceof Error && error.message === 'REQUEST_TIMEOUT') {
+        probeRetryAt = Math.max(probeRetryAt, Date.now() + chatWorkBackoffMs(++probeTimeouts));
+      }
+      for (const id of ids) if (state(id).revision === revisions.get(id)) failed(id, error, 'probe');
     }).finally(() => { probes--; ids.forEach(id => probing.delete(id)); schedule(); });
   }
   function pump() {
@@ -158,7 +179,12 @@ export function createChatWorkPolling<E>(deps: {
     let nextWake = Infinity;
     for (const actor of deps.actors()) {
       const value = state(actor.id);
-      if (!actor.ready || acting.has(actor.id)) continue;
+      if (!actor.ready) continue;
+      if (actor.busy && actor.probeWhileBusy && deps.canProbe() && !probing.has(actor.id) &&
+        Date.now() >= Math.max(value.probeAfter, value.probedAt + BUSY_PROBE_MS)) {
+        candidates.push(actor.id);
+      }
+      if (acting.has(actor.id)) continue;
       if (value.direct && Date.now() < Math.max(value.wakeAt, value.actionAfter)) {
         nextWake = Math.min(nextWake, Math.max(value.wakeAt, value.actionAfter)); continue;
       }
@@ -167,7 +193,13 @@ export function createChatWorkPolling<E>(deps: {
       else if (!probing.has(actor.id) && Date.now() >= value.probeAfter) candidates.push(actor.id);
     }
     const probeLimit = deps.gate.recoveringFromRateLimit ? Math.max(0, 1 - acting.size) : 4;
-    for (let offset = 0; probes < probeLimit && offset < candidates.length; offset += 128) probe(candidates.slice(offset, offset + 128));
+    if (candidates.length > 0 && Date.now() < probeRetryAt) {
+      nextWake = Math.min(nextWake, probeRetryAt);
+    } else {
+      for (let offset = 0; probes < probeLimit && offset < candidates.length; offset += 128) {
+        probe(candidates.slice(offset, offset + 128));
+      }
+    }
     if (Number.isFinite(nextWake)) schedule(nextWake);
   }
   return {

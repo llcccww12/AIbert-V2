@@ -36,6 +36,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+import { dbToMakerEngineKind } from '../../shared/agentKindConversion.js';
 import { TASK_IMAGE_MAX_BYTES } from '../local-media/taskImageDeliveryCore.js';
 import { readImRuntimePorts, type ImRuntimePorts } from '../im/shared/runtimePorts.js';
 import { getSessionRowSnapshot, getSessionRowSnapshotStrict } from '../localDb/sessionDispatchSnapshot.js';
@@ -1000,6 +1001,7 @@ export function createMakerHookSessionRunner(
       const captured = req.isNew || req.companionBotId || ports.assertCurrent ? captureChannelAccount() : undefined;
       const assertAccount = captured ? () => { ports.assertCurrent?.(); captured(); } : undefined;
       assertAccount?.();
+      const assertColdRetryAccount = assertAccount ?? captureChannelAccount();
       const startSession: ImRuntimePorts['createSession'] = async options => {
         if (req.isNew && ports.prepareNewSession) {
           await ports.prepareNewSession(options);
@@ -2220,6 +2222,24 @@ export function createMakerHookSessionRunner(
                 rowProviderId = createOpts.providerId ?? null;
                 sessionProviderId = rowProviderId;
                 createOpts.providerId = rowProviderId;
+              } else if (!maker.getSession(req.sessionId)) {
+                // The first attempt can save a native ID after createOpts was assembled.
+                assertColdRetryAccount();
+                const current = await getSessionRowSnapshotStrict(req.sessionId);
+                assertColdRetryAccount();
+                if (current?.status === 'deleted' || current?.status === 'archived') {
+                  throw new Error('The task route changed');
+                }
+                if (current && current.sdkSessionId !== undefined) {
+                  if (
+                    (current.agentKind && dbToMakerEngineKind(current.agentKind) !== createOpts.agentKind) ||
+                    current.providerId !== (createOpts.providerId ?? null) ||
+                    (current.agentDeviceId ?? null) !== (createOpts.agentDeviceId ?? null)
+                  ) {
+                    throw new Error('The task route changed');
+                  }
+                  createOpts.resumeSessionId = current.sdkSessionId ?? undefined;
+                }
               }
               if (req.isCancelRequested?.()) {
                 notifyTurnTerminalOnce();

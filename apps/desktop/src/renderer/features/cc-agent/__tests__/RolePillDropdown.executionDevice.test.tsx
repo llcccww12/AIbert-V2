@@ -59,6 +59,24 @@ describe('RolePillDropdown worker on another computer', () => {
     cleanup();
   });
 
+  // Unit / #17333: previously the remote Worker only showed device and model.
+  // One projected remote worktree proves project, device and model appear on distinct lines.
+  it('shows the projected remote project above the device and model', () => {
+    openMenu(worker({
+      executionDevice: {
+        deviceId: 'mac-mini',
+        remoteSessionId: 'remote-a',
+        deviceName: 'Mac mini',
+        reachable: true,
+        workingDir: '/workspace/team-project/.aibert-worktrees/topic',
+      },
+    }));
+    const line = screen.getByText('team-project').closest('[data-worker-metadata]');
+    expect(Array.from(line?.children ?? []).map(row => row.textContent)).toEqual([
+      'team-project', 'Mac mini', 'claude-opus-5-5· effortLevels.high',
+    ]);
+  });
+
   it('names the execution device before the model', () => {
     openMenu(
       worker({

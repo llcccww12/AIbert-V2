@@ -2273,7 +2273,8 @@ export function ChatInput({
   // 新任务选了模型组或「让插件选」：这次用哪个模型、在哪台运行由发送时的选路决定，草稿底层模型的来源
   // 只在选路沿用它时才用得上(由发送回调在选路后检查)。输入框不按底层模型先挡下发送(model-groups.md §5)。
   // 插件引擎同理：它用自己的模型与登录，内置模型的来源检查不适用。
-  const sendRoutesOwnModel = (!sessionId && (!!modelGroups?.active || !!pluginModels?.active)) || pluginEngineActive;
+  const sendRoutesOwnModel = (!sessionId && (!!modelGroups?.active || !!pluginModels?.active)) ||
+    pluginEngineActive || !!pluginEngineSwitchIntent;
   const remoteModelListBlocked = !sendRoutesOwnModel && (
     (!!catalogDeviceId && enforceConnectedSourceGate && remoteModelListStatus !== 'ready') ||
     (!!sshCodexHostId && sshCodexProviders.status !== 'ready'));
@@ -2314,6 +2315,7 @@ export function ChatInput({
     !!sessionId &&
     !catalogDeviceId &&
     !preserveSshCodexRoute &&
+    !pluginEngineSwitchIntent &&
     isSelectedSourceDisconnected({
       providers,
       agent: currentModelAgentKind,

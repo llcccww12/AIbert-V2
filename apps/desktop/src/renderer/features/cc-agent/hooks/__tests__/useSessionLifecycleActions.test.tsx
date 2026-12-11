@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook, waitFor } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -707,6 +708,50 @@ describe('useSessionLifecycleActions delete cache invalidation', () => {
     expect(mocks.navigate).toHaveBeenCalledWith('/cc-agent/new', {
       state: { workspacePrompt: 'generic' },
     });
+  });
+
+  // Unit: exercise the delete entry with the data router still loading Settings.
+  // Cache tests previously used an idle route and missed the stale completion redirect.
+  it('leaves a pending Settings navigation in place when deleting the viewed task finishes', async () => {
+    const deletion = Promise.withResolvers<{ id: string; status: string }>();
+    const settings = Promise.withResolvers<null>();
+    let finishDeletion!: ReturnType<typeof useSessionLifecycleActions>['runSessionAction'];
+    function Task() {
+      finishDeletion = useSessionLifecycleActions().runSessionAction;
+      return null;
+    }
+    const router = createMemoryRouter([
+      { path: '/cc-agent/:sessionId', element: <Task /> },
+      { path: '/settings', loader: () => settings.promise, element: <div>Settings</div> },
+    ], { initialEntries: ['/cc-agent/session-1'] });
+    mocks.setStatus.mockReturnValueOnce(deletion.promise);
+    const view = render(<RouterProvider router={router} />);
+    try {
+      let action!: Promise<unknown>;
+      let navigation!: Promise<void>;
+      await act(async () => {
+        action = finishDeletion('session-1', 'delete', { activeSessionId: 'session-1' });
+      });
+      await waitFor(() => expect(mocks.setStatus).toHaveBeenCalledOnce());
+      await act(async () => {
+        navigation = router.navigate('/settings?tab=appearance');
+      });
+      expect(router.state.navigation.location?.pathname).toBe('/settings');
+      await act(async () => {
+        deletion.resolve({ id: 'session-1', status: 'deleted' });
+        await expect(action).resolves.toBe(true);
+      });
+      expect(mocks.purgeSession).toHaveBeenCalledWith('session-1');
+      expect(mocks.navigate).not.toHaveBeenCalled();
+      await act(async () => {
+        settings.resolve(null);
+        await navigation;
+      });
+      expect(router.state.location.search).toBe('?tab=appearance');
+    } finally {
+      view.unmount();
+      router.dispose();
+    }
   });
 
   it('patches every loaded status bucket only after the delete write succeeds', async () => {

@@ -1,5 +1,5 @@
 import { setDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { WorktreeProvider } from '../../../src/renderer/contexts/WorktreeContext';
 import { ctx, mountPage, subscription } from '../../ui-page/harness';
 import { ProjectsSection } from '../../../src/renderer/features/cc-agent/sidebar/sections/ProjectsSection';
@@ -8,6 +8,8 @@ import { ProjectNode } from '../../../src/renderer/features/cc-agent/sidebar/sec
 import { useSidebarFilter } from '../../../src/renderer/features/cc-agent/hooks/useSidebarFilter';
 import { filterSidebarTasks } from '../../../src/renderer/features/cc-agent/lib/sidebarTaskFilters';
 import { groupSessions } from '../../../src/renderer/features/cc-agent/lib/projectGrouping';
+import { SessionContentHeader } from '../../../src/renderer/features/cc-agent/SessionContentHeader';
+import { useTaskListMode } from '../../../src/renderer/hooks/useTaskListMode';
 import { TaskInbox } from '../../../src/renderer/features/cc-agent/sidebar/TaskInbox';
 import {
   buildEnvironmentHealthAlerts,
@@ -130,6 +132,8 @@ function Specimen() {
 function OfflineSpecimen() {
   useOfflineInboxIntentsRevision();
   const [selected, setSelected] = useState<string>();
+  const { setMode } = useTaskListMode();
+  useEffect(() => setMode('inbox'), [setMode]);
   const offlineRaw: Session[] = [
     {
       ...sessions[0],
@@ -157,8 +161,10 @@ function OfflineSpecimen() {
     waitingSessionIds: new Set<string>(),
     attentionSessionIds: new Set(['offline-done-target', 'offline-snooze-target']),
   };
+  const openTask = offlineRaw.find(session => session.id === selected);
   return (
     <div data-inbox-scroller="" className="min-h-screen bg-sidebar text-foreground p-2">
+      {openTask && <SessionContentHeader session={openTask} remoteSessionUnavailable />}
       <TaskInbox
         sessionVariant="text"
         sessions={projected}

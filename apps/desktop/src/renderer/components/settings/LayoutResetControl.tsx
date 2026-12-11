@@ -7,8 +7,9 @@ import { useTranslation } from 'react-i18next';
 
 import { toast } from '@/lib/toast';
 import { SettingsRow } from '@/components/ui/settings-rows';
+import { prepareTabGroupReset } from '@/features/right-sidebar/tabGroups';
 
-/** 正式版布局恢复入口：复用 main 的原子 reset + broadcast，不另存 renderer 状态。 */
+/** 恢复布局树，成功后清除该账号的边组归属。 */
 export function LayoutResetControl() {
   const setting = useSettingDefinition(additionalSettings.layout);
   const { t } = useTranslation();
@@ -16,15 +17,21 @@ export function LayoutResetControl() {
 
   const handleReset = async (): Promise<void> => {
     if (resetting) return;
+    const finishTabGroups = prepareTabGroupReset();
+    if (!finishTabGroups) {
+      toast.error(t('settings.appearance.layout.resetFailed'));
+      return;
+    }
     setResetting(true);
     try {
       const result = await window.electronAPI.layout.reset();
-      if (result.persisted) {
+      if (finishTabGroups(result.persisted)) {
         toast.success(t('settings.appearance.layout.resetSuccess'));
       } else {
         toast.error(t('settings.appearance.layout.resetFailed'));
       }
     } catch {
+      finishTabGroups(false);
       toast.error(t('settings.appearance.layout.resetFailed'));
     } finally {
       setResetting(false);

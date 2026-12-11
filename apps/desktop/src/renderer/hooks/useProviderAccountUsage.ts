@@ -126,12 +126,12 @@ export function useProviderAccountUsage(
   const opencodeGo = isOpenCodeGoProviderView(provider, agent);
   const commandCode = isCommandCodeProviderView(provider, agent);
   const structuredQuota = kimi || opencodeGo;
-  const watchProviderChanges = structuredQuota || (commandCode && !deviceId);
+  const deepSeek = hasDeepSeekOfficialRouteView(provider, agent);
   const supported =
     !!provider && !provider.removed && !provider.suspended && (!structuredQuota || provider.connected) &&
     (!deviceId?.startsWith('share:')) &&
     (structuredQuota
-      || (!deviceId && provider.auth?.method !== 'oauth' && (hasDeepSeekOfficialRouteView(provider) || isZhipuCodingPlanProviderView(provider) || (commandCode && provider.connected))));
+      || (!deviceId && provider.auth?.method !== 'oauth' && (deepSeek || isZhipuCodingPlanProviderView(provider) || (commandCode && provider.connected))));
   const queryIdentity = JSON.stringify([
     owner,
     deviceId,
@@ -153,6 +153,10 @@ export function useProviderAccountUsage(
     result: ProviderAccountUsageResult | null;
     busy: boolean;
   }>({ identity, result: null, busy: false });
+  const currentResult = state.identity === identity ? state.result : null;
+  const watchDeepSeek = supported && deepSeek && !deviceId && !reader
+    && (currentResult?.status !== 'ready' || currentResult.snapshot.kind === 'deepseek-balance');
+  const watchProviderChanges = structuredQuota || (commandCode && !deviceId) || watchDeepSeek;
   const requestId = useRef(0);
   // Visibility pauses observation, not this account identity. A live recovery
   // owns its trailing read until hidden/closed again; ordinary readers retain
@@ -169,7 +173,7 @@ export function useProviderAccountUsage(
   const load = useCallback(
     async (forceRefresh: boolean, scheduling?: { background?: boolean }): Promise<void> => {
       if (!supported || !provider?.id || !isDataOwnerGenerationCurrent(owner)) return;
-      if (live && !forceRefresh && lifecycle.pending > 0) return;
+      if (!forceRefresh && lifecycle.pending > 0 && (live || (deepSeek && scheduling?.background))) return;
       if (forceRefresh) lifecycle.liveRefreshes.clear();
       const id = ++requestId.current;
       lifecycle.pending++;
@@ -229,7 +233,7 @@ export function useProviderAccountUsage(
         }
       }
     },
-    [provider?.id, agent, identity, queryIdentity, supported, deviceId, owner, opencodeGo, live, lifecycle, reader],
+    [provider?.id, agent, identity, queryIdentity, supported, deviceId, owner, opencodeGo, deepSeek, live, lifecycle, reader],
   );
 
   useEffect(() => {
@@ -277,7 +281,7 @@ export function useProviderAccountUsage(
 
   return {
     supported: supported && active,
-    result: supported && active && state.identity === identity ? state.result : null,
+    result: supported && active ? currentResult : null,
     busy: supported && active && state.identity === identity && state.busy,
     refresh: () => { if (active) void load(true); },
   };

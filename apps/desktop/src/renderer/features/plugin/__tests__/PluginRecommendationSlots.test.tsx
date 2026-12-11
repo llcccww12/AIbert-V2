@@ -166,7 +166,7 @@ describe('recommendation rotation', () => {
     await advance(3 * (6_000 + 960) - 1);
     expect(onChange).not.toHaveBeenCalled();
     await advance(1);
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(['a', 'b', 'd']);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['d', 'a', 'b']);
   });
 
   it('selects a different batch even if the random draw repeats the visible picks', () => {
@@ -174,7 +174,20 @@ describe('recommendation rotation', () => {
     const onChange = vi.fn();
     fixture(items('a', 'b', 'c'), { title: 'Today', label: 'Shuffle', candidates: items('a', 'b', 'c', 'd'), onChange });
     fireEvent.click(screen.getByRole('button', { name: 'Shuffle' }));
-    expect(onChange).toHaveBeenCalledWith(['a', 'b', 'd']);
+    expect(onChange).toHaveBeenCalledWith(['d', 'a', 'b']);
+  });
+
+  // Regression #17093 (standard): two high-repeat draws must surface all nine available candidates.
+  it('shows unseen recommendations first across consecutive shuffles', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const onChange = vi.fn();
+    fixture(items('a', 'b', 'c'), {
+      title: 'Today', label: 'Shuffle', candidates: items('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'), onChange,
+    });
+    const shuffle = screen.getByRole('button', { name: 'Shuffle' });
+    fireEvent.click(shuffle);
+    fireEvent.click(shuffle);
+    expect(onChange.mock.calls).toEqual([[['d', 'e', 'f']], [['g', 'h', 'i']]]);
   });
 
   it.each([0, 1])('keeps shuffle focus only for keyboard activation (detail=%i)', detail => {

@@ -54,7 +54,7 @@ const attentionStatements = expanded.body!.statements.filter(statement => {
   if (ts.isVariableStatement(statement)) {
     return statement.declarationList.declarations.some(declaration =>
       ts.isIdentifier(declaration.name)
-        && ['handleSessionClick', 'viewingOrdinarySession'].includes(declaration.name.text),
+        && ['handleSessionClick', 'viewingOrdinarySession', 'viewedActivity', 'viewedCompletion'].includes(declaration.name.text),
     );
   }
   if (!ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression)) return false;
@@ -65,17 +65,20 @@ const attentionStatements = expanded.body!.statements.filter(statement => {
   const names = dependencies.elements.map(dependency => dependency.getText(source));
   return names.includes('viewedSessionId') && names.includes('viewingOrdinarySession');
 });
-if (attentionStatements.length !== 4) throw new Error('Missing production sidebar attention consumers');
+if (attentionStatements.length !== 7) throw new Error('Missing production sidebar attention consumers');
 const attentionCode = ts.transpileModule(
   attentionStatements.map(statement => statement.getText(source)).join('\n')
     .replaceAll('import.meta', 'importMeta'),
   { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
 ).outputText;
 
-function attentionSidebar() {
+function attentionSidebar(deviceId?: string) {
   const clearAttention = vi.fn();
+  const getActivity = vi.fn<() => { phase: string; attention: boolean; completionToken?: string } | null>(() => null);
   const bindings = {
     useCallback, useEffect, window, isOrdinaryViewedSessionSource,
+    useAgentIslandActivity: getActivity,
+    getSessionDeviceId: () => deviceId,
     activeSessionRemoteReceiptKey: undefined, activeRemoteAttentionRev: 0,
     markAutomationSessionRunsRead: vi.fn(), clearSystemSessionAttention: clearAttention,
     resolveSidebarSessionClickAction: ({ id }: { id: string }) => ({ kind: 'navigate', anchorId: id, clearSelection: false }),
@@ -110,11 +113,11 @@ function attentionSidebar() {
     viewedSessionSource?: string;
   }) {
     const onSessionClick = consume(...Object.values(bindings), viewedSessionId, viewedSessionSource);
-    // The row is a DOM boundary adapter; its callback and both effects above are
+    // The row is a DOM boundary adapter; its callback and the effects above are
     // the production ExpandedView code. Receipt payloads stay in helper tests.
     return createElement('button', { onClick: () => onSessionClick(clickedSessionId) }, 'Open task');
   }
-  return { Component: SidebarAttention, clearAttention };
+  return { Component: SidebarAttention, clearAttention, getActivity };
 }
 
 type NotificationSession = {
@@ -132,7 +135,7 @@ const reviewTarget = vi.fn(async () => false);
 const botTitle = vi.fn(async (): Promise<string | null | typeof BOT_GROUP_LANE_SESSION> => null);
 const leadOfWorker = vi.fn<(workerSessionId: string) => string | null>(() => null);
 beforeEach(() => { vi.clearAllMocks(); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function dispatcher(local: NotificationSession[], remote: NotificationSession[] = []) {
   const bindings = {
@@ -315,6 +318,27 @@ describe('sidebar system attention consumers', () => {
     fireEvent(window, new Event('focus'));
     expect(clearAttention).not.toHaveBeenCalled();
   });
+
+  // Tier 1: completion can arrive while the route stays put. Re-render the
+  // production effect on that event and verify its foreground/local boundary.
+  it.each([
+    { focused: true, deviceId: undefined, source: 'desktop', clears: true },
+    { focused: false, deviceId: undefined, source: 'desktop', clears: false },
+    { focused: true, deviceId: 'other-computer', source: 'desktop', clears: false },
+    { focused: true, deviceId: undefined, source: 'plugin-page', clears: false },
+  ])('handles a fresh completion on the viewed task with $source, focus $focused, device $deviceId',
+    ({ focused, deviceId, source, clears }) => {
+      vi.spyOn(document, 'hasFocus').mockReturnValue(focused);
+      const { Component, clearAttention, getActivity } = attentionSidebar(deviceId);
+      const props = { viewedSessionId: 'shown', viewedSessionSource: source };
+      const view = render(createElement(Component, props));
+      clearAttention.mockClear();
+
+      getActivity.mockReturnValue({ phase: 'completed', attention: true, completionToken: 'new-completion' });
+      view.rerender(createElement(Component, props));
+      view.rerender(createElement(Component, props));
+      expect(clearAttention.mock.calls).toEqual(clears ? [['shown']] : []);
+    });
 
   it('leaves plugin task attention for the page readiness handler', async () => {
     const { Component, clearAttention } = attentionSidebar();

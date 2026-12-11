@@ -27,7 +27,7 @@ import { useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import { sessionRowKey } from '../sidebar/sessionRowKey';
 import { useSidebarNavigate } from '../sidebar/sidebarNavigation';
-import { isSessionRemovalRouteCurrent } from '../lib/sessionRemovalNavigation';
+import { isSessionRemovalRouteCurrent, useCanFinishSessionNavigation } from '../lib/sessionRemovalNavigation';
 import { useTranslation } from 'react-i18next';
 
 import { toast } from '@/lib/toast';
@@ -109,6 +109,7 @@ export interface RunSessionActionOptions {
 
 export function useSessionLifecycleActions(options?: { includeArchived?: ListStatusFilter }) {
   const navigate = useSidebarNavigate();
+  const canFinishNavigation = useCanFinishSessionNavigation();
   const { t } = useTranslation();
   // patchLocal / refreshSessions 转发到 sessionsStore 模块级单例，
   // 与调用方组件里的 useCCSessions 实例共享同一份 cache。
@@ -368,7 +369,7 @@ export function useSessionLifecycleActions(options?: { includeArchived?: ListSta
       // Archive 已在前面乐观跳到 /cc-agent/new,这里只处理 delete。调用方有列表
       // 上下文时会传入按当前可见顺序解析好的 route；否则回落到 /cc-agent
       // 让 CCAgentIndexRedirect 做默认恢复。
-      if (action === 'delete' && sessionId === activeSessionId) {
+      if (action === 'delete' && sessionId === activeSessionId && canFinishNavigation()) {
         const route = deleteRedirectRoute ?? '/cc-agent';
         if (route === '/cc-agent/new') {
           navigate(route, { state: { workspacePrompt: 'generic' } });
@@ -379,7 +380,7 @@ export function useSessionLifecycleActions(options?: { includeArchived?: ListSta
       // 写库成功:需要知道结果的调用方(如合并后自动归档的撤销提示)据此继续。
       return true;
     },
-    [navigate, patchLocal, listFilter, beginRemoteArchive, archiveBlockedByRunning, t],
+    [navigate, canFinishNavigation, patchLocal, listFilter, beginRemoteArchive, archiveBlockedByRunning, t],
   );
 
   /**

@@ -37,6 +37,7 @@ export function PluginVirtualGrid({ count, scrollRef, renderItem, onRange, cache
     const observer = new ResizeObserver(update);
     observer.observe(element);
     observer.observe(scroller);
+    if (element.parentElement) observer.observe(element.parentElement);
     return () => observer.disconnect();
   }, [grid, scrollRef, count, active]);
   const groups = useMemo(() => {
@@ -68,8 +69,18 @@ export function PluginVirtualGrid({ count, scrollRef, renderItem, onRange, cache
   const scrollTo = useCallback((offset: number, options: Parameters<typeof elementScroll>[1], instance: Virtualizer<HTMLElement, HTMLElement>) => {
     if (activity.current) elementScroll(offset, options, instance);
   }, []);
+  const measureRow = useCallback((element: HTMLElement, entry: ResizeObserverEntry | undefined,
+    instance: Virtualizer<HTMLElement, HTMLElement>) => {
+    if (!instance.options.useCachedMeasurements) {
+      const height = Math.round(entry?.borderBoxSize?.[0]?.blockSize ?? 0) || element.offsetHeight;
+      if (height > 0) return height;
+    }
+    // A hidden panel can report zero while tabs switch. Keep that out of the virtualizer's row cache.
+    const index = instance.indexFromElement(element);
+    return instance.itemSizeCache.get(instance.options.getItemKey(index)) ?? instance.options.estimateSize(index);
+  }, []);
   const rows = useVirtualizer({ count: groups?.length ?? Math.ceil(count / columns), getScrollElement: () => scrollRef.current,
-    observeElementOffset: offsetObserver, scrollToFn: scrollTo, useCachedMeasurements: !active,
+    observeElementOffset: offsetObserver, scrollToFn: scrollTo, useCachedMeasurements: !active, measureElement: measureRow,
     estimateSize: index => groups?.[index]?.header !== undefined ? 40 : 150, overscan: 2, scrollMargin: margin,
     isScrollingResetDelay: 120,
     initialOffset: cache?.offset ?? 0,

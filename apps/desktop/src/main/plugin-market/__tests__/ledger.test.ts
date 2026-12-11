@@ -927,12 +927,16 @@ it('backfills a verified reporting root only in the exact same-name namespace ro
   expect(ledger.backfillServerRoot(org, 'https://other')).toBe(false);
 });
 
-it('keeps a pending local uninstall valid after reporting-root backfill without accepting an origin replacement', () => {
+it('keeps a pending local uninstall valid after catalog and reporting-root backfill without accepting an origin replacement', () => {
   const { ledger } = harness();
-  const captured = record({ namespace: null });
+  const captured = record();
   ledger.upsertInstallation(captured);
-  expect(ledger.backfillServerRoot(captured, 'https://original')).toBe(true);
+  expect(ledger.backfillMissingNamespacesFromCatalog([{
+    id: captured.pluginId, ghostId: captured.ghostId, scope: 'public', organizationId: null, namespace: null,
+  }])).toBe(1);
+  expect(ledger.backfillServerRoot({ ...captured, namespace: null }, 'https://original')).toBe(true);
   expect(ledger.markRemovedRecordIfUnchanged({ ...captured, serverRoot: 'https://other' }, 'user-1')).toBe(false);
   expect(ledger.markRemovedRecordIfUnchanged(captured, 'user-1')).toBe(true);
-  expect(ledger.installationForPlugin(captured)).toMatchObject({ installed: false, serverRoot: 'https://original' });
+  expect(ledger.installationForPlugin(captured)).toMatchObject({ installed: false, namespace: null, serverRoot: 'https://original' });
+  expect(ledger.isDefaultInstallSuppressed('user-1', captured.pluginId)).toBe(true);
 });

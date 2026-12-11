@@ -32,6 +32,7 @@ import {
   type SwitchModel,
 } from '@/components/new-chat/sourceSwitch';
 import type { Effort } from '@/lib/userPreferences.types';
+import { pluginEngineProviderId } from '../../shared/pluginEngines';
 
 const AGENT: AgentKind = 'claude-code';
 
@@ -537,6 +538,17 @@ describe('isSelectedSourceDisconnected — 会话显式来源断连判定', () =
       routing: Object.fromEntries(agents.map((agent) => [agent, {}])),
       models: { [AGENT]: [{ id: MODEL_ID }] },
     }) as unknown as ProviderView;
+
+  // Regression #17432 (standard): a registered engine uses a separate catalog, absent from ProviderView.
+  it('does not report an independent plugin source as a disconnected built-in provider', () => {
+    expect(isSelectedSourceDisconnected({
+      providers: [view('xd', true)],
+      agent: AGENT,
+      modelId: 'example-plugin-model',
+      selectedProviderId: pluginEngineProviderId('example-plugin:engine'),
+      providersLoading: false,
+    })).toBe(false);
+  });
 
   it('选中来源仍在已连接栏内 → false', () => {
     expect(

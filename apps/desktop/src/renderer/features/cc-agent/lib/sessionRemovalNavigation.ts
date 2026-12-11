@@ -1,4 +1,47 @@
-import { matchPath } from 'react-router-dom';
+import { useCallback, useContext } from 'react';
+import {
+  matchPath, UNSAFE_DataRouterContext, UNSAFE_LocationContext, useLocation, useNavigate,
+} from 'react-router-dom';
+
+export function useSessionRemovalOriginKey(): string | undefined {
+  const visit = useContext(UNSAFE_LocationContext);
+  const key = visit?.navigationType === 'REPLACE'
+    ? visit.location.state?.sessionRemovalOriginKey
+    : undefined;
+  return typeof key === 'string' ? key : undefined;
+}
+
+/** Clearing a consumed intent preserves the visit and never interrupts a pending route. */
+export function useClearSessionRouteIntent() {
+  const router = useContext(UNSAFE_DataRouterContext)?.router;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const origin = useSessionRemovalOriginKey() ?? location.key;
+  return useCallback((search: string, consumed: Record<string, undefined>) => {
+    if (router && (router.state.location.key !== location.key || router.state.navigation.state !== 'idle')) return;
+    navigate({ pathname: location.pathname, search, hash: location.hash }, {
+      replace: true,
+      state: { ...location.state, ...consumed, sessionRemovalOriginKey: origin },
+    });
+  }, [router, location, navigate, origin]);
+}
+
+/** Deferred task redirects yield to navigation the user has started in this window. */
+export function useCanFinishSessionNavigation(): () => boolean {
+  const router = useContext(UNSAFE_DataRouterContext)?.router;
+  const originKey = useContext(UNSAFE_LocationContext)?.location.key;
+  const startHash = !router || originKey === undefined ? window.location.hash : undefined;
+  const origin = useSessionRemovalOriginKey() ?? originKey;
+  return useCallback(() => {
+    if (!router || origin === undefined) return window.location.hash === startHash;
+    const { location, navigation, historyAction } = router.state;
+    const sameVisit = location.key === originKey ||
+      (historyAction === 'REPLACE' && location.state?.sessionRemovalOriginKey === origin);
+    return sameVisit && (
+      navigation.state === 'idle' || navigation.location?.state?.sessionRemovalOriginKey === origin
+    );
+  }, [router, originKey, origin, startHash]);
+}
 
 /** Read HashRouter's current URL at navigation time, even if the initiating view unmounted. */
 export function isSessionRemovalRouteCurrent(sessionId: string): boolean {

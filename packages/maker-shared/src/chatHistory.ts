@@ -403,6 +403,11 @@ export function createChatHistory(input: {
       assertCurrent();
       return states.has(room) && checked.has(room) && !dirty.has(room) && Date.now() - checked.get(room)! < 30_000;
     },
+    metadataStale(room: string) {
+      assertCurrent();
+      return !!states.get(room)?.metadataDirty || metadataDirty.has(room)
+        || (connection > 0 && metadataConnection.get(room) !== connection);
+    },
     /** Latest authorized projection for immediate display; never a write authority. */
     committedSnapshot: <S extends ChatHistorySnapshot>(room: string): (S & { cacheGeneration: string }) | undefined => {
       assertCurrent();

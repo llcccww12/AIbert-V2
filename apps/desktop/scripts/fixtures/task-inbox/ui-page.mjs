@@ -3,7 +3,7 @@ export default {
   name: 'task-inbox',
   entry: './fixture.tsx',
   viewport: { width: 320, height: 640 },
-  real: 'TaskInbox, SessionEntryRows, SessionItem, shared inbox classifier',
+  real: 'TaskInbox, SessionEntryRows, SessionItem, SessionContentHeader, shared inbox classifier',
   notCovered: 'Persistence, remote devices, mobile native sheets, full sidebar filtering',
   stubs: {
     'src/renderer/contexts/AuthContext': {
@@ -31,7 +31,8 @@ export default {
       viewport: { width: 1040, height: 760 },
     },
     offline: {
-      about: 'Offline remote computer tasks support queueing Done, Snooze, pending-sync labels, and offline Undo',
+      about: 'Offline inbox cards and menus can defer, complete and undo without the remote computer',
+      viewport: { width: 500, height: 680 },
     },
     cleared: {
       about: 'Done on the last pending task fires confetti once and shows an encouraging cleared state',
@@ -115,6 +116,8 @@ export default {
       const completeLabel = await ui.t('ccAgent.sidebar.inbox.complete');
       const snoozeLabel = await ui.t('ccAgent.sidebar.inbox.snooze');
       const unarchiveLabel = await ui.t('ccAgent.sidebar.sessionMenu.unarchive');
+      const headerMenu = page.getByRole('button', { name: await ui.t('ccAgent.sessionHeader.moreActions'), exact: true });
+      const deleteLabel = await ui.t('ccAgent.sidebar.sessionMenu.delete');
 
       await doneTarget.waitFor();
       await doneTarget.hover();
@@ -130,9 +133,16 @@ export default {
       await archivedSection.locator('[data-session-id="offline-done-target"]').waitFor();
       await archivedSection.getByText(await ui.t('ccAgent.sidebar.inbox.pendingArchiveSync')).waitFor();
 
-      // Queue offline Snooze -> moves to Snoozed with pending-sync indicator
-      await snoozeTarget.hover();
-      await snoozeTarget.getByRole('button', { name: snoozeLabel, exact: true }).click();
+      await snoozeTarget.click({ button: 'right' });
+      await page.getByRole('menuitem', { name: snoozeLabel, exact: true }).waitFor();
+      await ui.capture('offline-context-menu');
+      await page.keyboard.press('Escape');
+
+      // The current task menu uses the same offline queue as the sidebar.
+      await snoozeTarget.click();
+      await headerMenu.click();
+      assert.equal(await page.getByRole('menuitem', { name: deleteLabel, exact: true }).getAttribute('aria-disabled'), 'true');
+      await page.getByRole('menuitem', { name: snoozeLabel, exact: true }).hover();
       await page.getByRole('menuitem').filter({ hasText: await ui.t('ccAgent.sidebar.inbox.tomorrow') }).click();
       const snoozedSection = page.locator('section > button')
         .filter({ hasText: await ui.t('ccAgent.sidebar.inbox.snoozed') }).locator('..');
@@ -141,9 +151,12 @@ export default {
       await snoozedSection.getByText(new RegExp(await ui.t('ccAgent.sidebar.inbox.pendingSync'))).waitFor();
       await ui.capture('offline-queued-states');
 
-      // Offline Undo on queued Complete restores it back to Pending
-      await doneTarget.hover();
-      await doneTarget.getByRole('button', { name: unarchiveLabel, exact: true }).click();
+      // The task header shows Undo for the projected completion before the host receives it.
+      await doneTarget.click();
+      await headerMenu.click();
+      const undo = page.getByRole('menuitem', { name: unarchiveLabel, exact: true });
+      assert.notEqual(await undo.getAttribute('aria-disabled'), 'true');
+      await undo.click();
       const pendingSection = page.locator('section > button')
         .filter({ hasText: await ui.t('ccAgent.sidebar.inbox.inbox') }).locator('..');
       await pendingSection.locator('[data-session-id="offline-done-target"]').waitFor();

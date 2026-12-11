@@ -89,7 +89,10 @@ export function SearchPanel({
 
       {/* 2. Results Header — padding [8, 12, 4, 24] */}
       <div className="flex items-center justify-between pt-2 pr-3 pb-1 pl-6">
-        <span className="min-w-0 truncate text-12 font-medium text-sidebar-muted">
+        <span role="status" className={cn(
+          'min-w-0 text-12 font-medium text-sidebar-muted',
+          status === 'error' ? 'break-words' : 'truncate',
+        )}>
           <StatusText
             hasQuery={hasQuery}
             status={status}
@@ -145,7 +148,9 @@ function StatusText({
     const text =
       errorCode === 'RG_UNAVAILABLE'
         ? t('ccAgent.workdirBrowse.searchPanel.rgUnavailable')
-        : (errorMessage ?? t('ccAgent.workdirBrowse.searchPanel.failed'));
+        : errorCode === 'UNSUPPORTED_CAPABILITY'
+          ? t('ccAgent.workdirBrowse.searchPanel.hostUnavailable')
+          : (errorMessage ?? t('ccAgent.workdirBrowse.searchPanel.failed'));
     return <span className="text-[var(--error-fg)]">{text}</span>;
   }
   if (status === 'truncated') {

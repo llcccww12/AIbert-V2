@@ -34,6 +34,11 @@ read history stay hidden unless the group is expanded.
 Implementation: `AutomationSessionGroupItem.tsx` and `automationSidebarGrouping.ts`; regression:
 `automationGroupCollapsedAlerts.test.tsx` and the `automation-unread` UI fixture.
 
+Reordering tasks by recent activity and unpinning the currently open task preserve the user's
+vertical scroll position. Pinning the open task or revealing it by expanding a section still scrolls it into view.
+In inbox mode, pinned projects show active non-Worker child tasks. Individually pinned tasks keep their own
+entries and project history remains available in task-list mode.
+
 ### Desktop task search
 
 In the project filter, keep “Pinned only” and “All projects” above the scrolling project list,
@@ -47,6 +52,10 @@ search text. The expanded sidebar and the icon rail share the same search and sc
 The teammate display-style menu adds a separated “Show avatars when collapsed” checkbox. It defaults off on Desktop, preserving the existing attention-only collapse behavior, and stores explicit choices per account on this computer. Enabling it shows all visible chats as a single avatar strip while collapsed, regardless of the expanded icon/list preference; overflow uses the existing +N entry, which expands the section into the full list. Disabling it restores the existing attention exception without changing the fold or expanded display style. Mobile keeps its own existing default-on choice. Implementation and regressions: `TeammatesSection.tsx`, `teammatesSectionPrefs.ts`, their existing unit tests and the `collapse-attention` UI fixture.
 
 The expanded teammate section previews five chats (local teammates, remote teammates, groups and the merged AIbert device row share this limit). Keep the current chat visible within those five rows. Use the task list’s “Show all N” footer style, with “Show less” after expansion. The teammate section has its own icon/list preference, independent of the pinned section and of collapse state. The icon strip’s +N button switches to the full list. With collapsed avatars disabled, collapsing resets the preview and hides ordinary entries entirely; unread chats and pending interaction/error rows remain visible in the chosen mode, without a preview cap. The currently open teammate chat also stays visible after it becomes read, until navigation leaves that chat; pending attention still keeps it visible after leaving. Explicitly collapsing the teammate section hides a read selection immediately; new unread or pending attention restores its visibility and read-until-leaving protection. This applies to both icon and list modes. The pinned section follows the same attention exception, including tasks inside pinned projects. This limit applies to the Desktop sidebar; the Mobile task home section below previews three.
+
+桌面文字列表里可以单独展开本机或远程伙伴的任务，打开伙伴聊天仍使用原有的头像和文字行。
+展开区沿用任务归属和收件箱状态，已展开的分区按近期活动提供简短预览。空闲任务可在「近期任务」查看。
+「查看任务」进入共用的可搜索工作区，打开任务沿用原有的设备归属和任务路由。
 
 ### Desktop and Mobile task creator filters
 

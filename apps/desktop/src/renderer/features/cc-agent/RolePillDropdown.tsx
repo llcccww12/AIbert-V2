@@ -1,6 +1,8 @@
 import { isRunningWorkerStatus } from '../../../shared/orca-worker-status';
 import { isRemoteSessionSticky } from '@/lib/makerTransport';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
+import { projectDirectoryName } from '@aibert/maker-shared/project-alias-sync';
+import { sessionTaskProjectIconDirectory } from '@aibert/maker-shared/worktree-paths';
 /**
  * RolePillDropdown — worker pane header 的 role pill + popover dropdown。
  *
@@ -114,45 +116,45 @@ function WorkerModelLine({
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [workerSessionId, device?.deviceId]);
-  if (device) {
-    const name = workerDeviceName(t, device);
-    return (
-      <div className="mt-0.5 mr-7 ml-[26px] flex min-w-0 items-center gap-1.5 text-12 leading-snug text-[var(--text-secondary)]">
-        <Tip text={t('orca.rolePill.executionDevice', { device: name })} side="top">
-          <span className="inline-flex min-w-0 shrink items-center gap-1">
-            <Monitor size={11} aria-hidden className="shrink-0" />
-            <span className="truncate">{name}</span>
+  const deviceName = device ? workerDeviceName(t, device) : null;
+  const remoteProjectPath = device?.reachable === true
+    ? sessionTaskProjectIconDirectory({ workingDir: device.workingDir })
+    : null;
+  const projectLabel = device
+    ? remoteProjectPath ? { name: projectDirectoryName(remoteProjectPath), path: remoteProjectPath } : null
+    : project;
+  return (
+    <div data-worker-metadata className={cn(
+      'mt-0.5 ml-[26px] grid min-w-0 gap-0.5 text-12 leading-snug text-[var(--text-secondary)]',
+      reserveClassName,
+    )}>
+      {projectLabel && (
+        <Tip text={projectLabel.path}>
+          <span className="flex min-w-0 items-center gap-1">
+            <Folder size={11} aria-hidden className="shrink-0" />
+            <span className="truncate">{projectLabel.name}</span>
           </span>
         </Tip>
-        {device.reachable === false ? (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[var(--warning-fg)]">
-            <WifiOff size={11} aria-hidden />
-            {t('orca.rolePill.deviceUnreachable')}
-          </span>
-        ) : (
-          <>
-            <span className="shrink-0">·</span>
-            <span className="min-w-0 truncate">{simplifyModelName(model)}</span>
-            {effortLabel ? <span className="shrink-0">· {effortLabel}</span> : null}
-          </>
-        )}
-      </div>
-    );
-  }
-  // 列表选中行是浅色 chip 底,不能套深色药丸上的 --surface-on-card,
-  // 日间会糊成看不清。副行一律走次级字色。
-  // 菜单有 overflow-x-hidden,整行 nowrap 会把后加的档位裁掉;
-  // 模型名可截,档位词短、必须留在可见区。右侧给 archive / ERR 留空。
-  return (
-    <div
-      className={cn(
-        'mt-0.5 ml-[26px] flex min-w-0 items-baseline gap-1.5 text-12 leading-snug text-[var(--text-secondary)]',
-        reserveClassName,
       )}
-    >
-      {project && <Tip text={project.path}><span className="inline-flex min-w-0 items-center gap-1"><Folder size={11} aria-hidden className="shrink-0" /><span className="truncate">{project.name}</span><span>·</span></span></Tip>}
-      <span className="min-w-0 truncate">{simplifyModelName(model)}</span>
-      {effortLabel ? <span className="shrink-0">· {effortLabel}</span> : null}
+      {deviceName && (
+        <Tip text={t('orca.rolePill.executionDevice', { device: deviceName })} side="top">
+          <span className="flex min-w-0 items-center gap-1">
+            <Monitor size={11} aria-hidden className="shrink-0" />
+            <span className="truncate">{deviceName}</span>
+          </span>
+        </Tip>
+      )}
+      {device?.reachable === false ? (
+        <span className="flex min-w-0 items-center gap-1 text-[var(--warning-fg)]">
+          <WifiOff size={11} aria-hidden className="shrink-0" />
+          <span className="truncate">{t('orca.rolePill.deviceUnreachable')}</span>
+        </span>
+      ) : (
+        <span className="flex min-w-0 items-baseline gap-1">
+          <span className="min-w-0 truncate">{simplifyModelName(model)}</span>
+          {effortLabel ? <span className="shrink-0">· {effortLabel}</span> : null}
+        </span>
+      )}
     </div>
   );
 }

@@ -6,13 +6,7 @@ import { sessionNaturalPriorityRank, type MainListPriorityContext } from '../lib
 import { getStartingSessionIds } from '@/lib/sessionStartingStore';
 import { remoteSidebarPriorityRank } from '../lib/sidebarPriorityContext';
 
-/** The button and inbox rows wake together when a snooze expires. */
-export function useInboxUnread(
-  sessions: readonly Session[],
-  priority: MainListPriorityContext,
-  isTeammateTask: (session: Session) => boolean,
-) {
-  const remoteRevision = useRemoteSessionActivityRevision();
+export function useTaskInboxClock(sessions: readonly Session[]): number {
   const [now, setNow] = useState(Date.now);
   // Only the nearest expiry needs a timer; a focus reconciles time after sleep.
   useEffect(() => {
@@ -27,6 +21,17 @@ export function useInboxUnread(
       window.removeEventListener('focus', refresh);
     };
   }, [sessions, now]);
+  return now;
+}
+
+/** The button and inbox rows wake together when a snooze expires. */
+export function useInboxUnread(
+  sessions: readonly Session[],
+  priority: MainListPriorityContext,
+  isTeammateTask: (session: Session) => boolean,
+) {
+  const remoteRevision = useRemoteSessionActivityRevision();
+  const now = useTaskInboxClock(sessions);
   const hasUnread = useMemo(() => {
     const starting = getStartingSessionIds();
     return sessions.some(session => {

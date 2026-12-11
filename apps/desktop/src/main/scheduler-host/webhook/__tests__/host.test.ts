@@ -28,6 +28,7 @@ vi.mock('../remote.js', () => ({
     pause() {}
     problem() { return undefined; }
     canDeliver() { return true; }
+    canStartQueuedRun() { return true; }
     canDeliverGithub() { return true; }
     view() { return { id: 'cloud-endpoint' }; }
   },

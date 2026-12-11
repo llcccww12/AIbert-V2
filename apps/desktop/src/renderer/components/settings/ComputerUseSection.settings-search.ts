@@ -19,6 +19,7 @@ export const computerUseSettings = defineSettings({
     sectionKey: 'settings.tabs.computerUse',
     descriptionKey: 'settings.computerUse.browser.description',
     keywordKeys: [
+      'settings.computerUse.browser.userDefaultScopeHint',
       'settings.computerUse.browser.userDefaultToggleHint',
       'settings.computerUse.browser.toggleHint',
     ],

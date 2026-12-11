@@ -99,17 +99,20 @@ const KILL_GRACE_MS = 200;
 export interface RipgrepSearcherOptions {
   rgPath: string;
   logger: SearcherLogger;
+  projectRootOnly?: boolean;
 }
 
 export class RipgrepSearcher extends EventEmitter {
   private readonly rgPath: string;
   private readonly log: SearcherLogger;
+  private readonly projectRootOnly: boolean;
   private readonly active = new Map<string, ActiveSearch>();
 
   constructor(opts: RipgrepSearcherOptions) {
     super();
     this.rgPath = opts.rgPath;
     this.log = opts.logger;
+    this.projectRootOnly = opts.projectRootOnly === true;
   }
 
   /**
@@ -139,9 +142,10 @@ export class RipgrepSearcher extends EventEmitter {
       ...TEXT_FILE_GLOB_ARGS,
     ];
     if (!query.caseSensitive) args.push('-i');
-    args.push('--', query.query, query.workdir);
+    if (this.projectRootOnly) args.push('--no-config', '--no-follow', '--max-columns=8192');
+    args.push('--', query.query, this.projectRootOnly ? '.' : query.workdir);
 
-    this.log.debug('rg spawn', { searchId, query: query.query, caseSensitive: query.caseSensitive });
+    this.log.debug('rg spawn', { searchId, caseSensitive: query.caseSensitive });
 
     let child: ChildProcessWithoutNullStreams;
     try {
@@ -197,7 +201,7 @@ export class RipgrepSearcher extends EventEmitter {
         return;
       }
       if (parsed.type === 'match') {
-        const m = toSearchMatch(searchId, parsed as RgJsonMatch, query.workdir);
+        const m = toSearchMatch(searchId, parsed as RgJsonMatch, query.workdir, this.projectRootOnly);
         if (!m) return;
         state.matchCount += 1;
         this.emit('event', { type: 'match', ...m } satisfies SearchEvent);
@@ -334,11 +338,16 @@ function toSearchMatch(
   searchId: string,
   m: RgJsonMatch,
   workdir: string,
+  projectRootOnly: boolean,
 ): SearchMatch | null {
   const absPath = extractPath(m.data.path);
   if (!absPath) return null;
-  // rg 输出的是绝对路径(我们 spawn 时传了绝对 workdir),剥成 workdir-relative POSIX。
-  const rel = path.relative(workdir, absPath).split(path.sep).join('/');
+  const target = projectRootOnly ? path.resolve(workdir, absPath) : absPath;
+  const relative = path.relative(workdir, target);
+  if (projectRootOnly && (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative))) {
+    return null;
+  }
+  const rel = relative.split(path.sep).join('/');
   const lineText = extractText(m.data.lines).replace(/\r?\n$/, '');
   return {
     searchId,

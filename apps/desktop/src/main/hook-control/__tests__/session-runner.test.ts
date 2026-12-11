@@ -3452,6 +3452,40 @@ describe('上游过载自动重试期间的渠道进度(零产出窗口)', () =>
     expect(fakeMaker.createSession).toHaveBeenCalledTimes(1);
   });
 
+  // #17316: a cold same-source retry must reopen the native conversation from the first attempt.
+  // Unit through the Hook runner with a fake engine, using an already persisted SDK session ID.
+  it('resumes the persisted native conversation when a same-source retry reopens the runtime', async () => {
+    vi.useFakeTimers();
+    try {
+      const first = makeManualSession('sess-new');
+      const retry = makeManualSession('sess-new');
+      const snapshots = await import('../../localDb/sessionDispatchSnapshot.js');
+      fakeMaker.getSession.mockReturnValueOnce(undefined);
+      fakeMaker.createSession.mockResolvedValueOnce(first).mockResolvedValueOnce(retry);
+      const pending = createMakerHookSessionRunner({ log }).run(baseReq({ source: { im: 'telegram' } }));
+      await vi.advanceTimersByTimeAsync(0);
+
+      vi.mocked(snapshots.getSessionRowSnapshotStrict).mockResolvedValueOnce({
+        status: 'active', agentKind: 'cc', providerId: null, sdkSessionId: 'native-first-attempt',
+      } as never);
+      h.eventCbs.get('sess-new')!({
+        type: 'error',
+        data: { reason: 'upstream-overload', message: 'Selected model is at capacity.', isTerminal: true },
+      });
+      await vi.advanceTimersByTimeAsync(10_000);
+
+      h.eventCbs.get('sess-new')?.({ type: 'text', data: { text: 'Recovered answer', isFinal: true } });
+      h.eventCbs.get('sess-new')?.({ type: 'done', data: null });
+      expect(await pending).toMatchObject({ status: 'ok', finalText: 'Recovered answer' });
+      expect(fakeMaker.createSession).toHaveBeenCalledTimes(2);
+      expect(fakeMaker.createSession).toHaveBeenNthCalledWith(
+        2, expect.objectContaining({ id: 'sess-new', resumeSessionId: 'native-first-attempt' }),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('退避等待期间收到取消信号时立即中止，不等完退避窗口', async () => {
     setMainLocale('zh-CN');
     vi.useFakeTimers();

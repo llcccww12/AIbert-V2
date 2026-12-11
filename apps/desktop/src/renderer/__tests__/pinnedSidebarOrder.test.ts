@@ -4,6 +4,7 @@ import {
   activePinnedSidebarEntryIds,
   buildPinnedSidebarRank,
   isPinnedProjectEntryId,
+  pinnedProjectDisplaySessions,
   pinnedProjectEntryId,
   pinnedSidebarEntryComparisonKey,
   projectKeyFromPinnedEntryId,
@@ -17,6 +18,20 @@ import {
 } from '@/features/cc-agent/hooks/helpers/sidebarFilterCore';
 
 describe('pinned sidebar mixed project/conversation order', () => {
+  // Tier 1: an archived child must leave the pinned project's displayed inbox,
+  // while the same project history remains available in task-list mode.
+  it('omits archived and Worker children in inbox mode without duplicating individual pins', () => {
+    const rows = [
+      { id: 'active', status: 'active' },
+      { id: 'archived', status: 'archived' },
+      { id: 'worker', status: 'active', orcaRole: 'worker' },
+      { id: 'pin', status: 'active', pinnedAt: '2026-12-09T00:00:00Z' },
+    ] as Session[];
+    expect(pinnedProjectDisplaySessions(rows, 'inbox').map(row => row.id)).toEqual(['active']);
+    expect(pinnedProjectDisplaySessions(rows, 'tasks').map(row => row.id)).toEqual(['active', 'archived', 'worker']);
+    expect(rows).toHaveLength(4);
+  });
+
   // 测试价值：用户要求置顶可选最近活动。生产排序入口此前只有手动顺序覆盖；
   // 最小输入为旧任务排在新任务前，另加项目混排、时间相同和空项目分支。unit。
   it('sorts mixed pins by task activity and restores the untouched manual order', () => {

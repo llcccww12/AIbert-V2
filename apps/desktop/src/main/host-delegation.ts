@@ -183,6 +183,7 @@ export interface HostDelegatedIpcDeps {
   readonly client: HostClient;
   /** Newly delegated approval paths require the real registered top-level window. */
   readonly authorizePluginApproval?: (event: IpcMainInvokeEvent, channel: string, args: unknown[]) => boolean;
+  readonly resolveLocalPluginInstallConsent?: (senderId: number, input: unknown) => boolean;
   readonly ipcMain: {
     removeHandler(channel: string): void;
     handle(
@@ -225,8 +226,13 @@ export function registerHostDelegatedIpc(deps: HostDelegatedIpcDeps): string[] {
         return deps.forwardProjectWrite(deps.client, event, args[0]);
       }
       if (['ghosts:request-task-approval', 'ghosts:confirm:resolve', 'ghosts:install-consent:resolve'].includes(entry.channel)
-        && deps.authorizePluginApproval?.(event, entry.channel, args) !== true)
+        && deps.authorizePluginApproval?.(event, entry.channel, args) !== true) {
+        if (entry.channel === 'ghosts:install-consent:resolve' && deps.resolveLocalPluginInstallConsent && deps.assertTrusted) {
+          deps.assertTrusted(event);
+          if (deps.resolveLocalPluginInstallConsent(event.sender.id, args[0])) return { handled: true };
+        }
         throw createIpcError('PERMISSION_DENIED', 'Host approval requires its trusted owner window.');
+      }
       const response = await deps.client.request(entry.path, entry.body(args));
       return entry.map ? entry.map(response) : response;
     });

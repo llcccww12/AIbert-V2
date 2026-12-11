@@ -1669,9 +1669,9 @@ export function createChatExecutionCore(ports: ChatExecutionCorePorts) {
     hints.set(key, { roomId });
     queuedHints.set(actorId, hints);
   }
-  function noteRoomWork(actorId: string, roomId: string) {
+  function noteRoomWork(actorId: string, roomId: string, wakeWaitingClaims = true) {
     rememberHint(actorId, 'room:' + roomId, roomId);
-    if (actorId === ports.assistantActorId) {
+    if (wakeWaitingClaims && actorId === ports.assistantActorId) {
       // A new notice (e.g. when the requester chose this device) wakes the claim
       // immediately without resetting its empty-claim backoff.
       for (const entry of emptyAssistantClaims.values()) if (entry.roomId === roomId) entry.retryAt = 0;

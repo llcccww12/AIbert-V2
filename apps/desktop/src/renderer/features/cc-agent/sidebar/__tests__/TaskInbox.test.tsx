@@ -7,6 +7,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from '@/lib/ccAgent.types';
+import type { SchedulerEvent } from '@aibert/maker-scheduler';
 vi.mock('react-i18next', async (original) => ({
   ...await original<typeof import('react-i18next')>(),
   useTranslation: () => ({ t: (s: string) => s, i18n: { language: 'en' } }),
@@ -603,6 +604,45 @@ describe('clearing Pending', () => {
     view.rerender(<TaskInbox {...props} sessions={[{ ...a, status: 'archived' }, { ...b, status: 'archived' }]} />);
     expect(screen.queryByTestId('confetti')).not.toBeNull();
   });
+});
+
+// Unit: one automation has two failed runs. Marking the latest as read must
+// clear the existing Inbox alert on the scheduler event, even with an older unread run.
+it.each([
+  { type: 'read', scheduleId: 'daily' },
+  { type: 'all-read' },
+] as const)('clears the automation failure alert after $type', async event => {
+  let readAt: number | undefined;
+  let onScheduleEvent!: (event: SchedulerEvent) => void;
+  const latest = {
+    runId: 'run-002', scheduleId: 'daily', scheduleName: 'Daily digest',
+    scheduleStatus: 'active', status: 'failed', firedAt: 200,
+  };
+  const listSidebarIndexRuns = vi.fn(async () => ({
+    runs: [{ ...latest, runId: 'run-001' }, { ...latest, readAt }],
+  }));
+  vi.stubGlobal('electronAPI', {
+    maker: { schedule: {
+      listSidebarIndexRuns,
+      onEvent: (listener: typeof onScheduleEvent) => {
+        onScheduleEvent = listener;
+        return () => {};
+      },
+    } },
+  });
+  try {
+    const health = renderHook(() => useEnvironmentHealthAlerts({ enabled: true, localSessions: [] }));
+    await waitFor(() => expect(health.result.current.alerts).toMatchObject([
+      { fingerprint: 'automation-stalled:daily:run-002' },
+    ]));
+
+    readAt = 220;
+    await act(async () => { onScheduleEvent(event); });
+    await waitFor(() => expect(health.result.current.alerts).toEqual([]));
+    expect(listSidebarIndexRuns).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 // Unit regression: clicking View on an automation-stalled alert navigates to the automation

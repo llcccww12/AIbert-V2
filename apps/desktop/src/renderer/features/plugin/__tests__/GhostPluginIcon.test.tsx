@@ -71,7 +71,7 @@ describe('GhostPluginIcon', () => {
       <GhostPluginIcon
         iconDataUrl="https://oss.example/old-icon?signature=old"
         iconId="aibert-github"
-        iconName="Cindy GitHub"
+        iconName="GitHub"
         onIconLoadError={onIconLoadError}
       />,
     );
@@ -84,7 +84,7 @@ describe('GhostPluginIcon', () => {
       <GhostPluginIcon
         iconDataUrl="https://oss.example/new-icon?signature=new"
         iconId="aibert-github"
-        iconName="Cindy GitHub"
+        iconName="GitHub"
         onIconLoadError={onIconLoadError}
       />,
     );
@@ -112,4 +112,40 @@ it('retains fallback when an image error arrives before initial passive effects'
   expect(onIconLoadError).toHaveBeenCalledTimes(1);
   expect(container.querySelector('img')).toBeNull();
   expect(container.querySelector('svg')).not.toBeNull();
+});
+
+// Unit / upstream #17449: failed-URL tests only cover the finished error state.
+// A signed URL waiting for its first load must still show the functional symbol.
+it('shows the functional symbol while a network icon is loading', () => {
+  const onIconLoad = vi.fn();
+  const { container } = render(<GhostPluginIcon iconId="tool-0" iconName="Tool 0"
+    iconDataUrl="https://icons.invalid/slow" onIconLoad={onIconLoad} />);
+  expect(container.querySelector('svg')).not.toBeNull();
+  fireEvent.load(container.querySelector('img')!);
+  expect(onIconLoad).toHaveBeenCalledTimes(1);
+  expect(container.querySelector('svg')).toBeNull();
+});
+
+// Regression for the shared icon cache (standard): remounting the same URL
+// previously reinstated the loading symbol. A different account must start fresh.
+it('reuses a successfully loaded public icon only in the current account', () => {
+  const url = 'https://icons.invalid/already-loaded.png';
+  const icon = <GhostPluginIcon iconId="tool-0" iconName="Tool 0" iconDataUrl={url} />;
+  act(() => setDataOwnerGeneration('first-icon-account', 1));
+  try {
+    const first = render(icon);
+    fireEvent.load(first.container.querySelector('img')!);
+    first.unmount();
+    const second = render(icon);
+    expect(second.container.querySelector('svg')).toBeNull();
+    expect(second.container.querySelector('img')?.classList.contains('opacity-0')).toBe(false);
+    second.unmount();
+
+    act(() => setDataOwnerGeneration('second-icon-account', 2));
+    const other = render(icon);
+    expect(other.container.querySelector('svg')).not.toBeNull();
+    expect(other.container.querySelector('img')?.classList.contains('opacity-0')).toBe(true);
+  } finally {
+    act(() => setDataOwnerGeneration(null, 0));
+  }
 });

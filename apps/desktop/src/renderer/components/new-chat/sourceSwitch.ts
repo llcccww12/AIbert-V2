@@ -10,6 +10,7 @@
 
 import type { Effort } from '@/lib/userPreferences.types';
 import type { ProviderModelChoice } from '@/state/providerModelMemory';
+import { pluginEngineKeyFromProviderId } from '../../../shared/pluginEngines';
 import {
   CATEGORY_ORDER,
   CHAT_VENDOR_CATEGORY_ORDER,
@@ -197,7 +198,7 @@ export function isSelectedSourceDisconnected(args: {
   providersLoading: boolean;
 }): boolean {
   const { providers, agent, modelId, selectedProviderId, providersLoading } = args;
-  if (providersLoading || !agent || !selectedProviderId) return false;
+  if (providersLoading || !agent || !selectedProviderId || pluginEngineKeyFromProviderId(selectedProviderId)) return false;
   // chatEligibleSourcesForModel + includeDisabled:选中来源若还在但这个 id 在它上面
   // 已经不是聊天模型了(mode 变化),也要判"断连"——否则这里说"没断连"、
   // effectiveSourceIdForModel 却解析不出可用来源,界面显示能发、实际发不出去

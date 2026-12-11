@@ -1003,9 +1003,15 @@ describe('buildPiNativeProvidersFromConfigs', () => {
       expect(result.providers, id).toHaveLength(1);
       const provider = result.providers[0];
       const rows = PROVIDER_MODEL_CATALOG.providers[id];
-      expect(provider.models, id).toHaveLength(rows.length);
+      const addedOpenCodeModels = id === 'opencode' ? ['amazon-ergo-1.0', 'deepseek-v4.1-flash-ultra-fast'] : [];
+      expect(provider.models?.map(model => model.id), id).toEqual([...addedOpenCodeModels, ...rows.map(row => row.id)]);
+      for (const modelId of addedOpenCodeModels) {
+        const model = provider.models!.find(row => row.id === modelId)!;
+        expect(model.api ?? provider.api).toBe('openai-completions');
+        expect(model.baseUrl ?? provider.baseUrl).toBe('https://opencode.ai/inference/openai/v1');
+      }
       rows.forEach((row, index) => {
-        const model = provider.models![index];
+        const model = provider.models![index + addedOpenCodeModels.length];
         expect(model.api ?? provider.api, `${id}/${row.id}`).toBe(row.execution.pi.api);
         expect(model.baseUrl ?? provider.baseUrl).toBe(row.upstream);
         expect(model.contextWindow).toBe(row.contextWindow);

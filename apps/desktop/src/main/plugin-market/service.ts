@@ -160,6 +160,7 @@ import {
   ghostManifestDigest,
   type PluginMarketInstallationRecord,
 } from './ledger.js';
+import { retryPluginMarketLedgerAdmission } from './ledgerWriteLock.js';
 import {
   installedMarketManifestIdentity,
   installedIdentityMatchesManifest,
@@ -1354,6 +1355,10 @@ export class PluginMarketService {
     return this.requestSnapshot(options);
   }
 
+  readRetryAt(): number | undefined {
+    return this.api.readRetryAt();
+  }
+
   private loadCatalog(owner: ActiveAppSession, legacyCatalog = false, refresh?: PluginMarketRefreshContext): Promise<MarketCatalog> {
     const key = JSON.stringify([marketOwnerKey(owner), legacyCatalog]);
     const existing = this.catalogFlights.get(key);
@@ -2538,7 +2543,7 @@ export class PluginMarketService {
       // serialized separately from the active-session check.
       try {
         await this.withCapturedLedgerMutation(ledger, () => {
-          ledger.markRemovedRecord(record, installSubject);
+          ledger.markRemovedRecordIfUnchanged(record, installSubject);
         });
       } catch (error) {
         log.warn('market uninstall ledger reconciliation deferred', {
@@ -5164,10 +5169,10 @@ export class PluginMarketService {
     owner: ActiveAppSession,
     operation: () => T | Promise<T>,
   ): Promise<T> {
-    const current = this.ledgerMutation.then(() => {
+    const current = this.ledgerMutation.then(() => retryPluginMarketLedgerAdmission(() => {
       requireSameMarketOwner(owner);
       return operation();
-    });
+    }));
     this.ledgerMutation = current.then(
       () => undefined,
       () => undefined,
@@ -5184,9 +5189,7 @@ export class PluginMarketService {
     _ledger: PluginMarketLedger,
     operation: () => T | Promise<T>,
   ): Promise<T> {
-    const current = this.ledgerMutation.then(() => {
-      return operation();
-    });
+    const current = this.ledgerMutation.then(() => retryPluginMarketLedgerAdmission(operation));
     this.ledgerMutation = current.then(
       () => undefined,
       () => undefined,

@@ -3154,6 +3154,33 @@ describe('Chat Server result delivery and refresh', () => {
       await vi.advanceTimersByTimeAsync(12_000);
     }
 
+    // Unit: while a group turn is running, a pending account probe must recover missed
+    // notices without reading the execution list of every other visible group in one tick.
+    it('rotates missed-notice recovery across bounded batches of rooms', async () => {
+      const otherRooms = Array.from({ length: 6 }, (_, i) =>
+        `10000000-0000-4000-8000-${String(i + 2).padStart(12, '0')}`);
+      const previous = fixture.handle.getMockImplementation()!;
+      fixture.handle.mockImplementation((route, method, body) => {
+        if (route === '/me') return { body: { actor: { id: selfId }, capabilities: {
+          groupAssistant: 1, groupAssistantDevice: 1, groupProject: 1, workAvailabilityVersion: 1,
+        }, groupAssistantActorId: cindyId } };
+        if (route === '/executions/availability') return { body: { items: body.botIds.map((botId: string) => ({ botId, enabled: true, pending: true })) } };
+        if (route === '/conversations?limit=100') return { body: [room(roomId), ...otherRooms.map(room)] };
+        return previous(route, method, body);
+      });
+      expect((await service.listGroups()).ok).toBe(true);
+      await ask(5, 'Keep the first room busy');
+      expect(dispatched()).toHaveLength(1);
+      fixture.handle.mockClear();
+      const otherReads = () => new Set(fixture.handle.mock.calls.flatMap(([route]) =>
+        otherRooms.filter(id => route === `/conversations/${id}/executions`)));
+      await vi.advanceTimersByTimeAsync(25_000);
+      expect(otherReads().size).toBeGreaterThan(0);
+      expect(otherReads().size).toBeLessThan(otherRooms.length);
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(otherReads()).toEqual(new Set(otherRooms));
+    });
+
     // Claimed as the group's Cindy, never through AI reply mode; the requester's own words become one
     // ordinary visible message in the group's task with its label and the group's recent messages; only
     // that input's turn end answers the group.

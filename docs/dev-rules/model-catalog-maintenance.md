@@ -347,6 +347,8 @@ Pi 的空来源代表 AIbert AI，先按该身份尝试组 Auto 跟随，再走�
 
 - 协议限制导致某模型只在部分引擎可用时写 `engines`（如 OpenCode Go 的 Anthropic 协议模型、
   GLM Coding Plan 只给 Claude Code 的 `[1m]` 变体）。
+- OpenCode Console 与 Go 的新 OpenAI 兼容模型按型号指定官方推理路径。已有模型继续走原协议；用户已改过连接
+  地址或显式按模型指定线路时，以保存的配置为准。
 - 引擎专属字段写 `engineOverrides[引擎]`：Pi 的推理档位、按模型路由，以及确有差异的窗口
   （如 GLM Coding Plan 裸 `glm-5.2` 在 Claude Code 不写窗口、1M 走 `[1m]` 条目，Pi 为 1M）。
 - `engines` 的每一项与 `engineOverrides` 的每个键都只能是本预设已声明的引擎；拼错或写成

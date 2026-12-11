@@ -45,12 +45,63 @@
 .rich-answer-send > button {
   margin-top: auto;
 }
+.rich-answer .rich-answer-button {
+  height: auto;
+  min-height: var(--space-8);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rich-answer-send[data-choice] {
+  gap: var(--space-1);
+}
+.rich-answer-send[data-choice] > button {
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: 0;
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+}
+.rich-answer-send[data-choice] > button svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+.rich-answer-choice-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline: var(--space-3);
+}
+.rich-answer-choice-details:empty {
+  display: none;
+}
 .rich-answer-grid {
   display: grid;
   grid-template-columns: var(--rich-ratio, repeat(var(--rich-columns, 2), minmax(0, 1fr)));
 }
 .rich-answer-aside {
   grid-template-columns: var(--rich-ratio, minmax(100px, 0.7fr) minmax(0, 1.8fr));
+}
+@container (width > 600px) {
+  .rich-answer-grid[data-choice-layout="fixed"] > *,
+  .rich-answer-grid[data-choice-layout="fixed"] > .rich-answer-expandable > .rich-answer-send {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  [data-choice-layout="flow"] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  [data-choice-layout="flow"] > .rich-answer-send {
+    flex: 1 1 max-content;
+    max-width: 100%;
+  }
+  .rich-answer-grid[data-choice-layout="flow"] > .rich-answer-send {
+    min-width: calc((100% + var(--rich-gap, var(--space-4))) / var(--rich-columns) - var(--rich-gap, var(--space-4)));
+  }
+  [data-choice-layout="flow"] > .rich-answer-send > .rich-answer-choice-details {
+    contain: inline-size;
+  }
 }
 .rich-answer-content {
   min-width: 0;

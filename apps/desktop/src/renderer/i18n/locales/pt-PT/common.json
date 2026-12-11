@@ -66,6 +66,9 @@
     },
     "openDashboard": "Abrir painel de utilização do DeepSeek",
     "deepSeek": {
+      "refresh": "Atualizar saldo",
+      "lastSuccessfulRead": "Última consulta bem-sucedida: {{time}}",
+      "refreshFailed": "Não foi possível atualizar. É apresentado o último saldo conhecido.",
       "balanceLine": "Saldo {{total}} (carregado {{toppedUp}} / atribuído {{granted}})",
       "chipBalance": "Saldo {{balance}}",
       "unavailable": "Esta conta DeepSeek não está atualmente disponível para efetuar despesas. Abra o painel de utilização para verificar a conta."
@@ -75,6 +78,7 @@
       "noPlan": "Esta chave não tem uma subscrição GLM Coding Plan (provavelmente é uma conta de pagamento por utilização). Consulte o site."
     },
     "error": {
+      "updating": "A ligação mudou. Atualize para obter os dados mais recentes.",
       "no-credentials": "Não existe uma chave API disponível para este fornecedor. Edite o fornecedor e adicione a chave.",
       "auth": "O fornecedor rejeitou esta chave API. Verifique ou substitua a chave e tente novamente.",
       "rate-limited": "O fornecedor está a limitar as consultas de saldo. Tente mais tarde.",
@@ -6111,6 +6115,7 @@
         "description": "Um navegador dedicado aos Agents — separado do Chrome que usa diariamente",
         "toggleAria": "Ativar/desativar automatização do navegador",
         "toggleHint": "A definição do navegador deste projeto aplica-se ao iniciar ou reiniciar as suas sessões do Agent.",
+        "userDefaultScopeHint": "Esta opção altera a predefinição neste computador. Para alterar a definição de um projeto remoto, abre as Definições no computador onde o projeto é executado.",
         "userDefaultToggleHint": "Ao alterar a predefinição do navegador, o Codex local é atualizado automaticamente quando fica inativo. As suas sessões e o histórico de conversas são preservados. O Codex volta a carregar as definições de todas as ferramentas integradas e dá prioridade às do projeto. O Pi e os restantes Agents usam a predefinição do navegador ao iniciar ou reiniciar as respetivas sessões.",
         "noProjectHint": "Abra as Definições a partir de uma sessão de projeto para ativar ou desativar a automatização do navegador nesse projeto.",
         "detected": "{{browser}} detetado",
@@ -10950,6 +10955,18 @@
     }
   },
   "usageHistory": {
+    "pluginUsage": {
+      "models": "Modelos",
+      "plugins": "Plugins",
+      "description": "Chamadas pessoais registadas no computador que executa os plugins.",
+      "refresh": "Atualizar",
+      "empty": "Ainda não foi registada utilização de plugins.",
+      "unsupported": "Esta versão do serviço em segundo plano do {{appName}} não suporta o histórico de utilização de plugins.",
+      "loadFailed": "Não foi possível carregar o histórico de utilização de plugins.",
+      "totalCalls": "Total de chamadas",
+      "callsLast7Days": "Chamadas dos últimos 7 dias",
+      "lastUsed": "Última utilização"
+    },
     "description": "Utilização de tokens gerada no AIbert nos seus computadores, agregada por predefinição; também pode consultar um dispositivo de cada vez. Os outros computadores têm de estar online e permitir o controlo remoto para que os dados possam ser lidos; quando não é possível aceder a um deles, são usados os últimos dados lidos. Os registos começam a acumular-se quando a funcionalidade é disponibilizada; o histórico anterior não é recuperado.",
     "empty": "Ainda não há utilização registada. Os dados surgem quando iniciar uma conversa.",
     "loadFailed": "Não foi possível carregar o histórico de utilização. Volte a abrir as Definições para tentar novamente.",
@@ -12098,6 +12115,10 @@
       "followingMark": "Esta tarefa está ao cuidado de {{names}}"
     },
     "glance": {
+      "openWorkspace": "Ver tarefas",
+      "workspaceTitle": "Tarefas de {{name}}",
+      "searchWorkspace": "Pesquisar por título…",
+      "workspaceEmpty": "Ainda não há tarefas",
       "open": "{{name}} em resumo",
       "computers": "Computadores",
       "runningHere": "Em execução aqui",
@@ -13358,6 +13379,11 @@
         "dissolve": "Dissolver grupo",
         "dissolveNote": "Esta ação não pode ser anulada. O envio de mensagens será interrompido para todos, o trabalho em curso será interrompido e os convites irão expirar. Os membros mantêm o acesso ao histórico que já podem ler.",
         "hide": "Remover da minha lista",
+        "hiddenGroups": "Conversas de grupo ocultas",
+        "hiddenGroupsEmpty": "Sem conversas de grupo ocultas",
+        "unhide": "Mostrar",
+        "checkingRestore": "A conversa de grupo pode já ter sido restaurada. A verificar a lista atual…",
+        "restoreUnverified": "Não foi possível verificar se a conversa de grupo foi restaurada. Tente novamente para atualizar a lista.",
         "hideNote": "Remover esta conversa da sua lista em todos os seus dispositivos. Esta ação não altera os membros, não elimina o histórico, não interrompe o trabalho em curso nem afeta os outros membros.",
         "leave": "Sair do grupo",
         "leaveNote": "O utilizador e os seus amigos irão sair deste grupo. Deixará de receber novas mensagens e de ter acesso ao respetivo histórico.",
@@ -19234,6 +19260,7 @@
         "deleteFile": "Eliminar ficheiro"
       },
       "searchPanel": {
+        "hostUnavailable": "Esta versão do serviço em segundo plano do {{appName}} não suporta a pesquisa no projeto.",
         "headingSearch": "Pesquisar",
         "placeholderSearch": "Pesquisar no projeto",
         "matchCaseAria": "Distinguir maiúsculas de minúsculas",

@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { IpcMainInvokeEvent } from 'electron';
+import { GhostInstallConsentWindowBridge } from '../plugin-runtime/ghostInstallConsentWindowBridge.js';
 
 import {
   PROXIED_CHANNELS,
@@ -215,6 +216,56 @@ describe('createHostClient', () => {
     await expect(handlers.get('ghosts:confirm:resolve')!(window, { requestId: 'r1', confirmed: true }))
       .resolves.toEqual({ handled: true });
     expect(client.request).toHaveBeenCalledExactlyOnceWith('/api/ghosts/confirm/resolve', { requestId: 'r1', confirmed: true });
+  });
+  // Unit / #17390. A retained Desktop prompt must resolve through the same trusted origin
+  // when Host IPC proxies are installed. A competing window or duplicate answer must fail.
+  it('routes install decisions to the Desktop or Host that owns the pending prompt', async () => {
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const client = { request: vi.fn(async () => ({ handled: true })) };
+    const ownerWindow = { sender: { id: 7 } } as IpcMainInvokeEvent;
+    const otherWindow = { sender: { id: 8 } } as IpcMainInvokeEvent;
+    const bridge = new GhostInstallConsentWindowBridge();
+    const assertTrusted = vi.fn((event: IpcMainInvokeEvent) => {
+      if (event !== ownerWindow && event !== otherWindow) throw Object.assign(new Error('untrusted frame'), { code: 'PERMISSION_DENIED' });
+    });
+    registerHostDelegatedIpc({
+      client,
+      ipcMain: { removeHandler() {}, handle: (channel, handler) => { handlers.set(channel, handler); } },
+      assertTrusted,
+      authorizePluginApproval: (event, _, args) => event === ownerWindow
+        && (args[0] as { requestId: string }).requestId === 'host-install',
+      resolveLocalPluginInstallConsent: (senderId, raw) => {
+        const { requestId, confirmed } = raw as { requestId: string; confirmed: boolean };
+        return bridge.resolve(senderId, requestId, confirmed);
+      },
+    });
+    const resolve = handlers.get('ghosts:install-consent:resolve')!;
+    try {
+      for (const confirmed of [true, false]) {
+        let requestId = '';
+        const pending = bridge.request({
+          id: ownerWindow.sender.id,
+          send: request => { requestId = request.requestId; return true; },
+          dismiss() {},
+        }, {
+          initiator: 'user', origin: 'local-file',
+          facts: { kind: 'install', ghostId: 'example-plugin', name: 'Example', version: '1.0.0', permissions: [] },
+        });
+        const reply = { requestId, confirmed };
+        await expect(resolve(otherWindow, reply)).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+        await expect(resolve({ sender: ownerWindow.sender } as IpcMainInvokeEvent, reply)).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+        await expect(resolve(ownerWindow, reply)).resolves.toEqual({ handled: true });
+        await expect(pending).resolves.toBe(confirmed);
+        await expect(resolve(ownerWindow, reply)).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+      }
+      expect(client.request).not.toHaveBeenCalled();
+      const hostReply = { requestId: 'host-install', confirmed: true };
+      await expect(resolve(otherWindow, hostReply)).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+      await expect(resolve(ownerWindow, hostReply)).resolves.toEqual({ handled: true });
+      expect(client.request).toHaveBeenCalledExactlyOnceWith('/api/ghosts/install-consent/resolve', hostReply);
+    } finally {
+      bridge.cancelAll();
+    }
   });
   it('pins requests to the original Host instance and refuses redirects', async () => {
     const fetchMock = vi.fn(async () => new Response('{}'));

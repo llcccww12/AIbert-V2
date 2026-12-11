@@ -61,6 +61,20 @@ jobs:
           lfs: true
           persist-credentials: false
 
+      - name: Materialize and verify native runtime files
+        run: |
+          git lfs checkout
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dllPath = 'apps/desktop/native/sqlite-vec/win32-x64/vec0.dll'
+          $pointer = (git show "HEAD:$dllPath") -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $pointer -notmatch '(?m)^oid sha256:([0-9a-f]{64})\r?$') {
+            throw 'Missing SQLite vector DLL hash in Git LFS pointer'
+          }
+          $expectedHash = $Matches[1]
+          if ((Get-FileHash -LiteralPath $dllPath -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw 'Packaged SQLite vector DLL does not match Git LFS'
+          }
+
       - name: Setup pnpm
         uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
         with:

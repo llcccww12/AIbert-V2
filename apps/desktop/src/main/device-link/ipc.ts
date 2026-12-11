@@ -2187,11 +2187,23 @@ export function registerDeviceLinkIpc(deps: DeviceLinkIpcDeps = defaultDeps()): 
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.INVOKE, (e, payload: unknown) => {
     const p = (payload ?? {}) as { deviceId?: unknown; channel?: unknown; args?: unknown; scheduling?: unknown };
-    requireDeviceLinkTarget(p.deviceId, e);
-    if (isRemoteSkillApproval(p.channel, p.args)) throwIpcError('PERMISSION_DENIED', 'Skill approval requires the native confirmation');
-    if (typeof p.deviceId === 'string' && parseProviderShareAgentDeviceId(p.deviceId)) {
+    const deviceId = typeof p.deviceId === 'string' ? p.deviceId : undefined;
+    const shareId = parseProviderShareAgentDeviceId(deviceId);
+    if (shareId) {
       assertTrustedAppRendererEvent(e);
-      return handleProviderShareInvoke(deps, p.deviceId, p.channel, p.args);
+      const identity = privateSharingIdentity();
+      const route = identity && !isAppSessionBoundaryPending()
+        ? agentNetSharingRoute('provider-share', shareId)
+        : null;
+      if (!route?.memberId || route.retired || route.server !== identity?.origin) {
+        requireDeviceLinkCapability();
+      }
+    } else {
+      requireDeviceLinkTarget(p.deviceId, e);
+    }
+    if (isRemoteSkillApproval(p.channel, p.args)) throwIpcError('PERMISSION_DENIED', 'Skill approval requires the native confirmation');
+    if (shareId && deviceId) {
+      return handleProviderShareInvoke(deps, deviceId, p.channel, p.args);
     }
     if (p.channel === 'maker:review:start') {
       assertTrustedAppRendererEvent(e);

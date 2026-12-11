@@ -3,7 +3,9 @@
  * 要读的几项，就绪只回是否装好 Agent，分享者电脑拒绝时给分享专属原因。
  */
 import { DeviceLinkError } from '@aibert/device-link';
+import { ipcMain } from 'electron';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEVICE_LINK_INVOKE } from '../../../shared/deviceLinkIpc';
 
 vi.mock('electron', () => ({
   app: { getAppPath: () => '/tmp/cindy-share-ipc-test/app', getPath: () => '/tmp/cindy-share-ipc-test', getVersion: () => '0.0.0-test' },
@@ -17,6 +19,29 @@ vi.mock('../../logger', () => ({
 }));
 const noteFailure = vi.hoisted(() => vi.fn());
 const crossRegion = vi.hoisted(() => ({ enabled: false, invoke: vi.fn() }));
+const enterprise = vi.hoisted(() => ({
+  route: null as { memberId?: string; retired?: boolean; server: string } | null,
+  trusted: true,
+}));
+vi.mock('../../appCapabilities.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../appCapabilities.js')>();
+  return { ...actual, getAppCapabilities: () => actual.deriveAppCapabilities('local') };
+});
+vi.mock('../../security/trustedAppRenderer', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../security/trustedAppRenderer')>()),
+  assertTrustedAppRendererEvent: () => {
+    if (!enterprise.trusted) throw new Error('[PERMISSION_DENIED] Untrusted renderer');
+  },
+}));
+vi.mock('../sharingIdentity.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../sharingIdentity.js')>()),
+  privateSharingIdentity: () => ({ origin: 'https://enterprise.example.test' }),
+}));
+vi.mock('../agentNetSharing.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../agentNetSharing.js')>()),
+  agentNetSharingRoute: (kind: string, id: string) =>
+    kind === 'provider-share' && id === 's1' ? enterprise.route : null,
+}));
 vi.mock('../providerShareGuest.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../providerShareGuest.js')>()),
   resolveRemoteAgentTargetWhenReady: async () => 'host-peer',
@@ -27,16 +52,61 @@ vi.mock('../providerShareCrossRegion.js', () => ({
   crossRegionInvoke: crossRegion.invoke,
 }));
 
-import { handleProviderShareInvoke } from '../ipc';
+import { handleProviderShareInvoke, registerDeviceLinkIpc, type DeviceLinkIpcDeps } from '../ipc';
 
 const invoke = vi.fn();
-const deps = { invoke } as unknown as Parameters<typeof handleProviderShareInvoke>[0];
+const deps = { invoke } as unknown as DeviceLinkIpcDeps;
 
 beforeEach(() => {
   invoke.mockReset();
   noteFailure.mockReset();
   crossRegion.enabled = false;
   crossRegion.invoke.mockReset();
+  enterprise.route = { server: 'https://enterprise.example.test', memberId: 'member-1' };
+  enterprise.trusted = true;
+  vi.mocked(ipcMain.handle).mockClear();
+});
+
+async function invokeShareCatalog(channel = 'maker:provider:list'): Promise<unknown> {
+  registerDeviceLinkIpc({ ...deps, invokeProviderShareHost: invoke });
+  const handler = vi.mocked(ipcMain.handle).mock.calls
+    .find(([registeredChannel]) => registeredChannel === DEVICE_LINK_INVOKE.INVOKE)?.[1];
+  if (!handler) throw new Error('Device Link invoke IPC was not registered');
+  return handler({} as Electron.IpcMainInvokeEvent, { deviceId: 'share:s1', channel, args: [] });
+}
+
+describe('enterprise model-share IPC', () => {
+  it('returns an approved provider catalog through the registered desktop IPC', async () => {
+    const catalog = { providers: [{ id: 'openai', name: 'OpenAI' }] };
+    invoke.mockResolvedValue({ ok: true, result: catalog });
+
+    await expect(invokeShareCatalog()).resolves.toMatchObject(catalog);
+    expect(invoke).toHaveBeenCalledWith('host-peer', 'maker:provider:list', []);
+  });
+
+  it.each([
+    ['missing', null],
+    ['owner-only', { server: 'https://enterprise.example.test' }],
+    ['retired', { server: 'https://enterprise.example.test', memberId: 'member-1', retired: true }],
+    ['different server', { server: 'https://other.example.test', memberId: 'member-1' }],
+  ] as const)('rejects a %s enterprise share route before sending a request', async (_label, route) => {
+    enterprise.route = route;
+
+    await expect(invokeShareCatalog()).rejects.toThrow(/PERMISSION_DENIED/);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('rejects an untrusted renderer even when the enterprise share route is approved', async () => {
+    enterprise.trusted = false;
+
+    await expect(invokeShareCatalog()).rejects.toThrow(/Untrusted renderer/);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('keeps non-catalog IPC outside the enterprise model share', async () => {
+    await expect(invokeShareCatalog('local-db:sessions:list')).rejects.toThrow(/DEVICE_LINK_CHANNEL_NOT_ALLOWED/);
+    expect(invoke).not.toHaveBeenCalled();
+  });
 });
 
 describe('provider share renderer reads', () => {

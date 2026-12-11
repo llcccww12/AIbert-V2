@@ -4,8 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Maker } from '@aibert/maker-core';
+import { skillActivationKey } from '../../skillhub/activationPreferences';
 import { scanAllSkills } from '../../skillhub/scanner';
 import { FORGE_GUIDE } from '../../plugin-runtime/forgeGuide';
+import * as userDataPath from '../../userDataPath';
 import { canonicalBuiltInSkillActivationPath } from '../built-in-skill-activation';
 
 vi.mock('../../skillhub/customizationScanHost', async () => {
@@ -169,8 +171,9 @@ describe('built-in Skills', () => {
     expect(fs.realpathSync(theme.nativeClaudePath)).toBe(fs.realpathSync(theme.absolutePath));
     expect(fs.realpathSync(legacyLink)).toBe(fs.realpathSync(legacyTheme));
     expect(fs.realpathSync(previousThemeLink)).toBe(fs.realpathSync(legacyTheme));
-    const preferenceKey = (source: string) => canonicalBuiltInSkillActivationPath(source, input.userDataDir, input.appDataDir);
-    expect(preferenceKey(theme.absolutePath)).toBe(preferenceKey(fs.realpathSync(legacyTheme)));
+    vi.spyOn(userDataPath, 'getUserDataDir').mockReturnValue(input.userDataDir);
+    vi.spyOn(userDataPath, 'getAppDataDir').mockReturnValue(input.appDataDir);
+    expect(skillActivationKey(theme.absolutePath)).toBe(skillActivationKey(legacyTheme));
     expect(fs.realpathSync(foreignLink)).toBe(fs.realpathSync(input.source));
     expect(fs.readFileSync(legacyManifestPath, 'utf8')).toBe(legacyManifest);
     expect(fs.readFileSync(path.join(active, legacyName, 'SKILL.md'), 'utf8')).toBe(legacyBytes);

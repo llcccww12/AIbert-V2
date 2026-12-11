@@ -25,7 +25,7 @@ export const BUILT_IN_SKILL_CREATOR_NAME = CINDY_SKILL_CREATOR_NAME;
 export const BUILT_IN_LEARN_SKILL_NAME = CINDY_LEARN_NAME;
 
 const BUILT_IN_SKILL_NAMES = CINDY_BUILT_IN_SKILL_NAMES;
-const MANIFEST_FILE = '.cindy-system-skills.json';
+const MANIFEST_FILE = '.aibert-system-skills.json';
 const VERSIONS_DIRECTORY = '.versions';
 const ACTIVE_BUNDLE_LINK = '.active';
 const BUILT_IN_SKILL_MUTATION_WAIT_MS = 5_000;
@@ -155,7 +155,8 @@ export function resolveBundledSystemSkillsRoot(input: {
 }
 
 export function builtInSkillPluginRoot(userDataDir: string): string {
-  return path.join(userDataDir, 'managed-agent-skills', 'cindy');
+  // Older releases can still use their original private links on downgrade.
+  return path.join(userDataDir, 'managed-agent-skills', 'aibert');
 }
 
 export function builtInSkillDescriptors(
@@ -1101,6 +1102,30 @@ async function projectBuiltInSkillLinksUnlocked(
   });
 }
 
+/** Retire superseded names inside the current release's private projection. */
+async function retireLegacyCreatorProjections(
+  descriptors: readonly BuiltInSkillDescriptor[],
+  { userDataDir, appDataDir }: PrepareBuiltInSkillsOptions,
+): Promise<string[]> {
+  const warnings: string[] = [];
+  for (const descriptor of descriptors) {
+    const legacy = legacySkillDescriptor(descriptor);
+    if (descriptor === legacy) continue;
+    const entry = legacy.nativeClaudePath;
+    try {
+      if (!(await fsp.lstat(entry)).isSymbolicLink()) continue;
+      const before = await fsp.readlink(entry);
+      if (await isCindyManagedSystemSkillTarget(entry, legacy, userDataDir, appDataDir)
+        && await fsp.readlink(entry) === before) await fsp.unlink(entry);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        warnings.push(`could not retire legacy built-in Skill projection ${entry}: ${String(error)}`);
+      }
+    }
+  }
+  return warnings;
+}
+
 /**
  * Bundle version of the Skills shipped at `bundledRoot`: the base plus one per
  * `*.md` record in its `_versions/` directory. A change to shipped Skill bytes
@@ -1321,7 +1346,10 @@ export async function prepareBuiltInSkills(
           manifest.fingerprints[descriptor.name] !== fingerprint ||
           installedFingerprint !== fingerprint,
       );
-    if (!materializationNeeded) return true;
+    if (!materializationNeeded) {
+      if (projectionSafe) warnings.push(...await retireLegacyCreatorProjections(existingDescriptors, options));
+      return true;
+    }
 
     const activeBundle = materializedBundleName(bundleVersion, fingerprints);
     const versionsRoot = path.join(root, VERSIONS_DIRECTORY);
@@ -1362,9 +1390,7 @@ export async function prepareBuiltInSkills(
       await switchActiveBundle(root, activeBundle, options.replaceDirectoryEntryAtomically);
       changed = true;
       projectionSafe = true;
-      const legacy = existingDescriptors.filter(item => item.name !== canonicalBuiltInSkillName(item.name));
-      const retired = await removeInactiveBuiltInProjections(root, legacy, homeDir, stableDescriptors);
-      warnings.push(...retired.warnings);
+      warnings.push(...await retireLegacyCreatorProjections(stableDescriptors, options));
     } catch (error) {
       await fsp.rm(pending, { recursive: true, force: true }).catch(() => undefined);
       let manifestRestored = true;

@@ -2,6 +2,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { promises as fsp } from 'node:fs';
 
+import { canonicalBuiltInSkillName, CINDY_BUILT_IN_SKILL_NAMES } from '../../shared/builtInSkillIdentity.js';
+import { legacySharedBuiltInSkillsRoot, sharedBuiltInSkillsRoot, validActiveBundle } from './built-in-skill-activation.js';
 import {
   ensureDirectoryLink,
   isDirectory,
@@ -34,15 +36,49 @@ export interface CodexGlobalSkillsPrepareResult {
   warnings: string[];
 }
 
-interface PrepareOptions {
+export interface CodexGlobalSkillsOptions {
   homeDir?: string;
   /** Owned storage roots, used only to recognize obsolete projections. */
   managedRoots?: readonly string[];
   managedSkills?: readonly { path?: string; claudeCommandName: string }[];
+  builtInStorage?: { appDataDir: string; userDataDir: string };
 }
 
 export function codexManagedSkillLinkName(command: string): `aibert-${string}` {
   return `aibert-${encodeURIComponent(command)}`;
+}
+
+function builtInRelativeTarget(linkName: string, target: string, root: string): string | undefined {
+  const relative = path.relative(normalizeForCompare(root), normalizeForCompare(target));
+  const [versions, bundle, name, ...rest] = relative.split(path.sep);
+  if (versions !== '.versions' || !validActiveBundle(bundle) || !name || rest.length) return;
+  const canonical = canonicalBuiltInSkillName(name);
+  if (CINDY_BUILT_IN_SKILL_NAMES.some((skill) => skill === canonical)
+    && linkName === codexManagedSkillLinkName(`aibert:${canonical}`)) return relative;
+}
+
+async function ensureBuiltInBridge(userDataDir: string, source: string): Promise<string> {
+  // The previous release treats targets under this profile's shared-system-skills
+  // as its own. It can replace each link on downgrade using the same CODEX_HOME.
+  const managed = path.join(userDataDir, 'managed-agent-skills');
+  const codex = path.join(managed, 'codex');
+  for (const directory of [managed, codex]) {
+    await fsp.mkdir(directory).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EEXIST') throw error;
+    });
+    if (!(await fsp.lstat(directory)).isDirectory()) {
+      throw new Error('Unexpected directory at the Codex built-in Skill bridge');
+    }
+  }
+  const bridge = path.join(codex, 'shared-system-skills');
+  await fsp.symlink(source, bridge, process.platform === 'win32' ? 'junction' : 'dir').catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'EEXIST') throw error;
+  });
+  const target = await fsp.readlink(bridge);
+  if (normalizeForCompare(path.resolve(path.dirname(bridge), target)) !== normalizeForCompare(source)) {
+    throw new Error('Unexpected target at the Codex built-in Skill bridge');
+  }
+  return bridge;
 }
 
 function isManagedSkillTarget(target: string, roots: readonly string[]): boolean {
@@ -105,7 +141,7 @@ export function codexGlobalSkillsPaths(codexHome: string, homeDir = os.homedir()
 
 export async function prepareCodexGlobalSkillsLinks(
   codexHome: string,
-  opts: PrepareOptions = {},
+  opts: CodexGlobalSkillsOptions = {},
 ): Promise<CodexGlobalSkillsPrepareResult> {
   const paths = codexGlobalSkillsPaths(codexHome, opts.homeDir);
   await fsp.mkdir(paths.codexHome, { recursive: true });
@@ -140,6 +176,12 @@ export async function prepareCodexGlobalSkillsLinks(
     const realRoot = await realPathOrNull(root);
     if (realRoot) ownedRoots.push(realRoot);
   }
+  const storage = opts.builtInStorage;
+  const currentRoot = storage ? sharedBuiltInSkillsRoot(storage.appDataDir) : undefined;
+  const currentRealRoot = currentRoot && await realPathOrNull(currentRoot);
+  const legacyRoot = storage ? legacySharedBuiltInSkillsRoot(storage.appDataDir) : undefined;
+  const legacyRealRoot = legacyRoot && await realPathOrNull(legacyRoot);
+  let builtInBridge: string | undefined;
   const foreignLinks = new Set<string>();
   for (const entry of await fsp.readdir(paths.skillsDir)) {
     if (!entry.startsWith('aibert-') && !entry.startsWith('cindy-')) continue;
@@ -147,7 +189,9 @@ export async function prepareCodexGlobalSkillsLinks(
     if (!(await fsp.lstat(link)).isSymbolicLink()) continue;
     const rawTarget = await fsp.readlink(link);
     const target = path.resolve(paths.skillsDir, rawTarget);
-    if (!isManagedSkillTarget(target, ownedRoots)) {
+    const legacyBuiltIn = (legacyRoot && builtInRelativeTarget(entry, target, legacyRoot))
+      || (legacyRealRoot && builtInRelativeTarget(entry, target, legacyRealRoot));
+    if (!legacyBuiltIn && !isManagedSkillTarget(target, ownedRoots)) {
       foreignLinks.add(link);
       continue;
     }
@@ -175,7 +219,16 @@ export async function prepareCodexGlobalSkillsLinks(
       continue;
     }
 
-    const result = await ensureDirectoryLink(sourceDef.link, sourceDef.source);
+    const builtInRelative = currentRealRoot && sourceReal && builtInRelativeTarget(sourceDef.name, sourceReal, currentRealRoot);
+    let linkTarget = sourceDef.source;
+    if (builtInRelative && storage && currentRoot) {
+      builtInBridge ??= await ensureBuiltInBridge(storage.userDataDir, currentRoot);
+      linkTarget = path.join(builtInBridge, builtInRelative);
+      if (await realPathOrNull(linkTarget) !== sourceReal) {
+        throw new Error(`Cannot prepare Codex managed Skill ${sourceDef.name}: built-in bridge target changed`);
+      }
+    }
+    const result = await ensureDirectoryLink(sourceDef.link, linkTarget, { exactTarget: Boolean(builtInRelative) });
     changed = changed || result.changed;
     sources.push({ ...sourceDef, status: result.status, reason: result.reason });
     if (result.status === 'conflict' || result.status === 'error') {

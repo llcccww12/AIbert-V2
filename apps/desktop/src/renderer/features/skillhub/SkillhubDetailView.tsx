@@ -61,7 +61,7 @@ import {
   findLocalSkillByPath,
   findLocalSkillRouteEntry,
 } from './lib/localRoutes';
-import { builtInSkillDescriptionKey, builtInSkillDisplayName } from './lib/builtInSkillPresentation';
+import { builtInSkillDescriptionKey, skillHubDisplayName } from './lib/builtInSkillPresentation';
 import { isMarketDeleted as checkMarketDeleted, getCachedInfo, invalidate as invalidateInfo, refreshInfo } from './lib/infoDedupe';
 import {
   activePublishedReviewFromVersions,
@@ -1882,7 +1882,7 @@ export function SkillhubDetailView({ entryOverride, renderNavigation, onUninstal
   return (
     <SkillDetailPage>
       <SkillDetailHeader
-        title={builtInSkillDisplayName(entry, (entry.frontmatter?.displayName as string) || (entry.frontmatter?.name as string) || entry.name)}
+        title={skillHubDisplayName(entry, (entry.frontmatter?.displayName as string) || (entry.frontmatter?.name as string) || entry.name)}
         badges={<>
             {entry.builtIn && <OfficialSkillBadge />}
             <KindChip kind={entry.kind} />

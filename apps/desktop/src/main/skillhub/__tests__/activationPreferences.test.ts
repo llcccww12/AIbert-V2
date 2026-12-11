@@ -138,7 +138,9 @@ describe('Skill activation preferences', () => {
       fs.writeFileSync(skillFile, original);
     }
   });
-  it('keeps built-in activation intent across immutable bundle revisions', async () => {
+  // Unit: switching the physical shared root must preserve a disable from the
+  // old brand and let the upgraded user re-enable it through the current Skill.
+  it('keeps built-in activation intent across bundle revisions and the brand migration', async () => {
     const prefs = await import('../activationPreferences');
     const versions = path.join(root, 'Cindy', 'shared-system-skills', '.versions');
     const oldSkill = path.join(
@@ -147,7 +149,7 @@ describe('Skill activation preferences', () => {
       'learn',
     );
     const newSkill = path.join(
-      versions,
+      root, 'AIbert', 'shared-system-skills', '.versions',
       'v7-fedcba9876543210-22222222-2222-2222-2222-222222222222',
       'learn',
     );
@@ -158,6 +160,7 @@ describe('Skill activation preferences', () => {
     await prefs.setCindySkillEnabled(oldSkill, false);
     expect(prefs.isCindySkillEnabled(newSkill)).toBe(false);
     await prefs.setCindySkillEnabled(newSkill, true);
+    expect(prefs.isCindySkillEnabled(oldSkill)).toBe(true);
   });
   it('does not canonicalize a user-owned directory that resembles a built-in version', async () => {
     const prefs = await import('../activationPreferences');

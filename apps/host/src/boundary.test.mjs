@@ -670,7 +670,7 @@ test('25b: shared Skill preparation publishes the bundle under the stable owner,
   // With the locks available the bundle this Host carries is published in the shared app-data root.
   fs.rmSync(lockDir);
   await skills().ensureSharedGlobalSkills();
-  assert.ok(fs.existsSync(path.join(appData, 'Cindy', 'shared-system-skills', '.cindy-system-skills.json')));
+  assert.ok(fs.existsSync(path.join(appData, 'AIbert', 'shared-system-skills', '.aibert-system-skills.json')));
 });
 
 test('25b L1: /api/agent-skills drops a Skill the user switched off, and only lists while a desktop holds the profile', async (t) => {

@@ -81,14 +81,18 @@ export async function removeManagedLink(linkPath: string): Promise<boolean> {
 export async function ensureDirectoryLink(
   linkPath: string,
   targetPath: string,
+  options: { exactTarget?: boolean } = {},
 ): Promise<ManagedLinkResult> {
   const existingReal = await realPathOrNull(linkPath);
   const targetReal = await realPathOrNull(targetPath);
-  if (existingReal && targetReal && existingReal === targetReal) {
-    return { status: 'kept', changed: false };
-  }
-
   try {
+    if (existingReal && targetReal && existingReal === targetReal) {
+      if (!options.exactTarget) return { status: 'kept', changed: false };
+      const target = await fsp.readlink(linkPath);
+      if (normalizeForCompare(path.resolve(path.dirname(linkPath), target)) === normalizeForCompare(targetPath)) {
+        return { status: 'kept', changed: false };
+      }
+    }
     const stat = await fsp.lstat(linkPath);
     if (!stat.isSymbolicLink()) {
       return {

@@ -1,7 +1,7 @@
 import { chatgptAccountIdFromIdToken, chatgptAccountIdFromTokens, currentCodexCredentialGeneration, captureCodexOAuthDispatchProof, parseCodexCredentialGeneration } from './codexCredentialRead.js';
 export { chatgptAccountIdFromIdToken, chatgptAccountIdFromTokens } from './codexCredentialRead.js';
 import { readCodexLocalAuthState } from './codex-local-auth-state.js';
-import { cindyManagedSkillRoots, listCindyManagedSkills } from './managed-skills.js';
+import { getCodexManagedSkillOptions } from './managed-skills.js';
 import { retainInvalidatedProviderPresentation, retainProviderPresentationAfterAuthChange } from './provider-presentation-store.js';
 import { subscriptionAccountKind, subscriptionAccountState } from './subscription-account-auth.js';
 import { attachDefaultSubscriptionPool, disconnectSubscriptionPool } from '../subscription-accounts/runtime.js';
@@ -1301,7 +1301,7 @@ export class DesktopCodexAuthAdapter implements AuthAdapter {
 
     const [skillsOutcome, rulesOutcome] = await Promise.all([
       withSharedGlobalSkillProjectionMutation(ownerId, async () =>
-        prepareCodexGlobalSkillsLinks(this.codexHome, { managedRoots: await cindyManagedSkillRoots(), managedSkills: await listCindyManagedSkills() }),
+        prepareCodexGlobalSkillsLinks(this.codexHome, await getCodexManagedSkillOptions()),
       ).then(
         (r) => ({ ok: true as const, label: 'skills' as const, warnings: r.warnings }),
         (err: Error) => ({ ok: false as const, label: 'skills' as const, err }),
@@ -2459,7 +2459,7 @@ export class DesktopCodexAuthAdapter implements AuthAdapter {
       const ownerId = getActiveAppSession().dataOwnerId;
       await desktopClaudeAuthAdapter.ensureSharedGlobalSkills();
       return { CODEX_HOME: await withSharedGlobalSkillProjectionMutation(ownerId, async () =>
-        prepareCodexAccountHome(options!.providerId!, await cindyManagedSkillRoots(), await listCindyManagedSkills()),
+        prepareCodexAccountHome(options!.providerId!, await getCodexManagedSkillOptions()),
       ) };
     }
     if (options?.nativeSubscriptionAccount) {

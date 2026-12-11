@@ -24,6 +24,10 @@ export function builtInSkillsRoot(userDataDir: string): string {
 
 /** Profile-independent storage shared by Global, China, dev, and isolated profiles. */
 export function sharedBuiltInSkillsRoot(appDataDir: string): string {
+  return path.join(appDataDir, 'AIbert', 'shared-system-skills');
+}
+
+export function legacySharedBuiltInSkillsRoot(appDataDir: string): string {
   return path.join(appDataDir, 'Cindy', 'shared-system-skills');
 }
 
@@ -37,22 +41,23 @@ export function canonicalBuiltInSkillActivationPath(
   if (!(CINDY_BUILT_IN_SKILL_NAMES as readonly string[]).includes(name)) return source;
   const preferenceName = legacyBuiltInSkillName(name);
   const bundleRoot = path.dirname(source);
+  const active = path.basename(bundleRoot) === ACTIVE_BUNDLE_LINK;
+  const versionsRoot = path.dirname(bundleRoot);
+  if (!active && (
+    path.basename(versionsRoot) !== VERSIONS_DIRECTORY || !validActiveBundle(path.basename(bundleRoot))
+  )) return source;
+
+  const stableRoot = active ? versionsRoot : path.dirname(versionsRoot);
+  const resolvedRoot = realPathOrNormalized(stableRoot);
+  if (appDataDir && resolvedRoot === realPathOrNormalized(sharedBuiltInSkillsRoot(appDataDir))) {
+    // Keep the existing preference key so upgraded and older releases read the same toggle.
+    return path.join(realPathOrNormalized(legacySharedBuiltInSkillsRoot(appDataDir)), preferenceName);
+  }
   const managedRoots = [
     builtInSkillsRoot(userDataDir),
-    ...(appDataDir ? [sharedBuiltInSkillsRoot(appDataDir)] : []),
+    ...(appDataDir ? [legacySharedBuiltInSkillsRoot(appDataDir)] : []),
   ];
-  if (
-    path.basename(bundleRoot) === ACTIVE_BUNDLE_LINK
-    && managedRoots.some((root) => realPathOrNormalized(path.dirname(bundleRoot)) === realPathOrNormalized(root))
-  ) {
-    return path.join(path.dirname(bundleRoot), preferenceName);
-  }
-  const versionsRoot = path.dirname(bundleRoot);
-  const stableRoot = path.dirname(versionsRoot);
-  if (
-    path.basename(versionsRoot) !== VERSIONS_DIRECTORY ||
-    !validActiveBundle(path.basename(bundleRoot)) ||
-    !managedRoots.some((root) => realPathOrNormalized(stableRoot) === realPathOrNormalized(root))
-  ) return source;
-  return path.join(stableRoot, preferenceName);
+  return managedRoots.some((root) => realPathOrNormalized(root) === resolvedRoot)
+    ? path.join(stableRoot, preferenceName)
+    : source;
 }

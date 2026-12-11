@@ -159,7 +159,7 @@ describe('native Codex account credentials', () => {
     }));
     for (const provider of ['account-a', 'account-b']) {
       expect((await loginCodexAccount(provider, () => true)).ok).toBe(true);
-      const home = await prepareCodexAccountHome(provider, [state.root], managedSkills);
+      const home = await prepareCodexAccountHome(provider, { managedRoots: [state.root], managedSkills });
       homes.push(home);
       expect(fs.readFileSync(path.join(home, 'skills', real.codexManagedSkillLinkName('aibert:learn'), 'SKILL.md'), 'utf8')).toBe('skill-0');
       expect(fs.readFileSync(path.join(home, 'skills', real.codexManagedSkillLinkName('aibert-plugin-example:demo'), 'SKILL.md'), 'utf8')).toBe('skill-1');

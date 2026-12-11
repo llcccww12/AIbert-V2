@@ -272,7 +272,7 @@ rc9 在发布提交 `ce58e49a47` 上的 27 项 CI 全部通过。Windows 的独�
 | Claude 转录复制 | 任务绑定的 Claude 配置目录（没有绑定时 `CLAUDE_CONFIG_DIR`，未设时 `~/.claude`）下 `projects/<新工作目录的键>/<会话 id>.jsonl`：只复制、不删旧的（共用 `relocateClaudeTranscriptsForSessionMove`） | 本机 Claude 任务移到另一个工作目录时 | 甲 5 |
 | W1 跨 Agent 共享 Skill 根 | `~/.agents/skills/`：建目录；用户开了跨 Agent 同步时把 `~/.claude/skills`、`~/.codex/skills` 的 Skill 链进来，已有的非链接路径不覆盖；删 Cindy 自己以前建、未被改过的内置 Skill 旧链接 | `ensureSharedGlobalSkills` 没命中 30 秒缓存时（启动、Claude 与本机 Pi 启动、Codex 启动、列 Skill）；失败只记告警，任务照常启动 | 第 25 行 25b |
 | W2 Claude 的 Skill 根 | `~/.claude/skills/`：同 W1，另在用户开了同步、`~/.claude` 已存在或本进程启动过 Claude 任务时才建目录 | 同 W1 | 第 25 行 25b |
-| W3 内置 Skill 包 | `<appData>/Cindy/shared-system-skills/`：版本目录、`.active` 指针、清单；只在本构建的包更新或需要修复时写，全机取最新版本 | 同 W1（发布是第一步）；失败保留已装的包、记告警，这一轮不投影 | 第 25 行 25b |
+| W3 内置 Skill 包 | `<appData>/AIbert/shared-system-skills/`：版本目录、`.active` 指针、清单；版本比较及旧入口迁移见[本地存储规则](../dev-rules/credentials-and-local-storage.md#aibert-托管的预装技能) | 同 W1（发布是第一步）；失败保留已装的包、记告警，这一轮不投影 | 第 25 行 25b |
 | W4 内置 Skill 变更锁 | `<appData>/Cindy/shared-skill-mutation-locks/`：每个 Skill 名一个锁文件与 `pending/` 回执 | 每次发布；目录不可用时这一轮跳过、不写（照桌面） | 第 25 行 25b |
 | W5 共享 Skill 根的跨进程锁 | `~/.cindy/ghost-skill-projection-boundary.json.lock`，第一次用时建 `~/.cindy` | 每次修改 W1、W2；拿不到锁就失败（fail-closed），Codex 的 Skill 投影随之失败 | 第 25 行 25b |
 

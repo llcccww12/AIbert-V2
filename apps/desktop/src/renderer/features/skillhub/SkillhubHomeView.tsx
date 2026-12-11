@@ -49,8 +49,8 @@ import {
 import { buildLocalSkillRoute, findLocalSkillByPath } from './lib/localRoutes';
 import {
   builtInSkillDescriptionKey,
-  builtInSkillDisplayName,
   prioritizeCindyBuiltInSkills,
+  skillHubDisplayName,
 } from './lib/builtInSkillPresentation';
 import { refresh as refreshSkillhub, useSkillhub } from './hooks/useSkillhub';
 import {
@@ -234,7 +234,7 @@ export function SkillhubHomeContent({
             return (
               skill.scope === 'global' &&
               includesSkillQuery(
-                [skill.name, builtInSkillDisplayName(skill), displayDescription, skill.description, skill.kind, skill.engine],
+                [skill.name, skillHubDisplayName(skill), displayDescription, skill.description, skill.kind, skill.engine],
                 normalizedQuery,
               )
             );
@@ -262,7 +262,7 @@ export function SkillhubHomeContent({
             const descriptionKey = builtInSkillDescriptionKey(skill);
             const displayDescription = descriptionKey ? t(descriptionKey) : skill.description;
             return includesSkillQuery(
-              [skill.name, builtInSkillDisplayName(skill), displayDescription, skill.description, skill.kind, skill.engine, label],
+              [skill.name, skillHubDisplayName(skill), displayDescription, skill.description, skill.kind, skill.engine, label],
               normalizedQuery,
             );
           }),
@@ -679,7 +679,7 @@ function LocalGroup({
               <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="min-w-0 flex-1 truncate text-13 font-medium text-[var(--text-primary)]">
-                    {builtInSkillDisplayName(s)}
+                    {skillHubDisplayName(s)}
                   </span>
                   {s.builtIn ? (
                     <OfficialSkillBadge />

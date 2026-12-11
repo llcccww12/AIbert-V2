@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { slashCommandDisplayLabel } from '@aibert/maker-shared/composer-palette';
 import {
   AIBERT_DOC_SKILL_NAME,
@@ -53,6 +53,16 @@ export function builtInSkillDisplayName(
   if (!ALBERT_DESKTOP_BRAND || !builtInSkillDescriptionKey(skill)) return fallback;
   const name = slashCommandDisplayLabel(`/${skill.name}`).slice(1);
   return name === skill.name ? fallback : name;
+}
+
+/** Skill Hub shows official product names. Slash menus use the command labels above. */
+export function skillHubDisplayName(
+  skill: Parameters<typeof builtInSkillDescriptionKey>[0],
+  fallback = skill.name,
+): string {
+  if (!isCindyBuiltInSkillMetadata(skill)) return fallback;
+  const name = canonicalBuiltInSkillName(skill.name);
+  return name === CINDY_LEARN_NAME ? `${BRAND_NAME} Learn` : name;
 }
 
 /** Put Cindy's official Skills first while preserving the existing order of user Skills. */

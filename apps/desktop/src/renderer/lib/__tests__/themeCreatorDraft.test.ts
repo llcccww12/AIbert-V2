@@ -37,7 +37,7 @@ describe('theme creator draft', () => {
     setDataOwnerGeneration(null);
   });
 
-  it.each(['cindy-theme-creator', 'cindy:cindy-theme-creator'])('pins the official %s command and preserves the existing body and media', async (name) => {
+  it.each(['aibert-theme-creator', 'aibert:aibert-theme-creator', 'cindy:cindy-theme-creator'])('pins the official %s command and preserves the existing body and media', async (name) => {
     host.commands.mockResolvedValue([command({ builtIn: false }), command({ name })]);
     const attachment = { id: 'reference', name: 'reference.png', path: '/tmp/reference.png', ext: '.png', size: 1, category: 'image' as const, mimeType: 'image/png' };
     const previousText = plainTextToTiptapDoc('Keep this reference and my notes');

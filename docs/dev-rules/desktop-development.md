@@ -521,6 +521,13 @@ Windows 偶发黑屏/灰屏的后台节流对照实验见
 [窗口恢复对照](../../apps/desktop/scripts/render-recovery/README.md)。它按需使用 GitHub
 Windows runner，独立于默认单测；短流程通过和完整 AIbert 故障已修复必须分开判断。
 
+## Windows 手动打包
+
+在 GitHub Actions 的「AIbert Windows package」选择 `main` 并点选 **Run workflow**。
+填写目标版本号 `version`（如 `0.1.43`）和源码提交 `commit`（`main` 历史中的完整 40 位 SHA）。
+工作流按指定提交构建 global 版 Windows x64，在该次运行的 Artifacts 中提供未签名的安装包、
+热更新包和 `build-info.json`，有效期为两天。上传到发布渠道仍由独立发布流程处理。
+
 ## Windows 安装目录与授权
 
 NSIS 安装器保留当前用户／所有用户两种范围。普通用户可写的目录无需提权；选择受保护的

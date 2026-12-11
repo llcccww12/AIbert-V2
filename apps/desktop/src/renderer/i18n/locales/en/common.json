@@ -11748,6 +11748,10 @@
     }
   },
   "update": {
+    "announcement": {
+      "title": "Version {{version}} is available",
+      "open": "View available update"
+    },
     "banner": {
       "title": "Updated to {{version}}",
       "subtitle": "Relaunch to apply",

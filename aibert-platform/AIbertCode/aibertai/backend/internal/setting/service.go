@@ -13,6 +13,8 @@ import (
 	"aibertai.local/backend/internal/resource"
 )
 
+const DesktopUpdateAnnouncementKey = "desktop_update_announcement"
+
 var Keys = []string{"branding", "authentication", "email", "billing", "session_reporting", "proxies", "mcp", DocumentVisionKey, RerankerKey, EmbeddingDefaultKey}
 
 var defaultSessionReporting = json.RawMessage(`{"enabled":true,"level":"stats"}`)
@@ -233,7 +235,7 @@ func (s *Service) AgentConfig(ctx context.Context) (Config, error) {
 	config := Config{Settings: make(map[string]json.RawMessage)}
 	seenSessionReporting := false
 	for _, record := range records {
-		if slices.Contains([]string{"proxies", "mcp", DocumentVisionKey, RerankerKey, EmbeddingDefaultKey}, record.Key) {
+		if slices.Contains([]string{"proxies", "mcp", DocumentVisionKey, RerankerKey, EmbeddingDefaultKey, DesktopUpdateAnnouncementKey}, record.Key) {
 			continue
 		}
 		value, err := redact(record.Key, record.Value)

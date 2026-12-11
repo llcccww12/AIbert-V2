@@ -2170,6 +2170,18 @@ export const enUS = {
       saved: "Team member limit saved",
       retry: "Reload",
     },
+    desktopUpdateAnnouncement: {
+      title: "Desktop update announcement",
+      description: "Remind users on older versions when an installer for their device is available.",
+      activeVersion: "Announcing v{{version}}",
+      inactive: "No active announcement",
+      version: "Version to announce",
+      publish: "Publish announcement",
+      withdraw: "Withdraw announcement",
+      published: "Announcement published",
+      withdrawn: "Announcement withdrawn",
+      noRelease: "No installers available to announce",
+    },
     otherSettings: {
       sessionReporting: {
         title: "Session reporting settings",

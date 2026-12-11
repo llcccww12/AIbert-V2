@@ -11748,6 +11748,10 @@
     }
   },
   "update": {
+    "announcement": {
+      "title": "Version {{version}} ist verfügbar",
+      "open": "Verfügbares Update anzeigen"
+    },
     "banner": {
       "title": "Auf {{version}} aktualisiert",
       "subtitle": "Zum Anwenden neu starten",

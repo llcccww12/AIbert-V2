@@ -11700,6 +11700,10 @@
     }
   },
   "update": {
+    "announcement": {
+      "title": "バージョン {{version}} が利用できます",
+      "open": "利用可能なアップデートを確認"
+    },
     "banner": {
       "title": "{{version}} に更新済み",
       "subtitle": "再起動して適用",

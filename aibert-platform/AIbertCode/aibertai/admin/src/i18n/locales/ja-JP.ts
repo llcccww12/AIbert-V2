@@ -1086,6 +1086,18 @@ export const jaJP = {
         next: "次のページ",
       },
     },
+    desktopUpdateAnnouncement: {
+      title: "デスクトップ版の更新通知",
+      description: "対応するインストーラーがある場合、旧版を使用中のユーザーに通知します。",
+      activeVersion: "v{{version}} を通知中",
+      inactive: "公開中の通知はありません",
+      version: "通知するバージョン",
+      publish: "通知を公開",
+      withdraw: "通知を取り下げる",
+      published: "通知を公開しました",
+      withdrawn: "通知を取り下げました",
+      noRelease: "通知できるインストーラーがありません",
+    },
     otherSettings: {
       sessionReporting: {
         title: "セッション記録の設定",

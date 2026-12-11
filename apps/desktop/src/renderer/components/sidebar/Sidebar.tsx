@@ -63,6 +63,7 @@ interface SidebarProps {
   onResetWidth?: () => void;
   /** Open the update notice dialog to review release notes. */
   onOpenUpdateNotice?: () => void;
+  onOpenUpdateAnnouncement?: () => void;
   /**
    * Open the update notice dialog pinned to one version — used by UpdateBanner
    * to preview the notes of the downloaded-but-not-yet-installed update, which
@@ -91,6 +92,7 @@ export function Sidebar({
   onDragStart,
   onResetWidth,
   onOpenUpdateNotice,
+  onOpenUpdateAnnouncement,
   onOpenVersionNotice,
   onOpenStorage,
   peekState = null,
@@ -303,7 +305,11 @@ export function Sidebar({
 
         {/* Bottom: User info (Shell-level, shared across all features)
           isCollapsed 在这里表达"窄布局"（rail 居中头像）；完全隐藏态 w-0 整体裁掉。 */}
-        <UserInfoSection isCollapsed={isRail} onOpenUpdateNotice={onOpenUpdateNotice} />
+        <UserInfoSection
+          isCollapsed={isRail}
+          onOpenUpdateNotice={onOpenUpdateNotice}
+          onOpenUpdateAnnouncement={onOpenUpdateAnnouncement}
+        />
       </div>
 
       {/* Resize handle — expanded 和 rail 态都保留（rail 靠拖拽进出，F1 / F6）。

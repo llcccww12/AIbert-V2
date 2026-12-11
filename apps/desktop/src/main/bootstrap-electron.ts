@@ -517,7 +517,7 @@ import { posixDrivePathToWin32 } from '../shared/pathText';
 import { handleOpenFileInBrowser } from './openFileInBrowser';
 import { createWindowsFileUrlOpener } from './windowsFileUrlOpener';
 import { cindyGhostSchemePrivilege } from './plugin-runtime/runtime/electronSandboxAdapter';
-import { fetchReleaseNotes, fetchReleaseNotesIndex } from './releaseNotesService';
+import { fetchDesktopUpdateAnnouncement, fetchReleaseNotes, fetchReleaseNotesIndex } from './releaseNotesService';
 import { resolveWorkspacePathCached, resolveWorkspacePathBatchCached } from './pathResolver';
 import { registerLocalDbIpc } from './localDb/ipc/registerAll';
 // The Orca store's desktop ports depend on the account runtime. Load them after index.ts sets the profile.
@@ -6950,6 +6950,8 @@ const registerIpcHandlers = () => {
   ipcMain.handle('release-notes:fetch-index', async () => {
     return fetchReleaseNotesIndex();
   });
+
+  ipcMain.handle('release-notes:fetch-announcement', fetchDesktopUpdateAnnouncement);
 
   // safeStorage IPC handlers
   const isValidKey = (key: string): boolean => /^[a-zA-Z0-9_-]+$/.test(key);

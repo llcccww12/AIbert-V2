@@ -11840,6 +11840,10 @@
     }
   },
   "update": {
+    "announcement": {
+      "title": "A versão {{version}} está disponível",
+      "open": "Ver atualização disponível"
+    },
     "banner": {
       "title": "Atualizado para {{version}}",
       "subtitle": "Reiniciar para aplicar",

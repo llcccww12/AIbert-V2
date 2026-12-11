@@ -315,9 +315,9 @@ describe('icon-only button tooltip coverage', () => {
     expect(source).toContain('<Tip text={moreLabel} side="right">');
     expect(source).toContain("text={t('sidebar.user.downloadMobile')}");
     expect(source).toContain('<Tip text={flameLabel} side="right">');
-    expect(source).toMatch(
-      /flameLabel = isFlameReopen\s*\? t\('sidebar\.user\.reopenUpdateBanner'\)\s*: t\(checkAppUpdateFromSidebar \? 'titleBar\.menuItems\.checkForUpdates' : 'sidebar\.user\.viewReleaseNotes'\)/,
-    );
+    // DESIGN.md §14.6: name and Tip must describe the same action.
+    // The state-specific wording is exercised through UserInfoSection in its component tests.
+    expect(source).toContain('aria-label={flameLabel}');
   });
 
   it('does not exempt session-row icon actions from visible tips', () => {

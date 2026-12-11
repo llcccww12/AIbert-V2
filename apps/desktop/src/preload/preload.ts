@@ -5448,6 +5448,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // any failure — caller falls back to showing only the current version.
   fetchReleaseNotesIndex: (): Promise<string[] | null> =>
     ipcRenderer.invoke('release-notes:fetch-index'),
+  fetchDesktopUpdateAnnouncement: (): Promise<string | null | undefined> =>
+    ipcRenderer.invoke('release-notes:fetch-announcement'),
 
   // ── Worktree (worktree-parallel-sessions F1 / F4 / F5 / F6) ──
   // renderer 端 7 个 IPC：create / detect-cwd / get-for-session / list-all /

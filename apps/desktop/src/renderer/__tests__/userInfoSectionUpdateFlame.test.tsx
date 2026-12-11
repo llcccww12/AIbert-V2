@@ -192,6 +192,15 @@ describe('UserInfoSection update flame vs rail', () => {
     expect(openNotes).not.toHaveBeenCalled();
   });
 
+  it('opens release notes from the default flame outside a versioned AIbert build', () => {
+    resetUpdateBannerDismissStoreForTests();
+    const openNotes = vi.fn();
+    render(<UserInfoSection isCollapsed={false} onOpenUpdateNotice={openNotes} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'sidebar.user.viewReleaseNotes' }));
+    expect(openNotes).toHaveBeenCalledOnce();
+  });
+
   it('does not render the reopen flame in the rail layout while busy-deferred', () => {
     render(<UserInfoSection isCollapsed onOpenUpdateNotice={() => {}} />);
 
@@ -211,4 +220,15 @@ describe('UserInfoSection update flame vs rail', () => {
     expect(screen.getByText('1.0.0')).toBeTruthy();
     expect(screen.queryByText('aibertMake.versions.personal')).toBeNull();
   });
+});
+
+
+// Unit: exercise the sidebar control while the installer has not reached ready.
+// Existing tests cover restoration of an already downloaded update, a different entry point.
+it('opens the announced update from the account flame before download', () => {
+  resetUpdateBannerDismissStoreForTests();
+  const show = vi.fn();
+  render(<UserInfoSection isCollapsed={false} onOpenUpdateAnnouncement={show} />);
+  fireEvent.click(screen.getByRole('button', { name: 'update.announcement.open' }));
+  expect(show).toHaveBeenCalledOnce();
 });

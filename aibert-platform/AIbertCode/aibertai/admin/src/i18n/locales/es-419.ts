@@ -1105,6 +1105,18 @@ export const es419 = {
         next: "Página siguiente",
       },
     },
+    desktopUpdateAnnouncement: {
+      title: "Aviso de actualización de escritorio",
+      description: "Avisa a usuarios de versiones anteriores cuando hay un instalador compatible.",
+      activeVersion: "Aviso activo para v{{version}}",
+      inactive: "No hay avisos activos",
+      version: "Versión que se anunciará",
+      publish: "Publicar aviso",
+      withdraw: "Retirar aviso",
+      published: "Aviso publicado",
+      withdrawn: "Aviso retirado",
+      noRelease: "No hay instaladores disponibles para anunciar",
+    },
     otherSettings: {
       sessionReporting: {
         title: "Configuración del registro de sesiones",

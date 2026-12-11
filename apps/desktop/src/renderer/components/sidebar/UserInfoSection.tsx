@@ -39,6 +39,7 @@ import { MobileDownloadDialog } from './MobileDownloadDialog';
 interface UserInfoSectionProps {
   isCollapsed: boolean;
   onOpenUpdateNotice?: () => void;
+  onOpenUpdateAnnouncement?: () => void;
 }
 
 function AccountMenuAvatar({ account }: { account: DesktopSavedAccount }) {
@@ -69,7 +70,7 @@ function AccountMenuAvatar({ account }: { account: DesktopSavedAccount }) {
   );
 }
 
-export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSectionProps) {
+export function UserInfoSection({ isCollapsed, onOpenUpdateNotice, onOpenUpdateAnnouncement }: UserInfoSectionProps) {
   const { user, mode, dataOwnerId, isCanary, listAccounts, syncAccounts, switchAccount, signInToAlbert, albertProfile } =
     useAuth();
   const confirmDialog = useOptionalConfirmDialog();
@@ -101,9 +102,10 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
   const appVersion = window.electronAPI.appVersion;
   const checkAppUpdateFromSidebar = ALBERT_DESKTOP_BRAND && import.meta.env.PROD
     && !isVersionlessAppVersion(appVersion);
+  const defaultFlameLabel = checkAppUpdateFromSidebar ? 'titleBar.menuItems.checkForUpdates' : 'sidebar.user.viewReleaseNotes';
   const flameLabel = isFlameReopen
     ? t('sidebar.user.reopenUpdateBanner')
-    : t(checkAppUpdateFromSidebar ? 'titleBar.menuItems.checkForUpdates' : 'sidebar.user.viewReleaseNotes');
+    : t(onOpenUpdateAnnouncement ? 'update.announcement.open' : defaultFlameLabel);
   const showBetaLabel = !betaChannelState.loading && betaChannelState.enableBeta;
 
   // 头像地址变化(设置页改头像 / 服务端资料更新)时重置加载失败标记,
@@ -548,13 +550,15 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
           update 时切换为「唤回 banner」入口,视觉涂黑(fill 实心 + foreground 主色)
           告诉用户还有更新等待确认。rail 走上面的头像-only 分支,不会渲染这颗;
           busy 让路时折叠火焰才是最小化提醒,展开态才用这颗涂黑入口。 */}
-        {(onOpenUpdateNotice || isFlameReopen || checkAppUpdateFromSidebar) && (
+        {(onOpenUpdateAnnouncement || onOpenUpdateNotice || isFlameReopen || checkAppUpdateFromSidebar) && (
           <Tip text={flameLabel} side="right">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 if (isFlameReopen) {
                   restore();
+                } else if (onOpenUpdateAnnouncement) {
+                  onOpenUpdateAnnouncement();
                 } else if (checkAppUpdateFromSidebar) {
                   void checkForUpdateWithToast(t);
                 } else {
@@ -565,8 +569,10 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
               className={cn(
                 'flame-btn',
                 'flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full',
-                'border border-[var(--sidebar-user-card-border)] bg-[var(--sidebar-user-card-bg)]',
-                'transition-colors hover:bg-sidebar-item-hover',
+                'border transition-colors hover:bg-sidebar-item-hover',
+                onOpenUpdateAnnouncement
+                  ? 'border-transparent bg-[var(--warning-bg-soft)]'
+                  : 'border-[var(--sidebar-user-card-border)] bg-[var(--sidebar-user-card-bg)]',
                 'transition-opacity duration-200 ease-in-out',
                 'opacity-100',
               )}
@@ -574,9 +580,10 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
               <Flame
                 className={cn(
                   'h-3 w-3',
-                  isFlameReopen
-                    ? 'fill-current text-[var(--sidebar-user-card-text)]'
+                  onOpenUpdateAnnouncement
+                    ? 'fill-current text-[var(--warning-fg)]'
                     : 'text-[var(--sidebar-user-card-text)]',
+                  isFlameReopen && 'fill-current',
                 )}
               />
             </button>

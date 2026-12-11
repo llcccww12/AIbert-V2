@@ -396,6 +396,35 @@ describe('ScheduleWebhookHost 服务器通道', () => {
     } finally { await host.stop(); vi.clearAllTimers(); vi.useRealTimers(); }
   });
 
+  it('refreshes ordinary details and release notices without retrying GitHub during backoff', async () => {
+    server.accountManagement = true;
+    server.github = { available: true, login: 'example-user', endpointId: 'whk-github', repositories: [], automationSubscriptions: true };
+    const ordinary = schedule('detail', ['push']);
+    const app = schedule('app-detail', ['push'], { preset: 'github-app', repositories: ['example/project'] });
+    await start([ordinary, app]);
+    await vi.waitFor(() => expect(host.status(ordinary)?.connected).toBe(true));
+    server.githubUnavailable = true;
+    server.sockets.at(-1)!.send(JSON.stringify({ type: 'endpoints-changed' }));
+    await vi.waitFor(() => expect(batchWarning).toHaveBeenCalledWith('[schedule-webhook] GitHub sync failed', expect.anything()));
+    const calls = (route: string) => server.requests.filter(request => request === route).length;
+    const githubReads = calls('GET /api/v1/github');
+    const endpointReads = calls('GET /api/v1/endpoints');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
+    try {
+      await Promise.all([host.refreshStatus(), host.refreshStatus()]);
+      expect(calls('GET /api/v1/endpoints')).toBe(endpointReads + 1);
+      expect(calls('GET /api/v1/github')).toBe(githubReads);
+
+      server.endpoints.delete(ordinary.id);
+      server.releases.set(ordinary.id, 'release-detail');
+      server.sockets.at(-1)!.send(JSON.stringify({ type: 'endpoints-changed' }));
+      await vi.waitFor(() => expect(host.status(ordinary)?.problem).toBe('released'));
+      expect(calls('GET /api/v1/github')).toBe(githubReads);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it('keeps App automations deliverable through a rate-limited refresh, honors Retry-After, then reports a lasting failure', async () => {
     server.github = { available: true, login: 'example-user', endpointId: 'whk-github', repositories: [], automationSubscriptions: true };
     const task = schedule('app-limited', ['issue_comment.created'], { preset: 'github-app', repositories: ['example/project'] });
@@ -512,24 +541,30 @@ describe('ScheduleWebhookHost 服务器通道', () => {
     server.push({ batchId: 'before-disable', endpointId: 'whk-s1', scheduleId: 's1', events: [event('before-disable')], omitted: 0 });
     await vi.waitFor(() => expect(server.frames).toContainEqual({ type: 'ack', batchId: 'before-disable' }));
     await host.stop();
-    server.rejectDeletes = true;
-    const enabled = schedule('s1');
-    enabled.webhookTrigger!.endpointId = 'new-local-s1';
-    await start([enabled], serverUrl);
-    expect(host.status(enabled)?.url).toBeUndefined();
-    await expect(host.setSecret(enabled)).rejects.toThrow('Webhook endpoint is not available');
-    expect(server.endpoints.get('s1')?.hasSecret).toBe(true);
-    expect(server.requests.filter((route) => route.endsWith('/secret'))).toHaveLength(1);
-    server.rejectDeletes = false;
-    await host.refreshStatus();
-    expect(host.status(enabled)).toMatchObject({ hasSecret: false });
-    await vi.waitFor(() => expect(host.status(enabled)?.connected).toBe(true));
-    server.push({ batchId: 'old', endpointId: 'whk-s1', scheduleId: 's1', events: [event('old')], omitted: 0 });
-    server.push({ batchId: 'new', endpointId: server.endpoints.get('s1')!.id, scheduleId: 's1', events: [event('new')], omitted: 0 });
-    await vi.waitFor(() => expect(server.frames).toContainEqual({ type: 'ack', batchId: 'new' }));
-    expect(server.frames).toContainEqual({ type: 'ack', batchId: 'old' });
-    const saved = JSON.parse(fs.readFileSync(path.join(dirs.root, 'schedule-webhooks', 'state.json'), 'utf8'));
-    expect(saved.endpoints.s1.pending.map((row: { deliveryId: string }) => row.deliveryId)).toEqual(['new']);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      server.rejectDeletes = true;
+      const enabled = schedule('s1');
+      enabled.webhookTrigger!.endpointId = 'new-local-s1';
+      await start([enabled], serverUrl);
+      expect(host.status(enabled)?.url).toBeUndefined();
+      await expect(host.setSecret(enabled)).rejects.toThrow('Webhook endpoint is not available');
+      expect(server.endpoints.get('s1')?.hasSecret).toBe(true);
+      expect(server.requests.filter((route) => route.endsWith('/secret'))).toHaveLength(1);
+      server.rejectDeletes = false;
+      await host.refreshStatus();
+      expect(host.status(enabled)?.url).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(90_000);
+      await vi.waitFor(() => expect(host.status(enabled)?.url).toBeTruthy());
+      expect(host.status(enabled)).toMatchObject({ hasSecret: false });
+      await vi.waitFor(() => expect(host.status(enabled)?.connected).toBe(true));
+      server.push({ batchId: 'old', endpointId: 'whk-s1', scheduleId: 's1', events: [event('old')], omitted: 0 });
+      server.push({ batchId: 'new', endpointId: server.endpoints.get('s1')!.id, scheduleId: 's1', events: [event('new')], omitted: 0 });
+      await vi.waitFor(() => expect(server.frames).toContainEqual({ type: 'ack', batchId: 'new' }));
+      expect(server.frames).toContainEqual({ type: 'ack', batchId: 'old' });
+      const saved = JSON.parse(fs.readFileSync(path.join(dirs.root, 'schedule-webhooks', 'state.json'), 'utf8'));
+      expect(saved.endpoints.s1.pending.map((row: { deliveryId: string }) => row.deliveryId)).toEqual(['new']);
+    } finally { await host.stop(); vi.clearAllTimers(); vi.useRealTimers(); }
   });
 
   it('正式模式不开本机端口，地址和密钥来自服务器', async () => {
@@ -895,12 +930,12 @@ it('coalesces per-run and status refreshes into one reload and reuses a fresh sn
     await vi.waitFor(() => expect(reloads()).toBe(2));
     await remote.refresh();
     expect(reloads()).toBe(3);
-    await Promise.all([remote.refresh({ passive: true }), remote.refresh({ passive: true }), remote.refreshIfStale()]);
+    await Promise.all([remote.refresh({ passive: true }), remote.refresh({ passive: true })]);
     expect(reloads()).toBe(3);
     clock.mockReturnValue(now + 61_000);
     const first = remote.refresh({ passive: true });
     await vi.waitFor(() => expect(reloads()).toBe(4));
-    await Promise.all([first, remote.refresh({ passive: true }), remote.refreshIfStale()]);
+    await Promise.all([first, remote.refresh({ passive: true })]);
     expect(reloads()).toBe(4);
     await Promise.all([remote.refresh(), remote.refresh(), remote.refresh({ passive: true })]);
     expect(reloads()).toBe(5);
@@ -1066,6 +1101,47 @@ it('backs off repeated GitHub sync failures instead of retrying every minute', a
     await vi.advanceTimersByTimeAsync(15 * 60_000);
     expect(githubReads()).toBe(4);
   } finally { random.mockRestore(); remote.stop(); vi.clearAllTimers(); vi.useRealTimers(); await server.close(); }
+});
+
+// Unit: the real receiver must still validate ordinary address ownership while
+// the independent GitHub subscription route backs off. A 503 on that route
+// after the endpoint snapshot expires exposed the cross-channel outage.
+it('refreshes ordinary Webhook admission without retrying a failing GitHub subscription', async () => {
+  const server = new FakeServer();
+  server.accountManagement = true;
+  server.github = { available: true, login: 'example-user', endpointId: 'whk-github', repositories: [], automationSubscriptions: true };
+  const baseUrl = await server.listen();
+  const remote = new ScheduleWebhookRemote({ baseUrl: () => baseUrl, getAccessToken: async () => 'token-1',
+    refreshAccessToken: async () => false, fetch, socketOptions: async () => ({}), logger: {}, onBatch: async () => {} });
+  const ordinary = schedule('ordinary', ['push']);
+  const app = schedule('app', ['push'], { preset: 'github-app', repositories: ['example/project'] });
+  const paths = (route: string) => server.requests.filter(request => request === route).length;
+  const now = Date.now();
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+  try {
+    await remote.sync([ordinary]);
+    await vi.waitFor(() => expect(remote.isConnected()).toBe(true));
+    await remote.refresh();
+    server.githubSubscriptionUnavailable = true;
+    await remote.sync([ordinary, app]);
+    expect(remote.canStartQueuedRun(ordinary.id)).toBe(true);
+    const endpointReads = paths('GET /api/v1/endpoints');
+    const githubWrites = paths('PUT /api/v1/github/repositories');
+
+    clock.mockReturnValue(now + 61_000);
+    await Promise.all([remote.refresh({ passive: true }), remote.refresh({ passive: true })]);
+    expect(remote.canStartQueuedRun(ordinary.id)).toBe(true);
+    expect(paths('GET /api/v1/endpoints')).toBe(endpointReads + 1);
+    expect(paths('PUT /api/v1/github/repositories')).toBe(githubWrites);
+
+    server.endpoints.delete(ordinary.id);
+    server.releases.set(ordinary.id, 'release-ordinary');
+    clock.mockReturnValue(now + 122_000);
+    await remote.refresh({ passive: true });
+    expect(remote.problem(ordinary.id)).toBe('released');
+    expect(remote.canStartQueuedRun(ordinary.id)).toBe(false);
+    expect(paths('PUT /api/v1/github/repositories')).toBe(githubWrites);
+  } finally { clock.mockRestore(); remote.stop(); await server.close(); }
 });
 
 it('does not let GitHub health pings bypass failed endpoint sync backoff', async () => {

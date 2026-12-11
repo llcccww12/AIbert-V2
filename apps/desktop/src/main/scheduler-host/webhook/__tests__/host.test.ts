@@ -24,7 +24,6 @@ vi.mock('../remote.js', () => ({
     constructor(deps: ScheduleWebhookRemoteDeps) { remoteTransport.deps = deps; }
     async sync() { remoteTransport.syncs += 1; }
     async refresh() {}
-    async refreshIfStale() {}
     stop() {}
     pause() {}
     problem() { return undefined; }

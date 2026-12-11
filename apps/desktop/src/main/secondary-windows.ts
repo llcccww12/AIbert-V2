@@ -50,6 +50,7 @@ import {
 } from '../shared/windowBackdrop.js';
 import { DEFAULT_FAMILY_ID } from '../shared/themeFamilies.js';
 import { isHardwareAccelerationDisabled } from './gpuRenderingPolicy.js';
+import { isHostClientMode } from './host-client-mode.js';
 import type { WindowsBackdropMaterial } from './vibrancyConfig.js';
 import { installSelectionContextMenu } from './selection-context-menu.js';
 import { applyAppearanceToWindow, installWindowZoomRestoration } from './appearance-settings-ipc.js';
@@ -224,6 +225,7 @@ export function openSessionInNewWindow(
       additionalArguments: [
         createWindowBackdropMaterialArgument(winBackdropConfig.backgroundMaterial ?? 'none'),
         ...(gpuFallback ? [createGpuFallbackArgument()] : []),
+        ...(isHostClientMode() ? ['--xdt-host-client'] : []),
       ],
       spellcheck: false,
       // A task drag that misses a renderer drop target must never navigate the

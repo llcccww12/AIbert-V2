@@ -181,6 +181,18 @@ afterEach(() => {
 });
 
 describe('TeammatesSection group chats', () => {
+  // Unit: open the real menu with a browser Host proxy that claims every path is callable.
+  it('only offers local hidden group recovery on a supported desktop', async () => {
+    const hiddenGroups = vi.fn();
+    Object.assign(window.electronAPI, { hostConnection: { client: 'browser' } });
+    Object.assign(window.electronAPI.maker.chatServer, { hiddenGroups });
+    await renderSidebar();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'ccAgent.sidebar.viewStyle' }), { key: 'Enter' });
+    await screen.findByRole('menu');
+    expect(screen.queryByRole('menuitem', { name: 'bots.groupChat.lifecycle.hiddenGroups' })).toBeNull();
+    expect(hiddenGroups).not.toHaveBeenCalled();
+  });
+
   // Unit / #16563 and #17267. A hidden group has no normal row to recover from.
   // After an ambiguous write the real sidebar dialog verifies state with a read.
   it('verifies a hidden group restore after the response is lost', async () => {

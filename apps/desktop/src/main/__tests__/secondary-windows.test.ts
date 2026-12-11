@@ -118,6 +118,7 @@ import {
   resetActiveGpuRenderingPolicyForTest,
 } from '../gpuRenderingPolicy';
 import { createGpuFallbackArgument } from '../../shared/windowBackdrop';
+import { setHostClientMode } from '../host-client-mode';
 import type { BrowserWindow } from 'electron';
 
 beforeEach(() => {
@@ -133,6 +134,7 @@ afterEach(() => {
   }
   mocks.createdWindows.length = 0;
   resetActiveGpuRenderingPolicyForTest();
+  setHostClientMode(false);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -147,6 +149,15 @@ describe('session window link targets', () => {
     expect(url.searchParams.get('bootDevice')).toBe('remote-device');
     expect(url.searchParams.get('bootMessage')).toBe('message/1?x=2&y=3');
     expect(url.searchParams.get('y')).toBeNull();
+  });
+
+  it('passes the Host client capability flag to the secondary window preload', () => {
+    vi.stubGlobal('MAIN_WINDOW_VITE_DEV_SERVER_URL', undefined);
+    setHostClientMode(true);
+    openSessionInNewWindow('host-task', null);
+    expect(mocks.browserWindowOptions[0]?.webPreferences).toMatchObject({
+      additionalArguments: expect.arrayContaining(['--xdt-host-client']),
+    });
   });
 
   it('passes the same target to packaged windows and keeps existing callers compatible', () => {

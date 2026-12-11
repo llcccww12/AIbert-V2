@@ -157,7 +157,8 @@ export function TeammatesSection() {
   const { pathname } = useLocation();
   const { dataOwnerId } = useAuth();
   const [hiddenGroupsOwner, setHiddenGroupsOwner] = useState<string>();
-  const canRecoverGroups = Boolean(dataOwnerId && window.electronAPI?.maker?.chatServer?.hiddenGroups);
+  const canRecoverGroups = Boolean(dataOwnerId && window.electronAPI?.hostConnection?.client !== 'browser'
+    && window.electronAPI?.maker?.chatServer?.hiddenGroups);
   // The sidebar lives in the shell, outside the child route's params context.
   const remoteRoute = matchPath('/bots/remote/:deviceId/:botId', pathname);
   const localRoute = [

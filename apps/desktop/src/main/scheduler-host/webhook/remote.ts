@@ -218,7 +218,7 @@ export class ScheduleWebhookRemote {
   private reloadedAt = 0;
   private githubFailingSince = 0;
   private rateLimitedUntil = 0;
-  private queuedRefresh: Promise<void> | null = null;
+  private queuedRefresh: { promise: Promise<void>; endpointsOnly: boolean } | null = null;
   private activeRefresh: Promise<void> | null = null;
   private generation = 0;
   private readonly releases = new Map<string, string>();
@@ -239,6 +239,7 @@ export class ScheduleWebhookRemote {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private reconcileFailures = 0;
+  private endpointReconcileFailed = false;
   private identities: Map<string, string>;
 
   constructor(private readonly deps: ScheduleWebhookRemoteDeps) {
@@ -314,6 +315,7 @@ export class ScheduleWebhookRemote {
     this.githubFailingSince = 0;
     this.rateLimitedUntil = 0;
     this.reconcileFailures = 0;
+    this.endpointReconcileFailed = false;
     this.queuedRefresh = null;
     this.activeRefresh = null;
     this.localSyncKey = '';
@@ -396,8 +398,9 @@ export class ScheduleWebhookRemote {
       || (isTransientFailure(this.githubError) && Date.now() - this.githubFailingSince < LAST_KNOWN_GOOD_MS);
   }
 
-  private isFresh(): boolean {
-    return this.loaded && !this.isStale() && !this.githubError && Date.now() - this.reloadedAt < REFRESH_FRESH_MS;
+  private isFresh(endpointsOnly: boolean): boolean {
+    return this.loaded && !this.isStale() && (endpointsOnly || !this.githubError)
+      && Date.now() - this.reloadedAt < REFRESH_FRESH_MS;
   }
 
   private markStale(): void {
@@ -626,30 +629,44 @@ export class ScheduleWebhookRemote {
   /** 打开详情、回到窗口或服务器通知时读取最新状态；不增加常驻轮询。 */
   async refresh(options: { passive?: boolean } = {}): Promise<void> {
     if (!options.passive) return this.requestReload();
-    if (!this.backingOff()) await this.refreshIfStale();
+    if (!this.backingOff()) return this.refreshIfStale();
+    // GitHub App failures do not invalidate the ordinary address list.
+    // Keep the shared Retry-After gate for all requests to the service.
+    if (this.githubError && !this.endpointReconcileFailed && this.wanted.size > 0) {
+      await this.refreshIfStale(true);
+    }
   }
 
-  async refreshIfStale(): Promise<void> {
-    const pending = this.queuedRefresh ?? this.activeRefresh;
-    if (pending) return pending;
-    if (this.isFresh()) return;
-    await this.requestReload();
+  private async refreshIfStale(endpointsOnly = false): Promise<void> {
+    if (this.queuedRefresh) {
+      if (!endpointsOnly) this.queuedRefresh.endpointsOnly = false;
+      return this.queuedRefresh.promise;
+    }
+    if (this.activeRefresh) return this.activeRefresh;
+    if (this.isFresh(endpointsOnly)) return;
+    await this.requestReload(endpointsOnly);
   }
 
-  private requestReload(): Promise<void> {
+  private requestReload(endpointsOnly = false): Promise<void> {
     this.markStale();
     this.localSyncKey = '';
     if (Date.now() < this.rateLimitedUntil) return Promise.resolve();
-    if (this.queuedRefresh) return this.queuedRefresh;
-    const run: Promise<void> = this.enqueue(async () => {
-      if (this.queuedRefresh === run) this.queuedRefresh = null;
-      if (this.loaded && !this.isStale()) return;
-      this.activeRefresh = run;
-      try { await this.reconcile(); }
-      finally { if (this.activeRefresh === run) this.activeRefresh = null; }
-    });
-    this.queuedRefresh = run;
-    return run;
+    if (this.queuedRefresh) {
+      if (!endpointsOnly) this.queuedRefresh.endpointsOnly = false;
+      return this.queuedRefresh.promise;
+    }
+    const queued: { promise: Promise<void>; endpointsOnly: boolean } = {
+      endpointsOnly,
+      promise: this.enqueue(async () => {
+        if (this.queuedRefresh === queued) this.queuedRefresh = null;
+        if (this.loaded && !this.isStale()) return;
+        this.activeRefresh = queued.promise;
+        try { await this.reconcile(queued.endpointsOnly); }
+        finally { if (this.activeRefresh === queued.promise) this.activeRefresh = null; }
+      }),
+    };
+    this.queuedRefresh = queued;
+    return queued.promise;
   }
 
   /** 服务器不发恢复通知，到了恢复时刻自然失效。 */
@@ -723,7 +740,7 @@ export class ScheduleWebhookRemote {
     return run;
   }
 
-  private async reconcile(): Promise<void> {
+  private async reconcile(endpointsOnly = false): Promise<void> {
     if (!this.running) return;
     if (Date.now() < this.rateLimitedUntil) {
       this.scheduleRetry();
@@ -806,37 +823,41 @@ export class ScheduleWebhookRemote {
         this.reloadedAt = Date.now();
         if (!this.isStale()) this.staleSince = 0;
       }
-      try {
-        await this.syncGithub(githubPrsSnapshot, githubAutomationsSnapshot);
-        if (generation !== this.generation) return;
-        this.githubError = null;
-        this.githubFailingSince = 0;
-      } catch (error) {
-        if (generation !== this.generation) return;
-        if (!this.githubError) this.githubFailingSince = Date.now();
-        this.githubError = error;
-        this.localSyncKey = '';
-      }
-      if (generation !== this.generation) return;
-      this.suspended = false;
-      if (this.githubError) {
-        this.reconcileFailures += 1;
-        this.noteRateLimit(this.githubError);
-        this.deps.logger.warn?.('[schedule-webhook] GitHub sync failed', { error: String(this.githubError), failures: this.reconcileFailures });
-        this.scheduleRetry();
-      } else {
-        this.reconcileFailures = 0;
-        if (this.retryTimer) {
-          clearTimeout(this.retryTimer);
-          this.retryTimer = null;
+      this.endpointReconcileFailed = false;
+      if (!endpointsOnly) {
+        try {
+          await this.syncGithub(githubPrsSnapshot, githubAutomationsSnapshot);
+          if (generation !== this.generation) return;
+          this.githubError = null;
+          this.githubFailingSince = 0;
+        } catch (error) {
+          if (generation !== this.generation) return;
+          if (!this.githubError) this.githubFailingSince = Date.now();
+          this.githubError = error;
+          this.localSyncKey = '';
         }
+        if (generation !== this.generation) return;
+        if (this.githubError) {
+          this.reconcileFailures += 1;
+          this.noteRateLimit(this.githubError);
+          this.deps.logger.warn?.('[schedule-webhook] GitHub sync failed', { error: String(this.githubError), failures: this.reconcileFailures });
+          this.scheduleRetry();
+        } else {
+          this.reconcileFailures = 0;
+          if (this.retryTimer) {
+            clearTimeout(this.retryTimer);
+            this.retryTimer = null;
+          }
+        }
+        const latestKey = computeLocalSyncKey(this.githubPrs, this.githubAutomations, this.wanted);
+        this.localSyncKey = this.loaded && !this.githubError && latestKey === snapshotSyncKey
+          ? snapshotSyncKey
+          : '';
       }
-      const latestKey = computeLocalSyncKey(this.githubPrs, this.githubAutomations, this.wanted);
-      this.localSyncKey = this.loaded && !this.githubError && latestKey === snapshotSyncKey
-        ? snapshotSyncKey
-        : '';
+      this.suspended = false;
     } catch (error) {
       if (generation !== this.generation) return;
+      this.endpointReconcileFailed = true;
       if (this.loaded && isTransientFailure(error)) {
         if (!this.isStale()) this.markStale();
       } else {
@@ -1056,7 +1077,12 @@ export class ScheduleWebhookRemote {
       return;
     }
     if (frame.type === 'endpoints-changed') {
-      void this.refresh().catch(() => undefined);
+      const backingOff = this.backingOff();
+      if (backingOff && this.endpointReconcileFailed) {
+        this.markStale();
+        return;
+      }
+      void this.requestReload(backingOff && !!this.githubError).catch(() => undefined);
       return;
     }
     if (frame.type === 'quota') {

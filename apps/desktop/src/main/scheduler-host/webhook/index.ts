@@ -365,7 +365,7 @@ export class ScheduleWebhookHost {
   }
 
   async refreshStatus(): Promise<void> {
-    if (this.receiver() === 'cloud') await this.remote?.refreshIfStale();
+    if (this.receiver() === 'cloud') await this.remote?.refresh({ passive: true });
   }
 
   status(schedule: Schedule): ScheduleWebhookStatus | null {

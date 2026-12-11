@@ -4999,6 +4999,7 @@ const createWindow = () => {
         createWindowBackdropMaterialArgument(winBackdropConfig.backgroundMaterial ?? 'none'),
         ...(gpuFallback ? [createGpuFallbackArgument()] : []),
         ...cloudWindowArguments(),
+        ...(hostClientMode ? ['--xdt-host-client'] : []),
       ],
       spellcheck: false,
       // 默认保留 Chromium 后台节流；只有 active turn 或 terminal grace 期间才由

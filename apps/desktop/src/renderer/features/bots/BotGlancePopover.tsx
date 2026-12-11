@@ -20,10 +20,11 @@ import { useSessionAttentionKinds } from '@/lib/sessionAttentionStore';
 import { useAgentIslandActivityMap } from '@/state/agentIslandActivity';
 import { getRemoteSessionActivity, useRemoteSessionActivityRevision } from '@/features/device-link/remoteSessionActivityStore';
 import { useTaskInboxClock } from '@/features/cc-agent/sidebar/useInboxUnread';
+import { sessionRowKey } from '@/features/cc-agent/sidebar/sessionRowKey';
+import { useRemoteSidebarWaitingRows } from '@/features/cc-agent/lib/sidebarPriorityContext';
 import { useInboxCompletion } from '@/features/cc-agent/sidebar/taskInboxActions';
 import { SessionSnoozeAction, useSessionSnooze } from '@/features/cc-agent/sidebar/SessionSnoozeAction';
 import { isEmptyDraftSession } from '@/features/cc-agent/lib/sessionDisplayTitle';
-import { getOfflineInboxIntent, useOfflineInboxIntentsRevision } from '@/features/device-link/offlineInboxIntentsStore';
 import { useActiveFollowUpSessions } from '@/features/scheduler/lib/scheduleSessionBinding';
 import { useCCSessions } from '@/hooks/useCCSessions';
 import { usePrActions, usePrRefsForSessions, usePrStatuses } from '@/contexts/PrRefsContext';
@@ -449,7 +450,7 @@ export function PartnerActivity({ bot, onClose, onConfirmationNeeded, mode = 'gl
   const ids = useMemo(() => recentTasks.map(task => task.id), [recentTasks]);
   const activity = useAgentIslandActivityMap();
   const remoteRevision = useRemoteSessionActivityRevision();
-  const offlineInboxRevision = useOfflineInboxIntentsRevision();
+  const remoteWaitingRows = useRemoteSidebarWaitingRows();
   const completeTask = useInboxCompletion();
   const attention = useSessionAttentionKinds();
   const following = useActiveFollowUpSessions(shownTasks);
@@ -470,10 +471,10 @@ export function PartnerActivity({ bot, onClose, onConfirmationNeeded, mode = 'gl
       const kind = task.deviceLinkDeviceId ? undefined : attention.get(task.id);
       const running = phase === 'running';
       const waiting = phase === 'needs-interaction' || phase === 'error' || task.orcaHasPendingQuestion === true
+        || (task.deviceLinkDeviceId != null && remoteWaitingRows.has(sessionRowKey(task)))
         || (!running && (kind === 'awaiting' || kind === 'error' || Boolean(task.interruptedTurnStartedAt)));
       const unread = !waiting && !running && (kind === 'done' || (phase === 'completed' && current?.attention === true));
-      const offline = getOfflineInboxIntent(task.deviceLinkDeviceId, task.id);
-      const section = offline?.kind === 'complete' ? 'archived' : offline?.kind === 'snooze' ? 'snoozed' : taskInboxSection(task, {
+      const section = taskInboxSection(task, {
         waiting,
         running,
         unread,
@@ -486,8 +487,8 @@ export function PartnerActivity({ bot, onClose, onConfirmationNeeded, mode = 'gl
       groups[group].push({ task, unread });
     }
     return groups;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- revisions track the remote activity and offline intents read above.
-  }, [activity, attention, following, mode, now, offlineInboxRevision, shownTasks, remoteRevision]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision tracks the remote activity read above.
+  }, [activity, attention, following, mode, now, shownTasks, remoteRevision, remoteWaitingRows]);
   const { registerPrConsumer } = usePrActions();
   useEffect(() => {
     const stops = recentTasks.map(task => registerPrConsumer(task.id, task.deviceLinkDeviceId));

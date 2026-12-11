@@ -2743,6 +2743,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     if (unresolvedWorkNoted.size > 200) unresolvedWorkNoted.delete(unresolvedWorkNoted.values().next().value!);
     deps.log?.warn('Group work queued for a companion this installation cannot resolve', { actorId, groupId: roomId });
   }
+  // Account-level availability does not identify a room. Rotate through a bounded batch
+  // when a notice was missed. Explicit room notices still wake their own claims immediately.
+  const busyProbeRoomLimit = 4;
+  let busyProbeRoomIndex = 0;
   const availabilityResponse = z.object({ items: z.array(z.object({ botId: id, pending: z.boolean(), enabled: z.boolean() })).max(128) });
   const workPolling = createChatWorkPolling<Execution>({
     current, gate: workGate, errorInfo: workError,
@@ -2775,11 +2779,14 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     scan: actorId => executionCore.scan(actorId, () => current() && Date.now() >= workGate.until),
     unnoticed: actorId => {
       const cache = history();
-      for (const roomId of rooms.keys()) {
+      const candidates = [...rooms.keys()].filter(roomId => {
         const snapshot = cache?.committedSnapshot<Snapshot>(roomId);
-        if (!snapshot || cache?.metadataStale(roomId) || (!!selfDeviceId && snapshot.room.assistant_device_id === selfDeviceId)) {
-          executionCore.noteRoomWork(actorId, roomId);
-        }
+        return !snapshot || cache?.metadataStale(roomId) || (!!selfDeviceId && snapshot.room.assistant_device_id === selfDeviceId);
+      });
+      const count = Math.min(busyProbeRoomLimit, candidates.length);
+      for (let i = 0; i < count; i += 1) {
+        busyProbeRoomIndex %= candidates.length;
+        executionCore.noteRoomWork(actorId, candidates[busyProbeRoomIndex++]!, false);
       }
     },
     accept: executionCore.acceptClaim,

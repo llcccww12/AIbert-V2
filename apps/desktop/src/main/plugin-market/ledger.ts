@@ -556,10 +556,13 @@ export class PluginMarketLedger {
     const data = this.read();
     const current = data.installations[pluginLedgerRecordKey(record)];
     if (!current) return false;
-    // A verified reporting-root backfill does not replace the captured installation.
-    // Every other provenance field (and an already pinned root) still participates in CAS.
-    const expected = record.serverRoot === undefined && current.serverRoot
-      ? { ...record, serverRoot: current.serverRoot } : record;
+    // A catalog backfill for the same public key or a verified reporting-root backfill
+    // does not replace the captured installation. Keep comparing the remaining provenance.
+    const expected = { ...record };
+    if (expected.serverRoot === undefined && current.serverRoot) expected.serverRoot = current.serverRoot;
+    if (expected.scope === 'public' && !hasDeliveryNamespace(expected) && current.namespace === null) {
+      expected.namespace = null;
+    }
     if (canonicalJson(current) !== canonicalJson(expected)) return false;
     this.publishRemoval(data, current, userId);
     return true;

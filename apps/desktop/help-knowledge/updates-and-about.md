@@ -6,6 +6,8 @@ tab: about
 ---
 AIbert checks for updates automatically and downloads them in the background. When an update is ready, a banner appears in the sidebar (**Updated to <version> · Relaunch to apply**) with a **Relaunch** button and **See What's New**.
 
+In an enterprise workspace, your administrator can announce a version available for your device. The flame on your account card lights up, and a dialog shows the version and offers **Check for Updates**. Choose **Later** to close the dialog. The flame stays lit so you can reopen it.
+
 **Applying an update:**
 
 - Click **Relaunch** to install. If a task or other background work is still running, AIbert warns you first (**A task is still running**) and offers **Restart App Anyway** or **Cancel**.

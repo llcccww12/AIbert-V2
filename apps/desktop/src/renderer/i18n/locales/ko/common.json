@@ -11717,6 +11717,10 @@
     }
   },
   "update": {
+    "announcement": {
+      "title": "{{version}} 버전을 사용할 수 있습니다",
+      "open": "사용 가능한 업데이트 보기"
+    },
     "banner": {
       "title": "{{version}}(으)로 업데이트됨",
       "subtitle": "재시작해 적용",

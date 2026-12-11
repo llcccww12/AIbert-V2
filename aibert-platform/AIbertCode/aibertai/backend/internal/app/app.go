@@ -202,7 +202,8 @@ func newApplicationHandler(ctx context.Context, logger *slog.Logger, pool *pgxpo
 }
 
 func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, pool *pgxpool.Pool, cfg config.Config, users member.UserWriter, groups member.GroupWriter, registrars []AdminRegistrar) (http.Handler, error) {
-	settings := setting.NewService(setting.NewPostgres(pool))
+	settingStore := setting.NewPostgres(pool)
+	settings := setting.NewService(settingStore)
 	sessions := sessionreporting.NewService(pool).WithReportingSettings(settings).WithPurgeAuthorizer(func(ctx context.Context) bool {
 		user, ok := identity.UserFromContext(ctx)
 		return ok && user.Role == "admin"
@@ -345,6 +346,7 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	router.MethodNotAllowed(web.MethodNotAllowed)
 	registerProjectChat(router, pool, identities, storage)
 	desktoprelease.Register(router, cfg.DesktopReleaseDir)
+	desktoprelease.RegisterAnnouncements(router, admin, cfg.DesktopReleaseDir, settingStore)
 	if err := pluginmarket.Register(router, admin, cfg.PluginMarketDir, cfg.PublicURL, identities.RequireAgent, pool); err != nil {
 		return nil, fmt.Errorf("初始化插件市场: %w", err)
 	}

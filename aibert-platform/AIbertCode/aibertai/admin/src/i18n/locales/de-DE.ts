@@ -1123,6 +1123,18 @@ export const deDE = {
         next: "Nächste Seite",
       },
     },
+    desktopUpdateAnnouncement: {
+      title: "Hinweis auf Desktop-Updates",
+      description: "Benachrichtigt Nutzer älterer Versionen, sobald ein passendes Installationspaket verfügbar ist.",
+      activeVersion: "Hinweis für v{{version}} aktiv",
+      inactive: "Kein aktiver Hinweis",
+      version: "Version für den Hinweis",
+      publish: "Hinweis veröffentlichen",
+      withdraw: "Hinweis zurückziehen",
+      published: "Hinweis veröffentlicht",
+      withdrawn: "Hinweis zurückgezogen",
+      noRelease: "Keine Installationspakete zum Ankündigen",
+    },
     otherSettings: {
       sessionReporting: {
         title: "Einstellungen für die Sitzungsaufzeichnung",

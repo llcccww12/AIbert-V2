@@ -1121,6 +1121,18 @@ export const frFR = {
         next: "Page suivante",
       },
     },
+    desktopUpdateAnnouncement: {
+      title: "Annonce de mise à jour de bureau",
+      description: "Avertit les utilisateurs d’anciennes versions lorsqu’un programme d’installation compatible est disponible.",
+      activeVersion: "Annonce active pour la v{{version}}",
+      inactive: "Aucune annonce active",
+      version: "Version à annoncer",
+      publish: "Publier l’annonce",
+      withdraw: "Retirer l’annonce",
+      published: "Annonce publiée",
+      withdrawn: "Annonce retirée",
+      noRelease: "Aucun programme d’installation à annoncer",
+    },
     otherSettings: {
       sessionReporting: {
         title: "Paramètres d’enregistrement des sessions",

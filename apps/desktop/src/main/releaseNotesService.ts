@@ -37,6 +37,7 @@ import {
 import { isVersionlessAppVersion } from '../shared/updateChannelCapability';
 
 import { getAppUpdateBaseUrl, getPlatformKey } from './manifestService';
+import { compareAppUpdateVersions } from './updateVersionPolicy';
 
 import { createLogger } from './logger';
 
@@ -78,10 +79,10 @@ type FetchAttempt<T> =
  * Resolves with structured result so the retry wrapper can decide whether to
  * back off and retry or give up immediately.
  */
-function fetchCdnJsonOnce<T>(url: string): Promise<FetchAttempt<T>> {
+function fetchCdnJsonOnce<T>(url: string, limits?: { timeoutMs: number; maxBytes: number }): Promise<FetchAttempt<T>> {
   return new Promise((resolve) => {
     try {
-      const request = net.request(url);
+      const request = limits ? net.request({ url, redirect: 'error', credentials: 'omit' }) : net.request(url);
       const decoder = new StringDecoder('utf8');
       let body = '';
       let bodyBytes = 0;
@@ -103,7 +104,7 @@ function fetchCdnJsonOnce<T>(url: string): Promise<FetchAttempt<T>> {
       const timeout = setTimeout(() => {
         log.info('Timeout: %s', url);
         finish({ ok: false, retryable: true }, true);
-      }, REQUEST_TIMEOUT_MS);
+      }, limits?.timeoutMs ?? REQUEST_TIMEOUT_MS);
 
       request.on('response', (response) => {
         response.on('error', (err) => {
@@ -125,7 +126,7 @@ function fetchCdnJsonOnce<T>(url: string): Promise<FetchAttempt<T>> {
         response.on('data', (chunk) => {
           if (settled) return;
           bodyBytes += Buffer.byteLength(chunk);
-          if (bodyBytes > MAX_RESPONSE_BYTES) {
+          if (bodyBytes > (limits?.maxBytes ?? MAX_RESPONSE_BYTES)) {
             body = '';
             finish({ ok: false, retryable: false }, true);
             return;
@@ -267,4 +268,32 @@ export async function fetchReleaseNotesIndex(): Promise<string[] | null> {
   }
   log.info('Fetched index OK: %d versions', versions.length);
   return versions;
+}
+
+const ANNOUNCEMENT_CACHE_MS = 15 * 60 * 1_000;
+type AnnouncementVersion = string | null | undefined;
+let announcementRequest: { base: string; expiresAt: number; value: Promise<AnnouncementVersion> } | undefined;
+
+export async function fetchDesktopUpdateAnnouncement(): Promise<AnnouncementVersion> {
+  if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return null;
+  const current = app.getVersion();
+  if (isVersionlessAppVersion(current)) return null;
+  const base = getAppUpdateBaseUrl();
+  if (!base) return null;
+
+  if (announcementRequest?.base !== base || Date.now() >= announcementRequest.expiresAt) {
+    const url = new URL(`${base}/announcement.json`);
+    url.searchParams.set('platform', getPlatformKey());
+    const value = fetchCdnJsonOnce<{ version?: unknown }>(url.href, { timeoutMs: 5_000, maxBytes: 1_024 })
+      .then((result) => {
+        if (!result.ok) return result.statusCode === 404 ? null : undefined;
+        const version = result.data?.version;
+        return typeof version === 'string' && /^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$/.test(version)
+          && compareAppUpdateVersions(version, current) === 'newer' ? version : null;
+      });
+    announcementRequest = { base, expiresAt: Date.now() + ANNOUNCEMENT_CACHE_MS, value };
+  }
+
+  const version = await announcementRequest.value;
+  return getAppUpdateBaseUrl() === base ? version : null;
 }

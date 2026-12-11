@@ -212,3 +212,14 @@ describe('UserInfoSection update flame vs rail', () => {
     expect(screen.queryByText('aibertMake.versions.personal')).toBeNull();
   });
 });
+
+
+// Unit: exercise the sidebar control while the installer has not reached ready.
+// Existing tests cover restoration of an already downloaded update, a different entry point.
+it('opens the announced update from the account flame before download', () => {
+  resetUpdateBannerDismissStoreForTests();
+  const show = vi.fn();
+  render(<UserInfoSection isCollapsed={false} onOpenUpdateAnnouncement={show} />);
+  fireEvent.click(screen.getByRole('button', { name: 'update.announcement.open' }));
+  expect(show).toHaveBeenCalledOnce();
+});

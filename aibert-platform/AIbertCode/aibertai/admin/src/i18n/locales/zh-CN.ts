@@ -2057,6 +2057,18 @@ export const zhCN = {
       saved: "团队人数上限已保存",
       retry: "重新加载",
     },
+    desktopUpdateAnnouncement: {
+      title: "桌面版本更新通知",
+      description: "有适用的安装包时，提醒仍在使用旧版本的用户更新。",
+      activeVersion: "正在通知 v{{version}}",
+      inactive: "暂无生效的更新通知",
+      version: "通知版本",
+      publish: "发布更新通知",
+      withdraw: "撤下通知",
+      published: "更新通知已发布",
+      withdrawn: "更新通知已撤下",
+      noRelease: "暂无可通知的桌面安装包",
+    },
     otherSettings: {
       sessionReporting: {
         title: "会话记录设置",

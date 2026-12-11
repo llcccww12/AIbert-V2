@@ -4491,6 +4491,7 @@ interface ElectronAPI {
    * upgrades across several releases; returns null on 404 / network / parse.
    */
   fetchReleaseNotesIndex: () => Promise<string[] | null>;
+  fetchDesktopUpdateAnnouncement?: () => Promise<string | null | undefined>;
 
   // ── Device Link (设备互联/跨设备远程控制) ─────────────────────────────
   openRemoteDesktop: (target: { deviceId: string; name: string; handoff?: string }) => Promise<void>;

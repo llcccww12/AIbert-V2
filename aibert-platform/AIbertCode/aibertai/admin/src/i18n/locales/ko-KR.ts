@@ -1069,6 +1069,18 @@ export const koKR = {
         next: "다음 페이지",
       },
     },
+    desktopUpdateAnnouncement: {
+      title: "데스크톱 업데이트 알림",
+      description: "기기에 맞는 설치 파일이 있으면 이전 버전 사용자에게 알립니다.",
+      activeVersion: "v{{version}} 알림 게시 중",
+      inactive: "게시된 알림 없음",
+      version: "알릴 버전",
+      publish: "업데이트 알림 게시",
+      withdraw: "알림 내리기",
+      published: "알림을 게시했습니다",
+      withdrawn: "알림을 내렸습니다",
+      noRelease: "알릴 수 있는 설치 파일이 없습니다",
+    },
     otherSettings: {
       sessionReporting: {
         title: "세션 기록 설정",

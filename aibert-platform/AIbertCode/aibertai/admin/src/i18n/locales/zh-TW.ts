@@ -1056,6 +1056,18 @@ export const zhTW = {
         next: "下一頁",
       },
     },
+    desktopUpdateAnnouncement: {
+      title: "桌面版本更新通知",
+      description: "有適用的安裝套件時，提醒仍在使用舊版本的使用者更新。",
+      activeVersion: "正在通知 v{{version}}",
+      inactive: "目前沒有生效的更新通知",
+      version: "通知版本",
+      publish: "發布更新通知",
+      withdraw: "撤下通知",
+      published: "已發布更新通知",
+      withdrawn: "已撤下更新通知",
+      noRelease: "目前沒有可通知的桌面安裝套件",
+    },
     otherSettings: {
       sessionReporting: {
         title: "工作階段記錄設定",

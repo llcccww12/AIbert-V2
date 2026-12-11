@@ -11700,6 +11700,10 @@
     }
   },
   "update": {
+    "announcement": {
+      "title": "新版 {{version}} 已可用",
+      "open": "閱新版"
+    },
     "banner": {
       "title": "已更至 {{version}}",
       "subtitle": "重啟以煥新",

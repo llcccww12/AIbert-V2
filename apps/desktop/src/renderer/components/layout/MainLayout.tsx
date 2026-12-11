@@ -123,6 +123,8 @@ import {
   VoiceCallFloatingSlot,
 } from '@/features/bots/voice/GlobalVoiceCall';
 import { useUpdateNotice } from '@/hooks/useUpdateNotice';
+import { useDesktopUpdateAnnouncement } from '@/hooks/useDesktopUpdateAnnouncement';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { syncNotificationsEnabledToMain } from '@/hooks/useNotificationSettings';
 import {
   isAgentIslandSupported,
@@ -486,7 +488,10 @@ export function MainLayout() {
   // (下面的 `!isSettingsRoute && <ChromeActions>`)，快捷键不能跟着一起消失——
   // hook 的语义包含「从设置等栈外页后退回最近任务」。浏览栈按数据所有者
   // (账号 + 恢复代次)隔离：切号时不能把上一个账号的任务带过来。
-  const { dataOwnerId, dataOwnerRecoveryEpoch, dataOwnerGeneration, mode: authMode, user: authUser } = useAuth();
+  const { dataOwnerId, dataOwnerRecoveryEpoch, dataOwnerGeneration, mode: authMode, user: authUser, albertProfile } = useAuth();
+  const announcementScope = ALBERT_DESKTOP_BRAND && !isSecondaryWindow() && albertProfile
+    ? JSON.stringify([albertProfile.id, dataOwnerGeneration]) : null;
+  const updateAnnouncement = useDesktopUpdateAnnouncement(announcementScope, legalTermsGateBlocking || noticeOpen);
   // 礼品卡链接到达时的身份。只在确定不是个人身份（未登录 Cindy 账号，或当前是组织身份）时拦下；
   // 账号资料还没加载出来时照常放行，由计费页自己的可见性判断兜底。用 ref 读最新值，
   // 不让链接处理器随身份变化重建。
@@ -1831,6 +1836,7 @@ export function MainLayout() {
               onDragStart={handleDragStart}
               onResetWidth={resetWidth}
               onOpenUpdateNotice={openNotice}
+              onOpenUpdateAnnouncement={updateAnnouncement.version ? updateAnnouncement.show : undefined}
               onOpenVersionNotice={openVersionNotice}
               onOpenStorage={() => navigate('/settings?tab=storage')}
               peekState={sidebarPeek.isPeekVisible ? sidebarPeek.peekState : null}
@@ -2120,9 +2126,19 @@ export function MainLayout() {
           onDismiss={dismissNotice}
         />
       )}
+      {updateAnnouncement.version && (
+        <ConfirmDialog
+          open={updateAnnouncement.open}
+          onOpenChange={(open) => { if (!open) updateAnnouncement.dismiss(); }}
+          title={t('update.announcement.title', { version: updateAnnouncement.version })}
+          confirmText={t('titleBar.menuItems.checkForUpdates')}
+          cancelText={t('update.banner.dismiss')}
+          onConfirm={() => { void checkForUpdateWithToast(t); }}
+        />
+      )}
       {/* 重启提示按更新说明、中断任务恢复、意外退出诊断的顺序出现。 */}
       {!isSecondaryWindow() && (
-        <StartupRecoveryDialogs suspended={Boolean(releaseNotes && noticeOpen) || legalTermsGateBlocking} />
+        <StartupRecoveryDialogs suspended={Boolean(releaseNotes && noticeOpen) || updateAnnouncement.open || legalTermsGateBlocking} />
       )}
       {/* FeiShu Bot conflict dialog -- subscribes to main process push and surfaces a global modal */}
       <FeishuConflictDialogHost />

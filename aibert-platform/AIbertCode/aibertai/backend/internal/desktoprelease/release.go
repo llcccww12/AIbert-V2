@@ -15,47 +15,76 @@ import (
 
 const prefix = "/api/public/v1/desktop-releases/"
 
+var desktopReleasePlatforms = []struct{ id, downloadKey string }{
+	{"darwin-arm64", "macos_arm64"},
+	{"darwin-x64", "macos_x64"},
+	{"win32-x64", "windows"},
+}
+
+type installerPublication struct {
+	version string
+	file    string
+}
+
+func isDesktopReleasePlatform(id string) bool {
+	for _, platform := range desktopReleasePlatforms {
+		if platform.id == id {
+			return true
+		}
+	}
+	return false
+}
+
+func publishedInstaller(dir string, platform string) (installerPublication, bool) {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return installerPublication{}, false
+	}
+	defer root.Close()
+	name := "manifest-" + platform + ".json"
+	if stat, err := root.Lstat(name); err != nil || !stat.Mode().IsRegular() {
+		return installerPublication{}, false
+	}
+	file, err := root.Open(name)
+	if err != nil {
+		return installerPublication{}, false
+	}
+	defer file.Close()
+	var manifest struct {
+		App struct {
+			Version   string
+			Installer struct {
+				File string
+				Size int64
+			}
+		}
+	}
+	err = json.NewDecoder(io.LimitReader(file, 128<<10)).Decode(&manifest)
+	asset := manifest.App.Installer
+	parent := "releases/" + platform + "/" + manifest.App.Version + "/"
+	leaf, ok := strings.CutPrefix(asset.File, parent)
+	if err != nil || !ok || !fs.ValidPath(asset.File) || manifest.App.Version == "" ||
+		strings.ContainsAny(manifest.App.Version, "/\\\\%?#") ||
+		!strings.HasPrefix(leaf, "aibert-") || strings.ContainsAny(leaf, "/\\\\%?#") ||
+		strings.HasSuffix(leaf, "-hotfix.zip") || asset.Size <= 0 {
+		return installerPublication{}, false
+	}
+	info, err := root.Lstat(asset.File)
+	if err != nil || !info.Mode().IsRegular() || info.Size() != asset.Size {
+		return installerPublication{}, false
+	}
+	return installerPublication{version: manifest.App.Version, file: asset.File}, true
+}
+
 // downloads uses the same per-platform publication pointer as the updater.
 func downloads(dir string) map[string]string {
 	links := map[string]string{}
-	root, err := os.OpenRoot(dir)
-	if err != nil {
+	if dir == "" {
 		return links
 	}
-	defer root.Close()
-	for platform, key := range map[string]string{
-		"darwin-arm64": "macos_arm64", "darwin-x64": "macos_x64", "win32-x64": "windows",
-	} {
-		name := "manifest-" + platform + ".json"
-		if stat, err := root.Lstat(name); err != nil || !stat.Mode().IsRegular() {
-			continue
-		}
-		file, err := root.Open(name)
-		if err != nil {
-			continue
-		}
-		var manifest struct {
-			App struct {
-				Version   string
-				Installer struct {
-					File string
-					Size int64
-				}
-			}
-		}
-		err = json.NewDecoder(io.LimitReader(file, 128<<10)).Decode(&manifest)
-		file.Close()
-		asset := manifest.App.Installer
-		parent := "releases/" + platform + "/" + manifest.App.Version + "/"
-		leaf, ok := strings.CutPrefix(asset.File, parent)
-		if err != nil || !ok || !fs.ValidPath(asset.File) || manifest.App.Version == "" ||
-			strings.ContainsAny(manifest.App.Version, "/\\%?#") ||
-			!strings.HasPrefix(leaf, "aibert-") || strings.ContainsAny(leaf, "/\\%?#") ||
-			strings.HasSuffix(leaf, "-hotfix.zip") || asset.Size <= 0 {
-			continue
-		}
-		if stat, err := root.Lstat(asset.File); err == nil && stat.Mode().IsRegular() && stat.Size() == asset.Size {
-			links[key] = prefix + asset.File
+	for _, platform := range desktopReleasePlatforms {
+		if installer, ok := publishedInstaller(dir, platform.id); ok {
+			links[platform.downloadKey] = prefix + installer.file
 		}
 	}
 	return links

@@ -74,6 +74,35 @@ describe('releaseNotesService', () => {
     expect(await fetchIndex(200, '["1.0.0"]')).toEqual(['1.0.0']);
   });
 
+  // Unit: a published installed version stays quiet. The read-only notice uses
+  // the platform release source and caches simultaneous requests from the workspace.
+  it.each([
+    ['1.0.1', '1.0.1'],
+    ['1.0.0', null],
+    ['0.9.9', null],
+    ['1.0.1-beta.1', null],
+  ])('only presents a newer stable desktop announcement (%s)', async (version, expected) => {
+    appVersion.mockReturnValue('1.0.0');
+    const { fetchDesktopUpdateAnnouncement } = await import('../releaseNotesService');
+    const req = new MockRequest();
+    const res = new MockResponse();
+    requestMock.mockReturnValueOnce(req);
+    try {
+      const notices = Promise.all([fetchDesktopUpdateAnnouncement(), fetchDesktopUpdateAnnouncement()]);
+      req.emit('response', res);
+      res.emit('data', Buffer.from(JSON.stringify({ version })));
+      res.emit('end');
+      expect(await notices).toEqual([expected, expected]);
+      expect(requestMock).toHaveBeenCalledExactlyOnceWith({
+        url: 'https://cdn.example.test/xdt-maker/announcement.json?platform=win32-x64',
+        redirect: 'error',
+        credentials: 'omit',
+      });
+    } finally {
+      appVersion.mockReturnValue('0.0.0');
+    }
+  });
+
   it('按 UTF-8 流式解码跨 chunk 的中文字符，避免生成替换字符', async () => {
     const request = new MockRequest();
     const response = new MockResponse();

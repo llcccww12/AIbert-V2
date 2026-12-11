@@ -1060,6 +1060,18 @@ export const ar = {
         next: "الصفحة التالية",
       },
     },
+    desktopUpdateAnnouncement: {
+      title: "إشعار تحديث تطبيق سطح المكتب",
+      description: "نبّه مستخدمي الإصدارات القديمة عند توفر مثبّت متوافق مع أجهزتهم.",
+      activeVersion: "إشعار الإصدار {{version}} نشط",
+      inactive: "لا يوجد إشعار نشط",
+      version: "الإصدار المراد الإعلان عنه",
+      publish: "نشر الإشعار",
+      withdraw: "سحب الإشعار",
+      published: "تم نشر الإشعار",
+      withdrawn: "تم سحب الإشعار",
+      noRelease: "لا توجد برامج تثبيت متاحة للإعلان عنها",
+    },
     otherSettings: {
       sessionReporting: {
         title: "إعدادات تسجيل الجلسات",

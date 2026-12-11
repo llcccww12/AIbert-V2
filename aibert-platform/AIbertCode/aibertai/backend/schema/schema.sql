@@ -2305,3 +2305,9 @@ ALTER TABLE project_chat_groups
     ADD UNIQUE (created_by, operation_id),
     ADD COLUMN dissolved_at timestamptz,
     ADD CONSTRAINT project_chat_groups_dissolved_is_archived CHECK (dissolved_at IS NULL OR archived);
+
+ALTER TABLE settings DROP CONSTRAINT settings_key_check,
+    ADD CONSTRAINT settings_key_check CHECK (key IN (
+        'branding', 'authentication', 'email', 'billing', 'session_reporting', 'proxies', 'mcp',
+        'document_vision', 'knowledge_embedding', 'knowledge_reranker', 'desktop_update_announcement'
+    ));

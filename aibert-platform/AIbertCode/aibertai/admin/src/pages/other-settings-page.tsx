@@ -89,6 +89,7 @@ import { api } from "@/lib/api"
 import { ProxySettings } from "@/components/proxy-settings"
 import { MCPNetworkSettings } from "@/components/mcp-network-settings"
 import { AboutCard } from "@/components/about-card"
+import { DesktopUpdateAnnouncementCard } from "@/components/desktop-update-announcement-card"
 import { TeamCapacityCard } from "@/components/team-capacity-card"
 import {
   BrandLogoSettings,
@@ -882,6 +883,7 @@ export function OtherSettingsPage() {
 
   return (
     <section className="flex flex-1 flex-col gap-4 p-4 pt-0">
+      <DesktopUpdateAnnouncementCard />
       <Card id="session-reporting">
         <CardHeader>
           <CardTitle>{t("pages.otherSettings.sessionReporting.title")}</CardTitle>

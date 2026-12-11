@@ -7,6 +7,45 @@ servers:
 security:
   - AdminSession: []
 paths:
+  /api/admin/v1/desktop-update-announcement:
+    get:
+      summary: 读取桌面版本通知设置及各平台当前可通知的版本
+      responses:
+        '200':
+          description: 桌面版本通知设置
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/DesktopUpdateAnnouncementSettings'}}
+        '401': {$ref: '#/components/responses/ResourceError401'}
+    put:
+      summary: 发布或撤下桌面版本更新通知
+      description: 只接受当前已有安装包的版本。填写空字符串撤下通知。此接口不发布安装包。
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: '#/components/schemas/DesktopUpdateAnnouncement'}}
+      responses:
+        '200':
+          description: 已保存的桌面版本通知设置
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/DesktopUpdateAnnouncementSettings'}}
+        '401': {$ref: '#/components/responses/ResourceError401'}
+        '409': {description: 所选版本没有可下载的安装包}
+
+  /api/public/v1/desktop-releases/announcement.json:
+    get:
+      summary: 读取设备所在平台的桌面版本通知
+      security: []
+      parameters:
+        - name: platform
+          in: query
+          required: true
+          schema: {type: string, enum: [darwin-arm64, darwin-x64, win32-x64]}
+      responses:
+        '200':
+          description: 返回当前可用的通知版本；未发布或该平台没有相应安装包时返回空字符串
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/DesktopUpdateAnnouncement'}}
+
   /api/kb/{id}/assets/{name}:
     get:
       summary: 读取知识库正文图片
@@ -5019,6 +5058,25 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
   schemas:
+    DesktopUpdateAnnouncement:
+      type: object
+      required: [version]
+      properties:
+        version: {type: string, description: 版本号或空字符串}
+    DesktopUpdateAnnouncementSettings:
+      allOf:
+        - $ref: '#/components/schemas/DesktopUpdateAnnouncement'
+        - type: object
+          required: [available]
+          properties:
+            available:
+              type: array
+              items:
+                type: object
+                required: [platform, version]
+                properties:
+                  platform: {type: string, enum: [darwin-arm64, darwin-x64, win32-x64]}
+                  version: {type: string}
     PluginAuthorization:
       type: object
       required: [groupIds]

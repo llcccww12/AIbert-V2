@@ -33,6 +33,11 @@ token 已过期，且本机 Codex 有同账号／workspace、有效期明确且�
 本机授权，避免旧 Release 快照挡住已恢复的登录。有效期未知或账号无法确认时保持原优先级；
 与 Release 共用 userData 的 Dev 不自动切换来源。实现与回归见
 `maker-host/codex-shared-auth.ts`、`codexAuthIsolatedSandbox.test.ts`。
+
+「模型供应商 → OpenAI」的账号检查和浏览器登录优先使用已就绪的受管 Codex。启动阶段尚未登记
+路径时，沿用「关于」的本地运行时查询并复核执行路径。这个回退只查询本地安装。
+回归见 `subscription-accounts/__tests__/nativeCli.test.ts`。
+
 Claude Code 的配置目录同样不隔离：Dev 与正式版
 一样使用 CLI 默认的 `~/.claude`（不设 `CLAUDE_CONFIG_DIR`），所以直接沿用本机 Claude Code
 的订阅登录；在 Dev 里「使用 Claude Code 登录」等同于在终端运行 `claude auth login`，「断开」

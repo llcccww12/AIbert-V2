@@ -8,6 +8,8 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
   binary: '/fixture/codex' as string | null,
+  cachedBinary: null as string | null,
+  cachedBinaryVetted: false,
   spawn: vi.fn(),
   error: false,
   errorMessage: 'fixture-secret-must-not-leak',
@@ -27,7 +29,12 @@ vi.mock('@aibert/maker-core', () => ({
     CODEX_HOME: '/wrong-profile',
   }),
 }));
-vi.mock('../../agent-binaries/index.js', () => ({ getReadyBinaryPath: () => h.binary }));
+vi.mock('../../agent-binaries/index.js', () => ({
+  getReadyBinaryPath: () => h.binary,
+  getCachedBinaryStatus: () => ({ binaryReady: !!h.cachedBinary, binaryPath: h.cachedBinary }),
+  isVettedAgentBinaryPath: (kind: string, binary: string) =>
+    kind === 'codex' && h.cachedBinaryVetted && binary === h.cachedBinary,
+}));
 vi.mock('../../maker-host/codex-account-auth.desktop.js', () => ({
   codexAccountState: () => ({ authenticated: h.oldAuthenticated, errorReason: h.oldAuthenticated ? undefined : h.oldReason }),
   loginCodexAccount: h.oldLogin,
@@ -154,6 +161,8 @@ it('rejects a failed asynchronous proof without sending or exposing its error de
 
 beforeEach(() => {
   h.binary = '/fixture/codex';
+  h.cachedBinary = null;
+  h.cachedBinaryVetted = false;
   h.error = false;
   h.errorMessage = 'fixture-secret-must-not-leak';
   h.hold = false;
@@ -330,6 +339,34 @@ describe('official Codex profiles', () => {
     h.accountResult = { account: null, requiresOpenaiAuth: false };
     await expect(loginNativeAccount('openai', '/fixture/second', new AbortController().signal))
       .rejects.toThrow('codex_provider_managed_auth');
+  });
+
+  // 2026-12-11 OpenAI sign-in report, unit: About can see an installed Codex before
+  // startup publishes its path. Existing tests set that path before every spawn.
+  // Exercise the actual preflight and login child processes with only the disk path.
+  it('reads the account and launches browser login from the vetted installed runtime', async () => {
+    h.binary = null;
+    h.cachedBinary = '/fixture/installed/codex';
+    h.cachedBinaryVetted = true;
+    const directory = '/fixture/second';
+    h.accountResult = { account: null, requiresOpenaiAuth: true };
+    await expect(readNativeAccount('openai', directory)).resolves.toMatchObject({ authenticated: false });
+    h.accountResult = undefined;
+    await expect(loginNativeAccount('openai', directory, new AbortController().signal)).resolves.toBeUndefined();
+    expect(h.spawn.mock.calls.map(([binary, args, options]) => [binary, args[0], options.env.CODEX_HOME])).toEqual([
+      [h.cachedBinary, 'app-server', directory],
+      [h.cachedBinary, 'login', directory],
+      [h.cachedBinary, 'app-server', directory],
+    ]);
+  });
+
+  it('does not launch an unvetted Codex path when the runtime has not published a path', async () => {
+    h.binary = null;
+    h.cachedBinary = '/fixture/unvetted/codex';
+    await expect(readNativeAccount('openai', '/fixture/second')).rejects.toThrow('Codex CLI unavailable');
+    await expect(loginNativeAccount('openai', '/fixture/second', new AbortController().signal))
+      .rejects.toThrow('Codex CLI unavailable');
+    expect(h.spawn).not.toHaveBeenCalled();
   });
 
   it('expires a selected-profile dispatch proof when that profile is replaced or removed', async () => {

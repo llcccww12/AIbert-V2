@@ -7,7 +7,7 @@ import { codexAccountDisplayKey, codexWorkspaceIdFromTokens } from '../maker-hos
 import { open } from 'node:fs/promises';
 import { statSync, type Stats } from 'node:fs';
 import { cleanProcessEnv, type AccountRateLimitsResponse, type AuthState } from '@aibert/maker-core';
-import { getReadyBinaryPath } from '../agent-binaries/index.js';
+import { getCachedBinaryStatus, getReadyBinaryPath, isVettedAgentBinaryPath } from '../agent-binaries/index.js';
 import {
   refreshClaudeCliLoginStatus,
   readClaudeCliPlanUsage,
@@ -319,6 +319,15 @@ async function readCodexTokenFile(directory: string, webUsage: boolean) {
   }
 }
 
+function resolveNativeCodexBinary(): string | undefined {
+  const ready = getReadyBinaryPath('codex');
+  if (ready) return ready;
+  // About can find a verified install on disk before startup publishes a ready path.
+  const cached = getCachedBinaryStatus('codex');
+  if (!cached.binaryPath || !isVettedAgentBinaryPath('codex', cached.binaryPath)) return undefined;
+  return cached.binaryPath;
+}
+
 /** Short-lived app-server control connection: no thread or model request is made. */
 export function codexAccountRpc(
   directory: string,
@@ -340,7 +349,7 @@ function runCodexAccountRpc(
     checkCredential?: () => void;
   },
 ): Promise<unknown[]> {
-  const binary = getReadyBinaryPath('codex');
+  const binary = resolveNativeCodexBinary();
   if (!binary) return Promise.reject(new Error('Codex CLI unavailable'));
   return new Promise((resolve, reject) => {
     const args = ['app-server'];
@@ -454,7 +463,7 @@ export async function loginNativeAccount(
     if (!result.ok) throw new Error(result.reason);
     return;
   }
-  const binary = getReadyBinaryPath('codex');
+  const binary = resolveNativeCodexBinary();
   if (!binary) throw new Error('Codex CLI unavailable');
   if (signal.aborted) throw new Error('login_cancelled');
   await new Promise<void>((resolve, reject) => {

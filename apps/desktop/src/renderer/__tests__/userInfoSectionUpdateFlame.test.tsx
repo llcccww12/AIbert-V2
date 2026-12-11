@@ -192,6 +192,15 @@ describe('UserInfoSection update flame vs rail', () => {
     expect(openNotes).not.toHaveBeenCalled();
   });
 
+  it('opens release notes from the default flame outside a versioned AIbert build', () => {
+    resetUpdateBannerDismissStoreForTests();
+    const openNotes = vi.fn();
+    render(<UserInfoSection isCollapsed={false} onOpenUpdateNotice={openNotes} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'sidebar.user.viewReleaseNotes' }));
+    expect(openNotes).toHaveBeenCalledOnce();
+  });
+
   it('does not render the reopen flame in the rail layout while busy-deferred', () => {
     render(<UserInfoSection isCollapsed onOpenUpdateNotice={() => {}} />);
 
